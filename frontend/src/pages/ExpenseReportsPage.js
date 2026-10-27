@@ -14,8 +14,9 @@ import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -100,6 +101,9 @@ const ExpenseReportsPage = () => {
       if (filters.categories.length) params.categories = filters.categories.join(',');
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
+      ['party_id', 'checked_status', 'amount_min', 'amount_max', 'keyword'].forEach(key => {
+        if (filters[key] !== '' && filters[key] != null) params[key] = filters[key];
+      });
       const res = await api.get(`/api/expense-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch { toast.error('Failed to load report'); }
@@ -126,6 +130,7 @@ const ExpenseReportsPage = () => {
   if (activeReport) {
     return (
       <ReportShell
+        inset
         title={activeReport.name}
         subtitle={activeReport.description}
         icon={Wallet}
@@ -140,34 +145,6 @@ const ExpenseReportsPage = () => {
         ) : null}
         testId="expense-report-detail"
       >
-        {/* Header */}
-        <FloatCard bg="linear-gradient(145deg,#fff7ed,#fed7aa)" accent={PAL.accent} shadow={PAL.shadow}>
-          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <button onClick={goBack} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="report-back-btn">
-                <ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} />
-              </button>
-              <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${PAL.shadow},0.3)` }}>
-                <Wallet style={{ width: 18, height: 18, color: '#fff' }} />
-              </div>
-              <div>
-                <h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h1>
-                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{activeReport.description}</p>
-              </div>
-            </div>
-            {reportData && (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}>
-                  <FileSpreadsheet style={{ width: 13, height: 13 }} />Excel
-                </button>
-                <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}>
-                  <FileText style={{ width: 13, height: 13 }} />PDF
-                </button>
-              </div>
-            )}
-          </div>
-        </FloatCard>
-
         {/* Filters */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"
           style={{ overflow: 'visible' }}>
@@ -182,11 +159,11 @@ const ExpenseReportsPage = () => {
             </div>
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
-              <input type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              <input data-testid="expense-date-from" type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
             </div>
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
-              <input type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
+              <input data-testid="expense-date-to" type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
             </div>
             <button onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn"
               style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PAL.accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PAL.shadow},0.08)`, border: `1px solid rgba(${PAL.shadow},0.2)`, marginTop: 20 }}>
@@ -221,7 +198,7 @@ const ExpenseReportsPage = () => {
         ) : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
             <div style={{ padding: '16px' }} data-testid="report-content">
-              {Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+              {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
             </div>
           </FloatCard>
         ) : null}
@@ -231,6 +208,7 @@ const ExpenseReportsPage = () => {
 
   return (
     <ReportShell
+      inset
       title="Expense Reports"
       subtitle={`${catalog.reports.length} dynamic, filterable expense reports`}
       icon={Wallet}

@@ -38,10 +38,16 @@ async def salary_source(user, slip_id):
     cid = user["company_id"]
     slip = await db.salary_slips.find_one({"id": slip_id, "company_id": cid}, {"_id": 0})
     if not slip:
+        from opening_adapters import opening_by_id, salary_document
+        entry = await opening_by_id(cid, slip_id, ["salary_arrears"])
+        slip = salary_document(entry) if entry else None
+    if not slip:
         raise HTTPException(404, "Salary slip not found")
     from access_control.salary_scope import assert_salary_record
     assert_salary_record(user, slip)
     staff = await db.salary_staff.find_one({"id": slip["staff_id"], "company_id": cid}, {"_id": 0})
+    if slip.get("source_opening_balance_id"):
+        staff = {**(staff or {}), "masters_party_id": slip.get("staff_party_id")}
     party_id = (staff or {}).get("masters_party_id")
     if not party_id or not await db.parties.find_one(
         {"id": party_id, "company_id": cid, "party_type": "staff"}, {"_id": 0, "id": 1}

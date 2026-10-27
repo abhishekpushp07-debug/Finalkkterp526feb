@@ -29,6 +29,10 @@ def liability_expression():
 async def get_invoice(user, bill_id):
     row = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"], **external_bill_query()}, {"_id": 0})
     if not row:
+        from opening_adapters import opening_by_id, supplier_document, SUPPLIER_KINDS
+        entry = await opening_by_id(user["company_id"], bill_id, SUPPLIER_KINDS)
+        row = supplier_document(entry) if entry else None
+    if not row:
         raise HTTPException(404, "External invoice not found")
     assert_site_access(user, row["site_id"])
     return row
@@ -79,13 +83,19 @@ async def retention_timeline(user, bill, event_date, amount):
         {"$setWindowFields": {"sortBy": {"_id": 1}, "output": {"released": {"$sum": "$amount", "window": {"documents": ["unbounded", "current"]}}}}},
         {"$group": {"_id": None, "minimum": {"$min": "$released"}, "maximum": {"$max": "$released"}}},
         {"$project": {"_id": 0}}]
-    rows = await db.bills.aggregate(pipeline, maxTimeMS=10000).to_list(1)
+    collection = db.opening_balances if bill.get("source_opening_balance_id") else db.bills
+    rows = await collection.aggregate(pipeline, maxTimeMS=10000).to_list(1)
     if rows and (money(rows[0]["minimum"]) < 0 or money(rows[0]["maximum"]) > money(bill.get("retention_amount"))):
         raise HTTPException(409, "Release would exceed held retention on an effective date")
 
 
 async def allocation_timeline(user, bill_ids, proposed=(), exclude_payment_id=None, replacements=None):
     """Server-side daily capacity prefixes; future release cannot fund an earlier allocation."""
+    if not bill_ids:
+        return
+    from opening_supplier_timeline import check_opening_timeline
+    opening_ids = await check_opening_timeline(user, bill_ids, proposed, exclude_payment_id)
+    bill_ids = [bid for bid in bill_ids if bid not in opening_ids]
     if not bill_ids:
         return
     cid = user["company_id"]

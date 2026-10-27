@@ -1,0 +1,70 @@
+{
+  "summary": "Ran required backend regression pack (163-166 + 175 read-only + 168 unit) and connected opening journey suite; reproduced a critical opening post rollback with concrete backend RCA; validated opening balances UI load/navigation on desktop+mobile.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/opening-balances/{id}/post",
+        "issue": "Wallet opening post fails with 503 rollback. Backend log shows TypeError in opening_posting.post_native(): balance_of() called without required company_id at opening_posting.py:88.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/govt-receipts/{opening-id}/position",
+        "issue": "Returns 404 in connected opening run when upstream posting sequence breaks after wallet post failure (downstream symptom)."
+      },
+      {
+        "endpoint": "GET /api/roznamcha/ledger/{walletId}",
+        "issue": "opening_introduced remains 0 in test_07 because wallet opening post failed earlier; expected introduced carry is not applied."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Opening review -> specialised settlement",
+        "issue": "No specialised opening rows were discoverable on current opening register page payload (43 rows inspected), so specialised settlement widget actions could not be executed end-to-end from UI in this run.",
+        "affected_selectors": [
+          "[data-testid=\"specialised-opening-settlement\"]",
+          "[data-testid=\"opening-settlement-submit\"]"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration163_status_salary_readonly.py",
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/backend/tests/test_iteration165_remaining_reports_readonly.py",
+    "/app/backend/tests/test_iteration166_financial_sources_nonzero.py",
+    "/app/backend/tests/test_iteration175_targeted_manifest_reuse.py",
+    "/app/backend/tests/test_iteration168_purchase_item_reports_unit_local.py",
+    "/app/backend/tests/test_iteration167_opening_balances_connected.py",
+    "/app/test_reports/pytest/iteration169_regression_rerun.xml",
+    "/app/test_reports/pytest/iteration169_opening_connected.xml"
+  ],
+  "action_items": [
+    "Fix opening_posting wallet path to pass company_id into wallet_sources.balance_of(wallet, company_id).",
+    "Re-run /app/backend/tests/test_iteration167_opening_balances_connected.py after fix and validate downstream government/wallet bridge assertions.",
+    "Create/retain one deterministic IT169 specialised-opening cohort (supplier_retention/tax, salary_arrears, loan_interest_due/credit) so specialised settlement UI and native settlement workflows can be validated end-to-end repeatedly without replay side effects.",
+    "Continue report_175 coverage expansion: current file still shows 5 source-equation, 85 smoke-only, 85 unverified."
+  ],
+  "critical_code_review_comments": [
+    "opening_posting.py has a concrete runtime bug in wallet posting branch: balance_of signature changed to (wallet, company_id) but caller still invokes balance_of(source), causing transactional rollback.",
+    "Rollback wrapper correctly prevents partial writes (no partial funding), but error observability for API consumers remains generic 503; internal root cause only visible in backend logs.",
+    "ObjectId leakage was not observed in executed API responses in this run."
+  ],
+  "updated_files": [
+    "/app/test_reports/iteration_169.json"
+  ],
+  "success_rate": {
+    "backend": "95%",
+    "frontend": "80%"
+  },
+  "seed_data_creation": "No new seed/auth users/roles/grants created in this run.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Regression bundle requested by E1 passed fully (59/59). Connected opening suite had 3 failures tied to one root wallet-posting bug. UI opening page/login works on desktop and mobile; specialised settlement form could not be exercised because no specialised rows were present in current page payload.",
+  "rca of the issue": "Repro: run pytest /app/backend/tests/test_iteration167_opening_balances_connected.py. Failure starts at test_04 posting opening id 6a6666d7-f3f6-46f9-8ff1-7247d6663224 -> 503. Backend.err log: opening_posting.py line 88 invokes money(await balance_of(source) + entry['amount']); wallet_sources.balance_of requires (wallet, company_id), triggering TypeError: missing 1 required positional argument: 'company_id'. Because posting command rolls back atomically, no wallet opening is applied; subsequent govt position and wallet bridge assertions fail as downstream effects. Mitigation: call balance_of(source, cid) and rerun connected suite."
+}

@@ -57,6 +57,10 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
             "source_module": 1, "cost_basis": 1, "checked_status": 1}).to_list(None),
         reader.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None),
     )
+    if not item_ids and parties:
+        from opening_adapters import supplier_openings
+        carried = await supplier_openings(user, site_ids, end, [p["id"] for p in parties])
+        bills.extend(b for b in carried if not checked or checked == "all" or b["checked_status"] == checked)
     parent_query = {"company_id": user["company_id"], "bill_id": {"$in": [b["id"] for b in bills]}}
     releases, remittances = await asyncio.gather(
         reader.bill_retention_events.find({**parent_query, "effective_date": {"$lte": end}},

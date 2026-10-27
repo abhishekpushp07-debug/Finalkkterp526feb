@@ -1,4 +1,6 @@
 {
+  "GET /api/opening-balances/{entry_id}/position": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.opening_position"},
+  "POST /api/opening-balances/{entry_id}/settlements": {"kind":"business","permission":"masters.opening_balance.edit","legacy_permissions":[],"endpoint":"routers.opening_balances.settle_opening"},
   "GET /api/opening-balances/existing": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.legacy_openings"},
   "GET /api/opening-balances/export": {"kind":"business","permission":"masters.opening_balance.export","legacy_permissions":[],"endpoint":"routers.opening_balances.export_openings"},
   "GET /api/opening-balances/catalog": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.catalog"},

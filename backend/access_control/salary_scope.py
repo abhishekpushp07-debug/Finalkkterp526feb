@@ -54,8 +54,12 @@ def salary_payment_pipeline(user, query, requested=None):
             {"$match": {"company_id": user["company_id"], **scope,
                         "$expr": {"$eq": ["$id", "$$source"]}}}, {"$project": {"_id": 0, "id": 1}}
         ], "as": "_authorized_source"}},
-        {"$match": {"_authorized_source.0.id": {"$exists": True}}},
-        {"$unset": "_authorized_source"},
+        {"$lookup": {"from": "opening_balances", "let": {"source": "$slip_id"}, "pipeline": [
+            {"$match": {"company_id": user["company_id"], "kind": "salary_arrears", "status": "posted",
+                **site_scope(user, requested), "$expr": {"$eq": ["$id", "$$source"]}}},
+            {"$project": {"_id": 0, "id": 1}}], "as": "_opening_source"}},
+        {"$match": {"$or": [{"_authorized_source.0.id": {"$exists": True}}, {"_opening_source.0.id": {"$exists": True}}]}},
+        {"$unset": ["_authorized_source", "_opening_source"]},
     ]
 
 

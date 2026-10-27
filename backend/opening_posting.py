@@ -15,7 +15,7 @@ async def validate_post(user, entry):
     source, sid = await resolve(user, entry, writing=True)
     cid, kind = user["company_id"], entry["kind"]
     duplicate = {"company_id": cid, "kind": kind, "entity_id": source["id"], "status": "posted"}
-    if kind in ("stock", "government", "staff_advance"):
+    if kind in ("stock", "government", "staff_advance", "supplier_retention", "supplier_tax", "salary_arrears"):
         duplicate["site_id"] = sid
     if kind == "stock":
         duplicate["wp_stage_id"] = entry.get("wp_stage_id")
@@ -25,8 +25,24 @@ async def validate_post(user, entry):
         raise HTTPException(409, "This source already has a posted opening; a second opening would double-count it")
     if kind in ("bank", "wallet", "party") and (source.get("opening_balance") or source.get("opening_events")):
         raise HTTPException(409, "An existing master opening already owns this balance; it will not be overwritten or added twice")
-    if kind == "party" and source.get("party_type") not in await get_payable_party_types(cid):
+    if kind in ("party", "supplier_retention", "supplier_tax") and source.get("party_type") not in await get_payable_party_types(cid):
         raise HTTPException(409, "Use the native staff, loan or government opening for this party; generic openings support supplier/labour/subcontract balances")
+    if kind.startswith("loan_interest_"):
+        if source.get("interest_contract_version") != 2 or entry["effective_date"] < source["start_date"]:
+            raise HTTPException(409, "Use a version-2 loan and a carry-forward date on/after its start")
+        if await db.loan_payments_v2.find_one({"company_id": cid, "loan_id": source["id"]}, {"_id": 0, "id": 1}):
+            raise HTTPException(409, "Record interest carry-forwards before settling this loan; prior payments cannot be reallocated")
+        from loan_positions import loan_position
+        from datetime import date, timedelta
+        before = (date.fromisoformat(entry["effective_date"]) - timedelta(days=1)).isoformat()
+        if (await loan_position(source, before))["stats"]["interest_accrued_total"]:
+            raise HTTPException(409, "This loan already accrues before the proposed cutover; use its true cutover date to avoid double interest")
+    if kind == "salary_arrears":
+        if not source.get("masters_party_id"):
+            raise HTTPException(409, "Link the payroll staff to its staff party first")
+        if await db.salary_slips.find_one({"company_id": cid, "staff_id": source["id"],
+                "salary_date": {"$lt": entry["effective_date"]}}, {"_id": 0, "id": 1}):
+            raise HTTPException(409, "Earlier payroll already exists; reconcile its arrears rather than import a second balance")
     if kind == "stock":
         existing = await db.inventory_stock.find_one({"company_id": cid, "site_id": sid, "item_id": source["id"], "wp_stage_id": entry.get("wp_stage_id")}, {"_id": 0})
         if existing and (existing.get("quantity") or existing.get("value")):
@@ -56,6 +72,12 @@ async def post_native(user, entry, source):
     signed = -entry["amount"] if kind in ("party", "bank") and entry["direction"] == "debit" else entry["amount"]
     event = {"source_id": entry["id"], "effective_date": entry["effective_date"], "amount": signed}
     fields = {"source_opening_balance_id": entry["id"], "opening_events": [event], "updated_at": now}
+    if kind.startswith("loan_interest_"):
+        await db.loans_v2.update_one({"company_id": cid, "id": source["id"]}, {"$push": {
+            "interest_openings": {"source_id": entry["id"], "kind": kind, "effective_date": entry["effective_date"], "amount": entry["amount"]}}})
+        return source["id"]
+    if kind in ("supplier_retention", "supplier_tax", "salary_arrears"):
+        return entry["id"]
     if kind in ("bank", "wallet", "party", "loan", "fd"):
         if kind in ("bank", "wallet", "party"):
             fields.update(opening_balance=entry["amount"], opening_balance_date=entry["effective_date"])
@@ -63,7 +85,7 @@ async def post_native(user, entry, source):
             fields["opening_balance"] = signed
         if kind == "wallet":
             from wallet_sources import balance_of
-            fields.update(opening_date=entry["effective_date"], current_balance=money(await balance_of(source) + entry["amount"]))
+            fields.update(opening_date=entry["effective_date"], current_balance=money(await balance_of(source, cid) + entry["amount"]))
         if kind == "party":
             fields.update(opening_balance_type="dr" if signed < 0 else "cr", assigned_site_id=entry["site_id"])
         if kind == "loan":

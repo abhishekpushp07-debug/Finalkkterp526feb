@@ -33,7 +33,7 @@ async def resolve(user, entry, writing=False):
         sid = entry.get("site_id") or source.get("assigned_site_id")
         if not sid:
             raise HTTPException(400, "Select the original site for this opening")
-        if entry["kind"] == "party" and source.get("assigned_site_id") not in (None, "", sid):
+        if entry["kind"] in ("party", "supplier_retention", "supplier_tax") and source.get("assigned_site_id") not in (None, "", sid):
             raise HTTPException(400, "Party opening must use its assigned site")
     if sid:
         assert_site_access(user, sid)

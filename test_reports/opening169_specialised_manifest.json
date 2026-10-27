@@ -1,0 +1,21 @@
+{
+  "tag": "IT169SP-0c5acf",
+  "project_id": "c6ce82ac-e9f2-4599-941f-56d730f20ba1",
+  "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+  "supplier_id": "9e8720d1-09ac-4746-ad15-c068a02a8a12",
+  "staff_party_id": "0ba4989e-d53e-4fa0-b450-251222353f08",
+  "salary_staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+  "bank_id": "bcb9cc5e-3277-405b-b775-279366d36e3b",
+  "loan_id": "161264a9-a500-4b26-b822-e90483127a52",
+  "openings": {
+    "bank": "cf70ceef-9202-41eb-a7df-56c9b0ae6bc4",
+    "loan": "ab9cd753-90db-4ccf-a5dc-dc4ed198fa9f",
+    "supplier_retention": "6c27a93d-c9f8-4018-b390-92adc9e11ea4",
+    "supplier_tax": "08a670b8-d6f1-42ea-ab34-ed89eac429b3",
+    "salary_arrears": "b3d07041-113c-4a12-a1ed-4fcdaa267d55",
+    "loan_interest_due": "380cfafe-4778-459b-b071-746cb0fd7f18",
+    "loan_interest_credit": "abd4bc36-3e70-475e-a18b-8ddc688d2579"
+  },
+  "settlements": {},
+  "reuse": true
+}

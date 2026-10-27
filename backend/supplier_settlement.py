@@ -54,7 +54,11 @@ async def allocated_by_bill(company_id, bill_ids, *, exclude_payment_id=None, as
             "pipeline": [{"$match": {"company_id": company_id, "$expr": {"$and": [
                 {"$eq": ["$id", "$$bill"]}, {"$eq": ["$site_id", "$$site"]}, {"$eq": ["$party_id", "$$party"]}]}}},
                 {"$project": {"_id": 0, "id": 1}}, {"$limit": 1}], "as": "_invoice_source"}},
-        {"$match": {"_invoice_source.0.id": {"$exists": True}}},
+        {"$lookup": {"from": "opening_balances", "let": {"source": "$allocations.bill_id", "site": "$site_id", "party": "$party_id"}, "pipeline": [
+            {"$match": {"company_id": company_id, "kind": "supplier_retention", "status": "posted", "$expr": {"$and": [
+                {"$eq": ["$id", "$$source"]}, {"$eq": ["$site_id", "$$site"]}, {"$eq": ["$entity_id", "$$party"]}]}}},
+            {"$project": {"_id": 0, "id": 1}}], "as": "_opening_source"}},
+        {"$match": {"$or": [{"_invoice_source.0.id": {"$exists": True}}, {"_opening_source.0.id": {"$exists": True}}]}},
         {"$group": {"_id": "$allocations.bill_id", "paid": {"$sum": "$allocations.amount"}}},
         {"$project": {"_id": 0, "bill_id": "$_id", "paid": 1}},
     ], maxTimeMS=10000).to_list(len(bill_ids))
@@ -75,6 +79,8 @@ async def resolve_allocations(user, payment, requested=None, references=None, ex
         return []
     bills = await db.bills.find({"company_id": user["company_id"], "id": {"$in": ids},
                                 **external_bill_query()}, {"_id": 0}).to_list(100)
+    from opening_adapters import supplier_openings
+    bills.extend(await supplier_openings(user, source_ids=ids))
     if len(bills) != len(ids):
         raise HTTPException(400, "One or more invoices are unavailable or are internal transfer vouchers")
     for bill in bills:

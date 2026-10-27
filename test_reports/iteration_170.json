@@ -1,0 +1,39 @@
+{
+  "summary": "Executed focused backend+frontend validation for new specialised opening kinds using dedicated reusable XX0000 cohort; all required creation, settlement, position, cash-bridge, and UI review flows passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration170_specialised_openings.py",
+    "/app/test_reports/pytest/iteration170_specialised.xml",
+    "/app/test_reports/opening169_specialised_manifest.json"
+  ],
+  "action_items": [
+    "Optional: main agent can independently re-run pytest file and open /settings/opening-balances?source_id=<id> links from manifest for confirmation."
+  ],
+  "critical_code_review_comments": [
+    "No new critical runtime/API defects were reproduced in the specialised opening pathways under this cohort.",
+    "Opening settlement contracts correctly enforce release-before-pay and overpay/refund rejection in tested scenarios.",
+    "Loan opening credit remained calculation-only for cash stats in tested flows (interest_paid_total reflected real net cash only)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration170_specialised_openings.py",
+    "/app/test_reports/opening169_specialised_manifest.json",
+    "/app/test_reports/iteration_170.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "Created dedicated IT169SP specialised cohort in XX0000 (fresh project/site/supplier/staff-party+salary-staff/bank/lender/loan) and persisted IDs in /app/test_reports/opening169_specialised_manifest.json for reuse; no auth/grant changes.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Reuse opening169_specialised_manifest.json as primary cohort. Test file is rerun-safe (does not recreate fixture when manifest exists). Current validated cash bridge for this cohort: 9795. Tested specialised opening IDs are stored under manifest.openings.",
+  "rca of the issue": "No blocking failures observed in this run."
+}

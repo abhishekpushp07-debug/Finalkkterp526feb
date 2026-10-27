@@ -1,17 +1,13 @@
 {
   "summary": {
     "total_entries": 175,
+    "mapped_routes": 175,
+    "unmapped_entries": 0,
+    "http_smoke_only": 155,
     "source_equation_verified": 5,
-    "http_smoke_only": 85,
-    "unverified": 85,
-    "generated_on": "2026-10-27",
-    "notes": [
-      "Mappings rely on current /api/simple-reports/catalog and /api/reports/catalog plus explicit aliases.",
-      "Status source_equation_verified is limited to IDs covered by targeted pytest assertions this run.",
-      "Final main-agent verification: Q03/Q04 use the existing PHAUD120 billed journey, not the invoice-free opening site. Q11/Q25 separately verify DR70 opening and PHAUD120 retention100/tax20. Incorrect mixed-fixture assertions were corrected without modifying source history.",
-      "F10 has a verified1000 opening +120 cash credits -40 cash debits =1080 source balance; V38/V48 remain smoke-only with concrete party_id.",
-      "I14/J33/V43 were incorrectly promoted by shape-only assertions and are conservatively smoke-only. Prior163-166 regressions are not comprehensively mapped into this current-round inventory. No full175-report certification is claimed."
-    ]
+    "source_equation_partial": 15,
+    "unverified": 0,
+    "note": "All routes mapped and JSON-smoke tested. Historical5 equation records retained;15 scoped equation evidence records are PARTIAL, not full certification. All175 certification remains incomplete."
   },
   "entries": [
     {
@@ -19,10 +15,21 @@
       "sheet_name": "Supplier Due Summary",
       "mapped_route": "/api/simple-reports/suppliers/due-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Due Summary\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"coverage\":{\"population\":\"External invoices and source-linked settlements; inactive parties retained\",\"opening_basis\":\"Recorded company opening, attributed only to its assigned s"
       }
     },
     {
@@ -30,10 +37,21 @@
       "sheet_name": "Supplier Transactions",
       "mapped_route": "/api/simple-reports/suppliers/transactions",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Source Ledger\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Chronological per supplier/site liability, held retention, tax and advance. Allocations/releases are not cash; tax remittance is not supplier cash settlement. Current recorded source history only.\",\"period\":{\""
       }
     },
     {
@@ -44,7 +62,18 @@
       "evidence": "test_iteration175_targeted_manifest_reuse::test_07 retained PHAUD120 amount1000/header bridge; local iteration168 unit equations for conversion, units and incomplete values",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Invoice Item Spend\",\"report_contract\":\"source-positions-v165\",\"basis\":\"External billed line values only. Unbilled receipts separate. Different items/units/rate bases not pooled; weighted rate uses compatible quantity. Header bridge covers full invoices, not an arbitrary allo"
       }
     },
     {
@@ -55,7 +84,18 @@
       "evidence": "test_iteration175_targeted_manifest_reuse::test_07 retained source rate1000; local iteration168 weighted, zero-rate, missing-value and unit-separation equations",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Comparable Purchase Rates\",\"report_contract\":\"source-positions-v165\",\"basis\":\"External billed line values only. Unbilled receipts separate. Different items/units/rate bases not pooled; weighted rate uses compatible quantity. Header bridge covers full invoices, not an arbitra"
       }
     },
     {
@@ -63,10 +103,21 @@
       "sheet_name": "Supplier Unchecked List",
       "mapped_route": "/api/simple-reports/suppliers/unchecked",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"table\":[{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"supplier\":\"IT169SP-0c5acf Lender\",\"type\":\"Payment\",\"amount\":-40.0,\"status\":\"unchecked\"},{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"supplier\":\"IT169SP-0c5acf Lender\",\"type\":\"Payment\",\"amount\":50.0,\"status\":\"unchecked\"},{\"date\":\"2033"
       }
     },
     {
@@ -74,10 +125,21 @@
       "sheet_name": "Site Money Snapshot",
       "mapped_route": "/api/simple-reports/sites/money-snapshot",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"received\":0,\"paid\":190.0,\"due\":-190.0,\"net\":-190.0},\"table\":[{\"site\":\"IT169SP-0c5acf Site\",\"received\":0,\"paid\":190.0,\"due\":-190.0,\"net\":-190.0,\"unchecked\":0}]}"
       }
     },
     {
@@ -85,10 +147,21 @@
       "sheet_name": "Site Cost Split",
       "mapped_route": "/api/simple-reports/sites/cost-split",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"material\":0,\"labour\":0,\"subcontract\":0,\"other\":0},\"table\":[]}"
       }
     },
     {
@@ -96,10 +169,21 @@
       "sheet_name": "Site Material Summary",
       "mapped_route": "/api/simple-reports/sites/material-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"total_items\":0,\"total_value\":0,\"low_stock\":0},\"table\":[]}"
       }
     },
     {
@@ -107,10 +191,21 @@
       "sheet_name": "Site Due Snapshot",
       "mapped_route": "/api/simple-reports/sites/due-snapshot",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"table\":[{\"site\":\"IT169SP-0c5acf Site\",\"suppliers_due\":-60.0,\"labour_due\":0,\"subcontract_due\":0,\"total_due\":-60.0}]}"
       }
     },
     {
@@ -118,10 +213,21 @@
       "sheet_name": "Site Unchecked Control",
       "mapped_route": "/api/simple-reports/sites/unchecked-control",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"table\":[{\"site\":\"IT169SP-0c5acf Site\",\"challans\":0,\"bills\":0,\"payments\":4,\"inventory\":0,\"total\":4}]}"
       }
     },
     {
@@ -132,7 +238,18 @@
       "evidence": "test_iteration175_targeted_manifest_reuse::test_08 DR70 source separate from PHAUD120 retention100/tax20/payable-now0; correct date_from/date_to parameters",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Native Outstanding Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01"
       }
     },
     {
@@ -140,10 +257,21 @@
       "sheet_name": "Party Transactions",
       "mapped_route": "/api/simple-reports/people/transactions",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"table\":[{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"party\":\"IT169SP-0c5acf Lender\",\"bill\":0,\"payment\":-40.0,\"checked\":\"unchecked\"},{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"party\":\"IT169SP-0c5acf Lender\",\"bill\":0,\"payment\":50.0,\"checked\":\"unchecked\"},{\"date\":\"2033-01-03\",\"site\":\"IT"
       }
     },
     {
@@ -151,10 +279,21 @@
       "sheet_name": "Staff Salary & Advance",
       "mapped_route": "/api/simple-reports/people/staff-advance",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"total_salary\":3922.0,\"total_advance_given\":850.0,\"total_advance_pending\":40.0},\"table\":[{\"staff\":\"Unknown\",\"salary_paid\":990.0,\"advance_given\":0,\"advance_pending\":0,\"last_payment\":\"2026-12-10\",\"site\":\"CJ-LOAN-MATH-2026-SITE\"},{\"staff\":\"Unknown\",\"salary_paid\":989.99,\"advance_given\":0,\"adva"
       }
     },
     {
@@ -162,10 +301,21 @@
       "sheet_name": "Labour/Subcontract Summary",
       "mapped_route": "/api/simple-reports/people/labour-subcontract",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Labour/Subcontract Summary\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"coverage\":{\"population\":\"External invoices and source-linked settlements; inactive parties retained\",\"opening_basis\":\"Recorded company opening, attributed only to its assi"
       }
     },
     {
@@ -173,10 +323,21 @@
       "sheet_name": "Lender & Interest",
       "mapped_route": "/api/simple-reports/people/lender-interest",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Loan Source Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Value-dated native principal and interest pools. Principal/prepaid are not cost; historical closed loans retained; forecasts not summed as earned expense.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sect"
       }
     },
     {
@@ -184,10 +345,21 @@
       "sheet_name": "Company Money Summary",
       "mapped_route": "/api/simple-reports/company/money-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"total_received\":0,\"total_paid\":190.0,\"total_due\":-190.0,\"bank_balance\":148950.0,\"cash_balance\":0},\"table\":[{\"site\":\"IT169SP-0c5acf Site\",\"received\":0,\"paid\":190.0,\"due\":-190.0,\"net\":-190.0,\"unchecked\":0}]}"
       }
     },
     {
@@ -195,10 +367,21 @@
       "sheet_name": "Simple Gross Profit",
       "mapped_route": "/api/simple-reports/company/gross-profit",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"revenue\":0,\"direct_cost\":0,\"gross_profit\":0},\"table\":[],\"note\":\"Expense = Supplier Bills (accrual) + Non-supplier Payments (cash) + Daily Kharch. Challans excluded.\"}"
       }
     },
     {
@@ -206,10 +389,21 @@
       "sheet_name": "Simple Net Profit",
       "mapped_route": "/api/simple-reports/company/net-profit",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"gross_profit\":0.0,\"overhead\":0.0,\"interest\":2.65,\"net_profit\":-2.65},\"table\":[{\"item\":\"Revenue (Net Receipts)\",\"amount\":0},{\"item\":\"Supplier Bills (Accrual)\",\"amount\":0},{\"item\":\"Non-supplier Payments (Cash)\",\"amount\":0},{\"item\":\"Direct Cost\",\"amount\":0},{\"item\":\"Gross Profit\",\"amount\":0."
       }
     },
     {
@@ -217,10 +411,21 @@
       "sheet_name": "Where Money Went",
       "mapped_route": "/api/simple-reports/company/where-money-went",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"grand_total\":120.0,\"categories\":1},\"table\":[{\"cost_head\":\"Salaries\",\"amount\":120.0,\"sites_count\":1,\"unchecked\":0.0}]}"
       }
     },
     {
@@ -228,21 +433,43 @@
       "sheet_name": "Cashflow Simple",
       "mapped_route": "/api/simple-reports/company/cashflow",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"money_in\":0,\"money_out\":180.0,\"net_cash\":-180.0,\"govt_receipts\":0,\"other_income\":0},\"table\":[{\"item\":\"Govt Receipts (Net)\",\"category\":\"Cash In\",\"amount\":0},{\"item\":\"Other Income Received\",\"category\":\"Cash In\",\"amount\":0},{\"item\":\"Payments to Parties\",\"category\":\"Cash Out\",\"amount\":60.0},{"
       }
     },
     {
       "id": "Q21",
       "sheet_name": "Detailed Company Analysis",
-      "mapped_route": "/api/simple-reports/company/money-summary",
+      "mapped_route": "/api/simple-reports/company/detailed-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Company Analysis \u2014 KPIs + Site Summary\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"site_count\":1,\"kpis\":[{\"no\":1,\"group\":\"Revenue\",\"label\":\"Gross Govt Receipt\",\"value\":0,\"type\":\"currency\",\"drilldown_type\":\"revenue_gross\",\"details\":{\"formula\":\"SUM(gross_amount) from Govt Receip"
       }
     },
     {
@@ -250,10 +477,21 @@
       "sheet_name": "Payment Summary",
       "mapped_route": "/api/simple-reports/payments/summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"total_paid\":190.0,\"unchecked_paid\":190.0,\"count\":4,\"avg_payment\":48.0,\"bank_paid\":190.0,\"cash_paid\":0},\"table\":[{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"paid_to\":\"IT169SP-0c5acf Lender\",\"type\":\"loan_repayment\",\"amount\":-40.0,\"status\":\"unchecked\"},{\"date\":\"2033-01-04\",\"site\":\"IT1"
       }
     },
     {
@@ -261,10 +499,21 @@
       "sheet_name": "Payments by Bank",
       "mapped_route": "/api/simple-reports/payments/by-bank",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"table\":[{\"bank_account\":\"IT169SP-0c5acf Bank - 8616\",\"paid\":190.0,\"count\":4,\"largest\":120.0,\"last_date\":\"2033-01-04\",\"unchecked\":4}]}"
       }
     },
     {
@@ -272,10 +521,21 @@
       "sheet_name": "Payments by Party Type",
       "mapped_route": "/api/simple-reports/payments/by-party-type",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"tiles\":{\"lender_paid\":10.0,\"staff_paid\":120.0,\"supplier_paid\":60.0},\"table\":[{\"party_type\":\"Staff\",\"paid\":120.0,\"count\":1,\"top_party\":\"IT169SP-0c5acf Staff Party\",\"top_site\":\"IT169SP-0c5acf Site\",\"unchecked\":120.0},{\"party_type\":\"Supplier\",\"paid\":60.0,\"count\":1,\"top_party\":\"IT169SP-0c5acf Supplier"
       }
     },
     {
@@ -286,7 +546,18 @@
       "evidence": "test_iteration175_targeted_manifest_reuse::test_08 separate retained opening and invoice settlement source equations",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Due vs Paid \u2014 Source Settlement Bridge\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"coverage\":{\"population\":\"External invoices and source-linked settlements; inactive parties retained\",\"opening_basis\":\"Recorded company opening, attrib"
       }
     },
     {
@@ -294,10 +565,21 @@
       "sheet_name": "Recent Payments",
       "mapped_route": "/api/simple-reports/payments/recent",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"table\":[{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"paid_to\":\"IT169SP-0c5acf Lender\",\"type\":\"Loan Repayment\",\"amount\":-40.0,\"mode\":\"Bank\",\"status\":\"unchecked\"},{\"date\":\"2033-01-04\",\"site\":\"IT169SP-0c5acf Site\",\"paid_to\":\"IT169SP-0c5acf Lender\",\"type\":\"Loan Repayment\",\"amount\":50.0,\"mode\":\"B"
       }
     },
     {
@@ -305,10 +587,21 @@
       "sheet_name": "Financial Summary Dashboard",
       "mapped_route": "/api/reports/financial/summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Financial Summary Dashboard\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"overview\":{\"revenue\":0,\"revenue_basis\":\"net\",\"supplier_bills_expense\":0,\"non_supplier_payments_expense\":0,\"daily_kharch\":0,\"total_expense\":0.0,\"gross_profit\":0.0,\"net_profit\":0.0,\"total_payment"
       }
     },
     {
@@ -316,10 +609,21 @@
       "sheet_name": "Bills Analysis",
       "mapped_route": "/api/reports/financial/bills-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Bills Analysis Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_bills\":0,\"external_bills_total\":0,\"internal_transfers\":0,\"avg_bill\":0,\"total_tax\":0,\"subtotal\":0},\"by_type\":[],\"by_party\":[],\"by_site\":[],\"checked_status\":{\"checked\":0,\"unchecked\":0}"
       }
     },
     {
@@ -327,10 +631,21 @@
       "sheet_name": "Payments Analysis",
       "mapped_route": "/api/reports/financial/payments-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Payments Analysis Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_payments\":4,\"total_amount\":190.0,\"avg_payment\":47.5},\"by_type\":[{\"type\":\"loan_repayment\",\"count\":2,\"amount\":10.0},{\"type\":\"staff_salary\",\"count\":1,\"amount\":120.0},{\"type\":\"supplie"
       }
     },
     {
@@ -338,10 +653,21 @@
       "sheet_name": "Govt Receipts Analysis",
       "mapped_route": "/api/reports/financial/receipts-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Government Receipt Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Original classified receipt plus dated settlement/reversal; mirror receipts excluded. Known amounts and missing classifications remain separate.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"section"
       }
     },
     {
@@ -349,10 +675,21 @@
       "sheet_name": "Expenses Analysis",
       "mapped_route": "/api/reports/financial/expenses-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Operational Expenses Analysis\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_amount\":120.0,\"dk_total\":0,\"salary_total\":120.0,\"roznamcha_total\":0,\"p2_commission\":0,\"bg_charges\":0,\"interest_accrued\":0.0},\"by_category\":[{\"category\":\"Salary (Module)\",\"cou"
       }
     },
     {
@@ -360,10 +697,21 @@
       "sheet_name": "Cash Flow Statement",
       "mapped_route": "/api/reports/financial/cash-flow",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Cash Flow Statement\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_inflow\":0,\"total_outflow\":310.0,\"net_flow\":-310.0},\"inflows\":{\"govt_receipts\":0,\"other_income\":0},\"outflows\":{\"payments_to_parties\":190.0,\"by_party_type\":{\"lender\":10.0,\"staff\":120.0,\""
       }
     },
     {
@@ -371,10 +719,21 @@
       "sheet_name": "Profitability Analysis",
       "mapped_route": "/api/reports/financial/profitability",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Profitability Analysis\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_income\":0,\"net_govt_receipt\":0,\"other_income\":0,\"supplier_bills\":0,\"non_supplier_payments\":0,\"daily_kharch\":0,\"salary\":0.0,\"interest\":0.0,\"bg_charges\":0,\"other_expense\":0.0,\"total_e"
       }
     },
     {
@@ -382,10 +741,21 @@
       "sheet_name": "Tax Summary",
       "mapped_route": "/api/reports/financial/tax-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Tax Source Bridge\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Purchase documentary tax, supplier withholding liability and government recoverable assets/permanent deductions are separate; not statutory eligibility or filing certification.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\""
       }
     },
     {
@@ -396,7 +766,18 @@
       "evidence": "test_iteration175_targeted_manifest_reuse::test_03 opening1000+credits120-debits40=1080, including real staff refund and no fabricated opening cash flow",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Site Bank Movements\",\"basis\":\"site_allocated_movements_not_bank_balance\",\"sections\":{\"by_bank\":[{\"bank_name\":\"IT169SP-0c5acf Bank\",\"opening_movements\":0,\"credits\":40.0,\"debits\":245.0,\"net_movements\":-205.0}],\"summary\":{\"net_movements\":-205.0},\"note\":\"Assigned-site movements only; com"
       }
     },
     {
@@ -404,10 +785,21 @@
       "sheet_name": "Outstanding Payables",
       "mapped_route": "/api/reports/financial/outstanding-payables",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Native Outstanding Payables\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-"
       }
     },
     {
@@ -415,10 +807,21 @@
       "sheet_name": "Outstanding Receivables",
       "mapped_route": "/api/reports/financial/outstanding-receivables",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Native Outstanding Receivables\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-"
       }
     },
     {
@@ -426,10 +829,21 @@
       "sheet_name": "Stock Summary",
       "mapped_route": "/api/reports/inventory/stock-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Stock Summary Report\",\"sections\":{\"overview\":{\"total_items\":0,\"total_value\":0,\"low_stock\":0,\"zero_stock\":0},\"by_site\":[],\"low_stock_items\":[],\"high_value\":[],\"insights\":[\"Inventory value: \u20b90\",\"0 items below min stock\",\"0 items out of stock\"]}}"
       }
     },
     {
@@ -437,10 +851,21 @@
       "sheet_name": "Stock Movement",
       "mapped_route": "/api/reports/inventory/movement-summary",
       "verification": "http_smoke_only",
-      "evidence": "HTTP2xx; native stock8/value80 verified separately, not a full assertion of this report's movement equation",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Stock Movement Summary\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_transactions\":0,\"inward\":0,\"outward\":0,\"inward_value\":0,\"outward_value\":0},\"by_type\":[],\"monthly_trend\":[],\"insights\":[\"0 transactions in period\",\"Inward: 0 | Outward: 0\"]}}"
       }
     },
     {
@@ -448,10 +873,21 @@
       "sheet_name": "GRN Register",
       "mapped_route": "/api/reports/inventory/grn-register",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"GRN Register\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_grns\":0,\"total_amount\":0},\"by_supplier\":[],\"register\":[],\"insights\":[\"0 GRNs worth \u20b90\"]}}"
       }
     },
     {
@@ -459,10 +895,21 @@
       "sheet_name": "Consumption Analysis",
       "mapped_route": "/api/reports/inventory/consumption-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Consumption Analysis\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_consumption\":0,\"total_amount\":0},\"by_site\":[],\"monthly_trend\":[],\"insights\":[\"0 consumption entries worth \u20b90\"]}}"
       }
     },
     {
@@ -470,10 +917,21 @@
       "sheet_name": "Transfer Register",
       "mapped_route": "/api/reports/inventory/transfer-register",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Stock Transfer Register\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_transfers\":0,\"total_amount\":0},\"register\":[],\"insights\":[\"0 transfers worth \u20b90\"]}}"
       }
     },
     {
@@ -481,10 +939,21 @@
       "sheet_name": "Reorder Analysis",
       "mapped_route": "/api/reports/inventory/reorder-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Reorder Analysis\",\"sections\":{\"summary\":{\"total_items\":0,\"items_to_reorder\":0,\"reorder_value\":0},\"items_to_reorder\":[],\"insights\":[\"0 items need reordering\"]}}"
       }
     },
     {
@@ -492,10 +961,21 @@
       "sheet_name": "ABC Analysis",
       "mapped_route": "/api/reports/inventory/abc-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"ABC Analysis\",\"sections\":{\"summary\":{\"total_value\":0,\"a_count\":0,\"a_value\":0,\"b_count\":0,\"b_value\":0,\"c_count\":0,\"c_value\":0},\"category_a\":[],\"category_b\":[],\"category_c\":[],\"insights\":[\"A items: 0 (0%) = 70% value\",\"B items: 0 = 20% value\",\"C items: 0 = 10% value\"]}}"
       }
     },
     {
@@ -503,10 +983,21 @@
       "sheet_name": "Dead Stock",
       "mapped_route": "/api/reports/inventory/dead-stock",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Dead Stock Analysis\",\"sections\":{\"summary\":{\"total_dead_items\":0,\"dead_stock_value\":0},\"dead_items\":[],\"insights\":[\"0 items with no movement in 90 days\",\"Value locked: \u20b90\"]}}"
       }
     },
     {
@@ -514,10 +1005,21 @@
       "sheet_name": "Rate Variance",
       "mapped_route": "/api/reports/inventory/rate-variance",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Purchase Rate Variance\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"items_tracked\":0,\"items_with_variance\":0},\"by_item\":[],\"insights\":[\"0 items with rate variance detected\"]}}"
       }
     },
     {
@@ -525,10 +1027,21 @@
       "sheet_name": "Supplier-wise Purchase",
       "mapped_route": "/api/reports/inventory/supplier-wise-purchase",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier-wise Purchase Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_suppliers\":0,\"total_amount\":0},\"by_supplier\":[],\"insights\":[\"Purchased from 0 suppliers worth \u20b90\"]}}"
       }
     },
     {
@@ -536,10 +1049,21 @@
       "sheet_name": "Site-wise Stock",
       "mapped_route": "/api/reports/inventory/site-wise-stock",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Site-wise Stock Report\",\"sections\":{\"summary\":{\"total_sites\":0,\"total_value\":0},\"by_site\":[],\"insights\":[\"Stock across 0 sites worth \u20b90\"]}}"
       }
     },
     {
@@ -547,10 +1071,21 @@
       "sheet_name": "Expiry Tracking",
       "mapped_route": "/api/reports/inventory/expiry-tracking",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Material Expiry Tracking\",\"sections\":{\"summary\":{\"total_tracked\":0,\"expiring_soon\":0,\"expired\":0},\"items\":[],\"insights\":[\"Expiry tracking available for items with expiry dates configured\"]}}"
       }
     },
     {
@@ -558,10 +1093,21 @@
       "sheet_name": "Project Overview",
       "mapped_route": "/api/reports/projects/overview",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Project Overview Dashboard\",\"sections\":{\"summary\":{\"total_projects\":1,\"active_sites\":1,\"total_work_orders\":0},\"projects\":[{\"id\":\"c6ce82ac-e9f2-4599-941f-56d730f20ba1\",\"name\":\"IT169SP-0c5acf Project\",\"client\":null,\"work_order\":null,\"spent\":0,\"received\":0,\"sites\":1,\"status\":\"active\"}],"
       }
     },
     {
@@ -569,10 +1115,21 @@
       "sheet_name": "Site Performance",
       "mapped_route": "/api/reports/projects/site-performance",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Site Performance Report (Corrected)\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_sites\":1,\"best_site\":\"IT169SP-0c5acf Site\"},\"by_site\":[{\"name\":\"IT169SP-0c5acf Site\",\"revenue\":0,\"supplier_bills\":0,\"non_supplier_payments\":0,\"daily_kharch\":0,\"total_ex"
       }
     },
     {
@@ -580,10 +1137,21 @@
       "sheet_name": "Cost Analysis",
       "mapped_route": "/api/reports/projects/cost-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Project Cost Analysis\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_bills\":0,\"total_expenses\":0,\"total_cost\":0},\"by_bill_type\":[],\"by_expense_category\":[],\"insights\":[\"Total cost: \u20b90 (site_transfer_bills excluded, salary from Salary Module)\"]}}"
       }
     },
     {
@@ -591,10 +1159,21 @@
       "sheet_name": "Progress Tracking",
       "mapped_route": "/api/reports/projects/progress-tracking",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Project Progress Tracking\",\"sections\":{\"summary\":{\"total_projects\":1},\"projects\":[{\"project\":\"IT169SP-0c5acf Project\",\"work_order\":null,\"billed_to_govt\":0,\"completion_pct\":0}],\"insights\":[\"1 projects tracked\"]}}"
       }
     },
     {
@@ -602,10 +1181,21 @@
       "sheet_name": "Resource Utilization",
       "mapped_route": "/api/reports/projects/resource-utilization",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Resource Utilization\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"cash_total\":190.0,\"accrual_total\":0},\"cash_basis\":{\"note\":\"Payments made (cash outflow)\",\"labour\":0,\"subcontractor\":0,\"material_supplier\":60.0,\"total\":190.0,\"source\":\"payments.amount\"},\"acc"
       }
     },
     {
@@ -613,10 +1203,21 @@
       "sheet_name": "Material vs Budget",
       "mapped_route": "/api/reports/projects/material-consumption-vs-budget",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Material Consumption vs Budget\",\"sections\":{\"summary\":{\"projects_analyzed\":1,\"total_material_cost\":0,\"source_note\":\"bills.grand_total WHERE bill_type=supplier_bill (canonical P&L). NOT challans.\"},\"by_project\":[{\"project\":\"IT169SP-0c5acf Project\",\"work_order\":null,\"material_cost\":0,\""
       }
     },
     {
@@ -624,10 +1225,21 @@
       "sheet_name": "Labour Analysis",
       "mapped_route": "/api/reports/projects/labour-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Labour Analysis\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_payments\":0,\"total_amount\":0},\"by_contractor\":[],\"monthly_trend\":[],\"insights\":[\"\u20b90 paid across 0 labour payments\"]}}"
       }
     },
     {
@@ -635,10 +1247,21 @@
       "sheet_name": "Equipment Utilization",
       "mapped_route": "/api/reports/projects/equipment-utilization",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Equipment Utilization\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_equipment\":0,\"equipment_expenses\":0},\"equipment_list\":[],\"insights\":[\"0 equipment tracked\"]}}"
       }
     },
     {
@@ -646,10 +1269,21 @@
       "sheet_name": "Subcontractor Performance",
       "mapped_route": "/api/reports/projects/subcontractor-performance",
       "verification": "http_smoke_only",
-      "evidence": "Native response contract asserted; nonzero subcontractor-specific fixture coverage pending",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Subcontractor Financial Positions\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"payable_now\":0,\"held_retention\":0,\"supplier_liability\":0,\"tax_due\":0,\"unapplied_advance\":0,\"net_position\":0},\"coverage\":{\"population\":\"Extern"
       }
     },
     {
@@ -657,10 +1291,21 @@
       "sheet_name": "Daily Progress",
       "mapped_route": "/api/reports/projects/daily-progress",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-27\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
       }
     },
     {
@@ -668,10 +1313,21 @@
       "sheet_name": "Weekly Summary",
       "mapped_route": "/api/reports/projects/weekly-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-20\",\"to\":\"2026-10-27\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
       }
     },
     {
@@ -679,10 +1335,21 @@
       "sheet_name": "Monthly Review",
       "mapped_route": "/api/reports/projects/monthly-review",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Monthly Review - October 2026\",\"period\":{\"from\":\"2026-10-01\",\"to\":\"2026-10-31\"},\"sections\":{\"financial\":{\"income\":0,\"bills\":0,\"expenses\":0,\"payments\":0},\"activity\":{\"challans\":0,\"bills\":0,\"payments\":0,\"expenses\":0,\"receipts\":0},\"insights\":[\"Monthly income: \u20b90\",\"Monthly bills (excl. t"
       }
     },
     {
@@ -690,10 +1357,21 @@
       "sheet_name": "Supplier Analysis",
       "mapped_route": "/api/reports/parties/supplier-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Analysis\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"opening_supplier_liability\":0.0,\"opening_held_retention\":0.0,\"opening_tax_due\":0.0,\"opening_advance\":0.0,\"opening_net_position\":0.0,\"period_invoice_face\":0.0"
       }
     },
     {
@@ -701,10 +1379,21 @@
       "sheet_name": "Party Ledger",
       "mapped_route": "/api/reports/parties/ledger/{party_id}",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx with concrete party_id parameters/path",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Party Source Ledgers\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Each native relationship is independent; invoice settlement, staff combined position, loan principal/interest and P2 net entitlement are not interchangeable.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"se"
       }
     },
     {
@@ -712,10 +1401,21 @@
       "sheet_name": "Subcontractor Analysis",
       "mapped_route": "/api/reports/parties/subcontractor-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Subcontractor Analysis\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"payable_now\":0,\"held_retention\":0,\"supplier_liability\":0,\"tax_due\":0,\"unapplied_advance\":0,\"net_position\":0},\"coverage\":{\"population\":\"External invoices"
       }
     },
     {
@@ -723,10 +1423,21 @@
       "sheet_name": "Labour Contractor Analysis",
       "mapped_route": "/api/reports/parties/labour-contractor-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Labour Contractor Analysis\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"payable_now\":0,\"held_retention\":0,\"supplier_liability\":0,\"tax_due\":0,\"unapplied_advance\":0,\"net_position\":0},\"coverage\":{\"population\":\"External invo"
       }
     },
     {
@@ -734,10 +1445,21 @@
       "sheet_name": "Outstanding Summary",
       "mapped_route": "/api/reports/parties/outstanding-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Native Outstanding Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01"
       }
     },
     {
@@ -745,10 +1467,21 @@
       "sheet_name": "Payment History",
       "mapped_route": "/api/reports/parties/payment-history",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Payment History\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_payments\":4,\"total_amount\":190.0},\"by_mode\":{\"cash\":0,\"bank\":190.0},\"monthly_trend\":[{\"month\":\"2033-01\",\"amount\":190.0}],\"recent\":[{\"payment_no\":\"PAY00174/2026-27\",\"date\":\"2033-01-04\",\"par"
       }
     },
     {
@@ -756,10 +1489,21 @@
       "sheet_name": "Credit Analysis",
       "mapped_route": "/api/reports/parties/credit-analysis",
       "verification": "http_smoke_only",
-      "evidence": "Native gross-position response contract asserted; full unfiltered company equation coverage pending",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Counterparty Credit \u2014 Gross Obligations and Receivables\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.\",\"period\":{\"from\""
       }
     },
     {
@@ -767,10 +1511,21 @@
       "sheet_name": "New Parties",
       "mapped_route": "/api/reports/parties/new-parties",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"New Parties Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_new\":0},\"by_type\":[],\"parties\":[],\"insights\":[\"0 new parties added in period\"]}}"
       }
     },
     {
@@ -778,10 +1533,21 @@
       "sheet_name": "Inactive Parties",
       "mapped_route": "/api/reports/parties/inactive-parties",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Inactive Parties\",\"sections\":{\"summary\":{\"total_parties\":3,\"inactive\":0,\"inactive_pct\":0.0},\"parties\":[],\"insights\":[\"0 parties with no transactions in 90 days\"]}}"
       }
     },
     {
@@ -789,10 +1555,21 @@
       "sheet_name": "Rate Comparison",
       "mapped_route": "/api/reports/parties/rate-comparison",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Rate Comparison\",\"sections\":{\"summary\":{\"items_compared\":0},\"comparisons\":[],\"insights\":[\"Rate comparison for 0 items across suppliers\"]}}"
       }
     },
     {
@@ -800,10 +1577,21 @@
       "sheet_name": "Compliance Status",
       "mapped_route": "/api/reports/parties/compliance-status",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Party Compliance Status\",\"sections\":{\"summary\":{\"total_parties\":3,\"gst_registered\":0,\"no_gst\":3,\"compliance_pct\":0.0},\"gst_registered\":[],\"non_compliant\":[{\"name\":\"IT169SP-0c5acf Lender\",\"type\":\"lender\",\"phone\":\"9666229608\"},{\"name\":\"IT169SP-0c5acf Staff Party\",\"type\":\"staff\",\"phone\""
       }
     },
     {
@@ -811,10 +1599,22 @@
       "sheet_name": "Transaction Summary",
       "mapped_route": "/api/reports/parties/transaction-summary",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx with concrete party_id parameters/path",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "party_id": "9e8720d1-09ac-4746-ad15-c068a02a8a12"
+        },
+        "response_preview": "{\"report_name\":\"Transaction Summary - IT169SP-0c5acf Supplier\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":1,\"payment_value\":60.0,\"outstanding\":-60.0},\"insights\":[\"\u20b90 billed, \u20b960 paid\"]}}"
       }
     },
     {
@@ -822,10 +1622,21 @@
       "sheet_name": "Challan Register",
       "mapped_route": "/api/reports/operations/challan-register",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Challan Register\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_challans\":0,\"total_amount\":0,\"checked\":0,\"unchecked\":0},\"by_party\":[],\"by_status\":{\"approved\":0,\"pending\":0,\"rejected\":0},\"register\":[],\"monthly_trend\":[],\"insights\":[\"0 challans worth \u20b90"
       }
     },
     {
@@ -833,10 +1644,21 @@
       "sheet_name": "Checking Status",
       "mapped_route": "/api/reports/operations/checking-status",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Checking Status Report\",\"sections\":{\"summary\":{\"total_documents\":4,\"checked\":0,\"unchecked\":4,\"completion_pct\":0.0},\"by_type\":{\"challans\":{\"total\":0,\"checked\":0,\"unchecked\":0},\"bills\":{\"total\":0,\"checked\":0,\"unchecked\":0},\"payments\":{\"total\":4,\"checked\":0,\"unchecked\":4},\"expenses\":{\"t"
       }
     },
     {
@@ -844,10 +1666,21 @@
       "sheet_name": "Approval Workflow",
       "mapped_route": "/api/reports/operations/approval-workflow",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Approval Workflow Status\",\"sections\":{\"summary\":{\"pending\":0,\"approved\":0,\"rejected\":0,\"total\":0},\"pending_items\":[],\"insights\":[\"0 items awaiting approval\"]}}"
       }
     },
     {
@@ -855,10 +1688,21 @@
       "sheet_name": "Audit Trail",
       "mapped_route": "/api/reports/operations/audit-trail",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Audit Trail Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_actions\":0},\"by_action\":[],\"by_module\":[],\"recent\":[],\"insights\":[\"0 audit entries in period\"]}}"
       }
     },
     {
@@ -866,10 +1710,21 @@
       "sheet_name": "User Activity",
       "mapped_route": "/api/reports/operations/user-activity",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"User Activity Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_users\":0,\"active_users\":0},\"by_user\":[],\"insights\":[\"0 users active in period\"]}}"
       }
     },
     {
@@ -877,10 +1732,21 @@
       "sheet_name": "Data Quality",
       "mapped_route": "/api/reports/operations/data-quality",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Data Quality Report\",\"sections\":{\"summary\":{\"parties_without_gstin\":3,\"parties_without_phone\":0,\"zero_amount_bills\":0},\"issues\":[{\"type\":\"Missing GSTIN\",\"count\":3,\"severity\":\"medium\"},{\"type\":\"Missing Phone\",\"count\":0,\"severity\":\"low\"},{\"type\":\"Zero Amount Bills\",\"count\":0,\"severity\""
       }
     },
     {
@@ -888,10 +1754,21 @@
       "sheet_name": "Document Aging",
       "mapped_route": "/api/reports/operations/document-aging",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Document Aging Report\",\"sections\":{\"summary\":{\"unchecked_challans\":0,\"unchecked_bills\":0},\"challan_aging\":{\"0_30\":0,\"31_60\":0,\"61_90\":0,\"over_90\":0},\"bill_aging\":{\"0_30\":0,\"31_60\":0,\"61_90\":0,\"over_90\":0},\"insights\":[\"0 challans and 0 bills pending verification\"]}}"
       }
     },
     {
@@ -899,10 +1776,21 @@
       "sheet_name": "Exception Report",
       "mapped_route": "/api/reports/operations/exception-report",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Exception Report\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"threshold\":120.0,\"high_value_bills\":0,\"high_value_payments\":1},\"high_value_transactions\":[{\"type\":\"Payment\",\"ref\":\"PAY00172/2026-27\",\"amount\":120.0,\"date\":\"2033-01-03\"}],\"insights\":[\"Threshold "
       }
     },
     {
@@ -910,10 +1798,21 @@
       "sheet_name": "Compliance Checklist",
       "mapped_route": "/api/reports/operations/compliance-checklist",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Compliance Checklist\",\"sections\":{\"gst_compliance\":{\"parties_with_gstin\":0,\"total_parties\":3,\"bills_with_gst\":0,\"total_bills\":0},\"checklist\":[{\"item\":\"GSTIN verification for all parties\",\"status\":\"partial\",\"detail\":\"0/3 verified\"},{\"item\":\"GST charged on bills\",\"status\":\"partial\",\"de"
       }
     },
     {
@@ -921,10 +1820,21 @@
       "sheet_name": "KPI Dashboard",
       "mapped_route": "/api/reports/operations/kpi-dashboard",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"KPI Dashboard\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"financial_kpis\":{\"revenue\":0,\"cost\":0,\"profit\":0,\"margin_pct\":0},\"operational_kpis\":{\"challans_created\":0,\"bills_processed\":0,\"payments_made\":4,\"checking_rate\":0.0},\"insights\":[\"Profit margin: 0.0%\",\"Documen"
       }
     },
     {
@@ -932,10 +1842,21 @@
       "sheet_name": "Challan-Bill Mismatch",
       "mapped_route": "/api/reports/operations/mismatch-report",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Challan-Bill Mismatch Report\",\"sections\":{\"summary\":{\"total_mismatches\":0,\"total_difference\":0},\"mismatches\":[],\"insights\":[\"0 party-site combinations with challan-bill differences\"]}}"
       }
     },
     {
@@ -943,746 +1864,1786 @@
       "sheet_name": "Operations Summary",
       "mapped_route": "/api/reports/operations/summary-dashboard",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Operations Summary Dashboard\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"overview\":{\"challans\":0,\"bills\":0,\"payments\":4,\"expenses\":0,\"receipts\":0},\"alerts\":{\"unchecked_documents\":4,\"pending_approvals\":0},\"financial\":{\"total_billed\":0,\"total_paid\":190.0,\"total_recei"
       }
     },
     {
       "id": "D01",
       "sheet_name": "Bills",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/bills",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"count\":0,\"unchecked_count\":0}}"
+      }
     },
     {
       "id": "D02",
       "sheet_name": "Payments",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/payments",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[{\"id\":\"4cb262ef-0be5-4309-8eac-1386d698b748\",\"company_id\":\"014a960f-19ad-41ef-9348-f27d67d563a1\",\"payment_no\":\"PAY00174/2026-27\",\"payment_date\":\"2033-01-04\",\"amount\":-40.0,\"payment_type\":\"loan_repayment\",\"site_id\":\"08e4d63f-5335-49af-ac57-0050a8853a87\",\"project_id\":\"c6ce82ac-e9f2-4599-941f"
+      }
     },
     {
       "id": "D03",
       "sheet_name": "Govt Receipts",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/receipts",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Government Receipt Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Original classified receipt plus dated settlement/reversal; mirror receipts excluded. Known amounts and missing classifications remain separate.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"section"
+      }
     },
     {
       "id": "D04",
       "sheet_name": "Challans",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/challans",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"count\":0}}"
+      }
     },
     {
       "id": "D05",
       "sheet_name": "Other Expenses",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/total-expense",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[{\"id\":\"161264a9-a500-4b26-b822-e90483127a52:2033-01-01\",\"loan_id\":\"161264a9-a500-4b26-b822-e90483127a52\",\"company_id\":\"014a960f-19ad-41ef-9348-f27d67d563a1\",\"period_start_date\":\"2033-01-01\",\"period_end_date\":\"2033-01-31\",\"due_date\":\"2033-01-31\",\"interest_due_system\":0.0,\"interest_due_overr"
+      }
     },
     {
       "id": "D06",
       "sheet_name": "Roznamcha/Wallet",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/roznamcha",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"count\":0}}"
+      }
     },
     {
       "id": "D07",
       "sheet_name": "Salary Payments",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/salary-payments",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[{\"id\":\"aa050661-1ce4-4b4b-90d7-5553d9ad9e46\",\"company_id\":\"014a960f-19ad-41ef-9348-f27d67d563a1\",\"pay_no\":\"SPAY00033/2026-27\",\"slip_id\":\"b3d07041-113c-4a12-a1ed-4fcdaa267d55\",\"staff_id\":\"7b6a6d5f-88d3-488b-bddf-d9838c4baa33\",\"staff_name\":\"IT169SP-0c5acf Payroll Staff\",\"month\":\"2033-01\",\"am"
+      }
     },
     {
       "id": "D08",
       "sheet_name": "Other Income",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/other-income",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"count\":0}}"
+      }
     },
     {
       "id": "D09",
       "sheet_name": "Site Transfers",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/site-transfers",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"count\":0}}"
+      }
     },
     {
       "id": "D10",
       "sheet_name": "P2 Deals",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/p2-deals",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"total_commission\":0,\"total_pending\":0,\"total_received\":0,\"count\":0,\"sub_type\":\"deals\"}}"
+      }
     },
     {
       "id": "D11",
       "sheet_name": "Loans",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/loans",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Loan Source Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Value-dated native principal and interest pools. Principal/prepaid are not cost; historical closed loans retained; forecasts not summed as earned expense.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sect"
+      }
     },
     {
       "id": "D12",
       "sheet_name": "FD/BG",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/fd-bg",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"FD / BG Source Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded assets and guarantee exposure remain separate, never added as one financial balance.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"fd_verified_opening_funded_principal\":100"
+      }
     },
     {
       "id": "D13",
       "sheet_name": "Inventory Transactions",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/detailed-reports/inventory-transactions",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"cards\":[],\"total\":0,\"page\":1,\"pages\":1,\"summary\":{\"total_amount\":0,\"count\":0}}"
+      }
     },
     {
       "id": "E01",
       "sheet_name": "Total Expense Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/summary",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where history is"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E02",
       "sheet_name": "Site-wise Comparison",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/by-site",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense By Site\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where history is"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E03",
       "sheet_name": "Category Breakdown",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/by-category",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense By Category\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where histor"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E04",
       "sheet_name": "Monthly Trend",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/monthly-trend",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense Monthly Trend\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where hist"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E05",
       "sheet_name": "Cash vs Accrual Split",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/cash-vs-accrual",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense Cash Vs Accrual\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where hi"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E06",
       "sheet_name": "Top Expenses",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/top-expenses",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense Top Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where histo"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E07",
       "sheet_name": "Party-wise Expense",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/by-party",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense By Party\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where history i"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E08",
       "sheet_name": "Verification Status",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/checking-status",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense Checking Status\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where hi"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "E09",
       "sheet_name": "Daily Report",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/expense-reports/daily",
+      "verification": "source_equation_partial",
+      "evidence": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Expense Daily\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where history is i"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "N01",
       "sheet_name": "Stock Valuation",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/valuation",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Stock Valuation Report\",\"total_value\":0,\"total_items\":0,\"data\":[]}"
+      }
     },
     {
       "id": "N02",
       "sheet_name": "Stock Movement",
-      "mapped_route": "/api/reports/inventory/movement-summary",
+      "mapped_route": "/api/inventory-reports/movement",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Stock Movement Register\",\"summary\":{\"total_txns\":0,\"inbound\":0,\"outbound\":0},\"by_type\":[],\"data\":[]}"
       }
     },
     {
       "id": "N03",
       "sheet_name": "Low Stock Alert",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/low-stock",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Low Stock Alert\",\"summary\":{\"total_items\":0,\"low_stock\":0,\"zero_stock\":0,\"normal\":0},\"low_stock_items\":[]}"
+      }
     },
     {
       "id": "N04",
       "sheet_name": "Item-wise Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/by-item",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Item-wise Stock Summary\",\"total_items\":0,\"total_value\":0,\"data\":[]}"
+      }
     },
     {
       "id": "N05",
       "sheet_name": "Site-wise Distribution",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/by-site",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Site-wise Stock Distribution\",\"total_sites\":6,\"data\":[{\"site_id\":\"5a8493be-57c7-4e64-9fc6-1ac0ec06c942\",\"name\":\"CJ-LOAN-MATH-2026-SITE\",\"items\":6,\"total_qty\":336.25,\"total_value\":33625.0},{\"site_id\":\"accd6ae8-56ff-482b-896e-6dfbe0d784d3\",\"name\":\"T1 Isolated Site T1S1238A\",\"items\":3,\""
+      }
     },
     {
       "id": "N06",
       "sheet_name": "Rate History",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/rate-history",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Purchase Rate History\",\"data\":[]}"
+      }
     },
     {
       "id": "N07",
       "sheet_name": "Supplier Purchase",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/supplier-purchase",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Supplier Purchase Summary\",\"total\":0,\"data\":[]}"
+      }
     },
     {
       "id": "N08",
       "sheet_name": "Consumption Analysis",
-      "mapped_route": "/api/reports/inventory/consumption-analysis",
+      "mapped_route": "/api/inventory-reports/consumption",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Consumption Analysis\",\"summary\":{\"total_transactions\":0},\"by_item\":[],\"by_site\":[]}"
       }
     },
     {
       "id": "N09",
       "sheet_name": "Dead Stock",
-      "mapped_route": "/api/reports/inventory/dead-stock",
+      "mapped_route": "/api/inventory-reports/dead-stock",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Dead Stock (No movement in 90 days)\",\"summary\":{\"dead_items\":0,\"dead_value\":0,\"threshold_days\":90},\"data\":[]}"
       }
     },
     {
       "id": "N10",
       "sheet_name": "Transfer Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/inventory-reports/transfers",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Stock Transfer Summary\",\"summary\":{\"total_transfers\":0,\"completed\":0,\"pending\":0},\"from_sites\":[],\"to_sites\":[],\"data\":[]}"
+      }
     },
     {
       "id": "P01",
       "sheet_name": "Deal Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/p2-reports/deal-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"P2 Deal Summary\",\"tiles\":{\"total_deals\":0,\"total_bill\":0.0,\"total_commission\":0.0,\"net_receivable\":0.0,\"received\":0.0,\"pending\":0.0},\"data\":[],\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"basis\":\"Deal-origin cohort; collections and financial position through closing cutoff, incl"
+      }
     },
     {
       "id": "P02",
       "sheet_name": "Pending/Outstanding",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/p2-reports/pending",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"P2 Pending (Outstanding)\",\"tiles\":{\"open_deals\":0,\"total_pending\":0.0,\"excess_collection\":0.0,\"oldest_days\":0},\"data\":[],\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"basis\":\"All entitlements originated by cutoff; opening is not restricted to the selected origin month. Age is sin"
+      }
     },
     {
       "id": "P03",
       "sheet_name": "Receipts Register",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/p2-reports/receipts",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"P2 Receipts Register\",\"tiles\":{\"total_received\":0.0,\"receipt_count\":0,\"largest_receipt\":0,\"cash_received\":0.0,\"bank_received\":0.0,\"upi_received\":0.0},\"data\":[],\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"basis\":\"Actual receipt-date activity; channel, receiving account/cash cust"
+      }
     },
     {
       "id": "P04",
       "sheet_name": "Commission Cost",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/p2-reports/commission-cost",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"P2 Commission Cost\",\"tiles\":{\"commission_period\":0.0,\"commission_ytd\":0.0,\"origin_weighted_rate_pct\":null},\"data\":[],\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"basis\":\"Dated Office commission originals and contras; zero cash effect. Weighted rate uses origin-cohort pricing, no"
+      }
     },
     {
       "id": "P05",
       "sheet_name": "Party Statement",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/p2-reports/party-statement",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"P2 Party Statement\",\"tiles\":{},\"data\":[],\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"basis\":\"Select a party to view its statement.\",\"rows_complete\":true,\"evidence_status\":\"Supporting commercial evidence pending; financial settlement is separate.\"}"
+      }
     },
     {
       "id": "G01",
       "sheet_name": "FD Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/fd-bg-reports/fd-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"FD Funded Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero.\",\"period\":{\"from\":\"2033-01-01\""
+      }
     },
     {
       "id": "G02",
       "sheet_name": "FD Maturity Calendar",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/fd-bg-reports/fd-maturity",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"FD Maturity as of Cutoff\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero.\",\"period\":{\"from\":\"2033-0"
+      }
     },
     {
       "id": "G03",
       "sheet_name": "FD Ledger In/Out",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/fd-bg-reports/fd-ledger",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"FD Ledger (Principal / Cash)\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero.\",\"period\":{\"from\":\"20"
+      }
     },
     {
       "id": "G04",
       "sheet_name": "BG Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/fd-bg-reports/bg-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"BG Exposure as of Cutoff\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero.\",\"period\":{\"from\":\"2033-0"
+      }
     },
     {
       "id": "G05",
       "sheet_name": "BG Charges Register",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/fd-bg-reports/bg-charges",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"BG Dated Charges\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero.\",\"period\":{\"from\":\"2033-01-01\",\"t"
+      }
     },
     {
       "id": "G06",
       "sheet_name": "FD Linked to BG",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/fd-bg-reports/fd-bg-linked",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"FD\u2013BG Collateral\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Funded principal minus gross principal released; cash/interest/loss separate. Record-only excluded from assets. Dated liens and unique FD collateral; restricted/unknown is not zero.\",\"period\":{\"from\":\"2033-01-01\",\"t"
+      }
     },
     {
       "id": "Z01",
       "sheet_name": "Wallet Balances",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/roznamcha-reports/wallet-balances",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Wallet Balances\",\"tiles\":{\"total_wallets\":9,\"total_balance\":3500.0},\"by_type\":[{\"type\":\"SITE\",\"count\":8,\"total_balance\":1400.0},{\"type\":\"OFFICE\",\"count\":1,\"total_balance\":2100.0}],\"data\":[{\"wallet_name\":\"IT167-27a0ded6 Wallet\",\"wallet_type\":\"SITE\",\"owner_name\":\"IT167-27a0ded6 Site A\""
+      }
     },
     {
       "id": "Z02",
       "sheet_name": "Transfers Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/roznamcha-reports/transfers-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Transfers Summary\",\"tiles\":{\"total_transfers\":0,\"total_transferred\":0},\"data\":[]}"
+      }
     },
     {
       "id": "Z03",
       "sheet_name": "Site Cash Spent",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/roznamcha-reports/site-expenses",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Site Cash Spent (Roznamcha Expenses)\",\"tiles\":{\"total_expenses\":0,\"total_spent\":0},\"by_site\":[],\"by_category\":[]}"
+      }
     },
     {
       "id": "Z04",
       "sheet_name": "Staff Cash Spent",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/roznamcha-reports/staff-expenses",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Staff Cash Spent\",\"tiles\":{\"total\":0},\"data\":[]}"
+      }
     },
     {
       "id": "Z05",
       "sheet_name": "Pending Unchecked",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/roznamcha-reports/pending-expenses",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
+        },
+        "response_preview": "{\"report_name\":\"Pending Unchecked Expenses\",\"tiles\":{\"pending_count\":0,\"pending_amount\":0},\"data\":[]}"
+      }
     },
     {
       "id": "T01",
       "sheet_name": "Transfer Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Site-to-Site Transfer Summary\",\"tiles\":{\"total_transfers\":0,\"total_qty\":0,\"total_value\":0},\"by_status\":[],\"monthly\":[]}"
+      }
     },
     {
       "id": "T02",
       "sheet_name": "In Transit",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/in-transit",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Transfers In Transit\",\"tiles\":{\"in_transit\":0,\"total_value\":0},\"data\":[]}"
+      }
     },
     {
       "id": "T03",
       "sheet_name": "By Source Site",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/by-source",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Transfers by Source Site\",\"data\":[]}"
+      }
     },
     {
       "id": "T04",
       "sheet_name": "By Destination Site",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/by-destination",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Transfers by Destination Site\",\"data\":[]}"
+      }
     },
     {
       "id": "T05",
       "sheet_name": "Item-wise Transfers",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/by-item",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Item-wise Transfers\",\"data\":[]}"
+      }
     },
     {
       "id": "T06",
       "sheet_name": "Transfer Register",
-      "mapped_route": "/api/reports/inventory/transfer-register",
+      "mapped_route": "/api/site-transfer-reports/register",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Transfer Register\",\"tiles\":{\"total\":0,\"total_value\":0},\"data\":[]}"
       }
     },
     {
       "id": "T07",
       "sheet_name": "Value Impact",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/value-impact",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Transfer Value Impact (Site-level P&L)\",\"tiles\":{\"total_internal_income\":0,\"total_internal_expense\":0,\"company_net_impact\":0},\"data\":[],\"note\":\"At company level, internal transfers cancel out (net zero). Site-level shows reallocation.\"}"
+      }
     },
     {
       "id": "T08",
       "sheet_name": "Warehouse Movement",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/warehouse-movement",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Warehouse-wise Transfer Movement\",\"data\":[]}"
+      }
     },
     {
       "id": "T09",
       "sheet_name": "Delayed Receipts",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/delayed-receipts",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Delayed Receipts (>3 days)\",\"tiles\":{\"delayed_count\":0,\"delayed_value\":0},\"data\":[]}"
+      }
     },
     {
       "id": "T10",
       "sheet_name": "Exceptions",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/site-transfer-reports/exceptions",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31"
+        },
+        "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"tiles\":{\"total_exceptions\":0},\"data\":[]}"
+      }
     },
     {
       "id": "WPS1",
       "sheet_name": "Stock vs Planned Requirement",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/S1-stock-vs-planned",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"S1: Stock vs Planned Requirement\",\"data\":[]}"
+      }
     },
     {
       "id": "WPS2",
       "sheet_name": "Next30/60/90Day Need",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/S2-upcoming-need",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "window_months": 3
+        },
+        "response_preview": "{\"report_name\":\"S2: Next 90 Day Need vs Stock\",\"window_months\":3,\"data\":[]}"
+      }
     },
     {
       "id": "WPS3",
       "sheet_name": "Stage Availability Risk",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/S3-availability-risk",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"S3: Stage-wise Material Availability Risk\",\"data\":[{\"stage_name\":\"Unstaged\",\"stage_id\":\"8c6a65b6-cbc9-4e63-b648-5e4abefbfe2b\",\"total_materials\":0,\"critical_count\":0,\"top_short\":[],\"risk\":\"LOW\"}]}"
+      }
     },
     {
       "id": "WPS4",
       "sheet_name": "Monthly Movement vs Plan",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/S4-movement-variance",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"S4: Stock Movement vs Plan Variance (Monthly)\",\"data\":[{\"month\":1,\"planned_consumption\":0,\"actual_consumption\":0,\"variance\":0},{\"month\":2,\"planned_consumption\":0,\"actual_consumption\":0,\"variance\":0},{\"month\":3,\"planned_consumption\":0,\"actual_consumption\":0,\"variance\":0},{\"month\":4,\"p"
+      }
     },
     {
       "id": "WPS5",
       "sheet_name": "Excess/Dead Stock vs Plan",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/S5-excess-stock",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"S5: Excess/Dead Stock vs Plan\",\"data\":[]}"
+      }
     },
     {
       "id": "WPT1",
       "sheet_name": "Planned vs Achieved",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/T1-planned-vs-achieved",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "as_of_month": 1
+        },
+        "response_preview": "{\"report_name\":\"T1: Planned% vs Achieved%\",\"as_of_month\":1,\"data\":[{\"stage_name\":\"Unstaged\",\"seq_no\":0,\"planned_till_pct\":0,\"achieved_till_pct\":0,\"gap_pct\":0,\"status\":\"On Track\"}]}"
+      }
     },
     {
       "id": "WPT2",
       "sheet_name": "Slippage & Critical Stages",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/T2-slippage",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"T2: Slippage & Critical Stages\",\"current_month\":1,\"data\":[]}"
+      }
     },
     {
       "id": "WPM1",
       "sheet_name": "Target vs Executed",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/M1-target-vs-executed",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"M1: Stage-wise Target vs Executed\",\"data\":[]}"
+      }
     },
     {
       "id": "WPM2",
       "sheet_name": "Material-by-Stage Pivot",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/M2-material-by-stage",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"M2: Material-wise Consumption by Stage\",\"data\":[]}"
+      }
     },
     {
       "id": "WPM3",
       "sheet_name": "Monthly Trend vs Target",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/wp-reports/M3-monthly-trend",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"M3: Monthly Consumption Trend vs Target\",\"data\":[{\"month\":1,\"target_consumption\":0,\"executed_consumption\":0,\"variance\":0},{\"month\":2,\"target_consumption\":0,\"executed_consumption\":0,\"variance\":0},{\"month\":3,\"target_consumption\":0,\"executed_consumption\":0,\"variance\":0},{\"month\":4,\"targ"
+      }
     },
     {
       "id": "S01",
       "sheet_name": "Salary Register",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/salary-register",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "month": "2033-01"
+        },
+        "response_preview": "{\"report_name\":\"Salary Register\",\"tiles\":{\"total_staff\":0,\"total_gross\":0,\"total_net\":0,\"total_paid\":0,\"total_balance\":0},\"data\":[]}"
+      }
     },
     {
       "id": "S02",
       "sheet_name": "Site-wise Salary Cost",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/site-cost-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-12-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Site-wise Salary Cost Summary\",\"tiles\":{\"total_sites\":0,\"total_cost\":0},\"data\":[]}"
+      }
     },
     {
       "id": "S03",
       "sheet_name": "Staff Salary Ledger",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/staff-ledger-summary",
+      "verification": "source_equation_partial",
+      "evidence": "Arrears300-paid120=180; pre-opening exclusion; dated payroll cash/site allocation and entitlement bridge",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "search": "IT169SP"
+        },
+        "response_preview": "{\"report_name\":\"Salary Liability and Cost\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Closing salary = cumulative entitlement after dated recoveries + arrears opening \u2212 salary cash through cutoff. Advance assets remain separate. Period earned salary excludes openings and payouts; historical "
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "S04",
       "sheet_name": "Payment Status",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/payment-status",
+      "verification": "source_equation_partial",
+      "evidence": "Arrears300-paid120=180; pre-opening exclusion; dated payroll cash/site allocation and entitlement bridge",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "month": "2033-01"
+        },
+        "response_preview": "{\"report_name\":\"Salary Payment Status\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Native salary cash and recoveries through the cutoff. Carry-forward arrears are liabilities, not newly earned payslips.\",\"period\":{\"from\":\"All recorded history\",\"to\":\"2033-01-31\"},\"sections\":{\"summary\":{\"total_"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "S05",
       "sheet_name": "Components Breakdown",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/components-breakdown",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "month": "2033-01"
+        },
+        "response_preview": "{\"report_name\":\"Salary Components Breakdown\",\"tiles\":{\"total_earnings\":0,\"total_deductions\":0},\"earnings\":[],\"deductions\":[]}"
+      }
     },
     {
       "id": "S06",
       "sheet_name": "Designation Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/designation-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Designation-wise Salary Summary\",\"tiles\":{\"total_designations\":0},\"data\":[]}"
+      }
     },
     {
       "id": "S07",
       "sheet_name": "Total Salary Report",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/reports/total-report",
+      "verification": "source_equation_partial",
+      "evidence": "Arrears300-paid120=180; pre-opening exclusion; dated payroll cash/site allocation and entitlement bridge",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-12-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Salary Liability and Cost\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Closing salary = cumulative entitlement after dated recoveries + arrears opening \u2212 salary cash through cutoff. Advance assets remain separate. Period earned salary excludes openings and payouts; historical "
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "CTC01",
       "sheet_name": "Site-wise CTC",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/ctc-reports/site-wise",
+      "verification": "source_equation_partial",
+      "evidence": "Original payroll gross100.01 split50/50.01; historical employer CTC unknown remains null; snapshot helper tests",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-12-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Salary CTC \u00b7 site-wise\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross and employer contributions allocated with original payroll shares and exact paise. No arrears opening or salary payout adds CTC. Missing historical employer contributions remain unavailable, never inferr"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "CTC02",
       "sheet_name": "Month-wise CTC",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/ctc-reports/month-wise",
+      "verification": "source_equation_partial",
+      "evidence": "Original payroll gross100.01 split50/50.01; historical employer CTC unknown remains null; snapshot helper tests",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-12-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Salary CTC \u00b7 month-wise\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross and employer contributions allocated with original payroll shares and exact paise. No arrears opening or salary payout adds CTC. Missing historical employer contributions remain unavailable, never infer"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "CTC03",
       "sheet_name": "Period-wise CTC",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/salary-v2/ctc-reports/period-wise",
+      "verification": "source_equation_partial",
+      "evidence": "Original payroll gross100.01 split50/50.01; historical employer CTC unknown remains null; snapshot helper tests",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-12-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Salary CTC \u00b7 period-wise\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross and employer contributions allocated with original payroll shares and exact paise. No arrears opening or salary payout adds CTC. Missing historical employer contributions remain unavailable, never infe"
+      },
+      "equation_tests": "backend/tests/test_iteration172_source_reports.py",
+      "full_certification": false
     },
     {
       "id": "L01",
       "sheet_name": "Dues Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/dues-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Supplier/Contractor Dues Summary\",\"basis\":\"supplier-settlement-v164\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01-31\"},\"coverage\":{\"population\":\"External invoices and source-linked settlements; inactive parties retained\",\"opening_basis\":\"Recorded company opening, attributed only to it"
+      }
     },
     {
       "id": "L02",
       "sheet_name": "Site-wise P&L",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/site-profit",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"sites\":[],\"total_cost\":0,\"total_receipts\":0,\"total_profit\":0}"
+      }
     },
     {
       "id": "L03",
       "sheet_name": "Bill Register",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/bill-register",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"bills\":[],\"total\":0,\"count\":0}"
+      }
     },
     {
       "id": "L04",
       "sheet_name": "Payment Register",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/payment-register",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"payments\":[{\"id\":\"4cb262ef-0be5-4309-8eac-1386d698b748\",\"company_id\":\"014a960f-19ad-41ef-9348-f27d67d563a1\",\"payment_no\":\"PAY00174/2026-27\",\"payment_date\":\"2033-01-04\",\"amount\":-40.0,\"payment_type\":\"loan_repayment\",\"site_id\":\"08e4d63f-5335-49af-ac57-0050a8853a87\",\"project_id\":\"c6ce82ac-e9f2-4599-9"
+      }
     },
     {
       "id": "L05",
       "sheet_name": "Expense Register",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/expense-register",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"expenses\":[],\"total\":0,\"count\":0,\"category_totals\":{}}"
+      }
     },
     {
       "id": "L06",
       "sheet_name": "Party Outstanding",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/party-outstanding",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"report_name\":\"Native Outstanding Positions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.\",\"period\":{\"from\":\"2033-01-01\",\"to\":\"2033-01"
+      }
     },
     {
       "id": "L07",
       "sheet_name": "Bank Book",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/bank-book",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "bank_account_id": "bcb9cc5e-3277-405b-b775-279366d36e3b"
+        },
+        "response_preview": "{\"banks\":[{\"bank_id\":\"bcb9cc5e-3277-405b-b775-279366d36e3b\",\"bank_name\":\"IT169SP-0c5acf Bank\",\"account_status\":\"active\",\"balance_history_status\":\"posted_sources\",\"account_no\":\"\",\"opening_balance\":0,\"opening_introduced\":0,\"total_debit\":245.0,\"total_credit\":40.0,\"closing_balance\":-205.0,\"transactions\""
+      }
     },
     {
       "id": "L08",
       "sheet_name": "Checking Summary",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/reports/checking-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"modules\":[{\"module\":\"Challans\",\"total\":0,\"checked\":0,\"unchecked\":0,\"rejected\":0},{\"module\":\"Bills\",\"total\":0,\"checked\":0,\"unchecked\":0,\"rejected\":0},{\"module\":\"Payments\",\"total\":4,\"checked\":0,\"unchecked\":4,\"rejected\":0},{\"module\":\"Expenses\",\"total\":0,\"checked\":0,\"unchecked\":0,\"rejected\":0},{\"modul"
+      }
     },
     {
       "id": "L09",
       "sheet_name": "Challan Register",
-      "mapped_route": "/api/reports/operations/challan-register",
+      "mapped_route": "/api/reports/challan-register",
       "verification": "http_smoke_only",
-      "evidence": "Read-only HTTP smoke 2xx",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
       "smoke": {
         "status_code": 200,
-        "ok": true
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"challans\":[],\"total\":0,\"count\":0}"
       }
     },
     {
       "id": "R01",
       "sheet_name": "Loan Interest",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/source-reports/loan-interest",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-12-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "loan_id": "161264a9-a500-4b26-b822-e90483127a52"
+        },
+        "response_preview": "{\"rows\":[{\"id\":\"161264a9-a500-4b26-b822-e90483127a52\",\"loan_name\":\"IT169SP-0c5acf Loan\",\"site_id\":\"08e4d63f-5335-49af-ac57-0050a8853a87\",\"status\":\"active\",\"current_status\":\"active\",\"opening_principal\":0.0,\"closing_principal\":1000.0,\"period_interest_cost\":0.0,\"period_interest_cash\":10.0,\"closing_prep"
+      }
     },
     {
       "id": "R02",
       "sheet_name": "Bank Book",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/source-reports/bank-book",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33",
+          "bank_account_id": "bcb9cc5e-3277-405b-b775-279366d36e3b"
+        },
+        "response_preview": "{\"banks\":[{\"bank_id\":\"bcb9cc5e-3277-405b-b775-279366d36e3b\",\"bank_name\":\"IT169SP-0c5acf Bank\",\"account_status\":\"active\",\"balance_history_status\":\"posted_sources\",\"account_no\":\"17016958616\",\"opening_balance\":0.0,\"opening_introduced\":10000.0,\"total_debit\":245.0,\"total_credit\":40.0,\"closing_balance\":97"
+      }
     },
     {
       "id": "R03",
       "sheet_name": "Site Purchase/Usage Cost",
-      "mapped_route": null,
-      "verification": "unverified",
-      "evidence": "No direct route match in current catalogs",
-      "smoke": null
+      "mapped_route": "/api/source-reports/site-cost",
+      "verification": "http_smoke_only",
+      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "smoke": {
+        "status_code": 200,
+        "ok": true,
+        "params": {
+          "date_from": "2033-01-01",
+          "date_to": "2033-01-31",
+          "from_date": "2033-01-01",
+          "to_date": "2033-01-31",
+          "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "site_id": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
+          "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
+        },
+        "response_preview": "{\"site\":{\"id\":\"08e4d63f-5335-49af-ac57-0050a8853a87\",\"name\":\"IT169SP-0c5acf Site\"},\"from_date\":\"2033-01-01\",\"to_date\":\"2033-01-31\",\"purchase_cost\":0,\"closing_stock_value\":0,\"fuel_allocation\":0,\"fuel_net_litres\":0,\"basis\":\"Purchase recognition; fuel allocation is included, not added a second time\",\"t"
+      }
     }
   ],
   "smoked_endpoints": {
@@ -2026,5 +3987,6 @@
       "status_code": 200,
       "ok": true
     }
-  }
+  },
+  "generated_on": "2026-10-27T22:23:50.244835+00:00"
 }

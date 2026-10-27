@@ -14,10 +14,9 @@
   "verified_downstream": {
     "loan_repayment_ids": ["c29872af-00a2-4c66-8274-441b1683b3f5", "8f30f80e-0b3e-4182-be8f-ea3c91631cf2"],
     "loan_cash_payment_ids": ["fea2d7e3-0a85-4770-9293-db73fae24902", "5767adc0-d0da-4968-8fa5-d23b2a8b54a6"],
-    "loan_opening_introduced": 100, "loan_principal_paid": 40, "loan_principal_outstanding": 60,
-    "stock_remaining_quantity": 8, "stock_remaining_value": 80,
-    "staff_advance_refunded": 30, "government_retention_collected": 40, "fd_principal_released": 50,
-    "note": "Two real20 repayments were created by the earlier non-reuse-safe test. Preserve both source records; subsequent verification is read-only."
+    "loan_opening_introduced":100,"loan_principal_paid":40,"loan_principal_outstanding":60,
+    "stock_remaining_quantity":8,"stock_remaining_value":80,"staff_advance_refunded":30,
+    "government_retention_collected":40,"fd_principal_released":50
   },
   "openings": {
     "bank": "43e92c61-320c-4dbe-9b81-c91182907417",

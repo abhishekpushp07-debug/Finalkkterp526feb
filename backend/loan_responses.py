@@ -19,6 +19,7 @@ class LoanPositionResponse(BaseModel):
     stats: PositionStats
     schedule: list[dict[str, Any]]
     interest_pools: list[dict[str, Any]]
+    opening_interest_positions: list[dict[str, Any]] = []
     basis: str
 
 

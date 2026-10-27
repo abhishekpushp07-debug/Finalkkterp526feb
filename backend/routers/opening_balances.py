@@ -9,6 +9,7 @@ from opening_contracts import KINDS, OpeningDraft, OpeningPost
 from opening_sources import allowed, resolve, visible_query
 from opening_posting import validate_post, post_native, stamp
 from transaction_queries import site_scope
+from opening_settlements import OpeningSettlementRequest
 
 router = APIRouter(prefix="/api/opening-balances", tags=["Opening Balances"])
 
@@ -40,7 +41,9 @@ async def catalog(user: dict = Depends(get_current_user)):
 async def source_options(kind: str, search: str = "", entity_id: str | None = None, page: int = Query(1, ge=1, le=200), user: dict = Depends(get_current_user)):
     auxiliary = kind in ("site", "bank_reference")
     if auxiliary:
-        if kind == "bank_reference" and not (allowed(user, "bank") or allowed(user, "government", "create") or allowed(user, "staff_advance", "edit")):
+        if kind == "bank_reference" and not (allowed(user, "bank") or allowed(user, "government", "create") or allowed(user, "staff_advance", "edit")
+                or allowed(user, "salary_arrears", "create") or allowed(user, "loan", "create")
+                or "finance.payment.create" in user.get("permission_keys", []) or "operations.supplier_settlements.create" in user.get("permission_keys", [])):
             raise HTTPException(403, "Bank source permission required")
         if not any(allowed(user, key) for key in KINDS):
             raise HTTPException(403, "Source unavailable")
@@ -56,12 +59,12 @@ async def source_options(kind: str, search: str = "", entity_id: str | None = No
     if scope:
         if config["scope"] == "company":
             return {"sources": [], "has_more": False}
-        field = "id" if kind in ("government", "site") else "assigned_site_id" if kind in ("party", "staff_advance") else "site_id"
+        field = "id" if kind in ("government", "site") else "site_allocations.site_id" if kind == "salary_arrears" else "assigned_site_id" if kind in ("party", "staff_advance", "supplier_retention", "supplier_tax") else "site_id"
         if kind not in ("stock", "bank_reference"):
             query["$and"] = [{field: scope["site_id"]}]
     if kind == "staff_advance":
         query["party_type"] = "staff"
-    if kind == "party":
+    if kind in ("party", "supplier_retention", "supplier_tax"):
         from deps import get_payable_party_types
         query["party_type"] = {"$in": await get_payable_party_types(user["company_id"])}
     if search:
@@ -89,6 +92,8 @@ async def create_opening(req: OpeningDraft, user: dict = Depends(get_current_use
     entry = req.model_dump(mode="json")
     source, sid = await resolve(user, entry, writing=True)
     entry.update(id=str(uuid.uuid4()), company_id=user["company_id"], site_id=sid,
+        party_type=source.get("party_type"),
+        staff_party_id=source.get("masters_party_id") if entry["kind"] == "salary_arrears" else None,
         entity_name=source.get("name") or source.get("loan_name") or source.get("fd_number") or source.get("bank_name") or source["id"],
         status="draft", checked_status="unchecked", created_by=user["id"], created_at=stamp())
     if entry["component"] != "retention":
@@ -154,3 +159,16 @@ async def cancel_draft(entry_id: str, user: dict = Depends(get_current_user)):
     update = {"status": "cancelled", "cancelled_at": stamp(), "cancelled_by": user["id"]}
     await db.opening_balances.update_one({"company_id": user["company_id"], "id": entry_id}, {"$set": update})
     return OpeningResult(entry={**entry, **update})
+
+
+@router.get("/{entry_id}/position")
+async def opening_position(entry_id: str, as_of: date | None = None, user: dict = Depends(get_current_user)):
+    from opening_settlements import position
+    entry = await get_entry(user, entry_id)
+    return await position(entry, user, as_of.isoformat() if as_of else None)
+
+
+@router.post("/{entry_id}/settlements")
+async def settle_opening(entry_id: str, req: OpeningSettlementRequest, user: dict = Depends(get_current_user)):
+    from opening_settlements import settle
+    return await settle(await get_entry(user, entry_id), req, user)

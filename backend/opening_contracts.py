@@ -6,6 +6,11 @@ from supplier_settlement import money
 
 
 KINDS = {
+    "supplier_retention": {"label": "Supplier retention held", "collection": "parties", "permission": "finance.bill", "scope": "site", "unit": "money"},
+    "supplier_tax": {"label": "Supplier withholding payable", "collection": "parties", "permission": "finance.bill", "scope": "site", "unit": "money"},
+    "salary_arrears": {"label": "Salary arrears payable", "collection": "salary_staff", "permission": "finance.salary", "scope": "site", "unit": "money"},
+    "loan_interest_due": {"label": "Prior interest payable", "collection": "loans_v2", "permission": "finance.loan", "scope": "source", "unit": "money"},
+    "loan_interest_credit": {"label": "Prepaid interest carried forward", "collection": "loans_v2", "permission": "finance.loan", "scope": "source", "unit": "money"},
     "bank": {"label": "Bank balance", "collection": "bank_accounts", "permission": "masters.bank", "scope": "company", "unit": "money"},
     "wallet": {"label": "Cash wallet balance", "collection": "roznamcha_wallets", "permission": "finance.roznamcha", "scope": "source", "unit": "money"},
     "party": {"label": "Party payable / receivable", "collection": "parties", "permission": "masters.party", "scope": "site", "unit": "money"},
@@ -18,7 +23,7 @@ KINDS = {
 
 
 class OpeningDraft(BaseModel):
-    kind: Literal["bank", "wallet", "party", "stock", "loan", "fd", "staff_advance", "government"]
+    kind: Literal["bank", "wallet", "party", "stock", "loan", "fd", "staff_advance", "government", "supplier_retention", "supplier_tax", "salary_arrears", "loan_interest_due", "loan_interest_credit"]
     entity_id: str = Field(min_length=1, max_length=128)
     site_id: Optional[str] = None
     effective_date: date

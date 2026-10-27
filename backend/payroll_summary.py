@@ -61,6 +61,16 @@ async def payroll_summary(user, site_id=None, date_from=None, date_to=None, staf
     if ids:
         staff_query["site_allocations.site_id"] = {"$in": ids}
     cost, basis = await salary_cost_total(cid, date_from, date_to, ids, staff_id, user=user)
+    from opening_adapters import salary_openings
+    from financial_report_common import complete
+    carried = await salary_openings(user, site_id, date_to)
+    if staff_id:
+        carried = [s for s in carried if s["staff_id"] == staff_id]
+    settled = await complete("salary_payments", {"company_id": cid, "slip_id": {"$in": [s["id"] for s in carried]},
+        **({"payment_date": {"$lte": date_to}} if date_to else {})})
+    opening_due = money(sum(s["net_salary"] for s in carried) - sum(p["amount"] for p in settled))
+    balances["dues"] += opening_due
     return {"cost_to_company": cost, "cost_basis": basis, "total_dues": money(balances["dues"]),
+        "opening_arrears_due": opening_due,
         "advance_salary": money((advances[0]["amount"] if advances else 0) + balances["legacy_overpayment"]),
         "staff_count": await db.salary_staff.count_documents(staff_query, maxTimeMS=10000)}

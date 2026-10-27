@@ -26,6 +26,8 @@ async def loan_sources(loan):
         {"$project": {"_id": 0, "date": "$_id.date", "linked_schedule_id": "$_id.target", "allocation_interest": 1, "allocation_principal": 1, "amount_total": 1}},
         {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
     ], maxTimeMS=10000).to_list(MAX_EVENTS + 1)
+    if loan.get("interest_openings"):
+        payments = await db.loan_payments_v2.find(scope, {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
     rates = await db.loan_rate_events.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
     overrides = await db.loan_interest_overrides.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
     schedules = await db.loan_schedule_v2.find(scope, {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}).sort("period_start_date", 1).limit(MAX_PERIODS).to_list(MAX_PERIODS)
@@ -53,6 +55,9 @@ def principal_events(loan, sources):
 
 def validate_timeline(loan, sources):
     principal_delta, cash_delta = defaultdict(Decimal), defaultdict(lambda: defaultdict(Decimal))
+    for entry in loan.get("interest_openings", []):
+        if entry["kind"] == "loan_interest_credit":
+            cash_delta[""][entry["effective_date"]] += Decimal(str(entry["amount"]))
     for row in principal_events(loan, sources):
         principal_delta[row["date"]] += Decimal(str(row["amount"]))
     for row in sources["payments"]:
@@ -135,6 +140,10 @@ def period_rows(loan, sources, as_of):
 def calculate_position(loan, sources, as_of):
     if isinstance(as_of, str):
         as_of = date.fromisoformat(as_of)
+    if loan.get("interest_openings"):
+        from opening_loan_pools import position_with_openings
+        validate_timeline(loan, sources)
+        return position_with_openings(loan, sources, as_of, calculate_position)
     validate_timeline(loan, sources)
     rows = period_rows(loan, sources, as_of)
     pools = defaultdict(Decimal)
@@ -236,7 +245,7 @@ async def sources_for_loans(loans):
              ("loan_schedule_v2", "schedules", "period_start_date")]
     for collection, key, field in specs:
         projection = {"_id": 0, "id": 1, "loan_id": 1, field: 1}
-        for name in {"draws": ["amount"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id"],
+        for name in {"draws": ["amount"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id", "event_type", "reverses_payment_id", "created_at"],
                      "rates": ["interest_rate"], "overrides": ["amount", "schedule_id"], "schedules": ["period_end_date"]}[key]:
             projection[name] = 1
         rows = await db[collection].find(query, projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)

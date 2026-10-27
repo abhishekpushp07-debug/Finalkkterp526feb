@@ -208,6 +208,10 @@ async def validate_bill_references(company_id: str, party_id: str, bill_refs: li
             {"_id": 0, "id": 1, "party_id": 1}
         )
         if not bill:
+            from opening_adapters import opening_by_id, supplier_document, SUPPLIER_KINDS
+            opening = await opening_by_id(company_id, bill_id, SUPPLIER_KINDS)
+            bill = supplier_document(opening) if opening else None
+        if not bill:
             raise HTTPException(400, f"Referenced bill '{bill_id}' not found.")
         if bill.get("party_id") != party_id:
             raise HTTPException(400, f"Referenced bill '{bill_id}' belongs to a different party.")

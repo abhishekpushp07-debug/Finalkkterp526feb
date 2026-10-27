@@ -20,13 +20,13 @@ const label = key => key.replace(/_/g, ' ');
 const display = (key, value) => {
   if (value == null) return 'Not available';
   if (typeof value !== 'number') return typeof value === 'object' ? JSON.stringify(value) : String(value);
-  if (/count|days|index|periods|order/.test(key)) return value.toLocaleString('en-IN');
+  if (/count|days|index|periods|order/.test(key) || ['total_staff', 'total_slips', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
   if (/rate|pct/.test(key)) return `${value.toLocaleString('en-IN')}%`;
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 };
 
 export const SourceRecordLink = ({ type, id, testId }) => {
-  const paths = { opening: '/settings/opening-balances?source_id=', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
+  const paths = { opening: '/settings/opening-balances?source_id=', salary_slip: '/salary/slips?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
   if (!id || !paths[type]) return null;
   const target = paths[type] + encodeURIComponent(id);
   return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"
@@ -53,7 +53,7 @@ const SourceSection = ({ name, rows, id }) => {
       if (typeof row !== 'object' || !row) return <p key={key} data-testid={key}>{String(row)}</p>;
       return <details key={key} className="border border-slate-200 rounded-lg p-4 min-w-0" data-testid={`${key}-details`}>
         <summary className="text-sm font-semibold cursor-pointer [overflow-wrap:anywhere] capitalize" data-testid={`${key}-open`}>
-          {row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || label(row.family || row.type || row.source_type || 'Source')} · {row.date || row.start_date || String(row.source_id || '').slice(0, 8)}
+          {row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || label(row.family || row.type || row.source_type || 'Source')} · {row.date || row.start_date || String(row.source_id || '').slice(0, 8)}
         </summary>
         <div className="flex flex-wrap gap-4 my-4">
           <SourceRecordLink type={row.source_type} id={row.source_id} testId={`${key}-source-link`} />

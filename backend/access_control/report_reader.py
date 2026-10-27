@@ -102,9 +102,12 @@ class ReportCollection:
                     {"$match": {**tenant, **salary_scope(user, self.reader.requested),
                                 "$expr": {"$eq": ["$id", "$$slip"]}}},
                     {"$project": {"_id": 0, "id": 1}}], "as": "_salary_source"}},
+                {"$lookup": {"from": "opening_balances", "let": {"slip": "$source_salary_slip_id"}, "pipeline": [
+                    {"$match": {**tenant, "site_id": selected, "kind": "salary_arrears", "status": "posted", "$expr": {"$eq": ["$id", "$$slip"]}}},
+                    {"$project": {"_id": 0, "id": 1}}], "as": "_salary_opening"}},
                 {"$match": {"$or": [{"source_salary_slip_id": {"$in": [None, ""]}},
-                                      {"_salary_source.0.id": {"$exists": True}}]}},
-                {"$unset": "_salary_source"}]
+                                      {"_salary_source.0.id": {"$exists": True}}, {"_salary_opening.0.id": {"$exists": True}}]}},
+                {"$unset": ["_salary_source", "_salary_opening"]}]
         if self.name == "p2_deals":
             return [{"$match": {**tenant, "$expr": {"$in": [
                 {"$ifNull": ["$office_site_id", "$site_id"]}, ids]}}}]
@@ -121,10 +124,18 @@ class ReportCollection:
             parent_scope = {"$expr": {"$and": [{"$eq": ["$id", "$$parent"]},
                 {"$in": [{"$ifNull": ["$office_site_id", "$site_id"]}, ids]}]}} if parent == "p2_deals" else {
                 "site_id": selected, "$expr": {"$eq": ["$id", "$$parent"]}}
-            return [{"$match": tenant}, {"$lookup": {"from": parent, "let": {"parent": f"${link}"}, "pipeline": [
+            stages = [{"$match": tenant}, {"$lookup": {"from": parent, "let": {"parent": f"${link}"}, "pipeline": [
                 {"$match": {**tenant, **parent_scope}},
-                {"$project": {"_id": 0, "id": 1}}], "as": "_scope_parent"}},
-                {"$match": {"_scope_parent.0.id": {"$exists": True}}}, {"$unset": "_scope_parent"}]
+                {"$project": {"_id": 0, "id": 1}}], "as": "_scope_parent"}}]
+            if parent == "bills":
+                stages += [{"$lookup": {"from": "opening_balances", "let": {"parent": f"${link}"}, "pipeline": [
+                    {"$match": {**tenant, **parent_scope, "kind": {"$in": ["supplier_retention", "supplier_tax"]}, "status": "posted"}},
+                    {"$project": {"_id": 0, "id": 1}}], "as": "_scope_opening"}},
+                    {"$match": {"$or": [{"_scope_parent.0.id": {"$exists": True}}, {"_scope_opening.0.id": {"$exists": True}}]}},
+                    {"$unset": ["_scope_parent", "_scope_opening"]}]
+            else:
+                stages += [{"$match": {"_scope_parent.0.id": {"$exists": True}}}, {"$unset": "_scope_parent"}]
+            return stages
         if self.name == "sites":
             return [{"$match": {**tenant, "id": selected}}]
         if self.name == "site_transfers_v2":
@@ -139,12 +150,15 @@ class ReportCollection:
                 stages.append({"$lookup": {"from": coll, "let": {"party": "$id"}, "pipeline": [
                     {"$match": {**tenant, "site_id": selected, "$expr": {"$eq": ["$party_id", "$$party"]}}},
                     {"$limit": 1}, {"$project": {"_id": 0, "id": 1}}], "as": f"_scope_{coll}"}})
-            stages += [{"$match": {"$or": [{"assigned_site_id": selected},
+            stages.append({"$lookup": {"from": "opening_balances", "let": {"party": "$id"}, "pipeline": [
+                {"$match": {**tenant, "site_id": selected, "status": "posted", "kind": {"$in": ["party", "supplier_retention", "supplier_tax", "staff_advance"]}, "$expr": {"$eq": ["$entity_id", "$$party"]}}},
+                {"$limit": 1}, {"$project": {"_id": 0, "id": 1}}], "as": "_scope_openings"}})
+            stages += [{"$match": {"$or": [{"assigned_site_id": selected}, {"_scope_openings.0.id": {"$exists": True}},
                 *[{f"_scope_{c}.0.id": {"$exists": True}} for c in ("bills", "payments", "challans")]]}},
                 {"$set": {"opening_balance": {"$cond": [{"$in": ["$assigned_site_id", ids]},
                     {"$ifNull": ["$opening_balance", 0]}, 0]},
                     "opening_events": {"$cond": [{"$in": ["$assigned_site_id", ids]}, {"$ifNull": ["$opening_events", "$$REMOVE"]}, []]}}},
-                {"$unset": ["_scope_bills", "_scope_payments", "_scope_challans"]}]
+                {"$unset": ["_scope_bills", "_scope_payments", "_scope_challans", "_scope_openings"]}]
             return stages
         if self.name == "projects":
             # Project-wide WO/budget is visible only when every attached site is

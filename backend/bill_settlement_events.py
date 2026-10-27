@@ -39,7 +39,8 @@ class RemittanceEvent(SettlementEvent):
 async def reset_check(user, before, event, action):
     update = {"checked_status": "unchecked", "updated_by": user["id"], "updated_at": event["created_at"],
         "correction_reason": event["reason"], "revision": before.get("revision", 1) + 1}
-    await db.bills.update_one({"company_id": user["company_id"], "id": before["id"]},
+    collection = db.opening_balances if before.get("source_opening_balance_id") else db.bills
+    await collection.update_one({"company_id": user["company_id"], "id": before["id"]},
         {"$set": update, "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}})
     await create_audit_log(user["company_id"], "bill", before["id"], action, user["id"], user["name"],
         before_data=before, after_data={**update, "source_event_id": event["id"], "effective_date": event.get("effective_date", event.get("remittance_date")), "amount": event["amount"]})

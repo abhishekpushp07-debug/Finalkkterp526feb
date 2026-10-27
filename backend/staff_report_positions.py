@@ -14,6 +14,8 @@ async def staff_positions(user, end, site_ids=None):
     slips = await complete("salary_slips", {"company_id": cid, **salary_scope(user, requested_sites(site_ids)), "$or": [
         {"financial_contract_version": 2, "salary_date": {"$lte": end}},
         {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]})
+    from opening_adapters import salary_openings
+    slips.extend(await salary_openings(user, site_ids, end))
     ids = [s["id"] for s in slips]
     staff = await complete("salary_staff", {"company_id": cid, "id": {"$in": [s.get("staff_id") for s in slips]}})
     parties = {s["id"]: s.get("masters_party_id") for s in staff}
@@ -41,8 +43,8 @@ async def staff_positions(user, end, site_ids=None):
             if selected and sid not in selected:
                 continue
             due = money(entitlement - paid[sid])
-            salary_rows.append({"source_id": slip["id"], "source_type": "salary_slip", "staff_id": slip.get("staff_id"),
-                "staff": slip.get("staff_name", ""), "staff_party_id": parties.get(slip.get("staff_id")), "site_id": sid, "date": slip["salary_date"],
+            salary_rows.append({"source_id": slip["id"], "source_type": "opening" if slip.get("source_opening_balance_id") else "salary_slip", "staff_id": slip.get("staff_id"),
+                "staff": slip.get("staff_name", ""), "staff_party_id": slip.get("staff_party_id") or parties.get(slip.get("staff_id")), "site_id": sid, "date": slip["salary_date"],
                 "entitlement_after_dated_recovery": entitlement, "salary_cash_paid": money(paid[sid]),
                 "salary_payable": max(due, 0), "salary_overpayment": max(-due, 0)})
     advances = await complete("staff_advances", {**scope, "advance_date": {"$lte": end}})

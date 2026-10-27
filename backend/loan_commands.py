@@ -32,7 +32,7 @@ async def writable(loan, when, bank_id=None):
     latest = max([loan["start_date"], *[r["effective_date"] for r in sources["rates"]],
                   *[r["effective_date"] for r in sources["overrides"]]])
     last_refund = await db.loan_payments_v2.find_one({**scope(loan), "event_type": "interest_refund"}, {"_id": 0, "date": 1}, sort=[("date", -1)])
-    latest = max(latest, (last_refund or {}).get("date", loan["start_date"]))
+    latest = max(latest, (last_refund or {}).get("date", loan["start_date"]), *[e["effective_date"] for e in loan.get("interest_openings", [])])
     if when < latest:
         raise HTTPException(409, f"Entry precedes a settled refund or dated correction on {latest}; use a current dated correction")
     return sources
@@ -70,11 +70,14 @@ async def post_payment(loan, user, pay):
 
 async def pay_loan(loan, req, user):
     sources = await writable(loan, req.date, req.bank_account_id)
-    if req.linked_schedule_id and not any(s["id"] == req.linked_schedule_id for s in sources["schedules"]):
+    opening_ids = {e["source_id"] for e in loan.get("interest_openings", []) if e["kind"] == "loan_interest_due"}
+    if req.linked_schedule_id and req.linked_schedule_id not in opening_ids and not any(s["id"] == req.linked_schedule_id for s in sources["schedules"]):
         raise HTTPException(400, "Linked schedule not found for this loan")
     pay = event(loan, user, req.date, **req.model_dump(exclude={"date"}), event_type="payment")
     sources["payments"].append(pay)
     validate_timeline(loan, sources)
+    if loan.get("interest_openings"):
+        calculate_position(loan, sources, req.date)
     return await post_payment(loan, user, pay)
 
 

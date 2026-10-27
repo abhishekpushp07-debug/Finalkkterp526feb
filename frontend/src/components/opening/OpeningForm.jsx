@@ -6,7 +6,7 @@ import { OpeningSourcePicker } from './OpeningSourcePicker';
 import { openingAPI, openingError } from '../../services/openingApi';
 
 export const OpeningForm = ({ kinds, onSaved }) => {
-  const [form, setForm] = useState({ kind: kinds[0]?.key || 'bank', entity_id: '', site_id: '', effective_date: '', amount: '', direction: 'credit', reference: '', notes: '', component: 'other', retention_basis: 'earned' });
+  const [form, setForm] = useState({ kind: kinds.some(k => k.key === 'bank') ? 'bank' : kinds[0]?.key, entity_id: '', site_id: '', effective_date: '', amount: '', direction: 'credit', reference: '', notes: '', component: 'other', retention_basis: 'earned' });
   const [unit, setUnit] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -39,7 +39,7 @@ export const OpeningForm = ({ kinds, onSaved }) => {
         </ScopedControl>
       </label>
       <div className="sm:col-span-2"><p className="text-sm mb-1">Original source</p><OpeningSourcePicker key={form.kind} kind={form.kind} value={form.entity_id} onSourceSelect={s => { setForm(f => ({ ...f, entity_id: s?.id || '', site_id: s?.site_id || '' })); setUnit(s?.unit || ''); }} /></div>
-      {['party', 'stock', 'staff_advance'].includes(form.kind) && <div className="sm:col-span-2"><p className="text-sm mb-1">Site</p><OpeningSourcePicker kind="site" id="opening-site" value={form.site_id} onSourceSelect={s => set('site_id', s?.id || '')} /></div>}
+      {['party', 'stock', 'staff_advance', 'supplier_retention', 'supplier_tax', 'salary_arrears'].includes(form.kind) && <div className="sm:col-span-2"><p className="text-sm mb-1">Site</p><OpeningSourcePicker kind="site" id="opening-site" value={form.site_id} onSourceSelect={s => set('site_id', s?.id || '')} /></div>}
       {field('effective_date', 'Effective date', 'date')}{field('amount', form.kind === 'stock' ? 'Carrying value (₹)' : 'Amount (₹)', 'number', { min: '0.01', step: '0.01' })}
       {form.kind === 'stock' && field('quantity', `Quantity (${unit || 'base unit'})`, 'number', { min: '0.0001', step: '0.0001' })}
       {form.kind === 'party' && select('direction', 'Opening side', [['credit', 'Payable (credit)'], ['debit', 'Advance / receivable (debit)']])}

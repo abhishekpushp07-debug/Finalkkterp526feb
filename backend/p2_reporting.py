@@ -92,7 +92,7 @@ def commission_rows(deals, start, end):
         for entry in entries:
             if not inside(entry.get("expense_date"), start, end):
                 continue
-            rows.append({"id": entry["id"], "date": entry["expense_date"], "deal_ref": deal.get("deal_no", ""),
+            rows.append({"id": entry["id"], "deal_id": deal["id"], "date": entry["expense_date"], "deal_ref": deal.get("deal_no", ""),
                 "party": deal.get("counterparty_name", ""), "commission_amount": money(entry.get("amount", 0)),
                 "site_id": entry.get("site_id") or deal.get("office_site_id"),
                 "basis": "Unlinked legacy declaration — unresolved" if entry.get("_fallback") else "Dated commission posting",

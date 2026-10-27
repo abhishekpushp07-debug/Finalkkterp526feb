@@ -93,6 +93,11 @@ async def staff_party_ledger(user, party, from_date=None, to_date=None, site_ids
         "ref_no": "$month", "site_id": 1, "description": {"$concat": ["Salary ", "$month"]},
         "checked_status": 1, "debit": entitlement, "credit": {"$literal": 0}}}]
     pipeline = pay_pipeline + [{"$unionWith": {"coll": "salary_slips", "pipeline": slip_pipeline}}]
+    pipeline += [{"$unionWith": {"coll": "opening_balances", "pipeline": [
+        {"$match": {"company_id": cid, "kind": "salary_arrears", "status": "posted", "staff_party_id": pid, **scope}},
+        {"$project": {"_id": 0, "entity_id": "$id", "entity_type": {"$literal": "opening"}, "type": {"$literal": "opening_salary_due"},
+            "date": "$effective_date", "ref_no": "$reference", "site_id": 1, "description": {"$literal": "Salary arrears carried forward"},
+            "debit": "$amount", "credit": {"$literal": 0}, "checked_status": 1}}]}}]
     if to_date:
         pipeline += [{"$match": {"date": {"$lte": to_date}}}]
     prior = {"$lt": ["$date", from_date]} if from_date else False

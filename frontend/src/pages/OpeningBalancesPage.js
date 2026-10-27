@@ -7,6 +7,7 @@ import { formatReportMoney } from '../services/reportMoney';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { OpeningForm } from '../components/opening/OpeningForm';
 import { OpeningSettlement } from '../components/opening/OpeningSettlement';
+import { SpecialisedSettlement } from '../components/opening/SpecialisedSettlement';
 import { downloadSourceReport } from '../components/reports/SourcePositionReport';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -91,6 +92,7 @@ export default function OpeningBalancesPage() {
             <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.delete' }} data-testid="opening-cancel-draft" variant="outline" disabled={busy} onClick={() => action('cancel')}>Cancel draft</ScopedControl></div></>}
           {selected.status === 'posted' && selected.checked_status !== 'checked' && <ScopedControl as={Button} policy={{ permission: 'masters.opening_balance.approve' }} data-testid="opening-verify" disabled={busy} onClick={() => action('verify')}>Verify source</ScopedControl>}
           {selected.status === 'posted' && selected.kind === 'government' && <OpeningSettlement entry={selected} />}
+          {selected.status === 'posted' && ['supplier_retention', 'supplier_tax', 'salary_arrears', 'loan_interest_due', 'loan_interest_credit'].includes(selected.kind) && <SpecialisedSettlement entry={selected} onRecorded={async () => { setSelected((await openingAPI.detail(selected.id)).data.entry); await load(); }} />}
         </div>}
       </DialogContent>
     </ScopedControl>

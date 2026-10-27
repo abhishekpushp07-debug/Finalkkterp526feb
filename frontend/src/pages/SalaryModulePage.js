@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
@@ -15,6 +15,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import { SalaryBankField } from '../components/SalaryBankField';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import axios from '../services/managedAxios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
@@ -316,6 +317,8 @@ const PayrollRunPage = () => {
 // ═══ SALARY SLIPS ═══
 const SalarySlipsPage = () => {
   const navigate = useNavigate();
+  const [sourceParams] = useSearchParams();
+  const sourceId = sourceParams.get('source');
   const [slips, setSlips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [month, setMonth] = useState('');
@@ -327,8 +330,9 @@ const SalarySlipsPage = () => {
     setLoading(true);
     const params = {};
     if (month) params.month = month;
-    api.get('/api/salary-v2/slips', { params }).then(r => setSlips(r.data?.slips || [])).catch(() => toast.error('Failed')).finally(() => setLoading(false));
-  }, [month]);
+    const request = sourceId ? api.get(`/api/salary-v2/slips/${encodeURIComponent(sourceId)}`) : api.get('/api/salary-v2/slips', { params });
+    request.then(r => setSlips(sourceId ? [r.data.slip] : r.data?.slips || [])).catch(() => { setSlips([]); toast.error('Salary source could not be loaded'); }).finally(() => setLoading(false));
+  }, [month, sourceId]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
 
   const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', bank_account_id: '', remarks: '' }); };
@@ -357,7 +361,7 @@ const SalarySlipsPage = () => {
           <div><h1 className="text-xl font-bold text-slate-900">Salary Slips</h1><p className="text-xs text-slate-500">{slips.length} slips</p></div>
         </div>
         <div className="flex gap-2 items-end">
-          <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
+          <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
         </div>
       </div>
 
@@ -595,10 +599,10 @@ const SalaryReportsPage = () => {
                 <button key={p.label} type="button" onClick={() => { const {from,to} = p.fn(); setTrDateFrom(from); setTrDateTo(to); }} className="px-3 py-1 text-xs bg-slate-100 hover:bg-teal-100 text-slate-700 hover:text-teal-800 rounded-lg">{p.label}</button>
               ))}
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div><label className="text-[10px] text-slate-500">From</label><Input type="date" className="h-8 text-xs" value={trDateFrom} onChange={e => setTrDateFrom(e.target.value)} /></div>
-              <div><label className="text-[10px] text-slate-500">To</label><Input type="date" className="h-8 text-xs" value={trDateTo} onChange={e => setTrDateTo(e.target.value)} /></div>
-              <div className="flex items-end"><Button size="sm" className="h-8 text-xs bg-teal-600" onClick={() => loadReport(activeReport)}>Apply Filters</Button></div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label className="text-[10px] text-slate-500">From</label><Input data-testid="salary-report-date-from" type="date" className="h-8 text-xs" value={trDateFrom} onChange={e => setTrDateFrom(e.target.value)} /></div>
+              <div><label className="text-[10px] text-slate-500">To</label><Input data-testid="salary-report-date-to" type="date" className="h-8 text-xs" value={trDateTo} onChange={e => setTrDateTo(e.target.value)} /></div>
+              <div className="flex items-end"><Button data-testid="salary-report-apply" size="sm" className="h-8 text-xs bg-teal-600" onClick={() => loadReport(activeReport)}>Apply Filters</Button></div>
             </div>
           </div>
         ) : (
@@ -621,7 +625,7 @@ const SalaryReportsPage = () => {
           </div>
         </div>
         )}
-        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData && (
+        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData?.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} showExport /> : reportData && (
           <div className="space-y-4">
             {reportData.tiles && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
