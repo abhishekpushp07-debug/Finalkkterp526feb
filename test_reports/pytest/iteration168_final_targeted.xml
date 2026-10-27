@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="11.420" timestamp="2026-10-27T19:40:14.159935+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.test_iteration175_targeted_manifest_reuse" name="test_01_govt_opening_is_already_collected_read_only" time="9.474" /><testcase classname="tests.test_iteration175_targeted_manifest_reuse" name="test_02_native_reuse_fixture_state_is_stable" time="0.600" /><testcase classname="tests.test_iteration175_targeted_manifest_reuse" name="test_03_correct_smoke_mapping_f10_and_parties_routes" time="0.096"><failure message="assert (90.0 == 120)">ctx = {'bank_id': 'bc3f3cba-9157-459a-9169-f59223e8727f', 'fd_id': 'da74fcdd-5fd4-4281-891f-50403d07d7fd', 'item_id': '9edd431e-fb44-48eb-91d7-040b1164fcad', 'lender_id': '89bb8081-531b-497c-b1c0-c271d43fdf2b', ...}
+
+    def test_03_correct_smoke_mapping_f10_and_parties_routes(ctx):
+        # Module: endpoint mapping evidence for F10, party transaction summary, party ledger.
+        owner = ctx["owner"]
+        supplier_id = ctx["supplier_id"]
+    
+        f10 = _req(owner, "GET", "/api/reports/financial/bank-reconciliation", 200, params={
+            "from_date": "2031-01-01", "to_date": "2031-12-31",
+        }).json()
+        assert f10.get("report_name") == "Bank Reconciliation"
+        assert isinstance(f10.get("sections", {}).get("by_bank", []), list)
+        bank = next(r for r in f10['sections']['by_bank'] if r['bank_id'] == ctx['bank_id'])
+        assert bank['opening'] == 0 and bank['opening_introduced'] == 1000
+&gt;       assert bank['credits'] == 120 and bank['debits'] == 40 and bank['balance'] == 1080
+E       assert (90.0 == 120)
+
+tests/test_iteration175_targeted_manifest_reuse.py:110: AssertionError</failure></testcase><testcase classname="tests.test_iteration175_targeted_manifest_reuse" name="test_07_reports_q03_q04_source_equation_or_smoke_downgrade" time="0.194" /><testcase classname="tests.test_iteration175_targeted_manifest_reuse" name="test_08_reports_q11_q25_credit_subcontract_assertions" time="0.682" /><testcase classname="tests.test_iteration168_purchase_item_reports_unit_local" name="test_q03_q04_local_edge_equations_monkeypatched_complete" time="0.001" /></testsuite></testsuites>

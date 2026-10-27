@@ -24,6 +24,7 @@ async def fd_ledger(site_ids: Optional[str] = None, date_from: Optional[str] = N
     payload["tiles"] = {alias: summary[key] for alias, key in {
         "created_amount": "verified_period_funding", "closed_amount": "verified_period_cash_received", "opening_principal": "verified_opening_funded_principal",
         "net_blocked": "verified_funded_principal_remaining", "principal_released": "verified_period_principal_released",
+        "opening_introduced": "verified_period_opening_introduced",
         "interest_received": "verified_period_interest_received", "principal_loss": "verified_period_principal_loss"}.items()}
     return payload
 

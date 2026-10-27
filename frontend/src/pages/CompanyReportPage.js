@@ -14,6 +14,7 @@ import axios from '../services/managedAxios';
 import { SalaryBasisBridge } from '../components/reports/SalaryBasisBridge';
 import { currentStatusCSV } from '../services/currentStatusExport';
 import { ScopedControl } from '../components/access/ScopedControl';
+import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1568,8 +1569,8 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                       const isStatus = col === 'status';
                       return (
                         <td key={ci} style={{ padding:'9px 12px', textAlign:isMoney?'right':'left', whiteSpace: isMoney?'nowrap':'normal' }}>
-                          {isMoney ? (
-                            <span style={{ fontWeight:700,color: val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{formatCurrency(val||0)}</span>
+                          {col === 'source' ? <SourceRecordLink type={row.source_type} id={row.source_id} testId={`reference-source-${field}-${ri}`} /> : isMoney ? (
+                            <span data-testid={`reference-amount-${field}-${ri}`} style={{ fontWeight:700,color: val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{val == null ? 'Not available' : formatCurrency(val)}</span>
                           ) : isStatus ? (
                             <span style={{ fontSize:8,fontWeight:800,padding:'2px 8px',borderRadius:20,
                               background: val==='checked'?'rgba(5,150,105,0.1)':'rgba(245,158,11,0.1)',
@@ -2051,6 +2052,7 @@ const CompanyReportPage = () => {
               {clickable && <ChevronRight style={{ width: 8, height: 8, color: '#0d9488', flexShrink: 0 }} />}
             </div>
             <p data-testid={`${testId}-${d.field}-value`} style={{ fontSize: 12, fontWeight: 800, overflowWrap: 'anywhere', color: d.c || textColor, margin: 0 }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v)}</p>
+            {d.coverage?.missing_history_count > 0 && <p data-testid={`${testId}-${d.field}-missing-history`} style={{ fontSize: 10, overflowWrap: 'anywhere', color: '#b45309', margin: '3px 0 0' }}>{formatCurrency(d.coverage.verified_amount)} verified · {d.coverage.missing_history_count} sources with missing history</p>}
           </>
         );
         if (clickable) {
@@ -2586,9 +2588,10 @@ const CompanyReportPage = () => {
                             { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
                             { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
                             { l:'Retention Money',        v:g2.retention_money,                                         c:'#94a3b8', field:'retention_money' },
+                            { l:'Retention Outstanding',  v:g2.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:g2.retention_outstanding_coverage },
                             { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
                             { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
-                            { l:'Interest Accrued',       v:g2.total_interest_accrued,                                  c:'#e11d48', field:'interest_accrued' },
+                            { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued' },
                           ]}
                         />
                       </div>
@@ -2654,6 +2657,7 @@ const CompanyReportPage = () => {
                                   { l:'Income from Source', v:s.income_from_source,   c:'#16a34a', field:'income_from_source' },
                                   { l:'Cheque Received',    v:s.cheque_received,      c:'#0284c7', field:'cheque_received' },
                                   { l:'Retention Money',    v:s.retention_money,      c:'#94a3b8', field:'retention_money' },
+                                  { l:'Retention Outstanding', v:s.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:s.retention_outstanding_coverage },
                                 ]}
                               />
                             </div>

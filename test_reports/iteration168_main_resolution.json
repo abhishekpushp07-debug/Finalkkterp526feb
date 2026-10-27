@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-27",
+  "status": "verified_current_batch_only",
+  "final_tests": {
+    "main_regression_checks": 59,
+    "reused_opening_checks": 6,
+    "failed": 0,
+    "skipped_in_final_runs": 0,
+    "artifacts": ["/app/test_reports/pytest/iteration168_final_verified.xml", "/app/test_reports/pytest/iteration167_final_reuse.xml"]
+  },
+  "resolution_of_iteration168_findings": {
+    "loan": "No lost opening. Jan19 opening100 is introduced within the selected Jan1-Dec31 period, so opening_principal=0 and period_opening_introduced=100. Two existing native20 repayments total40; remaining60. Preserve both sources.",
+    "supplier": "DR70 belongs to the opening-only supplier. Retention100/tax20 belong to PHAUD120's separate2028 journey. Correct date_from/date_to parameters and separate fixture assertions pass.",
+    "purchase_reports": "Retained PHAUD120 invoice line1000 was available; initial tester selected the deliberately invoice-free opening site. Positive live amount/rate/header assertions now pass, plus isolated local edge-case unit assertions.",
+    "fd_bridge": "Added verified_period_opening_introduced to summary and opening_introduced tile alias; opening0 + introduced50 + cash funding0 - released principal50 = remaining0.",
+    "bank_refund": "Corrected signed source amounts into actual gross credit/debit sides. Opening1000 + credits120 - debits40 =1080. No additional source/payment was created by this correction.",
+    "route_mapping": "F10 correct route already exists under /api/reports/financial/bank-reconciliation. Party transaction and ledger tests now supply a concrete party id. No alias endpoint needed."
+  },
+  "frontend": {
+    "desktop": "1920x800 populated opening register,34 visible source entries, no overflow",
+    "mobile": "390x844 fresh settled register, no overlap/overflow, standard menu open-close pass",
+    "served_bundle": "main.40c38d6a.js"
+  },
+  "mocked_application_apis": false,
+  "isolated_unit_fixture_used": true,
+  "scope_boundary": "65 checks are not full175-report or all-carry-forward certification. See report_175_coverage.json and memory/PRD.md for remaining P0 work."
+}

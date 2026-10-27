@@ -1,4 +1,14 @@
 {
+  "GET /api/opening-balances/existing": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.legacy_openings"},
+  "GET /api/opening-balances/export": {"kind":"business","permission":"masters.opening_balance.export","legacy_permissions":[],"endpoint":"routers.opening_balances.export_openings"},
+  "GET /api/opening-balances/catalog": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.catalog"},
+  "GET /api/opening-balances/sources": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.source_options"},
+  "GET /api/opening-balances": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.list_openings"},
+  "GET /api/opening-balances/{entry_id}": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.opening_detail"},
+  "POST /api/opening-balances": {"kind":"business","permission":"masters.opening_balance.create","legacy_permissions":[],"endpoint":"routers.opening_balances.create_opening"},
+  "POST /api/opening-balances/{entry_id}/post": {"kind":"business","permission":"masters.opening_balance.edit","legacy_permissions":[],"endpoint":"routers.opening_balances.post_opening"},
+  "POST /api/opening-balances/{entry_id}/verify": {"kind":"business","permission":"masters.opening_balance.approve","legacy_permissions":[],"endpoint":"routers.opening_balances.verify_opening"},
+  "DELETE /api/opening-balances/{entry_id}": {"kind":"business","permission":"masters.opening_balance.delete","legacy_permissions":[],"endpoint":"routers.opening_balances.cancel_draft"},
   "POST /api/source-actions/{module}/{record_id}": {
     "kind": "business", "permission": "audit.history.view", "legacy_permissions": [],
     "module": "audit", "feature": "history", "action": "view",

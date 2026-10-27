@@ -59,22 +59,24 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
         cash = [m for m in moves if inside(m["movement_date"], start, end)]
         released = money(sum(m.get("principal_returned", 0) for m in moves))
         basis = fd.get("funding_basis")
-        funded = money(fd["principal_amount"]) if basis == "funded" else 0 if basis == "record_only" else None
+        from opening_contracts import carried_fd_principal
+        funded = carried_fd_principal(fd, end) if basis in ("funded", "opening_balance", "record_only") else None
         remaining = money(funded - released) if funded is not None else None
         restricted = [b for b in linked[fd["id"]] if b["id"] not in bg_map and bg_status(b, end) != "CLOSED"]
         visible_liens = [dated_lien(b, liens_by_bg[b["id"]], end) for b in linked[fd["id"]] if b["id"] in bg_map]
         held = None if restricted or any(x is None for x in visible_liens) else money(sum(visible_liens))
         if remaining is None or held is None:
             missing.append({"source_id": fd["id"], "status": "Funding history or collateral coverage unavailable in this scope"})
-        opening = (money(fd["principal_amount"] - sum(m.get("principal_returned", 0) for m in moves if m["movement_date"] <= previous))
-            if previous and fd["start_date"] <= previous and basis == "funded" else 0 if basis in ("funded", "record_only") else None)
+        opening = (money(carried_fd_principal(fd, previous) - sum(m.get("principal_returned", 0) for m in moves if m["movement_date"] <= previous))
+            if previous and fd["start_date"] <= previous and basis in ("funded", "opening_balance") else 0 if basis in ("funded", "opening_balance", "record_only") else None)
         row = {"source_id": fd["id"], "source_type": "fd", "fd_no": fd.get("fd_number", ""), "site_id": fd.get("site_id"),
             "bank": fd.get("bank_name", ""), "start_date": fd["start_date"], "maturity_date": fd.get("maturity_date"),
             "days_to_maturity": (date.fromisoformat(fd["maturity_date"]) - date.fromisoformat(end)).days if fd.get("maturity_date") else None,
             "funding_basis": basis or "missing", "recorded_principal": money(fd["principal_amount"]),
             "opening_funded_principal": opening, "funded_principal_remaining": remaining, "held_lien": held,
             "withdrawable_principal": money(max(0, remaining - held)) if remaining is not None and held is not None else None,
-            "period_funding": funded if inside(fd["start_date"], start, end) else 0,
+            "period_funding": funded if basis != "opening_balance" and inside(fd["start_date"], start, end) else 0,
+            "period_opening_introduced": money(sum(e["amount"] for e in fd.get("opening_events", []) if inside(e["effective_date"], start, end))) if basis == "opening_balance" else 0,
             "period_principal_released": money(sum(m.get("principal_returned", 0) for m in cash)),
             "period_cash_received": money(sum(m.get("amount", 0) for m in cash)),
             "period_interest_received": money(sum(m.get("interest_received", 0) for m in cash)),
@@ -124,7 +126,7 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
     period_charges = [c for c in charges if c["bg_id"] in visible_bg_ids and inside(c["charge_date"], start, end)]
     charge_rows = [{"source_id": c["bg_id"], "source_type": "bg", "event_id": c["id"], "date": c["charge_date"], "type": c["charge_type"],
         "charge_amount": money(c.get("amount", 0)), "gst_amount": money(c.get("gst_amount", 0)), "total_amount": money(c.get("total_amount", c.get("amount", 0) + c.get("gst_amount", 0)))} for c in period_charges]
-    fd_keys = ("opening_funded_principal", "funded_principal_remaining", "held_lien", "withdrawable_principal", "period_funding", "period_principal_released", "period_cash_received", "period_interest_received", "period_principal_loss")
+    fd_keys = ("opening_funded_principal", "funded_principal_remaining", "held_lien", "withdrawable_principal", "period_funding", "period_opening_introduced", "period_principal_released", "period_cash_received", "period_interest_received", "period_principal_loss")
     summary = {f"verified_{k}": known_sum(fd_positions, k) for k in fd_keys}
     summary.update(record_only_count=sum(f.get("funding_basis") == "record_only" for f in fd_positions), missing_history_count=len(missing))
     data = fd_positions

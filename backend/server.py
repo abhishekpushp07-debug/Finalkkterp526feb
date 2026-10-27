@@ -672,7 +672,8 @@ async def _ensure_master_indexes():
                 IndexModel([("company_id", ASCENDING), ("site_id", ASCENDING), ("txn_type", ASCENDING)], name="ix_stocktxn_cid_site_type"),
             ],
         }
-        from transaction_indexes import transaction_index_specs, migrate_deposit_event_indexes
+        from transaction_indexes import transaction_index_specs, migrate_deposit_event_indexes, migrate_advance_opening_indexes
+        await migrate_advance_opening_indexes(db)
         await migrate_deposit_event_indexes(db)
         from stock_service import ensure_stock_index
         await ensure_stock_index(db)
@@ -765,6 +766,8 @@ app.include_router(source_actions_router)
 from routers.source_reports import router as source_reports_router
 app.include_router(source_reports_router)
 from access_control.catalog import build_catalog, register_catalog
+from routers.opening_balances import router as opening_balances_router
+app.include_router(opening_balances_router)
 from access_control.guard import install_access_guards
 build_catalog(app)
 install_command_routes(app, raw_db)

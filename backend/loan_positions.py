@@ -42,7 +42,10 @@ async def loan_sources(loan):
 def principal_events(loan, sources):
     draws = list(sources["draws"])
     if loan.get("principal_basis") == "opening_balance":
-        draws.append({"date": loan["start_date"], "amount": loan["principal_amount"]})
+        if "opening_events" in loan:
+            draws.extend({"date": e["effective_date"], "amount": e["amount"]} for e in loan["opening_events"])
+        else:
+            draws.append({"date": loan["start_date"], "amount": loan["principal_amount"]})
     elif loan.get("interest_contract_version") != 2 and not draws:
         draws.append({"date": loan["start_date"], "amount": loan["principal_amount"]})
     return draws

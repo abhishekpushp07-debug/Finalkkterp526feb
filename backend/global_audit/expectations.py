@@ -35,8 +35,13 @@ async def check_expected_links(user, module, source, deleted=False):
                              [("loan_id", "source_loan_id"), ("amount_total", "amount"), ("date", "payment_date"),
                               ("bank_account_id", "bank_account_id")])
     elif module == "staff_advances" and source.get("financial_contract_version") == 2:
-        await checks.exists("advance-cash", "Advance cash posting", "payments",
-                            {"id": source.get("source_payment_id"), "source_staff_advance_id": sid}, ["finance.payment"])
+        if source.get("source_opening_balance_id"):
+            await checks.amount("advance-opening", "Recorded opening advance", "opening_balances",
+                {"id": source["source_opening_balance_id"], "kind": "staff_advance", "status": "posted"}, "amount",
+                source["amount"], ["masters.opening_balance"])
+        else:
+            await checks.exists("advance-cash", "Advance cash posting", "payments",
+                                {"id": source.get("source_payment_id"), "source_staff_advance_id": sid}, ["finance.payment"])
         await checks.amount("advance-settlement", "Recorded advance settlement", "staff_advance_settlements",
                             {"advance_id": sid}, "amount", source.get("settled_amount", 0), ["finance.advance"])
         await checks.mirrors("advance-refund-cash", "Advance refund / reversal cash", "staff_advance_settlements",

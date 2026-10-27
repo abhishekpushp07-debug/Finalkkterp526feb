@@ -27,7 +27,7 @@ async def cached_bank_book(company_id, bank_account_id, date_from, date_to, comp
     version = await db.report_versions.find_one({"_id": VERSION_ID}, {"_id": 0}) or {}
     if version.get("pending", 0) != 0:
         return await compute()
-    key = cache_key("bank-book", company_id, bank=bank_account_id,
+    key = cache_key("bank-book-v168-gross-cash-history", company_id, bank=bank_account_id,
                     start=date_from, end=date_to, revision=version.get("revision", 0))
     # Monotonically versioned keys prevent an overlapping old calculation from
     # being reused by any request beginning after a completed bank-changing write.

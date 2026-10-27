@@ -50,13 +50,16 @@ async def loan_report(user, start=None, end=None, site_ids=None, loan_ids=None, 
         row["period_interest_paid"] = money(sum(p.get("allocation_interest", 0) for p in period_pay))
         row["period_cash_paid"] = money(sum(p.get("amount_total", 0) for p in period_pay))
         row["period_draws"] = money(sum(p.get("amount", 0) for p in events["draws"] if inside(p["date"], start, end)))
+        row["period_opening_introduced"] = money(sum(e["amount"] for e in loan.get("opening_events", []) if inside(e["effective_date"], start, end)))
         positions.append(row)
         payments.extend({"source_id": loan["id"], "source_type": "loan", **p} for p in period_pay)
         draws.extend({"source_id": loan["id"], "source_type": "loan", **p} for p in events["draws"] if inside(p["date"], start, end))
         if len(schedules) > 10000:
             raise HTTPException(409, "Loan schedule report exceeds the complete batch; narrow the loan/date filters")
-    keys = ("opening_principal", "principal_outstanding", "period_draws", "period_principal_paid", "period_interest_paid", "period_cash_paid",
+    keys = ("opening_principal", "principal_outstanding", "period_draws", "period_opening_introduced", "period_principal_paid", "period_interest_paid", "period_cash_paid",
         "period_interest_accrued", "interest_accrued_unpaid", "interest_due_unpaid", "accrued_not_due", "prepaid_interest")
     return report("Loan Source Positions", start, end, {**{f"verified_{k}": known_sum(positions, k) for k in keys}, "missing_history_count": len(missing)},
         basis="Value-dated native principal and interest pools. Principal/prepaid are not cost; historical closed loans retained; forecasts not summed as earned expense.",
-        positions=positions, schedule=schedules, period_payments=payments, period_draws=draws, missing_history=missing)
+        positions=positions, schedule=schedules, period_payments=payments, period_draws=draws,
+        opening_sources=[{"source_id": e["source_id"], "source_type": "opening", "loan_id": loan["id"], **e}
+            for loan in loans for e in loan.get("opening_events", []) if e["effective_date"] <= end], missing_history=missing)

@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from supplier_settlement import money
+from opening_contracts import opening_signed
 
 
 POSITION_KEYS = ("invoice_amount", "withholding_amount", "retention_amount", "allocated_amount",
@@ -34,10 +35,10 @@ def snapshot(sources, positions, cutoff):
                 or original.get("allocations") or parties[p["party_id"]].get("party_type") == "supplier")
             row["cash_paid" if classified else "unclassified_cash"] += money(p.get("amount"))
         for party in parties.values():
-            value = money(party.get("opening_balance"))
+            value = opening_signed(party, cutoff) if cutoff or not (party.get("opening_events") or party.get("opening_balance_date")) else 0
             if value:
                 row = buckets[(party["id"], party.get("assigned_site_id"))]
-                row["opening_balance"] = -value if party.get("opening_balance_type") in ("dr", "debit") else value
+                row["opening_balance"] = value
     for row in buckets.values():
         row.update({key: money(value) for key, value in row.items()})
         # Keep both sides gross. An opening credit is an unallocated liability,

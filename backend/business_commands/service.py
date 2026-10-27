@@ -106,6 +106,8 @@ def command_handler(fn, raw_db):
                 "state": "succeeded", "result": encoded, "finished_at": now()}})
             context["command_state"] = "succeeded"
         except Exception as exc:
+            if isinstance(exc, DuplicateKeyError):
+                logger.warning("BUSINESS_DUPLICATE_KEY command=%s fields=%s", command_id, list((exc.details or {}).get("keyPattern", {})))
             if not isinstance(exc, (HTTPException, PyMongoError)):
                 logger.exception("BUSINESS_COMMAND_ERROR command=%s operation=%s", command_id, context["path"])
             if isinstance(exc, PyMongoError) and not isinstance(exc, DuplicateKeyError):

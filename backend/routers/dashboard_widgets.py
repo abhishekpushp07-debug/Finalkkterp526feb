@@ -381,6 +381,12 @@ async def compute_partb_site_table(
     company_totals["salary_coverage"] = {"unresolved_source_count": salary["unresolved_source_count"],
         "unallocated_earned_cost": salary["unallocated_earned_cost"], "legacy_cash_basis": company_totals["salary_legacy_cash"]}
     company_totals["unresolved_commission_count"] = sum(r["basis"].startswith("Unlinked") for r in p2_source_rows)
+    from status_references import reference_sources, reference_totals
+    reference_rows = await reference_sources(actor, df, dt, active_site_ids)
+    company_totals.update(reference_totals(reference_rows))
+    for site in sites_result:
+        site.update(reference_totals({key: [r for r in rows if r.get("site_id") == site["site_id"]]
+            for key, rows in reference_rows.items()}))
     return sites_result, company_totals, db_queries
 
 

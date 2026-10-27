@@ -10,6 +10,10 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
     if checked and checked != "all":
         query["checked_status"] = checked
     receipts = await complete("govt_receipts", query)
+    from opening_contracts import opening_receipt
+    openings = await complete("opening_balances", {**scoped(user, site_ids), "kind": "government", "status": "posted",
+        "effective_date": {"$lte": end}, **({"checked_status": checked} if checked and checked != "all" else {})})
+    receipts.extend(opening_receipt(entry) for entry in openings)
     if keyword:
         term = keyword.casefold()
         receipts = [r for r in receipts if term in " ".join(str(r.get(k, "")) for k in ("receipt_no", "ra_bill_no", "remarks")).casefold()]
@@ -20,7 +24,7 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
     positions, movements, history = [], [], []
     for source in receipts:
         native = source.get("receipt_contract_version") == 2 and source.get("record_type") == "original"
-        row = {"source_id": source["id"], "source_type": "receipt", "receipt_no": source.get("receipt_no", ""),
+        row = {"source_id": source["id"], "source_type": "opening" if source.get("source_opening_balance_id") else "receipt", "receipt_no": source.get("receipt_no", ""),
             "site_id": source.get("site_id"), "date": source["receipt_date"], "checked": source.get("checked_status", "unchecked"),
             "recorded_gross": money(source.get("gross_amount", 0)), "history_status": "verified_source" if native else "classification_missing"}
         actions = sorted(by_parent[source["id"]], key=lambda e: (e["date"], e.get("created_at", ""), e["id"]))

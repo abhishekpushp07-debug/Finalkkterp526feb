@@ -14,7 +14,7 @@ DIRECT = {
     "bills", "payments", "expenses", "govt_receipts", "other_income", "other_expenses",
     "challans", "inventory_stock", "stock_transactions", "roznamcha_expenses",
     "p2_deals", "bg_expenses", "bg_master", "fd_master", "staff_advances",
-    "loans_v2",
+    "loans_v2", "opening_balances",
 }
 LOOKUPS = {
     "loan_payments_v2": ("loans_v2", "loan_id"),
@@ -77,6 +77,17 @@ class ReportCollection:
         self.raw = reader.raw[name]
 
     def prefix(self):
+        stages = self.scope_prefix()
+        if self.name in {"parties", "bank_accounts", "roznamcha_wallets"}:
+            from opening_contracts import opening_expression
+            signed = opening_expression((report_context.get() or {}).get("cutoff"))
+            stages += [{"$set": {"__opening_signed": signed}}, {"$set": {
+                "opening_balance": {"$abs": "$__opening_signed"} if self.name == "parties" else "$__opening_signed",
+                **({"opening_balance_type": {"$cond": [{"$lt": ["$__opening_signed", 0]}, "dr", "cr"]}} if self.name == "parties" else {})}},
+                {"$unset": "__opening_signed"}]
+        return stages
+
+    def scope_prefix(self):
         user, ids = self.reader.user, self.reader.ids
         tenant = {"company_id": user["company_id"]}
         if self.name == "companies":
@@ -131,7 +142,8 @@ class ReportCollection:
             stages += [{"$match": {"$or": [{"assigned_site_id": selected},
                 *[{f"_scope_{c}.0.id": {"$exists": True}} for c in ("bills", "payments", "challans")]]}},
                 {"$set": {"opening_balance": {"$cond": [{"$in": ["$assigned_site_id", ids]},
-                    {"$ifNull": ["$opening_balance", 0]}, 0]}}},
+                    {"$ifNull": ["$opening_balance", 0]}, 0]},
+                    "opening_events": {"$cond": [{"$in": ["$assigned_site_id", ids]}, {"$ifNull": ["$opening_events", "$$REMOVE"]}, []]}}},
                 {"$unset": ["_scope_bills", "_scope_payments", "_scope_challans"]}]
             return stages
         if self.name == "projects":
@@ -209,7 +221,7 @@ class ReportDBProxy:
 
     def __getattr__(self, name):
         context = report_context.get()
-        if not context or not current_report_sites():
+        if not context or (not current_report_sites() and name not in {"parties", "bank_accounts", "roznamcha_wallets"}):
             return self.raw[name]
         return report_reader(self.raw, context["user"], context.get("requested"))[name]
 
@@ -227,7 +239,7 @@ class ReportCacheProxy:
         scope = {"company": (context or {}).get("user", {}).get("company_id"),
                  "sites": sorted(current_report_sites())}
         digest = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:24]
-        return f"scoped-report-v164:{digest}:{key}"
+        return f"scoped-report-v167:{digest}:{key}"
 
     async def get(self, key):
         return await self.cache.get(self.scoped_key(key))

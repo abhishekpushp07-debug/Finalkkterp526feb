@@ -26,7 +26,7 @@ const display = (key, value) => {
 };
 
 export const SourceRecordLink = ({ type, id, testId }) => {
-  const paths = { bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
+  const paths = { opening: '/settings/opening-balances?source_id=', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
   if (!id || !paths[type]) return null;
   const target = paths[type] + encodeURIComponent(id);
   return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"
@@ -38,7 +38,7 @@ export const SourceRecordLink = ({ type, id, testId }) => {
 const Fields = ({ row, id }) => <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3 min-w-0">
   {Object.entries(row).filter(([key]) => !key.startsWith('_')).map(([key, value]) => <div key={key} className="min-w-0 border-b border-slate-100 pb-2">
     <dt className="text-xs capitalize text-slate-500">{label(key)}</dt>
-    <dd className="text-sm font-medium text-slate-800 [overflow-wrap:anywhere]" data-testid={`${id}-${key.replace(/_/g, '-')}`}>{display(key, value)}</dd>
+    <dd className="text-sm font-medium text-slate-800 [overflow-wrap:anywhere]" data-testid={`${id}-${key.replace(/_/g, '-')}`}>{key === 'sources' && Array.isArray(value) ? <div className="flex flex-wrap gap-3">{value.map((source, i) => <SourceRecordLink key={`${source.source_id}-${i}`} type={source.source_type} id={source.source_id} testId={`${id}-underlying-source-${i}`} />)}</div> : display(key, value)}</dd>
   </div>)}
 </dl>;
 

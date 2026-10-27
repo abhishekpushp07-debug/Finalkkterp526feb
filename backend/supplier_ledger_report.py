@@ -54,6 +54,17 @@ async def supplier_ledger_report(user, start=None, end=None, site_ids=None, part
             tax=-money(remission["amount"]), cash=money(remission["amount"]), source_id=parent["id"])
     balances = defaultdict(lambda: {"supplier_liability": 0, "held_retention": 0, "tax_due": 0, "unapplied_advance": 0})
     for party in parties.values():
+        dated = party.get("opening_events")
+        if dated is None and party.get("opening_balance_date"):
+            dated = [{"source_id": party["id"], "effective_date": party["opening_balance_date"],
+                "amount": money(party.get("opening_balance", 0)) * (-1 if party.get("opening_balance_type") in ("dr", "debit") else 1)}]
+        if dated is not None:
+            for initial in dated:
+                if initial["effective_date"] <= end:
+                    event({"id": initial["source_id"], "party_id": party["id"], "site_id": party.get("assigned_site_id")},
+                        initial["effective_date"], "opening_balance", -1, liability=max(initial["amount"], 0),
+                        advance=max(-initial["amount"], 0), source_type="opening" if party.get("source_opening_balance_id") else "party")
+            continue
         value = money(party.get("opening_balance", 0)) * (-1 if party.get("opening_balance_type") in ("dr", "debit") else 1)
         if value:
             row = balances[(party["id"], party.get("assigned_site_id"))]

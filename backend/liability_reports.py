@@ -10,7 +10,7 @@ from staff_report_positions import staff_positions
 from p2_reporting import position as p2_position
 
 
-async def balance_report(user, start=None, end=None, site_ids=None, direction="both", party_type=None):
+async def balance_report(user, start=None, end=None, site_ids=None, direction="both", party_type=None, party_ids=None):
     end, _ = period_bounds(start, end)
     suppliers, receipts, loans, staff = await asyncio.gather(
         supplier_report(user, start, end, site_ids), receipt_report(user, start, end, site_ids),
@@ -57,9 +57,14 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
         if pos["status"] == "UNRESOLVED":
             p2_missing.append({"source_id": deal["id"], "status": "P2 cancellation history missing"})
     missing = [*staff["missing_history"], *loans["sections"]["missing_history"], *receipts["sections"]["missing_history"], *p2_missing]
-    if party_type and party_type != "all":
+    if (party_type and party_type != "all") or party_ids:
         from financial_report_common import reader
-        parties = await reader(user, site_ids).parties.find({"company_id": user["company_id"], "party_type": party_type}, {"_id": 0, "id": 1}).to_list(None)
+        party_query = {"company_id": user["company_id"]}
+        if party_type and party_type != "all":
+            party_query["party_type"] = {"$in": party_type.split(",")}
+        if party_ids:
+            party_query["id"] = {"$in": party_ids.split(",") if isinstance(party_ids, str) else party_ids}
+        parties = await reader(user, site_ids).parties.find(party_query, {"_id": 0, "id": 1}).to_list(None)
         ids = {p["id"] for p in parties}
         payable, receivable, deferred = [[r for r in values if r.get("party_id") in ids] for values in (payable, receivable, deferred)]
         included = {r["source_id"] for r in payable + receivable + deferred}

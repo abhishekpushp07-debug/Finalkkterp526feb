@@ -23,13 +23,20 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
     context = report_context.get() or {}
     requested = site_ids or context.get("requested")
     reader = report_reader(db, user, requested)
+    if isinstance(party_types, str):
+        party_types = [p.strip() for p in party_types.split(",") if p.strip()]
+    if isinstance(party_ids, str):
+        party_ids = [p.strip() for p in party_ids.split(",") if p.strip()]
+    if isinstance(item_ids, str):
+        item_ids = [p.strip() for p in item_ids.split(",") if p.strip()]
     types = party_types if party_types is not None else await get_payable_party_types(user["company_id"])
     pq = {"company_id": user["company_id"], "party_type": {"$in": types}}
     if party_ids:
         pq["id"] = {"$in": party_ids}
     # Inactive parties can still owe / be owed money. Never filter them out.
     parties = await reader.parties.find(pq, {"_id": 0, "id": 1, "name": 1, "party_type": 1,
-        "assigned_site_id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(None)
+        "assigned_site_id": 1, "opening_balance": 1, "opening_balance_type": 1,
+        "opening_balance_date": 1, "opening_events": 1, "source_opening_balance_id": 1}).to_list(None)
     base = {"company_id": user["company_id"], "party_id": {"$in": [p["id"] for p in parties]}}
     bq = {**base, **external_bill_query(), "bill_date": {"$lte": end}}
     invoice_filtered = bool(item_ids or (checked and checked.lower() not in ("all", "")))

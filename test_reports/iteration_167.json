@@ -1,0 +1,54 @@
+{
+  "summary": "Executed required regression suites (164/165/166) and new connected opening-balance/API+UI smoke for iteration 167. Core opening APIs, catalog/sources/list/export/RBAC, government verify+settlement, company-report reference drilldowns, and desktop/mobile UI navigation worked; one critical backend failure remains in staff_advance opening post.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/opening-balances/{staff_opening_id}/post",
+        "issue": "Returns 503 'Save failed and was rolled back. No business change was completed.' consistently for kind=staff_advance opening (reproduced across fresh isolated 2031 sources). This blocks full 8-kind completion and downstream government-position checks in that run order.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/govt-receipts/{opening-id}/position",
+        "issue": "Returns 404 when government opening was still draft (expected after preceding staff_advance post failure interrupted full posting sequence in test flow)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/backend/tests/test_iteration165_remaining_reports_readonly.py",
+    "/app/backend/tests/test_iteration166_financial_sources_nonzero.py",
+    "/app/backend/tests/test_iteration167_opening_balances_connected.py",
+    "/app/test_reports/pytest/iteration167_existing_164_165_166.xml",
+    "/app/test_reports/pytest/iteration167_opening_api.xml",
+    "/app/test_reports/opening167_manifest.json"
+  ],
+  "action_items": [
+    "Fix staff_advance opening posting adapter path (post_native/atomic command path) so POST /api/opening-balances/{id}/post succeeds for kind=staff_advance.",
+    "After fix, rerun /app/backend/tests/test_iteration167_opening_balances_connected.py and re-validate full 8-kind posting sequence including govt position/settlement flow in same run.",
+    "Optionally add explicit backend logging for rolled-back opening post failures to expose root exception (currently only generic 503 detail visible in response/perf logs)."
+  ],
+  "critical_code_review_comments": [
+    "opening_posting.post_native(kind='staff_advance') path can hard-fail under transaction wrapper with generic 503 and no surfaced business error; this is high-risk because it blocks one of the mandated eight opening kinds.",
+    "Error observability gap: rollback middleware masks exact exception for failed opening posts; difficult RCA without deeper logs."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration167_opening_balances_connected.py",
+    "/app/test_reports/iteration_167.json"
+  ],
+  "success_rate": {
+    "backend": "88%",
+    "frontend": "90%"
+  },
+  "seed_data_creation": "Created isolated 2031 test sources via official APIs under tags IT167-* (project/sites/bank/wallet/supplier/staff/lender/item/loan/fd) and preserved IDs in /app/test_reports/opening167_manifest.json.",
+  "retest_needed": true,
+  "main_agent_can_self_test": false,
+  "context_for_next_testing_agent": "Required suites iteration164/165/166 fully passed (44/44). New opening suite currently 7/10 pass with single root blocker: staff_advance opening post 503. UI smoke passed for /settings/opening-balances and /company-report drilldown on desktop+mobile with no overflow observed (1920x800 and 390x844).",
+  "rca of the issue": "Repro: create fresh 2031 staff party source -> create opening kind=staff_advance draft -> POST /api/opening-balances/{id}/post. Expected posted entry; actual 503 rollback every run. Other kinds (bank/wallet/party/stock/loan/fd/government) posted in same run. Mitigation: inspect staff_advance write path in opening_posting.post_native + transaction middleware rollback handling for hidden exception (likely insert/constraint/validation conflict in staff_advances adapter path)."
+}

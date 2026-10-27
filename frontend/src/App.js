@@ -54,6 +54,7 @@ const PartiesPage            = React.lazy(() => import('./pages/PartiesPage'));
 const ProjectsSitesPage      = React.lazy(() => import('./pages/ProjectsSitesPage'));
 const ItemsPage              = React.lazy(() => import('./pages/ItemsPage'));
 const BanksPage              = React.lazy(() => import('./pages/BanksPage'));
+const OpeningBalancesPage = React.lazy(() => import('./pages/OpeningBalancesPage'));
 const DesignationsPage       = React.lazy(() => import('./pages/DesignationsPage'));
 const LoansPage              = React.lazy(() => import('./pages/LoansPage'));
 const StaffAdvancesPage      = React.lazy(() => import('./pages/StaffAdvancesPage'));
@@ -390,6 +391,7 @@ function AppRoutes() {
         <Route path="settings/parties" element={<PermissionGate permission="master_party"><PartiesPage /></PermissionGate>} />
         <Route path="settings/items" element={<PermissionGate permission="master_item"><ItemsPage /></PermissionGate>} />
         <Route path="settings/banks" element={<PermissionGate permission="master_bank"><BanksPage /></PermissionGate>} />
+        <Route path="settings/opening-balances" element={<PermissionGate permission="masters.opening_balance.view"><OpeningBalancesPage /></PermissionGate>} />
         <Route path="settings/users" element={<PermissionGate permission="user_manage"><UsersPage /></PermissionGate>} />
         <Route path="settings/designations" element={<PermissionGate permission="designation_manage"><DesignationsPage /></PermissionGate>} />
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />

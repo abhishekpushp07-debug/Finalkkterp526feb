@@ -50,7 +50,7 @@ async def staff_positions(user, end, site_ids=None):
     grouped = group(settlements, "advance_id")
     for advance in advances:
         supported = advance.get("financial_contract_version") == 2
-        row = {"source_id": advance["id"], "source_type": "staff_advance", "staff_party_id": advance.get("staff_party_id"), "site_id": advance.get("site_id"),
+        row = {"source_id": advance["id"], "source_type": "opening" if advance.get("source_opening_balance_id") else "staff_advance", "staff_party_id": advance.get("staff_party_id"), "site_id": advance.get("site_id"),
             "date": advance["advance_date"], "issued": money(advance["amount"]),
             "advance_outstanding": money(advance["amount"] - sum(s["amount"] for s in grouped[advance["id"]])) if supported else None}
         advance_rows.append(row)

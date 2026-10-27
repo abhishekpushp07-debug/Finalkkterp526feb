@@ -94,72 +94,18 @@ async def a3_supplier_item_spend(
     item_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """A3: Supplier Item Spend"""
-    cid = user["company_id"]
-    sites = parse_multi(site_ids)
-    suppliers = parse_multi(supplier_ids)
-    items = parse_multi(item_ids)
-    pm = await party_name_map(cid)
-
-    bq = {"company_id": cid}
-    if suppliers: bq["party_id"] = {"$in": suppliers}
-    if sites: bq["site_id"] = {"$in": sites}
-    apply_date_range(bq, "bill_date", date_from, date_to)
-
-    bills = await db.bills.find(bq, {"_id": 0}).to_list(None)
-    challans = await db.challans.find({**{k: v for k, v in bq.items() if k != "bill_date"}, **({} if not date_from and not date_to else {"challan_date": bq.get("bill_date", {})})}, {"_id": 0}).to_list(None)
-
-    spend = defaultdict(lambda: {"qty": 0, "amount": 0, "rates": [], "sites": set()})
-    for doc in bills + challans:
-        pid = doc.get("party_id", "")
-        sid = doc.get("site_id", "")
-        for li in doc.get("line_items", []):
-            iid = li.get("item_id") or li.get("item_name", "")
-            if items and iid not in items and li.get("item_name", "") not in items:
-                continue
-            key = f"{pid}||{li.get('item_name', iid)}"
-            spend[key]["supplier"] = pm.get(pid, {}).get("name", "")
-            spend[key]["item"] = li.get("item_name", "")
-            spend[key]["qty"] += li.get("quantity", 0)
-            spend[key]["amount"] += li.get("amount", 0)
-            if li.get("rate", 0) > 0:
-                spend[key]["rates"].append(li["rate"])
-            spend[key]["sites"].add(sid)
-
-    rows = [{"supplier": v["supplier"], "item": v["item"], "qty": v["qty"], "amount": v["amount"], "avg_rate": round(sum(v["rates"]) / len(v["rates"]), 2) if v["rates"] else 0, "sites_count": len(v["sites"])} for v in spend.values()]
-    rows.sort(key=lambda x: x["amount"], reverse=True)
-    return {"table": rows[:200]}
+    from purchase_item_reports import item_purchase_report
+    return await item_purchase_report(user, date_from, date_to, site_ids, supplier_ids, item_ids)
 
 
 @router.get("/suppliers/rate-compare")
 async def a4_supplier_rate_compare(
     item_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
-    site_ids: Optional[str] = None,
+    site_ids: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """A4: Supplier Rate Compare"""
-    cid = user["company_id"]
-    items = parse_multi(item_ids)
-    suppliers = parse_multi(supplier_ids)
-    sites = parse_multi(site_ids)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    cq = {"company_id": cid}
-    if suppliers: cq["party_id"] = {"$in": suppliers}
-    if sites: cq["site_id"] = {"$in": sites}
-    challans = await db.challans.find(cq, {"_id": 0}).to_list(None)
-
-    rows = []
-    for c in challans:
-        for li in c.get("line_items", []):
-            if items and li.get("item_id") not in items and li.get("item_name") not in items:
-                continue
-            if li.get("rate", 0) > 0:
-                rows.append({"item": li.get("item_name", ""), "supplier": pm.get(c.get("party_id"), {}).get("name", ""), "rate": li["rate"], "unit": li.get("unit", ""), "site": sm.get(c.get("site_id"), ""), "date": c.get("challan_date", "")})
-
-    rows.sort(key=lambda x: (x["item"], x["rate"]))
-    return {"table": rows[:300]}
+    from purchase_item_reports import item_purchase_report
+    return await item_purchase_report(user, date_from, date_to, site_ids, supplier_ids, item_ids, rates=True)
 
 
 @router.get("/suppliers/unchecked")
@@ -418,48 +364,11 @@ async def c1_party_summary(
     site_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """C1: Party Summary (Any type)"""
-    cid = user["company_id"]
-    p_filter = parse_multi(party_ids)
-    s_filter = parse_multi(site_ids)
-    pt_filter = parse_multi(party_type)
-
-    pq = {"company_id": cid, "status": "active"}
-    if p_filter: pq["id"] = {"$in": p_filter}
-    if pt_filter: pq["party_type"] = {"$in": pt_filter}
-    parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
-
-    total_bills = 0; total_paid = 0; total_due = 0; total_unc = 0
-    rows = []
-    for p in parties:
-        bq = {"company_id": cid, "party_id": p["id"]}
-        paq = {"company_id": cid, "party_id": p["id"]}
-        if s_filter: bq["site_id"] = {"$in": s_filter}; paq["site_id"] = {"$in": s_filter}
-        apply_date_range(bq, "bill_date", date_from, date_to)
-        apply_date_range(paq, "payment_date", date_from, date_to)
-        # CANONICAL FIX: exclude site_transfer_bill (no external dues from internal transfers)
-        # Flag: C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2
-        if flag_enabled("C1_PARTY_SUMMARY_EXCLUDE_TRANSFERS_V2"):
-            bq["bill_type"] = {"$ne": "site_transfer_bill"}
-
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1, "bill_date": 1}).to_list(None)
-        pays = await db.payments.find(paq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(None)
-
-        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid = sum(x.get("amount", 0) for x in pays)
-        due = billed - paid + p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
-        unc = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
-        last = max([b.get("bill_date", "") for b in bills] + [x.get("payment_date", "") for x in pays], default="")
-
-        if billed or paid or abs(due) > 0:
-            rows.append({"party": p["name"], "type": p.get("party_type", ""), "bills": billed, "paid": paid, "due": due, "last_activity": last, "unchecked": unc})
-            total_bills += billed; total_paid += paid; total_due += due; total_unc += unc
-
-    rows.sort(key=lambda x: abs(x["due"]), reverse=True)
-    return {
-        "tiles": {"total_bills": total_bills, "total_paid": total_paid, "total_due": total_due, "unchecked": total_unc},
-        "table": rows
-    }
+    from liability_reports import balance_report
+    if checked and checked != "all":
+        from fastapi import HTTPException
+        raise HTTPException(400, "A checking subset is not a complete party balance; use the source checking reports")
+    return await balance_report(user, date_from, date_to, site_ids, party_type=party_type, party_ids=party_ids)
 
 
 @router.get("/people/transactions")
@@ -1075,48 +984,10 @@ async def e4_due_vs_paid(
     site_ids: Optional[str] = None, party_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """E4: Payments Due vs Paid"""
-    cid = user["company_id"]
-    s_filter = parse_multi(site_ids)
-    p_filter = parse_multi(party_ids)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    # FIX D008: Dynamic payable party types
-    payable_types = await get_payable_party_types(cid)
-    pq = {"company_id": cid, "party_type": {"$in": payable_types}, "status": "active"}
-    if p_filter: pq["id"] = {"$in": p_filter}
-    parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
-
-    total_due = 0; total_paid = 0
-    rows = []
-    for p in parties:
-        bq = {"company_id": cid, "party_id": p["id"]}
-        payq = {"company_id": cid, "party_id": p["id"]}
-        if s_filter: bq["site_id"] = {"$in": s_filter}; payq["site_id"] = {"$in": s_filter}
-        apply_date_range(payq, "payment_date", date_from, date_to)
-        # CANONICAL FIX: exclude site_transfer_bill (no external dues from transfers)
-        # Flag: E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2
-        if flag_enabled("E4_DUE_VS_PAID_EXCLUDE_TRANSFERS_V2"):
-            bq["bill_type"] = {"$ne": "site_transfer_bill"}
-
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(None)
-        pays = await db.payments.find(payq, {"_id": 0, "amount": 1, "payment_date": 1}).to_list(None)
-
-        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid_period = sum(x.get("amount", 0) for x in pays)
-        due = billed - paid_period + p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
-        last_paid = max((x.get("payment_date", "") for x in pays), default="")
-
-        if billed or paid_period or abs(due) > 0:
-            rows.append({"party": p["name"], "due": due, "paid_period": paid_period, "remaining": due, "last_paid": last_paid})
-            total_due += due; total_paid += paid_period
-
-    rows.sort(key=lambda x: x["due"], reverse=True)
-    return {
-        "tiles": {"total_due": total_due, "total_paid": total_paid, "remaining": total_due, "highest_due_party": rows[0]["party"] if rows else ""},
-        "table": rows
-    }
+    from supplier_reports import supplier_report
+    result = await supplier_report(user, date_from, date_to, site_ids, party_ids)
+    result["report_name"] = "Supplier Due vs Paid — Source Settlement Bridge"
+    return result
 
 
 @router.get("/payments/recent")
@@ -2191,7 +2062,7 @@ async def partb_drilldown(
         "bill_value", "non_supplier_cost", "other_cost", "transfer_net",
         "total_cost", "gross_received", "cheque_received", "income_from_source",
         "total_expense", "retention_money", "p2_receivables", "bg_amount",
-        "interest_accrued",
+        "interest_accrued", "retention_outstanding",
     }
     if field not in ALLOWED_FIELDS:
         return {"error": f"Invalid drilldown field: '{field}'. Allowed: {sorted(ALLOWED_FIELDS)}", "rows": [], "count": 0}
@@ -2206,6 +2077,9 @@ async def partb_drilldown(
     dt = date_to   or now.strftime("%Y-%m-%d")
 
     # Resolve site
+    if field in {"p2_receivables", "bg_amount", "interest_accrued", "retention_outstanding"}:
+        from status_references import reference_drilldown
+        return await reference_drilldown(user, field, df, dt, site_id)
     if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source"}:
         from status_drilldown import source_cost_detail
         return await source_cost_detail(user, field, df, dt, site_id)

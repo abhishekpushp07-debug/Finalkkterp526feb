@@ -24,6 +24,12 @@ async def active_bank(cid, bank_id, amount):
 async def receipt_record(receipt_id, user):
     source = await db.govt_receipts.find_one({"company_id": user["company_id"], "id": receipt_id}, {"_id": 0})
     if not source:
+        from opening_contracts import opening_receipt
+        opening = await db.opening_balances.find_one({"company_id": user["company_id"], "id": receipt_id,
+            "kind": "government", "status": "posted"}, {"_id": 0})
+        if opening:
+            source = opening_receipt(opening)
+    if not source:
         raise HTTPException(404, "Receipt not found")
     assert_site_access(user, source["site_id"])
     if source.get("receipt_contract_version") != 2 or source.get("record_type") != "original":
@@ -113,7 +119,8 @@ async def post_event(source, req, user, **values):
     event["mirror_receipt_id"] = mirror["id"]
     await db.govt_receipt_events.insert_one(dict(event))
     await db.govt_receipts.insert_one(dict(mirror))
-    await db.govt_receipts.update_one({"company_id": cid, "id": source["id"]}, {"$inc": {"revision": 1}, "$set": {"updated_at": now}})
+    collection = db.opening_balances if source.get("source_opening_balance_id") else db.govt_receipts
+    await collection.update_one({"company_id": cid, "id": source["id"]}, {"$inc": {"revision": 1}, "$set": {"updated_at": now}})
     await on_source_change(cid, "govt_receipts", None, mirror)
     await create_audit_log(cid, "govt_receipt", source["id"], event["kind"], user["id"], user.get("name", ""), after_data=event)
     return {"message": "Source-linked receipt event recorded", "event": event}
@@ -147,6 +154,8 @@ async def reverse_event(receipt_id, event_id, req, user):
 
 async def reverse_receipt(receipt_id, req, user):
     source, events = await mutable_source(receipt_id, req, user)
+    if source.get("source_opening_balance_id"):
+        raise HTTPException(409, "Opening positions are immutable; reverse individual settlement events instead")
     reversed_ids = {e.get("reverses_event_id") for e in events}
     if any(e["kind"] in ("collection", "writeoff") and e["id"] not in reversed_ids for e in events):
         raise HTTPException(409, "Reverse active settlements before reversing the original receipt")

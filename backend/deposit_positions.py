@@ -2,6 +2,7 @@
 from fastapi import HTTPException
 from deps import db
 from supplier_settlement import money
+from opening_contracts import opening_signed
 
 
 async def deposit_position(fd, as_of=None):
@@ -12,7 +13,7 @@ async def deposit_position(fd, as_of=None):
     if len(rows) > 1000:
         raise HTTPException(409, "Deposit history exceeds the review batch; no truncated balance returned")
     effective = not as_of or fd["start_date"] <= as_of
-    principal = money(fd["principal_amount"]) if effective else 0
+    principal = (opening_signed(fd, as_of) if fd.get("funding_basis") == "opening_balance" else money(fd["principal_amount"])) if effective else 0
     released = money(sum(r.get("principal_returned", 0) for r in rows))
     return {"funding_basis": fd.get("funding_basis", "legacy_funded_assumption"),
             "recorded_principal": principal, "principal_released": released,

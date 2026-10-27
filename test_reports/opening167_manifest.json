@@ -1,0 +1,32 @@
+{
+  "tag": "IT167-27a0ded6",
+  "project_id": "803a3a60-933a-4909-868c-fb7ec808e8c5",
+  "site_id": "320f89a5-0877-4be5-aa2c-83f97a46ee7a",
+  "site_b_id": "5535ede6-31a7-4d3b-a774-aaba7d45fe15",
+  "bank_id": "bc3f3cba-9157-459a-9169-f59223e8727f",
+  "wallet_id": "75abd8ce-5220-41f2-b49c-aaa56c05ce0a",
+  "supplier_id": "aa4f7237-9f2f-4294-b4b3-f82ab4d173af",
+  "staff_party_id": "9c573d01-e348-4629-a176-ee8a1f517b56",
+  "lender_id": "89bb8081-531b-497c-b1c0-c271d43fdf2b",
+  "item_id": "9edd431e-fb44-48eb-91d7-040b1164fcad",
+  "loan_id": "f69bf757-c57b-4e52-bb26-3f376bd4d395",
+  "fd_id": "da74fcdd-5fd4-4281-891f-50403d07d7fd",
+  "verified_downstream": {
+    "loan_repayment_ids": ["c29872af-00a2-4c66-8274-441b1683b3f5", "8f30f80e-0b3e-4182-be8f-ea3c91631cf2"],
+    "loan_cash_payment_ids": ["fea2d7e3-0a85-4770-9293-db73fae24902", "5767adc0-d0da-4968-8fa5-d23b2a8b54a6"],
+    "loan_opening_introduced": 100, "loan_principal_paid": 40, "loan_principal_outstanding": 60,
+    "stock_remaining_quantity": 8, "stock_remaining_value": 80,
+    "staff_advance_refunded": 30, "government_retention_collected": 40, "fd_principal_released": 50,
+    "note": "Two real20 repayments were created by the earlier non-reuse-safe test. Preserve both source records; subsequent verification is read-only."
+  },
+  "openings": {
+    "bank": "43e92c61-320c-4dbe-9b81-c91182907417",
+    "wallet": "5a0de313-d5b2-4c4b-a03d-1f1073ea6f83",
+    "party": "63559e49-686b-41d8-90f2-56e0f6203189",
+    "stock": "7c03369e-3007-4820-ad3c-2a9318db1bb0",
+    "loan": "c3a71ef9-2406-43b0-a5b0-f56851b8ab04",
+    "fd": "2234c275-a28d-4c29-b371-1095ad7fbc37",
+    "staff_advance": "658c9ad8-5278-480c-bf94-c477a5688db5",
+    "government": "a0a0882a-3ee9-4a9d-8186-355f00bc4bc9"
+  }
+}

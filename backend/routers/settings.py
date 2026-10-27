@@ -525,6 +525,9 @@ async def update_party(
     )
     if not before:
         raise HTTPException(status_code=404, detail="Party not found")
+    if before.get("source_opening_balance_id") and any(getattr(request, key) != before.get(key) for key in
+            ("opening_balance", "opening_balance_type", "assigned_site_id", "party_type")):
+        raise HTTPException(409, "Posted opening amount, direction, party type and original site are immutable")
     if request.opening_balance_type not in ("cr", "dr"):
         raise HTTPException(400, "opening_balance_type must be 'cr' or 'dr'")
     if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.assigned_site_id:
@@ -827,6 +830,8 @@ async def update_bank_account(
     )
     if not before:
         raise HTTPException(status_code=404, detail="Bank account not found")
+    if before.get("source_opening_balance_id") and any(getattr(request, key) != before.get(key) for key in ("opening_balance", "opening_balance_date")):
+        raise HTTPException(409, "Posted bank opening amount/date cannot be overwritten")
     if flag_enabled("FF_VALIDATE_FORMAT_V1"):
         from validators import validate_account_no, validate_ifsc
         validate_account_no(request.account_no)

@@ -3,6 +3,8 @@ from deps import db
 from ledger_periods import validate_period
 from supplier_settlement import money
 from wallet_sources import get_wallet_source
+from datetime import date, timedelta
+from opening_contracts import opening_signed
 
 
 async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
@@ -17,9 +19,10 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
             {"$group": {"_id": None, "amount": {"$sum": delta}}}, {"$project": {"_id": 0, "amount": 1}},
         ], maxTimeMS=10000).to_list(1)
         prior = previous[0]["amount"] if previous else 0
-    opening = money(wallet.get("opening_balance", 0) + prior)
-    if wallet.get("opening_date") and date_to and date_to < wallet["opening_date"]:
-        opening = 0
+    previous_day = (date.fromisoformat(date_from) - timedelta(days=1)).isoformat() if date_from else date_to
+    initial = opening_signed(wallet, previous_day)
+    introduced = opening_signed(wallet, date_to) - initial
+    opening = money(initial + prior)
     query = dict(base)
     if date_from or date_to:
         query["entry_date"] = {}
@@ -36,16 +39,17 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
             "entries": [{"$setWindowFields": {"sortBy": {"entry_date": 1, "created_at": 1, "id": 1},
                 "output": {"_running": {"$sum": delta, "window": {"documents": ["unbounded", "current"]}}}}},
                 {"$sort": {"entry_date": 1, "created_at": 1, "id": 1}}, {"$skip": (page - 1) * limit}, {"$limit": limit},
-                {"$set": {"running_balance": {"$round": [{"$add": [opening, "$_running"]}, 2]}}},
+                {"$set": {"running_balance": {"$round": [{"$add": [opening, "$_running", {"$cond": [
+                    {"$gte": ["$entry_date", wallet.get("opening_date", "")]}, introduced, 0]}]}, 2]}}},
                 {"$project": {"_id": 0, "_running": 0}}],
         }},
     ], maxTimeMS=10000).to_list(1)
     body = result[0]
     totals = (body["summary"] or [{"total": 0, "credit": 0, "debit": 0, "expense": 0}])[0]
-    closing = money(opening + totals["credit"] - totals["debit"])
+    closing = money(opening + introduced + totals["credit"] - totals["debit"])
     return {"wallet": wallet, "entries": body["entries"], "total": totals["total"], "page": page,
         "pages": (totals["total"] + limit - 1) // limit,
-        "summary": {"opening_balance": opening, "total_credit": money(totals["credit"]),
+        "summary": {"opening_balance": opening, "opening_introduced": money(introduced), "total_credit": money(totals["credit"]),
             "total_debit": money(totals["debit"]), "total_expenses": money(totals["expense"]),
             "current_balance": closing, "closing_balance": closing},
         "filters_applied": {"date_from": date_from, "date_to": date_to}}

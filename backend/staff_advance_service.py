@@ -98,6 +98,11 @@ async def settle_advance(request, advance_id, user):
     settlement = await record_settlement(user, advance, request.amount, request.settlement_date,
         request.settlement_type, payment_id=payment_id, remarks=request.remarks)
     source = await db.payments.find_one({"id": advance.get("source_payment_id"), "company_id": user["company_id"]}, {"_id": 0})
+    if not source and advance.get("source_opening_balance_id"):
+        source = {"id": None, "company_id": user["company_id"], "party_id": advance["staff_party_id"],
+            "party_type": "staff", "site_id": advance["site_id"], "payment_type": "staff_advance",
+            "source_staff_advance_id": advance["id"], "source_opening_balance_id": advance["source_opening_balance_id"],
+            "financial_contract_version": 2, "allocations": [], "bill_references": []}
     if not source:
         raise HTTPException(409, "Original advance payment is missing; reconciliation required")
     # Signed cash contra uses the same authoritative payment collection. Not income.

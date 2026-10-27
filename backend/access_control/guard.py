@@ -53,8 +53,9 @@ def install_access_guards(app):
                     from ledger_periods import validate_period
                     requested = request.query_params.get("site_id") or request.query_params.get("site_ids")
                     site_scope(user, requested)
-                    validate_period(request.query_params.get("from_date"), request.query_params.get("to_date"))
-                    report_token = report_context.set({"user": user, "requested": requested})
+                    cutoff = request.query_params.get("to_date") or request.query_params.get("date_to")
+                    validate_period(request.query_params.get("from_date") or request.query_params.get("date_from"), cutoff)
+                    report_token = report_context.set({"user": user, "requested": requested, "cutoff": cutoff})
                     try:
                         return await original(request)
                     finally:

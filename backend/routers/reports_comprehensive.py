@@ -478,7 +478,8 @@ async def bank_reconciliation(period: str = "fy", from_date: str = None, to_date
     from bank_ledger import bank_book
     book = await bank_book(cid, date_from=sd.date().isoformat(), date_to=ed.date().isoformat())
     by_bank = [{"bank_id": bank["bank_id"], "bank_name": bank["bank_name"], "account_no": bank["account_no"],
-        "opening": bank["opening_balance"], "credits": bank["total_credit"], "debits": bank["total_debit"],
+        "account_status": bank["account_status"], "balance_history_status": bank["balance_history_status"],
+        "opening": bank["opening_balance"], "opening_introduced": bank["opening_introduced"], "credits": bank["total_credit"], "debits": bank["total_debit"],
         "balance": bank["closing_balance"], "transactions": bank["transactions"]} for bank in book["banks"]]
 
     return {
@@ -486,7 +487,10 @@ async def bank_reconciliation(period: str = "fy", from_date: str = None, to_date
         "basis": "Internal actual-source bank book; not external statement certification",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_banks": len(by_bank), "total_credits": round(sum(b["credits"] for b in by_bank), 2), "total_debits": round(sum(b["debits"] for b in by_bank), 2), "total_balance": book["total_balance"]},
+            "summary": {"total_banks": len(by_bank), "total_opening": round(sum(b["opening"] for b in by_bank), 2),
+                "total_opening_introduced": round(sum(b["opening_introduced"] for b in by_bank), 2),
+                "inactive_balance_review_count": sum(b["balance_history_status"] == "inactive_balance_requires_review" for b in by_bank),
+                "total_credits": round(sum(b["credits"] for b in by_bank), 2), "total_debits": round(sum(b["debits"] for b in by_bank), 2), "total_balance": book["total_balance"]},
             "by_bank": by_bank,
             "source_movements": [{"bank": b["bank_name"], "source": source, **values} for b in book["banks"] for source, values in b["source_totals"].items()],
             "insights": [f"{len(by_bank)} bank accounts tracked", "Opening includes prior dated activity. Loan/FD/P2 sources included once; cash collections excluded."]
@@ -1108,30 +1112,11 @@ async def equipment_utilization(period: str = "fy", from_date: str = None, to_da
 
 @router.get("/projects/subcontractor-performance")
 async def subcontractor_performance(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 33: Subcontractor Performance"""
-    cid = user["company_id"]
+    """Financial performance is a settlement position, not a bill-minus-cash estimate."""
+    from supplier_reports import supplier_report, comprehensive_supplier
     sd, ed = get_date_range(period, from_date, to_date)
-    subcons = await db.parties.find({"company_id": cid, "party_type": "subcontractor"}, {"_id": 0}).to_list(1000)
-    bills = await db.bills.find({"company_id": cid, "bill_type": "subcontractor_bill", **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, "payment_type": "subcontractor_payment", **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    data = []
-    for s in subcons:
-        sb = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("party_id") == s["id"])
-        sp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == s["id"])
-        ob = s.get("opening_balance", 0) * (1 if s.get("opening_balance_type") not in ("credit", "cr") else -1)
-        if sb or sp or abs(ob) > 0:
-            data.append({"name": s["name"], "billed": sb, "paid": sp, "opening_balance": ob, "outstanding": sb - sp + ob})
-
-    return {
-        "report_name": "Subcontractor Performance",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_subcontractors": len(subcons), "active": len(data), "total_billed": sum(d["billed"] for d in data), "total_paid": sum(d["paid"] for d in data)},
-            "by_subcontractor": sorted(data, key=lambda x: x["billed"], reverse=True),
-            "insights": [f"{len(data)} active subcontractors"]
-        }
-    }
+    result = await supplier_report(user, sd.date().isoformat(), ed.date().isoformat(), party_types="subcontractor")
+    return comprehensive_supplier(result, "Subcontractor Financial Positions")
 
 
 @router.get("/projects/daily-progress")
@@ -1285,40 +1270,11 @@ async def payment_history(party_id: str = None, period: str = "fy", from_date: s
 
 
 @router.get("/parties/credit-analysis")
-async def credit_analysis(user: dict = Depends(get_current_user)):
-    """Report 43: Credit Analysis — canonical grand_total, opening_balance, excludes site_transfer_bill"""
-    cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
-    payments = await db.payments.find({"company_id": cid}, {"_id": 0, "party_id": 1, "amount": 1}).to_list(None)
-
-    paid_map = defaultdict(float)
-    for p in payments:
-        paid_map[p.get("party_id", "")] += p.get("amount", 0)
-    billed_map = defaultdict(float)
-    billed_count = defaultdict(int)
-    for b in bills:
-        pid = b.get("party_id", "")
-        billed_map[pid] += b.get("grand_total", b.get("total_amount", 0))
-        billed_count[pid] += 1
-
-    credit_data = []
-    for party in parties:
-        pid = party["id"]
-        ob_type = party.get("opening_balance_type", "")
-        ob = party.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
-        outstanding = billed_map.get(pid, 0) - paid_map.get(pid, 0) + ob
-        if outstanding > 0:
-            credit_data.append({"name": party["name"], "type": party.get("party_type", ""), "billed": round(billed_map.get(pid, 0), 2), "paid": round(paid_map.get(pid, 0), 2), "opening_balance": round(ob, 2), "outstanding": round(outstanding, 2), "bill_count": billed_count.get(pid, 0)})
-
-    return {
-        "report_name": "Credit Analysis",
-        "sections": {
-            "summary": {"parties_with_credit": len(credit_data), "total_credit_exposure": sum(c["outstanding"] for c in credit_data)},
-            "by_party": sorted(credit_data, key=lambda x: x["outstanding"], reverse=True),
-            "insights": [f"₹{sum(c['outstanding'] for c in credit_data):,.0f} credit exposure across {len(credit_data)} parties"]
-        }
-    }
+async def credit_analysis(from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
+    from liability_reports import balance_report
+    result = await balance_report(user, from_date, to_date)
+    result["report_name"] = "Counterparty Credit — Gross Obligations and Receivables"
+    return result
 
 
 @router.get("/parties/new-parties")

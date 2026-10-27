@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { EquipmentAssignmentFields } from '../components/access/SourceFields';
@@ -830,6 +831,7 @@ const MastersPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="masters-title">Data Masters</h1>
+                {hasPermission('masters.opening_balance.view') && <Link to="/settings/opening-balances" data-testid="masters-opening-balances-link" className="text-sm font-semibold text-teal-700 underline">Opening Balances →</Link>}
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Manage all master data for smart selections</p>
               </div>
             </div>

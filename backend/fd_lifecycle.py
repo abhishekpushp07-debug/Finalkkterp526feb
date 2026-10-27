@@ -50,7 +50,7 @@ async def post_movement(fd, user, when, principal, interest, loss, reason, incom
 
 async def release_deposit(fd, request, user, *, income_site=None):
     position = await deposit_position(fd)
-    when = dated(request, max([fd["start_date"], *[r["movement_date"] for r in position["movements"]]]))
+    when = dated(request, max([fd["start_date"], *[e["effective_date"] for e in fd.get("opening_events", [])], *[r["movement_date"] for r in position["movements"]]]))
     if fd["status"] != "ACTIVE" or fd.get("funding_basis") == "record_only":
         raise HTTPException(409, "Cash release requires an active funded deposit, not a record-only entry")
     principal = request.amount

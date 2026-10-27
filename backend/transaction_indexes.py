@@ -47,8 +47,10 @@ def transaction_index_specs():
         IndexModel([("company_id", 1), ("advance_date", -1), ("_id", -1)], name="advance_company_cursor"),
         IndexModel([("company_id", 1), ("site_id", 1), ("advance_date", -1), ("_id", -1)], name="advance_site_cursor"),
         IndexModel([("company_id", 1), ("staff_party_id", 1), ("financial_contract_version", 1), ("advance_date", 1), ("id", 1)], name="advance_staff_recovery"),
-        IndexModel([("company_id", 1), ("source_payment_id", 1)], name="advance_payment_identity", unique=True,
-            partialFilterExpression={"financial_contract_version": 2}),
+        IndexModel([("company_id", 1), ("source_payment_id", 1)], name="advance_payment_identity_v167", unique=True,
+            partialFilterExpression={"financial_contract_version": 2, "source_payment_id": {"$type": "string"}}),
+        IndexModel([("company_id", 1), ("source_opening_balance_id", 1)], name="advance_opening_identity", unique=True,
+            partialFilterExpression={"source_opening_balance_id": {"$type": "string"}}),
     ]
     specs["staff_advance_settlements"] = [
         IndexModel([("company_id", 1), ("reverses_settlement_id", 1)], unique=True, name="advance_one_settlement_reversal",
@@ -84,6 +86,17 @@ def transaction_index_specs():
     ])
     specs.setdefault("inventory_stock", []).append(IndexModel([("company_id", 1), ("site_id", 1), ("unit", 1), ("item_name", 1), ("id", 1)], name="fuel_stock_picker_scope"))
     return specs
+
+
+async def migrate_advance_opening_indexes(database):
+    """Install both real-payment and opening identities before removing the null cap."""
+    await database.staff_advances.create_indexes(transaction_index_specs()["staff_advances"])
+    indexes = await database.staff_advances.index_information()
+    old = indexes.get("advance_payment_identity")
+    if old:
+        if old.get("key") != [("company_id", 1), ("source_payment_id", 1)] or old.get("partialFilterExpression") != {"financial_contract_version": 2}:
+            raise RuntimeError("Unexpected advance identity definition; source review required")
+        await database.staff_advances.drop_index("advance_payment_identity")
 
 
 async def migrate_deposit_event_indexes(database):

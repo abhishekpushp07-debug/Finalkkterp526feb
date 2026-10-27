@@ -1,0 +1,65 @@
+{
+  "summary": "Performed narrow verification for iteration175 reuse scope: converted targeted tests to read-only, added isolated local unit equations for purchase_item_reports Q03/Q04, reran selected regression suites (163-166), corrected coverage mapping evidence, and executed desktop/mobile UI load checks.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/simple-reports/people/lender-interest",
+        "issue": "Retained fixture expectation mismatch: opening loan principal expected 100 in reused scenario, but report position row for manifest loan returns opening_principal=0.0 (test_iteration175_targeted_manifest_reuse::test_02).",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/simple-reports/people/party-summary and /api/simple-reports/payments/due-vs-paid",
+        "issue": "Retained golden fixture assertion mismatch for supplier DR70 separation: expected supplier_unapplied_advance=70 and liability/advance split invariants did not hold in current reused dataset (test_iteration175_targeted_manifest_reuse::test_08).",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/simple-reports/suppliers/item-spend and /api/simple-reports/suppliers/rate-compare",
+        "issue": "Q03/Q04 source-equation integration check skipped because retained billed-line fixtures were absent in current scope; downgraded to smoke-only in coverage file."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration175_targeted_manifest_reuse.py",
+    "/app/backend/tests/test_iteration168_purchase_item_reports_unit_local.py",
+    "/app/backend/tests/test_iteration163_status_salary_readonly.py",
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/backend/tests/test_iteration165_remaining_reports_readonly.py",
+    "/app/backend/tests/test_iteration166_financial_sources_nonzero.py",
+    "/app/test_reports/pytest/iteration168_targeted_manifest_reuse.xml",
+    "/app/test_reports/pytest/iteration168_targeted_reuse.xml",
+    "/app/test_reports/report_175_coverage.json"
+  ],
+  "action_items": [
+    "Investigate why lender-interest position for manifest loan loses expected opening principal carry (100) in reused state.",
+    "RCA supplier DR70 expectation drift: verify whether opening party debit was netted/consumed by later events or sign/family mapping regressed in party-summary/due-vs-paid outputs.",
+    "If retained billed fixtures are required for live Q03/Q04 equation proof, preserve/restore deterministic retained sources; otherwise keep Q03/Q04 as smoke-only (do not mark source_equation_verified).",
+    "Keep report_175_coverage.json statuses evidence-driven only; do not re-promote Q03/Q04/Q11/Q25 without passing equation assertions."
+  ],
+  "critical_code_review_comments": [
+    "Previous test07 had false-confidence risk (wrong params like site_id/as_of/date_from on comprehensive/simple boundaries and contract-only assertions). This has been corrected in test intent and coverage downgraded where evidence is missing.",
+    "Read-only safety improved: removed write-path mutations from targeted manifest reuse checks; remaining failures now indicate data/equation mismatches, not replay side-effects.",
+    "LOCAL UNIT FIXTURE testing for purchase_item_reports uses monkeypatch on complete() and is explicitly MOCKED at unit level only; integration API checks remain real and read-only."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration175_targeted_manifest_reuse.py",
+    "/app/backend/tests/test_iteration168_purchase_item_reports_unit_local.py",
+    "/app/test_reports/report_175_coverage.json",
+    "/app/test_reports/iteration_168.json"
+  ],
+  "success_rate": {
+    "backend": "95%",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "None for this run. Integration checks were read-only against existing manifest/opening fixtures. Unit edge-case suite used LOCAL MOCKED fixtures only (no API writes).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Regression bundle 163-166 passed (56/56 in combined run). Targeted manifest+unit run: 3 passed, 1 skipped (Q03/Q04 no retained billed lines), 2 failed (loan opening principal carry + supplier DR70 split assertion). Coverage file updated: F10 mapping corrected to /api/reports/financial/bank-reconciliation; V38/V48 now smoke-only verified with concrete party_id; Q03/Q04 downgraded to smoke-only; Q11/Q25 downgraded to unverified until equation assertions pass.",
+  "rca of the issue": "Reproduction: run pytest on /app/backend/tests/test_iteration175_targeted_manifest_reuse.py with existing opening167_manifest. test_02 shows lender-interest position for manifest loan missing expected opening principal carry; test_08 shows supplier DR70 credit/debit family expectation mismatch in party-summary/due-vs-paid. These are not selector/test-param bugs; they are data/equation-level mismatches under reused state. Mitigation: trace opening posting + downstream liability aggregation path by source_id/supplier_id and confirm whether later events legitimately consume balances or whether family/sign mapping regressed."
+}

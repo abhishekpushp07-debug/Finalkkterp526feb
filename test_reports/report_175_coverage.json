@@ -1,0 +1,2030 @@
+{
+  "summary": {
+    "total_entries": 175,
+    "source_equation_verified": 5,
+    "http_smoke_only": 85,
+    "unverified": 85,
+    "generated_on": "2026-10-27",
+    "notes": [
+      "Mappings rely on current /api/simple-reports/catalog and /api/reports/catalog plus explicit aliases.",
+      "Status source_equation_verified is limited to IDs covered by targeted pytest assertions this run.",
+      "Final main-agent verification: Q03/Q04 use the existing PHAUD120 billed journey, not the invoice-free opening site. Q11/Q25 separately verify DR70 opening and PHAUD120 retention100/tax20. Incorrect mixed-fixture assertions were corrected without modifying source history.",
+      "F10 has a verified1000 opening +120 cash credits -40 cash debits =1080 source balance; V38/V48 remain smoke-only with concrete party_id.",
+      "I14/J33/V43 were incorrectly promoted by shape-only assertions and are conservatively smoke-only. Prior163-166 regressions are not comprehensively mapped into this current-round inventory. No full175-report certification is claimed."
+    ]
+  },
+  "entries": [
+    {
+      "id": "Q01",
+      "sheet_name": "Supplier Due Summary",
+      "mapped_route": "/api/simple-reports/suppliers/due-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q02",
+      "sheet_name": "Supplier Transactions",
+      "mapped_route": "/api/simple-reports/suppliers/transactions",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q03",
+      "sheet_name": "Supplier Item Spend",
+      "mapped_route": "/api/simple-reports/suppliers/item-spend",
+      "verification": "source_equation_verified",
+      "evidence": "test_iteration175_targeted_manifest_reuse::test_07 retained PHAUD120 amount1000/header bridge; local iteration168 unit equations for conversion, units and incomplete values",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q04",
+      "sheet_name": "Supplier Rate Compare",
+      "mapped_route": "/api/simple-reports/suppliers/rate-compare",
+      "verification": "source_equation_verified",
+      "evidence": "test_iteration175_targeted_manifest_reuse::test_07 retained source rate1000; local iteration168 weighted, zero-rate, missing-value and unit-separation equations",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q05",
+      "sheet_name": "Supplier Unchecked List",
+      "mapped_route": "/api/simple-reports/suppliers/unchecked",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q06",
+      "sheet_name": "Site Money Snapshot",
+      "mapped_route": "/api/simple-reports/sites/money-snapshot",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q07",
+      "sheet_name": "Site Cost Split",
+      "mapped_route": "/api/simple-reports/sites/cost-split",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q08",
+      "sheet_name": "Site Material Summary",
+      "mapped_route": "/api/simple-reports/sites/material-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q09",
+      "sheet_name": "Site Due Snapshot",
+      "mapped_route": "/api/simple-reports/sites/due-snapshot",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q10",
+      "sheet_name": "Site Unchecked Control",
+      "mapped_route": "/api/simple-reports/sites/unchecked-control",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q11",
+      "sheet_name": "Party Summary",
+      "mapped_route": "/api/simple-reports/people/party-summary",
+      "verification": "source_equation_verified",
+      "evidence": "test_iteration175_targeted_manifest_reuse::test_08 DR70 source separate from PHAUD120 retention100/tax20/payable-now0; correct date_from/date_to parameters",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q12",
+      "sheet_name": "Party Transactions",
+      "mapped_route": "/api/simple-reports/people/transactions",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q13",
+      "sheet_name": "Staff Salary & Advance",
+      "mapped_route": "/api/simple-reports/people/staff-advance",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q14",
+      "sheet_name": "Labour/Subcontract Summary",
+      "mapped_route": "/api/simple-reports/people/labour-subcontract",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q15",
+      "sheet_name": "Lender & Interest",
+      "mapped_route": "/api/simple-reports/people/lender-interest",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q16",
+      "sheet_name": "Company Money Summary",
+      "mapped_route": "/api/simple-reports/company/money-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q17",
+      "sheet_name": "Simple Gross Profit",
+      "mapped_route": "/api/simple-reports/company/gross-profit",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q18",
+      "sheet_name": "Simple Net Profit",
+      "mapped_route": "/api/simple-reports/company/net-profit",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q19",
+      "sheet_name": "Where Money Went",
+      "mapped_route": "/api/simple-reports/company/where-money-went",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q20",
+      "sheet_name": "Cashflow Simple",
+      "mapped_route": "/api/simple-reports/company/cashflow",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q21",
+      "sheet_name": "Detailed Company Analysis",
+      "mapped_route": "/api/simple-reports/company/money-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q22",
+      "sheet_name": "Payment Summary",
+      "mapped_route": "/api/simple-reports/payments/summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q23",
+      "sheet_name": "Payments by Bank",
+      "mapped_route": "/api/simple-reports/payments/by-bank",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q24",
+      "sheet_name": "Payments by Party Type",
+      "mapped_route": "/api/simple-reports/payments/by-party-type",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q25",
+      "sheet_name": "Due vs Paid",
+      "mapped_route": "/api/simple-reports/payments/due-vs-paid",
+      "verification": "source_equation_verified",
+      "evidence": "test_iteration175_targeted_manifest_reuse::test_08 separate retained opening and invoice settlement source equations",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "Q26",
+      "sheet_name": "Recent Payments",
+      "mapped_route": "/api/simple-reports/payments/recent",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F01",
+      "sheet_name": "Financial Summary Dashboard",
+      "mapped_route": "/api/reports/financial/summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F02",
+      "sheet_name": "Bills Analysis",
+      "mapped_route": "/api/reports/financial/bills-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F03",
+      "sheet_name": "Payments Analysis",
+      "mapped_route": "/api/reports/financial/payments-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F04",
+      "sheet_name": "Govt Receipts Analysis",
+      "mapped_route": "/api/reports/financial/receipts-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F05",
+      "sheet_name": "Expenses Analysis",
+      "mapped_route": "/api/reports/financial/expenses-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F06",
+      "sheet_name": "Cash Flow Statement",
+      "mapped_route": "/api/reports/financial/cash-flow",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F07",
+      "sheet_name": "Profitability Analysis",
+      "mapped_route": "/api/reports/financial/profitability",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F09",
+      "sheet_name": "Tax Summary",
+      "mapped_route": "/api/reports/financial/tax-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F10",
+      "sheet_name": "Bank Reconciliation",
+      "mapped_route": "/api/reports/financial/bank-reconciliation",
+      "verification": "source_equation_verified",
+      "evidence": "test_iteration175_targeted_manifest_reuse::test_03 opening1000+credits120-debits40=1080, including real staff refund and no fabricated opening cash flow",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F11",
+      "sheet_name": "Outstanding Payables",
+      "mapped_route": "/api/reports/financial/outstanding-payables",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "F12",
+      "sheet_name": "Outstanding Receivables",
+      "mapped_route": "/api/reports/financial/outstanding-receivables",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I13",
+      "sheet_name": "Stock Summary",
+      "mapped_route": "/api/reports/inventory/stock-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I14",
+      "sheet_name": "Stock Movement",
+      "mapped_route": "/api/reports/inventory/movement-summary",
+      "verification": "http_smoke_only",
+      "evidence": "HTTP2xx; native stock8/value80 verified separately, not a full assertion of this report's movement equation",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I15",
+      "sheet_name": "GRN Register",
+      "mapped_route": "/api/reports/inventory/grn-register",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I16",
+      "sheet_name": "Consumption Analysis",
+      "mapped_route": "/api/reports/inventory/consumption-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I17",
+      "sheet_name": "Transfer Register",
+      "mapped_route": "/api/reports/inventory/transfer-register",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I18",
+      "sheet_name": "Reorder Analysis",
+      "mapped_route": "/api/reports/inventory/reorder-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I19",
+      "sheet_name": "ABC Analysis",
+      "mapped_route": "/api/reports/inventory/abc-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I20",
+      "sheet_name": "Dead Stock",
+      "mapped_route": "/api/reports/inventory/dead-stock",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I21",
+      "sheet_name": "Rate Variance",
+      "mapped_route": "/api/reports/inventory/rate-variance",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I22",
+      "sheet_name": "Supplier-wise Purchase",
+      "mapped_route": "/api/reports/inventory/supplier-wise-purchase",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I23",
+      "sheet_name": "Site-wise Stock",
+      "mapped_route": "/api/reports/inventory/site-wise-stock",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "I24",
+      "sheet_name": "Expiry Tracking",
+      "mapped_route": "/api/reports/inventory/expiry-tracking",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J25",
+      "sheet_name": "Project Overview",
+      "mapped_route": "/api/reports/projects/overview",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J26",
+      "sheet_name": "Site Performance",
+      "mapped_route": "/api/reports/projects/site-performance",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J27",
+      "sheet_name": "Cost Analysis",
+      "mapped_route": "/api/reports/projects/cost-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J28",
+      "sheet_name": "Progress Tracking",
+      "mapped_route": "/api/reports/projects/progress-tracking",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J29",
+      "sheet_name": "Resource Utilization",
+      "mapped_route": "/api/reports/projects/resource-utilization",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J30",
+      "sheet_name": "Material vs Budget",
+      "mapped_route": "/api/reports/projects/material-consumption-vs-budget",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J31",
+      "sheet_name": "Labour Analysis",
+      "mapped_route": "/api/reports/projects/labour-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J32",
+      "sheet_name": "Equipment Utilization",
+      "mapped_route": "/api/reports/projects/equipment-utilization",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J33",
+      "sheet_name": "Subcontractor Performance",
+      "mapped_route": "/api/reports/projects/subcontractor-performance",
+      "verification": "http_smoke_only",
+      "evidence": "Native response contract asserted; nonzero subcontractor-specific fixture coverage pending",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J34",
+      "sheet_name": "Daily Progress",
+      "mapped_route": "/api/reports/projects/daily-progress",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J35",
+      "sheet_name": "Weekly Summary",
+      "mapped_route": "/api/reports/projects/weekly-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "J36",
+      "sheet_name": "Monthly Review",
+      "mapped_route": "/api/reports/projects/monthly-review",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V37",
+      "sheet_name": "Supplier Analysis",
+      "mapped_route": "/api/reports/parties/supplier-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V38",
+      "sheet_name": "Party Ledger",
+      "mapped_route": "/api/reports/parties/ledger/{party_id}",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx with concrete party_id parameters/path",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V39",
+      "sheet_name": "Subcontractor Analysis",
+      "mapped_route": "/api/reports/parties/subcontractor-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V40",
+      "sheet_name": "Labour Contractor Analysis",
+      "mapped_route": "/api/reports/parties/labour-contractor-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V41",
+      "sheet_name": "Outstanding Summary",
+      "mapped_route": "/api/reports/parties/outstanding-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V42",
+      "sheet_name": "Payment History",
+      "mapped_route": "/api/reports/parties/payment-history",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V43",
+      "sheet_name": "Credit Analysis",
+      "mapped_route": "/api/reports/parties/credit-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Native gross-position response contract asserted; full unfiltered company equation coverage pending",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V44",
+      "sheet_name": "New Parties",
+      "mapped_route": "/api/reports/parties/new-parties",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V45",
+      "sheet_name": "Inactive Parties",
+      "mapped_route": "/api/reports/parties/inactive-parties",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V46",
+      "sheet_name": "Rate Comparison",
+      "mapped_route": "/api/reports/parties/rate-comparison",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V47",
+      "sheet_name": "Compliance Status",
+      "mapped_route": "/api/reports/parties/compliance-status",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "V48",
+      "sheet_name": "Transaction Summary",
+      "mapped_route": "/api/reports/parties/transaction-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx with concrete party_id parameters/path",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O49",
+      "sheet_name": "Challan Register",
+      "mapped_route": "/api/reports/operations/challan-register",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O50",
+      "sheet_name": "Checking Status",
+      "mapped_route": "/api/reports/operations/checking-status",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O51",
+      "sheet_name": "Approval Workflow",
+      "mapped_route": "/api/reports/operations/approval-workflow",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O52",
+      "sheet_name": "Audit Trail",
+      "mapped_route": "/api/reports/operations/audit-trail",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O53",
+      "sheet_name": "User Activity",
+      "mapped_route": "/api/reports/operations/user-activity",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O54",
+      "sheet_name": "Data Quality",
+      "mapped_route": "/api/reports/operations/data-quality",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O55",
+      "sheet_name": "Document Aging",
+      "mapped_route": "/api/reports/operations/document-aging",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O56",
+      "sheet_name": "Exception Report",
+      "mapped_route": "/api/reports/operations/exception-report",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O57",
+      "sheet_name": "Compliance Checklist",
+      "mapped_route": "/api/reports/operations/compliance-checklist",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O58",
+      "sheet_name": "KPI Dashboard",
+      "mapped_route": "/api/reports/operations/kpi-dashboard",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O59",
+      "sheet_name": "Challan-Bill Mismatch",
+      "mapped_route": "/api/reports/operations/mismatch-report",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "O60",
+      "sheet_name": "Operations Summary",
+      "mapped_route": "/api/reports/operations/summary-dashboard",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "D01",
+      "sheet_name": "Bills",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D02",
+      "sheet_name": "Payments",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D03",
+      "sheet_name": "Govt Receipts",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D04",
+      "sheet_name": "Challans",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D05",
+      "sheet_name": "Other Expenses",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D06",
+      "sheet_name": "Roznamcha/Wallet",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D07",
+      "sheet_name": "Salary Payments",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D08",
+      "sheet_name": "Other Income",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D09",
+      "sheet_name": "Site Transfers",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D10",
+      "sheet_name": "P2 Deals",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D11",
+      "sheet_name": "Loans",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D12",
+      "sheet_name": "FD/BG",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "D13",
+      "sheet_name": "Inventory Transactions",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E01",
+      "sheet_name": "Total Expense Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E02",
+      "sheet_name": "Site-wise Comparison",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E03",
+      "sheet_name": "Category Breakdown",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E04",
+      "sheet_name": "Monthly Trend",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E05",
+      "sheet_name": "Cash vs Accrual Split",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E06",
+      "sheet_name": "Top Expenses",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E07",
+      "sheet_name": "Party-wise Expense",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E08",
+      "sheet_name": "Verification Status",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "E09",
+      "sheet_name": "Daily Report",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N01",
+      "sheet_name": "Stock Valuation",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N02",
+      "sheet_name": "Stock Movement",
+      "mapped_route": "/api/reports/inventory/movement-summary",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "N03",
+      "sheet_name": "Low Stock Alert",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N04",
+      "sheet_name": "Item-wise Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N05",
+      "sheet_name": "Site-wise Distribution",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N06",
+      "sheet_name": "Rate History",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N07",
+      "sheet_name": "Supplier Purchase",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "N08",
+      "sheet_name": "Consumption Analysis",
+      "mapped_route": "/api/reports/inventory/consumption-analysis",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "N09",
+      "sheet_name": "Dead Stock",
+      "mapped_route": "/api/reports/inventory/dead-stock",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "N10",
+      "sheet_name": "Transfer Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "P01",
+      "sheet_name": "Deal Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "P02",
+      "sheet_name": "Pending/Outstanding",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "P03",
+      "sheet_name": "Receipts Register",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "P04",
+      "sheet_name": "Commission Cost",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "P05",
+      "sheet_name": "Party Statement",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "G01",
+      "sheet_name": "FD Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "G02",
+      "sheet_name": "FD Maturity Calendar",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "G03",
+      "sheet_name": "FD Ledger In/Out",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "G04",
+      "sheet_name": "BG Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "G05",
+      "sheet_name": "BG Charges Register",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "G06",
+      "sheet_name": "FD Linked to BG",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "Z01",
+      "sheet_name": "Wallet Balances",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "Z02",
+      "sheet_name": "Transfers Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "Z03",
+      "sheet_name": "Site Cash Spent",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "Z04",
+      "sheet_name": "Staff Cash Spent",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "Z05",
+      "sheet_name": "Pending Unchecked",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T01",
+      "sheet_name": "Transfer Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T02",
+      "sheet_name": "In Transit",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T03",
+      "sheet_name": "By Source Site",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T04",
+      "sheet_name": "By Destination Site",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T05",
+      "sheet_name": "Item-wise Transfers",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T06",
+      "sheet_name": "Transfer Register",
+      "mapped_route": "/api/reports/inventory/transfer-register",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "T07",
+      "sheet_name": "Value Impact",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T08",
+      "sheet_name": "Warehouse Movement",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T09",
+      "sheet_name": "Delayed Receipts",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "T10",
+      "sheet_name": "Exceptions",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPS1",
+      "sheet_name": "Stock vs Planned Requirement",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPS2",
+      "sheet_name": "Next30/60/90Day Need",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPS3",
+      "sheet_name": "Stage Availability Risk",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPS4",
+      "sheet_name": "Monthly Movement vs Plan",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPS5",
+      "sheet_name": "Excess/Dead Stock vs Plan",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPT1",
+      "sheet_name": "Planned vs Achieved",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPT2",
+      "sheet_name": "Slippage & Critical Stages",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPM1",
+      "sheet_name": "Target vs Executed",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPM2",
+      "sheet_name": "Material-by-Stage Pivot",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "WPM3",
+      "sheet_name": "Monthly Trend vs Target",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S01",
+      "sheet_name": "Salary Register",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S02",
+      "sheet_name": "Site-wise Salary Cost",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S03",
+      "sheet_name": "Staff Salary Ledger",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S04",
+      "sheet_name": "Payment Status",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S05",
+      "sheet_name": "Components Breakdown",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S06",
+      "sheet_name": "Designation Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "S07",
+      "sheet_name": "Total Salary Report",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "CTC01",
+      "sheet_name": "Site-wise CTC",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "CTC02",
+      "sheet_name": "Month-wise CTC",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "CTC03",
+      "sheet_name": "Period-wise CTC",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L01",
+      "sheet_name": "Dues Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L02",
+      "sheet_name": "Site-wise P&L",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L03",
+      "sheet_name": "Bill Register",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L04",
+      "sheet_name": "Payment Register",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L05",
+      "sheet_name": "Expense Register",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L06",
+      "sheet_name": "Party Outstanding",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L07",
+      "sheet_name": "Bank Book",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L08",
+      "sheet_name": "Checking Summary",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "L09",
+      "sheet_name": "Challan Register",
+      "mapped_route": "/api/reports/operations/challan-register",
+      "verification": "http_smoke_only",
+      "evidence": "Read-only HTTP smoke 2xx",
+      "smoke": {
+        "status_code": 200,
+        "ok": true
+      }
+    },
+    {
+      "id": "R01",
+      "sheet_name": "Loan Interest",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "R02",
+      "sheet_name": "Bank Book",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    },
+    {
+      "id": "R03",
+      "sheet_name": "Site Purchase/Usage Cost",
+      "mapped_route": null,
+      "verification": "unverified",
+      "evidence": "No direct route match in current catalogs",
+      "smoke": null
+    }
+  ],
+  "smoked_endpoints": {
+    "/api/simple-reports/suppliers/due-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/suppliers/transactions": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/suppliers/item-spend": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/suppliers/rate-compare": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/suppliers/unchecked": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/sites/money-snapshot": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/sites/cost-split": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/sites/material-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/sites/due-snapshot": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/sites/unchecked-control": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/people/party-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/people/transactions": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/people/staff-advance": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/people/labour-subcontract": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/people/lender-interest": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/company/money-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/company/gross-profit": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/company/net-profit": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/company/where-money-went": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/company/cashflow": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/payments/summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/payments/by-bank": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/payments/by-party-type": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/payments/due-vs-paid": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/simple-reports/payments/recent": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/bills-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/payments-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/receipts-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/expenses-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/cash-flow": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/profitability": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/tax-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/bank-reconciliation": {
+      "status_code": 404,
+      "ok": false
+    },
+    "/api/reports/financial/outstanding-payables": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/outstanding-receivables": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/stock-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/movement-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/grn-register": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/consumption-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/transfer-register": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/reorder-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/abc-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/dead-stock": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/rate-variance": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/supplier-wise-purchase": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/site-wise-stock": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/inventory/expiry-tracking": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/overview": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/site-performance": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/cost-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/progress-tracking": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/resource-utilization": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/material-consumption-vs-budget": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/labour-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/equipment-utilization": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/subcontractor-performance": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/daily-progress": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/weekly-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/projects/monthly-review": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/supplier-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/ledger/{party_id}": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/subcontractor-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/labour-contractor-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/outstanding-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/payment-history": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/credit-analysis": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/new-parties": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/inactive-parties": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/rate-comparison": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/compliance-status": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/parties/transaction-summary": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/challan-register": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/checking-status": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/approval-workflow": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/audit-trail": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/user-activity": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/data-quality": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/document-aging": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/exception-report": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/compliance-checklist": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/kpi-dashboard": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/mismatch-report": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/operations/summary-dashboard": {
+      "status_code": 200,
+      "ok": true
+    },
+    "/api/reports/financial/bank-reconciliation": {
+      "status_code": 200,
+      "ok": true
+    }
+  }
+}

@@ -3,6 +3,8 @@ import asyncio
 from collections import defaultdict
 
 from deps import db
+from datetime import date, timedelta
+from opening_contracts import opening_signed
 
 
 def exclude_mirrored(source_field):
@@ -23,11 +25,13 @@ async def source_totals(collection, cid, banks, date_field, amount_field, direct
                 {"$match": {"bank_account_id": {"$in": banks}}}]
     prior = {"$lt": [f"${date_field}", date_from]} if date_from else False
     value = {"$ifNull": [f"${amount_field}", 0]}
-    pipeline += [{"$group": {"_id": "$bank_account_id",
-        "before": {"$sum": {"$cond": [prior, value, 0]}},
-        "during": {"$sum": {"$cond": [prior, 0, value]}},
+    side = {"$cond": [{"$lt": [value, 0]}, "credit" if direction == "debit" else "debit", direction]}
+    magnitude = {"$abs": value}
+    pipeline += [{"$group": {"_id": {"bank": "$bank_account_id", "direction": side},
+        "before": {"$sum": {"$cond": [prior, magnitude, 0]}},
+        "during": {"$sum": {"$cond": [prior, 0, magnitude]}},
         "count": {"$sum": {"$cond": [prior, 0, 1]}}}},
-        {"$project": {"_id": 0, "bank_id": "$_id", "before": 1, "during": 1, "count": 1}}]
+        {"$project": {"_id": 0, "bank_id": "$_id.bank", "direction": "$_id.direction", "before": 1, "during": 1, "count": 1}}]
     results = await db[collection].aggregate(pipeline, maxTimeMS=30000).to_list(None)
     return collection, direction, results
 
@@ -44,8 +48,6 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
     query = {"company_id": company_id}
     if bank_account_id:
         query["id"] = bank_account_id
-    else:
-        query["status"] = "active"
     banks = await db.bank_accounts.find(query, {"_id": 0}).to_list(None)
     ids = [bank["id"] for bank in banks]
     if not ids:
@@ -61,7 +63,7 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
         ("payments", "payment_date", "amount", "debit", {"is_cash": {"$ne": True}}, []),
         ("govt_receipts", "receipt_date", "net_amount", "credit", {}, []),
         ("loan_disbursements_v2", "date", "amount", "credit", {}, []),
-        ("fd_master", "start_date", "principal_amount", "debit", {"funding_basis": {"$ne": "record_only"}}, []),
+        ("fd_master", "start_date", "principal_amount", "debit", {"funding_basis": {"$nin": ["record_only", "opening_balance"]}}, []),
         ("fd_cash_movements", "movement_date", "amount", "credit", {}, []),
         ("bill_withholding_remittances", "remittance_date", "amount", "debit", {}, []),
         ("bg_charges", "charge_date", "total_amount", "debit", {}, bg_bank),
@@ -85,20 +87,28 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
     for source, direction, rows in grouped:
         for row in rows:
             target = totals[row["bank_id"]]
-            target["before_" + direction] += row["before"]
-            target[direction] += row["during"]
+            actual_direction = row["direction"]
+            target["before_" + actual_direction] += row["before"]
+            target[actual_direction] += row["during"]
             target["count"] += row["count"]
-            target["sources"][source] = {direction: round(row["during"], 2), "transactions": row["count"]}
+            source_total = target["sources"].setdefault(source, {"transactions": 0})
+            source_total[actual_direction] = round(source_total.get(actual_direction, 0) + row["during"], 2)
+            source_total["transactions"] += row["count"]
     results = []
     for bank in banks:
         total = totals[bank["id"]]
         if site_ids and not total["count"] and not total["before_credit"] and not total["before_debit"]:
             continue
-        opening = (0 if site_ids else bank.get("opening_balance", 0)) + total["before_credit"] - total["before_debit"]
-        closing = opening + total["credit"] - total["debit"]
+        previous = (date.fromisoformat(date_from) - timedelta(days=1)).isoformat() if date_from else date_to
+        initial = 0 if site_ids else opening_signed(bank, previous)
+        introduced = 0 if site_ids else opening_signed(bank, date_to) - initial
+        opening = initial + total["before_credit"] - total["before_debit"]
+        closing = opening + introduced + total["credit"] - total["debit"]
         results.append({"bank_id": bank["id"], "bank_name": bank.get("bank_name", bank.get("name", "")),
+                        "account_status": bank.get("status", "unknown"),
+                        "balance_history_status": "inactive_balance_requires_review" if bank.get("status") == "inactive" and round(closing, 2) else "posted_sources",
                         "account_no": "" if site_ids else bank.get("account_no", bank.get("account_number", "")),
-                        "opening_balance": round(opening, 2), "total_debit": round(total["debit"], 2),
+                        "opening_balance": round(opening, 2), "opening_introduced": round(introduced, 2), "total_debit": round(total["debit"], 2),
                         "total_credit": round(total["credit"], 2), "closing_balance": round(closing, 2),
                         "transactions": total["count"], "source_totals": total["sources"]})
     return {"banks": results, "total_balance": round(sum(bank["closing_balance"] for bank in results), 2),
