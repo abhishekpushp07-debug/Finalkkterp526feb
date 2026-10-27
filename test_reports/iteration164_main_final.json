@@ -1,0 +1,19 @@
+{
+  "case": "supplier-report-implementation-batch",
+  "date": "2026-10-27",
+  "implemented_report_ids": ["Q01", "Q14", "V37", "V39", "V40"],
+  "backend": {"passed": 27, "skipped": 0, "failed": 0, "xml": "/app/test_reports/pytest/iteration164_final_connected.xml"},
+  "frontend": {
+    "build": "passed",
+    "served_main": "main.43362ca7.js",
+    "desktop_1920x800_overflow": [],
+    "mobile_390x844_overflow": [],
+    "legacy_reports_mobile_overflow": [],
+    "evidence": "/root/.emergent/automation_output/20261027_154733_9747e13821db/console_20261027_154733.log"
+  },
+  "source_data_writes": false,
+  "authentication_or_permission_changes": false,
+  "mocked_business_apis": false,
+  "synthetic_test_data": "In-memory math/export payloads only; not persisted business entries",
+  "remaining": "Historical overwritten allocations; other supplier/legacy/tax reports; government receipts; loan and FD/BG report corrections; broader175 and custom reference fields. See plan/IMPLEMENTATION_164.md."
+}

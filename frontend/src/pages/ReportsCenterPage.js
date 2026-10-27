@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
+import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import {
   IndianRupee, Package, Building2, Users, ClipboardCheck,
   ChevronRight, ChevronDown, Download, Filter, ArrowLeft,
@@ -214,7 +215,7 @@ const ReportsCenterPage = () => {
       const res = await api.get(`/api/reports${endpoint}`, { params });
       setReportData(res.data);
     } catch (err) {
-      toast.error('Failed to load report');
+      toast.error(err.response?.data?.detail || 'Failed to load report');
     } finally {
       setLoading(false);
     }
@@ -339,6 +340,8 @@ const ReportsCenterPage = () => {
         {/* Report Content */}
         {loading ? (
           <div className="flex items-center justify-center h-48"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+        ) : reportData?.basis === 'supplier-settlement-v164' ? (
+          <SupplierReportResult key={JSON.stringify(reportData.period)} data={reportData} />
         ) : reportData ? (
           <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-4" data-testid="report-content">
             {reportData.period && (

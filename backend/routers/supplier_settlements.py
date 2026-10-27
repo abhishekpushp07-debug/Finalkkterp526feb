@@ -48,7 +48,7 @@ async def supplier_position(party_id: str, site_id: str | None = None, as_of: st
                             user: dict = Depends(require_permission("ledger_view"))):
     validate_period(None, as_of)
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]},
-                                    {"_id": 0, "id": 1, "name": 1, "opening_balance": 1, "opening_balance_type": 1})
+                                    {"_id": 0, "id": 1, "name": 1, "assigned_site_id": 1, "opening_balance": 1, "opening_balance_type": 1})
     if not party:
         raise HTTPException(404, "Supplier not found")
     scope = {"company_id": user["company_id"], "party_id": party_id, **site_scope(user, site_id)}
@@ -62,9 +62,16 @@ async def supplier_position(party_id: str, site_id: str | None = None, as_of: st
         "withheld": {"$sum": {"$ifNull": ["$withholding_amount", 0]}},
         "retained": {"$sum": {"$ifNull": ["$retention_amount", 0]}},
         "unchecked": {"$sum": {"$cond": [{"$eq": ["$checked_status", "checked"]}, 0, 1]}}}}]).to_list(1)
-    total_paid = await db.payments.aggregate([{"$match": pay_query}, {"$group": {"_id": None,
+    pay_pipeline = [{"$match": pay_query}]
+    active = {"$not": ["$reversal_id"]}
+    if as_of:
+        pay_pipeline += [{"$lookup": {"from": "payments", "let": {"reversal": "$reversal_id"}, "pipeline": [
+            {"$match": {"company_id": user["company_id"], "$expr": {"$eq": ["$id", "$$reversal"]}}},
+            {"$project": {"_id": 0, "payment_date": 1}}, {"$limit": 1}], "as": "_reversal"}}]
+        active = {"$gt": [{"$ifNull": [{"$arrayElemAt": ["$_reversal.payment_date", 0]}, "9999-12-31"]}, as_of]}
+    total_paid = await db.payments.aggregate(pay_pipeline + [{"$group": {"_id": None,
         "amount": {"$sum": "$amount"}, "unchecked": {"$sum": {"$cond": [{"$eq": ["$checked_status", "checked"]}, 0, 1]}},
-        "allocated": {"$sum": {"$cond": [{"$and": [{"$gt": ["$amount", 0]}, {"$not": ["$reversal_id"]}]},
+        "allocated": {"$sum": {"$cond": [{"$and": [{"$gt": ["$amount", 0]}, active]},
             {"$sum": {"$map": {"input": {"$ifNull": ["$allocations", []]}, "as": "a", "in": {
                 "$cond": [{"$lte": ["$$a.allocation_date", as_of or "9999-12-31"]}, "$$a.amount", 0]}}}}, 0]}}}}]).to_list(1)
     query = dict(bill_query)
@@ -81,7 +88,11 @@ async def supplier_position(party_id: str, site_id: str | None = None, as_of: st
     balances = await positions(user["company_id"], bills, as_of)
     for bill in bills:
         bill.update(balances[bill["id"]])
-    opening = money(party.get("opening_balance")) * (-1 if party.get("opening_balance_type") == "dr" else 1)
+    selected = scope.get("site_id", {}).get("$in", [])
+    if selected and party.get("assigned_site_id") not in selected:
+        party["opening_balance"] = 0
+    party.pop("assigned_site_id", None)
+    opening = money(party.get("opening_balance")) * (-1 if party.get("opening_balance_type") in ("dr", "debit") else 1)
     invoiced, paid = money(total_bills[0]["amount"] if total_bills else 0), money(total_paid[0]["amount"] if total_paid else 0)
     allocated = money(total_paid[0]["allocated"] if total_paid else 0)
     withheld = money(total_bills[0].get("withheld", 0) if total_bills else 0)

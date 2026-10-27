@@ -1,0 +1,62 @@
+"""Read-only, complete-set supplier sources. No report-specific financial postings."""
+import asyncio
+from datetime import datetime, timezone, date, timedelta
+
+from fastapi import HTTPException
+
+from deps import db, get_payable_party_types
+from access_control.report_reader import report_reader, report_context
+from ledger_periods import validate_period
+from supplier_settlement import external_bill_query
+
+
+def period_bounds(date_from=None, date_to=None):
+    end = date_to or datetime.now(timezone.utc).date().isoformat()
+    validate_period(date_from, end)
+    previous = (date.fromisoformat(date_from) - timedelta(days=1)).isoformat() if date_from and date_from != "0001-01-01" else None
+    return end, previous
+
+
+async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
+                           party_ids=None, party_types=None, checked=None, item_ids=None):
+    end, previous = period_bounds(date_from, date_to)
+    context = report_context.get() or {}
+    requested = site_ids or context.get("requested")
+    reader = report_reader(db, user, requested)
+    types = party_types if party_types is not None else await get_payable_party_types(user["company_id"])
+    pq = {"company_id": user["company_id"], "party_type": {"$in": types}}
+    if party_ids:
+        pq["id"] = {"$in": party_ids}
+    # Inactive parties can still owe / be owed money. Never filter them out.
+    parties = await reader.parties.find(pq, {"_id": 0, "id": 1, "name": 1, "party_type": 1,
+        "assigned_site_id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(None)
+    base = {"company_id": user["company_id"], "party_id": {"$in": [p["id"] for p in parties]}}
+    bq = {**base, **external_bill_query(), "bill_date": {"$lte": end}}
+    invoice_filtered = bool(item_ids or (checked and checked.lower() not in ("all", "")))
+    if item_ids:
+        bq["line_items.item_id"] = {"$in": item_ids}
+    if checked and checked.lower() not in ("all", ""):
+        if checked.lower() not in ("checked", "unchecked"):
+            raise HTTPException(400, "Invalid checked filter")
+        bq["checked_status"] = checked.lower()
+    bills, payments, sites = await asyncio.gather(
+        reader.bills.find(bq, {"_id": 0, "id": 1, "party_id": 1, "site_id": 1,
+            "bill_no": 1, "bill_date": 1, "due_date": 1, "grand_total": 1, "total_amount": 1,
+            "retention_amount": 1, "withholding_amount": 1, "settlement_contract_version": 1,
+            "checked_status": 1}).to_list(None),
+        reader.payments.find({**base, "payment_date": {"$lte": end}}, {"_id": 0, "id": 1,
+            "party_id": 1, "site_id": 1, "payment_no": 1, "payment_date": 1, "amount": 1,
+            "allocations": 1, "reversal_id": 1, "reversal_of": 1, "source_payment_id": 1,
+            "source_module": 1, "cost_basis": 1, "checked_status": 1}).to_list(None),
+        reader.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None),
+    )
+    parent_query = {"company_id": user["company_id"], "bill_id": {"$in": [b["id"] for b in bills]}}
+    releases, remittances = await asyncio.gather(
+        reader.bill_retention_events.find({**parent_query, "effective_date": {"$lte": end}},
+            {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "effective_date": 1, "event_type": 1, "amount": 1}).to_list(None),
+        reader.bill_withholding_remittances.find({**parent_query, "remittance_date": {"$lte": end}},
+            {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1}).to_list(None),
+    )
+    return {"parties": parties, "bills": bills, "payments": payments, "releases": releases, "remittances": remittances,
+            "sites": {s["id"]: s["name"] for s in sites}, "end": end, "previous": previous,
+            "start": date_from, "invoice_filtered": invoice_filtered, "scope_ids": reader.ids}

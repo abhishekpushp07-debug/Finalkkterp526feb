@@ -16,8 +16,9 @@ import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 
 const SourceReportLinks = () => {
@@ -131,7 +132,7 @@ const SimpleReportsPage = () => {
       if (filters.limit !== 50) params.limit = filters.limit;
       const res = await api.get(`/api/simple-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
-    } catch { toast.error('Failed to load report'); }
+    } catch (error) { toast.error(error.response?.data?.detail || 'Failed to load report'); }
     finally { setLoading(false); }
   }, [filters]);
 
@@ -201,7 +202,7 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-report-detail">
+      <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-report-detail">
         {/* Header */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
@@ -259,7 +260,7 @@ const SimpleReportsPage = () => {
         ) : reportData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* 40-Point Analysis + Site Table (special layout) */}
-            {reportData.kpis ? (
+            {reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
               <>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Period: {reportData.period?.from} → {reportData.period?.to}</span>
@@ -392,7 +393,7 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-section-detail">
+      <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-section-detail">
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
             <button onClick={() => setSection(null)} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
@@ -432,7 +433,7 @@ const SimpleReportsPage = () => {
   if (!catalog) return <div><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
 
   return (
-    <ReportShell title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
+    <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
       <SourceReportLinks />
       {/* Header */}
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">

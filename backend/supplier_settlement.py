@@ -50,6 +50,11 @@ async def allocated_by_bill(company_id, bill_ids, *, exclude_payment_id=None, as
             {"$match": {"$expr": {"$gt": [{"$ifNull": [{"$arrayElemAt": ["$_reversal.payment_date", 0]}, "9999-12-31"]}, as_of]}}}]
     rows = await db.payments.aggregate(pipeline + [
         {"$unwind": "$allocations"}, {"$match": allocation_match},
+        {"$lookup": {"from": "bills", "let": {"bill": "$allocations.bill_id", "site": "$site_id", "party": "$party_id"},
+            "pipeline": [{"$match": {"company_id": company_id, "$expr": {"$and": [
+                {"$eq": ["$id", "$$bill"]}, {"$eq": ["$site_id", "$$site"]}, {"$eq": ["$party_id", "$$party"]}]}}},
+                {"$project": {"_id": 0, "id": 1}}, {"$limit": 1}], "as": "_invoice_source"}},
+        {"$match": {"_invoice_source.0.id": {"$exists": True}}},
         {"$group": {"_id": "$allocations.bill_id", "paid": {"$sum": "$allocations.amount"}}},
         {"$project": {"_id": 0, "bill_id": "$_id", "paid": 1}},
     ], maxTimeMS=10000).to_list(len(bill_ids))

@@ -60,8 +60,12 @@ def export_payload(payload, filename, format="excel"):
         for name, columns, rows in tables:
             elements += [Paragraph(escape(name), styles["Heading2"]), Spacer(1, 8)]
             # Split wide tables into column groups rather than clipping data.
-            for start in range(0, len(columns), 6):
-                grid = [columns[start:start + 6], *[row[start:start + 6] for row in rows]]
+            identity = 2 if columns[:2] == ["supplier_id", "site_id"] else 1
+            remaining = list(range(identity, len(columns)))
+            groups = [remaining[start:start + 6 - identity] for start in range(0, len(remaining), 6 - identity)] or [[]]
+            for group in groups:
+                indices = list(range(identity)) + group
+                grid = [[columns[i] for i in indices], *[[row[i] for i in indices] for row in rows]]
                 data = [[Paragraph(escape(str(cell(v))), styles["BodyText"]) for v in row] for row in grid]
                 table = Table(data, repeatRows=1, colWidths=[740 / len(grid[0])] * len(grid[0]))
                 table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.5, "grey")]))

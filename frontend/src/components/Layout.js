@@ -527,9 +527,9 @@ const Layout = () => {
       )}
 
       {/* Main Content */}
-      <main className="lg:ml-72 flex-1 min-w-0 pt-16 lg:pt-0 overflow-y-auto scroll-owner"
+      <main className="lg:ml-72 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner"
         data-testid="app-main-content" data-scroll-owner="true">
-        <div className="p-4 lg:p-6">
+        <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />
           <AccessBoundary><Outlet /></AccessBoundary>
         </div>

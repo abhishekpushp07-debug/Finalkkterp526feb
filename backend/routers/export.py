@@ -70,6 +70,12 @@ async def export_report(request: ExportRequest, user: dict = Depends(get_current
     if not isinstance(data, dict):
         raise HTTPException(status_code=400, detail="Data must be a JSON object")
 
+    if data.get("basis") == "supplier-settlement-v164":
+        # All source rows/columns, including the date/basis bridge, in every format.
+        # The old generic PDF renderer deliberately previews only 50 rows/10 columns.
+        from access_control.report_export import export_payload
+        return export_payload(data, report_name, fmt)
+
     tables = _extract_tables(data)
     summary = _extract_summary(data)
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")

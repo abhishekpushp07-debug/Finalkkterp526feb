@@ -409,8 +409,8 @@ const ReportsPage = () => {
   };
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl mx-auto px-4 py-6">
+    <div className="min-h-screen min-w-0 max-w-full" data-testid="legacy-reports-page" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
+      <div className="max-w-5xl min-w-0 mx-auto py-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800" data-testid="reports-title">Reports Center</h1>
         <p className="text-slate-500 mt-1">Dynamic reports across all modules</p>

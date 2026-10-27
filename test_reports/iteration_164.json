@@ -1,0 +1,53 @@
+{
+  "summary": "Completed read-only backend+frontend verification for supplier/labour report scope, PHAUD120 monthly bridge, supplier-settlement as_of, and supplier-settlement-v164 exports on public preview URL.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Mobile reports layout container",
+        "issue": "Horizontal overflow still detected in mobile report flow (Labour/Subcontract view) from container wrappers.",
+        "selector": "[data-testid='app-main-content'], .p-4.lg:p-6",
+        "priority": "MEDIUM"
+      },
+      {
+        "component": "Legacy reports page",
+        "issue": "Overflow-prone wrapper classes confirmed on /reports/old: '-m-4 sm:-m-6 min-h-screen' and 'max-w-5xl mx-auto px-4 py-6'.",
+        "selector": "div.-m-4.sm:-m-6.min-h-screen, div.max-w-5xl.mx-auto.px-4.py-6",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/test_reports/pytest/iteration164_supplier_readonly_scope.xml"
+  ],
+  "action_items": [
+    "Tighten mobile report container widths to prevent horizontal overflow in active report detail flow.",
+    "Fix legacy /reports/old wrapper spacing classes to avoid overflow on mobile resize.",
+    "Retest mobile sidebar text overlap after layout adjustments using fresh mobile navigation."
+  ],
+  "critical_code_review_comments": [
+    "Supplier settlement/read-scope contracts validated: PHAUD120 Jan/Feb/Mar/Apr expected balances matched exactly; no hidden cross-tenant leakage observed.",
+    "Nullable/empty source_salary_slip_id regression appears fixed: scoped payment_sources retained ordinary supplier payments (advance/pay300/pay380 IDs present).",
+    "Export routing for basis=supplier-settlement-v164 correctly used full exporter path for CSV/XLSX/PDF and handled >50 rows and >10 columns.",
+    "Maintainability risk: /app/backend/routers/reports_simple.py is very large (multi-thousand lines) and should be split into focused modules per report section."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/test_reports/iteration_164.json"
+  ],
+  "success_rate": {
+    "backend": "100% (17/17 passed)",
+    "frontend": "88% (core flow passed; mobile overflow issues remain)"
+  },
+  "seed_data_creation": "None. Read-only checks only; no fixture writes, no permission changes.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/backend/tests/test_iteration164_supplier_readonly_scope.py for bounded regression (WRITE_SETUP=0). UI evidence in /app/test_reports/artifacts_iter164_ui_retry1 confirms /reports -> people -> labour-subcontract works with Feb-2028 held ₹100 and tax ₹20, while mobile overflow offenders remain.",
+  "rca of the issue": "Mobile overflow stems from container-level width/spacing wrappers rather than report math payload: overflow offenders were [data-testid='app-main-content'] and '.p-4.lg:p-6' in the active mobile report flow. Legacy overflow classes '-m-4 sm:-m-6 min-h-screen' and 'max-w-5xl mx-auto px-4 py-6' are present on /reports/old and match prior offender reports."
+}

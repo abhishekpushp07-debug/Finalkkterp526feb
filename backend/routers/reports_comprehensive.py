@@ -1407,35 +1407,10 @@ async def monthly_review(site_id: str = None, month: str = None, user: dict = De
 
 @router.get("/parties/supplier-analysis")
 async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 37: Supplier Analysis"""
-    cid = user["company_id"]
+    """V37: same source positions as Q01, not period bills minus cash."""
+    from supplier_reports import supplier_report, comprehensive_supplier
     sd, ed = get_date_range(period, from_date, to_date)
-    # FIX C001: Dynamic party type lookup
-    _payable_types = await get_payable_party_types(cid)
-    suppliers = await db.parties.find({"company_id": cid, "party_type": {"$in": _payable_types}}, {"_id": 0}).to_list(1000)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    data = []
-    for s in suppliers:
-        # Canonical: grand_total (includes tax/charges), fallback to total_amount
-        sb = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("party_id") == s["id"])
-        sp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == s["id"])
-        ob = s.get("opening_balance", 0) * (1 if s.get("opening_balance_type") != "cr" else -1)
-        due = sb - sp + ob
-        data.append({"id": s["id"], "name": s["name"], "billed": sb, "paid": sp, "opening_balance": ob, "outstanding": due, "gstin": s.get("gstin", "")})
-
-    active = [d for d in data if d["billed"] > 0]
-    return {
-        "report_name": "Supplier Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_suppliers": len(suppliers), "active": len(active), "total_purchases": sum(d["billed"] for d in data), "total_outstanding": sum(d["outstanding"] for d in data if d["outstanding"] > 0)},
-            "top_suppliers": sorted(active, key=lambda x: x["billed"], reverse=True)[:15],
-            "outstanding": sorted([d for d in data if d["outstanding"] > 0], key=lambda x: x["outstanding"], reverse=True),
-            "insights": [f"₹{sum(d['billed'] for d in data):,.0f} purchased from {len(active)} active suppliers", f"Outstanding: ₹{sum(d['outstanding'] for d in data if d['outstanding']>0):,.0f}"]
-        }
-    }
+    return comprehensive_supplier(await supplier_report(user, sd.date().isoformat(), ed.date().isoformat()), "Supplier Analysis")
 
 
 @router.get("/parties/ledger/{party_id}")
@@ -1482,55 +1457,20 @@ async def party_ledger(party_id: str, period: str = "fy", from_date: str = None,
 
 @router.get("/parties/subcontractor-analysis")
 async def subcontractor_analysis(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 39: Subcontractor Analysis"""
-    cid = user["company_id"]
+    """V39: retained source invoice positions; settlement is not another cost."""
+    from supplier_reports import supplier_report, comprehensive_supplier
     sd, ed = get_date_range(period, from_date, to_date)
-    subcons = await db.parties.find({"company_id": cid, "party_type": "subcontractor"}, {"_id": 0}).to_list(1000)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    data = []
-    for s in subcons:
-        sb = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("party_id") == s["id"])
-        sp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == s["id"])
-        ob = s.get("opening_balance", 0) * (1 if s.get("opening_balance_type") != "cr" else -1)
-        if sb or sp or abs(ob) > 0:
-            data.append({"name": s["name"], "billed": sb, "paid": sp, "opening_balance": ob, "outstanding": sb - sp + ob})
-
-    return {
-        "report_name": "Subcontractor Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total": len(subcons), "active": len(data), "total_billed": sum(d["billed"] for d in data), "total_paid": sum(d["paid"] for d in data)},
-            "by_subcontractor": sorted(data, key=lambda x: x["billed"], reverse=True),
-            "insights": [f"{len(data)} active subcontractors, ₹{sum(d['billed'] for d in data):,.0f} billed"]
-        }
-    }
+    return comprehensive_supplier(await supplier_report(user, sd.date().isoformat(), ed.date().isoformat(),
+        party_types=["subcontractor"]), "Subcontractor Analysis")
 
 
 @router.get("/parties/labour-contractor-analysis")
 async def labour_contractor_analysis(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 40: Labour Contractor Analysis"""
-    cid = user["company_id"]
+    """V40: separate invoice, settlement, retention, withholding and advance."""
+    from supplier_reports import supplier_report, comprehensive_supplier
     sd, ed = get_date_range(period, from_date, to_date)
-    contractors = await db.parties.find({"company_id": cid, "party_type": "labour_contractor"}, {"_id": 0}).to_list(1000)
-    payments = await db.payments.find({"company_id": cid, "payment_type": "labour_payment", **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    data = []
-    for c in contractors:
-        cp = sum(p.get("amount", 0) for p in payments if p.get("party_id") == c["id"])
-        if cp:
-            data.append({"name": c["name"], "paid": cp, "payment_count": len([p for p in payments if p.get("party_id") == c["id"]])})
-
-    return {
-        "report_name": "Labour Contractor Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_contractors": len(contractors), "active": len(data), "total_paid": sum(d["paid"] for d in data)},
-            "by_contractor": sorted(data, key=lambda x: x["paid"], reverse=True),
-            "insights": [f"₹{sum(d['paid'] for d in data):,.0f} paid to {len(data)} contractors"]
-        }
-    }
+    return comprehensive_supplier(await supplier_report(user, sd.date().isoformat(), ed.date().isoformat(),
+        party_types=["labour_contractor"]), "Labour Contractor Analysis")
 
 
 @router.get("/parties/outstanding-summary")

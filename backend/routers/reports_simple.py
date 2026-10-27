@@ -14,6 +14,7 @@ from deps import db, get_current_user, get_payable_party_types, get_labour_party
 from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled, flag_state
+from supplier_reports import supplier_report, SupplierReport
 
 _canon_logger = logging.getLogger("canonical.shadow")
 
@@ -59,107 +60,16 @@ async def site_name_map(company_id):
 # SECTION A: SUPPLIERS (5 reports)
 # ══════════════════════════════════════════════════════════════
 
-@router.get("/suppliers/due-summary")
+@router.get("/suppliers/due-summary", response_model=SupplierReport)
 async def a1_supplier_due_summary(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     site_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
     item_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """A1: Supplier Due Summary - Who owes how much"""
-    from report_shadow import shadow_run_nonblocking, get_rpt_mode
-    from report_pipelines import pipeline_supplier_due_summary
-
-    cid = user["company_id"]
-    sites = parse_multi(site_ids)
-    suppliers = parse_multi(supplier_ids)
-    mode = get_rpt_mode("RPT_SUPPLIER_DUE_SUMMARY_MODE")
-
-    # If mode=on, use new pipeline directly
-    if mode == "on":
-        return await pipeline_supplier_due_summary(cid, sites, suppliers, date_from, date_to)
-
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    # FIX D008: Dynamic party types instead of hardcoded
-    payable_types = await get_payable_party_types(cid)
-    party_q = {"company_id": cid, "party_type": {"$in": payable_types}, "status": "active"}
-    if suppliers:
-        party_q["id"] = {"$in": suppliers}
-    all_parties = await db.parties.find(party_q, {"_id": 0}).to_list(None)
-
-    results = []
-    total_due = 0
-    total_bills_amt = 0
-    total_paid_amt = 0
-    unchecked_amt = 0
-
-    # Bulk prefetch ALL bills and payments for these parties (eliminates N+1)
-    party_id_list = [p["id"] for p in all_parties]
-    bulk_bill_q = {"company_id": cid, "party_id": {"$in": party_id_list}}
-    bulk_pay_q = {"company_id": cid, "party_id": {"$in": party_id_list}}
-    if sites: bulk_bill_q["site_id"] = {"$in": sites}; bulk_pay_q["site_id"] = {"$in": sites}
-    apply_date_range(bulk_bill_q, "bill_date", date_from, date_to)
-    apply_date_range(bulk_pay_q, "payment_date", date_from, date_to)
-    if checked and checked.lower() not in ("all", ""):
-        bulk_bill_q["checked_status"] = checked.lower()
-    # CANONICAL FIX: exclude site_transfer_bill (internal, not external payable)
-    # Flag: A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2
-    if flag_enabled("A1_SUPPLIER_DUE_EXCLUDE_TRANSFERS_V2"):
-        bulk_bill_q["bill_type"] = {"$ne": "site_transfer_bill"}
-
-    all_bills = await db.bills.find(bulk_bill_q, {"_id": 0, "party_id": 1, "total_amount": 1, "grand_total": 1, "bill_date": 1, "checked_status": 1}).to_list(None)
-    all_payments = await db.payments.find(bulk_pay_q, {"_id": 0, "party_id": 1, "amount": 1, "payment_date": 1}).to_list(None)
-
-    # Group by party_id
-    from collections import defaultdict as _dd
-    bills_by_party = _dd(list)
-    for b in all_bills:
-        bills_by_party[b.get("party_id")].append(b)
-    pays_by_party = _dd(list)
-    for p in all_payments:
-        pays_by_party[p.get("party_id")].append(p)
-
-    for p in all_parties:
-        bills = bills_by_party.get(p["id"], [])
-        payments = pays_by_party.get(p["id"], [])
-
-        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid = sum(x.get("amount", 0) for x in payments)
-        opening = p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
-        due = opening + billed - paid
-        unchecked = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
-
-        oldest_days = 0
-        if bills:
-            oldest_date = min(b.get("bill_date", "") for b in bills)
-            if oldest_date:
-                try:
-                    oldest_days = (datetime.now(timezone.utc) - datetime.fromisoformat(oldest_date.replace("Z", "+00:00"))).days
-                except Exception:
-                    pass
-        last_payment = max((x.get("payment_date", "") for x in payments), default="") if payments else ""
-
-        if billed > 0 or paid > 0 or abs(due) > 0:
-            results.append({"supplier": p["name"], "type": p.get("party_type", ""), "bills": billed, "paid": paid, "due": due, "oldest_due_days": oldest_days, "last_payment": last_payment, "unchecked": unchecked})
-            total_due += due
-            total_bills_amt += billed
-            total_paid_amt += paid
-            unchecked_amt += unchecked
-
-    results.sort(key=lambda x: abs(x["due"]), reverse=True)
-    result = {
-        "tiles": {"total_due": total_due, "total_bills": total_bills_amt, "total_paid": total_paid_amt, "unchecked_amount": unchecked_amt},
-        "table": results
-    }
-
-    # Shadow mode: run new pipeline in background, compare, log diffs
-    if mode == "shadow":
-        shadow_run_nonblocking("RPT-A1", result,
-            pipeline_supplier_due_summary(cid, sites, suppliers, date_from, date_to))
-
-    return result
+    """Q01: cutoff obligations, separate period movements and advances."""
+    return await supplier_report(user, date_from, date_to, site_ids,
+        parse_multi(supplier_ids), checked=checked, item_ids=parse_multi(item_ids))
 
 
 @router.get("/suppliers/transactions")
@@ -664,50 +574,17 @@ async def c3_staff_advance(
     return {"tiles": {"total_salary": sum(r["salary_paid"] for r in rows), "total_advance_given": sum(r["advance_given"] for r in rows), "total_advance_pending": sum(r["advance_pending"] for r in rows)}, "table": rows}
 
 
-@router.get("/people/labour-subcontract")
+@router.get("/people/labour-subcontract", response_model=SupplierReport)
 async def c4_labour_subcontract(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     party_ids: Optional[str] = None, site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """C4: Labour/Subcontract Summary"""
-    cid = user["company_id"]
-    p_filter = parse_multi(party_ids)
-    s_filter = parse_multi(site_ids)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    # FIX D008: Dynamic labour party types
-    labour_types = await get_labour_party_types(cid)
-    pq = {"company_id": cid, "party_type": {"$in": labour_types}, "status": "active"}
-    if p_filter: pq["id"] = {"$in": p_filter}
-    parties = await db.parties.find(pq, {"_id": 0}).to_list(None)
-
-    rows = []
-    for p in parties:
-        bq = {"company_id": cid, "party_id": p["id"]}
-        paq = {"company_id": cid, "party_id": p["id"]}
-        if s_filter: bq["site_id"] = {"$in": s_filter}; paq["site_id"] = {"$in": s_filter}
-        apply_date_range(bq, "bill_date", date_from, date_to)
-        apply_date_range(paq, "payment_date", date_from, date_to)
-        # CANONICAL FIX: exclude site_transfer_bill
-        # Flag: C4_LABOUR_EXCLUDE_TRANSFERS_V2
-        if flag_enabled("C4_LABOUR_EXCLUDE_TRANSFERS_V2"):
-            bq["bill_type"] = {"$ne": "site_transfer_bill"}
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "site_id": 1, "bill_date": 1}).to_list(None)
-        pays = await db.payments.find(paq, {"_id": 0, "amount": 1}).to_list(None)
-        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid = sum(x.get("amount", 0) for x in pays)
-        ob = p.get("opening_balance", 0) * (1 if p.get("opening_balance_type") != "cr" else -1)
-        due = billed - paid + ob
-        last_bill = max((b.get("bill_date", "") for b in bills), default="")
-        site_set = set(b.get("site_id") for b in bills)
-        site_names = ", ".join(sm.get(s, "") for s in site_set if sm.get(s))
-        if billed or paid or abs(due) > 0:
-            rows.append({"party": p["name"], "site": site_names, "bill": billed, "paid": paid, "due": due, "opening_balance": ob, "last_bill": last_bill})
-
-    rows.sort(key=lambda x: x["due"], reverse=True)
-    return {"table": rows}
+    """Q14: contractor invoice positions, not a second expense at payment."""
+    payload = await supplier_report(user, date_from, date_to, site_ids, parse_multi(party_ids),
+        party_types=await get_labour_party_types(user["company_id"]))
+    payload["report_name"] = "Labour/Subcontract Summary"
+    return payload
 
 
 @router.get("/people/lender-interest")

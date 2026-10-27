@@ -20,6 +20,7 @@ LOOKUPS = {
     "loan_payments_v2": ("loans_v2", "loan_id"),
     "loan_disbursements_v2": ("loans_v2", "loan_id"),
     "bill_withholding_remittances": ("bills", "bill_id"),
+    "bill_retention_events": ("bills", "bill_id"),
     "bg_charges": ("bg_master", "bg_id"),
     "p2_receipts": ("p2_deals", "p2_deal_id"),
     "fd_cash_movements": ("fd_master", "fd_id"),
@@ -90,7 +91,7 @@ class ReportCollection:
                     {"$match": {**tenant, **salary_scope(user, self.reader.requested),
                                 "$expr": {"$eq": ["$id", "$$slip"]}}},
                     {"$project": {"_id": 0, "id": 1}}], "as": "_salary_source"}},
-                {"$match": {"$or": [{"source_salary_slip_id": {"$exists": False}},
+                {"$match": {"$or": [{"source_salary_slip_id": {"$in": [None, ""]}},
                                       {"_salary_source.0.id": {"$exists": True}}]}},
                 {"$unset": "_salary_source"}]
         if self.name == "p2_deals":
@@ -226,7 +227,7 @@ class ReportCacheProxy:
         scope = {"company": (context or {}).get("user", {}).get("company_id"),
                  "sites": sorted(current_report_sites())}
         digest = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:24]
-        return f"scoped-report-v162:{digest}:{key}"
+        return f"scoped-report-v164:{digest}:{key}"
 
     async def get(self, key):
         return await self.cache.get(self.scoped_key(key))
