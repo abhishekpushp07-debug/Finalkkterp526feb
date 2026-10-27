@@ -17,6 +17,7 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -114,29 +115,33 @@ const SimpleReportsPage = () => {
     partyTypeAPI.list().then(r => setDynPartyTypes(r.data?.party_types || [])).catch(() => {});
   }, []);
 
-  const loadReport = useCallback(async (rpt) => {
+  const loadReport = useCallback(async (rpt, appliedFilters) => {
     if (!rpt) return;
+    const selected = appliedFilters || filters;
     setLoading(true); setReportData(null);
     try {
       const params = {};
-      if (filters.date_from) params.date_from = filters.date_from;
-      if (filters.date_to) params.date_to = filters.date_to;
-      if (filters.site_ids.length) params.site_ids = filters.site_ids.join(',');
-      if (filters.supplier_ids.length) params.supplier_ids = filters.supplier_ids.join(',');
-      if (filters.party_ids.length) params.party_ids = filters.party_ids.join(',');
-      if (filters.item_ids.length) params.item_ids = filters.item_ids.join(',');
-      if (filters.party_type.length) params.party_type = filters.party_type.join(',');
-      if (filters.payment_types.length) params.payment_types = filters.payment_types.join(',');
-      if (filters.bank_ids.length) params.bank_ids = filters.bank_ids.join(',');
-      if (filters.checked !== 'all') params.checked = filters.checked;
-      if (filters.limit !== 50) params.limit = filters.limit;
+      if (selected.date_from) params.date_from = selected.date_from;
+      if (selected.date_to) params.date_to = selected.date_to;
+      if (selected.site_ids.length) params.site_ids = selected.site_ids.join(',');
+      if (selected.supplier_ids.length) params.supplier_ids = selected.supplier_ids.join(',');
+      if (selected.party_ids.length) params.party_ids = selected.party_ids.join(',');
+      if (selected.item_ids.length) params.item_ids = selected.item_ids.join(',');
+      if (selected.party_type.length) params.party_type = selected.party_type.join(',');
+      if (selected.payment_types.length) params.payment_types = selected.payment_types.join(',');
+      if (selected.bank_ids.length) params.bank_ids = selected.bank_ids.join(',');
+      if (selected.checked !== 'all') params.checked = selected.checked;
+      if (selected.limit !== 50) params.limit = selected.limit;
       const res = await api.get(`/api/simple-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch (error) { toast.error(error.response?.data?.detail || 'Failed to load report'); }
     finally { setLoading(false); }
   }, [filters]);
 
-  const openReport = (sec, rpt) => { setSection(sec); setReport(rpt); setFilters(f => ({...f, site_ids: [], supplier_ids: [], party_ids: [], item_ids: [], party_type: [], payment_types: [], bank_ids: [], checked: 'all'})); setTimeout(() => loadReport(rpt), 0); };
+  const openReport = (sec, rpt) => {
+    const fresh = {...filters, site_ids: [], supplier_ids: [], party_ids: [], item_ids: [], party_type: [], payment_types: [], bank_ids: [], checked: 'all'};
+    setSection(sec); setReport(rpt); setFilters(fresh); loadReport(rpt, fresh);
+  };
 
   const handleExport = async (format) => {
     if (!reportData || !report) return;
@@ -260,7 +265,7 @@ const SimpleReportsPage = () => {
         ) : reportData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* 40-Point Analysis + Site Table (special layout) */}
-            {reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
+            {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
               <>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Period: {reportData.period?.from} → {reportData.period?.to}</span>

@@ -20,8 +20,9 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import PeriodDropdown from '../components/PeriodDropdown';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');
@@ -707,6 +708,7 @@ const DetailedReportsPage = () => {
   const [activeRpt, setActiveRpt]   = useState(null);
   const [cards, setCards]           = useState([]);
   const [summary, setSummary]       = useState(null);
+  const [sourceReport, setSourceReport] = useState(null);
   const [loading, setLoading]       = useState(false);
   const [pagination, setPagination] = useState({ page:1, total:0, pages:0 });
   const [filters, setFilters]       = useState(defaultFilters);
@@ -717,14 +719,15 @@ const DetailedReportsPage = () => {
 
   const loadCards = useCallback(async (rpt, page=1, flt) => {
     if (!rpt) return;
-    setLoading(true);
+    setLoading(true); setSourceReport(null);
     try {
       const params = buildParams(rpt.id, flt||filters, page);
       const res = await api.get(`/api/detailed-reports${rpt.endpoint}`, { params });
       setCards(res.data.cards || []);
+      setSourceReport(res.data.report_contract === 'source-positions-v165' ? res.data : null);
       setSummary(res.data.summary || null);
       setPagination({ page: res.data.page||1, total: res.data.total||0, pages: res.data.pages||1 });
-    } catch { toast.error('Failed to load'); }
+    } catch (error) { toast.error(error.response?.data?.detail || 'Failed to load report'); }
     finally { setLoading(false); }
   }, [filters]);
 
@@ -734,11 +737,13 @@ const DetailedReportsPage = () => {
     setActiveRpt(rpt);
     setCards([]);
     setSummary(null);
+    setSourceReport(null);
     // auto-load after state settles
     setTimeout(() => {
       const params = buildParams(rpt.id, f, 1);
       api.get(`/api/detailed-reports${rpt.endpoint}`, { params }).then(res => {
         setCards(res.data.cards||[]);
+        setSourceReport(res.data.report_contract === 'source-positions-v165' ? res.data : null);
         setSummary(res.data.summary||null);
         setPagination({ page:res.data.page||1, total:res.data.total||0, pages:res.data.pages||1 });
       }).catch(()=>toast.error('Failed')).finally(()=>setLoading(false));
@@ -760,7 +765,7 @@ const DetailedReportsPage = () => {
     const Icon = meta.icon;
 
     return (
-      <ReportShell title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText}>
+      <ReportShell inset title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText}>
         {/* Header */}
         <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding:'16px 20px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
@@ -777,7 +782,7 @@ const DetailedReportsPage = () => {
                 <p style={{ fontSize:9,color:'#94a3b8',margin:'2px 0 0' }}>{activeRpt.description}</p>
               </div>
             </div>
-            {summary && (
+            {summary && !sourceReport && (
               <div style={{ display:'flex',gap:10,flexWrap:'wrap' }}>
                 {[
                   { label:'Count',          val: summary.count?.toLocaleString('en-IN'), show:true },
@@ -825,7 +830,7 @@ const DetailedReportsPage = () => {
           <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
             <Loader2 style={{ width:28,height:28,color:pal.accent,animation:'spin 1s linear infinite' }}/>
           </div>
-        ) : cards.length === 0 ? (
+        ) : sourceReport ? <SourcePositionReport data={sourceReport} showExport /> : cards.length === 0 ? (
           <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
             <div style={{ textAlign:'center',padding:'48px 20px' }}>
               <Icon style={{ width:36,height:36,color:pal.accent,margin:'0 auto 10px',opacity:0.3 }}/>
@@ -839,7 +844,7 @@ const DetailedReportsPage = () => {
         )}
 
         {/* Pagination */}
-        {pagination.pages > 1 && (
+        {!sourceReport && pagination.pages > 1 && (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
             <div style={{ padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between' }}>
               <button disabled={pagination.page<=1} onClick={()=>loadCards(activeRpt, pagination.page-1)}
@@ -859,7 +864,7 @@ const DetailedReportsPage = () => {
   (catalog.reports||[]).forEach(r => { const g=r.group||'Other'; if(!groups[g])groups[g]=[]; groups[g].push(r); });
 
   return (
-    <ReportShell title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText} data-testid="detailed-reports-home">
+    <ReportShell inset title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText} data-testid="detailed-reports-home">
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
         <div style={{ padding:'18px 20px',display:'flex',alignItems:'center',gap:14 }}>
           <div style={{ width:44,height:44,borderRadius:12,background:'linear-gradient(135deg,#14b8a6,#0891b2)',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 4px 14px rgba(20,184,166,0.35)' }}>

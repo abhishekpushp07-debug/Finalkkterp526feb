@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
+import { SourcePositionReport, downloadSourceReport } from '../components/reports/SourcePositionReport';
 import {
   IndianRupee, Package, Building2, Users, ClipboardCheck,
   ChevronRight, ChevronDown, Download, Filter, ArrowLeft,
@@ -224,6 +225,11 @@ const ReportsCenterPage = () => {
   const handleExport = async (format) => {
     if (!activeReport || !activeSection) return;
     try {
+      if (reportData?.report_contract === 'source-positions-v165' || reportData?.basis === 'supplier-settlement-v164') {
+        await downloadSourceReport(reportData, format);
+        toast.success('Report exported');
+        return;
+      }
       const slug = activeReport.endpoint.split('/').pop();
       const res = await api.get(`/api/reports/export/${activeSection.id}/${slug}`, {
         params: { format, period: filters.period, site_id: (filters.site_id && filters.site_id !== 'all') ? filters.site_id : undefined, from_date: filters.from_date || undefined, to_date: filters.to_date || undefined },
@@ -265,8 +271,8 @@ const ReportsCenterPage = () => {
     return (
       <div className="space-y-4" data-testid="report-detail-view">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn">
               <ArrowLeft className="w-5 h-5 text-slate-600" />
             </button>
@@ -340,6 +346,8 @@ const ReportsCenterPage = () => {
         {/* Report Content */}
         {loading ? (
           <div className="flex items-center justify-center h-48"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+        ) : reportData?.report_contract === 'source-positions-v165' ? (
+          <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} />
         ) : reportData?.basis === 'supplier-settlement-v164' ? (
           <SupplierReportResult key={JSON.stringify(reportData.period)} data={reportData} />
         ) : reportData ? (

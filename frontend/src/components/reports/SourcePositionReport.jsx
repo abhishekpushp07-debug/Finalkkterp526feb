@@ -1,0 +1,101 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, ExternalLink, FileSpreadsheet, FileText } from 'lucide-react';
+import { ScopedControl } from '../access/ScopedControl';
+import axios from '../../services/managedAxios';
+import { toast } from 'sonner';
+
+export const downloadSourceReport = async (data, format) => {
+  const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/export/report`,
+    { data, report_name: data.report_name, format },
+    { responseType: 'blob', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${(data.report_name || 'Report').replace(/[^a-zA-Z0-9_-]/g, '_')}.${format === 'excel' ? 'xlsx' : format}`;
+  link.click(); URL.revokeObjectURL(url);
+};
+
+const label = key => key.replace(/_/g, ' ');
+const display = (key, value) => {
+  if (value == null) return 'Not available';
+  if (typeof value !== 'number') return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (/count|days|index|periods|order/.test(key)) return value.toLocaleString('en-IN');
+  if (/rate|pct/.test(key)) return `${value.toLocaleString('en-IN')}%`;
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+};
+
+export const SourceRecordLink = ({ type, id, testId }) => {
+  const paths = { bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
+  if (!id || !paths[type]) return null;
+  const target = paths[type] + encodeURIComponent(id);
+  return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"
+    data-testid={testId} className="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-900 transition-colors" title={`Open original ${type} in a new tab`}>
+    <ExternalLink size={13} aria-hidden="true" />Original {label(type)}
+  </ScopedControl>;
+};
+
+const Fields = ({ row, id }) => <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3 min-w-0">
+  {Object.entries(row).filter(([key]) => !key.startsWith('_')).map(([key, value]) => <div key={key} className="min-w-0 border-b border-slate-100 pb-2">
+    <dt className="text-xs capitalize text-slate-500">{label(key)}</dt>
+    <dd className="text-sm font-medium text-slate-800 [overflow-wrap:anywhere]" data-testid={`${id}-${key.replace(/_/g, '-')}`}>{display(key, value)}</dd>
+  </div>)}
+</dl>;
+
+const SourceSection = ({ name, rows, id }) => {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(rows.length / 20));
+  const current = Math.min(page, pages - 1);
+  return <section className="space-y-3 min-w-0" data-testid={`${id}-section`}>
+    <h2 className="text-base md:text-lg font-semibold capitalize">{label(name)} <span className="text-sm text-slate-500" data-testid={`${id}-count`}>({rows.length})</span></h2>
+    {rows.slice(current * 20, current * 20 + 20).map((row, index) => {
+      const key = `${id}-${current * 20 + index}`;
+      if (typeof row !== 'object' || !row) return <p key={key} data-testid={key}>{String(row)}</p>;
+      return <details key={key} className="border border-slate-200 rounded-lg p-4 min-w-0" data-testid={`${key}-details`}>
+        <summary className="text-sm font-semibold cursor-pointer [overflow-wrap:anywhere] capitalize" data-testid={`${key}-open`}>
+          {row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || label(row.family || row.type || row.source_type || 'Source')} · {row.date || row.start_date || String(row.source_id || '').slice(0, 8)}
+        </summary>
+        <div className="flex flex-wrap gap-4 my-4">
+          <SourceRecordLink type={row.source_type} id={row.source_id} testId={`${key}-source-link`} />
+          <SourceRecordLink type="payment" id={row.related_payment_id} testId={`${key}-related-payment-link`} />
+        </div>
+        <Fields row={row} id={key} />
+      </details>;
+    })}
+    {!rows.length && <p className="text-sm text-slate-500" data-testid={`${id}-empty`}>No sources in this scope.</p>}
+    {pages > 1 && <nav className="flex items-center justify-end gap-3" aria-label={`${label(name)} pages`}>
+      <ScopedControl policy={{ action: 'local' }} onClick={() => setPage(current - 1)} disabled={!current} aria-label="Previous source page" title="Previous page" data-testid={`${id}-previous`} className="p-2 border rounded disabled:opacity-30"><ChevronLeft size={18} /></ScopedControl>
+      <span className="text-xs" data-testid={`${id}-page`}>{current + 1} / {pages}</span>
+      <ScopedControl policy={{ action: 'local' }} onClick={() => setPage(current + 1)} disabled={current === pages - 1} aria-label="Next source page" title="Next page" data-testid={`${id}-next`} className="p-2 border rounded disabled:opacity-30"><ChevronRight size={18} /></ScopedControl>
+    </nav>}
+  </section>;
+};
+
+export const SourcePositionReport = ({ data, showExport = false }) => {
+  const [exporting, setExporting] = useState(false);
+  const exportReport = async format => {
+    setExporting(true);
+    try { await downloadSourceReport(data, format); toast.success('Report exported'); }
+    catch { toast.error('Report could not be exported'); }
+    finally { setExporting(false); }
+  };
+  return <div className="space-y-8 min-w-0 max-w-full" data-testid="source-position-report">
+  {showExport && <div className="flex flex-wrap gap-3 justify-end">
+    <ScopedControl policy={{ action: 'export', permission: 'reports.export.export' }} onClick={() => exportReport('excel')} disabled={exporting}
+      data-testid="source-report-export-excel" className="inline-flex items-center gap-2 border rounded px-3 py-2 text-sm"><FileSpreadsheet size={16} />Excel</ScopedControl>
+    <ScopedControl policy={{ action: 'export', permission: 'reports.export.export' }} onClick={() => exportReport('pdf')} disabled={exporting}
+      data-testid="source-report-export-pdf" className="inline-flex items-center gap-2 border rounded px-3 py-2 text-sm"><FileText size={16} />PDF</ScopedControl>
+  </div>}
+  <header className="space-y-2 border-b border-slate-200 pb-4">
+    <p className="text-sm text-slate-600" data-testid="source-position-period">{data.period?.from} → {data.period?.to}</p>
+    <p className="text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="source-position-basis">{data.basis}</p>
+  </header>
+  {Object.entries(data.sections || {}).map(([name, values]) => {
+    const id = `source-${name.replace(/_/g, '-')}`;
+    return Array.isArray(values) ? <SourceSection key={name} name={name} rows={values} id={id} /> :
+      <section key={name} className="space-y-4 min-w-0"><h2 className="text-base md:text-lg font-semibold capitalize">{label(name)}</h2>
+        <Fields row={typeof values === 'object' && values ? values : { value: values }} id={id} />
+      </section>;
+  })}
+</div>;
+};

@@ -1,0 +1,52 @@
+{
+  "summary": "Completed readonly backend+frontend verification for remaining v165 supplier/party/financial/loan/fd-bg report families on preview URL, including safe regression suites and RBAC scope checks.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Simple Reports > People > Lender & Interest (Q15)",
+        "issue": "SourcePositionReport rendered rows but no original source-link controls were present for tested rows (count=0), so direct original-record navigation could not be verified for that dataset.",
+        "affected_selectors": [
+          "[data-testid='source-position-report']",
+          "[data-testid$='-source-link']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/backend/tests/test_iteration163_status_salary_readonly.py",
+    "/app/backend/tests/test_iteration165_remaining_reports_readonly.py",
+    "/app/test_reports/pytest/iteration165_safe_regression.xml",
+    "/app/test_reports/pytest/iteration165_remaining_reports.xml"
+  ],
+  "action_items": [
+    "Review Q15 source-link behavior for lender/loan rows and confirm whether explicit non-link status should be shown when source navigation is unavailable.",
+    "Retest Q15 UI with target fixture-specific filters (party/site/date) after any UI changes to confirm source-link expectations."
+  ],
+  "critical_code_review_comments": [
+    "All requested backend families passed with source contracts intact: Q02, Q15, V38, V41, F04, F09, F11/F12, legacy dues/party-outstanding, D03, D10 (all 4 txn_type), D11 (all/fd/bg), and all six /api/fd-bg-reports endpoints.",
+    "Scope isolation checks passed: RBAC126 no-grant returned 403 on protected report APIs; foreign JO owner could not read XX party ledger and foreign loan_id did not bypass tenant scope.",
+    "Input-bounds validation works for fd-bg reports (amount_min > amount_max returns 400).",
+    "Served frontend assets match financial165 build output (main.86fafd8a.js and main.06454188.css present in live asset-manifest).",
+    "Maintainability risk remains: /app/backend/routers/reports_simple.py and /app/frontend/src/components/reports/SourcePositionReport.jsx are large/high-responsibility files and should be modularized further."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration165_remaining_reports_readonly.py",
+    "/app/test_reports/iteration_165.json"
+  ],
+  "success_rate": {
+    "backend": "100% (39/39 passed across required safe suites + new v165 suite)",
+    "frontend": "90% (core report pages, filters, exports, RBAC gate, and mobile overflow checks passed; Q15 source-link behavior needs product confirmation)"
+  },
+  "seed_data_creation": "None. Read-only testing only (WRITE_SETUP=0).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/backend/tests/test_iteration165_remaining_reports_readonly.py for remaining v165 API regression. UI artifacts: /app/test_reports/artifacts_iter165_ui_retry (desktop/mobile screenshots + overflow), /app/test_reports/artifacts_iter165_ui_rbac (no-grant access screen), /app/test_reports/artifacts_iter165_ui_q02_links (verified original payment links in Q02).",
+  "rca of the issue": "Q15 UI rendered SourcePositionReport records but no source-link controls for the sampled rows. Repro: login XX0000 owner -> /reports -> section-people -> Lender & Interest -> Apply. Potential cause: SourceRecordLink currently maps only bill/payment/receipt/p2_deal source types; lender rows may carry source types not in mapping, resulting in intentional null links without explicit UI marker."
+}

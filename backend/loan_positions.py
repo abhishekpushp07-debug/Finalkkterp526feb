@@ -233,7 +233,7 @@ async def sources_for_loans(loans):
              ("loan_schedule_v2", "schedules", "period_start_date")]
     for collection, key, field in specs:
         projection = {"_id": 0, "id": 1, "loan_id": 1, field: 1}
-        for name in {"draws": ["amount"], "payments": ["allocation_principal", "allocation_interest", "linked_schedule_id"],
+        for name in {"draws": ["amount"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id"],
                      "rates": ["interest_rate"], "overrides": ["amount", "schedule_id"], "schedules": ["period_end_date"]}[key]:
             projection[name] = 1
         rows = await db[collection].find(query, projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)

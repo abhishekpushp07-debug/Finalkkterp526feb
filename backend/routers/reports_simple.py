@@ -79,38 +79,12 @@ async def a2_supplier_transactions(
     checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """A2: Supplier Transactions (Simple)"""
-    cid = user["company_id"]
-    sites = parse_multi(site_ids)
-    suppliers = parse_multi(supplier_ids)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    bq = {"company_id": cid}
-    pq = {"company_id": cid}
-    if suppliers: bq["party_id"] = {"$in": suppliers}; pq["party_id"] = {"$in": suppliers}
-    if sites: bq["site_id"] = {"$in": sites}; pq["site_id"] = {"$in": sites}
-    apply_date_range(bq, "bill_date", date_from, date_to)
-    apply_date_range(pq, "payment_date", date_from, date_to)
-    apply_checked(bq, checked)
-
-    bills = await db.bills.find(bq, {"_id": 0}).to_list(None)
-    payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
-
-    rows = []
-    running_due = defaultdict(float)
-    for b in bills:
-        pid = b.get("party_id", "")
-        amt = b.get("grand_total", b.get("total_amount", 0))
-        running_due[pid] += amt
-        rows.append({"date": b.get("bill_date"), "site": sm.get(b.get("site_id"), ""), "supplier": pm.get(pid, {}).get("name", ""), "bill": amt, "payment": 0, "due_after": running_due[pid], "checked": b.get("checked_status", "unchecked")})
-    for p in payments:
-        pid = p.get("party_id", "")
-        running_due[pid] -= p.get("amount", 0)
-        rows.append({"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "supplier": pm.get(pid, {}).get("name", ""), "bill": 0, "payment": p.get("amount", 0), "due_after": running_due[pid], "checked": p.get("checked_status", "checked")})
-
-    rows.sort(key=lambda x: x["date"] or "", reverse=True)
-    return {"table": rows[:500]}
+    from supplier_ledger_report import supplier_ledger_report
+    payload = await supplier_ledger_report(user, date_from, date_to, site_ids, parse_multi(supplier_ids))
+    if checked and checked.lower() not in ("all", ""):
+        from fastapi import HTTPException
+        raise HTTPException(400, "A running ledger needs all settlement events; use Due Summary for checked-invoice filtering")
+    return payload
 
 
 @router.get("/suppliers/item-spend")
@@ -588,32 +562,10 @@ async def c4_labour_subcontract(
 
 
 @router.get("/people/lender-interest")
-async def c5_lender_interest(user: dict = Depends(get_current_user)):
-    """C5: Lender & Interest — canonical source: loans_v2 + loan_schedule_v2 (Loan Module)"""
-    cid = user["company_id"]
-    pm = await party_name_map(cid)
-
-    # Use canonical Loan Module collections
-    loans = await db.loans_v2.find({"company_id": cid}, {"_id": 0}).to_list(100)
-
-    rows = []
-    for loan in loans:
-        # Aggregate interest from loan_schedule_v2
-        sched = await db.loan_schedule_v2.find(
-            {"loan_id": loan["id"]}, {"_id": 0, "interest_due_final": 1, "interest_paid": 1}
-        ).to_list(1000)
-        int_accrued = sum(e.get("interest_due_final", 0) for e in sched)
-        int_paid    = sum(e.get("interest_paid", 0) for e in sched)
-        rows.append({
-            "lender":        pm.get(loan.get("lender_party_id"), {}).get("name", ""),
-            "principal":     loan.get("principal_amount", 0),
-            "interest_due":  round(int_accrued, 2),
-            "paid":          round(int_paid, 2),
-            "due":           round(int_accrued - int_paid, 2),
-            "status":        loan.get("status", ""),
-        })
-
-    return {"tiles": {"total_principal": sum(r["principal"] for r in rows), "total_interest_due": sum(r["interest_due"] for r in rows), "total_paid": sum(r["paid"] for r in rows), "total_outstanding": sum(r["due"] for r in rows)}, "table": rows}
+async def c5_lender_interest(date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from loan_reports import loan_report
+    return await loan_report(user, date_from, date_to, site_ids)
 
 
 # ══════════════════════════════════════════════════════════════

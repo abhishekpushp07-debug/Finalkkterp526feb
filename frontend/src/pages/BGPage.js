@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
@@ -27,6 +27,8 @@ const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-sl
 
 const BGPage = () => {
   const navigate = useNavigate();
+  const [sourceParams] = useSearchParams();
+  const requestedSource = sourceParams.get('source');
   const { sites } = useSite();
   const [bgs, setBgs] = useState([]);
   const [fds, setFds] = useState([]);
@@ -93,6 +95,8 @@ const BGPage = () => {
     if (!window.confirm('Close this BG?')) return;
     try { await api.post(`/api/fd-bg/bg/${bgId}/close`); toast.success('BG closed'); load(); setShowDetail(null); } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
+
+  useEffect(() => { if (requestedSource) loadDetail(requestedSource); }, [requestedSource]);
 
   const activeBGs = bgs.filter(b => b.status === 'ACTIVE');
   const totalCharges = bgs.reduce((s, b) => s + (b.total_charges || 0), 0);

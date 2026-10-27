@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ScopedControl } from '../access/ScopedControl';
+import { SourceRecordLink } from './SourcePositionReport';
 
 const money = value => value == null ? 'Not available' : new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2,
@@ -30,7 +31,10 @@ const SourceRows = ({ rows = [], name, id }) => {
           {row.bill_no || row.payment_no || row.supplier || row.source_id} · {row.site || row.date}
           {row.supplier_liability != null && <span className="ml-2 text-teal-700" data-testid={`${key}-liability`}>{money(row.supplier_liability)}</span>}
         </summary>
-        <div className="mt-5"><Fields row={row} id={key} /></div>
+        <div className="mt-5 space-y-3">
+          <SourceRecordLink type={id === 'supplier-payments' ? 'payment' : 'bill'} id={row.invoice_id || row.source_id} testId={`${key}-source-link`} />
+          <Fields row={row} id={key} />
+        </div>
       </details>;
     })}
     {!rows.length && <p className="text-sm text-slate-500" data-testid={`${id}-empty`}>No records in this scope.</p>}

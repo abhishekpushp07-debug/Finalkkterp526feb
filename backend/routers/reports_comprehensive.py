@@ -257,42 +257,9 @@ async def payments_analysis(period: str = "fy", from_date: str = None, to_date: 
 
 @router.get("/financial/receipts-analysis")
 async def receipts_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 4: Government Receipts Analysis"""
-    cid = user["company_id"]
+    from receipt_reports import receipt_report
     sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("receipt_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    receipts = await db.govt_receipts.find(q, {"_id": 0}).to_list(None)
-    sm = await _site_map(cid)
-
-    t_gross = sum(r.get("gross_amount", 0) for r in receipts)
-    t_tds = sum(r.get("tds_deduction", 0) for r in receipts)
-    t_gst = sum(r.get("gst_deduction", 0) for r in receipts)
-    t_ret = sum(r.get("retention_deduction", 0) for r in receipts)
-    t_other = sum(r.get("other_deduction", 0) for r in receipts)
-    t_net = sum(r.get("net_amount", 0) for r in receipts)
-
-    by_site = defaultdict(lambda: {"name": "", "count": 0, "gross": 0, "net": 0})
-    for r in receipts:
-        sid = r.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["count"] += 1
-        by_site[sid]["gross"] += r.get("gross_amount", 0)
-        by_site[sid]["net"] += r.get("net_amount", 0)
-
-    return {
-        "report_name": "Government Receipts Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_receipts": len(receipts), "gross_amount": t_gross, "net_amount": t_net, "total_deductions": t_gross - t_net},
-            "deductions": {"tds": t_tds, "gst_tds": t_gst, "retention": t_ret, "other": t_other},
-            "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
-            "deduction_rates": {"tds_pct": _safe_div(t_tds * 100, t_gross), "retention_pct": _safe_div(t_ret * 100, t_gross)},
-            "top_receipts": [{"receipt_no": r.get("receipt_no"), "ra_bill": r.get("ra_bill_no"), "gross": r.get("gross_amount", 0), "net": r.get("net_amount", 0), "date": r.get("receipt_date"), "site": sm.get(r.get("site_id"), {}).get("name", "")} for r in sorted(receipts, key=lambda x: x.get("gross_amount", 0), reverse=True)[:10]],
-            "monthly_trend": _monthly_bucket(receipts, "receipt_date", "net_amount"),
-            "insights": [f"Gross ₹{t_gross:,.0f} → Net ₹{t_net:,.0f} (deductions: ₹{t_gross - t_net:,.0f})", f"TDS: ₹{t_tds:,.0f} ({_safe_div(t_tds*100, t_gross):.1f}%)", f"Retention: ₹{t_ret:,.0f}"]
-        }
-    }
+    return await receipt_report(user, sd.date().isoformat(), ed.date().isoformat(), site_id)
 
 
 @router.get("/financial/expenses-analysis")
@@ -489,34 +456,9 @@ async def budget_variance(user: dict = Depends(get_current_user)):
 
 @router.get("/financial/tax-summary")
 async def tax_summary(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 9: Tax Summary Report"""
-    cid = user["company_id"]
+    from liability_reports import tax_report
     sd, ed = get_date_range(period, from_date, to_date)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-
-    gst_input = sum(b.get("tax_amount", 0) for b in bills)
-    tds_deducted = sum(r.get("tds_deduction", 0) for r in receipts)
-    gst_tds = sum(r.get("gst_deduction", 0) for r in receipts)
-
-    by_party = defaultdict(lambda: {"name": "", "taxable": 0, "tax": 0})
-    for b in bills:
-        pid = b.get("party_id", "unknown")
-        by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_party[pid]["taxable"] += b.get("subtotal", 0)
-        by_party[pid]["tax"] += b.get("tax_amount", 0)
-
-    return {
-        "report_name": "Tax Summary Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"gst_input_tax": gst_input, "tds_deducted_on_receipts": tds_deducted, "gst_tds_on_receipts": gst_tds},
-            "by_party": sorted([{"party_id": k, **v} for k, v in by_party.items()], key=lambda x: x["tax"], reverse=True)[:20],
-            "quarterly": [],
-            "insights": [f"GST input: ₹{gst_input:,.0f}", f"TDS deducted: ₹{tds_deducted:,.0f}", f"GST TDS: ₹{gst_tds:,.0f}"]
-        }
-    }
+    return await tax_report(user, sd.date().isoformat(), ed.date().isoformat())
 
 
 @router.get("/financial/bank-reconciliation")
@@ -557,74 +499,8 @@ async def outstanding_payables(
     from_date: Optional[str] = None, to_date: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Outstanding Payables — delegates to oracle.canonical_party_outstanding.
-    Canonical: Due = SUM(bills.grand_total) - SUM(payments.amount) + opening_balance per party.
-    Excludes site_transfer_bill.
-    """
-    from report_logic_canonical.oracle import canonical_party_outstanding
-    cid = user["company_id"]
-    if current_report_sites():
-        total_outstanding = None
-    else:
-        total_outstanding, defn = await canonical_party_outstanding(cid, from_date, to_date)
-
-    # Oracle gives total — we also need per-party breakdown for the report
-    pm = await _party_map(cid)
-    bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}
-    pq = {"company_id": cid}
-    if from_date: bq["bill_date"] = {"$gte": from_date}; pq["payment_date"] = {"$gte": from_date}
-    if to_date:
-        bq.setdefault("bill_date", {})["$lte"] = to_date
-        pq.setdefault("payment_date", {})["$lte"] = to_date
-
-    import asyncio as _aio
-    bill_agg, pay_agg = await _aio.gather(
-        db.bills.aggregate([
-            {"$match": bq},
-            {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-        ]).to_list(None),
-        db.payments.aggregate([
-            {"$match": pq},
-            {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}}
-        ]).to_list(None),
-    )
-    bill_map = {r["_id"]: r["billed"] for r in bill_agg}
-    pay_map  = {r["_id"]: r["paid"] for r in pay_agg}
-
-    parties_list = await db.parties.find({"company_id": cid, "status": "active"},
-        {"_id": 0, "id": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(None)
-    opening_map = {p["id"]: p for p in parties_list}
-
-    outstanding = []
-    for pid in set(list(bill_map.keys()) + list(pay_map.keys())):
-        billed = bill_map.get(pid, 0)
-        paid   = pay_map.get(pid, 0)
-        prec   = opening_map.get(pid, {})
-        ob_type = prec.get("opening_balance_type", "")
-        ob     = prec.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
-        bal    = billed - paid + ob
-        if bal > 0:
-            pinfo = pm.get(pid, {})
-            outstanding.append({
-                "party_id": pid, "party_name": pinfo.get("name", "Unknown"),
-                "party_type": pinfo.get("party_type", ""),
-                "billed": round(billed, 2), "paid": round(paid, 2),
-                "opening_balance": round(ob, 2), "outstanding": round(bal, 2),
-            })
-
-    if total_outstanding is None:
-        total_outstanding = sum(row["outstanding"] for row in outstanding)
-    return {
-        "report_name": "Outstanding Payables",
-        "period": {"from": from_date or "All Time", "to": to_date or "Today"},
-        "_source": "oracle.canonical_party_outstanding",
-        "sections": {
-            "summary": {"total_parties": len(outstanding), "total_outstanding": round(total_outstanding, 2)},
-            "by_party": sorted(outstanding, key=lambda x: x["outstanding"], reverse=True),
-            "insights": [f"₹{total_outstanding:,.0f} payable to {len(outstanding)} parties",
-                         "Excludes site-to-site transfers (internal)"]
-        }
-    }
+    from liability_reports import balance_report
+    return await balance_report(user, from_date, to_date, direction="payable")
 
 
 @router.get("/financial/outstanding-receivables")
@@ -632,69 +508,8 @@ async def outstanding_receivables(
     from_date: Optional[str] = None, to_date: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Outstanding Receivables — based on Govt Receipts module.
-    Canonical:
-    - Gross Received = SUM(govt_receipts.gross_amount) — what client paid gross
-    - Net Received   = SUM(govt_receipts.net_amount)   — after TDS/GST/retention
-    - Retention Held = SUM(govt_receipts.retention_deduction) — held by client
-    - Gross Pending  = Gross Govt (KPI #1) - Gross Received (what's still due from client)
-    NOTE: Work order values from projects module are optional context.
-    """
-    cid = user["company_id"]
-
-    rq: dict = {"company_id": cid}
-    if from_date: rq["receipt_date"] = {"$gte": from_date}
-    if to_date:   rq.setdefault("receipt_date", {})["$lte"] = to_date
-
-    receipts = await db.govt_receipts.find(rq, {"_id": 0}).to_list(None)
-    sites    = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
-
-    t_gross     = sum(r.get("gross_amount", 0) for r in receipts)
-    t_net       = sum(r.get("net_amount",   0) for r in receipts)
-    t_tds       = sum(r.get("tds_deduction", 0) for r in receipts)
-    t_gst       = sum(r.get("gst_deduction", 0) for r in receipts)
-    t_retention = sum(r.get("retention_deduction", 0) for r in receipts)
-    t_other_ded = sum(r.get("other_deduction", 0) for r in receipts)
-
-    # Per-site breakdown
-    by_site = []
-    for site in sites:
-        sr = [r for r in receipts if r.get("site_id") == site["id"]]
-        gross    = sum(r.get("gross_amount", 0) for r in sr)
-        net      = sum(r.get("net_amount",   0) for r in sr)
-        ret      = sum(r.get("retention_deduction", 0) for r in sr)
-        by_site.append({
-            "site":      site["name"],
-            "is_office": site.get("is_office", False),
-            "receipts":  len(sr),
-            "gross":     gross,
-            "net":       net,
-            "retention": ret,
-        })
-    by_site.sort(key=lambda x: x["gross"], reverse=True)
-
-    return {
-        "report_name": "Receivables Summary",
-        "period": {"from": from_date or "All Time", "to": to_date or "Today"},
-        "sections": {
-            "summary": {
-                "total_gross_received":     t_gross,
-                "total_tds":                t_tds,
-                "total_gst":                t_gst,
-                "total_retention_held":     t_retention,
-                "total_other_deductions":   t_other_ded,
-                "total_net_received":       t_net,
-                "total_receipts":           len(receipts),
-            },
-            "by_site":  by_site,
-            "insights": [
-                f"Total gross received from client: ₹{t_gross:,.0f}",
-                f"Net credited after deductions: ₹{t_net:,.0f}",
-                f"Retention money still held by client: ₹{t_retention:,.0f}",
-                f"TDS deducted: ₹{t_tds:,.0f}",
-            ]
-        }
-    }
+    from liability_reports import balance_report
+    return await balance_report(user, from_date, to_date, direction="receivable")
 
 
 # ══════════════════════════════════════════════════════════════
@@ -1415,44 +1230,9 @@ async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: 
 
 @router.get("/parties/ledger/{party_id}")
 async def party_ledger(party_id: str, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 38: Party Ledger — date-filtered, canonical grand_total"""
-    cid = user["company_id"]
+    from party_report_sources import party_source_report
     sd, ed = get_date_range(period, from_date, to_date)
-    party = await db.parties.find_one({"id": party_id, "company_id": cid}, {"_id": 0})
-    if not party:
-        raise HTTPException(status_code=404, detail="Party not found")
-
-    # Apply date range to both queries (bug fix: previously missing)
-    bills = await db.bills.find({"company_id": cid, "party_id": party_id, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, "party_id": party_id, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    entries = []
-    opening = party.get("opening_balance", 0)
-    if party.get("opening_balance_type") == "credit":
-        opening = -opening
-
-    for b in bills:
-        # Use canonical grand_total (includes tax/charges); fallback to total_amount
-        amt = b.get("grand_total", b.get("total_amount", 0))
-        entries.append({"date": b.get("bill_date", ""), "type": "Bill", "ref": b.get("bill_no", ""), "debit": amt, "credit": 0})
-    for p in payments:
-        entries.append({"date": p.get("payment_date", ""), "type": "Payment", "ref": p.get("payment_no", ""), "debit": 0, "credit": p.get("amount", 0)})
-
-    entries.sort(key=lambda x: x["date"])
-    balance = opening
-    for e in entries:
-        balance += e["debit"] - e["credit"]
-        e["balance"] = balance
-
-    return {
-        "report_name": f"Party Ledger - {party['name']}",
-        "party": {"name": party["name"], "type": party.get("party_type", ""), "gstin": party.get("gstin", "")},
-        "sections": {
-            "summary": {"opening_balance": opening, "total_debit": sum(e["debit"] for e in entries), "total_credit": sum(e["credit"] for e in entries), "closing_balance": balance},
-            "entries": entries,
-            "insights": [f"Closing balance: ₹{balance:,.0f}", f"Period: {sd.isoformat()[:10]} → {ed.isoformat()[:10]}"]
-        }
-    }
+    return await party_source_report(user, party_id, sd.date().isoformat(), ed.date().isoformat())
 
 
 @router.get("/parties/subcontractor-analysis")
@@ -1474,39 +1254,9 @@ async def labour_contractor_analysis(period: str = "fy", from_date: str = None, 
 
 
 @router.get("/parties/outstanding-summary")
-async def outstanding_summary(user: dict = Depends(get_current_user)):
-    """Report 41: Outstanding Summary — canonical grand_total, excludes site_transfer_bill, includes opening_balance"""
-    cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
-    # Exclude internal site-to-site transfer bills (not external payables)
-    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "party_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
-    payments = await db.payments.find({"company_id": cid}, {"_id": 0, "party_id": 1, "amount": 1}).to_list(None)
-
-    paid_map = defaultdict(float)
-    for p in payments:
-        paid_map[p.get("party_id", "")] += p.get("amount", 0)
-    billed_map = defaultdict(float)
-    for b in bills:
-        # Canonical: grand_total (full amount incl. tax); fallback to total_amount
-        billed_map[b.get("party_id", "")] += b.get("grand_total", b.get("total_amount", 0))
-
-    outstanding = []
-    for party in parties:
-        pid = party["id"]
-        ob_type = party.get("opening_balance_type", "")
-        ob = party.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
-        bal = billed_map.get(pid, 0) - paid_map.get(pid, 0) + ob
-        if abs(bal) > 0:
-            outstanding.append({"name": party["name"], "type": party.get("party_type", ""), "billed": round(billed_map.get(pid, 0), 2), "paid": round(paid_map.get(pid, 0), 2), "opening_balance": round(ob, 2), "balance": round(bal, 2), "status": "Payable" if bal > 0 else "Receivable"})
-
-    return {
-        "report_name": "Outstanding Summary",
-        "sections": {
-            "summary": {"total_payable": round(sum(o["balance"] for o in outstanding if o["balance"] > 0), 2), "total_receivable": round(abs(sum(o["balance"] for o in outstanding if o["balance"] < 0)), 2), "parties_with_balance": len(outstanding)},
-            "by_party": sorted(outstanding, key=lambda x: abs(x["balance"]), reverse=True),
-            "insights": [f"{len(outstanding)} parties with outstanding balances", "Excludes internal site-transfer bills"]
-        }
-    }
+async def outstanding_summary(from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from liability_reports import balance_report
+    return await balance_report(user, from_date, to_date)
 
 
 @router.get("/parties/payment-history")

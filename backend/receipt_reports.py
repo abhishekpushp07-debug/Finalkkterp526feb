@@ -1,0 +1,62 @@
+"""Receipt positions from original classified receipts plus their dated events, once."""
+from financial_report_common import complete, scoped, group, period_bounds, inside, known_sum, report
+from receipt_service import calculate_receipt
+from supplier_settlement import money
+
+
+async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=None, minimum=None, maximum=None, keyword=None):
+    end, previous = period_bounds(start, end)
+    query = {**scoped(user, site_ids), "receipt_date": {"$lte": end}, "source_receipt_id": {"$in": [None, ""]}}
+    if checked and checked != "all":
+        query["checked_status"] = checked
+    receipts = await complete("govt_receipts", query)
+    if keyword:
+        term = keyword.casefold()
+        receipts = [r for r in receipts if term in " ".join(str(r.get(k, "")) for k in ("receipt_no", "ra_bill_no", "remarks")).casefold()]
+    receipts = [r for r in receipts if (minimum is None or r.get("gross_amount", 0) >= minimum) and (maximum is None or r.get("gross_amount", 0) <= maximum)]
+    ids = [r["id"] for r in receipts]
+    events = await complete("govt_receipt_events", {"company_id": user["company_id"], "receipt_id": {"$in": ids}, "date": {"$lte": end}})
+    by_parent = group(events, "receipt_id")
+    positions, movements, history = [], [], []
+    for source in receipts:
+        native = source.get("receipt_contract_version") == 2 and source.get("record_type") == "original"
+        row = {"source_id": source["id"], "source_type": "receipt", "receipt_no": source.get("receipt_no", ""),
+            "site_id": source.get("site_id"), "date": source["receipt_date"], "checked": source.get("checked_status", "unchecked"),
+            "recorded_gross": money(source.get("gross_amount", 0)), "history_status": "verified_source" if native else "classification_missing"}
+        actions = sorted(by_parent[source["id"]], key=lambda e: (e["date"], e.get("created_at", ""), e["id"]))
+        if native:
+            close = calculate_receipt(source, actions, end)
+            before = calculate_receipt(source, actions, previous or "0001-01-01")
+            row.update({"status": close["status"], "cash_received_to_date": close["cash_received"],
+                "opening_recoverables": money(sum(before["balances"].values())),
+                "period_cash_received": money(close["cash_received"] - before["cash_received"]),
+                "period_revenue_recognized": money(close["revenue_recognized"] - before["revenue_recognized"]),
+                "period_deduction_expense": money(close["expense_recognized"] - before["expense_recognized"]),
+                "recoverable_tds": close["balances"]["tds"], "recoverable_gst": close["balances"]["gst"],
+                "recoverable_other": close["balances"]["other"],
+                "earned_retention": close["balances"]["retention"] if source.get("retention_basis") == "earned" else 0,
+                "deferred_retention": close["balances"]["retention"] if source.get("retention_basis") == "deferred" else 0})
+            row["earned_receivable"] = money(row["recoverable_tds"] + row["recoverable_gst"] + row["recoverable_other"] + row["earned_retention"])
+        else:
+            row.update({key: None for key in ("opening_recoverables", "period_revenue_recognized", "period_deduction_expense",
+                "recoverable_tds", "recoverable_gst", "recoverable_other", "earned_retention", "deferred_retention", "earned_receivable")})
+            row["period_cash_received"] = money(source.get("net_amount", 0)) if inside(source["receipt_date"], start, end) else 0
+            row["cash_received_to_date"] = money(source.get("net_amount", 0))
+            history.append({"source_id": source["id"], "status": "Deduction classifications unavailable; recorded cash shown, assets/revenue not inferred"})
+        row["period_gross_net"] = row["recorded_gross"] * (int(inside(source["receipt_date"], start, end)) - sum(e.get("kind") == "receipt_reversal" and inside(e["date"], start, end) for e in actions))
+        positions.append(row)
+        if inside(source["receipt_date"], start, end):
+            movements.append({"source_id": source["id"], "source_type": "receipt", "date": source["receipt_date"], "type": "original_receipt",
+                "cash": money(source.get("net_amount", 0)), "revenue": source.get("recognized_revenue") if native else None,
+                "deduction_expense": source.get("deduction_expense") if native else None,
+                **{f"recorded_{k}": money(source.get(f"{k}_deduction", 0)) for k in ("tds", "gst", "retention", "other")}})
+        for event in actions:
+            if inside(event["date"], start, end):
+                movements.append({"source_id": source["id"], "source_type": "receipt", "event_id": event["id"], "date": event["date"],
+                    "type": event["kind"], "component": event.get("component"), "amount": event.get("amount", 0),
+                    "cash": event.get("cash_amount", 0), "revenue": event.get("revenue_amount", 0), "deduction_expense": event.get("expense_amount", 0)})
+    keys = ("period_gross_net", "period_cash_received", "period_revenue_recognized", "period_deduction_expense", "earned_receivable",
+            "recoverable_tds", "recoverable_gst", "recoverable_other", "earned_retention", "deferred_retention", "opening_recoverables")
+    return report("Government Receipt Positions", start, end, {**{f"verified_{k}": known_sum(positions, k) for k in keys}, "missing_history_count": len(history)},
+        basis="Original classified receipt plus dated settlement/reversal; mirror receipts excluded. Known amounts and missing classifications remain separate.",
+        positions=positions, period_movements=sorted(movements, key=lambda r: (r["date"], r.get("event_id", r["source_id"]))), missing_history=history)

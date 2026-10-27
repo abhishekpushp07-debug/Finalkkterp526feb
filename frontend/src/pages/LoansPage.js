@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { loanAPI, formatCurrency, formatDate } from '../services/api';
 import {
@@ -583,11 +584,14 @@ const LoanDetail = ({ loanId, onBack }) => {
 
 // ── Main Loans Page ────────────────────────────────────────────────────────
 const LoansPage = () => {
+  const [sourceParams, setSourceParams] = useSearchParams();
+  const requestedSource = sourceParams.get('source');
   const { hasPermission } = useAuth();
   const [loans, setLoans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
-  const [selectedLoanId, setSelectedLoanId] = useState(null);
+  const [selectedLoanId, setSelectedLoanId] = useState(requestedSource);
+  useEffect(() => { setSelectedLoanId(requestedSource); }, [requestedSource]);
   const [statusFilter, setStatusFilter] = useState('active');
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -609,7 +613,7 @@ const LoansPage = () => {
 
   useEffect(() => { loadLoans(); }, [loadLoans]);
 
-  if (selectedLoanId) return <LoanDetail loanId={selectedLoanId} onBack={() => { setSelectedLoanId(null); loadLoans(); }} />;
+  if (selectedLoanId) return <LoanDetail loanId={selectedLoanId} onBack={() => { setSourceParams({}); setSelectedLoanId(null); loadLoans(); }} />;
 
   const filtered = loans;
 

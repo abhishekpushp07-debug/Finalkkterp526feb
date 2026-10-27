@@ -10,8 +10,9 @@ import { FloatCard, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -50,9 +51,10 @@ const FDBGReportsPage = () => {
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
       if (filters.site_ids) params.site_ids = filters.site_ids;
+      ['amount_min', 'amount_max', 'keyword'].forEach(key => { if (filters[key] !== '' && filters[key] != null) params[key] = filters[key]; });
       const r = await api.get(`/api/fd-bg-reports${rpt.endpoint}`, { params });
       setData(r.data);
-    } catch { toast.error('Failed'); }
+    } catch (error) { toast.error(error.response?.data?.detail || 'Failed to load report'); }
     finally { setLoading(false); }
   }, [filters]);
 
@@ -65,7 +67,7 @@ const FDBGReportsPage = () => {
   if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
 
   if (active) return (
-    <ReportShell title="..." palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-report-detail" icon={Landmark}>
+    <ReportShell inset title="FD & BG Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-report-detail" icon={Landmark}>
       <FloatCard bg="linear-gradient(145deg,#f0f9ff,#e0f2fe)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -113,7 +115,7 @@ const FDBGReportsPage = () => {
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
 
       {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
-        : data ? (
+        : data?.report_contract === 'source-positions-v165' ? <SourcePositionReport data={data} /> : data ? (
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
           <div style={{ padding: '16px' }}>{Object.entries(data).filter(([k]) => k !== 'report_name').map(([k, v]) => <Section key={k} title={k} data={v} />)}</div>
         </FloatCard>
@@ -122,7 +124,7 @@ const FDBGReportsPage = () => {
   );
 
   return (
-    <ReportShell title="FD & BG Reports" subtitle="Fixed Deposit & Bank Guarantee Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-reports-home" icon={Landmark}>
+    <ReportShell inset title="FD & BG Reports" subtitle="Fixed Deposit & Bank Guarantee Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-reports-home" icon={Landmark}>
       <ReportHomeGrid reports={catalog.reports} onSelect={select} testIdPrefix="fdbg-report" />
     </ReportShell>
   );

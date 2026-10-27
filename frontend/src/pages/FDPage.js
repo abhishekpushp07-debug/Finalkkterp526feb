@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { DepositFundingField, DepositLossField } from '../components/access/SourceFields';
 import { loadBankOptions } from '../services/bankOptions';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
@@ -25,6 +27,10 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-slate-100 text-slate-600', MATURED: 'bg-blue-100 text-blue-700', BROKEN: 'bg-amber-100 text-amber-700', EXPIRED: 'bg-red-100 text-red-600', CLAIMED: 'bg-red-100 text-red-700' };
 
 const FDPage = () => {
+  const [sourceParams] = useSearchParams();
+  const requestedSource = sourceParams.get('source');
+  const [originalSource, setOriginalSource] = useState(null);
+  const [sourceError, setSourceError] = useState('');
   const { sites } = useSite();
   const [fds, setFds] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,6 +56,19 @@ const FDPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); loadBankOptions().then(setBanks).catch(() => toast.error('Bank accounts could not be loaded')); }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    setOriginalSource(null); setSourceError('');
+    if (requestedSource) api.get(`/api/fd-bg/fd/${encodeURIComponent(requestedSource)}`).then(({ data }) => {
+      if (!cancelled) setOriginalSource({ report_name: 'Original FD', basis: 'Original source record and recorded cash movements',
+        period: { from: data.fd.start_date, to: data.fd.close_date || 'Current source' }, sections: {
+          original_record: [data.fd], position: data.position, cash_movements: data.cash_movements, linked_guarantees: data.linked_bgs,
+          coverage: { more_cash_movements_available: data.has_more_cash_movements, more_linked_guarantees_available: data.has_more_linked_bgs || false }
+        } });
+    }).catch(() => { if (!cancelled) setSourceError('Original FD is unavailable or access is denied'); });
+    return () => { cancelled = true; };
+  }, [requestedSource]);
+
   const createFD = async (e) => {
     e.preventDefault();
     if (!form.site_id || !form.bank_account_id || !form.fd_number || !form.principal_amount) { toast.error('Fill required fields'); return; }
@@ -69,6 +88,10 @@ const FDPage = () => {
 
   const activeFDs = fds.filter(f => f.status === 'ACTIVE');
   const totalPrincipal = activeFDs.filter(f => f.funding_basis !== 'record_only').reduce((s, f) => s + (f.principal_remaining ?? f.principal_amount ?? 0), 0);
+
+  if (requestedSource) return <div className="min-w-0 space-y-5" data-testid="fd-original-source">
+    {originalSource ? <SourcePositionReport data={originalSource} /> : <p data-testid="fd-source-status">{sourceError || 'Opening original source…'}</p>}
+  </div>;
 
   return (
     <div className="space-y-5" data-testid="fd-page">

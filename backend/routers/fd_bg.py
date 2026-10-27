@@ -133,10 +133,18 @@ async def get_fd(fd_id: str, user: dict = Depends(get_current_user)):
     if not fd:
         raise HTTPException(status_code=404, detail="FD not found")
     assert_site_access(user, fd["site_id"])
-    linked_bgs = await db.bg_master.find({"linked_fd_id": fd_id, "company_id": user["company_id"]}, {"_id": 0}).to_list(50)
+    scope = site_scope(user)
+    linked_query = {"linked_fd_id": fd_id, "company_id": user["company_id"]}
+    linked_bgs = await db.bg_master.find({**linked_query, **scope}, {"_id": 0}).limit(51).to_list(51)
     cash = await db.fd_cash_movements.find({"company_id": user["company_id"], "fd_id": fd_id}, {"_id": 0}).sort([("movement_date", -1), ("created_at", -1), ("id", -1)]).limit(51).to_list(51)
     from deposit_positions import deposit_position
-    return {"fd": fd, "linked_bgs": linked_bgs, "cash_movements": cash[:50], "has_more_cash_movements": len(cash) > 50, "position": await deposit_position(fd)}
+    position = await deposit_position(fd)
+    if scope.get("site_id"):
+        hidden_link = await db.bg_master.find_one({**linked_query, "site_id": {"$nin": scope["site_id"]["$in"]}, "status": "ACTIVE"}, {"_id": 0, "id": 1})
+        if hidden_link:
+            position.update(held_lien=None, available_withdrawal=None, collateral_coverage="Restricted source; availability not disclosed")
+    return {"fd": fd, "linked_bgs": linked_bgs[:50], "has_more_linked_bgs": len(linked_bgs) > 50,
+        "cash_movements": cash[:50], "has_more_cash_movements": len(cash) > 50, "position": position}
 
 
 @router.post("/fd/{fd_id}/close")
@@ -241,7 +249,7 @@ async def get_bg(bg_id: str, user: dict = Depends(get_current_user)):
     charges = await db.bg_charges.find({"bg_id": bg_id, "company_id": cid}, {"_id": 0}).sort("charge_date", -1).to_list(200)
     linked_fd = None
     if bg.get("linked_fd_id"):
-        linked_fd = await db.fd_master.find_one({"id": bg["linked_fd_id"], "company_id": cid}, {"_id": 0, "fd_number": 1, "principal_amount": 1, "status": 1})
+        linked_fd = await db.fd_master.find_one({"id": bg["linked_fd_id"], "company_id": cid, **site_scope(user)}, {"_id": 0, "fd_number": 1, "principal_amount": 1, "status": 1})
     return {"bg": bg, "charges": charges, "linked_fd": linked_fd}
 
 

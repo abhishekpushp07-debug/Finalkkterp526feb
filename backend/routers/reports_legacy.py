@@ -17,54 +17,13 @@ router = APIRouter(prefix="/api", tags=["Reports Legacy"])
 # ═══ REPORTS ═══
 
 @router.get("/reports/dues-summary")
-async def report_dues_summary(site_id: Optional[str] = None, party_type: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """CANONICAL FIX: grand_total + opening_balance + excludes site_transfer_bill.
-    Flag: LEGACY_DUES_SUMMARY_CANONICAL_V2
-    KPI FAST PATH: Uses $group aggregation instead of N+1 per-party queries."""
-    company_id = user["company_id"]
-    party_q = {"company_id": company_id, "status": "active"}
-    if party_type: party_q["party_type"] = party_type
-    parties = await db.parties.find(party_q, {"_id": 0, "id": 1, "name": 1, "party_type": 1, "opening_balance": 1, "opening_balance_type": 1}).to_list(1000)
-
-    if not parties:
-        return {"parties": [], "total_billed": 0, "total_paid": 0, "total_outstanding": 0}
-
-    party_ids = [p["id"] for p in parties]
-    pm = {p["id"]: p for p in parties}
-
-    # Single $group aggregation for bills (replaces N queries)
-    bq = {"company_id": company_id, "party_id": {"$in": party_ids}, "bill_type": {"$ne": "site_transfer_bill"}}
-    pq = {"company_id": company_id, "party_id": {"$in": party_ids}}
-    if site_id:
-        bq["site_id"] = site_id
-        pq["site_id"] = site_id
-
-    import asyncio as _asyncio
-    bill_agg, pay_agg = await _asyncio.gather(
-        db.bills.aggregate([
-            {"$match": bq},
-            {"$group": {"_id": "$party_id", "billed": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}},
-        ]).to_list(1000),
-        db.payments.aggregate([
-            {"$match": pq},
-            {"$group": {"_id": "$party_id", "paid": {"$sum": "$amount"}}},
-        ]).to_list(1000),
-    )
-
-    bill_map = {r["_id"]: r["billed"] for r in bill_agg}
-    pay_map = {r["_id"]: r["paid"] for r in pay_agg}
-
-    results = []
-    for pid, p in pm.items():
-        billed = bill_map.get(pid, 0)
-        paid = pay_map.get(pid, 0)
-        ob_type = p.get("opening_balance_type", "")
-        opening = p.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
-        outstanding = opening + billed - paid
-        if billed > 0 or paid > 0 or abs(outstanding) > 0:
-            results.append({"party_id": pid, "party_name": p["name"], "party_type": p.get("party_type", ""), "billed": billed, "paid": paid, "outstanding": outstanding, "opening_balance": opening})
-    results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
-    return {"parties": results, "total_billed": sum(r["billed"] for r in results), "total_paid": sum(r["paid"] for r in results), "total_outstanding": sum(r["outstanding"] for r in results), "_source": "oracle_aligned"}
+async def report_dues_summary(site_id: Optional[str] = None, party_type: Optional[str] = None,
+    from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from supplier_reports import supplier_report
+    result = await supplier_report(user, from_date, to_date, site_id,
+        party_types=[party_type] if party_type and party_type != "all" else None)
+    result["report_name"] = "Supplier/Contractor Dues Summary"
+    return result
 
 @router.get("/reports/bill-register")
 async def report_bill_register(site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
@@ -161,27 +120,10 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     return result
 
 @router.get("/reports/party-outstanding")
-async def report_party_outstanding(party_type: Optional[str] = None, user: dict = Depends(get_current_user)):
-    """CANONICAL FIX: grand_total + opening_balance + excludes site_transfer_bill.
-    Flag: LEGACY_PARTY_OUTSTANDING_CANONICAL_V2"""
-    company_id = user["company_id"]
-    party_q = {"company_id": company_id, "status": "active"}
-    if party_type: party_q["party_type"] = party_type
-    parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
-    results = []
-    for p in parties:
-        # CANONICAL: grand_total, exclude site_transfer_bill
-        bills    = await db.bills.find({"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
-        payments = await db.payments.find({"company_id": company_id, "party_id": p["id"]}, {"_id": 0, "amount": 1}).to_list(1000)
-        billed  = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid    = sum(x.get("amount", 0) for x in payments)
-        ob_type = p.get("opening_balance_type", "")
-        opening = p.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
-        outstanding = opening + billed - paid
-        if abs(outstanding) > 0:
-            results.append({"party_id": p["id"], "party_name": p["name"], "party_type": p.get("party_type", ""), "billed": billed, "paid": paid, "outstanding": outstanding})
-    results.sort(key=lambda x: abs(x["outstanding"]), reverse=True)
-    return {"parties": results, "total_payable": sum(r["outstanding"] for r in results if r["outstanding"] > 0), "total_receivable": abs(sum(r["outstanding"] for r in results if r["outstanding"] < 0))}
+async def report_party_outstanding(party_type: Optional[str] = None, from_date: Optional[str] = None,
+    to_date: Optional[str] = None, site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from liability_reports import balance_report
+    return await balance_report(user, from_date, to_date, site_id, party_type=party_type)
 
 @router.get("/reports/bank-book")
 async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
@@ -224,6 +166,11 @@ async def report_challan_register(site_id: Optional[str] = None, from_date: Opti
 
 @router.get("/reports/export/excel")
 async def export_report_excel(report_type: str = Query(...), site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    if report_type in ("dues-summary", "party-outstanding"):
+        from access_control.report_export import export_payload
+        handler = report_dues_summary if report_type == "dues-summary" else report_party_outstanding
+        payload = await handler(site_id=site_id, party_type=party_type, from_date=from_date, to_date=to_date, user=user)
+        return export_payload(payload, report_type, "excel")
     import xlsxwriter
     output = io.BytesIO()
     workbook = xlsxwriter.Workbook(output, {'in_memory': True})
@@ -266,25 +213,6 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
             party = _pm.get(p.get("party_id")); party = {"name": party} if party else None
             worksheet.write(r, 0, p.get("payment_no", ""), cell_fmt); worksheet.write(r, 1, p.get("payment_date", ""), cell_fmt); worksheet.write(r, 2, (p.get("payment_type", "")).replace("_", " ").title(), cell_fmt); worksheet.write(r, 3, site["name"] if site else "", cell_fmt); worksheet.write(r, 4, party["name"] if party else "", cell_fmt); worksheet.write(r, 5, "Cash" if p.get("is_cash") else "Bank", cell_fmt); worksheet.write(r, 6, p.get("amount", 0), money_fmt); worksheet.write(r, 7, p.get("checked_status", ""), cell_fmt)
         worksheet.set_column(0, 7, 18)
-    elif report_type == "dues-summary":
-        party_q = {"company_id": company_id, "status": "active"}
-        if party_type: party_q["party_type"] = party_type
-        parties = await db.parties.find(party_q, {"_id": 0}).to_list(1000)
-        headers = ["Party", "Type", "Billed", "Paid", "Outstanding"]
-        for i, h in enumerate(headers): worksheet.write(0, i, h, header_fmt)
-        row = 1
-        for p in parties:
-            bq = {"company_id": company_id, "party_id": p["id"], "bill_type": {"$ne": "site_transfer_bill"}}; pq = {"company_id": company_id, "party_id": p["id"]}
-            if site_id: bq["site_id"] = site_id; pq["site_id"] = site_id
-            b_list = await db.bills.find(bq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(1000)
-            p_list = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(1000)
-            billed = sum(x.get("grand_total", x.get("total_amount", 0)) for x in b_list); paid = sum(x.get("amount", 0) for x in p_list)
-            ob_type = p.get("opening_balance_type", "")
-            opening = p.get("opening_balance", 0) * (1 if ob_type not in ("credit", "cr") else -1)
-            outstanding = opening + billed - paid
-            if billed > 0 or paid > 0 or abs(outstanding) > 0:
-                worksheet.write(row, 0, p["name"], cell_fmt); worksheet.write(row, 1, p.get("party_type", "").replace("_", " ").title(), cell_fmt); worksheet.write(row, 2, billed, money_fmt); worksheet.write(row, 3, paid, money_fmt); worksheet.write(row, 4, outstanding, money_fmt); row += 1
-        worksheet.set_column(0, 4, 20)
     else:
         worksheet.write(0, 0, "Report type not supported for export", cell_fmt)
     workbook.close(); output.seek(0)
@@ -293,6 +221,11 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
 
 @router.get("/reports/export/pdf")
 async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    if report_type in ("dues-summary", "party-outstanding"):
+        from access_control.report_export import export_payload
+        handler = report_dues_summary if report_type == "dues-summary" else report_party_outstanding
+        payload = await handler(site_id=site_id, party_type=party_type, from_date=from_date, to_date=to_date, user=user)
+        return export_payload(payload, report_type, "pdf")
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.units import mm

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { SourcePositionReport, downloadSourceReport } from '../components/reports/SourcePositionReport';
+import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { useSite } from '../context/SiteContext';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
 import { usePartyTypes } from '../hooks/useMasterTypes';
@@ -301,6 +303,8 @@ const ReportsPage = () => {
   const renderContent = () => {
     if (loading) return <div className="glass-card p-16 flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
     if (!data) return null;
+    if (data.basis === 'supplier-settlement-v164') return <SupplierReportResult data={data} />;
+    if (data.report_contract === 'source-positions-v165') return <SourcePositionReport data={data} />;
 
     switch (activeReport) {
       case 'dues-summary': return renderDuesSummary();
@@ -366,11 +370,12 @@ const ReportsPage = () => {
   const needsDateFilter = !['checking-summary'].includes(activeReport);
   const needsSiteFilter = !['checking-summary', 'bank-book', 'party-outstanding'].includes(activeReport);
   const needsPartyTypeFilter = ['dues-summary', 'party-outstanding'].includes(activeReport);
-  const canExport = ['bill-register', 'payment-register', 'dues-summary'].includes(activeReport);
+  const canExport = ['bill-register', 'payment-register', 'dues-summary', 'party-outstanding'].includes(activeReport);
 
   const handleExport = async () => {
     try {
       toast.info('Generating Excel...');
+      if (data?.report_contract === 'source-positions-v165' || data?.basis === 'supplier-settlement-v164') { await downloadSourceReport(data, 'excel'); return; }
       const params = { report_type: activeReport };
       Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
       const res = await reportsAPI.exportExcel(params);
@@ -391,6 +396,7 @@ const ReportsPage = () => {
   const handleExportPdf = async () => {
     try {
       toast.info('Generating PDF...');
+      if (data?.report_contract === 'source-positions-v165' || data?.basis === 'supplier-settlement-v164') { await downloadSourceReport(data, 'pdf'); return; }
       const params = { report_type: activeReport };
       Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
       const res = await reportsAPI.exportPdf(params);

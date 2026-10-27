@@ -1,0 +1,62 @@
+{
+  "summary": "Executed required readonly verification on preview URL: reran 39 baseline tests (163+164+165) plus 12 new targeted nonzero/source tests; validated FD/BG/loan source-link popup behavior and no-grant denial screen.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Reports old Q15 loan source targeting PHAUD155 loan",
+        "issue": "Loan source popups open in new tab for existing rows, but tested Q15 dataset did not expose PHAUD155 loan_id e657362c-d696-4fae-966d-c5d728c1f107; only other loan source IDs were visible.",
+        "affected_selectors": [
+          "a[href*='/loans?source=']",
+          "[data-testid$='-source-link']"
+        ]
+      },
+      {
+        "flow": "Original bill/payment/receipt source-link verification from report UI",
+        "issue": "Could not find clickable original source links with /bills?source=, /payments?source=, /govt-receipts?source= in tested /reports/detailed path; flow appeared to navigate to module views without source-link anchors.",
+        "affected_selectors": [
+          "a[href*='/bills?source=']",
+          "a[href*='/payments?source=']",
+          "a[href*='/govt-receipts?source=']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration163_status_salary_readonly.py",
+    "/app/backend/tests/test_iteration164_supplier_readonly_scope.py",
+    "/app/backend/tests/test_iteration165_remaining_reports_readonly.py",
+    "/app/backend/tests/test_iteration166_financial_sources_nonzero.py",
+    "/app/test_reports/pytest/iteration166_existing_163_164_165.xml",
+    "/app/test_reports/pytest/iteration166_targeted_sources.xml"
+  ],
+  "action_items": [
+    "Confirm/report-filter path that must display PHAUD155 loan source row in Q15 and expose its original-link in UI.",
+    "Confirm intended route for original bill/payment/receipt source links in current reports UI (links were not discoverable in tested detailed path).",
+    "If bill/payment/receipt original-link support is expected in this build, add deterministic data-testid hooks for those anchors and retest popup opening with expect_popup."
+  ],
+  "critical_code_review_comments": [
+    "Nonzero lifecycle math now holds in readonly API checks: receipt open->settled->collection-reversed->original-reversed states matched expected dated balances without mirrored double count.",
+    "BG charge and tax-alias regression contracts are protected in iteration166 tests (real-data path when present; isolated synthetic fallback where scoped records are absent).",
+    "Served build verification passed on preview: asset-manifest reports main.js=/static/js/main.62ba6a3a.js and main.css=/static/css/main.06454188.css.",
+    "Maintainability risk remains: very large report routers/components still exceed modular size guidance and complicate deterministic UI selector coverage."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration166_financial_sources_nonzero.py",
+    "/app/test_reports/iteration_166.json"
+  ],
+  "success_rate": {
+    "backend": "100% (51/51: existing 39 + targeted 12)",
+    "frontend": "78% (FD/BG/loan popup flows validated; PHAUD155-loan-specific and bill/payment/receipt source-link discoverability still needs directed retest)"
+  },
+  "seed_data_creation": "None. Read-only testing only (no new writes).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "UI artifacts: /app/test_reports/artifacts_iter166_ui_popup_focus (FD/BG popups + mobile expanded source), /app/test_reports/artifacts_iter166_ui_loanpopup_final (loan popup proof), /app/test_reports/artifacts_iter166_ui_nogrant (Access not assigned screenshot). For loan popup stability, use visible-link click (scroll_into_view + non-force click) with expect_popup.",
+  "rca of the issue": "Root cause for incomplete UI validation appears path/visibility related rather than API failure: source-link anchors exist and FD/BG/loan popups work when expanded rows are visible, but not all expected source families were discoverable in the exercised /reports/detailed flow. This prevented full confirmation of original bill/payment/receipt link continuity from that route."
+}

@@ -1,0 +1,15 @@
+{
+  "case": "remaining-financial-report-execution",
+  "date": "2026-10-27",
+  "scope": "Q02,Q15,V38,V41,F04,F09,F11,F12,L01,L06,D03,D10,D11,G01-G06; original source navigation",
+  "backend": {"passed": 61, "skipped": 0, "failed": 0, "errors": 0, "seconds": 49.871, "xml": "/app/test_reports/pytest/iteration166_final_connected.xml"},
+  "frontend": {"build": "passed", "served_main": "main.11d4889c.js", "desktop_1920x800_overflow": [], "mobile_390x844_overflow": [], "source_popups": ["bill", "payment", "receipt", "PHAUD155-loan", "FD", "BG"]},
+  "legacy_dues_contract": "L01 tiles/table equal Q01, rather than an invented all-family total",
+  "financial_source_writes": false,
+  "new_business_fixtures": false,
+  "data_deletion": false,
+  "authentication_or_permission_changes": false,
+  "mocked_business_apis": false,
+  "isolated_test_fixtures": "In-memory rare formula, missing-history and actor-scope cases; actual production helpers tested",
+  "remaining": "175-wide/custom-reference reconciliation beyond this financial batch; unknown old history remains labeled; concurrency and backup activation not certified"
+}
