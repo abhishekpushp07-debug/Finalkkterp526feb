@@ -533,24 +533,21 @@ async def bank_reconciliation(period: str = "fy", from_date: str = None, to_date
         return {"report_name": "Site Bank Movements", "basis": movement["basis"],
                 "sections": {"by_bank": rows, "summary": {"net_movements": movement["total_balance"]},
                              "note": "Assigned-site movements only; company bank balance and opening excluded."}}
-    banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
-    payments = await db.payments.find({"company_id": cid, "is_cash": False, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    by_bank = []
-    for bank in banks:
-        bid = bank["id"]
-        bank_pay = sum(p.get("amount", 0) for p in payments if p.get("bank_account_id") == bid)
-        bank_rec = sum(r.get("net_amount", 0) for r in receipts if r.get("bank_account_id") == bid)
-        by_bank.append({"bank_name": bank["bank_name"], "account_no": bank.get("account_no", ""), "opening": bank.get("opening_balance", 0), "credits": bank_rec, "debits": bank_pay, "balance": bank.get("opening_balance", 0) + bank_rec - bank_pay})
+    from bank_ledger import bank_book
+    book = await bank_book(cid, date_from=sd.date().isoformat(), date_to=ed.date().isoformat())
+    by_bank = [{"bank_id": bank["bank_id"], "bank_name": bank["bank_name"], "account_no": bank["account_no"],
+        "opening": bank["opening_balance"], "credits": bank["total_credit"], "debits": bank["total_debit"],
+        "balance": bank["closing_balance"], "transactions": bank["transactions"]} for bank in book["banks"]]
 
     return {
         "report_name": "Bank Reconciliation",
+        "basis": "Internal actual-source bank book; not external statement certification",
         "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
         "sections": {
-            "summary": {"total_banks": len(banks), "total_credits": sum(b["credits"] for b in by_bank), "total_debits": sum(b["debits"] for b in by_bank), "total_balance": sum(b["balance"] for b in by_bank)},
+            "summary": {"total_banks": len(by_bank), "total_credits": round(sum(b["credits"] for b in by_bank), 2), "total_debits": round(sum(b["debits"] for b in by_bank), 2), "total_balance": book["total_balance"]},
             "by_bank": by_bank,
-            "insights": [f"{len(banks)} bank accounts tracked", f"Total balance: ₹{sum(b['balance'] for b in by_bank):,.0f}"]
+            "source_movements": [{"bank": b["bank_name"], "source": source, **values} for b in book["banks"] for source, values in b["source_totals"].items()],
+            "insights": [f"{len(by_bank)} bank accounts tracked", "Opening includes prior dated activity. Loan/FD/P2 sources included once; cash collections excluded."]
         }
     }
 

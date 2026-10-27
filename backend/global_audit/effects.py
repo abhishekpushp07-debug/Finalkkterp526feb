@@ -29,6 +29,7 @@ LINKS = {
     "bg_master": [("bg_charges", "bg_id", "finance.fd_bg", "Bank guarantee charges"),
                   ("bg_lien_events", "bg_id", "finance.fd_bg", "Collateral changes")],
     "p2_deals": [("p2_receipts", "p2_deal_id", "finance.p2", "Deal receipts"),
+                 ("roznamcha_entries", "p2_deal_id", "finance.roznamcha", "Actual cash custody credits"),
                  ("p2_expenses", "p2_deal_id", "finance.p2", "Office commission / cancellation contra")],
     "staff_advances": [("staff_advance_settlements", "advance_id", "finance.advance", "Payroll recoveries / refunds"),
                        ("payments", "source_staff_advance_id", "finance.payment", "Advance cash postings")],
@@ -43,7 +44,8 @@ FIELDS = ["id", "date", "effective_date", "txn_date", "payment_date", "amount", 
           "funding_basis", "principal_remaining", "principal_loss", "principal_returned", "interest_received",
           "lien_amount", "previous_lien", "from_site_id", "current_site_id", "equipment_id", "equipment_assignment_id",
           "settlement_type", "settlement_date", "remaining_amount", "settled_amount", "movement_type",
-          "reverses_settlement_id", "reverses_drawdown_id", "reverses_movement_id", "equipment_site_id", "equipment_attribution_basis", "over_received_amount"]
+          "reverses_settlement_id", "reverses_drawdown_id", "reverses_movement_id", "equipment_site_id", "equipment_attribution_basis", "over_received_amount",
+          "mode", "cash_wallet_id", "receiving_account_name", "source_wallet_entry_id", "source_receipt_id", "entry_date", "entry_type"]
 
 
 async def source_effects(user, module, record_id):

@@ -1,0 +1,73 @@
+{
+  "summary": "Executed iteration162 connected pass on public preview URL for backend+frontend. Created/reused isolated PHAUD162 entities, completed UI cash+UPI collections, verified core P2 reports/cutoff behavior, idempotency replay, and mobile/desktop overflow on /reports/p2. One backend contract check failed due current_status_v1 feature-flag response.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/dashboard/company-report/current_status_v1",
+        "issue": "Returns feature-flag payload {\"error\":\"FF_DASH_CURRENT_STATUS_V1 is DISABLED\"} for direct API call, blocking requested Jan/Feb payroll/status numeric assertions via this endpoint.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/reports/comprehensive/finance/bank-reconciliation and /api/source-reports/bank-reconciliation",
+        "issue": "Both requested paths returned 404; available routes are /api/reports/financial/bank-reconciliation and /api/source-reports/bank-book.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "P2 receipt bank selector",
+        "issue": "Requested selector p2-bank-account is not present; implementation uses data-testid=\"p2-receipt-bank\".",
+        "selector": "[data-testid='p2-receipt-bank']",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Current Status API direct verification",
+        "issue": "Frontend company-report renders via fallback path, but direct current_status_v1 API call returns feature-flag disabled payload.",
+        "affected_selectors": [
+          "[data-testid='company-salary-basis']"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration162_connected_pass.py",
+    "/app/backend/tests/test_iteration162_extended_verification.py",
+    "/app/test_reports/pytest/iteration162_setup.xml",
+    "/app/test_reports/pytest/iteration162_verify.xml",
+    "/app/test_reports/pytest/iteration162_extended.xml"
+  ],
+  "action_items": [
+    "Enable or align /api/dashboard/company-report/current_status_v1 behavior with intended API contract for direct checks.",
+    "Confirm canonical endpoint paths expected by spec for F10/source reconciliation and expose aliases if required.",
+    "If selector contract is strict, add/alias data-testid=\"p2-bank-account\" to current bank selector."
+  ],
+  "critical_code_review_comments": [
+    "Test-only fix required: /api/bank-accounts rejects alphanumeric account_no; iteration162 setup test now uses numeric-only 9-digit values.",
+    "P2 flow assertions passed for actual-cash model: gross 20000, commission 15000 (office expense), net 5000, no synthetic gross-up.",
+    "Idempotency replay contract validated using captured UI Idempotency-Key values; replay did not duplicate receipts and changed payload with same key returned 409.",
+    "ReportShell inset/overflow behavior for /reports/p2 is stable at both 1920x800 and 390x844 (no horizontal overflow)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration162_connected_pass.py",
+    "/app/backend/tests/test_iteration162_extended_verification.py",
+    "/app/test_reports/phase162_source_manifest.json",
+    "/app/test_reports/phase162_ui_request_keys.json",
+    "/app/test_reports/iteration_162.json"
+  ],
+  "success_rate": {
+    "backend": "91%",
+    "frontend": "90%"
+  },
+  "seed_data_creation": "Created/reused one isolated PHAUD162 setup in XX0000 only: supplier=0ef2daff-abd7-411f-8999-fa5af688a0c8, bankA=c60edbd1-6075-4f80-aff8-c5055dbb0ab2, bankB=774af08b-68f5-4add-a74a-47630324102c, wallet=cc9d6c04-63cb-480d-9a26-d18062a70104, deal=ab1d3d2c-b97a-47b2-9c04-f739a2d82853; manifest at /app/test_reports/phase162_source_manifest.json",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "UI flow completed on public URL: cash 2000 (2026-01-31) to wallet + UPI 3000 (2026-02-01) to BankB; deal is CLOSED with exactly 2 receipts. Captured request keys in /app/test_reports/phase162_ui_request_keys.json (cash key=8b432ff4-b96b-49c0-a737-f750222c021b, upi key=46fca5f8-030a-47b3-a2ab-c45232a84650). Direct current_status_v1 API remained feature-flag disabled during backend verification.",
+  "rca of the issue": "Primary blocker RCA: current_status_v1 endpoint itself returns a feature-flag disabled payload for direct API requests, so required retained payroll Jan/Feb numeric assertions cannot be validated through that endpoint despite UI rendering fallback summary data. Secondary contract drift: requested bank-reconciliation paths in review_request do not exist in router map; available production paths differ.",
+  "mocked_integrations": "NONE"
+}

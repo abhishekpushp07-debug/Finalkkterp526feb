@@ -2377,6 +2377,9 @@ async def partb_drilldown(
     dt = date_to   or now.strftime("%Y-%m-%d")
 
     # Resolve site
+    if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source"}:
+        from status_drilldown import source_cost_detail
+        return await source_cost_detail(user, field, df, dt, site_id)
     if site_id:
         target_sites = [site_id]
         site_doc = await db.sites.find_one({"company_id": cid, "id": site_id}, {"_id": 0, "name": 1, "is_office": 1})

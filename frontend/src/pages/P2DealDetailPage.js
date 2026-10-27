@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { UnresolvedP2Source, P2BankField } from '../components/access/SourceFields';
+import { P2CashField } from '../components/access/P2CashField';
 import { useFinancialSave, financialError } from '../hooks/useFinancialSave';
 import { ResponsiveTable } from '../components/ResponsiveTable';
 import { loadBankOptions } from '../services/bankOptions';
 import { useParams, useNavigate } from 'react-router-dom';
-import { formatCurrency, formatDate } from '../services/api';
+import { formatDate } from '../services/api';
+import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import {
   ArrowLeft, FileText, Loader2, Plus, X, DollarSign, CheckCircle2, XCircle, Ban
 } from 'lucide-react';
@@ -29,7 +31,7 @@ const P2DealDetailPage = () => {
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptForm, setReceiptForm] = useState({
     receipt_date: new Date().toISOString().slice(0, 10),
-    amount_received: '', mode: 'bank', bank_account_id: '', reference_no: '', remarks: ''
+    amount_received: '', mode: 'bank', bank_account_id: '', cash_wallet_id: '', reference_no: '', remarks: ''
   });
   const [banks, setBanks] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -56,6 +58,7 @@ const P2DealDetailPage = () => {
     if (!receiptForm.amount_received || parseFloat(receiptForm.amount_received) <= 0) { toast.error('Amount required'); return; }
     if (saving) return;
     if (receiptForm.mode !== 'cash' && !receiptForm.bank_account_id) { toast.error('Select the receiving bank account'); return; }
+    if (receiptForm.mode === 'cash' && !receiptForm.cash_wallet_id) { toast.error('Select the actual receiving cash custody'); return; }
     setSaving(true);
     try {
       await save('/api/p2/receipts', {
@@ -64,12 +67,13 @@ const P2DealDetailPage = () => {
         amount_received: parseFloat(receiptForm.amount_received),
         mode: receiptForm.mode,
         bank_account_id: receiptForm.mode === 'cash' ? null : receiptForm.bank_account_id,
+        cash_wallet_id: receiptForm.mode === 'cash' ? receiptForm.cash_wallet_id : null,
         reference_no: receiptForm.reference_no,
         remarks: receiptForm.remarks,
       });
       toast.success('Receipt recorded');
       setShowReceipt(false);
-      setReceiptForm({ receipt_date: new Date().toISOString().slice(0, 10), amount_received: '', mode: 'bank', bank_account_id: '', reference_no: '', remarks: '' });
+      setReceiptForm({ receipt_date: new Date().toISOString().slice(0, 10), amount_received: '', mode: 'bank', bank_account_id: '', cash_wallet_id: '', reference_no: '', remarks: '' });
       load();
     } catch (err) { toast.error(financialError(err, 'Failed to add receipt')); }
     finally { setSaving(false); }
@@ -123,7 +127,7 @@ const P2DealDetailPage = () => {
       </div>
 
       {/* Progress */}
-      {deal.over_received_amount > 0 && <p role="status" className="text-sm text-amber-900 bg-amber-50 p-3" data-testid="p2-excess-collection">Excess collection: {formatCurrency(deal.over_received_amount)} · pending allocation / refund</p>}
+      {deal.over_received_amount > 0 && <p role="status" className="text-sm text-amber-900 bg-amber-50 p-3" data-testid="p2-excess-collection">Excess collection: {formatCurrency(deal.over_received_amount)} · source discrepancy requiring review</p>}
       <div className="bg-white border border-slate-200 rounded-xl p-4">
         <div className="flex justify-between text-sm mb-2">
           <span className="text-slate-600">Collection Progress</span>
@@ -147,6 +151,7 @@ const P2DealDetailPage = () => {
             { key: 'receipt_date', label: 'Date', priority: 1, render: r => formatDate(r.receipt_date) },
             { key: 'amount_received', label: 'Amount', priority: 1, render: r => <span data-testid={`p2-receipt-amount-${r.id}`}>{formatCurrency(r.amount_received)}</span> },
             { key: 'mode', label: 'Mode', priority: 2 },
+            { key: 'receiving_account_name', label: 'Received into', priority: 1, render: r => <span data-testid={`p2-receipt-custody-${r.id}`} className="break-words">{r.receiving_account_name || r.cash_custody_name || 'Historical custody unresolved'}{r.receiving_account_last4 ? ` · ${r.receiving_account_last4}` : ''}</span> },
             { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-all">{r.reference_no || '-'}</span> },
           ]} />
         )}
@@ -164,24 +169,22 @@ const P2DealDetailPage = () => {
       >
             <form onSubmit={addReceipt} className="space-y-4" data-testid="p2-receipt-form">
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={receiptForm.amount_received} onChange={e => setReceiptForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="receipt-amount" /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input required type="number" step="0.01" min="0.01" max={deal.pending_amount} value={receiptForm.amount_received} onChange={e => setReceiptForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="receipt-amount" /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" value={receiptForm.receipt_date} onChange={e => setReceiptForm(f => ({ ...f, receipt_date: e.target.value }))} data-testid="receipt-date" /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-slate-500 block mb-1">Mode</label>
-                  <Select value={receiptForm.mode} onValueChange={v => setReceiptForm(f => ({ ...f, mode: v }))}>
-                    <SelectTrigger data-testid="receipt-mode"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="bank">Bank</SelectItem>
-                      <SelectItem value="upi">UPI</SelectItem>
-                      <SelectItem value="cash">Cash</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <select value={receiptForm.mode} disabled={saving} onChange={e => setReceiptForm(f => ({ ...f, mode: e.target.value, bank_account_id: '', cash_wallet_id: '' }))} className="w-full min-w-0 border rounded p-2 bg-white" data-testid="receipt-mode">
+                    <option value="bank" data-testid="receipt-mode-bank">Bank</option>
+                    <option value="upi" data-testid="receipt-mode-upi">UPI</option>
+                    <option value="cash" data-testid="receipt-mode-cash">Cash</option>
+                  </select>
                 </div>
                 <div><label className="text-xs text-slate-500 block mb-1">Reference No.</label><Input value={receiptForm.reference_no} onChange={e => setReceiptForm(f => ({ ...f, reference_no: e.target.value }))} placeholder="Txn/UTR no." data-testid="receipt-ref" /></div>
               </div>
               {receiptForm.mode !== 'cash' && <P2BankField banks={banks} value={receiptForm.bank_account_id} onBankChange={value => setReceiptForm(f => ({ ...f, bank_account_id: value }))} />}
+              {receiptForm.mode === 'cash' && <P2CashField value={receiptForm.cash_wallet_id} disabled={saving} onChange={value => setReceiptForm(f => ({ ...f, cash_wallet_id: value }))} />}
               <div><label className="text-xs text-slate-500 block mb-1">Remarks</label><Input value={receiptForm.remarks} onChange={e => setReceiptForm(f => ({ ...f, remarks: e.target.value }))} data-testid="p2-receipt-remarks" /></div>
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" disabled={saving} onClick={() => setShowReceipt(false)} data-testid="p2-receipt-dismiss">Cancel</Button>

@@ -9,6 +9,10 @@ from feature_flags import flag_enabled
 from datetime import datetime, timezone
 from typing import Optional
 from collections import defaultdict
+from ledger_periods import validate_period
+from transaction_queries import site_scope
+from status_salary import salary_components
+from status_commission import commission_components
 import time
 import json
 import logging
@@ -43,6 +47,7 @@ async def compute_partb_site_table(
     from_date: str,
     to_date: str,
     site_ids: list = None,
+    user: dict = None,
 ):
     """
     Compute Part-B Site Summary for a company.
@@ -57,6 +62,11 @@ async def compute_partb_site_table(
     """
     db_queries = 0
     df, dt = from_date, to_date
+    validate_period(df, dt)
+    actor = user or {"company_id": company_id, "is_owner": True}
+    scoped_ids = site_scope(actor, ",".join(site_ids) if site_ids else None).get("site_id", {}).get("$in")
+    if scoped_ids:
+        site_ids = scoped_ids
 
     # ── Resolve sites ────────────────────────────────────────────────────
     all_sites = await db.sites.find(
@@ -101,7 +111,9 @@ async def compute_partb_site_table(
         "company_id": company_id,
         "party_type": {"$nin": payable_types},
         "payment_date": {"$gte": df, "$lte": dt},
-        "source_module": {"$nin": ["salary", "loan"]},
+        "source_module": {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]},
+        "cost_basis": {"$ne": "liability_settlement"},
+        "source_expense_id": {"$in": [None, ""]},
     }
     if active_site_ids:
         pay_match["site_id"] = {"$in": active_site_ids}
@@ -134,39 +146,12 @@ async def compute_partb_site_table(
     db_queries += 1
     dk_by_site = {r["_id"]: r for r in dk_agg}
 
-    # 3b. Salary allocated (salary_payments → salary_staff.site_allocations)
-    sal_pmt_q = {"company_id": company_id, "payment_date": {"$gte": df, "$lte": dt}}
-    sal_pmts = await db.salary_payments.find(
-        sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1}
-    ).to_list(None)
-    db_queries += 1
-
-    staff_ids_in_pmts = {p["staff_id"] for p in sal_pmts if p.get("staff_id")}
-    staff_alloc_map = {}
-    if staff_ids_in_pmts:
-        staff_docs = await db.salary_staff.find(
-            {"id": {"$in": list(staff_ids_in_pmts)}, "company_id": company_id},
-            {"_id": 0, "id": 1, "site_allocations": 1},
-        ).to_list(500)
-        db_queries += 1
-        for s in staff_docs:
-            staff_alloc_map[s["id"]] = s.get("site_allocations", [])
-
-    salary_by_site = defaultdict(float)
-    salary_count_by_site = defaultdict(int)
-    for pmt in sal_pmts:
-        amt = pmt.get("amount", 0) or 0
-        allocs = staff_alloc_map.get(pmt.get("staff_id", ""), [])
-        if not allocs:
-            continue
-        total_pct = sum(a.get("allocation_pct", 0) for a in allocs) or 100
-        for alloc in allocs:
-            sid_ = alloc.get("site_id", "")
-            if active_site_ids and sid_ not in active_site_ids:
-                continue
-            pct = alloc.get("allocation_pct", 0) / total_pct
-            salary_by_site[sid_] += amt * pct
-            salary_count_by_site[sid_] += 1
+    # Earned cost and actual cash retain immutable original source allocations.
+    salary = await salary_components(company_id, df, dt, active_site_ids, actor)
+    salary_by_site = {sid: values["earned"] + values["legacy_cash"] for sid, values in salary["by_site"].items()}
+    salary_count_by_site = {sid: values["count"] for sid, values in salary["by_site"].items()}
+    salary_cash_by_site = {sid: values["cash"] for sid, values in salary["by_site"].items()}
+    db_queries += 3
 
     # 3c. Wallet / Roznamcha
     roz_match = {"company_id": company_id}
@@ -187,15 +172,8 @@ async def compute_partb_site_table(
         roz_count_by_site[sid_] += 1
 
     # 3d. P2 Commission
-    p2_match = {"company_id": company_id}
-    if active_site_ids:
-        p2_match["site_id"] = {"$in": active_site_ids}
-    p2_agg = await db.p2_deals.aggregate([
-        {"$match": p2_match},
-        {"$group": {"_id": "$site_id", "total": {"$sum": "$commission_amount"}, "count": {"$sum": 1}}},
-    ]).to_list(500)
-    db_queries += 1
-    p2_by_site = {r["_id"]: r for r in p2_agg}
+    p2_by_site, p2_source_rows = await commission_components(company_id, df, dt, active_site_ids)
+    db_queries += 2
 
     # 3e. BG Charges (site-tagged)
     bg_match = {"company_id": company_id, "expense_date": {"$gte": df, "$lte": dt}}
@@ -252,6 +230,8 @@ async def compute_partb_site_table(
             "tds": {"$sum": "$tds_deduction"},
             "gst": {"$sum": "$gst_deduction"},
             "other_ded": {"$sum": "$other_deduction"},
+            "recognized": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
+            "deduction_expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
             "count": {"$sum": 1},
         }},
     ]).to_list(500)
@@ -259,7 +239,7 @@ async def compute_partb_site_table(
     rec_by_site = {r["_id"]: r for r in rec_agg}
 
     # ── Data #8: Other Income — bulk $group ──────────────────────────────
-    oi_match = {"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}}
+    oi_match = {"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}}
     if active_site_ids:
         oi_match["site_id"] = {"$in": active_site_ids}
     oi_agg = await db.other_income.aggregate([
@@ -268,6 +248,13 @@ async def compute_partb_site_table(
     ]).to_list(500)
     db_queries += 1
     oi_by_site = {r["_id"]: r for r in oi_agg}
+    fd_income = await db.fd_income.aggregate([
+        {"$match": {"company_id": company_id, "site_id": {"$in": active_site_ids}, "income_date": {"$gte": df, "$lte": dt}}},
+        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}},
+    ]).to_list(None)
+    db_queries += 1
+    for row in fd_income:
+        oi_by_site.setdefault(row["_id"], {"total": 0})["total"] += row["total"]
 
     # ── Assemble per-site rows ───────────────────────────────────────────
     sites_result = []
@@ -282,6 +269,13 @@ async def compute_partb_site_table(
         "cheque_received": 0.0,
         "income_from_source": 0.0,
         "status_value": 0.0,
+        "effective_revenue": 0.0,
+        "retention_money": 0.0,
+        "salary_earned": 0.0,
+        "salary_paid": 0.0,
+        "salary_legacy_cash": 0.0,
+        "salary_basis_difference": 0.0,
+        "cash_salary_status_value": 0.0,
         "active_sites": len(target_sites),
     }
 
@@ -300,11 +294,7 @@ async def compute_partb_site_table(
         s_p2 = p2_by_site.get(sid, {}).get("total", 0)
         s_bg = bg_by_site.get(sid, {}).get("total", 0)
         # Rule 3: Govt Expense (TDS+GST+Other) from receipts — NOT retention
-        s_govt_exp = round(
-            rec_by_site.get(sid, {}).get("tds", 0) +
-            rec_by_site.get(sid, {}).get("gst", 0) +
-            rec_by_site.get(sid, {}).get("other_ded", 0), 2
-        )
+        s_govt_exp = round(rec_by_site.get(sid, {}).get("deduction_expense", 0), 2)
         s_other_cost = round(s_dk + s_sal + s_roz + s_p2 + s_bg + s_govt_exp, 2)
         s_other_count = (
             dk_by_site.get(sid, {}).get("count", 0)
@@ -326,7 +316,7 @@ async def compute_partb_site_table(
         s_retention = round(rec_by_site.get(sid, {}).get("retention", 0), 2)
         s_rec_count = rec_by_site.get(sid, {}).get("count", 0)
         # Effective Revenue = Gross - Retention (Rule 2+3: avoids double-counting govt deductions)
-        s_effective_revenue = round(s_gross - s_retention, 2)
+        s_effective_revenue = round(rec_by_site.get(sid, {}).get("recognized", 0), 2)
 
         s_income = round(oi_by_site.get(sid, {}).get("total", 0), 2)
 
@@ -357,6 +347,13 @@ async def compute_partb_site_table(
             "retention_money": s_retention,
             "income_from_source": s_income,
             "status_value": s_status,
+            "salary_earned": salary["by_site"].get(sid, {}).get("earned", 0),
+            "salary_legacy_cash": salary["by_site"].get(sid, {}).get("legacy_cash", 0),
+            "salary_paid": salary_cash_by_site.get(sid, 0),
+            "salary_basis_difference": round(s_sal - salary_cash_by_site.get(sid, 0), 2),
+            "cash_salary_status_value": round(s_status + s_sal - salary_cash_by_site.get(sid, 0), 2),
+            "cost_components": {"daily_kharch": round(s_dk, 2), "salary": round(s_sal, 2),
+                "wallet": round(s_roz, 2), "p2_commission": round(s_p2, 2), "bg_charges": round(s_bg, 2), "govt_deductions": s_govt_exp},
             "counts": {
                 "bills": s_bills_count,
                 "payments": s_nsc_count,
@@ -371,7 +368,8 @@ async def compute_partb_site_table(
             "total_bill_value", "non_supplier_cost", "other_cost",
             "transfer_net_effect", "total_cost", "total_expense",
             "gross_received", "cheque_received", "income_from_source",
-            "status_value",
+            "status_value", "effective_revenue", "retention_money", "salary_earned", "salary_paid", "salary_legacy_cash",
+            "salary_basis_difference", "cash_salary_status_value",
         ]:
             company_totals[k] += row[k]
 
@@ -379,6 +377,10 @@ async def compute_partb_site_table(
         if k != "active_sites":
             company_totals[k] = round(float(company_totals[k]), 2)
 
+    company_totals["calculation_basis"] = "earned_source_cost_v162"
+    company_totals["salary_coverage"] = {"unresolved_source_count": salary["unresolved_source_count"],
+        "unallocated_earned_cost": salary["unallocated_earned_cost"], "legacy_cash_basis": company_totals["salary_legacy_cash"]}
+    company_totals["unresolved_commission_count"] = sum(r["basis"].startswith("Unlinked") for r in p2_source_rows)
     return sites_result, company_totals, db_queries
 
 
@@ -409,7 +411,7 @@ async def dashboard_summary_v1(
     site_filter = None if site_id == "all" else [site_id]
 
     sites_result, company_totals, db_queries = await compute_partb_site_table(
-        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter
+        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter, user=user
     )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -443,8 +445,8 @@ async def dashboard_current_status_v1(
     """Current Status Card — alias for summary_v1. Same canonical Part-B site table."""
     t0 = time.perf_counter()
 
-    if not flag_enabled("FF_DASH_CURRENT_STATUS_V1"):
-        return {"error": "FF_DASH_CURRENT_STATUS_V1 is DISABLED", "version": "current_status_v1"}
+    # The implemented source-cost view is a stable alias, not the old disabled
+    # scaffold. Existing feature-flag settings are not rewritten.
 
     cid = user["company_id"]
     now = datetime.now(timezone.utc)
@@ -455,7 +457,7 @@ async def dashboard_current_status_v1(
     site_filter = None if site_id == "all" else [site_id]
 
     sites_result, company_totals, db_queries = await compute_partb_site_table(
-        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter
+        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter, user=user
     )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -469,6 +471,8 @@ async def dashboard_current_status_v1(
         "drilldown_base": "/api/simple-reports/company/partb-drilldown",
         "meta": {
             "alias_of": "summary_v1",
+            "calculation_basis": "earned_source_cost_v162",
+            "ignored_filters": ["party_type"] if party_type else [],
             "computed_at": datetime.now(timezone.utc).isoformat(),
             "perf": {"time_ms": elapsed_ms, "db_queries": db_queries},
         },
@@ -502,7 +506,7 @@ async def widget1_site_summary_v2(
     site_filter = None if site_id == "all" else [site_id]
 
     sites_result, company_totals, db_queries = await compute_partb_site_table(
-        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter
+        company_id=cid, from_date=df, to_date=dt, site_ids=site_filter, user=user
     )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)

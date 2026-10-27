@@ -1,4 +1,30 @@
 {
+  "pages/CompanyReportPage.js:CompanyReportPage:div:0ad6a9f66c27": {"action":"local","file":"pages/CompanyReportPage.js","owner":"CompanyReportPage","code":"onClick={() => setShowSiteSummary(false)}"},
+  "pages/CompanyReportPage.js:CompanyReportPage:button:0ad6a9f66c27": {"action":"local","file":"pages/CompanyReportPage.js","owner":"CompanyReportPage","code":"onClick={() => setShowSiteSummary(false)}"},
+  "pages/P2DealDetailPage.js:P2DealDetailPage:P2CashField:f10379ad45bd": {
+    "action": "local",
+    "file": "pages/P2DealDetailPage.js",
+    "owner": "P2DealDetailPage",
+    "code": "onChange={value => setReceiptForm(f => ({ ...f, cash_wallet_id: value }))}"
+  },
+  "components/reports/P2ReportResult.jsx:P2ReportResult:Button:6f2d46a95d57": {
+    "action": "local",
+    "file": "components/reports/P2ReportResult.jsx",
+    "owner": "P2ReportResult",
+    "code": "onClick={() => setPage(current - 1)}"
+  },
+  "components/reports/P2ReportResult.jsx:P2ReportResult:Button:1d4f71690af4": {
+    "action": "local",
+    "file": "components/reports/P2ReportResult.jsx",
+    "owner": "P2ReportResult",
+    "code": "onClick={() => setPage(current + 1)}"
+  },
+  "pages/P2DealDetailPage.js:P2DealDetailPage:select:24e8f7f93f96": {
+    "action": "local",
+    "file": "pages/P2DealDetailPage.js",
+    "owner": "P2DealDetailPage",
+    "code": "onChange={e => setReceiptForm(f => ({ ...f, mode: e.target.value, bank_account_id: '', cash_wallet_id: '' }))}"
+  },
   "pages/AccessControlPage.jsx:AccessControlPage:Button:04d15e79efa2": {
     "action": "local",
     "file": "pages/AccessControlPage.jsx",

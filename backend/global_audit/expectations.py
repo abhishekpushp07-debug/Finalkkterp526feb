@@ -69,6 +69,10 @@ async def check_expected_links(user, module, source, deleted=False):
         if commission:
             await checks.exists("p2-original", "Original commission posting", "p2_expenses",
                                 {"p2_deal_id": sid, "amount": {"$gt": 0}}, ["finance.p2"])
+        await checks.mirrors("p2-cash-custody", "Actual cash collection custody", "p2_receipts",
+            {"p2_deal_id": sid, "mode": "cash", "cash_wallet_id": {"$exists": True, "$nin": [None, ""]}},
+            "roznamcha_entries", "source_receipt_id", "source_wallet_entry_id", ["finance.p2", "finance.roznamcha"],
+            [("cash_wallet_id", "wallet_id"), ("amount_received", "amount"), ("receipt_date", "entry_date")])
     elif module == "expenses" and source.get("equipment_id"):
         if source.get("equipment_assignment_id"):
             await checks.exists("equipment-assignment", "Dated equipment assignment source", "equipment_assignments",

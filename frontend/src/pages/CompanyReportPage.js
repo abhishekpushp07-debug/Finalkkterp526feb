@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatCurrency } from '../services/api';
+import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
@@ -11,6 +11,9 @@ import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
          Search } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { SalaryBasisBridge } from '../components/reports/SalaryBasisBridge';
+import { currentStatusCSV } from '../services/currentStatusExport';
+import { ScopedControl } from '../components/access/ScopedControl';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1757,7 +1760,7 @@ const CompanyReportPage = () => {
 
   const fetchData = useCallback(async (siteIds = filterSites, from = filterFrom, to = filterTo, partyTypes = filterPartyTypes) => {
     setLoading(true);
-    const csParams = { site_id: siteIds.length === 1 ? siteIds[0] : 'all' };
+    const csParams = { site_id: siteIds.length ? siteIds.join(',') : 'all' };
     if (from) csParams.from_date = from;
     if (to) csParams.to_date = to;
     if (partyTypes.length === 1) csParams.party_type = partyTypes[0];
@@ -1841,21 +1844,7 @@ const CompanyReportPage = () => {
 
   const exportCSV = () => {
     if (!data) return;
-    const headers = ['#','Site','Bill Value','Payments','Other Cost','Transfer Net','Total Cost','Gross Recv','Income Src','Cheque','Retention','Status'];
-    const rows = data.site_table.map(s => {
-      const tn=s.transfer_net_effect||0,tc=(s.non_supplier_cost||0)+(s.other_cost||0);
-      const inc=(s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0),exp=tc+(tn<0?Math.abs(tn):0);
-      return [s.sl_no,s.site_name,s.total_bill_value,s.non_supplier_cost,s.other_cost,tn,tc,s.gross_received,s.income_from_source,s.cheque_received,s.retention_money||0,inc-exp];
-    });
-    let csv = 'Current Status\n';
-    if ((data.kpis || []).length > 0) {
-      csv += '\nPart A\nNo,Label,Value\n';
-      csv += data.kpis.map(k=>[`#${k.no}`,k.label,k.value].join(',')).join('\n');
-    }
-    csv += '\n\nPart B\n'+headers.join(',')+'\n'+rows.map(r=>r.join(',')).join('\n');
-    const gt=data.grand_totals||{},gtn2=gt.transfer_net_effect||0,gtc2=(gt.non_supplier_cost||0)+(gt.other_cost||0);
-    const gI=(gt.cheque_received||0)+(gt.income_from_source||0)+(gtn2>0?gtn2:0),gE=gtc2+(gtn2<0?Math.abs(gtn2):0);
-    csv+=`\n,GRAND TOTAL,${gt.total_bill_value||0},${gt.non_supplier_cost||0},${gt.other_cost||0},${gtn2},${gtc2},${gt.gross_received||0},${gt.income_from_source||0},${gt.cheque_received||0},${gt.retention_money||0},${gI-gE}`;
+    const csv = currentStatusCSV(data);
     const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');
     a.href=url;a.download=`Current_Status_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
     toast.success('Exported');
@@ -1863,13 +1852,13 @@ const CompanyReportPage = () => {
 
   const exportPDF = () => {
     if (!data) return;
-    const fmt = v => '₹' + Math.abs(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }) + (v < 0 ? ' (-)' : '');
+    const fmt = v => '₹' + Math.abs(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (v < 0 ? ' (-)' : '');
     const g2 = data.grand_totals || {};
     const gtn2 = g2.transfer_net_effect || 0;
     const gtc2 = (g2.non_supplier_cost||0) + (g2.other_cost||0);
-    const gInc2 = (g2.cheque_received||0) + (g2.income_from_source||0) + (gtn2>0?gtn2:0);
-    const gExp2 = gtc2 + (gtn2<0?Math.abs(gtn2):0);
-    const gSt2 = gInc2 - gExp2;
+    const gInc2 = (g2.effective_revenue||0) + (g2.income_from_source||0) + (gtn2>0?gtn2:0);
+    const gExp2 = (g2.total_expense||0) + (gtn2<0?Math.abs(gtn2):0);
+    const gSt2 = g2.status_value ?? 0;
 
     const KPI_COLORS = ['#f0fdf4','#eff6ff','#f5f3ff','#fffbeb','#f0fdfa','#fff1f2','#fdf4ff','#f0f9ff'];
     const KPI_ACCENTS = ['#16a34a','#2563eb','#7c3aed','#d97706','#0d9488','#e11d48','#a21caf','#0284c7'];
@@ -1893,9 +1882,9 @@ const CompanyReportPage = () => {
     let siteHtml = (data.site_table || []).map((s, i) => {
       const tn = s.transfer_net_effect || 0;
       const tc = (s.non_supplier_cost||0)+(s.other_cost||0);
-      const inc = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
-      const exp = tc+(tn<0?Math.abs(tn):0);
-      const st = inc - exp;
+      const inc = (s.effective_revenue||0)+(s.income_from_source||0)+(tn>0?tn:0);
+      const exp = (s.total_expense||0)+(tn<0?Math.abs(tn):0);
+      const st = s.status_value ?? 0;
       const bg = SITE_COLORS[i % SITE_COLORS.length];
       const bd = SITE_BORDERS[i % SITE_BORDERS.length];
       const rows = [
@@ -1904,6 +1893,10 @@ const CompanyReportPage = () => {
         ['Total Cost','#e11d48',tc],['Gross Received','#059669',s.gross_received],
         ['Income/Source','#16a34a',s.income_from_source],['Cheque Recv','#0284c7',s.cheque_received],
         ['Retention','#f59e0b',s.retention_money],
+        ['Recognised Income','#059669',(s.effective_revenue||0)+(s.income_from_source||0)],
+        ['Total Expense','#dc2626',s.total_expense],
+        ['Salary Earned','#059669',s.salary_earned],['Salary Paid','#0284c7',s.salary_paid],
+        ['Status · Cash Salary','#64748b',s.cash_salary_status_value],
       ];
       return `<div style="background:${bg};border:1.5px solid ${bd};border-radius:14px;padding:16px;border-bottom:3px solid ${bd};border-left:4px solid ${bd};">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -1948,15 +1941,16 @@ const CompanyReportPage = () => {
           <div>
             <p style="font-size:10px;color:#0d9488;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 2px">${companyName}</p>
             <h1>Current Status</h1>
-            <p class="meta">Site Summary · ${data.period?.from} → ${data.period?.to}</p>
+            <p class="meta">Earned-source cost · Full selected active-site result · ${data.period?.from} → ${data.period?.to}</p>
           </div>
         </div>
         <div class="summary">
-          <div class="sum-box" style="background:rgba(5,150,105,0.06);border:1px solid rgba(5,150,105,0.15)"><p class="sum-label">Total Revenue</p><p class="sum-val" style="color:#059669">${fmt(g2.gross_received||0)}</p></div>
-          <div class="sum-box" style="background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.15)"><p class="sum-label">Total Cost</p><p class="sum-val" style="color:#dc2626">${fmt(gtc2)}</p></div>
+          <div class="sum-box" data-testid="print-recognised-income" style="background:rgba(5,150,105,0.06);border:1px solid rgba(5,150,105,0.15)"><p class="sum-label">Recognised Income</p><p class="sum-val" style="color:#059669">${fmt((g2.effective_revenue||0)+(g2.income_from_source||0))}</p></div>
+          <div class="sum-box" data-testid="print-total-expense" style="background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.15)"><p class="sum-label">Total Expense</p><p class="sum-val" style="color:#dc2626">${fmt(g2.total_expense||0)}</p></div>
           <div class="sum-box" style="background:rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.06);border:1px solid rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.15)"><p class="sum-label">Net Status</p><p class="sum-val" style="color:${gSt2>=0?'#059669':'#dc2626'}">${fmt(gSt2)}</p></div>
           <div class="sum-box" style="background:rgba(2,132,199,0.06);border:1px solid rgba(2,132,199,0.15)"><p class="sum-label">Active Sites</p><p class="sum-val" style="color:#0284c7">${data.site_table?.length||0}</p></div>
         </div>
+        <p class="meta" data-testid="print-status-equation">Current Status = recognised income + transfer net ${fmt(gtn2)} − total expense. Salary earned ${fmt(g2.salary_earned)}; salary paid ${fmt(g2.salary_paid)}; cash-salary comparison ${fmt(g2.cash_salary_status_value)}.</p>
       </div>
       ${(data.kpis || []).length > 0 ? `<p class="section-title">Part A · 40-Point Analysis</p>
       <div class="kpi-grid">${kpiHtml}</div>` : ''}
@@ -1975,7 +1969,7 @@ const CompanyReportPage = () => {
   // ── SKELETON UI: Show instantly while data loads ──
   if (loading) {
     return (
-      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="company-report-page">
+      <div className="min-h-screen min-w-0 max-w-full" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="company-report-page">
         <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
           {/* Header Skeleton */}
           <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 18, padding: 20, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
@@ -2036,9 +2030,9 @@ const CompanyReportPage = () => {
   const g         = data.grand_totals || {};
   const gtn       = g.transfer_net_effect || 0;
   const gtc       = (g.non_supplier_cost||0)+(g.other_cost||0);
-  const gInc      = (g.cheque_received||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
-  const gExp      = gtc+(gtn<0?Math.abs(gtn):0);
-  const gStatus   = gInc - gExp;
+  const gInc      = (g.effective_revenue||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
+  const gExp      = (g.total_expense||0)+(gtn<0?Math.abs(gtn):0);
+  const gStatus   = g.status_value ?? 0;
 
   const Label = ({ text }) => (
     <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 20 }}>
@@ -2046,26 +2040,26 @@ const CompanyReportPage = () => {
     </p>
   );
 
-  const MetricGrid = ({ rows, textColor = '#1e293b', onDrill }) => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '10px 10px' }}>
+  const MetricGrid = ({ rows, textColor = '#1e293b', onDrill, testId = 'company-metric' }) => (
+    <div className="grid grid-cols-2 sm:grid-cols-3 min-w-0" style={{ gap: '10px 10px' }}>
       {rows.map((d, j) => {
         const clickable = !!(onDrill && d.field);
         const content = (
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginBottom: 3 }}>
-              <p style={{ fontSize: 9, color: clickable ? '#0d9488' : '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: clickable ? 700 : 600, margin: 0 }}>{d.l}</p>
+              <p style={{ fontSize: 9, overflowWrap: 'anywhere', color: clickable ? '#0d9488' : '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: clickable ? 700 : 600, margin: 0 }}>{d.l}</p>
               {clickable && <ChevronRight style={{ width: 8, height: 8, color: '#0d9488', flexShrink: 0 }} />}
             </div>
-            <p style={{ fontSize: 12, fontWeight: 800, color: d.c || textColor, margin: 0 }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v || 0)}</p>
+            <p data-testid={`${testId}-${d.field}-value`} style={{ fontSize: 12, fontWeight: 800, overflowWrap: 'anywhere', color: d.c || textColor, margin: 0 }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v)}</p>
           </>
         );
         if (clickable) {
           return (
-            <button key={j} type="button" onClick={() => onDrill(d.field)}
+            <button data-testid={`${testId}-${d.field}`} key={j} type="button" onClick={() => onDrill(d.field)}
               style={{
                 padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(13,148,136,0.15)',
                 background: 'rgba(13,148,136,0.03)', cursor: 'pointer', textAlign: 'left',
-                transition: 'all 0.15s', width: '100%',
+                transition: 'background-color 0.15s, border-color 0.15s', width: '100%', minWidth: 0,
                 ...(j < 6 ? { borderBottom: '1px solid rgba(13,148,136,0.1)' } : {}),
               }}
               onMouseEnter={e => { e.currentTarget.style.background='rgba(13,148,136,0.08)'; e.currentTarget.style.borderColor='rgba(13,148,136,0.3)'; }}
@@ -2087,7 +2081,7 @@ const CompanyReportPage = () => {
   return (
     // Light neutral page background so light cards contrast and float
     <div
-      className="-m-4 sm:-m-6 min-h-screen"
+      className="min-h-screen min-w-0 max-w-full"
       style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}
       data-testid="company-report-page"
     >
@@ -2186,13 +2180,13 @@ const CompanyReportPage = () => {
 
                 {[{ lbl: 'Excel', icon: <FileSpreadsheet style={{ width: 13, height: 13 }} />, fn: exportCSV, clr: '5,150,105',   txt: '#059669' },
                   { lbl: 'PDF',   icon: <FileText       style={{ width: 13, height: 13 }} />, fn: exportPDF, clr: '124,58,237',  txt: '#7c3aed' }].map(btn => (
-                  <button key={btn.lbl} onClick={btn.fn} style={{
+                  <ScopedControl as="button" resource="reports.dashboard" action="export" key={btn.lbl} onClick={btn.fn} data-testid={`company-export-${btn.lbl.toLowerCase()}`} style={{
                     display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px',
                     fontSize: 11, fontWeight: 700, color: btn.txt, borderRadius: 10, cursor: 'pointer',
                     background: `rgba(${btn.clr},0.08)`,
                     border: `1px solid rgba(${btn.clr},0.25)`,
                     boxShadow: `0 2px 8px rgba(${btn.clr},0.12), 0 1px 0 rgba(255,255,255,0.8) inset`,
-                  }}>{btn.icon}{btn.lbl}</button>
+                  }}>{btn.icon}{btn.lbl}</ScopedControl>
                 ))}
               </div>
             </div>
@@ -2200,12 +2194,12 @@ const CompanyReportPage = () => {
             {/* Summary row */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, paddingTop: 16, borderTop: '1px solid #f1f5f9' }}>
               {[
-                { label: 'Total Revenue', value: formatCurrency(g.total_revenue||g.gross_received||0), color: '#059669', shadow: '5,150,105',
+                { label: 'Recognised Income', value: formatCurrency((g.effective_revenue||0)+(g.income_from_source||0)), color: '#059669', shadow: '5,150,105',
                   sub: g.total_other_income > 0 ? `incl. ₹${Math.round((g.total_other_income||0)/100000*10)/10}L other income` : null },
-                { label: 'Total Expense', value: formatCurrency(g.total_expense||gtc), color: '#dc2626', shadow: '220,38,38',
+                { label: 'Total Expense', value: formatCurrency(g.total_expense ?? 0), color: '#dc2626', shadow: '220,38,38',
                   sub: `Bills + Pmts + Other` },
-                { label: 'Net Profit',   value: formatCurrency(g.net_profit !== undefined ? g.net_profit : gStatus), color: (g.net_profit||gStatus)>=0?'#059669':'#dc2626', shadow: (g.net_profit||gStatus)>=0?'5,150,105':'220,38,38',
-                  sub: 'Revenue − Expense' },
+                { label: 'Current Status', value: formatCurrency(gStatus), color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38',
+                  sub: 'Recognised income + transfer net − expense' },
                 { label: 'Active Sites', value: String(totalSites), color: '#0284c7', shadow: '2,132,199', sub: null },
               ].map((item, i) => (
                 <div key={i} style={{
@@ -2335,7 +2329,7 @@ const CompanyReportPage = () => {
         {/* ═══ PART B — Site Summary Button ═══════════════════════════════════ */}
         {data.site_table?.length > 0 && (
           <div style={{ marginTop: 24, marginBottom: 16 }}>
-            <button 
+            <button data-testid="company-open-site-summary"
               onClick={() => setShowSiteSummary(true)}
               style={{
                 width: '100%',
@@ -2392,9 +2386,9 @@ const CompanyReportPage = () => {
           const g2   = data.grand_totals || {};
           const gtn2 = g2.transfer_net_effect || 0;
           const gtc2 = g2.total_cost || ((g2.non_supplier_cost||0)+(g2.other_cost||0));
-          const gInc2= (g2.cheque_received||0)+(g2.income_from_source||0)+(gtn2>0?gtn2:0);
-          const gExp2= gtc2+(gtn2<0?Math.abs(gtn2):0);
-          const gSt2 = gInc2 - gExp2;
+          const gInc2= (g2.effective_revenue||0)+(g2.income_from_source||0)+(gtn2>0?gtn2:0);
+          const gExp2= (g2.total_expense||0)+(gtn2<0?Math.abs(gtn2):0);
+          const gSt2 = g2.status_value ?? 0;
 
           return (
             <div 
@@ -2405,13 +2399,13 @@ const CompanyReportPage = () => {
                 display: 'flex', alignItems: 'flex-end',
                 animation: 'fadeIn 0.2s ease',
               }}
-              onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}
+              onClick={() => setShowSiteSummary(false)}
             >
               <style>{`
                 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
                 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
               `}</style>
-              <div 
+              <div role="dialog" aria-modal="true" aria-label="Current Status site summary" data-testid="current-status-modal"
                 onClick={e => e.stopPropagation()}
                 style={{
                   width: '100%',
@@ -2451,8 +2445,8 @@ const CompanyReportPage = () => {
                         </p>
                       </div>
                     </div>
-                    <button
-                      onClick={() => { if (kpis.length === 0) navigate('/dashboard'); else setShowSiteSummary(false); }}
+                    <button aria-label="Close site summary" data-testid="company-modal-close"
+                      onClick={() => setShowSiteSummary(false)}
                       style={{
                         width: 40, height: 40, borderRadius: 10,
                         background: 'rgba(255,255,255,0.15)',
@@ -2476,7 +2470,7 @@ const CompanyReportPage = () => {
                     alignItems: 'flex-end',
                   }}>
                     {/* Site Filter Dropdown */}
-                    <div style={{ minWidth: 180 }}>
+                    <div style={{ minWidth: 180 }} data-testid="company-modal-site-filter">
                       <label style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site Filter</label>
                       <MultiSelectDropdown 
                         options={(sites || []).map(s => ({ value: s.id, label: s.name }))} 
@@ -2488,29 +2482,31 @@ const CompanyReportPage = () => {
                     </div>
                     
                     {/* Date Range Filter */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, width: '100%', maxWidth: 360, minWidth: 0 }}>
                       <div>
                         <label style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
                         <input 
                           type="date" 
+                          data-testid="company-modal-from"
                           value={filterFrom} 
                           onChange={e => setFilterFrom(e.target.value)} 
-                          style={{ height: 36, padding: '0 10px', fontSize: 11, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, outline: 'none', background: 'rgba(255,255,255,0.95)' }} 
+                          style={{ width: '100%', minWidth: 0, height: 36, padding: '0 10px', fontSize: 11, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, outline: 'none', background: 'rgba(255,255,255,0.95)' }}
                         />
                       </div>
                       <div>
                         <label style={{ fontSize: 10, color: 'rgba(255,255,255,0.7)', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
                         <input 
                           type="date" 
+                          data-testid="company-modal-to"
                           value={filterTo} 
                           onChange={e => setFilterTo(e.target.value)} 
-                          style={{ height: 36, padding: '0 10px', fontSize: 11, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, outline: 'none', background: 'rgba(255,255,255,0.95)' }} 
+                          style={{ width: '100%', minWidth: 0, height: 36, padding: '0 10px', fontSize: 11, border: '1px solid rgba(255,255,255,0.3)', borderRadius: 8, outline: 'none', background: 'rgba(255,255,255,0.95)' }}
                         />
                       </div>
                     </div>
                     
                     {/* Apply Button */}
-                    <button 
+                    <button data-testid="company-modal-apply"
                       onClick={() => fetchData(filterSites, filterFrom, filterTo, filterPartyTypes)}
                       style={{ 
                         height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700,
@@ -2578,7 +2574,7 @@ const CompanyReportPage = () => {
                       </div>
 
                       <div style={{ paddingLeft: 10 }}>
-                        <MetricGrid
+                        <MetricGrid testId="company-grand"
                           onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
                           rows={[
                             { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
@@ -2590,15 +2586,16 @@ const CompanyReportPage = () => {
                             { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
                             { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
                             { l:'Retention Money',        v:g2.retention_money,                                         c:'#94a3b8', field:'retention_money' },
-                            { l:'P2 Receivables',         v:g2.p2_receivables||0,                                       c:'#7c3aed', field:'p2_receivables' },
-                            { l:'BG Amount',              v:g2.bg_amount||0,                                            c:'#ca8a04', field:'bg_amount' },
-                            { l:'Interest Accrued',       v:g2.total_interest_accrued||0,                               c:'#e11d48', field:'interest_accrued' },
+                            { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
+                            { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
+                            { l:'Interest Accrued',       v:g2.total_interest_accrued,                                  c:'#e11d48', field:'interest_accrued' },
                           ]}
                         />
                       </div>
                     </div>
                   </FloatCard>
 
+                  <SalaryBasisBridge totals={g2} testId="company-salary-basis" />
                   {/* Individual site cards */}
                   <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {data.site_table.map((s, i) => {
@@ -2642,8 +2639,9 @@ const CompanyReportPage = () => {
                               </div>
                             </div>
 
+                            <SalaryBasisBridge totals={s} testId={`site-salary-basis-${s.site_id}`} />
                             <div style={{ paddingLeft: 10 }}>
-                              <MetricGrid
+                              <MetricGrid testId={`company-site-${s.site_id}`}
                                 onDrill={(field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name })}
                                 rows={[
                                   { l:'Bill Value',         v:s.total_bill_value,     c:'#7c3aed', field:'bill_value' },
@@ -2679,11 +2677,11 @@ const CompanyReportPage = () => {
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                         <div style={{ padding: 10, borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
                           <p style={{ fontSize: 9, fontWeight: 700, color: '#059669', marginBottom: 4 }}>Transfer Net GREEN</p>
-                          <p style={{ fontFamily: 'monospace', fontSize: 9, color: '#16a34a', lineHeight: 1.6 }}>Status = (Cheque + IncomeSrc + TransNet) − TotalCost</p>
+                          <p data-testid="status-positive-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#16a34a', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income + Transfer Net − Total Expense</p>
                         </div>
                         <div style={{ padding: 10, borderRadius: 10, background: '#fff1f2', border: '1px solid #fecdd3' }}>
                           <p style={{ fontSize: 9, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>Transfer Net RED</p>
-                          <p style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Status = (Cheque + IncomeSrc) − (TotalCost + |TransNet|)</p>
+                          <p data-testid="status-negative-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income − Total Expense − |Transfer Net|</p>
                         </div>
                       </div>
                     </div>

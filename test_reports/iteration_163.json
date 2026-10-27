@@ -1,0 +1,71 @@
+{
+  "summary": "Executed read-only iteration163 verification on public preview URL with WRITE_SETUP=0. Re-ran iteration162 connected+extended, readonly159, readonly108, and added new readonly status/salary/drilldown/isolation tests. Backend coverage passed; frontend company-report filter/export verification is partially blocked by modal interaction behavior.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "CompanyReportPage (Current Status modal filters)",
+        "issue": "Manual date values can be entered in visible date inputs, but no new /current_status_v1 request is fired after Apply in observed UI flow (request count stayed 1, last URL remained site_id=all without from_date/to_date).",
+        "selector": "input[type='date'] + Apply button inside Current Status modal",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Frontend company-report filter persistence to API params",
+        "issue": "Could not confirm persisted date/site query args from UI interactions in modal flow; captured request remained /api/dashboard/company-report/current_status_v1?site_id=all.",
+        "affected_selectors": [
+          "input[type='date']",
+          "button:has-text('Apply')"
+        ]
+      },
+      {
+        "flow": "Company-report CSV/PDF real UI export",
+        "issue": "Real-click export verification stayed unconfirmed in modal-first flow; export buttons were not stably reachable during this run.",
+        "affected_selectors": [
+          "button:has-text('Excel')",
+          "button:has-text('PDF')"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration162_connected_pass.py",
+    "/app/backend/tests/test_iteration162_extended_verification.py",
+    "/app/backend/tests/test_iteration163_status_salary_readonly.py",
+    "/app/backend/tests/test_iteration159_p2_unblock.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/test_reports/pytest/iteration163_backend.xml"
+  ],
+  "action_items": [
+    "Fix CompanyReportPage modal Apply flow so from_date/to_date/site_id are propagated to current_status API requests.",
+    "Stabilize company-report export interaction path in modal-first UX to allow deterministic UI export verification.",
+    "Align PDF summary metrics in CompanyReportPage export: use recognised income + total expense basis (not gross received + total cost)."
+  ],
+  "critical_code_review_comments": [
+    "Read-only backend expectations passed for retained payroll Jan/Feb 2028: earned 100.01/0, paid 40/60.01, deltas +60.01/-60.01; site earned split A=50.00, B=50.01; formulas and cashcomparison identity validated.",
+    "Drilldown contract validated on real APIs: /api/simple-reports/company/partb-drilldown supports source-cost fields other_cost,total_cost,total_expense,non_supplier_cost and reconciles to current-status headline totals with zero difference.",
+    "Office P2 commission source check passed: Jan 2026 = 15000 and Feb 2026 = 0 for other_cost drilldown.",
+    "Cross-tenant negative checks passed using existing credentials only: GC owner/read-only cannot fetch XX0000 P2 deal; XX site_id does not appear in GC current-status payload.",
+    "Code review finding: /app/frontend/src/pages/CompanyReportPage.js exportPDF summary still renders gross_received and total_cost cards; requested recognised income and total_expense basis is not reflected in that print payload.",
+    "Build/hash check passed: served assets match build162.log (main.dbded14d.js and main.4715db59.css)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration163_status_salary_readonly.py",
+    "/app/test_reports/iteration_163.json"
+  ],
+  "success_rate": {
+    "backend": "94% (33 passed, 2 skipped, 0 failed)",
+    "frontend": "60% (page load + overflow + formula visibility passed; filter/export persistence not fully validated)"
+  },
+  "seed_data_creation": "None. No setup writes executed; WRITE_SETUP=0 throughout.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "New readonly suite added: /app/backend/tests/test_iteration163_status_salary_readonly.py. Backend run command used WRITE_SETUP=0 and produced /app/test_reports/pytest/iteration163_backend.xml with 33 pass/2 skip. Frontend company-report modal flow needs focused selector-safe verification for date/site apply and export triggers.",
+  "rca of the issue": "Frontend persistence/export blockers are in CompanyReportPage modal interaction path. In this run, date inputs accepted values but Apply did not produce a new current-status fetch (request count unchanged), so from/to params were never emitted. Separately, exportPDF implementation currently composes header cards using gross_received and total_cost values directly, which conflicts with requested recognised-income/total-expense print basis.",
+  "mocked_integrations": "NONE"
+}

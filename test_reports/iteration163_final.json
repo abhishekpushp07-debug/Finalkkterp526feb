@@ -1,0 +1,18 @@
+{
+  "case": "Feature implementation: first connected financial report batch",
+  "application_code_built": true,
+  "scope": ["Cash/UPI manual P2 collections", "P01-P05 dated reports", "P2 dashboard and supplier summary", "F10 native bank-source reconciliation", "Approved Current Status earned/cash salary amendment", "Matching cost/income drilldowns and CSV/print basis"],
+  "all_175_reports_complete": false,
+  "backend_final": {"passed":33,"skipped":2,"failed":0,"xml":"/app/test_reports/pytest/iteration163_final_backend.xml"},
+  "intentional_skips": ["No inactive-bank live fixture present", "Earlier cleanup intentionally removed disposable ITER108conversion diagnostic"],
+  "frontend": {"build":"pass","served_asset_matches_build":true,"desktop":"1920x800 pass","mobile":"390x844 pass","horizontal_overflow":false,"selected_sites_and_dates":"pass","csv_full_selected_result_and_precision":"pass","print_recognised_income_and_full_expense":"pass","evidence":"/root/.emergent/automation_output/20261027_145846_612db1241325/console_20261027_145846.log"},
+  "financial_proof": {"p2_cash_receipt":2000,"p2_upi_receipt":3000,"final_cash":2100,"final_bank_a":1000,"final_bank_b":5000,"receipt_count":2,"cash_credit_count":1,"january_pending":3000,"february_closing_pending":0,"retained_payroll_january_earned":100.01,"retained_payroll_january_paid":40,"retained_payroll_february_earned":0,"retained_payroll_february_paid":60.01},
+  "existing_financial_sources_edited_or_deleted":false,
+  "labelled_new_preview_journey":"/app/test_reports/phase162_source_manifest.json",
+  "credentials_or_grants_changed":false,
+  "production_changed":false,
+  "external_money_moved":false,
+  "mocked_business_apis":false,
+  "supporting_commercial_evidence_certified":false,
+  "remaining":"Other report families/custom reference widgets and separately scoped source-correction/refund behaviour; capacity/storage remain unverified/inactive."
+}

@@ -30,6 +30,9 @@ module.exports = function({ types: t }) {
         parent=parent.parentPath;
       }
       const tag=source.slice(opening.name.start,opening.name.end);
+      // Already enforces its explicit resource/action. Double wrapping consumes
+      // those props before the inner control can resolve its permission.
+      if(tag==='ScopedControl')return;
       const key=`${file}:${owner}:${tag}:${crypto.createHash('sha256').update(code.replace(/\s+/g,' ')).digest('hex').slice(0,12)}`;
       const record=!events.length&&!submit ? {action:navigation?'navigate':'local'} : manifest[key];
       if(!record||record.action==='UNREVIEWED')throw nodePath.buildCodeFrameError(`Action policy review required: ${key}`);

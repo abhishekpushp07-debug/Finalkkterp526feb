@@ -93,6 +93,9 @@ class ReportCollection:
                 {"$match": {"$or": [{"source_salary_slip_id": {"$exists": False}},
                                       {"_salary_source.0.id": {"$exists": True}}]}},
                 {"$unset": "_salary_source"}]
+        if self.name == "p2_deals":
+            return [{"$match": {**tenant, "$expr": {"$in": [
+                {"$ifNull": ["$office_site_id", "$site_id"]}, ids]}}}]
         if self.name in DIRECT:
             return [{"$match": {**tenant, "site_id": selected}}]
         if self.name == "salary_slips":
@@ -103,8 +106,11 @@ class ReportCollection:
             return salary_payment_pipeline(user, tenant, self.reader.requested)
         if self.name in LOOKUPS:
             parent, link = LOOKUPS[self.name]
+            parent_scope = {"$expr": {"$and": [{"$eq": ["$id", "$$parent"]},
+                {"$in": [{"$ifNull": ["$office_site_id", "$site_id"]}, ids]}]}} if parent == "p2_deals" else {
+                "site_id": selected, "$expr": {"$eq": ["$id", "$$parent"]}}
             return [{"$match": tenant}, {"$lookup": {"from": parent, "let": {"parent": f"${link}"}, "pipeline": [
-                {"$match": {**tenant, "site_id": selected, "$expr": {"$eq": ["$id", "$$parent"]}}},
+                {"$match": {**tenant, **parent_scope}},
                 {"$project": {"_id": 0, "id": 1}}], "as": "_scope_parent"}},
                 {"$match": {"_scope_parent.0.id": {"$exists": True}}}, {"$unset": "_scope_parent"}]
         if self.name == "sites":
@@ -220,7 +226,7 @@ class ReportCacheProxy:
         scope = {"company": (context or {}).get("user", {}).get("company_id"),
                  "sites": sorted(current_report_sites())}
         digest = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:24]
-        return f"scoped-report-v157:{digest}:{key}"
+        return f"scoped-report-v162:{digest}:{key}"
 
     async def get(self, key):
         return await self.cache.get(self.scoped_key(key))

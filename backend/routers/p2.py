@@ -20,7 +20,9 @@ from financial_access import p2_access
 from p2_source_evidence import source_evidence
 from source_corrections import SourceCorrection
 from supplier_settlement import money
-from payment_sources import payment_bank
+from p2_collection_sources import receiving_source, post_cash_collection, cash_choices
+from p2_reporting import scoped_deals, complete, receipt_rows
+from transaction_queries import site_scope
 from ledger_periods import validate_period
 from transaction_queries import assert_site_access
 
@@ -60,6 +62,7 @@ class P2ReceiptCreate(BaseModel):
     amount_received: float = Field(gt=0, allow_inf_nan=False)
     mode: Literal["bank", "upi", "cash"] = "bank"
     bank_account_id: Optional[str] = None
+    cash_wallet_id: Optional[str] = None
     reference_no: Optional[str] = None
     remarks: Optional[str] = None
 
@@ -239,7 +242,7 @@ async def list_deals(
     page: int = 1, limit: int = 50,
     user: dict = Depends(get_current_user)
 ):
-    q = {"company_id": user["company_id"]}
+    q = scoped_deals(user)
     if status and status != "all":
         q["status"] = status
     if party_id:
@@ -264,9 +267,18 @@ async def get_deal(deal_id: str, user: dict = Depends(get_current_user)):
     if not deal:
         raise HTTPException(status_code=404, detail="Deal not found")
     # Get receipts
-    receipts = await db.p2_receipts.find(
-        {"p2_deal_id": deal_id, "company_id": user["company_id"]}, {"_id": 0}
-    ).sort("receipt_date", 1).to_list(500)
+    owner_site = deal.get("office_site_id") or deal.get("site_id")
+    if site_scope(user) and not owner_site:
+        raise HTTPException(403, "This deal has no accessible recorded site")
+    assert_site_access(user, owner_site)
+    receipts = await complete("p2_receipts", {"p2_deal_id": deal_id, "company_id": user["company_id"]})
+    enriched = await receipt_rows(user, [deal], receipts, None, "9999-12-31")
+    receiving = {row["id"]: row for row in enriched}
+    for receipt in receipts:
+        source = receiving[receipt["id"]]
+        receipt["receiving_account_name"] = receipt.get("receiving_account_name") or (source["cash_custody"] if receipt.get("mode") == "cash" else source["bank"])
+        receipt["receiving_account_last4"] = source["account_last4"]
+    receipts.sort(key=lambda row: (row["receipt_date"], row["id"]))
     deal["source_validation"] = source_evidence(deal)
     return {"deal": deal, "receipts": receipts}
 
@@ -302,7 +314,7 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
     if deal["status"] == "CANCELLED":
         raise HTTPException(status_code=409, detail="A cancelled deal cannot accept collections")
     validate_period(deal["deal_date"], req.receipt_date)
-    await payment_bank(user, req.mode == "cash", req.bank_account_id)
+    custody = await receiving_source(user, req)
 
     # Check over-receipt
     actual = await db.p2_receipts.aggregate([
@@ -311,7 +323,7 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
         {"$project": {"_id": 0, "amount": 1}}], maxTimeMS=10000).to_list(1)
     current_received = money(actual[0]["amount"] if actual else 0)
     net = money(deal.get("net_receivable_amount", 0))
-    if money(current_received + req.amount_received) > net and not user.get("is_admin"):
+    if money(current_received + req.amount_received) > net:
         raise HTTPException(status_code=400, detail=f"Over-receipt blocked. Net receivable: {net}, already received: {current_received}, trying: {req.amount_received}")
 
     receipt_no = await get_next_number(cid, "p2_receipt", "P2R")
@@ -326,6 +338,7 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
         "amount_received": req.amount_received,
         "mode": req.mode,
         "bank_account_id": req.bank_account_id,
+        **custody,
         "reference_no": req.reference_no,
         "site_id": deal.get("office_site_id"),
         "remarks": req.remarks,
@@ -336,6 +349,7 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
         "updated_at": now,
     }
     await db.p2_receipts.insert_one(dict(receipt))
+    await post_cash_collection(user, receipt)
 
     # Recalculate deal totals
     result = await _recalc_deal(req.p2_deal_id, cid)
@@ -346,6 +360,15 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
     return {"message": "Receipt recorded", "receipt": receipt, "deal_status": result}
 
 
+class P2CashOptions(BaseModel):
+    wallets: List[dict]
+
+
+@router.get("/collection-options", response_model=P2CashOptions)
+async def collection_options(user: dict = Depends(get_current_user)):
+    return await cash_choices(user)
+
+
 @router.get("/receipts")
 async def list_receipts(
     deal_id: Optional[str] = None,
@@ -353,8 +376,12 @@ async def list_receipts(
     page: int = 1, limit: int = 50,
     user: dict = Depends(get_current_user)
 ):
-    q = {"company_id": user["company_id"]}
+    parents = await complete("p2_deals", scoped_deals(user))
+    allowed_ids = [row["id"] for row in parents]
+    q = {"company_id": user["company_id"], "p2_deal_id": {"$in": allowed_ids}}
     if deal_id:
+        if deal_id not in allowed_ids:
+            raise HTTPException(403, "Deal is not accessible")
         q["p2_deal_id"] = deal_id
     if date_from:
         q["receipt_date"] = {"$gte": date_from}
@@ -375,50 +402,8 @@ async def p2_dashboard(
     party_id: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    cid = user["company_id"]
-    q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
-    if party_id:
-        q["counterparty_party_id"] = party_id
-    if date_from:
-        q["deal_date"] = {"$gte": date_from}
-    if date_to:
-        q.setdefault("deal_date", {})["$lte"] = date_to
-
-    deals = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).to_list(None)
-
-    total_bill = sum(d.get("bill_amount", 0) for d in deals)
-    total_commission = sum(d.get("commission_amount", 0) for d in deals)
-    total_net = sum(d.get("net_receivable_amount", 0) for d in deals)
-    total_received = sum(d.get("received_total", 0) for d in deals)
-    total_pending = sum(d.get("pending_amount", 0) for d in deals)
-
-    by_party = defaultdict(lambda: {"deals": 0, "bill_amount": 0, "commission": 0, "received": 0, "pending": 0})
-    for d in deals:
-        pn = d.get("counterparty_name", "Unknown")
-        by_party[pn]["deals"] += 1
-        by_party[pn]["bill_amount"] += d.get("bill_amount", 0)
-        by_party[pn]["commission"] += d.get("commission_amount", 0)
-        by_party[pn]["received"] += d.get("received_total", 0)
-        by_party[pn]["pending"] += d.get("pending_amount", 0)
-
-    return {
-        "tiles": {
-            "total_deals": len(deals),
-            "total_bill_amount": total_bill,
-            "total_commission": total_commission,
-            "net_receivable": total_net,
-            "received": total_received,
-            "pending": total_pending,
-        },
-        "by_party": sorted([{"party": k, **v} for k, v in by_party.items()], key=lambda x: x["pending"], reverse=True),
-        "deals": [{
-            "id": d["id"], "deal_no": d.get("deal_no"), "deal_date": d.get("deal_date"),
-            "party": d.get("counterparty_name"), "bill_amount": d.get("bill_amount"),
-            "commission": d.get("commission_amount"), "net_receivable": d.get("net_receivable_amount"),
-            "received": d.get("received_total", 0), "pending": d.get("pending_amount", 0),
-            "status": d.get("status"),
-        } for d in deals],
-    }
+    from p2_dashboard_view import dashboard_view
+    return await dashboard_view(user, date_from, date_to, party_id)
 
 
 @router.get("/supplier-summary")
@@ -427,51 +412,6 @@ async def p2_supplier_summary(
     user: dict = Depends(get_current_user)
 ):
     """P2 Supplier-level aggregation: combined totals across all deals per supplier."""
-    cid = user["company_id"]
-    q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
-    if date_from: q["deal_date"] = {"$gte": date_from}
-    if date_to: q.setdefault("deal_date", {})["$lte"] = date_to
-
-    pipeline = [
-        {"$match": q},
-        {"$group": {
-            "_id": "$counterparty_party_id",
-            "supplier_name": {"$first": "$counterparty_name"},
-            "total_bill_amount": {"$sum": "$bill_amount"},
-            "total_commission": {"$sum": "$commission_amount"},
-            "total_net_receivable": {"$sum": "$net_receivable_amount"},
-            "total_received": {"$sum": {"$ifNull": ["$received_total", 0]}},
-            "total_pending": {"$sum": {"$ifNull": ["$pending_amount", 0]}},
-            "open_deal_count": {"$sum": {"$cond": [{"$eq": ["$status", "OPEN"]}, 1, 0]}},
-            "closed_deal_count": {"$sum": {"$cond": [{"$eq": ["$status", "CLOSED"]}, 1, 0]}},
-            "total_deals": {"$sum": 1},
-            "last_deal_date": {"$max": "$deal_date"},
-        }},
-        {"$sort": {"total_pending": -1}}
-    ]
-    results = await db.p2_deals.aggregate(pipeline).to_list(None)
-
-    grand = {"total_bill": 0, "total_commission": 0, "total_received": 0, "total_pending": 0, "suppliers": len(results)}
-    for r in results:
-        grand["total_bill"] += r.get("total_bill_amount", 0)
-        grand["total_commission"] += r.get("total_commission", 0)
-        grand["total_received"] += r.get("total_received", 0)
-        grand["total_pending"] += r.get("total_pending", 0)
-
-    return {
-        "summary": grand,
-        "suppliers": [{
-            "supplier_id": r["_id"],
-            "supplier_name": r.get("supplier_name", "Unknown"),
-            "total_bill_amount": r["total_bill_amount"],
-            "total_commission": r["total_commission"],
-            "total_net_receivable": r["total_net_receivable"],
-            "total_received": r["total_received"],
-            "total_pending": r["total_pending"],
-            "open_deals": r["open_deal_count"],
-            "closed_deals": r["closed_deal_count"],
-            "total_deals": r["total_deals"],
-            "last_deal_date": r.get("last_deal_date"),
-        } for r in results],
-    }
+    from p2_dashboard_view import supplier_view
+    return await supplier_view(user, date_from, date_to)
 

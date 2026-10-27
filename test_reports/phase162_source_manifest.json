@@ -1,0 +1,25 @@
+{
+  "story": "PHAUD162",
+  "company_code": "XX0000",
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "created_by": "backend_setup",
+  "ids": {
+    "office_site_id": "f2fb4f4b-ba53-40f0-8b0a-103cae0fc272",
+    "supplier_id": "0ef2daff-abd7-411f-8999-fa5af688a0c8",
+    "bank_a_id": "c60edbd1-6075-4f80-aff8-c5055dbb0ab2",
+    "bank_b_id": "774af08b-68f5-4add-a74a-47630324102c",
+    "cash_wallet_id": "cc9d6c04-63cb-480d-9a26-d18062a70104",
+    "deal_id": "ab1d3d2c-b97a-47b2-9c04-f739a2d82853"
+  },
+  "expected": {
+    "gross": 20000.0,
+    "commission": 15000.0,
+    "net": 5000.0,
+    "cash_receipt": 2000.0,
+    "upi_receipt": 3000.0,
+    "bank_a_opening": 1000.0,
+    "bank_b_opening": 2000.0,
+    "wallet_opening": 100.0
+  },
+  "notes": "PHAUD162-MAIN"
+}

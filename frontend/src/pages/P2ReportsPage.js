@@ -9,6 +9,7 @@ import { FloatCard, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
+import { P2ReportResult } from '../components/reports/P2ReportResult';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -50,7 +51,7 @@ const P2ReportsPage = () => {
       if (filters.party_id) params.party_id = filters.party_id;
       const r = await api.get(`/api/p2-reports${rpt.endpoint}`, { params });
       setData(r.data);
-    } catch { toast.error('Failed'); }
+    } catch (error) { toast.error(error.response?.data?.detail || 'Report could not be loaded'); }
     finally { setLoading(false); }
   }, [filters]);
 
@@ -62,18 +63,18 @@ const P2ReportsPage = () => {
 
   if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
   if (active) return (
-    <ReportShell title="..." palette={PALETTE[4]} breadcrumbs={['Reports', 'P2 Reports']} testId="p2-report-detail" icon={FileText}>
+    <ReportShell inset title="P2 Reports" palette={PALETTE[4]} breadcrumbs={['Reports', 'P2 Reports']} testId="p2-report-detail" icon={FileText}>
       <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button onClick={() => { setActive(null); setData(null); }} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
+            <button data-testid="p2-report-back" aria-label="Back to P2 reports" onClick={() => { setActive(null); setData(null); }} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
             <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><FileText style={{ width: 18, height: 18, color: '#fff' }} /></div>
             <div><h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{active.name}</h1><p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{active.description}</p></div>
           </div>
           {data && (
             <div style={{ display: 'flex', gap: 8 }}>
-              <button onClick={() => handleExport('excel')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
-              <button onClick={() => handleExport('pdf')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
+              <button data-testid="p2-report-export-excel" onClick={() => handleExport('excel')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
+              <button data-testid="p2-report-export-pdf" onClick={() => handleExport('pdf')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#be123c', borderRadius: 10, cursor: 'pointer', background: '#fff1f2', border: '1px solid #fecdd3' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
             </div>
           )}
         </div>
@@ -96,18 +97,14 @@ const P2ReportsPage = () => {
         palette={PAL}
         testId="p2-report-filter-panel"
       />
-      {active && <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(active)}
-        config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
       {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
         : data ? (
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
-          <div style={{ padding: '16px' }}>{Object.entries(data).filter(([k]) => k !== 'report_name' && k !== 'note').map(([k, v]) => <Section key={k} title={k} data={v} />)}{data.note && <p style={{ fontSize: 10, color: '#94a3b8', fontStyle: 'italic' }}>{data.note}</p>}</div>
-        </FloatCard>
+        <P2ReportResult key={active.id} result={data} />
       ) : null}
     </ReportShell>
   );
   return (
-    <ReportShell title="P2 Reports" subtitle="Commission deal reports" palette={PALETTE[4]} breadcrumbs={['Reports', 'P2 Reports']} testId="p2-reports-home" icon={FileText}>
+    <ReportShell inset title="P2 Reports" subtitle="Commission deal reports" palette={PALETTE[4]} breadcrumbs={['Reports', 'P2 Reports']} testId="p2-reports-home" icon={FileText}>
       <ReportHomeGrid reports={catalog.reports} onSelect={select} testIdPrefix="p2-report" />
     </ReportShell>
   );

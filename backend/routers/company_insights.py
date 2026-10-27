@@ -626,11 +626,11 @@ def _placeholder_section(key, tab, title, kpi_defs):
 # SHARED Part-B call (used by S1 + S2 to avoid duplicate queries)
 # ══════════════════════════════════════════════════════════════════════════════
 
-async def _get_partb_data(company_id: str, from_date: str, to_date: str):
+async def _get_partb_data(company_id: str, from_date: str, to_date: str, user=None):
     """Call compute_partb_site_table once, return (sites, company_totals, db_queries)."""
     from routers.dashboard_widgets import compute_partb_site_table
     return await compute_partb_site_table(
-        company_id=company_id, from_date=from_date, to_date=to_date, site_ids=None,
+        company_id=company_id, from_date=from_date, to_date=to_date, site_ids=None, user=user,
     )
 
 
@@ -1520,7 +1520,7 @@ async def insights_v1(user: dict = Depends(get_current_user)):
         fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
         to_date = now.strftime("%Y-%m-%d")
         try:
-            _sites, company_totals, partb_dbq = await _get_partb_data(company_id, fy_start, to_date)
+            _sites, company_totals, partb_dbq = await _get_partb_data(company_id, fy_start, to_date, user=user)
             total_db_queries += partb_dbq
         except Exception:
             company_totals = {}

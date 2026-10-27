@@ -2023,6 +2023,15 @@
     "action": "view",
     "endpoint": "routers.p2_reports.receipts_register"
   },
+  "GET /api/p2/collection-options": {
+    "kind": "business",
+    "permission": "finance.p2.view",
+    "legacy_permissions": ["p2_view"],
+    "module": "finance",
+    "feature": "p2",
+    "action": "view",
+    "endpoint": "routers.p2.collection_options"
+  },
   "GET /api/p2/dashboard": {
     "kind": "business",
     "permission": "finance.p2.view",
