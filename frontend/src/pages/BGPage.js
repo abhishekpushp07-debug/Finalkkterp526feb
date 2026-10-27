@@ -14,6 +14,8 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
+import { BGLienField } from '../components/access/SourceFields';
+import { loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
 
 const API = '';
@@ -49,10 +51,10 @@ const BGPage = () => {
       // Optional create-form selectors must not suppress authorized BG reads.
       const [fdR, bankR] = await Promise.allSettled([
         api.get('/api/fd-bg/fd', { params: { status: 'ACTIVE' } }),
-        api.get('/api/bank-accounts'),
+        loadBankOptions(),
       ]);
       setFds(fdR.status === 'fulfilled' ? fdR.value.data.fds || [] : []);
-      setBanks(bankR.status === 'fulfilled' ? bankR.value.data.accounts || [] : []);
+      setBanks(bankR.status === 'fulfilled' ? bankR.value : []);
     } catch { toast.error('Failed to load'); }
     finally { setLoading(false); }
   };
@@ -64,7 +66,7 @@ const BGPage = () => {
     e.preventDefault();
     if (!form.site_id || !form.bg_number || !form.bank_account_id || !form.bg_amount) { toast.error('Fill required fields'); return; }
     try {
-      await api.post('/api/fd-bg/bg', { ...form, bg_amount: parseFloat(form.bg_amount), linked_fd_id: form.linked_fd_id || null });
+      await api.post('/api/fd-bg/bg', { ...form, bg_amount: parseFloat(form.bg_amount), linked_fd_id: form.linked_fd_id || null, lien_amount: form.linked_fd_id && form.lien_amount !== '' && form.lien_amount != null ? Number(form.lien_amount) : null });
       toast.success('BG created'); setShowForm(false); load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
@@ -94,7 +96,7 @@ const BGPage = () => {
 
   const activeBGs = bgs.filter(b => b.status === 'ACTIVE');
   const totalCharges = bgs.reduce((s, b) => s + (b.total_charges || 0), 0);
-  const filteredFDs = fds.filter(f => !form.site_id || f.site_id === form.site_id);
+  const filteredFDs = fds.filter(f => f.funding_basis !== 'record_only' && (!form.bank_account_id || f.bank_account_id === form.bank_account_id));
 
   return (
     <div className="space-y-5" data-testid="bg-page">
@@ -193,9 +195,10 @@ const BGPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Expiry Date *</label><Input type="date" value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))} data-testid="bg-expiry" /></div>
               </div>
               <div><label className="text-xs text-slate-500 block mb-1">Linked FD (optional)</label>
+                {form.linked_fd_id && <BGLienField value={form.lien_amount} onLienChange={value => setForm(f => ({ ...f, lien_amount: value }))} />}
                 <Select value={form.linked_fd_id || 'none'} onValueChange={v => setForm(f => ({ ...f, linked_fd_id: v === 'none' ? '' : v }))}>
                   <SelectTrigger data-testid="bg-linked-fd"><SelectValue placeholder="None" /></SelectTrigger>
-                  <SelectContent><SelectItem value="none">None</SelectItem>{filteredFDs.map(f => <SelectItem key={f.id} value={f.id}>{f.fd_number} - {formatCurrency(f.principal_amount)}</SelectItem>)}</SelectContent>
+                  <SelectContent><SelectItem value="none">None</SelectItem>{filteredFDs.map(f => <SelectItem key={f.id} value={f.id} data-testid={`bg-fd-option-${f.id}`}>{f.fd_number} · {f.site_name} · {formatCurrency(f.principal_remaining ?? f.principal_amount)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
         </form>

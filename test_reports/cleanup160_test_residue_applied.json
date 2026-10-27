@@ -1,0 +1,16 @@
+{
+  "removed_test_rows": 36,
+  "restored_stock_preimages": 4,
+  "removed_by_collection": {
+    "bills": 6,
+    "challans": 2,
+    "payments": 2,
+    "projects": 2,
+    "site_transfers_v2": 2,
+    "stock_transactions": 20,
+    "units": 2
+  },
+  "preserved_history_counters_permissions": true,
+  "plan_sha256": "ef0432681f54dc7e791617d84649debbbcf6cf2a789437e6e83fd4988c42bae7",
+  "command_id": "92be86dd20d50a6a5d3e62e73cc90e96e2f1e45f50a570fc44429ba5ffab78d1"
+}

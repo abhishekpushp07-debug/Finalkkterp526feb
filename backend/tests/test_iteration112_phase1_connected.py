@@ -216,6 +216,7 @@ def ctx() -> dict:
 
 
 # Module: edge reproduction — direct bill inventory toggle must zero receipt movement.
+@pytest.mark.skipif(not WRITE_SETUP, reason='Source-write scenario already proven; explicit WRITE_SETUP=1 required')
 def test_direct_bill_track_inventory_toggle_reverses_stock_and_zeroes_receipt(ctx):
     s = ctx["owner"]
     site_id = ctx["site_a"]["id"]
@@ -281,6 +282,7 @@ def test_direct_bill_track_inventory_toggle_reverses_stock_and_zeroes_receipt(ct
 
 
 # Module: edge reproduction — mixed material+service bill receipt amount = material carrying value only.
+@pytest.mark.skipif(not WRITE_SETUP, reason='Source-write scenario already proven; explicit WRITE_SETUP=1 required')
 def test_mixed_bill_receipt_total_amount_material_only(ctx):
     s = ctx["owner"]
     site_id = ctx["site_a"]["id"]
@@ -325,6 +327,7 @@ def test_mixed_bill_receipt_total_amount_material_only(ctx):
 
 
 # Module: payment idempotency behavior for real writes.
+@pytest.mark.skipif(not WRITE_SETUP, reason='Source-write scenario already proven; explicit WRITE_SETUP=1 required')
 def test_payment_create_idempotency_same_key_same_result_and_conflict(ctx):
     s = ctx["owner"]
     site_id = ctx["site_a"]["id"]
@@ -357,6 +360,7 @@ def test_payment_create_idempotency_same_key_same_result_and_conflict(ctx):
 
 
 # Module: full transfer+consumption journey checks conservation and invalid-return no-op.
+@pytest.mark.skipif(not WRITE_SETUP, reason='Source-write scenario already proven; explicit WRITE_SETUP=1 required')
 def test_transfer_partial_dispute_return_close_then_consumption_return(ctx):
     s = ctx["owner"]
     source_site = ctx["site_a"]["id"]

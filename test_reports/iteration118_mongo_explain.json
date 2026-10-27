@@ -57,7 +57,7 @@
       }
     }
   },
-  "n_returned": 3,
-  "total_docs_examined": 3,
-  "total_keys_examined": 3
+  "n_returned": 2,
+  "total_docs_examined": 2,
+  "total_keys_examined": 2
 }

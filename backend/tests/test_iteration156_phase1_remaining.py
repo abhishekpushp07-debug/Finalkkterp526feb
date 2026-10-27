@@ -721,10 +721,12 @@ def test_04_story_d_equipment_assignment_charge_and_refusals(ctx, owner_jo):
     assert _money(bank.get("opening_balance")) == 1000.0
     assert _money(bank.get("closing_balance")) == 945.0
 
-    # Earlier-dated/wrong-site charges denied.
+    #159: historic/cross-site cost responsibility is no longer an arbitrary ban.
+    # Keep this frozen story read-only: test truly invalid dates/sites instead.
+    # Positive same-day/legacy/cross-site charges use dedicated159 fixtures.
     before_count = _db().expenses.count_documents({"company_id": m["company_id"], "description": {"$regex": m["tag"]}})
-    _req(owner, "POST", "/api/expenses", 409, json={
-        "expense_date": "2026-01-10",
+    _req(owner, "POST", "/api/expenses", (400, 422), json={
+        "expense_date": "2026-02-31",
         "site_id": ids["site_b_id"],
         "category": "Equipment",
         "description": f"{m['tag']} denied earlier B",
@@ -735,9 +737,9 @@ def test_04_story_d_equipment_assignment_charge_and_refusals(ctx, owner_jo):
         "remarks": "should deny",
         "equipment_id": ids["equipment_id"],
     })
-    _req(owner, "POST", "/api/expenses", 409, json={
+    _req(owner, "POST", "/api/expenses", (400, 403, 404), json={
         "expense_date": "2026-02-16",
-        "site_id": ids["site_a_id"],
+        "site_id": "TEST156-nonexistent-charge-site",
         "category": "Equipment",
         "description": f"{m['tag']} denied wrong site",
         "party_id": None,
@@ -750,8 +752,8 @@ def test_04_story_d_equipment_assignment_charge_and_refusals(ctx, owner_jo):
     _req(owner, "POST", f"/api/source-actions/equipment/{ids['equipment_id']}", 409, json={
         "action": "assign_site",
         "target_id": ids["site_a_id"],
-        "date": "2026-02-01",
-        "reason": "same-day conflicting assignment denied",
+        "date": "2026-01-31",
+        "reason": "Older dated change must not replace a later current assignment",
     })
     after_count = _db().expenses.count_documents({"company_id": m["company_id"], "description": {"$regex": m["tag"]}})
     assert after_count == before_count
@@ -783,8 +785,9 @@ def test_04_story_d_equipment_assignment_charge_and_refusals(ctx, owner_jo):
     assert any(r.get("id") == src["expense_30_id"] for r in groups["expenses"].get("rows", []))
 
 
-def test_05_p2_refusal_triplet_and_jo_immutability(owner_jo, ctx):
-    # Module: P2 create/receipt/cancel source_unresolved refusals and JO historical financial immutability.
+def test_05_p2_invalid_reference_guards_and_jo_immutability(owner_jo, ctx):
+    #159 restores valid deals/collections. Invalid references and dateless
+    # cancellation remain denied; NEVER enforce the removed blanket ban.
     owner_xx = ctx["owner"]
     m = _load_manifest()
     mongo = _db()
@@ -806,7 +809,7 @@ def test_05_p2_refusal_triplet_and_jo_immutability(owner_jo, ctx):
         "expenses": mongo.p2_expenses.count_documents({"company_id": xx_company["id"]}),
     }
 
-    deal_refusal = _req(owner_xx, "POST", "/api/p2/deals", 409, json={
+    deal_refusal = _req(owner_xx, "POST", "/api/p2/deals", 404, json={
         "deal_date": "2028-05-01",
         "counterparty_party_id": "invalid",
         "bill_amount": 10,
@@ -814,7 +817,7 @@ def test_05_p2_refusal_triplet_and_jo_immutability(owner_jo, ctx):
         "commission_rate_or_amount": 3,
         "notes": "no source",
     }).json()
-    receipt_refusal = _req(owner_xx, "POST", "/api/p2/receipts", 409, json={
+    receipt_refusal = _req(owner_xx, "POST", "/api/p2/receipts", 404, json={
         "p2_deal_id": "missing-deal",
         "receipt_date": "2028-05-02",
         "amount_received": 1,
@@ -823,14 +826,11 @@ def test_05_p2_refusal_triplet_and_jo_immutability(owner_jo, ctx):
 
     xx_deals = _req(owner_xx, "GET", "/api/p2/deals", 200, params={"limit": 1}).json().get("deals", [])
     cancel_target_id = xx_deals[0]["id"] if xx_deals else "historical-missing-fallback"
-    cancel_refusal = _req(owner_xx, "POST", f"/api/p2/deals/{cancel_target_id}/cancel", 409).json()
+    cancel_refusal = _req(owner_xx, "POST", f"/api/p2/deals/{cancel_target_id}/cancel", 400).json()
 
     for body in (deal_refusal, receipt_refusal, cancel_refusal):
         detail = body.get("detail") if isinstance(body, dict) else None
-        if isinstance(detail, dict):
-            assert detail.get("code") == "source_unresolved"
-        else:
-            assert "source_unresolved" in json.dumps(body)
+        assert isinstance(detail, str) and detail
 
     jo_deal = _req(owner_jo, "GET", f"/api/p2/deals/{jo_deal_id}", 200).json()["deal"]
     assert _money(jo_deal.get("bill_amount")) == 20000.0

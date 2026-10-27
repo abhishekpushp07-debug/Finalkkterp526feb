@@ -43,7 +43,7 @@ FIELDS = ["id", "date", "effective_date", "txn_date", "payment_date", "amount", 
           "funding_basis", "principal_remaining", "principal_loss", "principal_returned", "interest_received",
           "lien_amount", "previous_lien", "from_site_id", "current_site_id", "equipment_id", "equipment_assignment_id",
           "settlement_type", "settlement_date", "remaining_amount", "settled_amount", "movement_type",
-          "reverses_settlement_id", "reverses_drawdown_id", "reverses_movement_id"]
+          "reverses_settlement_id", "reverses_drawdown_id", "reverses_movement_id", "equipment_site_id", "equipment_attribution_basis", "over_received_amount"]
 
 
 async def source_effects(user, module, record_id):

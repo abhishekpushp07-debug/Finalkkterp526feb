@@ -1,0 +1,121 @@
+async def run_test(page, output_dir, page_url):
+    import asyncio
+
+    page.on("console", lambda msg: print(f"CONSOLE: {msg.type}: {msg.text}"))
+
+    try:
+        await page.set_viewport_size({"width": 1920, "height": 800})
+        print("Step 1: Desktop viewport set")
+
+        await page.wait_for_selector('[data-testid="login-form"]', timeout=15000)
+        await page.fill('[data-testid="login-company-code"]', 'XX0000')
+        await page.fill('[data-testid="login-phone"]', '1')
+        await page.click('[data-testid="login-submit"]', force=True)
+        await page.wait_for_timeout(12000)
+        print(f"Step 2: Logged in, current URL: {page.url}")
+
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/p2/new', wait_until='domcontentloaded')
+        await page.wait_for_selector('[data-testid="p2-create-form"]', timeout=15000)
+        print("Step 3: New deal form loaded")
+
+        await page.fill('[data-testid="deal-date"]', '2026-10-27')
+        await page.fill('[data-testid="bill-amount"]', '20000')
+
+        await page.click('[data-testid="commission-type"]', force=True)
+        await page.wait_for_timeout(200)
+        await page.get_by_role('option', name='Flat Amount', exact=True).click(force=True)
+        await page.fill('[data-testid="commission-rate"]', '15000')
+
+        await page.click('[data-testid="party-select-trigger"]', force=True)
+        await page.wait_for_selector('[data-testid="party-select-search"]', timeout=8000)
+        await page.fill('[data-testid="party-select-search"]', 'PHAUD159')
+        await page.wait_for_timeout(800)
+        await page.locator('button[data-testid^="party-select-option-"]').first.click(force=True)
+
+        await page.fill('[data-testid="notes"]', 'PHAUD159-931bfb30-MAIN')
+
+        net_preview = await page.locator('[data-testid="p2-preview-net"]').inner_text()
+        print(f"Step 4: Net preview seen: {net_preview}")
+
+        await page.click('[data-testid="submit-btn"]', force=True)
+        await page.wait_for_timeout(3500)
+        await page.wait_for_selector('[data-testid="p2-deal-detail"]', timeout=15000)
+        print(f"Step 5: Deal saved and redirected: {page.url}")
+
+        await page.click('[data-testid="add-receipt-btn"]', force=True)
+        await page.wait_for_selector('[data-testid="p2-receipt-form"]', timeout=8000)
+        await page.fill('[data-testid="receipt-amount"]', '2000')
+        await page.click('[data-testid="receipt-mode"]', force=True)
+        await page.wait_for_timeout(200)
+        await page.get_by_role('option', name='Bank', exact=True).click(force=True)
+        await page.select_option('[data-testid="p2-receipt-bank"]', '6a5fee23-ce78-476d-9091-d889fd3623bf')
+        await page.fill('[data-testid="receipt-ref"]', 'PHAUD159-R1')
+        await page.click('[data-testid="submit-receipt-btn"]', force=True)
+        await page.wait_for_timeout(3000)
+        print("Step 6: First receipt submitted")
+
+        await page.screenshot(path='/app/test_reports/artifacts_iter159_ui_retry2/automation_output/20261027_093021_d661b4f00375/p2_after_partial_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
+        status_after_first = await page.locator('[data-testid="p2-financial-status"]').inner_text()
+        print(f"Step 7: Status after first receipt: {status_after_first}")
+
+        await page.click('[data-testid="add-receipt-btn"]', force=True)
+        await page.wait_for_selector('[data-testid="p2-receipt-form"]', timeout=8000)
+        await page.fill('[data-testid="receipt-amount"]', '3000')
+        await page.click('[data-testid="receipt-mode"]', force=True)
+        await page.wait_for_timeout(200)
+        await page.get_by_role('option', name='UPI', exact=True).click(force=True)
+        await page.select_option('[data-testid="p2-receipt-bank"]', '6a5fee23-ce78-476d-9091-d889fd3623bf')
+        await page.fill('[data-testid="receipt-ref"]', 'PHAUD159-R2')
+        await page.click('[data-testid="submit-receipt-btn"]', force=True)
+        await page.wait_for_timeout(3500)
+        print("Step 8: Second receipt submitted")
+
+        status_after_second = await page.locator('[data-testid="p2-financial-status"]').inner_text()
+        print(f"Step 9: Status after second receipt: {status_after_second}")
+
+        await page.screenshot(path='/app/test_reports/artifacts_iter159_ui_retry2/automation_output/20261027_093021_d661b4f00375/p2_after_closed_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
+
+        await page.set_viewport_size({"width": 390, "height": 844})
+        await page.wait_for_timeout(1200)
+        overflow_after_resize = await page.evaluate('''() => ({
+          sw: document.documentElement.scrollWidth,
+          iw: window.innerWidth,
+          hasOverflow: document.documentElement.scrollWidth > window.innerWidth
+        })''')
+        print(f"Step 10: Mobile resized overflow check: {overflow_after_resize}")
+        await page.screenshot(path='/app/test_reports/artifacts_iter159_ui_retry2/automation_output/20261027_093021_d661b4f00375/p2_mobile_after_resize_390x844.jpeg', type="jpeg", quality=40, full_page=False)
+
+        await page.goto('https://sitepe-rbac.preview.emergentagent.com/p2', wait_until='domcontentloaded')
+        await page.wait_for_selector('[data-testid="p2-dashboard-page"]', timeout=15000)
+        await page.wait_for_timeout(1000)
+        overflow_fresh_mobile = await page.evaluate('''() => ({
+          sw: document.documentElement.scrollWidth,
+          iw: window.innerWidth,
+          hasOverflow: document.documentElement.scrollWidth > window.innerWidth
+        })''')
+        print(f"Step 11: Fresh mobile overflow check: {overflow_fresh_mobile}")
+        await page.screenshot(path='/app/test_reports/artifacts_iter159_ui_retry2/automation_output/20261027_093021_d661b4f00375/p2_mobile_fresh_390x844.jpeg', type="jpeg", quality=40, full_page=False)
+
+        error_text = await page.evaluate("""() => {
+        const errorElements = Array.from(document.querySelectorAll('.error, [class*=\"error\"], [id*=\"error\"]'));
+        return errorElements.map(el => el.textContent).join(", ");
+        }""")
+        if error_text:
+            print(f"Found error message: {error_text}")
+        else:
+            print("No error messages found on the page")
+
+        print("UI workflow test completed successfully")
+
+    except Exception as e:
+        print(f"UI workflow test failed: {str(e)}")
+        error_text = await page.evaluate("""() => {
+        const errorElements = Array.from(document.querySelectorAll('.error, [class*=\"error\"], [id*=\"error\"]'));
+        return errorElements.map(el => el.textContent).join(", ");
+        }""")
+        if error_text:
+            print(f"Found error message: {error_text}")
+        else:
+            print("No error messages found on the page")
+        raise
+

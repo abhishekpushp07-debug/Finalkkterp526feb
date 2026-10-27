@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { UnresolvedP2Source } from '../components/access/SourceFields';
+import { UnresolvedP2Source, P2BankField } from '../components/access/SourceFields';
+import { useFinancialSave, financialError } from '../hooks/useFinancialSave';
+import { ResponsiveTable } from '../components/ResponsiveTable';
+import { loadBankOptions } from '../services/bankOptions';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatCurrency, formatDate } from '../services/api';
 import {
@@ -29,6 +32,8 @@ const P2DealDetailPage = () => {
     amount_received: '', mode: 'bank', bank_account_id: '', reference_no: '', remarks: ''
   });
   const [banks, setBanks] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const save = useFinancialSave();
 
   const load = async () => {
     setLoading(true);
@@ -42,20 +47,23 @@ const P2DealDetailPage = () => {
 
   useEffect(() => {
     load();
-    api.get('/api/bank-accounts').then(r => setBanks(r.data?.accounts || r.data?.bank_accounts || [])).catch(() => {});
+    loadBankOptions().then(setBanks).catch(() => toast.error('Receiving accounts could not be loaded'));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dealId]);
 
   const addReceipt = async (e) => {
     e.preventDefault();
     if (!receiptForm.amount_received || parseFloat(receiptForm.amount_received) <= 0) { toast.error('Amount required'); return; }
+    if (saving) return;
+    if (receiptForm.mode !== 'cash' && !receiptForm.bank_account_id) { toast.error('Select the receiving bank account'); return; }
+    setSaving(true);
     try {
-      await api.post('/api/p2/receipts', {
+      await save('/api/p2/receipts', {
         p2_deal_id: dealId,
         receipt_date: receiptForm.receipt_date,
         amount_received: parseFloat(receiptForm.amount_received),
         mode: receiptForm.mode,
-        bank_account_id: receiptForm.bank_account_id || null,
+        bank_account_id: receiptForm.mode === 'cash' ? null : receiptForm.bank_account_id,
         reference_no: receiptForm.reference_no,
         remarks: receiptForm.remarks,
       });
@@ -63,16 +71,18 @@ const P2DealDetailPage = () => {
       setShowReceipt(false);
       setReceiptForm({ receipt_date: new Date().toISOString().slice(0, 10), amount_received: '', mode: 'bank', bank_account_id: '', reference_no: '', remarks: '' });
       load();
-    } catch (err) { toast.error(err.response?.data?.detail || 'Failed to add receipt'); }
+    } catch (err) { toast.error(financialError(err, 'Failed to add receipt')); }
+    finally { setSaving(false); }
   };
 
   const cancelDeal = async () => {
-    if (!window.confirm('Cancel this P2 deal? Commission expense will be removed.')) return;
+    const effectiveDate = [new Date().toISOString().slice(0, 10), deal.deal_date].sort().at(-1);
+    if (!window.confirm(`Cancel this uncollected deal on ${effectiveDate}? Original posting stays in history with a linked contra; no collected cash is erased.`)) return;
     try {
-      await api.post(`/api/p2/deals/${dealId}/cancel`);
+      await save(`/api/p2/deals/${dealId}/cancel`, { action: 'cancel_recorded_posting', date: effectiveDate, reason: 'Operator confirmed cancellation of uncollected deal' });
       toast.success('Deal cancelled');
       load();
-    } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
+    } catch (err) { toast.error(financialError(err, 'Cancellation could not be completed')); }
   };
 
   if (loading) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-rose-500" /></div>;
@@ -81,9 +91,9 @@ const P2DealDetailPage = () => {
   const progressPct = deal.net_receivable_amount > 0 ? Math.min(100, Math.round((deal.received_total / deal.net_receivable_amount) * 100)) : 0;
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#ffe4e6 50%,#f8fafc 100%)' }}>
+    <div className="min-h-screen w-full min-w-0 max-w-full" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#ffe4e6 50%,#f8fafc 100%)' }}>
       <div className="max-w-5xl mx-auto px-4 py-6" data-testid="p2-deal-detail">
-      <div className="flex items-center justify-between page-header">
+      <div className="flex flex-wrap items-center justify-between gap-3 page-header">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/p2')} className="p-2 hover:bg-slate-100 rounded-lg" data-testid="back-btn"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-rose-600 to-pink-700"><FileText className="w-5 h-5 text-white" /></div>
@@ -92,14 +102,14 @@ const P2DealDetailPage = () => {
             <p className="text-sm text-slate-500">{deal.counterparty_name} &middot; {formatDate(deal.deal_date)}</p>
           </div>
         </div>
-        <div className="flex gap-2">
-          {deal.status === 'OPEN' && deal.source_validation?.can_create_financial_effect && (
-            <>
+        <div className="flex flex-wrap gap-2">
+          {deal.status !== 'CANCELLED' && !deal.received_total && (
               <Button variant="outline" onClick={cancelDeal} className="text-red-600 border-red-200 hover:bg-red-50" data-testid="cancel-deal-btn"><Ban className="w-4 h-4 mr-1" />Cancel</Button>
-              <Button onClick={() => setShowReceipt(true)} className="bg-emerald-600 hover:bg-emerald-700" data-testid="add-receipt-btn"><Plus className="w-4 h-4 mr-1" />Add Receipt</Button>
-            </>
           )}
-          <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium ${deal.status === 'OPEN' ? 'bg-amber-100 text-amber-700' : deal.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>{deal.status}</span>
+          {deal.status === 'OPEN' && deal.pending_amount > 0 && (
+              <Button onClick={() => setShowReceipt(true)} className="bg-emerald-600 hover:bg-emerald-700" data-testid="add-receipt-btn"><Plus className="w-4 h-4 mr-1" />Add Receipt</Button>
+          )}
+          <span data-testid="p2-financial-status" className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium ${deal.status === 'OPEN' ? 'bg-amber-100 text-amber-700' : deal.status === 'CLOSED' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}`}>{deal.status}</span>
         </div>
       </div>
 
@@ -113,6 +123,7 @@ const P2DealDetailPage = () => {
       </div>
 
       {/* Progress */}
+      {deal.over_received_amount > 0 && <p role="status" className="text-sm text-amber-900 bg-amber-50 p-3" data-testid="p2-excess-collection">Excess collection: {formatCurrency(deal.over_received_amount)} · pending allocation / refund</p>}
       <div className="bg-white border border-slate-200 rounded-xl p-4">
         <div className="flex justify-between text-sm mb-2">
           <span className="text-slate-600">Collection Progress</span>
@@ -131,26 +142,13 @@ const P2DealDetailPage = () => {
         {receipts.length === 0 ? (
           <div className="p-8 text-center text-slate-400">No receipts yet</div>
         ) : (
-          <table className="w-full text-sm" data-testid="receipts-table">
-            <thead><tr className="border-b border-slate-200 bg-slate-50">
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">#</th>
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">Date</th>
-              <th className="text-right py-2.5 px-4 text-xs font-semibold text-slate-500">Amount</th>
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">Mode</th>
-              <th className="text-left py-2.5 px-4 text-xs font-semibold text-slate-500">Reference</th>
-            </tr></thead>
-            <tbody>
-              {receipts.map((r, i) => (
-                <tr key={r.id} className="border-b border-slate-100" data-testid={`receipt-row-${i}`}>
-                  <td className="py-2.5 px-4 font-mono text-xs text-slate-500">{r.receipt_no}</td>
-                  <td className="py-2.5 px-4 text-slate-600">{formatDate(r.receipt_date)}</td>
-                  <td className="py-2.5 px-4 text-right font-semibold text-emerald-700">{formatCurrency(r.amount_received)}</td>
-                  <td className="py-2.5 px-4 text-slate-600 capitalize">{r.mode}</td>
-                  <td className="py-2.5 px-4 text-slate-500">{r.reference_no || '-'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ResponsiveTable data={receipts} testIdPrefix="p2-receipts" columns={[
+            { key: 'receipt_no', label: 'Receipt', priority: 1 },
+            { key: 'receipt_date', label: 'Date', priority: 1, render: r => formatDate(r.receipt_date) },
+            { key: 'amount_received', label: 'Amount', priority: 1, render: r => <span data-testid={`p2-receipt-amount-${r.id}`}>{formatCurrency(r.amount_received)}</span> },
+            { key: 'mode', label: 'Mode', priority: 2 },
+            { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-all">{r.reference_no || '-'}</span> },
+          ]} />
         )}
       </div>
 
@@ -164,7 +162,7 @@ const P2DealDetailPage = () => {
         size="sm"
         testId="receipt-modal"
       >
-            <form onSubmit={addReceipt} className="space-y-4">
+            <form onSubmit={addReceipt} className="space-y-4" data-testid="p2-receipt-form">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={receiptForm.amount_received} onChange={e => setReceiptForm(f => ({ ...f, amount_received: e.target.value }))} data-testid="receipt-amount" /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" value={receiptForm.receipt_date} onChange={e => setReceiptForm(f => ({ ...f, receipt_date: e.target.value }))} data-testid="receipt-date" /></div>
@@ -183,10 +181,11 @@ const P2DealDetailPage = () => {
                 </div>
                 <div><label className="text-xs text-slate-500 block mb-1">Reference No.</label><Input value={receiptForm.reference_no} onChange={e => setReceiptForm(f => ({ ...f, reference_no: e.target.value }))} placeholder="Txn/UTR no." data-testid="receipt-ref" /></div>
               </div>
-              <div><label className="text-xs text-slate-500 block mb-1">Remarks</label><Input value={receiptForm.remarks} onChange={e => setReceiptForm(f => ({ ...f, remarks: e.target.value }))} /></div>
+              {receiptForm.mode !== 'cash' && <P2BankField banks={banks} value={receiptForm.bank_account_id} onBankChange={value => setReceiptForm(f => ({ ...f, bank_account_id: value }))} />}
+              <div><label className="text-xs text-slate-500 block mb-1">Remarks</label><Input value={receiptForm.remarks} onChange={e => setReceiptForm(f => ({ ...f, remarks: e.target.value }))} data-testid="p2-receipt-remarks" /></div>
               <div className="flex justify-end gap-3 pt-2">
-                <Button type="button" variant="outline" onClick={() => setShowReceipt(false)}>Cancel</Button>
-                <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" data-testid="submit-receipt-btn">Record Receipt</Button>
+                <Button type="button" variant="outline" disabled={saving} onClick={() => setShowReceipt(false)} data-testid="p2-receipt-dismiss">Cancel</Button>
+                <Button type="submit" disabled={saving} className="bg-emerald-600 hover:bg-emerald-700" data-testid="submit-receipt-btn">{saving ? 'Saving…' : 'Record Receipt'}</Button>
               </div>
             </form>
       </ReportModal>

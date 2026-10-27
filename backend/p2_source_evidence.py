@@ -8,23 +8,19 @@ def source_evidence(deal):
     # There is no verified commercial-source workflow in the legacy module.
     # A filename, note, matching total or status=CLOSED cannot certify one.
     return {"status": "source_unresolved", "financial_status": deal.get("status", "OPEN"),
-        "message": "Underlying genuine commercial source is not validated. Recorded gross, withheld commission and collections remain visible; no invented invoice or cash posting.",
-        "can_create_financial_effect": False}
-
-
-def require_supported_commercial_source(deal=None):
-    raise HTTPException(409, {"code": "source_unresolved", "message": source_evidence(deal or {})["message"]})
+        "message": "Supporting evidence pending review. The declared commercial entry and actual collections can be recorded; financial settlement does not certify supporting documents.",
+        "is_blocking": False, "can_create_financial_effect": True}
 
 
 async def cancellable_posting(deal):
     """A recorded financial posting may be voided, never validated as commercial evidence."""
     scope = {"company_id": deal["company_id"], "p2_deal_id": deal["id"]}
-    if deal.get("status") != "OPEN" or deal.get("received_total", 0):
+    if deal.get("status") not in {"OPEN", "CLOSED"} or deal.get("received_total", 0):
         return None
     if await db.p2_receipts.find_one(scope, {"_id": 0, "id": 1}):
         return None
     rows = await db.p2_expenses.find(scope, {"_id": 0}).limit(2).to_list(2)
-    if len(rows) == 1 and rows[0].get("amount", 0) > 0 and money(rows[0]["amount"]) == money(deal.get("commission_amount", 0)) and rows[0].get("site_id") == deal.get("office_site_id"):
+    if len(rows) == 1 and rows[0].get("amount", 0) >= 0 and money(rows[0]["amount"]) == money(deal.get("commission_amount", 0)) and rows[0].get("site_id") == deal.get("office_site_id"):
         return rows[0]
     return None
 

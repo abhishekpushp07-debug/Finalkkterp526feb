@@ -1,0 +1,1368 @@
+{
+  "generated_at_utc": "2026-10-27T09:59:04.162615+00:00",
+  "mode": "READ_ONLY_DRY_RUN",
+  "target_scope": {
+    "company_code": "XX0000",
+    "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+    "target_company_found": true
+  },
+  "company_metadata": {
+    "target_company": {
+      "id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+      "name": "X",
+      "code": "XX0000"
+    },
+    "all_companies_metadata": [
+      {
+        "id": "d584ffa5-3c0f-5558-9f95-eda8944789ae",
+        "name": "Golden Construction Co",
+        "code": "GC0001",
+        "status": "active"
+      },
+      {
+        "id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+        "name": "X",
+        "code": "XX0000"
+      },
+      {
+        "id": "9743828b-698b-4b04-b835-d1aca77e9a74",
+        "name": "Journey Construction",
+        "code": "JO2026"
+      },
+      {
+        "id": "83d97f85-a3f8-475d-8705-69e0e4989b8c",
+        "name": "Load Capacity Laboratory (SYNTHETIC TEMPORARY)",
+        "code": "LO2600"
+      },
+      {
+        "id": "0006e3fb-71fd-4766-92b0-18dbc4fe53be",
+        "name": "TestVerifier IG",
+        "code": "TE4676"
+      },
+      {
+        "id": "1fdab9e9-7112-43ce-9b91-7a99ca5ae4bf",
+        "name": "TestEdge 7134",
+        "code": "TE7134"
+      },
+      {
+        "id": "b9d721ae-c592-4cbb-ba62-c6bb7b507096",
+        "name": "TestVerifier OW",
+        "code": "TE1475"
+      },
+      {
+        "id": "7c857f52-cd02-4552-8235-6fd4462ebc46",
+        "name": "Iter105 Preview BuildCo",
+        "code": "IT5105"
+      }
+    ],
+    "note": "Only companies metadata is exported. Non-target tenant financial documents are not exported."
+  },
+  "authoritative_manifests": [
+    {
+      "path": "/app/test_reports/phaud120_manifest.json",
+      "exists": true,
+      "root_id_count": 12,
+      "sample_ids": [
+        "1ba28651-4452-4c32-bf7e-e9ee286a257f",
+        "3d4be097-aba5-47dd-995c-6d87db3eddbc",
+        "4c48fe77-871e-4343-af92-02bb3104efd6",
+        "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+        "7ebcf6c7-c3e8-41c9-9266-fdeb28e75154",
+        "b221a639-bbd0-4d59-a4bd-4c91d5c2554e",
+        "cb40f6f4-b82d-4cf9-a569-e2430ffb4394",
+        "e47b46be-ebb8-4d10-9e3e-4723b0473d76",
+        "f749dae7-c751-4fd5-aaba-78d514063b9b",
+        "fbdf2840-77a8-469d-ae86-848e18ffc5f2",
+        "fc49c374-5790-402e-b3d7-622e59ce5afe",
+        "fea8dbb4-81b4-436a-bb89-cdde48cad05a"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phaud124_manifest.json",
+      "exists": true,
+      "root_id_count": 10,
+      "sample_ids": [
+        "0c9b9fba-a321-4a4f-88d0-594185b19e8a",
+        "45769b53-c376-42ce-bb09-b5faacd8bfbc",
+        "572bdec3-5d30-45cf-880b-2aab3aa29105",
+        "5bb936b8-0977-4ffc-9c9e-933d654dac12",
+        "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+        "9600627c-57e8-4f7f-b300-6b82422f3e39",
+        "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+        "c1ab314f-e635-460c-a239-0fd1dfb8b62d",
+        "c7a8c77b-fc05-4998-96ed-1de1c22e4d5e",
+        "d1b98c72-4c41-4ac0-8511-c978248091b3"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phaud138_permissions_manifest.json",
+      "exists": true,
+      "root_id_count": 5,
+      "sample_ids": [
+        "39339683-1061-4966-9141-ab97034a5eb9",
+        "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+        "7f9b4b57-330b-41b6-a434-9fe0054a1246",
+        "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+        "e7b8fa33-5701-412b-83a9-5015528001e4"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phaud151_payroll_manifest.json",
+      "exists": true,
+      "root_id_count": 12,
+      "sample_ids": [
+        "014a960f-19ad-41ef-9348-f27d67d563a1",
+        "0aea0dab-98e5-44d7-9364-e55956d65671",
+        "3c41a3a0-137c-432b-85fe-4516019191bf",
+        "64bd45eb-7281-4839-bbd8-265448cd6cf4",
+        "6c40bab3-4756-4662-8fc9-d7992a203367",
+        "6d087ca2-00bd-4920-ae74-a2acd340391a",
+        "734e78bc-99cb-451d-97e6-35a8e26ee2e1",
+        "98f245ba-dcab-4390-af17-812fae8d3875",
+        "a8be107d-7c34-4ea1-b882-dc5d96d905d1",
+        "cd5da454-4dc9-44b3-a3ff-79940cbb621b",
+        "e436b191-8d15-4cdc-b7e4-5762a506e7e2",
+        "f676eb1b-e4fa-4972-9ee6-0632980bdda8"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phaud155_manifest.json",
+      "exists": true,
+      "root_id_count": 10,
+      "sample_ids": [
+        "014a960f-19ad-41ef-9348-f27d67d563a1",
+        "19bfa22b-7268-460a-a6d5-4f4f17d5372e",
+        "1d664984-a1b7-4156-8017-63d922dca165",
+        "22c17ebf-82b9-47ce-a060-4cbb7d14a838",
+        "2d8c2564-20ea-4b01-822f-2f9f53ff45d6",
+        "87531c8f-216a-4b3e-9772-0e353070521b",
+        "8ebfb947-ab4a-452d-91f1-d8d0acfd5c15",
+        "bc89baa1-388a-473a-ba18-c89a482be8a4",
+        "dff242de-908a-43c1-bccc-286578db8a34",
+        "e657362c-d696-4fae-966d-c5d728c1f107"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phaud156_manifest.json",
+      "exists": true,
+      "root_id_count": 29,
+      "sample_ids": [
+        "014a960f-19ad-41ef-9348-f27d67d563a1",
+        "102c3999-3f16-41d2-b74f-1a2a12fded1b",
+        "23bdf41b-80b7-40af-901a-fb412474d349",
+        "314e1a9e-6460-49e2-8397-e64503f2ec96",
+        "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+        "42164254-026a-4bf0-8cd0-f79d3831f301",
+        "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+        "62c6b6bb-d856-481a-8910-ecc04c085778",
+        "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+        "6ac245c6-9526-4c35-879f-717f8158d982",
+        "6f4ce23b-6de7-4700-9b02-2033407b33d7",
+        "71e8c218-9a2d-46d6-804c-28a1c124852a",
+        "76191c30-d40a-4029-ab96-533fb3ac927a",
+        "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+        "8a4f608f-7375-4797-8c1a-11f15fec8906",
+        "8ad1efd5-6716-4cd3-8d19-a054d3f45d9d",
+        "90e9b3c8-fd22-4dc0-a6b1-fa3a57881b2a",
+        "956b6b0f-7bc3-40f6-9274-6657356e30d2",
+        "96cfc35e-16fe-4757-9d35-de2824725553",
+        "9c6072fa-bf7d-4af4-ac02-b3c2857d3897"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phaud159_manifest.json",
+      "exists": true,
+      "root_id_count": 7,
+      "sample_ids": [
+        "014a960f-19ad-41ef-9348-f27d67d563a1",
+        "1e7e63d7-3f09-4418-89f8-81be478f1938",
+        "6a5fee23-ce78-476d-9091-d889fd3623bf",
+        "9c2be972-3ae4-48e3-afbd-3f6d3ec9b81d",
+        "dd8f64da-89ec-4641-ae60-830107be360c",
+        "f2fb4f4b-ba53-40f0-8b0a-103cae0fc272",
+        "fb8bfc78-bb29-4c21-8ea4-d4709a3ad65a"
+      ]
+    },
+    {
+      "path": "/app/test_reports/phase2_linked/phase2v114_manifest.iter115.json",
+      "exists": true,
+      "root_id_count": 32,
+      "sample_ids": [
+        "014a960f-19ad-41ef-9348-f27d67d563a1",
+        "071e6004-dc34-4206-abcc-66d638090819",
+        "12d8091a-63f9-455c-8e97-13c344fa4182",
+        "1a205ccc-ff58-4e4c-832e-54a295761935",
+        "29c06029-196a-403c-8c5a-91c30b480c16",
+        "2cfde913-aa14-4972-beca-08a9094dd2c1",
+        "32055dba-28b5-4cd9-bf69-d251d64f937b",
+        "58463cef-bcb1-4ce6-a82b-6f244be4b665",
+        "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+        "5e557812-a8c0-49f8-bcb1-52a3b979d277",
+        "5ffd58f1-4f37-45fa-976a-48f9d9961293",
+        "618fecc7-1884-4f63-b777-04c20a3c1b60",
+        "7d724383-b4b6-4371-aa87-d8930c94dd8f",
+        "80239f1a-b7f5-4323-9a20-db5255e243d0",
+        "803fa433-0ee2-43f1-9752-03e518f2c09d",
+        "8641ff03-e5d2-4dd6-96ea-796def408c95",
+        "88e8269d-9379-4ec5-b5ee-06e6962314e4",
+        "903113d2-07ae-46ce-b0cd-9ba971e864f8",
+        "9a6465e9-1724-4d77-8423-97e1f8897081",
+        "a5f0c156-38f8-432d-a931-6c153ca0f8e6"
+      ]
+    }
+  ],
+  "retained_root_id_count": 110,
+  "retained_root_id_sample": [
+    "014a960f-19ad-41ef-9348-f27d67d563a1",
+    "071e6004-dc34-4206-abcc-66d638090819",
+    "0aea0dab-98e5-44d7-9364-e55956d65671",
+    "0c9b9fba-a321-4a4f-88d0-594185b19e8a",
+    "102c3999-3f16-41d2-b74f-1a2a12fded1b",
+    "12d8091a-63f9-455c-8e97-13c344fa4182",
+    "19bfa22b-7268-460a-a6d5-4f4f17d5372e",
+    "1a205ccc-ff58-4e4c-832e-54a295761935",
+    "1ba28651-4452-4c32-bf7e-e9ee286a257f",
+    "1d664984-a1b7-4156-8017-63d922dca165",
+    "1e7e63d7-3f09-4418-89f8-81be478f1938",
+    "22c17ebf-82b9-47ce-a060-4cbb7d14a838",
+    "23bdf41b-80b7-40af-901a-fb412474d349",
+    "29c06029-196a-403c-8c5a-91c30b480c16",
+    "2cfde913-aa14-4972-beca-08a9094dd2c1",
+    "2d8c2564-20ea-4b01-822f-2f9f53ff45d6",
+    "314e1a9e-6460-49e2-8397-e64503f2ec96",
+    "32055dba-28b5-4cd9-bf69-d251d64f937b",
+    "368d4ffd-c95f-457c-9ca9-8515b08447f1",
+    "39339683-1061-4966-9141-ab97034a5eb9",
+    "3c41a3a0-137c-432b-85fe-4516019191bf",
+    "3d4be097-aba5-47dd-995c-6d87db3eddbc",
+    "42164254-026a-4bf0-8cd0-f79d3831f301",
+    "45769b53-c376-42ce-bb09-b5faacd8bfbc",
+    "4c48fe77-871e-4343-af92-02bb3104efd6",
+    "572bdec3-5d30-45cf-880b-2aab3aa29105",
+    "58463cef-bcb1-4ce6-a82b-6f244be4b665",
+    "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+    "5bb936b8-0977-4ffc-9c9e-933d654dac12",
+    "5ca8b98b-164b-4292-8e02-29aeb185aa6c",
+    "5e557812-a8c0-49f8-bcb1-52a3b979d277",
+    "5ffd58f1-4f37-45fa-976a-48f9d9961293",
+    "618fecc7-1884-4f63-b777-04c20a3c1b60",
+    "62c6b6bb-d856-481a-8910-ecc04c085778",
+    "64bd45eb-7281-4839-bbd8-265448cd6cf4",
+    "67a029bb-6d1d-47ae-8030-7a14bbffa0cf",
+    "6a5fee23-ce78-476d-9091-d889fd3623bf",
+    "6ac245c6-9526-4c35-879f-717f8158d982",
+    "6c40bab3-4756-4662-8fc9-d7992a203367",
+    "6d087ca2-00bd-4920-ae74-a2acd340391a",
+    "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a",
+    "6f4ce23b-6de7-4700-9b02-2033407b33d7",
+    "71e8c218-9a2d-46d6-804c-28a1c124852a",
+    "734e78bc-99cb-451d-97e6-35a8e26ee2e1",
+    "76191c30-d40a-4029-ab96-533fb3ac927a",
+    "7d724383-b4b6-4371-aa87-d8930c94dd8f",
+    "7ebcf6c7-c3e8-41c9-9266-fdeb28e75154",
+    "7f9b4b57-330b-41b6-a434-9fe0054a1246",
+    "80239f1a-b7f5-4323-9a20-db5255e243d0",
+    "803fa433-0ee2-43f1-9752-03e518f2c09d",
+    "81bd21f7-00ec-4522-bc99-1062d6c38c2c",
+    "8641ff03-e5d2-4dd6-96ea-796def408c95",
+    "87531c8f-216a-4b3e-9772-0e353070521b",
+    "88e8269d-9379-4ec5-b5ee-06e6962314e4",
+    "8a4f608f-7375-4797-8c1a-11f15fec8906",
+    "8ad1efd5-6716-4cd3-8d19-a054d3f45d9d",
+    "8ebfb947-ab4a-452d-91f1-d8d0acfd5c15",
+    "903113d2-07ae-46ce-b0cd-9ba971e864f8",
+    "90e9b3c8-fd22-4dc0-a6b1-fa3a57881b2a",
+    "956b6b0f-7bc3-40f6-9274-6657356e30d2",
+    "9600627c-57e8-4f7f-b300-6b82422f3e39",
+    "96cfc35e-16fe-4757-9d35-de2824725553",
+    "98f245ba-dcab-4390-af17-812fae8d3875",
+    "9a6465e9-1724-4d77-8423-97e1f8897081",
+    "9c2be972-3ae4-48e3-afbd-3f6d3ec9b81d",
+    "9c6072fa-bf7d-4af4-ac02-b3c2857d3897",
+    "9d866707-c163-4030-9a3b-cb78f03bbcc1",
+    "a5f0c156-38f8-432d-a931-6c153ca0f8e6",
+    "a79a8773-da8c-4816-83fa-5a8363465578",
+    "a8be107d-7c34-4ea1-b882-dc5d96d905d1",
+    "aa5cbff9-1d51-4313-8348-a571d7c635c9",
+    "aa6ca83b-fb3d-40dc-a18f-39d52df52a62",
+    "ac267f84-031e-46f3-aa92-379e376f2e2f",
+    "accd6ae8-56ff-482b-896e-6dfbe0d784d3",
+    "afb64a2d-8365-4ced-9b95-541482dd5649",
+    "b221a639-bbd0-4d59-a4bd-4c91d5c2554e",
+    "b5d3b568-50d1-44a2-b3fe-61f5effbe8ba",
+    "bc89baa1-388a-473a-ba18-c89a482be8a4",
+    "c1ab314f-e635-460c-a239-0fd1dfb8b62d",
+    "c7a8c77b-fc05-4998-96ed-1de1c22e4d5e",
+    "cb40f6f4-b82d-4cf9-a569-e2430ffb4394",
+    "cd5da454-4dc9-44b3-a3ff-79940cbb621b",
+    "d1b98c72-4c41-4ac0-8511-c978248091b3",
+    "d9efa1c7-5a9b-41f7-8bc7-8dcd49c63f4d",
+    "dd8f64da-89ec-4641-ae60-830107be360c",
+    "dff242de-908a-43c1-bccc-286578db8a34",
+    "e05f5b46-b163-4dc6-8a43-bca9fa492fdb",
+    "e2007cb7-4645-469c-ab1f-cd6cbbba47c5",
+    "e202d289-9639-4c01-b429-7a3b5cc0ba4d",
+    "e436b191-8d15-4cdc-b7e4-5762a506e7e2",
+    "e47b46be-ebb8-4d10-9e3e-4723b0473d76",
+    "e657362c-d696-4fae-966d-c5d728c1f107",
+    "e6c858db-d68a-47fe-86e0-73e1542dcd3b",
+    "e7b8fa33-5701-412b-83a9-5015528001e4",
+    "ebf480d4-e70d-4cbc-9243-9dfaa4f12aa1",
+    "edf5caad-ff6c-44af-b016-42b1ea7d5b74",
+    "f04fe334-7f43-4a24-a991-258c148bfa8e",
+    "f0aad086-868e-4dd5-8387-0671ea243920",
+    "f2fb4f4b-ba53-40f0-8b0a-103cae0fc272",
+    "f4835263-da79-429f-98f9-e502b379f238",
+    "f5cab269-7454-4cb7-b5a2-c037437406da",
+    "f676eb1b-e4fa-4972-9ee6-0632980bdda8",
+    "f749dae7-c751-4fd5-aaba-78d514063b9b",
+    "f865a6b3-140a-409d-b1ec-41749ee1377b",
+    "f88a05c2-d305-49d4-9bdf-a5af0bf1b5b9",
+    "fb8bfc78-bb29-4c21-8ea4-d4709a3ad65a",
+    "fbdf2840-77a8-469d-ae86-848e18ffc5f2",
+    "fc49c374-5790-402e-b3d7-622e59ce5afe",
+    "fd772fc8-1ea4-4401-8c86-f5a561985cac",
+    "fea8dbb4-81b4-436a-bb89-cdde48cad05a"
+  ],
+  "known_redundant_151_first_branch": {
+    "first_branch_ids": [
+      "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+      "64382536-8fc9-4130-bd4f-f6684557327b",
+      "9b32099a-2af9-4986-8665-ba8d95b465bc",
+      "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+      "b7fbb886-34ec-4a91-9562-a684c9f335cf",
+      "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+      "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+    ],
+    "related_rows_found": 28,
+    "rows_by_collection": {
+      "salary_payments": 2,
+      "audit_logs": 16,
+      "salary_slips": 1,
+      "salary_staff": 1,
+      "business_commands": 5,
+      "parties": 1,
+      "payments": 2
+    },
+    "rows": [
+      {
+        "collection": "audit_logs",
+        "doc_id": "c9508b61-9d07-48fd-9704-22c7c0fb3021",
+        "hash_sha256": "821fd01a399b3ffd149f32b2b26b67fb4f9684f996a841b7b2e008c793192128",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "f2ee4217-4591-4e4d-befd-7e343b7f491f",
+        "hash_sha256": "8b01be368db634b6743468652a0b88e8cfbe5d4861846abbcee743522a257d97",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "54ee83e6-afc8-433c-9d83-ef76555e8232",
+        "hash_sha256": "bb8aef564feba8e85d67765bbc4647b557cc0e53136b8c51e5123d422faac53d",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+          "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "85f4c546-880a-45e9-b460-d9c62ef2a92a",
+        "hash_sha256": "b5470d8116cf0f9d7950313003be2597bc1d2c2ddd5f8e15d212eb59f9c0e34b",
+        "matched_ids": [
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "d0c66fc3-5ee9-45ea-aff0-b5d53afd05e2",
+        "hash_sha256": "c0b83db791aebaacca4633acd1c9038d2a412ab9d66e68bf2beafb8e7ef72fc4",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "19cec4d2-7607-449a-a2b7-852b59225e61",
+        "hash_sha256": "a354e22dbe766a9e5f49e3451a158ca6f15a940b65cd4a9c6d277f1bb9707082",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "64382536-8fc9-4130-bd4f-f6684557327b",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "b7fbb886-34ec-4a91-9562-a684c9f335cf"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "e9d900d3-3f1a-473d-baa7-7e74f3b49816",
+        "hash_sha256": "a6fce75c77d254e4c68b97fd850e3ba9156f5b3e85379a612ee6f08ea495320f",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "7a096e43-0d54-4287-ace9-1851a3cad591",
+        "hash_sha256": "d31cb1cff023669c18c6fe2a4b646ada56cce39b7845413ed5f8d1ec6280b224",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "64382536-8fc9-4130-bd4f-f6684557327b",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+          "b7fbb886-34ec-4a91-9562-a684c9f335cf"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "07fef4a3-bd70-4579-a748-b1d30d386a58",
+        "hash_sha256": "39829c8fe44591a9fed80a371f9bac598c703a1047ef15e4c481f6c66d5d745c",
+        "matched_ids": [
+          "64382536-8fc9-4130-bd4f-f6684557327b"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "5d469e37-f61b-4dd9-bb04-5602f82b8f8c",
+        "hash_sha256": "dc73d8f9db6d7ac01ad4db2cc3f759c485c27edabb2f7317815cace6bc444f4d",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "64382536-8fc9-4130-bd4f-f6684557327b",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "b7fbb886-34ec-4a91-9562-a684c9f335cf"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "04c8edec-3264-41e9-9741-8f1cb8062442",
+        "hash_sha256": "d0d91c146bd3e211ef12b8c686db68bebc5c6a756e5fd77e807182049ecf1e80",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "e60504da-a847-41b5-b0b9-286832498254",
+        "hash_sha256": "65ae0a69641e0f479470b8f0a98cf430dc8340061fd4dd004b2474f54a3ee247",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "fda13cf8-f4e7-4f13-ad8c-9cb87ba0d469",
+        "hash_sha256": "61dfa1c32e2497d0d1e7e33cbddc573107458931338958bbb98864a0794702f9",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "110e4fdf-0176-4f4c-a7c8-eedfca39686b",
+        "hash_sha256": "28ab4e6b66b72bca94f0e4d5a757b65b472ed29acd5f72c02dbf6d9c3ca1f5f2",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "5b8d8299-5eed-4f7d-bdce-2b2756fae4a3",
+        "hash_sha256": "e5728072a27a22c361eb7fb083d5157e5d57289c65ab55c37bcc696630b3efb8",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc"
+        ]
+      },
+      {
+        "collection": "audit_logs",
+        "doc_id": "ff99dd0b-2f05-4002-8861-e943094909bd",
+        "hash_sha256": "7f138d7ad9355846c8f37eb37d53c2b6a02ed2ba1af37200855d51b46cef6a82",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc"
+        ]
+      },
+      {
+        "collection": "business_commands",
+        "doc_id": "77db43d60d6a363ec1150113a65bba27599638454719b97fcb1e4bdfdb394cfb",
+        "hash_sha256": "9a38636bb818d6915e6ea0987d907a8bf3cdc8508f52b4e771a82dac0f52f819",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+          "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "business_commands",
+        "doc_id": "c34fce747f418f698a11de512b2eb8abf0a6f6d42017295364f286ce84914faf",
+        "hash_sha256": "2854272a89fd7d9be591a5b975ba54fdced35a6ce8fee28502f3e34b28927b28",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "64382536-8fc9-4130-bd4f-f6684557327b",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+          "b7fbb886-34ec-4a91-9562-a684c9f335cf"
+        ]
+      },
+      {
+        "collection": "business_commands",
+        "doc_id": "ca78442039cdbf4b12f1dc88696a735487c92c410f52d1ba5b91f063271cc1e3",
+        "hash_sha256": "ceffa42a457f23a7b90f043d27ad5780bcc42d1612c18ca2981f1974dae0cf5e",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "business_commands",
+        "doc_id": "0454e62f4a3b3406ab8afb6fff81da6dcbfc401a3fdfca37b3b57e8494cf7806",
+        "hash_sha256": "81372bc70c9a77ccb164278ad2648b3e85940120c2cd627d1ecd13be2f291fcf",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "business_commands",
+        "doc_id": "32f0d292b5d1fbfc8db41e69a5e1287fcdbe9b13a6444758a75b6b709aea31aa",
+        "hash_sha256": "4080ec5091b89ef94b0411e5055ed9999def8c0712d4392d238c700f57106488",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc"
+        ]
+      },
+      {
+        "collection": "parties",
+        "doc_id": "9b32099a-2af9-4986-8665-ba8d95b465bc",
+        "hash_sha256": "2479b65a0765d630a0b35299a69cb957f98aeb03f09ffd326b3e78d44db8ec53",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc"
+        ]
+      },
+      {
+        "collection": "payments",
+        "doc_id": "b7fbb886-34ec-4a91-9562-a684c9f335cf",
+        "hash_sha256": "ab5493d0dd90ec0a0c12cc38ceb55b10e89a11f1e19e12fe5145f3c1a7e3e611",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "64382536-8fc9-4130-bd4f-f6684557327b",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "b7fbb886-34ec-4a91-9562-a684c9f335cf"
+        ]
+      },
+      {
+        "collection": "payments",
+        "doc_id": "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+        "hash_sha256": "c3f7e82ee509fa088b96a86898cc91756d0921cfd4563559cf9149ac7c55e855",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "salary_payments",
+        "doc_id": "fe228854-38d8-4bd2-a9a5-d0012d470fce",
+        "hash_sha256": "170209971fea35fdf9b004024c5de54891999c1e136bdf4b0d17969b83f72a37",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+          "d3933276-8ed5-4916-9ade-967aaa63b6f3",
+          "fe228854-38d8-4bd2-a9a5-d0012d470fce"
+        ]
+      },
+      {
+        "collection": "salary_payments",
+        "doc_id": "64382536-8fc9-4130-bd4f-f6684557327b",
+        "hash_sha256": "03c20a6774b371684531ecdf07582c95636cc49219ab0fb580c8ef54b6c8db1a",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "64382536-8fc9-4130-bd4f-f6684557327b",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+          "b7fbb886-34ec-4a91-9562-a684c9f335cf"
+        ]
+      },
+      {
+        "collection": "salary_slips",
+        "doc_id": "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+        "hash_sha256": "a8de3982f61f5524936f6f03db4322aab9b781d034ac923f1ef9ac45ba4950e6",
+        "matched_ids": [
+          "566fdcdd-64b3-4729-8426-fd5b278b2e26",
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      },
+      {
+        "collection": "salary_staff",
+        "doc_id": "9fd199aa-717a-408b-a4e5-38f5cc51a837",
+        "hash_sha256": "e3ffca29458e41fc77b8ef9d9cdae62b2384173aba07fc0a4c07d8421f217278",
+        "matched_ids": [
+          "9b32099a-2af9-4986-8665-ba8d95b465bc",
+          "9fd199aa-717a-408b-a4e5-38f5cc51a837"
+        ]
+      }
+    ],
+    "expected_post_cleanup_deltas": {
+      "shared_bank": {
+        "from": 799.98,
+        "to": 899.99,
+        "delta": 100.01
+      },
+      "total_january_salary_cost": {
+        "from": 200.02,
+        "to": 100.01,
+        "delta": -100.01
+      },
+      "site_a_january_cost": {
+        "from": 100.0,
+        "to": 50.0,
+        "delta": -50.0
+      },
+      "site_b_january_cost": {
+        "from": 100.02,
+        "to": 50.01,
+        "delta": -50.01
+      }
+    }
+  },
+  "inventory_counts": {
+    "target_docs_total_scanned": 17141,
+    "keep": 5302,
+    "delete_candidate": 816,
+    "protected": 11023,
+    "keep_by_collection": {
+      "audit_logs": 2559,
+      "bank_accounts": 8,
+      "bg_lien_events": 1,
+      "bg_master": 1,
+      "bill_retention_events": 4,
+      "bill_withholding_remittances": 1,
+      "bills": 39,
+      "business_commands": 2081,
+      "challans": 41,
+      "designations": 1,
+      "equipment": 1,
+      "equipment_assignments": 2,
+      "expenses": 2,
+      "fd_cash_movements": 4,
+      "fd_income": 1,
+      "fd_master": 2,
+      "govt_receipt_events": 4,
+      "govt_receipts": 5,
+      "inventory_stock": 6,
+      "items": 4,
+      "loan_disbursements_v2": 5,
+      "loan_payments_v2": 6,
+      "loan_schedule_v2": 106,
+      "loans_v2": 5,
+      "p2_deals": 1,
+      "p2_receipts": 2,
+      "parties": 15,
+      "payments": 26,
+      "projects": 6,
+      "salary_payments": 10,
+      "salary_slips": 5,
+      "salary_staff": 5,
+      "site_transfers_v2": 41,
+      "sites": 9,
+      "staff_advance_settlements": 5,
+      "staff_advances": 1,
+      "stock_transactions": 281,
+      "users": 2,
+      "vehicles": 1,
+      "wp_stage_material_plan": 3
+    },
+    "delete_by_collection": {
+      "bg_charges": 1,
+      "bg_expenses": 1,
+      "bg_lien_events": 1,
+      "bg_master": 6,
+      "bills": 110,
+      "challans": 7,
+      "expenses": 27,
+      "fd_cash_movements": 4,
+      "fd_income": 2,
+      "fd_master": 3,
+      "govt_receipt_events": 8,
+      "govt_receipts": 12,
+      "inventory_stock": 9,
+      "loan_disbursements_v2": 13,
+      "loan_payments_v2": 29,
+      "loan_rate_events": 1,
+      "loan_schedule_v2": 226,
+      "loans_v2": 14,
+      "p2_expenses": 1,
+      "parties": 1,
+      "payments": 139,
+      "roznamcha_expenses": 1,
+      "salary_payments": 22,
+      "salary_slips": 11,
+      "salary_staff": 1,
+      "staff_advance_settlements": 7,
+      "staff_advances": 5,
+      "stock_transactions": 154
+    },
+    "protected_by_collection": {
+      "audit_logs": 8225,
+      "bank_accounts": 13,
+      "bill_types": 5,
+      "budget_categories": 20,
+      "business_commands": 2316,
+      "daily_summary": 154,
+      "designations": 6,
+      "items": 10,
+      "monthly_budgets": 40,
+      "number_series": 16,
+      "parties": 38,
+      "party_types": 7,
+      "payment_types": 8,
+      "permissions": 54,
+      "projects": 21,
+      "role_has_permissions": 5,
+      "roles": 6,
+      "roznamcha_entries": 9,
+      "roznamcha_wallets": 2,
+      "salary_staff": 11,
+      "sites": 1,
+      "units": 22,
+      "user_has_direct_permissions": 1,
+      "user_has_roles": 1,
+      "verification_audit": 19,
+      "wp_stage": 10,
+      "wp_stage_material_exec": 3
+    }
+  },
+  "collection_counts": [
+    {
+      "collection": "audit_logs",
+      "total_count": 17701,
+      "target_company_count": 10784
+    },
+    {
+      "collection": "backup_logs",
+      "total_count": 3,
+      "target_company_count": 0
+    },
+    {
+      "collection": "bank_accounts",
+      "total_count": 27,
+      "target_company_count": 21
+    },
+    {
+      "collection": "bg_charges",
+      "total_count": 10,
+      "target_company_count": 1
+    },
+    {
+      "collection": "bg_entries",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "bg_expenses",
+      "total_count": 10,
+      "target_company_count": 1
+    },
+    {
+      "collection": "bg_lien_events",
+      "total_count": 2,
+      "target_company_count": 2
+    },
+    {
+      "collection": "bg_master",
+      "total_count": 17,
+      "target_company_count": 7
+    },
+    {
+      "collection": "bill_retention_events",
+      "total_count": 4,
+      "target_company_count": 4
+    },
+    {
+      "collection": "bill_types",
+      "total_count": 29,
+      "target_company_count": 5
+    },
+    {
+      "collection": "bill_withholding_remittances",
+      "total_count": 1,
+      "target_company_count": 1
+    },
+    {
+      "collection": "bills",
+      "total_count": 600174,
+      "target_company_count": 149
+    },
+    {
+      "collection": "budget_audit",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "budget_categories",
+      "total_count": 35,
+      "target_company_count": 20
+    },
+    {
+      "collection": "business_commands",
+      "total_count": 4779,
+      "target_company_count": 4397
+    },
+    {
+      "collection": "business_locks",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "business_read_versions",
+      "total_count": 162,
+      "target_company_count": 0
+    },
+    {
+      "collection": "ceo_audit_logs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "ceo_broadcasts",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "ceo_support_tickets",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "challans",
+      "total_count": 60,
+      "target_company_count": 48
+    },
+    {
+      "collection": "ci_runs",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "companies",
+      "total_count": 8,
+      "target_company_count": 0
+    },
+    {
+      "collection": "cost_centers",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "daily_summary",
+      "total_count": 323,
+      "target_company_count": 154
+    },
+    {
+      "collection": "departments",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "designations",
+      "total_count": 123,
+      "target_company_count": 7
+    },
+    {
+      "collection": "equipment",
+      "total_count": 3,
+      "target_company_count": 1
+    },
+    {
+      "collection": "equipment_assignments",
+      "total_count": 2,
+      "target_company_count": 2
+    },
+    {
+      "collection": "expense_categories",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "expenses",
+      "total_count": 200103,
+      "target_company_count": 29
+    },
+    {
+      "collection": "export_jobs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "fd_cash_movements",
+      "total_count": 8,
+      "target_company_count": 8
+    },
+    {
+      "collection": "fd_entries",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "fd_income",
+      "total_count": 3,
+      "target_company_count": 3
+    },
+    {
+      "collection": "fd_master",
+      "total_count": 15,
+      "target_company_count": 5
+    },
+    {
+      "collection": "govt_receipt_events",
+      "total_count": 12,
+      "target_company_count": 12
+    },
+    {
+      "collection": "govt_receipts",
+      "total_count": 200019,
+      "target_company_count": 17
+    },
+    {
+      "collection": "hsn_codes",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "inventory_stock",
+      "total_count": 3036,
+      "target_company_count": 15
+    },
+    {
+      "collection": "it113_bc_counter",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "it113_bc_docs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "it135_auth_docs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "it135_batch_docs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "it135_noop_docs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "it135_signup_like_profiles",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "it135_system_docs",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "item_categories",
+      "total_count": 3,
+      "target_company_count": 0
+    },
+    {
+      "collection": "item_supplier_mappings",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "item_unit_mappings",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "items",
+      "total_count": 1046,
+      "target_company_count": 14
+    },
+    {
+      "collection": "labour_categories",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "loan_disbursements_v2",
+      "total_count": 19,
+      "target_company_count": 18
+    },
+    {
+      "collection": "loan_interest_audit",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "loan_interest_overrides",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "loan_payments_v2",
+      "total_count": 38,
+      "target_company_count": 35
+    },
+    {
+      "collection": "loan_rate_events",
+      "total_count": 1,
+      "target_company_count": 1
+    },
+    {
+      "collection": "loan_schedule_v2",
+      "total_count": 404,
+      "target_company_count": 332
+    },
+    {
+      "collection": "loans",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "loans_v2",
+      "total_count": 23,
+      "target_company_count": 19
+    },
+    {
+      "collection": "master_audit_trails",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "monthly_budgets",
+      "total_count": 40,
+      "target_company_count": 40
+    },
+    {
+      "collection": "number_series",
+      "total_count": 91,
+      "target_company_count": 16
+    },
+    {
+      "collection": "other_income",
+      "total_count": 125,
+      "target_company_count": 0
+    },
+    {
+      "collection": "p2_deals",
+      "total_count": 10,
+      "target_company_count": 1
+    },
+    {
+      "collection": "p2_expenses",
+      "total_count": 10,
+      "target_company_count": 1
+    },
+    {
+      "collection": "p2_receipts",
+      "total_count": 17,
+      "target_company_count": 2
+    },
+    {
+      "collection": "parties",
+      "total_count": 1181,
+      "target_company_count": 54
+    },
+    {
+      "collection": "party_types",
+      "total_count": 51,
+      "target_company_count": 7
+    },
+    {
+      "collection": "payment_types",
+      "total_count": 47,
+      "target_company_count": 8
+    },
+    {
+      "collection": "payments",
+      "total_count": 400199,
+      "target_company_count": 165
+    },
+    {
+      "collection": "permissions",
+      "total_count": 608,
+      "target_company_count": 54
+    },
+    {
+      "collection": "profit_settings",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "projects",
+      "total_count": 38,
+      "target_company_count": 27
+    },
+    {
+      "collection": "rate_contracts",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "receivable_entries",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "report_jobs_v1",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "report_snapshots_daily_v1",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "report_snapshots_monthly_v1",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "report_versions",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "role_has_permissions",
+      "total_count": 5,
+      "target_company_count": 5
+    },
+    {
+      "collection": "roles",
+      "total_count": 13,
+      "target_company_count": 6
+    },
+    {
+      "collection": "roznamcha_entries",
+      "total_count": 9,
+      "target_company_count": 9
+    },
+    {
+      "collection": "roznamcha_expenses",
+      "total_count": 1,
+      "target_company_count": 1
+    },
+    {
+      "collection": "roznamcha_wallets",
+      "total_count": 5,
+      "target_company_count": 2
+    },
+    {
+      "collection": "salary_payments",
+      "total_count": 38,
+      "target_company_count": 32
+    },
+    {
+      "collection": "salary_slips",
+      "total_count": 28,
+      "target_company_count": 16
+    },
+    {
+      "collection": "salary_staff",
+      "total_count": 21,
+      "target_company_count": 17
+    },
+    {
+      "collection": "salary_templates",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "saved_filters",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "site_party_mappings",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "site_transfers",
+      "total_count": 0,
+      "target_company_count": 0
+    },
+    {
+      "collection": "site_transfers_v2",
+      "total_count": 46,
+      "target_company_count": 41
+    },
+    {
+      "collection": "sites",
+      "total_count": 29,
+      "target_company_count": 10
+    },
+    {
+      "collection": "staff_advance_settlements",
+      "total_count": 12,
+      "target_company_count": 12
+    },
+    {
+      "collection": "staff_advances",
+      "total_count": 6,
+      "target_company_count": 6
+    },
+    {
+      "collection": "stock_counts",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "stock_transactions",
+      "total_count": 600470,
+      "target_company_count": 435
+    },
+    {
+      "collection": "stock_transfers",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "system.profile",
+      "total_count": 4,
+      "target_company_count": 0
+    },
+    {
+      "collection": "transfer_accounting",
+      "total_count": 2,
+      "target_company_count": 0
+    },
+    {
+      "collection": "units",
+      "total_count": 31,
+      "target_company_count": 22
+    },
+    {
+      "collection": "user_has_direct_permissions",
+      "total_count": 1,
+      "target_company_count": 1
+    },
+    {
+      "collection": "user_has_roles",
+      "total_count": 1,
+      "target_company_count": 1
+    },
+    {
+      "collection": "user_settings",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "users",
+      "total_count": 2028,
+      "target_company_count": 2
+    },
+    {
+      "collection": "vehicles",
+      "total_count": 3,
+      "target_company_count": 1
+    },
+    {
+      "collection": "verification_audit",
+      "total_count": 28,
+      "target_company_count": 19
+    },
+    {
+      "collection": "wp_site_config",
+      "total_count": 1,
+      "target_company_count": 0
+    },
+    {
+      "collection": "wp_stage",
+      "total_count": 22,
+      "target_company_count": 10
+    },
+    {
+      "collection": "wp_stage_material_exec",
+      "total_count": 4,
+      "target_company_count": 3
+    },
+    {
+      "collection": "wp_stage_material_plan",
+      "total_count": 4,
+      "target_company_count": 3
+    },
+    {
+      "collection": "wp_templates",
+      "total_count": 2,
+      "target_company_count": 0
+    }
+  ],
+  "safety_guards": {
+    "broad_company_delete_forbidden": true,
+    "non_target_tenants_protected": true,
+    "settings_roles_permissions_protected": true,
+    "journal_and_idempotency_protected": true,
+    "unknown_collections_default_protected": true
+  },
+  "post_cleanup_verification_plan": {
+    "must_hold": [
+      "No hash change for KEEP records",
+      "No new orphans across linked transaction collections",
+      "Bank/cost/stock deltas explainable by removed sources only",
+      "Settings/users/roles/permissions/currencies/numbering hashes unchanged"
+    ],
+    "rebuild_or_invalidation_functions_only_if_deletion_is_approved": [
+      "cache.report_cache.invalidate_company(company_id)",
+      "materialization.rebuild_range(company_id, from_date, to_date)",
+      "materialized_changes.on_source_change(...) for affected source modules"
+    ],
+    "note": "This script did not execute any invalidation/rebuild; it only lists required calls post-approved deletion."
+  },
+  "tests_requiring_fixture_update_after_approved_cleanup": [
+    "/app/backend/tests/test_iteration152_payroll_story.py",
+    "/app/memory/PHAUD151_EVIDENCE_AMENDMENT.md",
+    "/app/test_reports/phaud151_payroll_manifest.json"
+  ],
+  "artifact_links": {
+    "main_report": "/app/test_reports/cleanup160_inventory.json",
+    "keep_json": "/app/test_reports/cleanup160_keep.json",
+    "keep_csv": "/app/test_reports/cleanup160_keep.csv",
+    "delete_json": "/app/test_reports/cleanup160_delete_candidates.json",
+    "delete_csv": "/app/test_reports/cleanup160_delete_candidates.csv",
+    "protected_json": "/app/test_reports/cleanup160_protected.json",
+    "protected_csv": "/app/test_reports/cleanup160_protected.csv"
+  },
+  "warnings": [
+    "DELETE_CANDIDATE classification is intentionally conservative; unknown collections remain PROTECTED.",
+    "Cross-tenant and protected-config references are never suggested for deletion.",
+    "This is a dry-run inventory only; no database mutation was performed."
+  ]
+}

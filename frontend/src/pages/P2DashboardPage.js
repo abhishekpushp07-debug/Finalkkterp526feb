@@ -61,18 +61,18 @@ const P2DashboardPage = () => {
   const tiles = data?.tiles || {};
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="p2-dashboard-page">
-      <div className="flex items-center justify-between">
+    <div className="min-h-screen w-full min-w-0 max-w-full p-4 sm:p-6 space-y-5" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="p2-dashboard-page">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-rose-600 to-pink-700">
             <FileText className="w-6 h-6 text-white" />
           </div>
           <div>
             <h1 className="text-2xl font-bold text-slate-900">P2 — Commission Deals</h1>
-            <p className="text-sm text-slate-500">GST bill commission tracking &amp; receivables</p>
+            <p className="text-sm text-slate-500">Commercial amounts, withheld commission &amp; collections</p>
           </div>
         </div>
-        <Button disabled onClick={() => navigate('/p2/new')} className="bg-rose-600 hover:bg-rose-700" data-testid="new-deal-btn">
+        <Button onClick={() => navigate('/p2/new')} className="bg-rose-600 hover:bg-rose-700" data-testid="new-deal-btn">
           <Plus className="w-4 h-4 mr-2" />New Deal
         </Button>
       </div>

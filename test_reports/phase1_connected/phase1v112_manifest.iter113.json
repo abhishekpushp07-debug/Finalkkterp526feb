@@ -155,7 +155,10 @@
       "d357cf78-cad6-4c14-ac88-1ecc0b7a924c",
       "4c61f536-3c37-49d9-9e64-0b5f5f914039",
       "d60e5629-7668-44ec-b4d5-c787f11682c8",
-      "764466d4-fb30-4475-b741-b8d3e238f35b"
+      "764466d4-fb30-4475-b741-b8d3e238f35b",
+      "8c628c17-60f2-484b-a863-94c76580354e",
+      "768eb0a5-1efb-40cc-bb53-41de20dc8950",
+      "4ce31826-d851-46f6-87ef-08134ba12455"
     ],
     "payments": [
       "76fee73e-8573-4e0b-802c-ba9e005ece35",
@@ -205,7 +208,8 @@
       "9d8d2f56-0585-4f13-84c7-fa6d11ce190c",
       "f202dfeb-a1fc-4320-b9a8-8007aba5b55c",
       "7717fab3-7ace-48f9-8775-86a16e27ef8c",
-      "a355fd93-c752-4b3a-a469-0a6c8cab040d"
+      "a355fd93-c752-4b3a-a469-0a6c8cab040d",
+      "3d7068b0-012c-4e39-ba49-a2acbb6cc8eb"
     ],
     "site_transfers": [
       "bafa3340-7bca-4794-8d3f-fcb98e8eb712",
@@ -244,7 +248,8 @@
       "a28e89da-9caf-4d37-a1a9-0ff9ef996ef4",
       "a3910ed6-c709-4f16-b471-fdc96a865604",
       "30c6f5d2-8a3b-43ed-a8de-b125a77a3240",
-      "fe5229be-5ac9-48a6-bc30-50f26942f781"
+      "fe5229be-5ac9-48a6-bc30-50f26942f781",
+      "f8782adb-f8f0-4d0c-b684-cce0baf15768"
     ],
     "consumptions": [
       "57454303-665e-4e01-b8b7-15b5a3f999c4",
@@ -283,7 +288,8 @@
       "f99ecf88-b7b8-4aaa-85f4-50ee46a42469",
       "a4cf0fbf-5f10-48c4-a9ad-9a31aad323d6",
       "52e9072e-6b55-47b9-932f-5eae65b4d334",
-      "5e95566d-b271-4387-8c4b-f59c18bcd739"
+      "5e95566d-b271-4387-8c4b-f59c18bcd739",
+      "16994c47-9419-4e60-9d9a-acb29c35fda3"
     ],
     "bank_accounts": [
       "dda70fcc-504a-45d8-ac1b-7bc6ec5d2736",

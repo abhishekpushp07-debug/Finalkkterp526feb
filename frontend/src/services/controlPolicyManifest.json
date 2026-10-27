@@ -3006,12 +3006,12 @@
     "line": 106,
     "code": "onClick={load}"
   },
-  "pages/FDPage.js:FDPage:Button:a415615a78f1": {
+  "pages/FDPage.js:FDPage:Button:615e3a0f3973": {
     "action": "edit",
     "file": "pages/FDPage.js",
     "owner": "FDPage",
     "line": 122,
-    "code": "onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.principal_amount) })); }}"
+    "code": "onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }}"
   },
   "pages/FDPage.js:FDPage:form:35593b5f306b": {
     "action": "write",

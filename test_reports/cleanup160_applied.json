@@ -1,0 +1,41 @@
+{
+  "status": "applied",
+  "scope": {
+    "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+    "company_code": "XX0000"
+  },
+  "plan_sha256": "6b105febb0ce571081a82f6bc764ee29b2c49ecb129a7b16d85fc236629bab64",
+  "deleted_by_collection": {
+    "bg_lien_events": 1,
+    "bg_master": 1,
+    "bills": 29,
+    "challans": 5,
+    "daily_summary": 154,
+    "expenses": 21,
+    "fd_cash_movements": 3,
+    "fd_income": 1,
+    "fd_master": 1,
+    "govt_receipt_events": 5,
+    "govt_receipts": 8,
+    "inventory_stock": 5,
+    "loan_disbursements_v2": 11,
+    "loan_payments_v2": 21,
+    "loan_schedule_v2": 223,
+    "loans_v2": 12,
+    "parties": 1,
+    "payments": 70,
+    "salary_payments": 18,
+    "salary_slips": 9,
+    "salary_staff": 1,
+    "staff_advance_settlements": 1,
+    "staff_advances": 1,
+    "stock_transactions": 32
+  },
+  "deleted_total": 634,
+  "unchanged_existing_records": 16507,
+  "new_dangling_references": 0,
+  "local_recovery_copy": "/app/.cleanup-snapshots/cleanup160-6b105febb0ce571081a82f6bc764ee29b2c49ecb129a7b16d85fc236629bab64.json",
+  "off_server_backup": false,
+  "finished_at": "2026-10-27T10:04:12.040246+00:00",
+  "command_id": "328edc39582142651b993a664c6a4c8cb38fd3124c2e4e487367cbc2ca447c5e"
+}

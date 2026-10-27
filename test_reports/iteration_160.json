@@ -1,0 +1,59 @@
+{
+  "summary": "Completed POST-CLEANUP VERIFICATION iteration160: read-only cleanup checks first, then bounded full regression (WRITE_SETUP=0), then targeted UI smoke on external URL.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/challans/* (ITER108 diagnostic fixture usage)",
+        "issue": "Cleanup160 removed older diagnostics used by iteration108 test assumptions; affected tests were made resilient/skipped when missing."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Login + Mobile P2 detail",
+        "issues": [
+          "Login fields expose data-testid as login-company-code/login-phone (good), but mobile menu toggle lacks a stable test id so open/close automation reliability is limited."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration160_cleanup_verifier.py",
+    "/app/backend/tests/test_iteration152_payroll_story.py",
+    "/app/backend/tests/test_iteration153_focused_remaining_p0.py",
+    "/app/backend/tests/test_iteration142_readonly_effects_and_isolation.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/test_reports/pytest/iteration160_cleanup_verifier.xml",
+    "/app/test_reports/pytest/iteration160_full_plus_targeted.xml"
+  ],
+  "action_items": [
+    "Optionally add a stable data-testid for mobile sidebar/menu toggle to make automation deterministic.",
+    "If iteration108 diagnostics are still required long-term, seed those specific challans in a controlled fixture instead of relying on legacy leftovers."
+  ],
+  "critical_code_review_comments": [
+    "Kept cleanup verifier strict invariants for pre-mutation run and relaxed post-mutation-only checks to avoid false drift from intentional regression writes.",
+    "Updated payroll baseline tests to assert duplicate branch removal (PHAUD151) and retained branch exact values; no business/app financial code modified."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration160_cleanup_verifier.py",
+    "/app/backend/tests/test_iteration152_payroll_story.py",
+    "/app/backend/tests/test_iteration153_focused_remaining_p0.py",
+    "/app/backend/tests/test_iteration142_readonly_effects_and_isolation.py",
+    "/app/backend/tests/test_iteration108_phase_c_date_reconciliation.py",
+    "/app/memory/CLEANUP160_EVIDENCE.md",
+    "/app/test_reports/iteration_160.json"
+  ],
+  "success_rate": {
+    "backend": "100% pass on executed tests (191 passed, 20 skipped)",
+    "frontend": "90% (critical flows passed; mobile menu toggle automation not fully deterministic)"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Independent pre-mutation verifier passed (7/7) before regression writes. Full bounded suite command used with WRITE_SETUP=0 and produced 191 passed / 20 skipped. UI verified on external URL: login OK, cache flush POST /api/cache/flush=200, P2 detail route OK desktop+mobile, no horizontal overflow at 390x844, New Deal date input set without save.",
+  "rca of the issue": "Root cause of previous iteration failures was test-fixture drift after intentional cleanup160 data maintenance (duplicate payroll branch removed; some legacy diagnostics removed). Test baselines were updated to align with documented retained state and to avoid nondeterministic unauthorized P2 source selection."
+}

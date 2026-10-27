@@ -1,0 +1,42 @@
+{
+  "story": "PHAUD159",
+  "company_code": "XX0000",
+  "company_id": "014a960f-19ad-41ef-9348-f27d67d563a1",
+  "write_setup_initialized": true,
+  "trial_tag": "PHAUD159-931bfb30",
+  "write_setup": 1,
+  "frozen_expected_numbers": {
+    "gross": 20000.0,
+    "commission_flat": 15000.0,
+    "net_receivable": 5000.0,
+    "bank_opening": 1000.0,
+    "bank_after_partial": 3000.0,
+    "bank_after_final": 6000.0,
+    "receipt_amounts": [
+      2000.0,
+      3000.0
+    ]
+  },
+  "operation_keys": {
+    "create_supplier": "PHAUD159-931bfb30-supplier",
+    "create_bank": "PHAUD159-931bfb30-bank",
+    "ui_main_notes": "PHAUD159-931bfb30-MAIN"
+  },
+  "ids": {
+    "supplier_id": "dd8f64da-89ec-4641-ae60-830107be360c",
+    "bank_id": "6a5fee23-ce78-476d-9091-d889fd3623bf",
+    "office_site_id": "f2fb4f4b-ba53-40f0-8b0a-103cae0fc272",
+    "deal_id": "1e7e63d7-3f09-4418-89f8-81be478f1938"
+  },
+  "observed": {
+    "request_idempotency_keys": [
+      "706c6fd07c1d51ccebc1a9abc7fafaaea0448d7521400d58dbcf5804026c3484",
+      "ce1bd67cfcb4e6b6e470644aeb4b10d5ae5f108645ade9621b32e95493c1fafd",
+      "44672e1a619f379a33200e9f6e380655451426668beec3c80c443f195fe6c35e"
+    ],
+    "receipt_ids": [
+      "fb8bfc78-bb29-4c21-8ea4-d4709a3ad65a",
+      "9c2be972-3ae4-48e3-afbd-3f6d3ec9b81d"
+    ]
+  }
+}

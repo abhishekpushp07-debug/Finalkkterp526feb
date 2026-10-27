@@ -813,7 +813,7 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
     from source_corrections import recheck_update
     if before.get("equipment_id") and not request.equipment_id:
         raise HTTPException(409, "A linked equipment charge cannot silently lose its source reference")
-    equipment_fields = await equipment_charge_fields(request, user)
+    equipment_fields = await equipment_charge_fields(request, user, previous=before)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     update_data = {"expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}

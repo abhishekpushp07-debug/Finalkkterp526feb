@@ -419,7 +419,13 @@ def test_03_known_source_links_receipt_fuel_salary_loan_fd_bg_p2(owner_session, 
     # happens to return first. This test must not broaden the employee's sites.
     fd_child = mongo.fd_cash_movements.find_one({"company_id": fx["company_id"], "site_id": {"$in": [SITE_A, SITE_B]}}, {"_id": 0, "id": 1, "fd_id": 1})
     bg_child = mongo.bg_charges.find_one({"company_id": fx["company_id"], "site_id": {"$in": [SITE_A, SITE_B]}}, {"_id": 0, "id": 1, "bg_id": 1})
-    p2_child = mongo.p2_receipts.find_one({"company_id": fx["company_id"]}, {"_id": 0, "id": 1, "p2_deal_id": 1})
+    p2_child = mongo.p2_receipts.find_one(
+        {
+            "company_id": fx["company_id"],
+            "site_id": {"$in": [SITE_A, SITE_B]},
+        },
+        {"_id": 0, "id": 1, "p2_deal_id": 1},
+    )
     assert fd_child and bg_child
     fd_row = mongo.fd_master.find_one({"company_id": fx["company_id"], "id": fd_child["fd_id"]}, {"_id": 0, "id": 1})
     bg_row = mongo.bg_master.find_one({"company_id": fx["company_id"], "id": bg_child["bg_id"]}, {"_id": 0, "id": 1})
@@ -427,14 +433,31 @@ def test_03_known_source_links_receipt_fuel_salary_loan_fd_bg_p2(owner_session, 
     if p2_child:
         p2_row = mongo.p2_deals.find_one({"company_id": fx["company_id"], "id": p2_child["p2_deal_id"]}, {"_id": 0, "id": 1})
     if not p2_row:
-        p2_row = mongo.p2_deals.find_one({"company_id": fx["company_id"]}, {"_id": 0, "id": 1})
+        p2_row = mongo.p2_deals.find_one(
+            {"company_id": fx["company_id"], "office_site_id": {"$in": [SITE_A, SITE_B]}},
+            {"_id": 0, "id": 1},
+        )
     assert fd_row and bg_row
 
     fd = _request(employee_session, "GET", "/api/global-audit/effects", params={"module": "fd_master", "record_id": fd_row["id"]}, expected=200).json()
     bg = _request(employee_session, "GET", "/api/global-audit/effects", params={"module": "bg_master", "record_id": bg_row["id"]}, expected=200).json()
     p2 = None
     if p2_row:
-        p2 = _request(employee_session, "GET", "/api/global-audit/effects", params={"module": "p2_deals", "record_id": p2_row["id"]}, expected=200).json()
+        p2_resp = _request(
+            employee_session,
+            "GET",
+            "/api/global-audit/effects",
+            params={"module": "p2_deals", "record_id": p2_row["id"]},
+            expected=200,
+        )
+        p2 = p2_resp.json()
+    else:
+        # The retained159 deal belongs to Office, not these assigned sites.
+        # Prove denial explicitly rather than accepting either200or403.
+        excluded = mongo.p2_deals.find_one({'company_id': fx['company_id']}, {'_id': 0, 'id': 1})
+        if excluded:
+            _request(employee_session, 'GET', '/api/global-audit/effects',
+                     params={'module': 'p2_deals', 'record_id': excluded['id']}, expected=403)
 
     assert any(r.get("id") == fd_child["id"] for r in _find_group(fd, "fd_cash_movements").get("rows", []))
     assert any(r.get("id") == bg_child["id"] for r in _find_group(bg, "bg_charges").get("rows", []))

@@ -1,0 +1,28 @@
+{
+  "case": "Scoped preview test-data cleanup",
+  "company_code": "XX0000",
+  "initial_removed_records": 634,
+  "initial_removed_source_and_dependency_records": 480,
+  "invalidated_derived_cache_records": 154,
+  "verification_run_residue_removed_separately": 36,
+  "stock_preimages_restored_after_verification": 4,
+  "new_nonhistory_business_rows_remaining": 0,
+  "held_company_locks": 0,
+  "formulas_changed": false,
+  "credentials_changed": false,
+  "production_changed": false,
+  "local_recovery_copy": true,
+  "off_server_backup_active": false,
+  "full_agent_run": {"passed": 191, "skipped": 20, "failed": 0, "note": "Before main fixed excessive PhaseC skipping and removed test-created residue; do not sum with final focused results."},
+  "final_focused_rerun": {"passed": 36, "skipped": 8, "failed": 0, "xml": "/app/test_reports/pytest/iteration160_final_readonly.xml"},
+  "main_corrections": [
+    "Restored seven retained JO2026 checks previously skipped because unrelated deleted XX diagnostic rows were absent",
+    "Reference verifier now examines all live fields instead of projecting only id",
+    "Protected financial and effective-permission values compared against exact original preimages despite legitimate monotonic test metadata changes",
+    "Old material-write tests require explicit opt-in; their new disposable trials and stock effects removed coherently",
+    "Existing mobile menu test IDs verified through two normal open-close cycles; no UI defect or code change"
+  ],
+  "ui": {"desktop": "1920x800 PASS", "mobile": "390x844 PASS", "horizontal_overflow": false, "log": "/root/.emergent/automation_output/20261027_102745_23978d023559/console_20261027_102745.log"},
+  "pending": ["Broader Phase2 report catalogue reconciliation", "Original supporting evidence remains separate from financial traceability", "UPI/cash/multi-bank collection UI acceptance", "Measured 2000-user capacity", "Private storage and off-server backups inactive"],
+  "mocking": "Cleanup and business APIs REAL. Historical controlled failure-injection tests only are MOCKED."
+}

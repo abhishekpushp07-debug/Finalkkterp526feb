@@ -1,0 +1,79 @@
+{
+  "summary": "Executed iteration159 backend+frontend verification with real public URL flow. Completed one real P2 journey (gross 20000, flat commission 15000, receipts 2000+3000, CLOSED) and produced manifest + screenshots + JUnit. Bounded regression rerun (iteration158 bundle + new targeted test) had 1 failure.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/p2/deals",
+        "issue": "Create-deal returned 400 \"No Office Site found. Create one first.\" for existing XX0000 until an office site fixture was created; this blocks ordinary P2 workflow for that tenant.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/global-audit/effects?module=p2_deals&record_id=<id>",
+        "issue": "Bounded full regression failed in test_iteration142_readonly_effects_and_isolation::test_03 with 403 \"Source record is outside assigned sites\" after new P2 fixture exists; test picks unscoped first p2_receipt row.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "P2DealFormPage",
+        "issue": "Initial create attempt failed with backend 400 when date was in browser-formatted style (10/27/2026). Flow only succeeded when explicitly setting ISO date (2026-10-27).",
+        "selector": "[data-testid='deal-date']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "P2 create + receipts",
+        "issue": "Second receipt was intended as UPI in UI run, but persisted mode remained bank in API response; requires deterministic UI-mode validation check.",
+        "affected_selectors": [
+          "[data-testid='receipt-mode']",
+          "[data-testid='submit-receipt-btn']"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "P2 mobile (390x844)",
+        "issues": [
+          "No horizontal overflow observed after resize and fresh mobile load.",
+          "No persistent sidebar/nav ghost observed in settled screenshots."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration159_p2_unblock.py",
+    "/app/test_reports/phaud159_manifest.json",
+    "/app/test_reports/pytest/iteration159_setup.xml",
+    "/app/test_reports/pytest/iteration159_targeted.xml",
+    "/app/test_reports/pytest/iteration159_full_plus_targeted.xml"
+  ],
+  "action_items": [
+    "Ensure XX0000 (or required tenant baseline) has valid Office Site without manual fixture creation for normal P2 onboarding.",
+    "Harden P2 deal date input serialization to always send YYYY-MM-DD irrespective of browser locale display.",
+    "Stabilize iteration142 source-link test selection (scope p2 row by authorized site/tag) to avoid false-fail from new legitimate fixtures.",
+    "Verify receipt mode persistence (UPI vs bank) with deterministic selector/assertion path."
+  ],
+  "critical_code_review_comments": [
+    "P2 create depends on office-site presence but UX has no guided remediation path before submit; this becomes a hard workflow blocker.",
+    "Existing readonly isolation test (iteration142) uses first matching p2 receipt in company scope; fixture growth can make it non-deterministic.",
+    "P2 flow still logs occasional ResizeObserver warning in browser console during receipt operations (non-blocking but noisy)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration159_p2_unblock.py",
+    "/app/test_reports/phaud159_manifest.json",
+    "/app/test_reports/iteration_159.json"
+  ],
+  "success_rate": {
+    "backend": "192 passed / 1 failed / 11 skipped (full+targeted bundle); targeted iteration159 checks 5/5 passed",
+    "frontend": "Critical P2 save->partial->closed flow passed after explicit ISO-date entry"
+  },
+  "seed_data_creation": "Created dedicated PHAUD159 supplier, dedicated PHAUD159 bank (opening 1000), one P2 deal and two receipts, plus an XX0000 office-site fixture required to unblock P2 creation.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/test_reports/phaud159_manifest.json (trial_tag PHAUD159-931bfb30). Deal id=1e7e63d7-3f09-4418-89f8-81be478f1938; receipts fb8bfc78-bb29-4c21-8ea4-d4709a3ad65a and 9c2be972-3ae4-48e3-afbd-3f6d3ec9b81d. UI evidence in /app/test_reports/artifacts_iter159_ui_retry2/. Bounded suite failure is only iteration142 test_03.",
+  "rca of the issue": "RCA1: /api/p2/deals requires office_site_id via _get_office_site; XX0000 lacked any office site, so create returned 400 and blocked workflow. RCA2: date sent in non-ISO style triggers validate_period failure (Invalid ledger date range). RCA3: regression failure is test selection fragility—iteration142 fetches first company p2 receipt/deal without deterministic site scoping, now colliding with newly created legitimate P2 fixture and returning expected 403 for scoped employee."
+}

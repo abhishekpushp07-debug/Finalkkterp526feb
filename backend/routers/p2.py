@@ -1,6 +1,6 @@
 """
-Legacy P2 historical records. Financial totals are not commercial-source proof.
-Unsupported new financial writes fail closed pending genuine source validation.
+P2 commercial-deal bookkeeping. Supporting evidence review is non-blocking;
+declared deals and actual collections do not generate tax invoices or tax credits.
 
 Rules:
 - Commission = Office Site expense → company P&L overhead, NOT execution site profit
@@ -8,16 +8,21 @@ Rules:
 - Receipts reduce pending; auto-close when pending = 0
 """
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from typing import Optional, List
+from pydantic import BaseModel, Field, field_validator
+from typing import Optional, List, Literal
+from decimal import Decimal
 from datetime import datetime, timezone
 from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
 from financial_access import p2_access
-from p2_source_evidence import source_evidence, require_supported_commercial_source
+from p2_source_evidence import source_evidence
 from source_corrections import SourceCorrection
+from supplier_settlement import money
+from payment_sources import payment_bank
+from ledger_periods import validate_period
+from transaction_queries import assert_site_access
 
 router = APIRouter(prefix="/api/p2", tags=["P2"], dependencies=[Depends(p2_access)])
 
@@ -29,21 +34,58 @@ router = APIRouter(prefix="/api/p2", tags=["P2"], dependencies=[Depends(p2_acces
 class P2DealCreate(BaseModel):
     deal_date: str
     counterparty_party_id: str
-    bill_amount: float
-    commission_type: str = "PERCENT"  # PERCENT | FLAT
-    commission_rate_or_amount: float = 3.0
+    bill_amount: float = Field(gt=0, allow_inf_nan=False)
+    commission_type: Literal["PERCENT", "FLAT"] = "PERCENT"
+    commission_rate_or_amount: float = Field(default=3.0, ge=0, allow_inf_nan=False)
     notes: Optional[str] = None
     attachment: Optional[str] = None
+
+    @field_validator("deal_date")
+    @classmethod
+    def valid_date(cls, value):
+        validate_period(value, value)
+        return value
+
+    @field_validator("bill_amount")
+    @classmethod
+    def paise(cls, value):
+        if money(value) != value:
+            raise ValueError("Amount must use at most two decimal places")
+        return value
 
 
 class P2ReceiptCreate(BaseModel):
     p2_deal_id: str
     receipt_date: str
-    amount_received: float
-    mode: str = "bank"  # bank | upi | cash
+    amount_received: float = Field(gt=0, allow_inf_nan=False)
+    mode: Literal["bank", "upi", "cash"] = "bank"
     bank_account_id: Optional[str] = None
     reference_no: Optional[str] = None
     remarks: Optional[str] = None
+
+    @field_validator("receipt_date")
+    @classmethod
+    def valid_date(cls, value):
+        validate_period(value, value)
+        return value
+
+    @field_validator("amount_received")
+    @classmethod
+    def paise(cls, value):
+        if money(value) != value:
+            raise ValueError("Amount must use at most two decimal places")
+        return value
+
+
+class P2DealResponse(BaseModel):
+    message: str
+    deal: dict
+
+
+class P2ReceiptResponse(BaseModel):
+    message: str
+    receipt: dict
+    deal_status: dict
 
 
 # ═══════════════════════════════════════
@@ -65,36 +107,37 @@ async def _get_office_site(company_id: str):
 
 async def _recalc_deal(deal_id: str, company_id: str):
     """Recalculate deal received/pending totals."""
-    receipts = await db.p2_receipts.find(
-        {"p2_deal_id": deal_id, "company_id": company_id}, {"_id": 0, "amount_received": 1}
-    ).to_list(None)
-    received = sum(r.get("amount_received", 0) for r in receipts)
+    receipts = await db.p2_receipts.aggregate([
+        {"$match": {"p2_deal_id": deal_id, "company_id": company_id}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount_received"}}},
+        {"$project": {"_id": 0, "total": 1}}], maxTimeMS=10000).to_list(1)
+    received = money(receipts[0]["total"] if receipts else 0)
 
     deal = await db.p2_deals.find_one({"id": deal_id, "company_id": company_id}, {"_id": 0})
     if not deal:
         return
     net = deal.get("net_receivable_amount", 0)
-    pending = net - received
+    pending = money(net - received)
     new_status = deal.get("status", "OPEN")
     if pending <= 0 and new_status == "OPEN":
         new_status = "CLOSED"
 
-    await db.p2_deals.update_one({"id": deal_id}, {"$set": {
+    await db.p2_deals.update_one({"id": deal_id, "company_id": company_id}, {"$set": {
         "received_total": received,
         "pending_amount": max(0, pending),
+        "over_received_amount": money(max(0, received - net)),
         "status": new_status,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }})
-    return {"received": received, "pending": max(0, pending), "status": new_status}
+    return {"received": received, "pending": max(0, pending), "over_received_amount": money(max(0, received - net)), "status": new_status}
 
 
 # ═══════════════════════════════════════
 # DEAL CRUD
 # ═══════════════════════════════════════
 
-@router.post("/deals")
+@router.post("/deals", response_model=P2DealResponse)
 async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user)):
-    require_supported_commercial_source()
     cid = user["company_id"]
     if req.bill_amount <= 0:
         raise HTTPException(status_code=400, detail="Bill amount must be positive")
@@ -110,13 +153,18 @@ async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user))
     office = await _get_office_site(cid)
     if not office:
         raise HTTPException(status_code=400, detail="No Office Site found. Create one first.")
+    assert_site_access(user, office["id"])
 
     # Compute commission
     if req.commission_type == "PERCENT":
-        commission = round(req.bill_amount * req.commission_rate_or_amount / 100, 2)
+        commission = money(Decimal(str(req.bill_amount)) * Decimal(str(req.commission_rate_or_amount)) / Decimal(100))
     else:
-        commission = req.commission_rate_or_amount
-    net_receivable = req.bill_amount - commission
+        commission = money(req.commission_rate_or_amount)
+        if commission != req.commission_rate_or_amount:
+            raise HTTPException(400, "Commission amount must use at most two decimal places")
+    if commission > req.bill_amount or (req.commission_type == "PERCENT" and req.commission_rate_or_amount > 100):
+        raise HTTPException(400, "Withheld commission cannot exceed the gross receivable")
+    net_receivable = money(req.bill_amount - commission)
 
     deal_no = await get_next_number(cid, "p2_deal", "P2")
     now = datetime.now(timezone.utc).isoformat()
@@ -135,9 +183,10 @@ async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user))
         "net_receivable_amount": net_receivable,
         "received_total": 0,
         "pending_amount": net_receivable,
+        "over_received_amount": 0,
         "office_site_id": office["id"],
         "office_site_name": office["name"],
-        "status": "OPEN",
+        "status": "OPEN" if net_receivable else "CLOSED",
         "notes": req.notes,
         "attachment": req.attachment,
         "checked_status": "unchecked",
@@ -146,7 +195,7 @@ async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user))
         "created_at": now,
         "updated_at": now,
     }
-    await db.p2_deals.insert_one(deal)
+    await db.p2_deals.insert_one(dict(deal))
 
     # Create commission expense (Office Site expense for profit engine)
     expense_id = str(uuid.uuid4())
@@ -172,12 +221,12 @@ async def create_deal(req: P2DealCreate, user: dict = Depends(get_current_user))
         "created_at": now,
         "updated_at": now,
     }
-    await db.p2_expenses.insert_one(expense)
+    await db.p2_expenses.insert_one(dict(expense))
 
     await create_audit_log(cid, "p2_deal", deal["id"], "create", user["id"], user["name"],
                            after_data={"deal_no": deal_no, "party": party.get("name"), "bill": req.bill_amount, "commission": commission})
 
-    return {"message": "P2 deal created", "deal": serialize_doc(deal)}
+    return {"message": "P2 deal created", "deal": {**deal, "source_validation": source_evidence(deal)}}
 
 
 @router.get("/deals")
@@ -225,7 +274,7 @@ async def get_deal(deal_id: str, user: dict = Depends(get_current_user)):
 @router.post("/deals/{deal_id}/cancel")
 async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user), request: Optional[SourceCorrection] = None):
     if request is None:
-        require_supported_commercial_source()
+        raise HTTPException(400, "Cancellation needs its effective date and reason; use Cancel on the deal")
     cid = user["company_id"]
     deal = await db.p2_deals.find_one({"id": deal_id, "company_id": cid}, {"_id": 0})
     if not deal:
@@ -240,9 +289,8 @@ async def cancel_deal(deal_id: str, user: dict = Depends(get_current_user), requ
 # RECEIPTS
 # ═══════════════════════════════════════
 
-@router.post("/receipts")
+@router.post("/receipts", response_model=P2ReceiptResponse)
 async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_user)):
-    require_supported_commercial_source()
     cid = user["company_id"]
     if req.amount_received <= 0:
         raise HTTPException(status_code=400, detail="Amount must be positive")
@@ -250,13 +298,20 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
     deal = await db.p2_deals.find_one({"id": req.p2_deal_id, "company_id": cid}, {"_id": 0})
     if not deal:
         raise HTTPException(status_code=404, detail="Deal not found")
+    assert_site_access(user, deal.get("office_site_id"))
     if deal["status"] == "CANCELLED":
-        raise HTTPException(status_code=400, detail="Cannot add receipt to cancelled deal")
+        raise HTTPException(status_code=409, detail="A cancelled deal cannot accept collections")
+    validate_period(deal["deal_date"], req.receipt_date)
+    await payment_bank(user, req.mode == "cash", req.bank_account_id)
 
     # Check over-receipt
-    current_received = deal.get("received_total", 0)
-    net = deal.get("net_receivable_amount", 0)
-    if current_received + req.amount_received > net and not user.get("is_admin"):
+    actual = await db.p2_receipts.aggregate([
+        {"$match": {"company_id": cid, "p2_deal_id": deal["id"]}},
+        {"$group": {"_id": None, "amount": {"$sum": "$amount_received"}}},
+        {"$project": {"_id": 0, "amount": 1}}], maxTimeMS=10000).to_list(1)
+    current_received = money(actual[0]["amount"] if actual else 0)
+    net = money(deal.get("net_receivable_amount", 0))
+    if money(current_received + req.amount_received) > net and not user.get("is_admin"):
         raise HTTPException(status_code=400, detail=f"Over-receipt blocked. Net receivable: {net}, already received: {current_received}, trying: {req.amount_received}")
 
     receipt_no = await get_next_number(cid, "p2_receipt", "P2R")
@@ -280,7 +335,7 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
         "created_at": now,
         "updated_at": now,
     }
-    await db.p2_receipts.insert_one(receipt)
+    await db.p2_receipts.insert_one(dict(receipt))
 
     # Recalculate deal totals
     result = await _recalc_deal(req.p2_deal_id, cid)
@@ -288,7 +343,7 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
     await create_audit_log(cid, "p2_receipt", receipt["id"], "create", user["id"], user["name"],
                            after_data={"deal": deal.get("deal_no"), "amount": req.amount_received})
 
-    return {"message": "Receipt recorded", "receipt": serialize_doc(receipt), "deal_status": result}
+    return {"message": "Receipt recorded", "receipt": receipt, "deal_status": result}
 
 
 @router.get("/receipts")

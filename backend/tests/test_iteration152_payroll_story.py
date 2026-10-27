@@ -192,18 +192,20 @@ def test_03_ledger_bank_homekpi_profit_csv_and_audit(story_ctx):
     jan_bank = req(owner, "GET", "/api/reports/bank-book", 200, params={"bank_account_id": ids["bank_id"], "from_date": "2028-01-01", "to_date": "2028-01-31"}).json()["banks"][0]
     feb_bank = req(owner, "GET", "/api/reports/bank-book", 200, params={"bank_account_id": ids["bank_id"], "from_date": "2028-02-01", "to_date": "2028-02-29"}).json()["banks"][0]
     assert _money(jan_bank.get("opening_balance")) == 1000.0
-    # Two independently paid diagnostic staff (setup error, NOT bank duplicate
-    # booking). Verify both exact sources, not merely the observed new balance.
-    assert _money(jan_bank.get("closing_balance")) == 1000 - 40 - 40
-    assert _money(feb_bank.get("opening_balance")) == 920.0
-    assert _money(feb_bank.get("closing_balance")) == 799.98
-    assert jan_bank["source_totals"] == {"payments": {"debit": 80.0, "transactions": 2}}
-    assert feb_bank["source_totals"]["payments"] == {"debit": 120.02, "transactions": 2}
+    # Cleanup160 removed the duplicate first-branch diagnostics; only the primary
+    # retained payroll branch must remain.
+    assert _money(jan_bank.get("closing_balance")) == 960.0
+    assert _money(feb_bank.get("opening_balance")) == 960.0
+    assert _money(feb_bank.get("closing_balance")) == 899.99
+    assert jan_bank["source_totals"] == {"payments": {"debit": 40.0, "transactions": 1}}
+    assert feb_bank["source_totals"]["payments"] == {"debit": 60.01, "transactions": 1}
     native = list(mongo.salary_payments.find({"company_id": story_ctx["company_id"], "bank_account_id": ids["bank_id"]}, {"_id": 0}))
-    assert {p["id"] for p in native} == {"64382536-8fc9-4130-bd4f-f6684557327b", "fe228854-38d8-4bd2-a9a5-d0012d470fce", story_ctx["source_ids"]["salary_payment_40_id"], story_ctx["source_ids"]["salary_payment_60_01_id"]}
-    prior_slip = req(owner, "GET", "/api/salary-v2/slips/566fdcdd-64b3-4729-8426-fd5b278b2e26", 200).json()["slip"]
-    assert prior_slip["salary_cost"] == prior_slip["paid_amount"] == 100.01
-    assert prior_slip["balance"] == 0
+    assert {p["id"] for p in native} == {story_ctx["source_ids"]["salary_payment_40_id"], story_ctx["source_ids"]["salary_payment_60_01_id"]}
+
+    # Removed duplicate first-branch IDs must be absent after cleanup.
+    assert mongo.parties.count_documents({"company_id": story_ctx["company_id"], "id": "9b32099a-2af9-4986-8665-ba8d95b465bc"}) == 0
+    assert mongo.salary_staff.count_documents({"company_id": story_ctx["company_id"], "id": "9fd199aa-717a-408b-a4e5-38f5cc51a837"}) == 0
+    assert mongo.salary_slips.count_documents({"company_id": story_ctx["company_id"], "id": "566fdcdd-64b3-4729-8426-fd5b278b2e26"}) == 0
 
     jan_kpi = req(owner, "GET", "/api/salary-v2/home-kpis", 200, params={
         "staff_id": ids["staff_id"], "date_from": "2028-01-01", "date_to": "2028-01-31"
@@ -220,9 +222,9 @@ def test_03_ledger_bank_homekpi_profit_csv_and_audit(story_ctx):
     row_a = next((r for r in site_cost if r.get("site_id") == ids["site_a_id"]), None)
     row_b = next((r for r in site_cost if r.get("site_id") == ids["site_b_id"]), None)
     assert row_a and row_b
-    assert _money(row_a.get("total_cost")) == 100.00
-    assert _money(row_b.get("total_cost")) == 100.02
-    assert _money((row_a.get("total_cost") or 0) + (row_b.get("total_cost") or 0)) == 200.02
+    assert _money(row_a.get("total_cost")) == 50.00
+    assert _money(row_b.get("total_cost")) == 50.01
+    assert _money((row_a.get("total_cost") or 0) + (row_b.get("total_cost") or 0)) == 100.01
 
     profit_jan = req(owner, "GET", "/api/reports/financial/profitability", 200, params={"period": "custom", "from_date": "2028-01-01", "to_date": "2028-01-31"}).json()
     profit_feb = req(owner, "GET", "/api/reports/financial/profitability", 200, params={"period": "custom", "from_date": "2028-02-01", "to_date": "2028-02-29"}).json()
@@ -233,8 +235,8 @@ def test_03_ledger_bank_homekpi_profit_csv_and_audit(story_ctx):
     feb_a = next((r for r in site_rows_feb if r.get("site_name") == STORY["site_a_name"]), None)
     feb_b = next((r for r in site_rows_feb if r.get("site_name") == STORY["site_b_name"]), None)
     assert jan_a and jan_b and feb_a and feb_b
-    assert _money(jan_a.get("salary")) == 100.00
-    assert _money(jan_b.get("salary")) == 100.02
+    assert _money(jan_a.get("salary")) == 50.00
+    assert _money(jan_b.get("salary")) == 50.01
     assert _money(feb_a.get("salary")) == 0.0
     assert _money(feb_b.get("salary")) == 0.0
 
@@ -242,7 +244,7 @@ def test_03_ledger_bank_homekpi_profit_csv_and_audit(story_ctx):
     assert csv_resp.headers.get("content-type", "").startswith("text/csv")
     rows = list(csv.DictReader(io.StringIO(csv_resp.text)))
     staff_rows = [r for r in rows if r.get("Staff Name") == STORY["staff_party_name"]]
-    assert len(staff_rows) == 2  # retained first setup and second setup, same label
+    assert len(staff_rows) == 1
     assert all(_money(row.get("Gross")) == 100.01 for row in staff_rows)
 
     aud_slip = mongo.audit_logs.count_documents({"company_id": story_ctx["company_id"], "module_name": "salary_slips", "record_id": ids["jan_slip_id"], "action": "created", "audit_version": 2})

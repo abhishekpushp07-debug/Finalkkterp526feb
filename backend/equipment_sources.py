@@ -30,28 +30,34 @@ async def record_assignment(equipment, previous, user, effective_date=None, reas
         raise HTTPException(409, "Future assignment must not overwrite today's current site")
     scope = {"company_id": user["company_id"], "equipment_id": equipment["id"]}
     latest = await db.equipment_assignments.find_one(scope, {"_id": 0}, sort=[("effective_date", -1), ("created_at", -1)])
-    if latest and when <= latest["effective_date"]:
-        raise HTTPException(409, "Use a date after the recorded assignment; same-day historical attribution is ambiguous")
-    if await db.expenses.find_one({**scope, "expense_date": {"$gte": when}}, {"_id": 0, "id": 1}):
-        raise HTTPException(409, "Assignment would contradict existing dated equipment charges")
+    if latest and when < latest["effective_date"]:
+        raise HTTPException(409, "An earlier dated change cannot replace the current assignment; use its actual effective date")
     await db.equipment_assignments.insert_one({"id": str(uuid.uuid4()), **scope,
         "effective_date": when, "from_site_id": (previous or {}).get("current_site_id"),
         "site_id": equipment.get("current_site_id"), "created_by": user["id"], "reason": reason,
         "created_at": datetime.now(timezone.utc).isoformat(), "checked_status": "unchecked"})
 
 
-async def equipment_charge_fields(request, user):
+async def equipment_charge_fields(request, user, previous=None):
     if not request.equipment_id:
         return {"equipment_id": None, "equipment_assignment_id": None}
+    validate_period(request.expense_date, request.expense_date)
+    await valid_site(user, request.site_id)
+    if previous and all(previous.get(field) == getattr(request, field) for field in ("equipment_id", "site_id", "expense_date")):
+        # Amount/remarks edits must not silently adopt today's assignment.
+        return {key: previous[key] for key in ("equipment_id", "equipment_name", "equipment_assignment_id", "equipment_site_id", "equipment_attribution_basis") if key in previous}
     equipment = await db.equipment.find_one({"company_id": user["company_id"], "id": request.equipment_id, "status": "active"}, {"_id": 0})
     if not equipment:
         raise HTTPException(404, "Active company equipment not found")
     assignment = await db.equipment_assignments.find_one({"company_id": user["company_id"], "equipment_id": request.equipment_id,
         "effective_date": {"$lte": request.expense_date}}, {"_id": 0}, sort=[("effective_date", -1), ("created_at", -1)])
-    if not assignment:
-        raise HTTPException(409, "Dated equipment assignment unresolved; current site is not evidence of historic usage")
-    if assignment.get("site_id") != request.site_id:
-        raise HTTPException(409, "Charge site must match the equipment assignment on its transaction date")
-    assert_site_access(user, assignment["site_id"])
+    # Cost responsibility and equipment location need not be identical (Office
+    # overhead, transport, repairs). Preserve the user's authorized charge site;
+    # never invent historic location or move old costs when a machine moves.
+    assert_site_access(user, request.site_id)
+    if assignment and assignment.get("site_id"):
+        assert_site_access(user, assignment["site_id"])
     return {"equipment_id": equipment["id"], "equipment_name": equipment["name"],
-            "equipment_assignment_id": assignment["id"], "equipment_site_id": assignment["site_id"]}
+            "equipment_assignment_id": assignment["id"] if assignment else None,
+            "equipment_site_id": assignment.get("site_id") if assignment else None,
+            "equipment_attribution_basis": "recorded_assignment" if assignment and assignment.get("site_id") == request.site_id else "declared_charge_site"}

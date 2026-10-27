@@ -70,9 +70,13 @@ async def check_expected_links(user, module, source, deleted=False):
             await checks.exists("p2-original", "Original commission posting", "p2_expenses",
                                 {"p2_deal_id": sid, "amount": {"$gt": 0}}, ["finance.p2"])
     elif module == "expenses" and source.get("equipment_id"):
-        await checks.exists("equipment-assignment", "Dated equipment assignment source", "equipment_assignments",
-                            {"equipment_id": source["equipment_id"], "id": source.get("equipment_assignment_id"),
-                             "site_id": source["site_id"], "effective_date": {"$lte": source["expense_date"]}}, ["masters.equipment"])
+        if source.get("equipment_assignment_id"):
+            await checks.exists("equipment-assignment", "Dated equipment assignment source", "equipment_assignments",
+                                {"equipment_id": source["equipment_id"], "id": source["equipment_assignment_id"],
+                                 "site_id": source.get("equipment_site_id", source["site_id"]), "effective_date": {"$lte": source["expense_date"]}}, ["masters.equipment"])
+        else:
+            checks.checks.append({"key": "equipment-assignment-evidence", "title": "Historical equipment assignment", "status": "unresolved",
+                                 "message": "Historic assignment is not recorded. This charge retains its explicitly entered site; recording is not blocked."})
     elif module == "loans_v2":
         checks.checks.append({"key": "legacy-loan-opening", "title": "Legacy opening source", "status": "unresolved",
                              "message": "Recorded legacy balance retained; dated draw/interest correction needs reviewed opening sources. No cash movement inferred."})

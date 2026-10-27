@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DepositFundingField, DepositLossField } from '../components/access/SourceFields';
+import { loadBankOptions } from '../services/bankOptions';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -47,7 +48,7 @@ const FDPage = () => {
   };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { load(); api.get('/api/bank-accounts').then(r => setBanks(r.data.accounts || [])).catch(() => {}); }, []);
+  useEffect(() => { load(); loadBankOptions().then(setBanks).catch(() => toast.error('Bank accounts could not be loaded')); }, []);
 
   const createFD = async (e) => {
     e.preventDefault();
@@ -120,7 +121,7 @@ const FDPage = () => {
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
             { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
             { key: 'history', label: '', priority: 1, render: f => <GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /> },
-            { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.principal_amount) })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
+            { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
           ]}
           data={fds}
           testIdPrefix="fd"

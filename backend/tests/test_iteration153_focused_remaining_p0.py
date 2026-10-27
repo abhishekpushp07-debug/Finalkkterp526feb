@@ -231,8 +231,9 @@ async def test_03_budget_boundaries_actual_basis_and_recalc_override(sessions_an
 
     jan_prev, jan_today = await fetch_actuals(company_id, "salaries", None, "2028-01-01", "2028-03-01", "2028-01-31")
     feb_prev, feb_today = await fetch_actuals(company_id, "salaries", None, "2028-02-01", "2028-03-01", "2028-02-29")
-    assert _money(jan_prev) == 80.0 and _money(jan_today) == 0.0
-    assert _money(feb_prev) == 120.02 and _money(feb_today) == 0.0
+    # Cleanup160 removed duplicate payroll branch; actuals now follow single retained staff stream.
+    assert _money(jan_prev) == 40.0 and _money(jan_today) == 0.0
+    assert _money(feb_prev) == 60.01 and _money(feb_today) == 0.0
 
     assert budget_period("2028-12-01", "2029-01-10") == ("2028-12-01", "2028-12-31")
     assert budget_period("2028-02-01", "2028-02-01") == ("2028-02-01", None)
