@@ -1,0 +1,77 @@
+[
+  {
+    "params": {},
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    }
+  },
+  {
+    "params": {
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    }
+  },
+  {
+    "params": {
+      "to_date": "2026-04-30"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    }
+  },
+  {
+    "params": {
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "to_date": "2026-04-30"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    }
+  }
+]

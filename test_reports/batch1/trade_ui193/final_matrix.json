@@ -1,0 +1,192 @@
+{
+  "scope": "Final trade193 continuation only; no wholeBatch1/175 certification",
+  "bank_INPUT": {
+    "opening": 500,
+    "service_bills": 94.7,
+    "retention_cash": 80,
+    "tax_cash": 14,
+    "expected": 311.3,
+    "actual": 311.3,
+    "old_bank_actual": 1140.0
+  },
+  "parties": {
+    "labour_contractor": {
+      "party_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "service_bill_id": "567911c6-1241-4528-8f05-9abcd591a7b1",
+      "existing_2001_payment_id": "9c34c69a-96b7-48f8-8309-0acc1493c601",
+      "new_service_payment_id": "8e3fbb9d-598d-4be3-b0ce-3af29d928fa6",
+      "new_payment_date": "2026-04-15",
+      "original_cash_date_preserved": "2026-04-12",
+      "alltime_ledger_summary_BUG": {
+        "opening_balance": 0.0,
+        "total_debit": 88.23,
+        "total_credit": 88.23,
+        "closing_balance": 0.0,
+        "due_amount": 0,
+        "advance_amount": 0,
+        "settlement_status": "SETTLED",
+        "cash_paid_net": 81.23,
+        "held_retention": 0.0,
+        "withholding_due": 0.0,
+        "payable_now": 81.23,
+        "unapplied_advance": 81.23
+      },
+      "dated_ledger_summary": {
+        "opening_balance": 0.0,
+        "total_debit": 88.23,
+        "total_credit": 88.23,
+        "closing_balance": 0.0,
+        "due_amount": 0,
+        "advance_amount": 0,
+        "settlement_status": "SETTLED",
+        "cash_paid_net": 81.23,
+        "held_retention": 0.0,
+        "withholding_due": 0.0,
+        "payable_now": 0.0,
+        "unapplied_advance": 0.0
+      },
+      "settlement_summary": {
+        "opening": 47.0,
+        "invoiced": 41.23,
+        "paid": 81.23,
+        "allocated": 81.23,
+        "unallocated": 0.0,
+        "withheld": 7.0,
+        "net_due": -0.0,
+        "unchecked_documents": 6
+      },
+      "positions": [
+        {
+          "id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+          "source_opening_balance_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+          "date": "2026-04-02",
+          "outstanding_amount": 0.0,
+          "retention_held": 0.0,
+          "payable_now": 0.0,
+          "withholding_due": 0.0
+        },
+        {
+          "id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+          "source_opening_balance_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+          "date": "2026-04-03",
+          "outstanding_amount": 0.0,
+          "retention_held": 0.0,
+          "payable_now": 0.0,
+          "withholding_due": 0.0
+        },
+        {
+          "id": "567911c6-1241-4528-8f05-9abcd591a7b1",
+          "source_opening_balance_id": null,
+          "date": "2026-04-10",
+          "outstanding_amount": 0.0,
+          "retention_held": 0.0,
+          "payable_now": 0.0,
+          "withholding_due": 0.0
+        }
+      ]
+    },
+    "subcontractor": {
+      "party_id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+      "service_bill_id": "cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+      "existing_2001_payment_id": "fcb7e780-1c6a-4a34-83e5-25177dc7e417",
+      "new_service_payment_id": "2885d4b3-3475-4bc2-a857-3f62fc9e43d7",
+      "new_payment_date": "2026-04-15",
+      "original_cash_date_preserved": "2026-04-12",
+      "alltime_ledger_summary_BUG": {
+        "opening_balance": 0.0,
+        "total_debit": 100.47,
+        "total_credit": 100.47,
+        "closing_balance": 0.0,
+        "due_amount": 0,
+        "advance_amount": 0,
+        "settlement_status": "SETTLED",
+        "cash_paid_net": 93.47,
+        "held_retention": 0.0,
+        "withholding_due": 0.0,
+        "payable_now": 93.47,
+        "unapplied_advance": 93.47
+      },
+      "dated_ledger_summary": {
+        "opening_balance": 0.0,
+        "total_debit": 100.47,
+        "total_credit": 100.47,
+        "closing_balance": 0.0,
+        "due_amount": 0,
+        "advance_amount": 0,
+        "settlement_status": "SETTLED",
+        "cash_paid_net": 93.47,
+        "held_retention": 0.0,
+        "withholding_due": 0.0,
+        "payable_now": 0.0,
+        "unapplied_advance": 0.0
+      },
+      "settlement_summary": {
+        "opening": 47.0,
+        "invoiced": 53.47,
+        "paid": 93.47,
+        "allocated": 93.47,
+        "unallocated": 0.0,
+        "withheld": 7.0,
+        "net_due": 0.0,
+        "unchecked_documents": 6
+      },
+      "positions": [
+        {
+          "id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+          "source_opening_balance_id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+          "date": "2026-04-02",
+          "outstanding_amount": 0.0,
+          "retention_held": 0.0,
+          "payable_now": 0.0,
+          "withholding_due": 0.0
+        },
+        {
+          "id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7",
+          "source_opening_balance_id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7",
+          "date": "2026-04-03",
+          "outstanding_amount": 0.0,
+          "retention_held": 0.0,
+          "payable_now": 0.0,
+          "withholding_due": 0.0
+        },
+        {
+          "id": "cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+          "source_opening_balance_id": null,
+          "date": "2026-04-10",
+          "outstanding_amount": 0.0,
+          "retention_held": 0.0,
+          "payable_now": 0.0,
+          "withholding_due": 0.0
+        }
+      ]
+    }
+  },
+  "remaining_issues": [
+    "HIGH: All-time ledger payable/unapplied81.23/93.47 despite fully allocated sources; dated ledger0. Final gross-report gate NOT closed.",
+    "Viewer settlement form hides native source rows/links under write permission",
+    "Labour net_due negative zero displayed -\u20b90.00",
+    "Settled ledger hero/status hardcodes \u20b90 without decimals"
+  ],
+  "storage": "BLOCKED(INACTIVE/unconfigured), no live retry; queued503 UNIT MOCKED transport only",
+  "pending": [
+    "staff",
+    "lender",
+    "wholeBatch1/175",
+    "unsupported labour/credit-note/work-measurement not invented"
+  ],
+  "financial_UI_gates": {
+    "existing2001allocation": {
+      "success": 2,
+      "required": 2,
+      "cash_created": 0
+    },
+    "native_bill_Pay_active_autofill": {
+      "success": 2,
+      "required": 2,
+      "cash_created": 94.7,
+      "manual_type_bypass": false
+    },
+    "prior192_successes_replayed": false
+  },
+  "overall_final_certification": "NOT COMPLETE: financial writes/source positions closed; all-time gross report and viewer UI gates fail"
+}

@@ -1,0 +1,176 @@
+[
+  {
+    "params": {},
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "native_summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    }
+  },
+  {
+    "params": {
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "native_summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    }
+  },
+  {
+    "params": {
+      "to_date": "9999-12-31"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "native_summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    }
+  },
+  {
+    "params": {
+      "to_date": "9999-12-31",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "native_summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    }
+  },
+  {
+    "params": {
+      "to_date": "2026-04-30"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "native_summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    }
+  },
+  {
+    "params": {
+      "to_date": "2026-04-30",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 100.47,
+      "total_credit": 100.47,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 93.47,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "native_summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    }
+  }
+]

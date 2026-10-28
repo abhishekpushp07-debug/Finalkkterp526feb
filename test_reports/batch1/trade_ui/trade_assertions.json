@@ -1,0 +1,566 @@
+[
+  {
+    "label": "direct labour unavailable in native picker",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor selected name",
+    "actual": "B1TradeJourney labour_contractor",
+    "expected": "B1TradeJourney labour_contractor",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor zero net labelled",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor_desktop testid overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "labour_contractor_desktop document overflow",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor desktop original amount opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": "\u20b970.00",
+    "expected": "\u20b970.00",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": 70.0,
+    "expected": 70.0,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor desktop original amount bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": "\u20b9230.00",
+    "expected": "\u20b9230.00",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": 230.0,
+    "expected": 230.0,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor desktop original amount payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": "\u20b950.00",
+    "expected": "\u20b950.00",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": 50.0,
+    "expected": 50.0,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor desktop original amount payment:627dd746-4ca9-4d12-9c58-3a4653ac4a5f:payment_reversal",
+    "actual": "-\u20b920.00",
+    "expected": "\u2212\u20b920.00",
+    "pass": false
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID payment:627dd746-4ca9-4d12-9c58-3a4653ac4a5f:payment_reversal",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID payment:627dd746-4ca9-4d12-9c58-3a4653ac4a5f:payment_reversal",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value payment:627dd746-4ca9-4d12-9c58-3a4653ac4a5f:payment_reversal",
+    "actual": -20.0,
+    "expected": 20.0,
+    "pass": false
+  },
+  {
+    "label": "labour_contractor excel real download",
+    "actual": null,
+    "expected": null,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor pdf real download",
+    "actual": null,
+    "expected": null,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor_mobile testid overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "labour_contractor_mobile document overflow",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor mobile original amount opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": "\u20b970.00",
+    "expected": "\u20b970.00",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value opening:7c72ed4e-ad14-46ae-8fe8-a4843a25a1de:opening_0",
+    "actual": 70.0,
+    "expected": 70.0,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor mobile original amount bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": "\u20b9230.00",
+    "expected": "\u20b9230.00",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value bill:76ebd0d8-5f94-4c8d-b461-e3a92581c204:bill",
+    "actual": 230.0,
+    "expected": 230.0,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor mobile original amount payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": "\u20b950.00",
+    "expected": "\u20b950.00",
+    "pass": true
+  },
+  {
+    "label": "labour_contractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor source ID payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor original route ID payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor native page value payment:984de787-2d5a-45f0-b8e7-48f0dfaffc36:payment",
+    "actual": 50.0,
+    "expected": 50.0,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor advance window source text",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "labour_contractor_mobile_advance testid overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "labour_contractor_mobile_advance document overflow",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor selected name",
+    "actual": "B1TradeJourney subcontractor",
+    "expected": "B1TradeJourney subcontractor",
+    "pass": true
+  },
+  {
+    "label": "subcontractor zero net labelled",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor_desktop testid overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "subcontractor_desktop document overflow",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor desktop original amount opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": "\u20b990.00",
+    "expected": "\u20b990.00",
+    "pass": true
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": 90.0,
+    "expected": 90.0,
+    "pass": true
+  },
+  {
+    "label": "subcontractor desktop original amount bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": "\u20b9310.00",
+    "expected": "\u20b9310.00",
+    "pass": true
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": 310.0,
+    "expected": 310.0,
+    "pass": true
+  },
+  {
+    "label": "subcontractor desktop original amount payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": "\u20b950.00",
+    "expected": "\u20b950.00",
+    "pass": true
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": 50.0,
+    "expected": 50.0,
+    "pass": true
+  },
+  {
+    "label": "subcontractor desktop original amount payment:89469d06-ed61-461b-86f5-4301abc34193:payment_reversal",
+    "actual": "-\u20b930.00",
+    "expected": "\u2212\u20b930.00",
+    "pass": false
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID payment:89469d06-ed61-461b-86f5-4301abc34193:payment_reversal",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID payment:89469d06-ed61-461b-86f5-4301abc34193:payment_reversal",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value payment:89469d06-ed61-461b-86f5-4301abc34193:payment_reversal",
+    "actual": -30.0,
+    "expected": 30.0,
+    "pass": false
+  },
+  {
+    "label": "subcontractor excel real download",
+    "actual": null,
+    "expected": null,
+    "pass": true
+  },
+  {
+    "label": "subcontractor pdf real download",
+    "actual": null,
+    "expected": null,
+    "pass": true
+  },
+  {
+    "label": "subcontractor_mobile testid overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "subcontractor_mobile document overflow",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor mobile original amount opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": "\u20b990.00",
+    "expected": "\u20b990.00",
+    "pass": true
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value opening:7ff1c117-4e05-4bc5-b8f4-86d3f64b0bbc:opening_0",
+    "actual": 90.0,
+    "expected": 90.0,
+    "pass": true
+  },
+  {
+    "label": "subcontractor mobile original amount bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": "\u20b9310.00",
+    "expected": "\u20b9310.00",
+    "pass": true
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value bill:952bd2f2-3505-467d-8a5f-07996793c2bb:bill",
+    "actual": 310.0,
+    "expected": 310.0,
+    "pass": true
+  },
+  {
+    "label": "subcontractor mobile original amount payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": "\u20b950.00",
+    "expected": "\u20b950.00",
+    "pass": true
+  },
+  {
+    "label": "subcontractor single inline details",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "subcontractor source ID payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor original route ID payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor native page value payment:8ccab374-e38c-4683-87e1-c37a9b60dcfb:payment",
+    "actual": 50.0,
+    "expected": 50.0,
+    "pass": true
+  },
+  {
+    "label": "subcontractor advance window source text",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "subcontractor_mobile_advance testid overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "subcontractor_mobile_advance document overflow",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "remaining page errors",
+    "actual": "",
+    "expected": "",
+    "pass": true
+  }
+]

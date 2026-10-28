@@ -1,0 +1,320 @@
+[
+  {
+    "label": "initial no attachment overlay",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "desktop source opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "source route preserves ID opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "native page amount opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": "100.00",
+    "expected": "100.00",
+    "pass": true
+  },
+  {
+    "label": "desktop source bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "\u20b9200.00",
+    "expected": "\u20b9200.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "source route preserves ID bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "native page amount bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "200.00",
+    "expected": "200.00",
+    "pass": true
+  },
+  {
+    "label": "source back navigation bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "desktop source payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "source route preserves ID payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "native page amount payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": "100.00",
+    "expected": "100.00",
+    "pass": true
+  },
+  {
+    "label": "source back navigation payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "desktop source opening:46b509fa-cd7c-4945-8455-9f72ec4c4591:opening_supplier",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers opening:46b509fa-cd7c-4945-8455-9f72ec4c4591:opening_supplier",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail opening:46b509fa-cd7c-4945-8455-9f72ec4c4591:opening_supplier",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link opening:46b509fa-cd7c-4945-8455-9f72ec4c4591:opening_supplier",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "source route preserves ID opening:46b509fa-cd7c-4945-8455-9f72ec4c4591:opening_supplier",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "native page amount opening:46b509fa-cd7c-4945-8455-9f72ec4c4591:opening_supplier",
+    "actual": "100.00",
+    "expected": "100.00",
+    "pass": true
+  },
+  {
+    "label": "SIMULATED nonJSON shows source error",
+    "actual": "Source details unavailable",
+    "expected": "Source details unavailable",
+    "pass": true
+  },
+  {
+    "label": "SIMULATED invalid source has no fake zero",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "mobile source opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "mobile source bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "\u20b9200.00",
+    "expected": "\u20b9200.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "mobile source payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "owner no remaining errors",
+    "actual": "",
+    "expected": "",
+    "pass": true
+  },
+  {
+    "label": "initial no attachment overlay",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "actual readonly bill and ledger grants",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "readonly export forbidden control",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "mobile source bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "\u20b9200.00",
+    "expected": "\u20b9200.00",
+    "pass": true
+  },
+  {
+    "label": "no unconditional viewers bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 0,
+    "expected": 0,
+    "pass": true
+  },
+  {
+    "label": "single eligible detail bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "native original source link bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "source route preserves ID bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "native page amount bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "200.00",
+    "expected": "200.00",
+    "pass": true
+  },
+  {
+    "label": "source back navigation bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "readonly no remaining errors",
+    "actual": "",
+    "expected": "",
+    "pass": true
+  }
+]

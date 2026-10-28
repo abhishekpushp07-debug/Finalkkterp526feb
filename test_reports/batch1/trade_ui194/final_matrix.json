@@ -1,0 +1,114 @@
+{
+  "certified": "Financial supplier/labour_contractor/subcontractor trade ledger modes within this focused fixture scope only",
+  "pytest": {
+    "iteration194_units_immutability.xml": {
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "iteration194_native_exports.xml": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "iteration194_postUI_immutable.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "iteration194_explicit_cutoffs_exports.xml": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "iteration194_supplier_focused.xml": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "iteration194_oldtrade_GET_only.xml": {
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    }
+  },
+  "unique_pytest_cases": 71,
+  "executed_pytest_cases": 72,
+  "ui_observations": 291,
+  "ui_passed": 291,
+  "cutoff_matrix": {
+    "parties": 2,
+    "cutoffs": [
+      "alltime",
+      "9999-12-31",
+      "2026-04-30"
+    ],
+    "scopes": [
+      "all sites",
+      "selected A"
+    ],
+    "ledger_snapshots": 12,
+    "native_summary_snapshots": 12,
+    "fresh_API_exports": 24,
+    "actual_UI_exports": 4
+  },
+  "export_evidence": {
+    "labour_contractor": {
+      "fresh_summary": {
+        "opening_balance": 0,
+        "total_debit": 88.23,
+        "total_credit": 88.23,
+        "closing_balance": 0,
+        "due_amount": 0,
+        "advance_amount": 0,
+        "settlement_status": "SETTLED",
+        "cash_paid_net": 81.23,
+        "held_retention": 0,
+        "withholding_due": 0,
+        "payable_now": 0,
+        "unapplied_advance": 0
+      },
+      "preserved193_wrong_gross": 81.23,
+      "old193_xlsx_sha256": "ed747537f543ff717795b930a210ca3b43fc6fef2f72a22a25b3131ecea2f8fc",
+      "fresh_xlsx_sha256": "10c7292e07373003846b2c671742ce076046f5e0e322b7bb7a149a0b080598eb"
+    },
+    "subcontractor": {
+      "fresh_summary": {
+        "opening_balance": 0,
+        "total_debit": 100.47,
+        "total_credit": 100.47,
+        "closing_balance": 0,
+        "due_amount": 0,
+        "advance_amount": 0,
+        "settlement_status": "SETTLED",
+        "cash_paid_net": 93.47,
+        "held_retention": 0,
+        "withholding_due": 0,
+        "payable_now": 0,
+        "unapplied_advance": 0
+      },
+      "preserved193_wrong_gross": 93.47,
+      "old193_xlsx_sha256": "2af8e1d70c546465a9d75ac66e2432a2d5e9775f2bb330b02edb100876aad96e",
+      "fresh_xlsx_sha256": "3b3dce8a96456a485c25efa031c9f5b16031924cc4753f009b9575b43ca28b5b"
+    }
+  },
+  "bank": 311.3,
+  "old_bank": 1140,
+  "financial_writes": 0,
+  "ui_panel_network_GETs": 36,
+  "excluded": [
+    "attachments BLOCKED(INACTIVE)",
+    "unsupported legacy labour",
+    "measurement module",
+    "staff",
+    "lender",
+    "wholeBatch1/175"
+  ],
+  "evidence_note": "Initial harness import sent screenshots to193 before redirect was corrected; those same-named193 screenshots were overwritten. Original193 exports, all journals/operation blobs and financial sources preserved. Final screenshots and all194 outputs under trade_ui194; do not claim all old screenshots immutable."
+}

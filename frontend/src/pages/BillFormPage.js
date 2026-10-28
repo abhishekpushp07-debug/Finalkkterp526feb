@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { billAPI, partyTypeAPI, formatCurrency } from '../services/api';
+import { billAPI, partyTypeAPI } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
+import { BillLineIdentity } from '../components/ledger/BillLineIdentity';
+import { ScopedControl } from '../components/access/ScopedControl';
+import { priceBillLine, priceBill } from '../components/ledger/billPricing';
 import { useBillTypes } from '../hooks/useMasterTypes';
 import { ArrowLeft, Plus, Trash2, Save, Loader2, Star, Upload } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
@@ -12,7 +16,7 @@ import { Switch } from '../components/ui/switch';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
-import { SmartItemSelector, SmartPartySelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartPartySelector } from '../components/SmartSelectors';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
@@ -88,6 +92,7 @@ const BillFormPage = () => {
         line_items: (b.line_items && b.line_items.length > 0) ? b.line_items.map(l => ({
           item_id: l.item_id ?? '',
           item_name: l.item_name ?? '',
+          track_inventory: l.track_inventory ?? Boolean(l.item_id),
           description: l.description ?? '',
           unit: l.unit ?? '',
           quantity: adjustmentOf ? 0 : l.quantity ?? 0,
@@ -120,7 +125,9 @@ const BillFormPage = () => {
 
   const handleBillTypeChange = (type) => {
     const pt = getPartyTypeForBillType(type);
-    setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '' });
+    setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '',
+      line_items: formData.line_items.map(line => !line.item_id && !line.item_name
+        ? { ...line, track_inventory: !['labour', 'labour_contractor', 'subcontractor'].includes(pt) } : line) });
   };
 
   // Fetch WP stages when site changes — auto-select Unstaged as default
@@ -147,6 +154,7 @@ const BillFormPage = () => {
     if (item) {
       lines[index].item_id = item.id;
       lines[index].item_name = item.name;
+      lines[index].track_inventory = true;
       
       // Auto-select primary unit
       if (item.valid_units?.length > 0) {
@@ -157,7 +165,7 @@ const BillFormPage = () => {
       // Auto-fill rate if party is selected
       if (formData.party_id) {
         try {
-          const rateRes = await axios.get(`${API}/smart/rate`, {
+          const rateRes = await api.get(`${API}/smart/rate`, {
             params: { item_id: item.id, supplier_id: formData.party_id }
           });
           if (rateRes.data.rate) {
@@ -182,7 +190,7 @@ const BillFormPage = () => {
       for (let i = 0; i < lines.length; i++) {
         if (lines[i].item_id) {
           try {
-            const rateRes = await axios.get(`${API}/smart/rate`, {
+            const rateRes = await api.get(`${API}/smart/rate`, {
               params: { item_id: lines[i].item_id, supplier_id: party.id }
             });
             if (rateRes.data.rate) {
@@ -199,13 +207,7 @@ const BillFormPage = () => {
   };
 
   const recalculateLine = (lines, index) => {
-    const qty = parseFloat(lines[index].quantity) || 0;
-    const rate = parseFloat(lines[index].rate) || 0;
-    const taxPct = parseFloat(lines[index].tax_percent) || 0;
-    const amt = qty * rate;
-    lines[index].amount = amt;
-    lines[index].tax_amount = (amt * taxPct) / 100;
-    lines[index].total_amount = amt + lines[index].tax_amount;
+    Object.assign(lines[index], priceBillLine(lines[index]));
   };
 
   const handleLineChange = (index, field, value) => {
@@ -219,7 +221,7 @@ const BillFormPage = () => {
 
   const addLine = () => setFormData({ 
     ...formData, 
-    line_items: [...formData.line_items, { item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0 }] 
+    line_items: [...formData.line_items, { item_id: '', item_name: '', track_inventory: !['labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type), description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0 }] 
   });
 
   const removeLine = (i) => { 
@@ -228,13 +230,7 @@ const BillFormPage = () => {
     }
   };
 
-  const subtotal = formData.line_items.reduce((s, l) => s + (parseFloat(l.amount) || 0), 0);
-  const lineTax = formData.line_items.reduce((s, l) => s + (parseFloat(l.tax_amount) || 0), 0);
-  const discountAmt = formData.discount_type === 'percent' ? subtotal * (parseFloat(formData.discount_value) || 0) / 100 : (parseFloat(formData.discount_value) || 0);
-  const afterDiscount = subtotal - discountAmt;
-  const charges = (parseFloat(formData.transport_charge) || 0) + (parseFloat(formData.labour_charge) || 0) + (parseFloat(formData.other_charge) || 0);
-  const gstAmt = (afterDiscount + charges) * (parseFloat(formData.gst_percent) || 0) / 100;
-  const grandTotal = afterDiscount + charges + gstAmt + lineTax;
+  const { subtotal, lineTax, discountAmt, charges, gstAmt, grandTotal } = priceBill(formData);
 
   const updatePricing = (field, value) => setFormData(prev => {
     const next = { ...prev, [field]: value };
@@ -246,9 +242,12 @@ const BillFormPage = () => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
+    if (formData.line_items.some(line => !line.item_name.trim() || (line.track_inventory !== false && !line.item_id))) {
+      toast.error('Choose a stock item or enter service/work for every line'); return;
+    }
     setLoading(true);
     try {
-      const payload = { ...formData, subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
+      const payload = { ...formData, line_items: formData.line_items.map(line => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
       if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
@@ -352,7 +351,7 @@ const BillFormPage = () => {
                 onPartySelect={p => { handlePartySelect(p); setFormData(prev => ({ ...prev, party_name: p?.name ?? '' })); }}
                 partyType={formData.party_type}
                 placeholder={`Search ${formData.party_type.replace('_', ' ')}...`}
-                data-testid="bill-party"
+                testId="bill-party"
               />
               <p className="text-xs text-slate-400">Type to search, auto-fills rates when selected</p>
             </div>
@@ -397,30 +396,10 @@ const BillFormPage = () => {
             {formData.line_items.map((line, i) => (
               <div key={i} className="p-4 bg-slate-50 rounded-xl space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                  {/* Item Selector */}
-                  <div className="md:col-span-4 space-y-2">
-                    <Label>Item *</Label>
-                    <SmartItemSelector
-                      value={line.item_id}
-                      initialLabel={line.item_name}
-                      onChange={(id) => handleLineChange(i, 'item_id', id)}
-                      onItemSelect={(item) => handleItemSelect(i, item)}
-                      supplierId={formData.party_id}
-                      siteId={formData.site_id}
-                      placeholder="Search items..."
-                      data-testid={`line-item-${i}`}
-                    />
-                  </div>
-
-                  {/* Unit Selector */}
-                  <div className="md:col-span-2 space-y-2">
-                    <Label>Unit</Label>
-                    <SmartUnitSelector
-                      value={line.unit}
-                      onChange={(val) => handleLineChange(i, 'unit', val)}
-                      itemId={line.item_id}
-                    />
-                  </div>
+                  <ScopedControl as={BillLineIdentity} policy={{ action: 'local' }} line={line} index={i} partyId={formData.party_id} siteId={formData.site_id}
+                    onChange={(field, value) => handleLineChange(i, field, value)} onItem={item => handleItemSelect(i, item)}
+                    onMode={stock => setFormData(prev => ({ ...prev, line_items: prev.line_items.map((row, idx) => idx === i
+                      ? { ...row, track_inventory: stock, item_id: '', item_name: '', unit: '' } : row) }))} />
 
                   {/* Construction Stage */}
                   {wpStages.length > 0 && (

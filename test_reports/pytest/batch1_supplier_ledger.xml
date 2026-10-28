@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="8" time="0.971" timestamp="2026-10-28T18:01:43.984128+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_independent_saved_evidence[cash]" time="0.002" /><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_independent_saved_evidence[sources]" time="0.002" /><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_independent_saved_evidence[rows]" time="0.002" /><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_independent_saved_evidence[permissions]" time="0.002"><failure message="AssertionError: [&#10;    {&#10;      &quot;label&quot;: &quot;siteA excel access&quot;,&#10;      &quot;actual&quot;: 403,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;permissions&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;siteA pdf access&quot;,&#10;      &quot;actual&quot;: 403,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;permissions&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;siteB excel access&quot;,&#10;      &quot;actual&quot;: 403,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;permissions&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;siteB pdf access&quot;,&#10;      &quot;actual&quot;: 403,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;permissions&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;readonlyA excel access&quot;,&#10;      &quot;actual&quot;: 403,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;permissions&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;readonlyA pdf access&quot;,&#10;      &quot;actual&quot;: 403,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;permissions&quot;&#10;    }&#10;  ]&#10;assert not [{'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteA excel access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteA pdf access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteB excel access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteB pdf access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'readonlyA excel access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'readonlyA pdf access', ...}]">tests/batch1/test_supplier_ledger_journey.py:331: in test_independent_saved_evidence
+    assert not [c for c in rows if not c['pass']], json.dumps([c for c in rows if not c['pass']], indent=2)
+E   AssertionError: [
+E       {
+E         "label": "siteA excel access",
+E         "actual": 403,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "permissions"
+E       },
+E       {
+E         "label": "siteA pdf access",
+E         "actual": 403,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "permissions"
+E       },
+E       {
+E         "label": "siteB excel access",
+E         "actual": 403,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "permissions"
+E       },
+E       {
+E         "label": "siteB pdf access",
+E         "actual": 403,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "permissions"
+E       },
+E       {
+E         "label": "readonlyA excel access",
+E         "actual": 403,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "permissions"
+E       },
+E       {
+E         "label": "readonlyA pdf access",
+E         "actual": 403,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "permissions"
+E       }
+E     ]
+E   assert not [{'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteA excel access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteA pdf access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteB excel access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'siteB pdf access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'readonlyA excel access', ...}, {'actual': 403, 'expected': 200, 'group': 'permissions', 'label': 'readonlyA pdf access', ...}]</failure></testcase><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_dated_scoped_opening_evidence" time="0.002"><failure message="AssertionError: [&#10;    {&#10;      &quot;label&quot;: &quot;generic_before_effective closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;generic_excluded_B closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_generic_before_effective closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_generic_excluded_B closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_billB_scopeB closing raw-input math&quot;,&#10;      &quot;actual&quot;: 150.0,&#10;      &quot;expected&quot;: 50,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_settled_B closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_specialised_opening100 closing raw-input math&quot;,&#10;      &quot;actual&quot;: 0.0,&#10;      &quot;expected&quot;: 100,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_specialised_opening_paid40 closing raw-input math&quot;,&#10;      &quot;actual&quot;: -40.0,&#10;      &quot;expected&quot;: 60,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;journey&quot;&#10;    }&#10;  ]&#10;assert not [{'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'generic_before_effective closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'generic_excluded_B closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'native_generic_before_effective closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'native_generic_excluded_B closing raw-input math', ...}, {'actual': 150.0, 'expected': 50, 'group': 'journey', 'label': 'native_billB_scopeB closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'native_settled_B closing raw-input math', ...}, ...]">tests/batch1/test_supplier_ledger_journey.py:337: in test_dated_scoped_opening_evidence
+    assert not failures, json.dumps(failures, indent=2)
+E   AssertionError: [
+E       {
+E         "label": "generic_before_effective closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "generic_excluded_B closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "native_generic_before_effective closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "native_generic_excluded_B closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "native_billB_scopeB closing raw-input math",
+E         "actual": 150.0,
+E         "expected": 50,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "native_settled_B closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "native_specialised_opening100 closing raw-input math",
+E         "actual": 0.0,
+E         "expected": 100,
+E         "pass": false,
+E         "group": "journey"
+E       },
+E       {
+E         "label": "native_specialised_opening_paid40 closing raw-input math",
+E         "actual": -40.0,
+E         "expected": 60,
+E         "pass": false,
+E         "group": "journey"
+E       }
+E     ]
+E   assert not [{'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'generic_before_effective closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'generic_excluded_B closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'native_generic_before_effective closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'native_generic_excluded_B closing raw-input math', ...}, {'actual': 150.0, 'expected': 50, 'group': 'journey', 'label': 'native_billB_scopeB closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'journey', 'label': 'native_settled_B closing raw-input math', ...}, ...]</failure></testcase><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_native_generic_allocation_contract" time="0.002"><failure message="AssertionError: [&#10;    {&#10;      &quot;label&quot;: &quot;generic-allocated40-native-type native status&quot;,&#10;      &quot;actual&quot;: 400,&#10;      &quot;expected&quot;: 200,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;contracts&quot;&#10;    }&#10;  ]&#10;assert not [{'actual': 400, 'expected': 200, 'group': 'contracts', 'label': 'generic-allocated40-native-type native status', ...}]">tests/batch1/test_supplier_ledger_journey.py:343: in test_native_generic_allocation_contract
+    assert not rows, json.dumps(rows, indent=2)
+E   AssertionError: [
+E       {
+E         "label": "generic-allocated40-native-type native status",
+E         "actual": 400,
+E         "expected": 200,
+E         "pass": false,
+E         "group": "contracts"
+E       }
+E     ]
+E   assert not [{'actual': 400, 'expected': 200, 'group': 'contracts', 'label': 'generic-allocated40-native-type native status', ...}]</failure></testcase><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_export_independent_amount_evidence" time="0.002"><failure message="AssertionError: [&#10;    {&#10;      &quot;label&quot;: &quot;generic_before_effective Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;generic_excluded_B Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_generic_before_effective Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_generic_before_effective PDF closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_generic_excluded_B Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_generic_excluded_B PDF closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_billB_scopeB Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 150,&#10;      &quot;expected&quot;: 50,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_billB_scopeB PDF closing raw-input math&quot;,&#10;      &quot;actual&quot;: 150.0,&#10;      &quot;expected&quot;: 50,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_settled_B Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_settled_B PDF closing raw-input math&quot;,&#10;      &quot;actual&quot;: 100.0,&#10;      &quot;expected&quot;: 0,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_specialised_opening100 Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: 0,&#10;      &quot;expected&quot;: 100,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_specialised_opening100 PDF closing raw-input math&quot;,&#10;      &quot;actual&quot;: 0.0,&#10;      &quot;expected&quot;: 100,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_specialised_opening_paid40 Excel closing raw-input math&quot;,&#10;      &quot;actual&quot;: -40,&#10;      &quot;expected&quot;: 60,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    },&#10;    {&#10;      &quot;label&quot;: &quot;native_specialised_opening_paid40 PDF closing raw-input math&quot;,&#10;      &quot;actual&quot;: -40.0,&#10;      &quot;expected&quot;: 60,&#10;      &quot;pass&quot;: false,&#10;      &quot;group&quot;: &quot;exports&quot;&#10;    }&#10;  ]&#10;assert not [{'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'generic_before_effective Excel closing raw-input math', ...}, {'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'generic_excluded_B Excel closing raw-input math', ...}, {'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'native_generic_before_effective Excel closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'exports', 'label': 'native_generic_before_effective PDF closing raw-input math', ...}, {'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'native_generic_excluded_B Excel closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'exports', 'label': 'native_generic_excluded_B PDF closing raw-input math', ...}, ...]">tests/batch1/test_supplier_ledger_journey.py:349: in test_export_independent_amount_evidence
+    assert not rows, json.dumps(rows, indent=2)
+E   AssertionError: [
+E       {
+E         "label": "generic_before_effective Excel closing raw-input math",
+E         "actual": 100,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "generic_excluded_B Excel closing raw-input math",
+E         "actual": 100,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_generic_before_effective Excel closing raw-input math",
+E         "actual": 100,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_generic_before_effective PDF closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_generic_excluded_B Excel closing raw-input math",
+E         "actual": 100,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_generic_excluded_B PDF closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_billB_scopeB Excel closing raw-input math",
+E         "actual": 150,
+E         "expected": 50,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_billB_scopeB PDF closing raw-input math",
+E         "actual": 150.0,
+E         "expected": 50,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_settled_B Excel closing raw-input math",
+E         "actual": 100,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_settled_B PDF closing raw-input math",
+E         "actual": 100.0,
+E         "expected": 0,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_specialised_opening100 Excel closing raw-input math",
+E         "actual": 0,
+E         "expected": 100,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_specialised_opening100 PDF closing raw-input math",
+E         "actual": 0.0,
+E         "expected": 100,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_specialised_opening_paid40 Excel closing raw-input math",
+E         "actual": -40,
+E         "expected": 60,
+E         "pass": false,
+E         "group": "exports"
+E       },
+E       {
+E         "label": "native_specialised_opening_paid40 PDF closing raw-input math",
+E         "actual": -40.0,
+E         "expected": 60,
+E         "pass": false,
+E         "group": "exports"
+E       }
+E     ]
+E   assert not [{'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'generic_before_effective Excel closing raw-input math', ...}, {'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'generic_excluded_B Excel closing raw-input math', ...}, {'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'native_generic_before_effective Excel closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'exports', 'label': 'native_generic_before_effective PDF closing raw-input math', ...}, {'actual': 100, 'expected': 0, 'group': 'exports', 'label': 'native_generic_excluded_B Excel closing raw-input math', ...}, {'actual': 100.0, 'expected': 0, 'group': 'exports', 'label': 'native_generic_excluded_B PDF closing raw-input math', ...}, ...]</failure></testcase><testcase classname="tests.batch1.test_supplier_ledger_journey" name="test_pdf_201_rows_synthetic_export_unit" time="0.746"><failure message="AssertionError: PDF drops row201 while closing reports201; SYNTHETIC unit only&#10;assert 'SYNTHETIC-201' in 'Ledger: SYNTHETIC\nType: Supplier | Period: Start to End\nDate\nType\nRef No\nSite\nDescription\nDebit\nCredit\nBalance\nOpening\n■0.00\n-\n■0.00\n2026-01-01\nBill\nSYNTHETIC-001\nSynthetic\nSynthetic export only\n■1.00\n-\n■1.00\n2026-01-01\nBill\nSYNTHETIC-002\nSynthetic\nSynthetic export only\n■1.00\n-\n■2.00\n2026-01-01\nBill\nSYNTHETIC-003\nSynthetic\nSynthetic export only\n■1.00\n-\n■3.00\n2026-01-01\nBill\nSYNTHETIC-004\nSynthetic\nSynthetic export only\n■1.00\n-\n■4.00\n2026-01-01\nBill\nSYNTHETIC-005\nSynthetic\nSynthetic export only\n■1.00\n-\n■5.00\n2026-01-01\nBill\nSYNTHETIC-006\nSynthetic\nSynthetic export only\n■1.00\n-\n■6.00\n2026-01-01\nBill\nSYNTHETIC-007\nSynthetic\nSynthetic export only\n■1.00\n-\n■7.00\n2026-01-01\nBill\nSYNTHETIC-008\nSynthetic\nSynthetic export only\n■1.00\n-\n■8.00\n2026-01-01\nBill\nSYNTHETIC-009\nSynthetic\nSynthetic export only\n■1.00\n-\n■9.00\n2026-01-01\nBill\nSYNTHETIC-010\nSynthetic\nSynthetic export only\n■1.00\n-\n■10.00\n2026-01-01\nBill\nSYNTHETIC-011\nSynthetic\nSynthetic export only\n■1.00\n-\n■11.00\n2026-01-01\nBill\nSYNTHETIC-012\nSynthetic\nSynthetic export only\n■1.00\n-\n■12.00\n2026-01-01\nBill\nSYNTHETIC-013\nSynthe...00\n-\n■187.00\n2026-01-01\nBill\nSYNTHETIC-188\nSynthetic\nSynthetic export only\n■1.00\n-\n■188.00\n2026-01-01\nBill\nSYNTHETIC-189\nSynthetic\nSynthetic export only\n■1.00\n-\n■189.00\n2026-01-01\nBill\nSYNTHETIC-190\nSynthetic\nSynthetic export only\n■1.00\n-\n■190.00\n2026-01-01\nBill\nSYNTHETIC-191\nSynthetic\nSynthetic export only\n■1.00\n-\n■191.00\n2026-01-01\nBill\nSYNTHETIC-192\nSynthetic\nSynthetic export only\n■1.00\n-\n■192.00\n2026-01-01\nBill\nSYNTHETIC-193\nSynthetic\nSynthetic export only\n■1.00\n-\n■193.00\n2026-01-01\nBill\nSYNTHETIC-194\nSynthetic\nSynthetic export only\n■1.00\n-\n■194.00\n2026-01-01\nBill\nSYNTHETIC-195\nSynthetic\nSynthetic export only\n■1.00\n-\n■195.00\n2026-01-01\nBill\nSYNTHETIC-196\nSynthetic\nSynthetic export only\n■1.00\n-\n■196.00\n2026-01-01\nBill\nSYNTHETIC-197\nSynthetic\nSynthetic export only\n■1.00\n-\n■197.00\n2026-01-01\nBill\nSYNTHETIC-198\nSynthetic\nSynthetic export only\n■1.00\n-\n■198.00\n\n2026-01-01\nBill\nSYNTHETIC-199\nSynthetic\nSynthetic export only\n■1.00\n-\n■199.00\n2026-01-01\nBill\nSYNTHETIC-200\nSynthetic\nSynthetic export only\n■1.00\n-\n■200.00\nClosing\n■201.00\n■0.00\n■201.00\nShowing 200 of 201 entries\n'">tests/batch1/test_supplier_ledger_journey.py:368: in test_pdf_201_rows_synthetic_export_unit
+    assert 'SYNTHETIC-201' in text, 'PDF drops row201 while closing reports201; SYNTHETIC unit only'
+E   AssertionError: PDF drops row201 while closing reports201; SYNTHETIC unit only
+E   assert 'SYNTHETIC-201' in 'Ledger: SYNTHETIC\nType: Supplier | Period: Start to End\nDate\nType\nRef No\nSite\nDescription\nDebit\nCredit\nBalance\nOpening\n■0.00\n-\n■0.00\n2026-01-01\nBill\nSYNTHETIC-001\nSynthetic\nSynthetic export only\n■1.00\n-\n■1.00\n2026-01-01\nBill\nSYNTHETIC-002\nSynthetic\nSynthetic export only\n■1.00\n-\n■2.00\n2026-01-01\nBill\nSYNTHETIC-003\nSynthetic\nSynthetic export only\n■1.00\n-\n■3.00\n2026-01-01\nBill\nSYNTHETIC-004\nSynthetic\nSynthetic export only\n■1.00\n-\n■4.00\n2026-01-01\nBill\nSYNTHETIC-005\nSynthetic\nSynthetic export only\n■1.00\n-\n■5.00\n2026-01-01\nBill\nSYNTHETIC-006\nSynthetic\nSynthetic export only\n■1.00\n-\n■6.00\n2026-01-01\nBill\nSYNTHETIC-007\nSynthetic\nSynthetic export only\n■1.00\n-\n■7.00\n2026-01-01\nBill\nSYNTHETIC-008\nSynthetic\nSynthetic export only\n■1.00\n-\n■8.00\n2026-01-01\nBill\nSYNTHETIC-009\nSynthetic\nSynthetic export only\n■1.00\n-\n■9.00\n2026-01-01\nBill\nSYNTHETIC-010\nSynthetic\nSynthetic export only\n■1.00\n-\n■10.00\n2026-01-01\nBill\nSYNTHETIC-011\nSynthetic\nSynthetic export only\n■1.00\n-\n■11.00\n2026-01-01\nBill\nSYNTHETIC-012\nSynthetic\nSynthetic export only\n■1.00\n-\n■12.00\n2026-01-01\nBill\nSYNTHETIC-013\nSynthe...00\n-\n■187.00\n2026-01-01\nBill\nSYNTHETIC-188\nSynthetic\nSynthetic export only\n■1.00\n-\n■188.00\n2026-01-01\nBill\nSYNTHETIC-189\nSynthetic\nSynthetic export only\n■1.00\n-\n■189.00\n2026-01-01\nBill\nSYNTHETIC-190\nSynthetic\nSynthetic export only\n■1.00\n-\n■190.00\n2026-01-01\nBill\nSYNTHETIC-191\nSynthetic\nSynthetic export only\n■1.00\n-\n■191.00\n2026-01-01\nBill\nSYNTHETIC-192\nSynthetic\nSynthetic export only\n■1.00\n-\n■192.00\n2026-01-01\nBill\nSYNTHETIC-193\nSynthetic\nSynthetic export only\n■1.00\n-\n■193.00\n2026-01-01\nBill\nSYNTHETIC-194\nSynthetic\nSynthetic export only\n■1.00\n-\n■194.00\n2026-01-01\nBill\nSYNTHETIC-195\nSynthetic\nSynthetic export only\n■1.00\n-\n■195.00\n2026-01-01\nBill\nSYNTHETIC-196\nSynthetic\nSynthetic export only\n■1.00\n-\n■196.00\n2026-01-01\nBill\nSYNTHETIC-197\nSynthetic\nSynthetic export only\n■1.00\n-\n■197.00\n2026-01-01\nBill\nSYNTHETIC-198\nSynthetic\nSynthetic export only\n■1.00\n-\n■198.00\n\n2026-01-01\nBill\nSYNTHETIC-199\nSynthetic\nSynthetic export only\n■1.00\n-\n■199.00\n2026-01-01\nBill\nSYNTHETIC-200\nSynthetic\nSynthetic export only\n■1.00\n-\n■200.00\nClosing\n■201.00\n■0.00\n■201.00\nShowing 200 of 201 entries\n'</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,134 @@
+{
+  "summary": "Trade192 RESUME only: REAL UI saved2service bills41.23/53.47 (no stock) and2native retention payments19.99. Existing20.01 allocation still blocked by missing opening rows; native source Pay rejects invalid legacy types400; source paise display still wrong. Original zero/311.30 goals NOT met (bank406). Final pytest53/58PASS: new11/16,UNIT6/6,partial exports2/2,old trade17/17,supplier17/17. No app edits, auth/master/grant changes, financial API fallback, deletes, reseed or live attachment retry. WholeBatch1 NOT certified.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/supplier-settlements/{party_id}?site_id=SiteA",
+        "issue": "Omits posted supplier_retention/tax opening DTOs. Contractor panel now exists but no opening allocation rows, so saved20.01 cannot be applied. Same endpoint computes net_due1.23/13.47 versus true ledger41.23/53.47 (missing40 opening liability each).",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "POST /api/payments (native source Pay forms)",
+        "issue": "REAL bill->Pay UI41.23/53.47 receives400 Invalid payment_type labour_payment/subcontractor_payment; FU1750 active codes lack both. Backend correctly rejects stale frontend autofill; no persisted payment/cash. Do not change tenant masters to pass.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "POST /api/payments/{id}/attachments (prior191 evidence only)",
+        "issue": "Known503 storage credentials unconfigured; remains BLOCKED(INACTIVE). Not retried192; no keys requested/changed."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "PaymentFormPage source bill Pay",
+        "issue": "linkedBillId effect hardcodes legacy labour_payment/subcontractor_payment instead of active tenant master. Exact existing source navigation and submit400 reproduced both; service payment/allocate/full-settlement gates fail.",
+        "selector": "[data-testid=\"bill-pay-released\"], [data-testid=\"payment-type\"], [data-testid=\"payment-save-error\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "BillDetailPage/BillLiabilityPanel/SupplierSettlementPanel",
+        "issue": "Shared services/api.js formatCurrency has0fraction digits. Original41.23/53.47 sources and payable/rate show\u20b941/\u20b953; panel20.01 shows\u20b920. Ledger/payment amount are exact.",
+        "selector": "[data-testid=\"bill-total\"], [data-testid=\"bill-position-payable-now\"], [data-testid=\"settlement-unallocated\"], [data-testid=\"payment-allocation-remainder\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "BillFormPage SmartPartySelector",
+        "issue": "Caller now passes testId=bill-party but SmartPartySelector ignores that prop and emits no data-testid. Stable bill-party/search/option IDs still absent. Actual visible controls worked; no application edits made.",
+        "selector": "[data-testid=\"bill-party\"] (absent)",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Apply existing20.01 to released retention opening",
+        "issue": "Visible SupplierSettlementPanel is fixed for contractors, but underlying list excludes specialised openings; settlement-allocate-{opening_id} never exists. Saved payments remain unallocated. No fallback/replacement payment used.",
+        "affected_selectors": [
+          "supplier-settlement-panel",
+          "settlement-allocate-b1ee92e9-e590-4013-aa37-6f92d547e13b",
+          "settlement-allocate-e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028"
+        ]
+      },
+      {
+        "flow": "Private attachment proof",
+        "issue": "BLOCKED(INACTIVE), prior503 only. UNIT queued-upload503 counting is SIMULATED, not a working upload/download integration.",
+        "affected_selectors": [
+          "attachment-input",
+          "attachment-file-input"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/batch1/trade_ui192/gate_matrix.json",
+    "/app/test_reports/batch1/trade_ui192/final_cash.json",
+    "/app/test_reports/batch1/trade_ui_journey.json",
+    "/app/test_reports/batch1/trade_ui191/frozen_journey.json",
+    "/app/test_reports/batch1/trade_ui192/primary_sources.json",
+    "/app/test_reports/batch1/trade_ui192/native_sources_final.log",
+    "/app/test_reports/batch1/trade_ui192/readonly_ui.log",
+    "/app/test_reports/batch1/trade_ui192/partial_ui_corrected.log",
+    "/app/test_reports/batch1/trade_ui192/old_links.log",
+    "/app/test_reports/pytest/iteration192_native_sources_final.xml",
+    "/app/test_reports/pytest/iteration192_pricing_unit.xml",
+    "/app/test_reports/pytest/iteration192_partial_exports_final.xml",
+    "/app/test_reports/pytest/iteration192_old_trade17.xml",
+    "/app/test_reports/pytest/iteration192_supplier_readonly.xml",
+    "/app/tests/batch1/test_trade_bill_pricing192.py",
+    "/app/tests/batch1/trade_ui192_resume.py",
+    "/app/tests/batch1/test_trade_ui192_partial_exports.py",
+    "/app/tests/batch1/trade_ui192_report.py",
+    "/app/tests/batch1/trade_ui192_read_ui.py",
+    "/app/tests/batch1/trade_ui192_old_links.py",
+    "/app/tests/batch1/trade_ui192_partial_ui.py",
+    "/app/tests/batch1/test_trade_ui192_readonly.py",
+    "/app/tests/batch1/trade_bill_pricing_unit.cjs"
+  ],
+  "action_items": [
+    "Include authorised posted specialised opening DTOs in settlement list AND summary with consistent scope/date/cursor semantics. Expose native opening allocation inputs; opening links must route to opening source, not invented /bills/{opening_id}.",
+    "Resolve bill-linked PaymentFormPage autofill through current active tenant payment master, preserving original bill/party/site/date/ref. No master/grant changes or manual selector bypass.",
+    "Use exact two-decimal currency display on native bill/position/allocation source pages; forward stable testId in SmartPartySelector.",
+    "Resume existing20.01 allocations from saved payment details; do NOT recreate successes. Existing19.99 payments and41.23/53.47 bills already saved. Retry only service-payment400 using NEW attempt keys, retain old receipts; then verify all gross positions/unapplied/ledger0 and bank311.30.",
+    "Keep actual attachment view/download/access BLOCKED(INACTIVE); no upload retries or previously skipped-key requests. Staff/lender and wholeBatch1 remain pending."
+  ],
+  "critical_code_review_comments": [
+    "routers/supplier_settlements.py:55-105 reads/aggregates db.bills only; unlike supplier_settlement.resolve_allocations it never calls opening_adapters.supplier_openings. Missing opening list +summary is root cause, not missing contractor panel or permissions.",
+    "PaymentFormPage.js:195 uses legacy constant map in linkedBillId effect even though active paymentTypes load separately. Actual tenant uses supplier; native opening adapter resolver now works without master writes.",
+    "services/api.js:424-430 rounds to0fraction digits; BillDetailPage/BillLiabilityPanel/SupplierSettlementPanel import it. BillFormPage local two-decimal payable and ledger/payment helpers do not fix original source displays.",
+    "SmartPartySelector signature/components/SmartSelectors.js:367-376 does not receive or render caller testId; correct caller prop alone does not provide stable selectors."
+  ],
+  "updated_files": [
+    "/app/tests/batch1/test_trade_bill_pricing192.py",
+    "/app/tests/batch1/trade_ui192_resume.py",
+    "/app/tests/batch1/test_trade_ui192_partial_exports.py",
+    "/app/tests/batch1/trade_ui192_report.py",
+    "/app/tests/batch1/trade_ui192_read_ui.py",
+    "/app/tests/batch1/trade_ui192_old_links.py",
+    "/app/tests/batch1/trade_ui192_partial_ui.py",
+    "/app/tests/batch1/test_trade_ui192_readonly.py",
+    "/app/test_reports/batch1/trade_ui_journey.json",
+    "/app/test_reports/batch1/trade_ui191/frozen_journey.json",
+    "/app/test_reports/batch1/trade_ui192/gate_matrix.json",
+    "/app/test_reports/batch1/trade_ui192/final_cash.json",
+    "/app/test_reports/iteration_192.json",
+    "/app/tests/batch1/trade_bill_pricing_unit.cjs"
+  ],
+  "success_rate": {
+    "backend": "Final53/58 (91.4%): native11/16 incl5genuine blockers; UNIT6/6; partial2/2; oldtrade17/17; supplier17/17. Initial harness failures archived, corrected separately.",
+    "frontend": "Actual new financial save gates4/8 (50%): bills2/2,openingpay2/2,existingallocation0/2,servicepay0/2. Old source-link44/44. Layout136/136 no overflow. Source paise and stable selector checks FAIL; no full financial certification."
+  },
+  "test_credentials": "Read memory/test_credentials.md; reused existing FU1750 owner/A-viewer/read-only/B-viewer and XX0000 via paced in-memory auth_session_helper. No new users/auth changes, grants or persisted tokens.",
+  "seed_data_creation": "No new masters/parties/banks/users/grants. Only authorised browser financial continuation:2service bills Apr10 (41.23/53.47,track_inventoryfalse) +2native retention payments Apr13 (19.99 each). Existing20.01/release40/tax7 sources reused. New service Pay400 attempts created no payments. No live attachment files/uploads or source deletes.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Authoritative current journal key postfix192; frozen191 snapshot +all oldoperations unchanged. New bill IDs567911c6-1241-4528-8f05-9abcd591a7b1/cc949fbe-5cd9-4059-9fe4-73cf0fe10808. Native19.99 pay retries192 succeeded; do NOT resubmit. Existing20.01 IDs9c34c69a-96b7-48f8-8309-0acc1493c601/fcb7e780-1c6a-4a34-83e5-25177dc7e417 remainallocations[]. Apply to retention opening IDsb1ee92e9-e590-4013-aa37-6f92d547e13b/e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028 once list fixed. Service native Pay keys *-service-payment-UI192 are confirmed400; retry only withNEWattempt labels. Bank406 observed,311.30 still required. Each retention20.01+unapplied20.01 gross NOT closed; servicebillexact unpaid41.23/53.47. Source operations INPUT journal remains truth. No auth/newusers/reseed/deletes/source DBwrites; frozen191test remains untouched.",
+  "rca of the issue": {
+    "opening_allocation": "Panel fix is effective; list uses onlydb.bills, omits postedopening adapter sources accepted by resolver/ledger. GET200onlyservicebill +absent input reproduced both. No PUT attempted. API summary also misses40 opening yet subtracts40cash.",
+    "source_pay": "Active tenantcodes exclude labour_payment/subcontractor_payment. Native source form autofill still sends them; POST400 both, DBpaymentcount2each (original20.01+new19.99) and bank406 unchanged by failedPay. Backend log lines43471/43491 confirms400.",
+    "paise_display": "0fraction currency formatter causes originalbill/payable/settlement amounts to disagree with native precise data; screenshots and exact text assertions showrounding.",
+    "harness_only": "Initial party testId timeout exposed genuine missingIDs; visible exact-text selection recovered actual UI save. Ledger test initially used retention_held instead of native held_retention; corrected. Partial date test initially omitted native Apply; corrected once,2/2 export content passes. All first failures retained in logs/XML; no financial success replay."
+  }
+}

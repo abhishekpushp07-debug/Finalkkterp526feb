@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="10" time="53.714" timestamp="2026-10-28T18:48:30.402430+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_native_all_cutoffs_and_carry" time="20.421" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_site_metadata_and_snapshot_totals" time="0.240" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_retention_and_tax_separate_native_positions" time="1.269" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_excel_pdf_every_native_phase_full_amounts_filters" time="7.766" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_public_pagination_summary_and_validation" time="1.132" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_original_sources_cash_bridge_and_wrong_kind_evidence" time="1.271" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_scoped_actor_permissions_from_actual_grants" time="19.379" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_SYNTHETIC_601_pagination_unit" time="0.282" /><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_SYNTHETIC_complete_pdf_with_source_proof_unit[201]" time="0.434"><failure message="reportlab.platypus.doctemplate.LayoutError: Flowable &lt;Table@0xF9CB4C131550 2 rows x 4 cols(tallest row 2418)&gt; with cell(0,0) containing&#10;'&lt;Paragraph at 0xf9cb4c129750&gt;entity_id'(740.0 x 2436), tallest cell 2418.0 points,  too large on page 41 in frame 'normal'(685.8897637795277 x 439.27559055118115*) of template 'Later'">tests/batch1/test_supplier_ledger_fix_readonly.py:331: in test_SYNTHETIC_complete_pdf_with_source_proof_unit
+    pdf=asyncio.run(blob('pdf'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/batch1/test_supplier_ledger_fix_readonly.py:325: in blob
+    response=export_ledger(full,fmt)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+backend/party_ledger_export.py:16: in export_ledger
+    return export_payload(payload, filename, fmt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/access_control/report_export.py:73: in export_payload
+    SimpleDocTemplate(output, pagesize=landscape(A4)).build(elements)
+/root/.venv/lib/python3.11/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/root/.venv/lib/python3.11/site-packages/reportlab/platypus/doctemplate.py:1083: in build
+    self.handle_flowable(flowables)
+/root/.venv/lib/python3.11/site-packages/reportlab/platypus/doctemplate.py:962: in handle_flowable
+    raise LayoutError(ident)
+E   reportlab.platypus.doctemplate.LayoutError: Flowable &lt;Table@0xF9CB4C131550 2 rows x 4 cols(tallest row 2418)&gt; with cell(0,0) containing
+E   '&lt;Paragraph at 0xf9cb4c129750&gt;entity_id'(740.0 x 2436), tallest cell 2418.0 points,  too large on page 41 in frame 'normal'(685.8897637795277 x 439.27559055118115*) of template 'Later'</failure></testcase><testcase classname="tests.batch1.test_supplier_ledger_fix_readonly" name="test_SYNTHETIC_complete_pdf_with_source_proof_unit[601]" time="1.184"><failure message="reportlab.platypus.doctemplate.LayoutError: Flowable &lt;Table@0xF9CB4797D250 2 rows x 4 cols(tallest row 7218)&gt; with cell(0,0) containing&#10;'&lt;Paragraph at 0xf9cb47979450&gt;entity_id'(740.0 x 7236), tallest cell 7218.0 points,  too large on page 116 in frame 'normal'(685.8897637795277 x 439.27559055118115*) of template 'Later'">tests/batch1/test_supplier_ledger_fix_readonly.py:331: in test_SYNTHETIC_complete_pdf_with_source_proof_unit
+    pdf=asyncio.run(blob('pdf'))
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/batch1/test_supplier_ledger_fix_readonly.py:325: in blob
+    response=export_ledger(full,fmt)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+backend/party_ledger_export.py:16: in export_ledger
+    return export_payload(payload, filename, fmt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+backend/access_control/report_export.py:73: in export_payload
+    SimpleDocTemplate(output, pagesize=landscape(A4)).build(elements)
+/root/.venv/lib/python3.11/site-packages/reportlab/platypus/doctemplate.py:1322: in build
+    BaseDocTemplate.build(self,flowables, canvasmaker=canvasmaker)
+/root/.venv/lib/python3.11/site-packages/reportlab/platypus/doctemplate.py:1083: in build
+    self.handle_flowable(flowables)
+/root/.venv/lib/python3.11/site-packages/reportlab/platypus/doctemplate.py:962: in handle_flowable
+    raise LayoutError(ident)
+E   reportlab.platypus.doctemplate.LayoutError: Flowable &lt;Table@0xF9CB4797D250 2 rows x 4 cols(tallest row 7218)&gt; with cell(0,0) containing
+E   '&lt;Paragraph at 0xf9cb47979450&gt;entity_id'(740.0 x 7236), tallest cell 7218.0 points,  too large on page 116 in frame 'normal'(685.8897637795277 x 439.27559055118115*) of template 'Later'</failure></testcase></testsuite></testsuites>

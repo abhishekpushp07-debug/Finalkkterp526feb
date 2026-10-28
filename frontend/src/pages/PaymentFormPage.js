@@ -17,8 +17,9 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { LoanPaymentSplit } from '../components/LoanPaymentSplit';
+import { tradePaymentType } from '../components/ledger/tradePaymentType';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 
 const PaymentFormPage = () => {
   const { id } = useParams();
@@ -44,7 +45,7 @@ const PaymentFormPage = () => {
   const [crossLinkLoading, setCrossLinkLoading] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [formData, setFormData] = useState({
-    payment_date: new Date().toISOString().split('T')[0], payment_type: 'supplier_payment',
+    payment_date: new Date().toISOString().split('T')[0], payment_type: '',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '',
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: ''
@@ -61,6 +62,7 @@ const PaymentFormPage = () => {
       ]);
       setBanks(bRes.data.bank_accounts || bRes.data.accounts || []);
       setPaymentTypes(ptRes.data.payment_types || []);
+      if (!isEdit && !linkedBillId) setFormData(previous => ({ ...previous, payment_type: tradePaymentType(ptRes.data.payment_types || [], previous.party_type) }));
     } catch {}
   };
 
@@ -148,6 +150,7 @@ const PaymentFormPage = () => {
     if (!formData.party_id) { toast.error('Select a party'); return; }
     if (!formData.is_cash && !formData.bank_account_id) { toast.error('Select bank or mark as cash'); return; }
     if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
+    if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
     setLoading(true);
     try {
       const submitData = { ...formData,
@@ -187,12 +190,15 @@ const PaymentFormPage = () => {
     if (isEdit || !linkedBillId) return;
     let alive = true;
     setLoadingData(true);
-    Promise.all([billAPI.getBill(linkedBillId), axios.get(`${API}/api/supplier-settlements/bills/${linkedBillId}/position`)])
-      .then(([billResult, positionResult]) => {
+    Promise.all([billAPI.getBill(linkedBillId), axios.get(`${API}/api/supplier-settlements/bills/${linkedBillId}/position`), axios.get(`${API}/api/payment-types`)])
+      .then(([billResult, positionResult, typesResult]) => {
         if (!alive) return;
         const b = billResult.data.bill;
         const position = positionResult.data;
-        const type = b.party_type === 'supplier' ? 'supplier_payment' : b.party_type === 'subcontractor' ? 'subcontractor_payment' : 'labour_payment';
+        const types = typesResult.data.payment_types || [];
+        const type = tradePaymentType(types, b.party_type);
+        if (!type) throw new Error('Choose an active trade payment type in Payments');
+        setPaymentTypes(types);
         const dates = [new Date().toISOString().slice(0, 10), b.bill_date, ...(position.retention_events || []).filter(e => e.amount > 0).map(e => e.effective_date)];
         setFormData(previous => ({ ...previous, payment_type: type, party_type: b.party_type, party_id: b.party_id,
           party_name: b.party_name, site_id: b.site_id, amount: position.position.payable_now,

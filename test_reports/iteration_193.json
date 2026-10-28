@@ -1,0 +1,113 @@
+{
+  "summary": "Final193 REAL UI closed4/4 remaining financial WRITE gates: existing20.01 allocated twice with no cash; native bill Pay41.23/53.47 auto-selected active supplier and saved Apr15. Bank311.30, old1140/Supplier SHA preserved; source positions and dated ledger gross0. Final certification FAILS all-time ledger payable/unapplied81.23/93.47 plus3 UI issues. No product edits/new masters/grants; not wholeBatch1/175.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/ledgers/{party_id} without to_date (all sites or site_ids=A); all-time Excel/PDF exports",
+        "issue": "Both fully settled sources report closing0 but payable_now=unapplied_advance81.23 labour/93.47 subcontractor. Dated Apr30 summary correctly0. trade_ledger default cutoff9999-12-31 equals allocated_by_bill missing-reversal sentinel; strict $gt excludes all unreversed payments from allocation totals. Export content faithfully reproduces wrong gross summary. No missing_history/cash/source corruption.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/supplier-settlements/{labour_party_id}",
+        "issue": "Input47+41.23-7-81.23 rounds floating residual to JSON -0.0; displayed as -\u20b90.00. Financial amount equals0; canonicalize signed zero."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "SupplierSettlementPanel read-only rows",
+        "issue": "A-viewer/read_only get200 with3 native rows but DOM contains no settlement-form, rows, or links. Entire read section is wrapped in form mapped to operations.supplier_settlements.create; authorized viewing wrongly requires write grant. Native ledger opening links still work without grant changes.",
+        "selector": "[data-testid=\"settlement-bill-link-{opening_id}\"]",
+        "priority": "HIGH"
+      },
+      {
+        "component": "SupplierSettlementPanel net due",
+        "issue": "Labour final summary displays -\u20b90.00 instead of settled \u20b90.00 for all tested actors.",
+        "selector": "[data-testid=\"settlement-net-due\"]",
+        "priority": "LOW"
+      },
+      {
+        "component": "LedgersPage settled status",
+        "issue": "Settled hero/status hardcodes \u20b90 and Settled \u20b90 rather than two-decimal currency, desktop/mobile both branches. Source bills/line rates/positions/payment panels otherwise exact paise.",
+        "selector": "[data-testid=\"ledger-due-advance-amount\"]",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Private attachment proof",
+        "issue": "BLOCKED(INACTIVE/unconfigured), prior503 evidence only; no live upload/download or storage-key retries193. Queued503 regression is UNIT MOCKED transport only, real business APIs are not mocked.",
+        "affected_selectors": [
+          "attachment-input",
+          "attachment-file-input"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Native date controls (BillLiabilityPanel/payment/opening)",
+        "issues": [
+          "Still use native input type=date, not shadcn calendar; observed in code and browser forms. No horizontal overflow in captured193 desktop1920x800/mobile390x844 frames."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/batch1/trade_ui193/final_matrix.json",
+    "/app/test_reports/batch1/trade_ui193/ui_results.json",
+    "/app/test_reports/batch1/trade_ui193/remaining_issue_rca.json",
+    "/app/test_reports/batch1/trade_ui193/labour_contractor_alltime_gross_failure.json",
+    "/app/test_reports/batch1/trade_ui193/subcontractor_alltime_gross_failure.json",
+    "/app/test_reports/trade193_final_ui_continued.log",
+    "/app/test_reports/trade193_allocate.log",
+    "/app/test_reports/trade193_pay.log",
+    "/app/tests/batch1/test_trade_final193.py",
+    "/app/test_reports/pytest/iteration193_final_native_corrected.xml",
+    "/app/test_reports/pytest/iteration193_actual_UI_exports.xml",
+    "/app/test_reports/pytest/iteration193_alltime_gross_bug.xml",
+    "/app/test_reports/pytest/iteration193_pricing_unit.xml",
+    "/app/test_reports/pytest/iteration193_oldtrade_readonly.xml",
+    "/app/test_reports/pytest/iteration193_supplier_focused.xml"
+  ],
+  "action_items": [
+    "Fix allocation cutoff sentinel collision: unreversed payments must remain included at all-time9999-12-31. Retest no-date + dated + site-selected gross0 and both exports GET-only.",
+    "Move read-only settlement rows/links outside write-gated form; gate only allocation inputs/save using actual payment_edit. Do not broaden viewer grants.",
+    "Canonicalize signed zero in money helper/formatter and use two-decimal formatter for settled ledger text.",
+    "Do NOT recreate bills, retention payments, service payments or allocations; financial writes/source positions already closed.",
+    "Keep storage INACTIVE; staff/lender and wholeBatch1/175 pending."
+  ],
+  "critical_code_review_comments": [
+    "trade_ledger.py:12 uses date_to or9999-12-31; supplier_settlement.py:50 compares missing reversal date fallback9999-12-31 strictly greater than cutoff. At no-date all-time they equal, so every active allocation is dropped from positions; snapshot computes payable/unapplied gross as total cash.",
+    "controlPolicyManifest.json SupplierSettlementPanel form entry requires operations.supplier_settlements.create; ScopedControl.jsx:38 returns null for the entire form. SupplierSettlementPanel.jsx:54 places read rows/native links inside that form; backend200 and direct native ledger links prove authorized reads exist.",
+    "supplier_settlement.money preserves Decimal signed zero; supplier_settlements.py net_due calculates from float88.23-7-81.23. ledgerFormat.js Intl formats -0 as -\u20b90.00.",
+    "LedgersPage.js:383/583 literals bypass formatLedgerMoney for SETTLED only."
+  ],
+  "updated_files": [
+    "/app/tests/batch1/trade_ui193_resume.py",
+    "/app/tests/batch1/test_trade_final193.py",
+    "/app/tests/batch1/trade_payment_unit193.cjs",
+    "/app/tests/batch1/trade_ui193_final_ui.py",
+    "/app/tests/batch1/trade_ui193_diagnose.py",
+    "/app/tests/batch1/trade_ui193_report.py",
+    "/app/test_reports/batch1/trade_ui_journey.json",
+    "/app/test_reports/iteration_193.json"
+  ],
+  "success_rate": {
+    "backend": "Final focused pytest 56/58 PASS; breakdown {'native': {'tests': 15, 'failed': 0, 'skipped': 0}, 'actual_UI_exports': {'tests': 2, 'failed': 0, 'skipped': 0}, 'alltime_gross_BUG': {'tests': 2, 'failed': 2, 'skipped': 0}, 'pricing_UNIT': {'tests': 6, 'failed': 0, 'skipped': 0}, 'old_trade_GET_only': {'tests': 16, 'failed': 0, 'skipped': 0}, 'supplier_focused': {'tests': 17, 'failed': 0, 'skipped': 0}}. These are test cases, not report count. Oldtrade16/16 GET-only; excluded original mutation-replay case; oldbank bridge verified in new native test.",
+    "frontend": "Remaining financial writes4/4 PASS. Final continuation assertions192/211 (91.0%), 19 failed observations across3 unresolved UI issues; source/SmartParty/native ledger navigation/downloads PASS."
+  },
+  "test_credentials": "Existing FU1750 owner/A-viewer/read_only/B-viewer and XX0000 reused via paced cached auth_session_helper; read memory/test_credentials.md. No new users, tokens persisted as credentials, auth/grant changes.",
+  "seed_data_creation": "No new seed/masters/parties/users/grants. Only4 authorized REAL UI operations193:2 allocation PUTs on existing Apr12 cash and2 Apr15 service payment POSTs totaling94.70, with automatic source allocations. No financial API fallback, source deletes/reseed or storage changes.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "postfix193 is authoritative; all original operation blobs through192 preserved exactly. Final bank311.30 and oldbank1140. Financial4UIwrites done, NEVER replay them. New high all-time gross summary bug reproduced2/2; dated summary0, no-date allsites orA both81.23/93.47 payable/unapplied. Exports contain same bug; content matching passes are not financial zero certification. All further followup GET-only. Native opening links correct owner/ledger readers, panel read rows write-gated. ExactIDs in final_matrix.json. Initial native11/15 had4 harness-only failures pre-effective opening contract and scope404; corrected once15/15, original archived. Final UI continuation retains cosmetic/access failures and completes independent gates. No product edits, auth/grant changes or restarts; service healthy.",
+  "rca of the issue": {
+    "alltime_gross": "Repro GET ledger with omitted to_date (with or without siteA) -> payable/unapplied equals all cash; add Apr30 cutoff ->both0. trade_ledger.py uses9999-12-31 end, allocated_by_bill fallback missing reversal also9999-12-31 and $gt excludes equal. Fix absence-of-reversal condition independently of sentinel; test future reversal semantics remain preserved. No cash/source repair required.",
+    "hidden_view_rows": "API200 has3rows for actors; actual DOM has summaries only. Form policy create suppresses descendants. Move read listing outside form; do not alter role grants.",
+    "signed_zero": "Binary subtraction leaves tiny negative residual; Decimal quantize produces signed -0.00 returned as -0.0. Normalize zero before display.",
+    "ledger_currency": "Two SETTLED string literals omit fractional digits while other values use precise formatter."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "summary": "Batch1 existing supplier /ledgers FIX VERIFICATION ONLY. GET-only public API regression: 8/10 pytest cases pass; the two failures are SYNTHETIC in-memory PDF export units with actual reconciliation retained. Verified 63 dated/site/party combinations plus 63 same-day carry checks, 22 native-phase API/Excel/PDF exports, original source financial fields, bank bridge -450 and unchanged bank/journal during verification. Frontend date presets and supplier summaries verified, but source/race/custom/mobile completion blocked by an incorrect attachment component import. Separate UI import oracle fails. No app code, financial data, grants, auth, original journal or before-fix evidence changed. Supplier report NOT certified; no other party types/whole-Batch1 certification.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/ledgers/{supplier_id}/export/pdf (export renderer; SYNTHETIC unit)",
+        "issue": "201-row and 601-row statements with actual reconciliation fail with ReportLab LayoutError, rather than producing a complete PDF. Reconciliation source_ids is serialized as one large JSON list in one unsplittable table cell: 201 IDs -> 2418pt cell; 601 -> 7218pt; frame height439.28pt. Excel preserves all201/601 rows; statement pagination500+101 is correct. No public API500 or real >200-row financial dataset was generated: failure is explicitly an in-memory unit invoking the real exporter.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "LedgerEntries.jsx attachment import",
+        "issue": "Line7 imports AttachmentHeartBadge as default, but AttachmentHeartBadge.js line159 default exports AttachmentViewer; the badge is a NAMED export. Existing supplier rows consequently mount unconditional fullscreen viewers without an onClose callback. Actual dedicated supplier DOM has10 close-viewer elements immediately after loading; source detail clicks cannot reach the ledger, no detail DOM appears. Three attempts were stopped under loop-prevention; the final attempt tried closing the popup and received strict-mode10-elements evidence. This is NOT an opacity/hover-popup design complaint: runtime multiplicity plus the failing import contract prove a different component is rendered.",
+        "selector": "[data-testid='close-viewer'], [data-testid^='ledger-ref-']",
+        "priority": "CRITICAL"
+      },
+      {
+        "component": "AttachmentViewer test IDs in supplier ledger",
+        "issue": "The wrong default import produces10 eligible close-viewer test IDs simultaneously on the actual supplier screen. Do not treat this as intentional duplicate hidden desktop/mobile layouts; it follows the unconditional viewers import bug.",
+        "selector": "[data-testid='close-viewer']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Supplier original bill/payment/opening inline details",
+        "issue": "Current public source APIs and immutable IDs pass, but UI expansion is blocked by unconditional attachment viewers. Thus same-reference bill/withholding single expansion and inline detail breakdown are not verified post-fix.",
+        "affected_selectors": ["ledger-ref-opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0", "ledger-detail-opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/batch1/test_supplier_ledger_fix_readonly.py",
+    "/app/tests/batch1/supplier_ledger_fix_ui.py",
+    "/app/tests/batch1/test_supplier_ledger_ui_import_contract.py",
+    "/app/test_reports/pytest/batch1_supplier_fix_readonly.xml",
+    "/app/test_reports/pytest/batch1_supplier_ui_import.xml",
+    "/app/test_reports/batch1/fix_verification/current_assertions.json",
+    "/app/test_reports/batch1/fix_verification/ui_current_assertions.json",
+    "/app/test_reports/batch1/fix_verification/pytest.log",
+    "/app/test_reports/batch1/fix_verification/ui.log"
+  ],
+  "action_items": [
+    "Fix LedgerEntries.jsx to import the NAMED AttachmentHeartBadge, not AttachmentViewer. Build and verify served assets, then rerun saved UI script. Do not conceal/dismiss/remove all viewers in the test to force source checks through.",
+    "Keep reconciliation and all source IDs in PDF but paginate/split long proof cells or render the ID list as separate rows. ReportLab supports splitInRow; research https://docs.reportlab.com/reportlab/userguide/ch7_tables/ and verify the installed version. Both201/601 complete-proof units must pass; do not omit proof to satisfy the old201-row test.",
+    "After the UI blocker is fixed, complete source inline bill/payment/generic and specialised opening details, one-effect expansion, custom mouse input, applied date/site exports, real-response site/party races, negative Cr line balance, actual existing supplier desktop1920x800/mobile390x844 screenshots with proof visible and no viewers, overflow and duplicate eligible test IDs.",
+    "Retest only this supplier journey; no financial writes/setup reruns, no new report/modules, no auth/grant changes. Other party types and unsupported supplier credit-note/return flows remain outside certification."
+  ],
+  "critical_code_review_comments": [
+    "LedgerEntries.jsx7 default component import is incorrect. AttachmentHeartBadge.js10 named badge has controlled open=false; default at159 is the always-rendered AttachmentViewer requiring onClose. Ledger passes entityType/entityId/count/size only, so it neither owns nor closes the viewers.",
+    "party_ledger_export.py11 wraps reconciliation as one row; access_control/report_export.py29 JSON-serializes list fields inside that row, then line70 builds Table without splitInRow. The original200-row slice is gone, but full-proof PDF export still fails on a tall source_ids cell.",
+    "The previous generic-party-opening allocation issue is NOT a defect under the clarified contract. Preserved valid-native-type allocation400 is expected wrong-kind rejection. Current GET confirms kind=party, not an AP opening invoice. No fresh POST/replay or allocation fabrication was performed.",
+    "Current actual readonly actor has finance.bill.view plus operations.ledgers.view; billA GET200 and billB GET403 match those grants and SiteA scope. Export403 matches absent operations.ledgers.export. Do not infer missing bill grants from the readonly name.",
+    "Opening/date/site math fixes genuinely pass: Jan4zero, genericJan5=100; specialisedJan5=100/paid40=60/paid100=0; Jan29A70+B50=company120; final netzero can retain gross payable100 and unapplied100. Account netzero is not proof all invoices fully settled."
+  ],
+  "updated_files": [
+    "/app/tests/batch1/test_supplier_ledger_fix_readonly.py",
+    "/app/tests/batch1/supplier_ledger_fix_ui.py",
+    "/app/tests/batch1/test_supplier_ledger_ui_import_contract.py",
+    "/app/test_reports/batch1/fix_verification/",
+    "/app/test_reports/pytest/batch1_supplier_fix_readonly.xml",
+    "/app/test_reports/pytest/batch1_supplier_ui_import.xml",
+    "/app/test_reports/iteration_188.json"
+  ],
+  "success_rate": {
+    "backend": "80% (8/10 focused pytest cases; all7 real public integration cases and601-row pagination unit pass;201/601 full-proof PDF units fail)",
+    "frontend": "Incomplete:9/10 executed initial UI checks pass, but runner is blocked before critical source/race/mobile flows; import contract0/1. This is NOT90% feature certification."
+  },
+  "test_credentials": "Reused documented FU1750 owner and existing siteA/siteB/readonly actors using paced in-memory auth_session_helper. Actual grants saved in current_assertions.json; no bearer tokens saved. No new identities or permission changes.",
+  "seed_data_creation": "NONE. All public business calls GET-only. Original native financial sources reused unchanged. 201/601 row exports and601 pagination are explicitly MOCKED/SYNTHETIC IN-MEMORY units, not financial data or DB inserts.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Read iteration_187.json and188; preserve supplier_ledger_journey.json, primary_source_proof.json and pre-fix exports. New oracles derive dated effects from original REQUESTS and include opening debit and positive refund debit, zero-effect release/remittance audit rows, carry before from_date and exact source IDs. Current evidence includes63 cutoff combinations plus same-day carry checks;22 full native phase export pairs including actual original supplier120. Bank remains55290.99; original delta=-450, current GET verification delta0. Fresh generic-allocation POST deliberately not executed under GET-only rule; preserved400+unchanged kind documented. Readonly has actual bill-view grant. UI failed three source/closure attempts and no more browser scripts were attempted. Existing screenshots in old folders are pre-fix, not fresh proof; this run cannot provide clean actual-supplier desktop/mobile evidence until the incorrect default import is fixed. No blanket175 smoke and no other-party certification.",
+  "rca of the issue": "UI: default import resolves to AttachmentViewer rather than named AttachmentHeartBadge; each bill/payment row mounts a fullscreen modal immediately, and no onClose prop is supplied. Ten duplicate close-viewer DOM nodes and source-detail timeouts reproduce the code path. Export: reconciliation source_ids array is embedded in a single JSON cell; ReportLab Table splits only between rows, so a proof cell taller than a landscape page raises LayoutError. These are independent of the now-correct supplier financial arithmetic. Test harness-only adjustments normalized documented XLSX blank cells and recursive list-filter sections; no financial expectation was fitted to output."
+}

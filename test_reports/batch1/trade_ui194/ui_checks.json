@@ -1,0 +1,1532 @@
+[
+  {
+    "label": "193 labour_contractor settled original total",
+    "actual": "\u20b941.23",
+    "expected": "\u20b941.23",
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor settled payable paise",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor settled gross paise",
+    "actual": "\u20b941.23",
+    "expected": "\u20b941.23",
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor settled cash paise",
+    "actual": "\u20b941.23",
+    "expected": "\u20b941.23",
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor no second Pay control",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor desktop exact line rate",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_labour_contractor_settled_bill_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_labour_contractor_settled_bill_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor mobile exact line rate",
+    "actual": "\u20b941.23",
+    "expected": "\u20b941.23",
+    "passed": true
+  },
+  {
+    "label": "193_labour_contractor_settled_bill_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_labour_contractor_settled_bill_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor service edit preserved",
+    "actual": "Service / work",
+    "expected": "Service / work",
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor service name preserved",
+    "actual": "TEST B1TradeUi labour_contractor service work",
+    "expected": "TEST B1TradeUi labour_contractor service work",
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor SmartParty selected IDs",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor net due exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor unallocated exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor opening separate gross",
+    "actual": "\u20b947.00",
+    "expected": "\u20b947.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor opening native route",
+    "actual": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_panel_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_panel_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_panel_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_panel_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor native opening selected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor native opening identity",
+    "actual": "B1TradeUi labour_contractor",
+    "expected": "B1TradeUi labour_contractor",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor native opening amount",
+    "actual": "\u20b940.00",
+    "expected": "\u20b940.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_native_opening_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_native_opening_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_native_opening_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_native_opening_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor three rows",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor form presence",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor allocation inputs",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor detached allocation inputs correctly associated",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor supplier_retention href",
+    "actual": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor supplier_retention navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor service-bill-UI-retry192 href",
+    "actual": "/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor service-bill-UI-retry192 navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor desktop ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_ledger_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_ledger_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor desktop source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor desktop return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor desktop ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor desktop ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor mobile ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_ledger_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_labour_contractor_final_ledger_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor mobile source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor mobile return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor mobile ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner labour_contractor mobile ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor final actual excel download",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "193 labour_contractor final actual pdf download",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor settled original total",
+    "actual": "\u20b953.47",
+    "expected": "\u20b953.47",
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor settled payable paise",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor settled gross paise",
+    "actual": "\u20b953.47",
+    "expected": "\u20b953.47",
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor settled cash paise",
+    "actual": "\u20b953.47",
+    "expected": "\u20b953.47",
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor no second Pay control",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor desktop exact line rate",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_subcontractor_settled_bill_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_subcontractor_settled_bill_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor mobile exact line rate",
+    "actual": "\u20b953.47",
+    "expected": "\u20b953.47",
+    "passed": true
+  },
+  {
+    "label": "193_subcontractor_settled_bill_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_subcontractor_settled_bill_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor service edit preserved",
+    "actual": "Service / work",
+    "expected": "Service / work",
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor service name preserved",
+    "actual": "TEST B1TradeUi subcontractor service work",
+    "expected": "TEST B1TradeUi subcontractor service work",
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor SmartParty selected IDs",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor net due exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor unallocated exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor opening separate gross",
+    "actual": "\u20b947.00",
+    "expected": "\u20b947.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor opening native route",
+    "actual": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_panel_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_panel_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_panel_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_panel_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor native opening selected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor native opening identity",
+    "actual": "B1TradeUi subcontractor",
+    "expected": "B1TradeUi subcontractor",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor native opening amount",
+    "actual": "\u20b940.00",
+    "expected": "\u20b940.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_native_opening_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_native_opening_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_native_opening_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_native_opening_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor three rows",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor form presence",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor allocation inputs",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor detached allocation inputs correctly associated",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor supplier_retention href",
+    "actual": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor supplier_retention navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor service-bill-UI-retry192 href",
+    "actual": "/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor service-bill-UI-retry192 navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor desktop ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_ledger_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_ledger_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor desktop source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor desktop return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor desktop ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor desktop ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor mobile ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_ledger_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_subcontractor_final_ledger_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor mobile source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor mobile return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor mobile ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner subcontractor mobile ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor final actual excel download",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "193 subcontractor final actual pdf download",
+    "actual": null,
+    "expected": null,
+    "passed": true
+  },
+  {
+    "label": "193_owner_supplier_final_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_supplier_final_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner supplier desktop original opening",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner supplier desktop native source identity",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner supplier desktop original source amount",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193_owner_supplier_final_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_owner_supplier_final_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner supplier mobile original opening",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193 owner supplier mobile native source identity",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 owner supplier mobile original source amount",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor net due exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor unallocated exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor opening separate gross",
+    "actual": "\u20b947.00",
+    "expected": "\u20b947.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor allocation write forbidden",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor read rows exposed",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_panel_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_panel_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_panel_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_panel_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor three rows",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor form presence",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor allocation inputs",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor supplier_retention href",
+    "actual": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor supplier_retention navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor service-bill-UI-retry192 href",
+    "actual": "/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor service-bill-UI-retry192 navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor desktop ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_ledger_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_ledger_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor desktop source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor desktop return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor desktop ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor desktop ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor mobile ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_ledger_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_labour_contractor_final_ledger_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor mobile source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor mobile return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor mobile ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor mobile ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor excel export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer labour_contractor pdf export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor net due exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor unallocated exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor opening separate gross",
+    "actual": "\u20b947.00",
+    "expected": "\u20b947.00",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor allocation write forbidden",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor read rows exposed",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_panel_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_panel_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_panel_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_panel_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor three rows",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor form presence",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor allocation inputs",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor supplier_retention href",
+    "actual": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor supplier_retention navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor service-bill-UI-retry192 href",
+    "actual": "/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor service-bill-UI-retry192 navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor desktop ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_ledger_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_ledger_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor desktop source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor desktop return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor desktop ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor desktop ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor mobile ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_ledger_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_site_a_viewer_subcontractor_final_ledger_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor mobile source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor mobile return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor mobile ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor mobile ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor excel export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 site_a_viewer subcontractor pdf export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor net due exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor unallocated exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor opening separate gross",
+    "actual": "\u20b947.00",
+    "expected": "\u20b947.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor allocation write forbidden",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor read rows exposed",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_panel_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_panel_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_panel_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_panel_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor three rows",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor form presence",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor allocation inputs",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor supplier_retention href",
+    "actual": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor supplier_retention navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=b1ee92e9-e590-4013-aa37-6f92d547e13b",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor service-bill-UI-retry192 href",
+    "actual": "/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor service-bill-UI-retry192 navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor desktop ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_ledger_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_ledger_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor desktop source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor desktop return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor desktop ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor desktop ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor mobile ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_ledger_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_labour_contractor_final_ledger_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor mobile source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/567911c6-1241-4528-8f05-9abcd591a7b1",
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor mobile return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor mobile ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor mobile ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor excel export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only labour_contractor pdf export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor net due exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor unallocated exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor opening separate gross",
+    "actual": "\u20b947.00",
+    "expected": "\u20b947.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor allocation write forbidden",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor read rows exposed",
+    "actual": 1,
+    "expected": 1,
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_panel_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_panel_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_panel_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_panel_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor three rows",
+    "actual": 3,
+    "expected": 3,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor form presence",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor allocation inputs",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor supplier_retention href",
+    "actual": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor supplier_retention navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id=e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor service-bill-UI-retry192 href",
+    "actual": "/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor service-bill-UI-retry192 navigated",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor desktop ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_ledger_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_ledger_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor desktop source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor desktop return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor desktop ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor desktop ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor mobile ledger exact zero",
+    "actual": "\u20b90.00",
+    "expected": "\u20b90.00",
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_ledger_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_subcontractor_final_ledger_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor mobile source original",
+    "actual": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "expected": "https://sitepe-rbac.preview.emergentagent.com/bills/cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor mobile return ledger intact",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor mobile ledger opening permission native",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor mobile ledger opening original date",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor excel export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only subcontractor pdf export grant respected",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193_read_only_supplier_final_desktop element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_supplier_final_desktop page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only supplier desktop original opening",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only supplier desktop native source identity",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only supplier desktop original source amount",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193_read_only_supplier_final_mobile element overflow",
+    "actual": [],
+    "expected": [],
+    "passed": true
+  },
+  {
+    "label": "193_read_only_supplier_final_mobile page overflow",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only supplier mobile original opening",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193 read_only supplier mobile native source identity",
+    "actual": true,
+    "expected": true,
+    "passed": true
+  },
+  {
+    "label": "193 read_only supplier mobile original source amount",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "passed": true
+  },
+  {
+    "label": "193 final readonly UI no cash",
+    "actual": 311.3,
+    "expected": 311.3,
+    "passed": true
+  }
+]

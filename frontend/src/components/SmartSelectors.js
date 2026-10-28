@@ -373,8 +373,11 @@ export const SmartPartySelector = ({
   initialLabel = '',   // party name for edit mode display
   placeholder = "Search parties...",
   disabled = false,
+  testId,
   className
 }) => {
+  const uniqueId = useId();
+  const tid = testId || `smart-party-${uniqueId.replaceAll(':', '')}`;
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [parties, setParties] = useState([]);
@@ -439,7 +442,8 @@ export const SmartPartySelector = ({
 
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
-      <div 
+      <div
+        data-testid={tid} role="combobox" aria-expanded={open}
         className={cn(
           "flex items-center border rounded-md px-3 py-2 cursor-pointer",
           open ? "ring-2 ring-sky-500 border-sky-500" : "border-slate-200 hover:border-slate-300",
@@ -451,7 +455,7 @@ export const SmartPartySelector = ({
           <div className="flex-1 flex items-center justify-between">
             <span className="font-medium text-slate-800">{displayParty.name}</span>
             {!disabled && (
-              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
+              <Button type="button" data-testid={`${tid}-clear`} size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
                 <X className="w-4 h-4" />
               </Button>
             )}
@@ -469,7 +473,7 @@ export const SmartPartySelector = ({
         <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
           <div className="p-2 border-b">
             <Input
-              value={search}
+              data-testid={`${tid}-search`} value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Type to search..."
               autoFocus
@@ -489,6 +493,7 @@ export const SmartPartySelector = ({
               parties.map(party => (
                 <div
                   key={party.id}
+                  data-testid={`${tid}-option-${party.id}`} role="option" aria-selected={value === party.id}
                   className={cn(
                     "px-3 py-2 cursor-pointer hover:bg-slate-50 border-b border-slate-50 last:border-0",
                     value === party.id && "bg-sky-50"

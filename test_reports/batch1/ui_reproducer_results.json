@@ -1,0 +1,50 @@
+[
+  {
+    "label": "mouse date selection",
+    "actual": "This FY",
+    "expected": "All Time",
+    "pass": false
+  },
+  {
+    "label": "single clicked row expands once",
+    "actual": 2,
+    "expected": 1,
+    "pass": false
+  },
+  {
+    "label": "contra negative credit shown",
+    "actual": "\u2014",
+    "expected": "-\u20b980",
+    "pass": false
+  },
+  {
+    "label": "withholding not labelled cash Payment",
+    "actual": false,
+    "expected": true,
+    "pass": false
+  },
+  {
+    "label": "unapplied date does not change export",
+    "actual": true,
+    "expected": false,
+    "pass": false
+  },
+  {
+    "label": "mouse date input remains mounted",
+    "actual": 0,
+    "expected": 1,
+    "pass": false
+  },
+  {
+    "label": "mobile wrapper within viewport",
+    "actual": false,
+    "expected": true,
+    "pass": false
+  },
+  {
+    "label": "latest applied SiteB response wins",
+    "actual": false,
+    "expected": true,
+    "pass": false
+  }
+]

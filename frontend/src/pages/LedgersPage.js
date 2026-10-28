@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import ReactDOM from 'react-dom';
 import { useSite } from '../context/SiteContext';
-import { ledgerAPI, formatCurrency, formatDate } from '../services/api';
+import { ledgerAPI, formatDate } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { usePartyTypes } from '../hooks/useMasterTypes';
 import {
   BookOpen, ArrowUpRight, ArrowDownRight, Loader2,
@@ -16,6 +17,8 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { ServerSelect } from '../components/ServerSelect';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FF_THEME_LEDGERS_V1 } from '../utils/featureFlags';
+import { LedgerEntries } from '../components/ledger/LedgerEntries';
+import { ScopedControl } from '../components/access/ScopedControl';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 const T = FF_THEME_LEDGERS_V1 ? {
@@ -27,7 +30,7 @@ const T = FF_THEME_LEDGERS_V1 ? {
   primary: '#0d9488', textPrimary: '#0f172a', textMuted: '#94a3b8',
 };
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');
@@ -70,9 +73,9 @@ const TypeBadge = ({ type }) => {
 const SummaryCard = ({ label, value, sub, pal, testId }) => (
   <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
     <div style={{ padding:'12px 14px' }} data-testid={testId}>
-      <p style={{fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 3px',fontWeight:700}}>{label}</p>
-      <p style={{fontSize:16,fontWeight:900,color:pal.accent,margin:0,letterSpacing:'-0.02em'}}>{formatCurrency(Math.abs(value||0))}</p>
-      {sub && <p style={{fontSize:8,color:'#94a3b8',margin:'2px 0 0',fontWeight:600}}>{sub}</p>}
+      <p style={{fontSize:11,color:'#475569',textTransform:'uppercase',letterSpacing:0,margin:'0 0 3px',fontWeight:700}}>{label}</p>
+      <p style={{fontSize:16,fontWeight:900,color:pal.accent,margin:0,letterSpacing:0}}>{formatCurrency(value)}</p>
+      {sub && <p style={{fontSize:11,color:'#475569',margin:'2px 0 0',fontWeight:600}}>{sub}</p>}
     </div>
   </FloatCard>
 );
@@ -82,10 +85,11 @@ const DateDropdown = ({ preset, onSelect, customFrom, setCustomFrom, customTo, s
   const [open, setOpen]     = useState(false);
   const [rect, setRect]     = useState(null);
   const btnRef              = useRef(null);
+  const menuRef = useRef(null);
   const label = DATE_PRESETS.find(p => p.key === preset)?.label || 'Date';
 
   useEffect(() => {
-    const h = e => { if (open && btnRef.current && !btnRef.current.contains(e.target)) setOpen(false); };
+    const h = e => { if (open && !btnRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) setOpen(false); };
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
   }, [open]);
@@ -97,18 +101,18 @@ const DateDropdown = ({ preset, onSelect, customFrom, setCustomFrom, customTo, s
 
   // Portal dropdown — rendered in document.body to escape any overflow container
   const dropdown = open && rect && ReactDOM.createPortal(
-    <div style={{ position:'fixed', top: rect.bottom + 6, left: rect.left, zIndex:99999,
+    <div ref={menuRef} data-testid="ledger-date-menu" style={{ position:'fixed', top: rect.bottom + 6, left: Math.max(12, Math.min(rect.left, window.innerWidth - 236)), zIndex:99999, width:224, maxWidth:'calc(100vw - 24px)', maxHeight:`calc(100dvh - ${rect.bottom + 18}px)`, overflowY:'auto',
       background:'#fff', borderRadius:12, boxShadow:'0 8px 32px rgba(0,0,0,0.15)',
       border:'1px solid #e2e8f0', padding:6, minWidth:180 }}>
       {DATE_PRESETS.map(p => (
-        <button key={p.key}
+        <ScopedControl policy={{ action: 'local' }} key={p.key} data-testid={`ledger-date-preset-${p.key}`}
           onClick={() => { onSelect(p.key); if (p.key !== 'custom') setOpen(false); }}
           style={{ display:'block',width:'100%',textAlign:'left',padding:'9px 12px',borderRadius:8,border:'none',cursor:'pointer',
             fontSize:12, fontWeight: preset===p.key ? 800 : 500,
             color: preset===p.key ? '#0d9488' : '#475569',
             background: preset===p.key ? 'rgba(13,148,136,0.08)' : 'transparent' }}>
           {p.label}
-        </button>
+        </ScopedControl>
       ))}
       {preset === 'custom' && (
         <div style={{ padding:'8px 6px 4px', borderTop:'1px solid #f1f5f9', display:'flex', flexDirection:'column', gap:6 }}>
@@ -252,6 +256,8 @@ const LedgersPage = () => {
 
   // ── Ledger state ──────────────────────────────────────────────────────
   const [ledger,       setLedger]       = useState(null);
+  const [appliedFilters, setAppliedFilters] = useState(null);
+  const requestSequence = useRef(0);
   const [loading,      setLoading]      = useState(false);
   const [loadError,    setLoadError]    = useState(null);
   const [exporting,    setExporting]    = useState(false);
@@ -259,6 +265,8 @@ const LedgersPage = () => {
 
   // ── Clear party when party type changes ───────────────────────────────
   useEffect(() => {
+    ++requestSequence.current;
+    setAppliedFilters(null);
     setSelectedPartyId('');
     setLedger(null);
     setLoadError(null);
@@ -280,31 +288,43 @@ const LedgersPage = () => {
   useEffect(() => { siteIdsRef.current   = selectedSiteIds; });
 
   // ── Load ledger — includes include_links=true for entity_id ──────────
-  const loadLedger = useCallback(async (partyId) => {
+  const loadLedger = useCallback(async (partyId, page = 1, frozenParams = null) => {
     if (!partyId) return;
+    const sequence = ++requestSequence.current;
     setLoading(true);
     setLoadError(null);
+    setLedger(null);
     setSelectedPartyId(partyId);
     setExpandedRow(null);
     try {
       const dr   = dateRangeRef.current;
       const sids = siteIdsRef.current;
-      const params = { include_links: true };         // ← entity_id now in each entry
-      if (dr?.from)     params.from_date = dr.from;
-      if (dr?.to)       params.to_date   = dr.to;
-      if (sids?.length) params.site_ids  = sids.join(',');
+      const params = frozenParams ? { ...frozenParams } : { include_links: true };
+      if (!frozenParams) {
+        if (dr?.from) params.from_date = dr.from;
+        if (dr?.to) params.to_date = dr.to;
+        if (sids?.length) params.site_ids = sids.join(',');
+      }
+      params.page = page;
       const r = await ledgerAPI.getPartyLedger(partyId, params);
+      if (sequence !== requestSequence.current) return;
       setLedger(r.data);
+      setAppliedFilters({ partyId, params });
     } catch (e) {
+      if (sequence !== requestSequence.current) return;
       const msg = e?.response?.data?.detail || 'Failed to load ledger';
       setLoadError(msg);
       toast.error(msg);
-    } finally { setLoading(false); }
+      setAppliedFilters(null);
+    } finally { if (sequence === requestSequence.current) setLoading(false); }
   }, []);
 
   const refresh = () => { if (selectedPartyId) loadLedger(selectedPartyId); };
 
   const resetFilters = () => {
+    ++requestSequence.current;
+    setAppliedFilters(null);
+    setLoading(false);
     setSelectedPartyId('');
     setSelectedSiteIds([]);
     setPartyType('');
@@ -319,16 +339,14 @@ const LedgersPage = () => {
 
   // ── Export ────────────────────────────────────────────────────────────
   const handleExport = async (fmt) => {
-    if (!selectedPartyId) return;
+    if (!ledger || !appliedFilters || loading || exporting) return;
     setExporting(true);
     try {
       const params = {};
-      if (effectiveDateRange.from) params.from_date = effectiveDateRange.from;
-      if (effectiveDateRange.to)   params.to_date   = effectiveDateRange.to;
-      if (selectedSiteIds.length)  params.site_ids  = selectedSiteIds.join(',');
+      for (const key of ['from_date', 'to_date', 'site_ids']) if (appliedFilters.params[key]) params[key] = appliedFilters.params[key];
       const res = fmt === 'excel'
-        ? await ledgerAPI.exportExcel(selectedPartyId, params)
-        : await ledgerAPI.exportPdf(selectedPartyId, params);
+        ? await ledgerAPI.exportExcel(appliedFilters.partyId, params)
+        : await ledgerAPI.exportPdf(appliedFilters.partyId, params);
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a   = document.createElement('a');
       a.href = url;
@@ -362,7 +380,7 @@ const LedgersPage = () => {
     if (!ledger) return null;
     const cfg = settleStat === 'DUE'     ? { label:`Due: ${formatCurrency(dueAmount)}`,     bg:'rgba(225,29,72,0.1)',   color:'#e11d48' }
               : settleStat === 'ADVANCE' ? { label:`Advance: ${formatCurrency(advAmount)}`, bg:'rgba(5,150,105,0.1)',   color:'#059669' }
-              :                           { label:'Settled ₹0',                             bg:'rgba(79,70,229,0.08)', color:'#4f46e5' };
+              :                           { label:`Settled ${formatCurrency(0)}`,             bg:'rgba(79,70,229,0.08)', color:'#4f46e5' };
     return (
       <span style={{ fontSize:11,fontWeight:800,padding:'4px 12px',borderRadius:20,
         background:cfg.bg, color:cfg.color, display:'inline-flex', alignItems:'center', gap:4 }}
@@ -383,7 +401,7 @@ const LedgersPage = () => {
 
   // ════════════════════════════════════════════════════════════════════════
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" data-testid="ledgers-page"
+    <div className="min-w-0 min-h-screen" data-testid="ledgers-page"
       style={{ background: T.pageBg }}>
       <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
 
@@ -562,10 +580,10 @@ const LedgersPage = () => {
                   <p style={{fontSize:20,fontWeight:900,margin:0,letterSpacing:'-0.03em',
                     color: settleStat==='DUE' ? '#e11d48' : settleStat==='ADVANCE' ? '#059669' : '#4f46e5' }}
                     data-testid="ledger-due-advance-amount">
-                    {settleStat==='DUE' ? formatCurrency(dueAmount) : settleStat==='ADVANCE' ? formatCurrency(advAmount) : '₹0'}
+                    {settleStat==='DUE' ? formatCurrency(dueAmount) : settleStat==='ADVANCE' ? formatCurrency(advAmount) : formatCurrency(0)}
                   </p>
                   <p style={{fontSize:9,fontWeight:700,color: settleStat==='DUE'?'#e11d48':settleStat==='ADVANCE'?'#059669':'#4f46e5',margin:'1px 0 0'}}>
-                    {settleStat==='DUE' ? '▲ We owe them' : settleStat==='ADVANCE' ? '▼ They owe us' : 'Fully settled'}
+                    {settleStat==='DUE' ? '▲ We owe them' : settleStat==='ADVANCE' ? '▼ They owe us' : 'Net balance zero'}
                   </p>
                 </div>
               </div>
@@ -574,10 +592,13 @@ const LedgersPage = () => {
             {/* KPI cards */}
             <SectionLabel text="Account Summary" />
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:10 }}>
-              <SummaryCard label="Opening Balance" value={summary.opening_balance}
+              <SummaryCard testId="ledger-opening-balance" label="Opening Balance" value={summary.opening_balance}
                 sub={summary.opening_balance >= 0 ? 'Dr — We Owe' : 'Cr — They Owe'} pal={PALETTE[6]} />
-              <SummaryCard label="Total Bills (Dr)"  value={summary.total_debit}  sub="Billed" pal={PALETTE[4]} />
-              <SummaryCard label="Total Paid (Cr)"   value={summary.total_credit} sub="Payments" pal={PALETTE[3]} />
+              <SummaryCard testId="ledger-total-debit" label="Debits (Dr)" value={summary.total_debit} sub="Liability increases / contras" pal={PALETTE[4]} />
+              <SummaryCard testId="ledger-total-credit" label="Credits (Cr)" value={summary.total_credit} sub="Payments / noncash reductions" pal={PALETTE[3]} />
+              {summary.cash_paid_net != null && <SummaryCard testId="ledger-cash-paid" label="Net cash paid" value={summary.cash_paid_net} sub="Payments minus refunds" pal={PALETTE[3]} />}
+              {summary.held_retention != null && <SummaryCard testId="ledger-retention" label="Held retention" value={summary.held_retention} sub="Not a second expense" pal={PALETTE[4]} />}
+              {summary.withholding_due != null && <SummaryCard testId="ledger-withholding" label="Tax payable" value={summary.withholding_due} sub="Separate from supplier cash" pal={PALETTE[4]} />}
               <FloatCard bg={closingPos?'linear-gradient(145deg,#fff1f2,#ffe4e6)':'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
                 accent={closingPos?'#e11d48':'#059669'} shadow={closingPos?'225,29,72':'5,150,105'}>
                 <div style={{padding:'12px 14px'}} data-testid="closing-balance">
@@ -589,12 +610,18 @@ const LedgersPage = () => {
             </div>
 
             {/* Transaction table (FIX-4: no Description; FIX-5: sticky Balance) */}
-            <SectionLabel text={`Transactions (${ledger.entries?.length||0})`} />
+            {ledger.basis && <p data-testid="ledger-basis" className="text-xs text-slate-500">{ledger.basis}</p>}
+            <p data-testid="ledger-applied-period" className="text-xs text-slate-600">Displayed: {appliedFilters?.params.from_date || 'All dates'} → {appliedFilters?.params.to_date || 'All dates'} · {appliedFilters?.params.site_ids ? `${appliedFilters.params.site_ids.split(',').length} selected site(s)` : 'All accessible sites'}</p>
+            {ledger.reconciliation && <p data-testid="ledger-balance-proof" className="text-sm text-teal-800">{formatCurrency(summary.opening_balance)} + {formatCurrency(summary.total_debit)} − {formatCurrency(summary.total_credit)} = {formatCurrency(summary.closing_balance)} · {ledger.reconciliation.status}</p>}
+            {(ledger.missing_history || []).map((warning, index) => <p key={index} role="alert" data-testid={`ledger-history-warning-${index}`} className="text-sm text-amber-800">{warning.reason}</p>)}
+            <SectionLabel text={`Transactions (${ledger.total_entries ?? ledger.entries?.length ?? 0})`} />
             <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
               {!ledger.entries?.length ? (
                 <div style={{padding:'36px 20px',textAlign:'center'}}>
                   <p style={{fontSize:13,color:'#94a3b8'}}>No transactions for this period</p>
                 </div>
+              ) : ledger.entries.every(entry => entry.row_id) ? (
+                <LedgerEntries key={`${appliedFilters?.partyId}-${ledger.page || 1}`} entries={ledger.entries} />
               ) : (
                 <div style={{ overflowX:'auto' }}>
                   <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12 }}>
@@ -713,6 +740,13 @@ const LedgersPage = () => {
                 </div>
               )}
             </FloatCard>
+            {ledger.total_entries > (ledger.page_size || 500) && <div className="flex flex-wrap justify-between items-center gap-3" data-testid="ledger-pagination">
+              <span data-testid="ledger-page-count">Page {ledger.page} · {ledger.total_entries} entries</span>
+              <div className="flex gap-3">
+                <ScopedControl policy={{ action: 'local' }} data-testid="ledger-previous-page" disabled={ledger.page <= 1 || loading} onClick={() => loadLedger(appliedFilters.partyId, ledger.page - 1, appliedFilters.params)}>Previous</ScopedControl>
+                <ScopedControl policy={{ action: 'local' }} data-testid="ledger-next-page" disabled={!ledger.has_more || loading} onClick={() => loadLedger(appliedFilters.partyId, ledger.page + 1, appliedFilters.params)}>Next</ScopedControl>
+              </div>
+            </div>}
           </>
         )}
       </div>

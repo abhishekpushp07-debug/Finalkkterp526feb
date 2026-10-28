@@ -199,11 +199,12 @@ export const uploadQueuedFiles = async (module, entityId, files, onProgress) => 
     try {
       const fd = new FormData();
       fd.append('file', files[i]);
-      await fetch(`${API}/api/${module}/${entityId}/attachments`, {
+      const response = await fetch(`${API}/api/${module}/${entityId}/attachments`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
         body: fd,
       });
+      if (!response.ok) throw new Error('Attachment upload failed');
       success++;
     } catch {
       failed++;

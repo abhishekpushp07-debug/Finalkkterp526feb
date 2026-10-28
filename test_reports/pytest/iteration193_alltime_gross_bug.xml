@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="11.275" timestamp="2026-10-28T20:59:51.476296+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.batch1.test_trade_final193" name="test_alltime_ledger_gross_positions_equal_dated_settled_sources[labour_contractor]" time="10.030"><failure message="AssertionError: {'params': {}, 'summary': {'advance_amount': 0, 'cash_paid_net': 81.23, 'closing_balance': 0.0, 'due_amount': 0, ...}}&#10;assert [0.0, 81.23, 81.23, 0.0, 0.0] == [0, 0, 0, 0, 0]&#10;  &#10;  At index 1 diff: 81.23 != 0&#10;  Use -v to get more diff">tests/batch1/test_trade_final193.py:149: in test_alltime_ledger_gross_positions_equal_dated_settled_sources
+    assert [item['summary'][k] for k in ['closing_balance','payable_now','unapplied_advance','held_retention','withholding_due']]==[0,0,0,0,0],item
+E   AssertionError: {'params': {}, 'summary': {'advance_amount': 0, 'cash_paid_net': 81.23, 'closing_balance': 0.0, 'due_amount': 0, ...}}
+E   assert [0.0, 81.23, 81.23, 0.0, 0.0] == [0, 0, 0, 0, 0]
+E     
+E     At index 1 diff: 81.23 != 0
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.batch1.test_trade_final193" name="test_alltime_ledger_gross_positions_equal_dated_settled_sources[subcontractor]" time="0.611"><failure message="AssertionError: {'params': {}, 'summary': {'advance_amount': 0, 'cash_paid_net': 93.47, 'closing_balance': 0.0, 'due_amount': 0, ...}}&#10;assert [0.0, 93.47, 93.47, 0.0, 0.0] == [0, 0, 0, 0, 0]&#10;  &#10;  At index 1 diff: 93.47 != 0&#10;  Use -v to get more diff">tests/batch1/test_trade_final193.py:149: in test_alltime_ledger_gross_positions_equal_dated_settled_sources
+    assert [item['summary'][k] for k in ['closing_balance','payable_now','unapplied_advance','held_retention','withholding_due']]==[0,0,0,0,0],item
+E   AssertionError: {'params': {}, 'summary': {'advance_amount': 0, 'cash_paid_net': 93.47, 'closing_balance': 0.0, 'due_amount': 0, ...}}
+E   assert [0.0, 93.47, 93.47, 0.0, 0.0] == [0, 0, 0, 0, 0]
+E     
+E     At index 1 diff: 93.47 != 0
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

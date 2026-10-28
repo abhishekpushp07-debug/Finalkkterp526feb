@@ -1,0 +1,226 @@
+{
+  "scope": "Supplier individual /ledgers only. NOT whole Batch1, Q02, or full175.",
+  "dated_site_combinations": 63,
+  "carry_checks": 63,
+  "native_phase_export_pairs": 22,
+  "native_export_max_rows": 17,
+  "ui_checks": {
+    "passed": 102,
+    "executed": 102
+  },
+  "missing_event_timestamps": [],
+  "latency": {
+    "ledger_json": {
+      "samples": 171,
+      "median_seconds": 0.0818,
+      "max_seconds": 0.1714,
+      "scope": "actual small native supplier fixture; not arbitrary-volume DB load"
+    },
+    "native_pdf": {
+      "samples": 22,
+      "median_seconds": 0.151,
+      "max_seconds": 0.2441,
+      "scope": "actual small native supplier fixture; not arbitrary-volume DB load"
+    },
+    "native_excel": {
+      "samples": 22,
+      "median_seconds": 0.0918,
+      "max_seconds": 0.1416,
+      "scope": "actual small native supplier fixture; not arbitrary-volume DB load"
+    }
+  },
+  "synthetic_export_units": {
+    "synthetic_pdf_201": {
+      "MOCKED": "in-memory source rows only",
+      "rows": 201,
+      "PDF_pages": 49,
+      "source_proof_count": 201,
+      "pdf_seconds": 0.4367,
+      "pass": true
+    },
+    "synthetic_pdf_601": {
+      "MOCKED": "in-memory source rows only",
+      "rows": 601,
+      "PDF_pages": 141,
+      "source_proof_count": 601,
+      "pdf_seconds": 1.1722,
+      "pass": true
+    }
+  },
+  "original_journal_sha256": "84fcf25877266f5d60b0da8c0467e56fb4059d29eff3b106dca149d79f3579cf",
+  "idempotency": {
+    "new_requests": 0,
+    "saved_real_replays": {
+      "method": "POST x2 concurrent",
+      "path": "/api/payments",
+      "request": {
+        "payment_date": "2026-02-02",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "amount": 30,
+        "remarks": "B1-advance30-native-type",
+        "reference_no": "B1-advance30-native-type"
+      },
+      "idempotency_key": "B1LEDGER-advance30-native-type",
+      "started_at": "2026-10-28T18:03:02.843724+00:00",
+      "status_code": 200,
+      "response": [
+        {
+          "status_code": 200,
+          "response": {
+            "message": "Payment created",
+            "payment": {
+              "id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+              "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+              "payment_no": "PAY00022/2026-27",
+              "payment_date": "2026-02-02",
+              "payment_type": "supplier",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+              "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+              "party_type": "supplier",
+              "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+              "is_cash": false,
+              "is_audit": true,
+              "amount": 30.0,
+              "reference_no": "B1-advance30-native-type",
+              "bill_references": [],
+              "remarks": "B1-advance30-native-type",
+              "attachments": [],
+              "checked_status": "unchecked",
+              "source_module": null,
+              "source_loan_id": null,
+              "source_salary_slip_id": null,
+              "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+              "created_at": "2026-10-28T18:00:47.822221+00:00",
+              "updated_at": "2026-10-28T18:00:47.822221+00:00",
+              "allocations": [],
+              "cost_basis": "liability_settlement"
+            }
+          }
+        },
+        {
+          "status_code": 200,
+          "response": {
+            "message": "Payment created",
+            "payment": {
+              "id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+              "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+              "payment_no": "PAY00022/2026-27",
+              "payment_date": "2026-02-02",
+              "payment_type": "supplier",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+              "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+              "party_type": "supplier",
+              "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+              "is_cash": false,
+              "is_audit": true,
+              "amount": 30.0,
+              "reference_no": "B1-advance30-native-type",
+              "bill_references": [],
+              "remarks": "B1-advance30-native-type",
+              "attachments": [],
+              "checked_status": "unchecked",
+              "source_module": null,
+              "source_loan_id": null,
+              "source_salary_slip_id": null,
+              "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+              "created_at": "2026-10-28T18:00:47.822221+00:00",
+              "updated_at": "2026-10-28T18:00:47.822221+00:00",
+              "allocations": [],
+              "cost_basis": "liability_settlement"
+            }
+          }
+        }
+      ]
+    },
+    "verified_checks": [
+      {
+        "label": "samekey concurrent replay IDs",
+        "actual": [
+          "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+          "54c2ede3-af2b-4962-8d43-bfbddc4ad544"
+        ],
+        "expected": [
+          "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+          "54c2ede3-af2b-4962-8d43-bfbddc4ad544"
+        ],
+        "pass": true,
+        "group": "idempotency"
+      },
+      {
+        "label": "samekey concurrent replay bank delta",
+        "actual": 0.0,
+        "expected": 0,
+        "pass": true,
+        "group": "idempotency"
+      },
+      {
+        "label": "samekey concurrent exactly one financial source",
+        "actual": 1,
+        "expected": 1,
+        "pass": true,
+        "group": "idempotency"
+      }
+    ]
+  },
+  "source_writes": 0,
+  "supplemental_native_flow": "NOT NEEDED: original same-key concurrent replay is already verified",
+  "native_bank": 55290.99,
+  "baseline_bank_delta": -450,
+  "matrix": [
+    {
+      "gate": "Native dated/site supplier ledger, continuous running balances, carry",
+      "status": "PASS"
+    },
+    {
+      "gate": "Native bills200/50, payment100, retention20/withholding10 and generic/specialised openings100",
+      "status": "PASS"
+    },
+    {
+      "gate": "22 native phase Excel/PDF export pairs",
+      "status": "PASS"
+    },
+    {
+      "gate": "201/601 full-proof Excel/PDF and601 pagination",
+      "status": "PASS; SYNTHETIC IN-MEMORY ONLY"
+    },
+    {
+      "gate": "Payment chronology UTC and fallback, opening/bill/withholding same-day",
+      "status": "PASS; SYNTHETIC IN-MEMORY ONLY"
+    },
+    {
+      "gate": "Native bill/payment/release/remittance timestamp serialization",
+      "status": "PASS"
+    },
+    {
+      "gate": "Original verified concurrent idempotency evidence",
+      "status": "PASS; historical replay inspected plus current source GET, no new replay"
+    },
+    {
+      "gate": "Desktop/mobile supplier sources, single expansion, signs, applied exports, simulated delays of real race responses",
+      "status": "PASS"
+    },
+    {
+      "gate": "Owner original-source links/back navigation; readonly bill/view and export denial",
+      "status": "PASS"
+    },
+    {
+      "gate": "Malformed source payload",
+      "status": "PASS; SIMULATED nonJSON transport probe"
+    },
+    {
+      "gate": "Clean actual existing supplier screenshots1920x800/390x844",
+      "status": "PASS"
+    },
+    {
+      "gate": "Other party kinds, credit notes/returns, other report codes/all175",
+      "status": "OUT OF SCOPE / unsupported native branch not invented"
+    }
+  ]
+}

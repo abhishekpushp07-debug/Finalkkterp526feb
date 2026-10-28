@@ -1,0 +1,172 @@
+{
+  "2026-04-02": {
+    "retention": {
+      "invoice_amount": 40.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 40.0,
+      "retention_amount": 40.0,
+      "retention_released": 0,
+      "retention_held": 40.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 40.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "tax": {
+      "effective": false,
+      "remaining": 0
+    }
+  },
+  "2026-04-03": {
+    "retention": {
+      "invoice_amount": 40.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 40.0,
+      "retention_amount": 40.0,
+      "retention_released": 0,
+      "retention_held": 40.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 40.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "tax": {
+      "invoice_amount": 7.0,
+      "withholding_amount": 7.0,
+      "party_liability_amount": 0.0,
+      "retention_amount": 0.0,
+      "retention_released": 0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 0.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 7.0,
+      "closed": false
+    }
+  },
+  "2026-04-11": {
+    "retention": {
+      "invoice_amount": 40.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 40.0,
+      "retention_amount": 40.0,
+      "retention_released": 40.0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 40.0,
+      "payable_now": 40.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "tax": {
+      "invoice_amount": 7.0,
+      "withholding_amount": 7.0,
+      "party_liability_amount": 0.0,
+      "retention_amount": 0.0,
+      "retention_released": 0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 0.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 7.0,
+      "closed": false
+    }
+  },
+  "2026-04-12": {
+    "retention": {
+      "invoice_amount": 40.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 40.0,
+      "retention_amount": 40.0,
+      "retention_released": 40.0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 40.0,
+      "payable_now": 40.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "tax": {
+      "invoice_amount": 7.0,
+      "withholding_amount": 7.0,
+      "party_liability_amount": 0.0,
+      "retention_amount": 0.0,
+      "retention_released": 0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 0.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 7.0,
+      "closed": false
+    }
+  },
+  "2026-04-13": {
+    "retention": {
+      "invoice_amount": 40.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 40.0,
+      "retention_amount": 40.0,
+      "retention_released": 40.0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 40.0,
+      "payable_now": 40.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "tax": {
+      "invoice_amount": 7.0,
+      "withholding_amount": 7.0,
+      "party_liability_amount": 0.0,
+      "retention_amount": 0.0,
+      "retention_released": 0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 0.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 7.0,
+      "closed": false
+    }
+  },
+  "2026-04-14": {
+    "retention": {
+      "invoice_amount": 40.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 40.0,
+      "retention_amount": 40.0,
+      "retention_released": 40.0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 40.0,
+      "payable_now": 40.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "tax": {
+      "invoice_amount": 7.0,
+      "withholding_amount": 7.0,
+      "party_liability_amount": 0.0,
+      "retention_amount": 0.0,
+      "retention_released": 0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 0.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 7.0,
+      "withholding_due": 0.0,
+      "closed": true
+    }
+  }
+}

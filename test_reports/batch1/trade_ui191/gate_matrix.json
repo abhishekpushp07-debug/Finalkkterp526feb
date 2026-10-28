@@ -1,0 +1,87 @@
+{
+  "labour_contractor": {
+    "party_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+    "tested": [
+      "Earlier source bank/negative-margin fix and inline Reverses->exact original payment at1920x800/390x844;44 final assertions pass, no overflow",
+      "Actual generic payment form saved20.01; request/response/nativeID persisted; source GET amount/date/site/party/bank/cost_basis exact",
+      "Native specialised retention40 effectiveApr2 and tax7 effectiveApr3 created/posted/verified via existing APIs; original opening drilldowns own dates",
+      "Actual opening UI retention release40 Apr11; no cash; released payable40",
+      "Actual opening UI tax remit7 Apr14; one native cash event; taxdue7->0, partybalance unchanged",
+      "Ledger cutoffApr1/2/3/11/12/14, carryApr12, excludedSiteB; gross payable40 vs unapplied20.01 vs net19.99 kept separate",
+      "Real desktop Excel/PDF downloads and API exports contents match full source IDs/row IDs/exactpaise/summary; no download-only certification",
+      "Existing A-only viewer+read-only browsers allowed A originals and excluded B rows desktop/mobile; direct B original403, no content or cash change",
+      "New ledger/opening/payment source desktop/mobile layouts no overflow"
+    ],
+    "blocked": [
+      "UI-native service bill41.23/53.47: no free-text service line; actual submit400 item_name required. No bill/native liability/sourceID created; no API fallback or stock fiction",
+      "Apply generic20.01 payment: PaymentDetailPage hides settlement panel for both contractor kinds. Source remains unallocated; partial/full applied gate NOT passed",
+      "Native opening Pay released amount19.99: actual UI request400 Invalid payment_type supplier_payment; no cash/allocation. Full retention payment remains outstanding",
+      "Private attachment upload/view/download/access503 credentials not configured; attempted once on labour-contractor saved payment; shared storage blocker applies both"
+    ],
+    "N_A": [
+      "Independent work-measurement/earned-work module absent; bills are recorded liabilities only",
+      "Separate return/credit-note module absent; no fictitious source created",
+      "Unknown historical cash-only balances not manufactured into bills/cost"
+    ],
+    "not_tested": [
+      "Mobile bill/payment financial submissions; actual creation attempted/performed desktop only",
+      "Large volume/concurrency; staff/lender Batch1 families remain separate"
+    ],
+    "final_facts": {
+      "retention_held": 0,
+      "retention_released_payable": 40,
+      "tax_due": 0,
+      "generic_cash": 20.01,
+      "unapplied_cash": 20.01,
+      "net_ledger": 19.99,
+      "service_bills_created": 0,
+      "native_retention_payments_created": 0,
+      "earned_work_certified": false
+    }
+  },
+  "subcontractor": {
+    "party_id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+    "tested": [
+      "Earlier source bank/negative-margin fix and inline Reverses->exact original payment at1920x800/390x844;44 final assertions pass, no overflow",
+      "Actual generic payment form saved20.01; request/response/nativeID persisted; source GET amount/date/site/party/bank/cost_basis exact",
+      "Native specialised retention40 effectiveApr2 and tax7 effectiveApr3 created/posted/verified via existing APIs; original opening drilldowns own dates",
+      "Actual opening UI retention release40 Apr11; no cash; released payable40",
+      "Actual opening UI tax remit7 Apr14; one native cash event; taxdue7->0, partybalance unchanged",
+      "Ledger cutoffApr1/2/3/11/12/14, carryApr12, excludedSiteB; gross payable40 vs unapplied20.01 vs net19.99 kept separate",
+      "Real desktop Excel/PDF downloads and API exports contents match full source IDs/row IDs/exactpaise/summary; no download-only certification",
+      "Existing A-only viewer+read-only browsers allowed A originals and excluded B rows desktop/mobile; direct B original403, no content or cash change",
+      "New ledger/opening/payment source desktop/mobile layouts no overflow"
+    ],
+    "blocked": [
+      "UI-native service bill41.23/53.47: no free-text service line; actual submit400 item_name required. No bill/native liability/sourceID created; no API fallback or stock fiction",
+      "Apply generic20.01 payment: PaymentDetailPage hides settlement panel for both contractor kinds. Source remains unallocated; partial/full applied gate NOT passed",
+      "Native opening Pay released amount19.99: actual UI request400 Invalid payment_type supplier_payment; no cash/allocation. Full retention payment remains outstanding",
+      "Private attachment upload/view/download/access503 credentials not configured; attempted once on labour-contractor saved payment; shared storage blocker applies both"
+    ],
+    "N_A": [
+      "Independent work-measurement/earned-work module absent; bills are recorded liabilities only",
+      "Separate return/credit-note module absent; no fictitious source created",
+      "Unknown historical cash-only balances not manufactured into bills/cost"
+    ],
+    "not_tested": [
+      "Mobile bill/payment financial submissions; actual creation attempted/performed desktop only",
+      "Large volume/concurrency; staff/lender Batch1 families remain separate"
+    ],
+    "final_facts": {
+      "retention_held": 0,
+      "retention_released_payable": 40,
+      "tax_due": 0,
+      "generic_cash": 20.01,
+      "unapplied_cash": 20.01,
+      "net_ledger": 19.99,
+      "service_bills_created": 0,
+      "native_retention_payments_created": 0,
+      "earned_work_certified": false
+    }
+  },
+  "labour": {
+    "N_A": [
+      "Native direct labour kind unavailable in FU1750; no unsupported party/master kind seeded"
+    ]
+  }
+}

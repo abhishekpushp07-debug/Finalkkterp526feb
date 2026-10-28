@@ -1,0 +1,19 @@
+{
+  "scope": "Actual existing /ledgers, FU1750 owner, four browser runs; no app edits",
+  "viewport": {"desktop": "1920x800", "mobile": "390x844"},
+  "passed": ["Owner login and real /ledgers load", "Dedicated supplier search/selection", "Site multi-select and Apply", "Keyboard date selection and custom fill fallback", "Reset clears party", "Source bill/payment inline details load", "Applied SiteA Jan1-Jan29 UI/API/Excel closing70, debit200 credit230; PDF200 with identical filters", "Advance Feb2 API-30 shows Advance30 and Cr closing card", "No displayed error messages"],
+  "failed": [
+    {"flow": "Date preset mouse", "actual": "Click All Time leaves This FY; keyboard Enter applies All Time", "expected": "Mouse selection applies All Time"},
+    {"flow": "Custom input focus", "actual": "Click date-from removes input (count1->0)", "expected": "Input stays mounted and editable"},
+    {"flow": "Bill source effect labels", "actual": "Tax withholding10 uses Payment badge and Credit(Paid)", "expected": "Tax withholding, explicitly non-cash"},
+    {"flow": "Single row detail", "actual": "BILL00003/2026-27 appears twice and one click opens2 detail cards", "expected": "Only selected effect row expands"},
+    {"flow": "Contra amount", "actual": "REV00017 credit-80 renders dash; both debit and credit show dash although balance increases80", "expected": "Signed contra amount visible"},
+    {"flow": "Line balance sign", "actual": "Feb2 SiteA balance-30 displayed as unsigned30, same as a due row", "expected": "Signed amount or CR indicator per row"},
+    {"flow": "Unapplied export date", "actual": "Screen still13 AllTime rows, debit250 credit350. Changing draft date to This FY without Apply sends export from_date2026-04-01 to_date2026-10-28", "expected": "Exports use applied AllTime screen filters"},
+    {"flow": "Actual response ordering", "actual": "Delayed REAL SiteA Jan29 response70 arrives after latest SiteB response150. Filter shows SiteB while screen shows70 and SiteA rows", "expected": "Latest SiteB request/result remains active"},
+    {"flow": "SiteB balance", "actual": "Jan29 UI/API150 instead of independently expected50, opening100 leaks from A", "expected": "SiteB50, no SiteA opening"},
+    {"flow": "Mobile painted wrapper bounds", "actual": "ledgers-page x=-8,width406,right398 at viewport390; document scrollWidth390", "expected": "Wrapper lies within0..390; company header ellipsis is not this defect"}
+  ],
+  "synthetic_or_mocked": "No financial response payload MOCKED. Race test delayed an actual fetched API response by2.5s. PDF201-row unit is separately explicit SYNTHETIC/MOCKED in-memory payload only.",
+  "not_tested": ["Unknown enum/error state payload injection", "Supplier native return/credit note write: no supported native endpoint found"]
+}

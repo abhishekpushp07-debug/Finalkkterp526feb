@@ -1,0 +1,46 @@
+{
+  "party": {
+    "id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+    "name": "B1TradeUi subcontractor",
+    "opening_balance": 0.0,
+    "opening_balance_type": "cr"
+  },
+  "bills": [
+    {
+      "id": "cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+      "bill_no": "BILL00012/2026-27",
+      "bill_date": "2026-04-10",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "source_challan_id": null,
+      "total_amount": 53.47,
+      "grand_total": 53.47,
+      "checked_status": "unchecked",
+      "retention_amount": 0.0,
+      "withholding_amount": 0.0,
+      "settlement_contract_version": 2,
+      "invoice_amount": 53.47,
+      "party_liability_amount": 53.47,
+      "retention_released": 0,
+      "retention_held": 0.0,
+      "allocated_amount": 0,
+      "outstanding_amount": 53.47,
+      "payable_now": 53.47,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    }
+  ],
+  "has_more": false,
+  "next_cursor": null,
+  "summary": {
+    "opening": 0.0,
+    "invoiced": 53.47,
+    "paid": 40.0,
+    "allocated": 19.99,
+    "unallocated": 20.01,
+    "withheld": 0.0,
+    "net_due": 13.47,
+    "unchecked_documents": 3
+  },
+  "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Internal transfers excluded."
+}

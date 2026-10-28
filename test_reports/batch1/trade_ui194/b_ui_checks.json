@@ -1,0 +1,74 @@
+[
+  {
+    "label": "B labour_contractor opposing source denied",
+    "actual": 403,
+    "expected": 403,
+    "passed": true
+  },
+  {
+    "label": "B labour_contractor allocation form absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B labour_contractor source links absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B labour_contractor opposing source denied",
+    "actual": 403,
+    "expected": 403,
+    "passed": true
+  },
+  {
+    "label": "B labour_contractor allocation form absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B labour_contractor source links absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B subcontractor opposing source denied",
+    "actual": 403,
+    "expected": 403,
+    "passed": true
+  },
+  {
+    "label": "B subcontractor allocation form absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B subcontractor source links absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B subcontractor opposing source denied",
+    "actual": 403,
+    "expected": 403,
+    "passed": true
+  },
+  {
+    "label": "B subcontractor allocation form absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  },
+  {
+    "label": "B subcontractor source links absent",
+    "actual": 0,
+    "expected": 0,
+    "passed": true
+  }
+]

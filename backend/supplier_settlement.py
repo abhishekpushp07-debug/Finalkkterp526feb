@@ -10,7 +10,14 @@ from transaction_queries import assert_site_access
 
 
 def money(value):
-    return float(Decimal(str(value or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    rounded = Decimal(str(value or 0)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return 0.0 if rounded.is_zero() else float(rounded)
+
+
+def unreversed_at(cutoff):
+    """Absence is not a fabricated future date (which can equal a valid cutoff)."""
+    reversal_date = {"$ifNull": [{"$arrayElemAt": ["$_reversal.payment_date", 0]}, None]}
+    return {"$or": [{"$eq": [reversal_date, None]}, {"$gt": [reversal_date, cutoff]}]}
 
 
 def external_bill_query():
@@ -47,7 +54,7 @@ async def allocated_by_bill(company_id, bill_ids, *, exclude_payment_id=None, as
         pipeline += [{"$lookup": {"from": "payments", "let": {"reversal": "$reversal_id"}, "pipeline": [
             {"$match": {"company_id": company_id, "$expr": {"$eq": ["$id", "$$reversal"]}}},
             {"$project": {"_id": 0, "payment_date": 1}}, {"$limit": 1}], "as": "_reversal"}},
-            {"$match": {"$expr": {"$gt": [{"$ifNull": [{"$arrayElemAt": ["$_reversal.payment_date", 0]}, "9999-12-31"]}, as_of]}}}]
+            {"$match": {"$expr": unreversed_at(as_of)}}]
     rows = await db.payments.aggregate(pipeline + [
         {"$unwind": "$allocations"}, {"$match": allocation_match},
         {"$lookup": {"from": "bills", "let": {"bill": "$allocations.bill_id", "site": "$site_id", "party": "$party_id"},

@@ -63,8 +63,10 @@ async def settle(entry, req, user):
         require_action(user, "finance.payment.create")
         from routers.transactions import PaymentRequest, create_payment
         from supplier_settlement import PaymentAllocation
+        from opening_payment_type import trade_payment_type
         source, _ = await resolve(user, entry)
-        return await create_payment(PaymentRequest(payment_date=when, payment_type="supplier_payment", site_id=entry["site_id"],
+        payment_type = await trade_payment_type(user["company_id"], source["party_type"])
+        return await create_payment(PaymentRequest(payment_date=when, payment_type=payment_type, site_id=entry["site_id"],
             party_id=entry["entity_id"], party_type=source["party_type"], amount=req.amount, bank_account_id=req.bank_account_id,
             reference_no=req.reference, remarks=req.reason, allocations=[PaymentAllocation(bill_id=entry["id"], amount=req.amount, allocation_date=when)]), user)
     if kind == "salary_arrears" and req.action == "pay":

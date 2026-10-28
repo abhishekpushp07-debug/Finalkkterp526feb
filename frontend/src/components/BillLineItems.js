@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatCurrency } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from './ledger/ledgerFormat';
 
 export const BillLineItems = ({ items = [] }) => (
   <>

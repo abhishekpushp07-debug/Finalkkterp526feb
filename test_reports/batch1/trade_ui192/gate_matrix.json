@@ -1,0 +1,117 @@
+{
+  "labour_contractor": {
+    "source_ids": {
+      "party": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "service_bill": "567911c6-1241-4528-8f05-9abcd591a7b1",
+      "retention_opening": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+      "existing_cash2001": "9c34c69a-96b7-48f8-8309-0acc1493c601",
+      "new_cash1999": "d1238318-effd-47c3-90a9-e139749837ec"
+    },
+    "tested": [
+      "REAL browser free-text service bill saved41.23 Apr10; exact POST200 and GET source identity/line amounts; track_inventory=false; no stock_transactions",
+      "Bill form defaults service/work and editable unit; two-decimal initial payable. Read-only edit load preserves service flag, name and rate; never resubmitted",
+      "REAL opening UI pay19.99 Apr13 through existing bank/master; POST200 before DOM wait; one native payment allocated19.99; old400 receipt retained and no failed-payment source persisted",
+      "Existing20.01 original cash payment retained Apr12; amount/date/bank/site/party and source IDs unchanged; currently allocations[]",
+      "API dated opening positions Apr2/3/11/12/13/14 separate held/released/tax; current retention20.01, tax0, servicebill fully unpaid",
+      "Input-derived ledger cutoffs Apr1/2/3/10/11/12/13/14, carry Apr12, continuous row amounts, source IDs, matched reconciliation, SiteB exclusion",
+      "REAL browser partial cutoff Apr1-Apr12 Apply and final all-date Excel/PDF downloads; parsed every row/ID/date/site/paise/summary matches scoped native data",
+      "Owner, existing SiteA viewer and read-only browser ledger->exact bill/payment popup->return journeys desktop/mobile; opposing-site originals403/no exposed content",
+      "Existing actor API source and export permission-positive/negative contracts and SiteB source403; no grants changed",
+      "Ledger, payment detail, visible allocation panel, service bill detail/form, opening-pay and source-Pay form at1920x800/390x844: no horizontal page or testid-element overflow",
+      "Existing old Reverses->exact original source bank/date/party/paise/site links desktop/mobile;44 assertions passed; old bank1140 preserved"
+    ],
+    "blocked": [
+      "Apply EXISTING20.01 to retention opening: panel now renders, but GET supplier-settlements/{party} returns only new service bill, not specialised opening; allocation input absent. No allocation PUT/fallback or replacement cash attempted",
+      "Native bill Pay autofill sets invalid labour_payment/subcontractor_payment; REAL source form POST400. No payment persisted; no manual type override, new master or financial API fallback",
+      "Original source bill totals/rates/payable and settlement panel amounts round away paise (41.23->\u20b941,53.47->\u20b953,20.01->\u20b920)",
+      "Settlement API net_due ignores dated openings while subtracting opening cash:1.23/13.47 rather than ledger41.23/53.47; distinct from UI formatting error",
+      "Private attachment actual upload/view/download/access remain BLOCKED(INACTIVE). Prior503 retained; zero live upload retries and no secret requests/changes"
+    ],
+    "N_A": [
+      "No independent earned-work measurement certification; source bills record liabilities only",
+      "No invented material receipts or stock for service work",
+      "Absent separate return/credit-note module not manufactured",
+      "Native direct labour kind unavailable; no unsupported master/party created"
+    ],
+    "not_tested": [
+      "Successful service bill payment+allocation and fully closed positions (blocked)",
+      "Mobile financial SUBMIT (submissions desktop only; mobile forms/layout tested)",
+      "Live queued attachment503 transport; UNIT function test only, explicitly SIMULATED",
+      "Staff/lender Batch1 families and whole175 certification"
+    ],
+    "final_facts": {
+      "service_bill_amount": 41.23,
+      "service_bill_unpaid": 41.23,
+      "retention_held": 0,
+      "retention_payable": 20.01,
+      "tax_due": 0,
+      "cash_party_total": 40,
+      "unapplied_cash": 20.01,
+      "gross_payable": 61.24,
+      "net_ledger": 41.23,
+      "settlement_API_net_due": 1.23,
+      "full_original_zero_goal_achieved": false
+    }
+  },
+  "subcontractor": {
+    "source_ids": {
+      "party": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+      "service_bill": "cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+      "retention_opening": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+      "existing_cash2001": "fcb7e780-1c6a-4a34-83e5-25177dc7e417",
+      "new_cash1999": "24f4ba52-2543-40ec-8975-c253a4755f40"
+    },
+    "tested": [
+      "REAL browser free-text service bill saved53.47 Apr10; exact POST200 and GET source identity/line amounts; track_inventory=false; no stock_transactions",
+      "Bill form defaults service/work and editable unit; two-decimal initial payable. Read-only edit load preserves service flag, name and rate; never resubmitted",
+      "REAL opening UI pay19.99 Apr13 through existing bank/master; POST200 before DOM wait; one native payment allocated19.99; old400 receipt retained and no failed-payment source persisted",
+      "Existing20.01 original cash payment retained Apr12; amount/date/bank/site/party and source IDs unchanged; currently allocations[]",
+      "API dated opening positions Apr2/3/11/12/13/14 separate held/released/tax; current retention20.01, tax0, servicebill fully unpaid",
+      "Input-derived ledger cutoffs Apr1/2/3/10/11/12/13/14, carry Apr12, continuous row amounts, source IDs, matched reconciliation, SiteB exclusion",
+      "REAL browser partial cutoff Apr1-Apr12 Apply and final all-date Excel/PDF downloads; parsed every row/ID/date/site/paise/summary matches scoped native data",
+      "Owner, existing SiteA viewer and read-only browser ledger->exact bill/payment popup->return journeys desktop/mobile; opposing-site originals403/no exposed content",
+      "Existing actor API source and export permission-positive/negative contracts and SiteB source403; no grants changed",
+      "Ledger, payment detail, visible allocation panel, service bill detail/form, opening-pay and source-Pay form at1920x800/390x844: no horizontal page or testid-element overflow",
+      "Existing old Reverses->exact original source bank/date/party/paise/site links desktop/mobile;44 assertions passed; old bank1140 preserved"
+    ],
+    "blocked": [
+      "Apply EXISTING20.01 to retention opening: panel now renders, but GET supplier-settlements/{party} returns only new service bill, not specialised opening; allocation input absent. No allocation PUT/fallback or replacement cash attempted",
+      "Native bill Pay autofill sets invalid labour_payment/subcontractor_payment; REAL source form POST400. No payment persisted; no manual type override, new master or financial API fallback",
+      "Original source bill totals/rates/payable and settlement panel amounts round away paise (41.23->\u20b941,53.47->\u20b953,20.01->\u20b920)",
+      "Settlement API net_due ignores dated openings while subtracting opening cash:1.23/13.47 rather than ledger41.23/53.47; distinct from UI formatting error",
+      "Private attachment actual upload/view/download/access remain BLOCKED(INACTIVE). Prior503 retained; zero live upload retries and no secret requests/changes"
+    ],
+    "N_A": [
+      "No independent earned-work measurement certification; source bills record liabilities only",
+      "No invented material receipts or stock for service work",
+      "Absent separate return/credit-note module not manufactured",
+      "Native direct labour kind unavailable; no unsupported master/party created"
+    ],
+    "not_tested": [
+      "Successful service bill payment+allocation and fully closed positions (blocked)",
+      "Mobile financial SUBMIT (submissions desktop only; mobile forms/layout tested)",
+      "Live queued attachment503 transport; UNIT function test only, explicitly SIMULATED",
+      "Staff/lender Batch1 families and whole175 certification"
+    ],
+    "final_facts": {
+      "service_bill_amount": 53.47,
+      "service_bill_unpaid": 53.47,
+      "retention_held": 0,
+      "retention_payable": 20.01,
+      "tax_due": 0,
+      "cash_party_total": 40,
+      "unapplied_cash": 20.01,
+      "gross_payable": 73.48,
+      "net_ledger": 53.47,
+      "settlement_API_net_due": 13.47,
+      "full_original_zero_goal_achieved": false
+    }
+  },
+  "UNIT": {
+    "tested": [
+      "Production priceBillLine/priceBill: two qty0.1\u00d7rate0.05 lines each0.01/subtotal0.02; perline50%tax each0.01; rounded charges0.03,flat/percent discount0.01,GST0.01,grand0.07; exact native BillRequest create/edit validator match",
+      "Material line explicit true/false and omitted physical flag preserved/inferred in production native schema (UNIT, not a DB stock journey)",
+      "SIMULATED production uploadQueuedFiles HTTP503 transport yields success0/failed1; NO live upload or storage integration certification"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="9.951" timestamp="2026-10-28T20:24:05.223252+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.batch1.test_trade_ui192_partial_exports" name="test_partial_UI_export_exact_cutoff_rows_and_positions[labour_contractor]" time="9.472"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/test_reports/batch1/trade_ui192/labour_contractor_partial_UI_export.xlsx'">tests/batch1/test_trade_ui192_partial_exports.py:11: in test_partial_UI_export_exact_cutoff_rows_and_positions
+    x=parse_excel((OUT/(kind+'_partial_UI_export.xlsx')).read_bytes())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/pathlib.py:1050: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/pathlib.py:1044: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/app/test_reports/batch1/trade_ui192/labour_contractor_partial_UI_export.xlsx'</failure></testcase><testcase classname="tests.batch1.test_trade_ui192_partial_exports" name="test_partial_UI_export_exact_cutoff_rows_and_positions[subcontractor]" time="0.132"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/app/test_reports/batch1/trade_ui192/subcontractor_partial_UI_export.xlsx'">tests/batch1/test_trade_ui192_partial_exports.py:11: in test_partial_UI_export_exact_cutoff_rows_and_positions
+    x=parse_excel((OUT/(kind+'_partial_UI_export.xlsx')).read_bytes())
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/pathlib.py:1050: in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/pathlib.py:1044: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/app/test_reports/batch1/trade_ui192/subcontractor_partial_UI_export.xlsx'</failure></testcase></testsuite></testsuites>

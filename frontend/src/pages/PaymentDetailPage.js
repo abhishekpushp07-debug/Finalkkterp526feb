@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { paymentAPI, formatCurrency, formatDate } from '../services/api';
+import { paymentAPI, formatDate } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { 
   ArrowLeft, CreditCard, Edit, MapPin, User, Calendar, 
   Landmark, Banknote, Loader2, FileText
@@ -61,7 +62,7 @@ const PaymentDetailPage = () => {
   const typeBadge = getPaymentTypeBadge(payment.payment_type);
 
   return (
-    <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
+    <div className="min-h-screen min-w-0 w-full" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
       <div className="max-w-5xl mx-auto px-4 py-6">
       {/* Header */}
       <div className="flex items-center justify-between page-header">
@@ -124,26 +125,26 @@ const PaymentDetailPage = () => {
           <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
             <Calendar className="w-4 h-4" />Date
           </div>
-          <p className="font-semibold text-slate-800">{formatDate(payment.payment_date)}</p>
+          <p data-testid="payment-date" className="font-semibold text-slate-800">{formatDate(payment.payment_date)}</p>
         </div>
         <div className="glass-card p-4">
           <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
             <MapPin className="w-4 h-4" />Site
           </div>
-          <p className="font-semibold text-slate-800">{payment.site_name || '-'}</p>
+          <p data-testid="payment-site-name" className="font-semibold text-slate-800 break-words">{payment.site_name || '-'}</p>
         </div>
         <div className="glass-card p-4">
           <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
             <User className="w-4 h-4" />Party
           </div>
-          <p className="font-semibold text-slate-800">{payment.party_name || '-'}</p>
+          <p data-testid="payment-party-name" className="font-semibold text-slate-800 break-words">{payment.party_name || '-'}</p>
         </div>
         {!payment.is_cash && (
           <div className="glass-card p-4">
             <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
               <Landmark className="w-4 h-4" />Bank
             </div>
-            <p className="font-semibold text-slate-800">{payment.bank_name || '-'}</p>
+            <p data-testid="payment-bank-name" className="font-semibold text-slate-800 break-words">{payment.bank_name || '-'}</p>
             {payment.cheque_no && (
               <p className="text-xs text-slate-500">Cheque: {payment.cheque_no}</p>
             )}
@@ -183,7 +184,7 @@ const PaymentDetailPage = () => {
       )}
 
       {/* Attachments */}
-      {payment.party_type === 'supplier' && <SupplierSettlementPanel partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
+      {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(payment.party_type) && <SupplierSettlementPanel partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
       <AttachmentManager 
         module="payments" 
         entityId={id} 

@@ -628,10 +628,15 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
     payment = await db.payments.find_one({"id": payment_id, "company_id": user["company_id"]}, {"_id": 0})
     if not payment: raise HTTPException(status_code=404, detail="Payment not found")
     assert_site_access(user, payment["site_id"])
-    site = await db.sites.find_one({"id": payment["site_id"]}, {"_id": 0})
+    site = await db.sites.find_one({"id": payment["site_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
     payment["site_name"] = site["name"] if site else None
-    party = await db.parties.find_one({"id": payment["party_id"]}, {"_id": 0})
+    party = await db.parties.find_one({"id": payment["party_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
     payment["party_name"] = party["name"] if party else None
+    if payment.get("bank_account_id"):
+        bank = await db.bank_accounts.find_one(
+            {"id": payment["bank_account_id"], "company_id": user["company_id"]},
+            {"_id": 0, "bank_name": 1, "name": 1})
+        payment["bank_name"] = (bank.get("bank_name") or bank.get("name")) if bank else None
     return {"payment": payment}
 
 @router.post("/payments")
@@ -1105,12 +1110,14 @@ async def get_verification_audit(module: Optional[str] = None, entity_id: Option
 # ═══ LEDGERS ═══
 
 @router.get("/ledgers/{party_id}")
-async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view"))):
+async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, include_links: bool = False, user: dict = Depends(require_permission("ledger_view")), page: int = 1, page_size: int = 500):
     """Party ledger with optional site filter. site_ids = comma-separated site IDs.
     include_links=true (requires FF_LEDGER_INCLUDE_LINKS ON): adds entity_id + entity_type to each entry.
     """
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
+    if page < 1 or not 1 <= page_size <= 10000:
+        raise HTTPException(400, "Invalid ledger page or page size")
 
     if party.get("party_type") == "staff":
         from staff_financials import staff_party_ledger
@@ -1118,7 +1125,7 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
 
     if party.get("party_type") in ("supplier", "labour", "labour_contractor", "subcontractor"):
         from trade_ledger import trade_ledger
-        return await trade_ledger(user, party, from_date, to_date, site_ids)
+        return await trade_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
 
     validate_period(from_date, to_date)
     scope = site_scope(user, site_ids or None)
@@ -1226,9 +1233,16 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
     import io
 
     # Reuse the ledger data
-    ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, include_links=False, user=user)
+    ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, include_links=True, user=user, page_size=10000)
     if ledger_data.get("entries_complete") is False:
         raise HTTPException(409, "Choose a shorter date range for a complete ledger export; totals are not truncated")
+    from party_ledger_export import export_ledger
+    return export_ledger(ledger_data, fmt)
+
+
+def _retired_truncated_ledger_export(ledger_data, fmt, from_date, to_date, site_ids):
+    from fastapi.responses import StreamingResponse
+    import io
     party = ledger_data["party"]
     entries = ledger_data["entries"]
     summary = ledger_data["summary"]

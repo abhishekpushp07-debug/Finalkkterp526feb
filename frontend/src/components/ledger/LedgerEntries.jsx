@@ -1,0 +1,59 @@
+import React, { useState, useEffect } from 'react';
+import { ExternalLink } from 'lucide-react';
+import { ScopedControl } from '../access/ScopedControl';
+import { LedgerSourceDetails, ledgerSourcePath } from './LedgerSourceDetails';
+import { formatDate } from '../../services/api';
+import { formatLedgerMoney as formatCurrency } from './ledgerFormat';
+import { AttachmentHeartBadge } from '../AttachmentHeartBadge';
+
+const typeLabel = type => type?.startsWith('opening') ? 'Opening position' : ({ bill: 'Invoice', payment: 'Payment',
+  payment_reversal: 'Payment reversal', withholding: 'Tax withheld · noncash', retention_release: 'Retention release · noncash',
+  tax_remittance: 'Tax remittance', challan: 'Challan', salary_due: 'Salary earned', salary_payment: 'Salary payment',
+  advance: 'Advance', loan_disbursement: 'Loan received', loan_principal: 'Principal repayment', loan_interest: 'Interest' }[type] || type?.replace(/_/g, ' '));
+const balanceLabel = amount => `${formatCurrency(Math.abs(amount))}${amount > 0 ? ' Dr' : amount < 0 ? ' Cr' : ''}`;
+
+export const LedgerEntries = ({ entries = [] }) => {
+  const [expanded, setExpanded] = useState(null);
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 768px)');
+    const change = () => setDesktop(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  const rows = entries.map((entry, index) => ({ ...entry, row_id: entry.row_id || `${entry.entity_type}:${entry.entity_id}:${entry.type}:${index}` }));
+  const reference = (entry, mobile) => <div className="flex flex-wrap items-center gap-2 min-w-0">
+    <span className="break-all" data-testid={`ledger-${mobile ? 'mobile-' : ''}reference-${entry.row_id}`}>{entry.ref_no}</span>
+    {entry.entity_id && <ScopedControl policy={{ action: 'navigate' }} navigationTarget={ledgerSourcePath(entry)}
+      type="button" aria-label={`View source ${entry.ref_no}`} data-testid={`ledger-${mobile ? 'mobile-' : ''}ref-${entry.row_id}`}
+      onClick={() => setExpanded(expanded === entry.row_id ? null : entry.row_id)} className="text-teal-700 p-1 hover:bg-teal-50 rounded">
+      <ExternalLink size={14} />
+    </ScopedControl>}
+    {['bill', 'payment', 'challan'].includes(entry.type) && <ScopedControl as="span" policy={{ action: 'navigate' }} navigationTarget={ledgerSourcePath(entry)}>
+      <AttachmentHeartBadge entityType={entry.entity_type} entityId={entry.entity_id} count={0} size="sm" />
+    </ScopedControl>}
+  </div>;
+  return <>
+    {desktop ? <table className="w-full table-fixed text-xs" data-testid="ledger-entries-table">
+      <thead><tr className="text-left bg-slate-50">{['Date', 'Reference', 'Type', 'Site', 'Source / event', 'Debit', 'Credit', 'Balance'].map(label => <th key={label} className="p-3 break-words">{label}</th>)}</tr></thead>
+      <tbody>{rows.map(entry => <React.Fragment key={entry.row_id}>
+        <tr className="border-t align-top" data-testid={`ledger-row-${entry.row_id}`}>
+          <td className="p-3">{formatDate(entry.date)}</td><td className="p-3">{reference(entry, false)}</td>
+          <td className="p-3 break-words" data-testid={`ledger-type-${entry.row_id}`}>{typeLabel(entry.type)}</td>
+          <td className="p-3 break-words">{entry.site_name}</td><td className="p-3 [overflow-wrap:anywhere]">{entry.description}{entry.effect_amount != null ? ` · ${formatCurrency(entry.effect_amount)}` : ''}</td>
+          <td className="p-3 text-right [overflow-wrap:anywhere]" data-testid={`ledger-debit-${entry.row_id}`}>{entry.debit ? formatCurrency(entry.debit) : '—'}</td>
+          <td className="p-3 text-right [overflow-wrap:anywhere]" data-testid={`ledger-credit-${entry.row_id}`}>{entry.credit ? formatCurrency(entry.credit) : '—'}</td>
+          <td className="p-3 text-right font-semibold [overflow-wrap:anywhere]" data-testid={`ledger-balance-${entry.row_id}`}>{balanceLabel(entry.balance)}</td>
+        </tr>
+        {entry.remarks && <tr><td colSpan={8} className="px-3 pb-2 text-xs text-slate-500 break-words" data-testid={`ledger-remarks-${entry.row_id}`}>{entry.remarks}</td></tr>}
+        {expanded === entry.row_id && <tr><td colSpan={8}><LedgerSourceDetails entry={entry} onClose={() => setExpanded(null)} /></td></tr>}
+      </React.Fragment>)}</tbody>
+    </table> : <div className="divide-y" data-testid="ledger-mobile-entries">{rows.map(entry => <section key={entry.row_id} className="p-4 text-sm" data-testid={`ledger-mobile-row-${entry.row_id}`}>
+      <div className="flex flex-wrap justify-between gap-2 mb-2"><span>{formatDate(entry.date)}</span><span data-testid={`ledger-mobile-type-${entry.row_id}`}>{typeLabel(entry.type)}</span></div>
+      {reference(entry, true)}<p className="text-xs text-slate-500 my-2 break-words">{entry.site_name} · {entry.description}{entry.effect_amount != null ? ` · ${formatCurrency(entry.effect_amount)}` : ''}</p>
+      {entry.remarks && <p className="text-xs text-slate-500 my-2 break-words" data-testid={`ledger-mobile-remarks-${entry.row_id}`}>{entry.remarks}</p>}
+      <dl className="grid grid-cols-3 gap-2 text-xs">{[['debit', entry.debit], ['credit', entry.credit], ['balance', entry.balance]].map(([key, value]) => <div key={key} className="min-w-0"><dt className="capitalize text-slate-500">{key}</dt><dd className="font-semibold [overflow-wrap:anywhere]" data-testid={`ledger-mobile-${key}-${entry.row_id}`}>{key === 'balance' ? balanceLabel(value) : formatCurrency(value)}</dd></div>)}</dl>
+      {expanded === entry.row_id && <LedgerSourceDetails entry={entry} onClose={() => setExpanded(null)} />}
+    </section>)}</div>}
+  </>;
+};

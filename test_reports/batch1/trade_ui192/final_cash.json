@@ -1,0 +1,16 @@
+{
+  "bank_id": "c0e2495d-fca1-41c8-a57c-1b4c98030b7f",
+  "opening": 500,
+  "ordinary_cash2001": 40.02,
+  "retention_cash1999": 39.98,
+  "tax_cash": 14,
+  "service_bill_cash": 0,
+  "actual_bank": 406,
+  "original_required_bank": 311.3,
+  "target_equation": "500-(41.23+53.47+80+14)=311.30",
+  "remaining_missing_service_cash": 94.7,
+  "current_equation": "500-40.02-39.98-14=406",
+  "old_bank": 1140,
+  "supplier_journal_sha": "84fcf25877266f5d60b0da8c0467e56fb4059d29eff3b106dca149d79f3579cf",
+  "complete": false
+}

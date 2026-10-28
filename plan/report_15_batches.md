@@ -41,6 +41,8 @@ Source: `/app/test_reports/report_175_coverage.json`. All175 existing IDs assign
 Site cards, ledger drawers and native input screens are UI acceptance surfaces linked to these reports; do not invent extra report IDs for them. Bank-account/FD-specific ledgers belong to batch12; batch1 is the individual party/person ledger family.
 
 ## Batch1 sequence
+**Latest execution checkpoint 2026-10-28, iteration194:** existing `/ledgers` supplier financial regression plus labour_contractor/subcontractor native/UI journeys verified within recorded fixture scope:71 unique pytest cases,291 UI observations, actual source entry and fresh exports. See `test_reports/batch1/trade_ui194/final_matrix.json` and PRD latest section. This is NOT wholeBatch1, Q02/V38 or175 certification. Attachments remain INACTIVE/unconfigured. **Next: staff, lender, remaining applicable individual-party modes**, then the user's compiled-total priority. All financial fixtures190–193 are CLOSED; do not replay successful writes. The original planning-only notes above are historical.
+
 1. **Existing `/ledgers` → one supplier's individual ledger first.** Dated opening, invoice, payment, allocations, retention/tax, partial settlement, reversal/return and closing, as applicable. Q02 is a separate related Quick Report, not a substitute for this screen.
 2. **V38 Party Ledger** — applicable labour/subcontractor/lender/other-party cases; source-specific balance definitions, not one guessed formula for every party type.
 3. **Q12 Party Transactions** — dated source history, correct classification, row/total agreement and permissions.

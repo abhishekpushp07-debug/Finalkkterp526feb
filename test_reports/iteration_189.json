@@ -1,0 +1,67 @@
+{
+  "summary": "Independent final SUPPLIER individual /ledgers verification only. 16/17 distinct focused pytest checks pass (15/16 combined plus1 additional native-timestamp-derived SYNTHETIC ordering unit);102/102 executed UI checks pass.63 dated/site combinations+63 carry checks and22 native-phase Excel/PDF pairs pass.201/601 complete-proof Excel/PDF units pass. Original duplicate-submit outcome already verified; no supplemental native flow or fresh payment POST needed. Financial/UI gates pass; complete native audit-event timestamp serialization gate remains open. No whole-Batch1, Q02, other-party, arbitrary-volume or all175 certification.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "GET /api/ledgers/{supplier_id} and /api/ledgers/{retention_supplier_id}",
+        "issue": "All4 retention_release rows and1 tax_remittance row have recorded_at:null despite immutable native journal events having created_at ISO timestamps. supplier_report_sources.py66-69 omits created_at in both event projections; trade_ledger.py36 consequently receives None. record_order then treats these events as missing-history timestamps instead of native UTC creation chronology. Native bill/payment timestamps and financial running balances pass; no incorrect cash total or actual fixture financial ordering was observed. Complete all-effect timestamp/chronology assertion fails reproducibly twice."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Supplier custom dates", "issues": ["Both custom inputs remain native type=date, not a calendar component. Normal mouse focus/fill now passes; this is a nonblocking design deviation, not the prior unmount bug."]},
+      {"screen": "Supplier account summary", "issues": ["Summary labels/subtext use8px #94a3b8 over pale card backgrounds; fresh desktop/mobile screenshots show small, low-contrast explanatory text. Financial amount and proof text remain readable."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/batch1/test_supplier_ledger_fix_readonly.py",
+    "/app/tests/batch1/test_supplier_ledger_ui_import_contract.py",
+    "/app/tests/batch1/test_supplier_ledger_final_order.py",
+    "/app/tests/batch1/supplier_ledger_fix_ui.py",
+    "/app/tests/batch1/supplier_ledger_final_ui.py",
+    "/app/tests/batch1/supplier_final_evidence_summary.py",
+    "/app/test_reports/pytest/iteration189_supplier_final.xml",
+    "/app/test_reports/pytest/iteration189_supplier_native_timestamp_unit.xml",
+    "/app/test_reports/batch1/final_verification/final_status_matrix.json",
+    "/app/test_reports/batch1/final_verification/current_assertions.json",
+    "/app/test_reports/batch1/final_verification/ui_current_assertions.json",
+    "/app/test_reports/batch1/final_verification/ui_supplemental_assertions.json",
+    "/app/test_reports/batch1/final_verification/ui_api_receipts.json"
+  ],
+  "action_items": [
+    "Include native created_at in retention-event and withholding-remittance projections, then rerun the saved native timestamp assertion. Preserve original event dates/IDs; no new financial writes required.",
+    "Nonblocking design follow-up: improve small muted summary labels; consider calendar components instead of browser date inputs.",
+    "Retest only supplier timestamp serialization/order after the projection fix; do not rerun175 setup, create sources, change grants or overwrite187/188 evidence."
+  ],
+  "critical_code_review_comments": [
+    "Opening-first, UTC-normalized issue->contra->repay ordering, original-before-contra fallback and stable row-ID ordering pass in explicitly SYNTHETIC in-memory units, including saved native creation timestamps with synthetic same effective date. This is not a new real same-day journal transaction.",
+    "One remaining chronology adapter miss: source event projections discard created_at even though trade_ledger expects it. Five original event timestamp pairs are recorded in final_status_matrix.json.",
+    "Source details now call correct /api source URLs and validate object/id. Bill200, payment100, generic opening100 and specialised opening100 load correctly; retention20/tax10 remain separate. Controlled NAMED attachment badge import passes and no unconditional viewers appear.",
+    "Complete PDF reconciliation is preserved as separate source rows:201/601 source identifiers and all financial entries retained;601 pagination500+101 passes. Units invoke real renderers but their in-memory inputs are MOCKED/SYNTHETIC, not native DB load.",
+    "Generic party-opening allocation400 remains expected unsupported-kind rejection, not a bug. Net account balance0 may retain gross payable100/unapplied100; UI says Net balance zero, not all invoices fully settled.",
+    "Actual readonly actor has bill-view+ledger-view but no ledger-export permission. Scoped reads/details succeed and export controls/API denial are correct. Source-page original links and bill/payment back navigation pass; no separate breadcrumb exists on /ledgers, so no invented breadcrumb control was tested."
+  ],
+  "updated_files": [
+    "/app/tests/batch1/test_supplier_ledger_fix_readonly.py",
+    "/app/tests/batch1/supplier_ledger_fix_ui.py",
+    "/app/tests/batch1/test_supplier_ledger_final_order.py",
+    "/app/tests/batch1/supplier_ledger_final_ui.py",
+    "/app/tests/batch1/supplier_final_evidence_summary.py",
+    "/app/test_reports/batch1/final_verification/",
+    "/app/test_reports/pytest/iteration189_supplier_final.xml",
+    "/app/test_reports/pytest/iteration189_supplier_native_timestamp_unit.xml",
+    "/app/test_reports/iteration_189.json"
+  ],
+  "success_rate": {"backend": "94.1% of17 distinct focused pytest checks; all native financial/export gates pass, native audit-event timestamp check fails", "frontend": "102/102 executed checks pass (49 saved+53 supplemental); not a claim of arbitrary feature/volume coverage"},
+  "test_credentials": "Reused documented FU1750 owner and siteA/siteB/readonly actors via paced cached sessions. No new identities, grants, auth changes or bearer-token artifacts.",
+  "seed_data_creation": "NONE. Zero business-source writes or idempotency retries this run. Public business verification GET-only; login POSTs only for existing sessions. Original verified concurrent replay is already journalled (two200 responses, same paymentID, zero extra bank delta, one source). No supplemental1+contra required. Bank55290.99; original net bank delta remains-450. Original native operation journal hash84fcf25877266f5d60b0da8c0467e56fb4059d29eff3b106dca149d79f3579cf unchanged during suite;187/188 and before-fix evidence preserved.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Final evidence is isolated in batch1/final_verification via SUPPLIER_VERIFY_ROOT; prior fix_verification files remain intact. Existing owner UI49/49 and supplemental53/53 pass, including clean actual supplier120 at1920x800/390x844, bounds/overflow/duplicates checks, bill/payment/opening desktop and mobile details, readonly bill source navigation, positive refund80, advance30Cr, mouse custom dates, old applied filter exports and delayed REAL-response site/party races. Malformed HTML response probe is explicitly SIMULATED and produces source error without fake0; receipt is labelled. First supplemental run had3 test-only exact-string failures (native source pages omit .00); assertions now compare numeric amounts and originals retained in initial_format_assertions artifacts. Not an app defect or flaky test. No API500, overlay, pageerror or current source detail integration failure observed. Supplier financial and UI signoff PASS, native all-effect timestamps PENDING, other report codes/party kinds and absent credit-note/return APIs OUT OF SCOPE.",
+  "rca of the issue": "Native four release events+one tax remittance contain created_at in saved immutable responses. Their supplier source query projections omit that field, yielding recorded_at:null in ledger/API/Excel. UTC sorting falls back to empty timestamp before correctly dated payment/bill rows, so native event chronology is not guaranteed for other same-day combinations. Fix the read adapter only and verify serialization; do not alter source timestamps or financial inputs. This does not invalidate the passing fixture cash totals, carry or PDF/Excel completeness.",
+  "latency_and_capacity_scope": {"actual_native_fixture": "Export maximum17 rows.171 successful ledger JSON samples median0.0816s/max1.7765s;22 native PDF exports median0.1300s/max0.1779s;22 native Excel exports median0.0842s/max0.0961s. Public request elapsed times, not load benchmarks.", "SYNTHETIC_MOCKED_units": "201-row PDF49 pages/render0.4657s;601-row PDF141 pages/render1.1973s, with201/601 reconciliation source rows retained and Excel completeness validated. No database insertion/load test and no arbitrary-volume signoff."}
+}

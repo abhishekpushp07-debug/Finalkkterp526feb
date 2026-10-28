@@ -1,0 +1,70 @@
+{
+  "summary": "Batch1 supplier INDIVIDUAL /ledgers audit only, not Q02 or whole-Batch1 certification. Native generic-opening journey completed through bills A/B, release/remit, reversal/repayment, settlement, advance/reversal; separate specialised retention opening also settled. Final forensic pytest6/11 pass,5 fail. Eight focused UI defect oracles fail reproducibly; positive UI flows pass separately. NO APP CODE EDITS.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/ledgers/{supplier_id}", "issue": "Dated generic party opening100 on SiteA Jan5 appears before effective date: to_date2026-01-04 actual100 expected0. Primary opening_events proves Jan5. Excel/PDF also100.", "priority": "HIGH"},
+      {"endpoint": "GET /api/ledgers/{supplier_id}?site_ids=SiteB", "issue": "SiteA opening100 leaks into SiteB. Jan18/29 B actual150 expected50; after B50 settlement Feb1 B actual100 expected0, while company0 and A0. Wrong line balances and Excel/PDF amounts; siteB actor scoped read also includes this opening.", "priority": "HIGH"},
+      {"endpoint": "GET /api/ledgers/{specialised_supplier_id}", "issue": "Explicit supplier_retention opening100 omitted. Initial actual0 expected100; after native release40/pay40 actual-40 expected60; after release/pay remaining60 actual-100 expected0 although original opening position outstanding/held/payable are all0. Excel/PDF reproduce every amount.", "priority": "HIGH"},
+      {"endpoint": "POST /api/payments (allocations.bill_id=generic party opening ID)", "issue": "Native generic party opening is not allocatable: valid active supplier type,40 payment,Jan10 returns400 One or more invoices are unavailable or are internal transfer vouchers. Bank unchanged. Contract gap: only specialised held/tax openings are adapted; generic payable opening needs an explicit native allocation/settlement contract. Continued using separately journalled UNALLOCATED cash, not silently swapping kinds.", "priority": "HIGH"},
+      {"endpoint": "GET /api/ledgers/{party_id}/export/pdf", "issue": "Executed SYNTHETIC/MOCKED in-memory201-row export unit: row201 absent, closing201, footer Showing200 of201 entries. No fake financial events inserted.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "Supplier source contracts", "issue": "No native supplier credit-note/return financial route found in backend contract search. BillRequest monetary fields are nonnegative; no unsupported endpoint or fake event was invented. This branch remains a precise contract/coverage gap."},
+      {"endpoint": "GET /api/ledgers/{supplier_id}", "issue": "Generic opening rendered as scalar100 without opening source ID/effective-date entry, preventing source drill-through; actual dated native opening retained independently in journal/primary proof."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DateDropdown", "issue": "Mouse AllTime leaves ThisFY. Keyboard Enter works. Clicking custom date-from removes input count1->0, blocking normal focus/editing.", "selector": "[data-testid=ledger-date-btn], [data-testid=ledger-date-from]", "priority": "HIGH"},
+      {"component": "TypeBadge/summary labels", "issue": "Withholding10 labelled Payment/Credit(Paid), although it is noncash. TotalPaid350 on company AllTime includes withholding10; actual net supplier cash340, separate tax bank remittance10.", "selector": "[data-testid='ref-btn-BILL00003/2026-27']", "priority": "HIGH"},
+      {"component": "InlineDetailCard", "issue": "Single click bill reference opens2 identical detail cards (invoice+withholding share ref). Details show200 total but omit retention20/withholding10 breakdown.", "selector": "[data-testid='detail-card-BILL00003/2026-27']", "priority": "MEDIUM"},
+      {"component": "Ledger financial cells", "issue": "Contra credit-80 displayed dash, both debit/credit dash despite balance increasing80. Feb2 line balance-30 shown unsigned30 without CR indicator; header/closing card correctly says Advance30/Cr.", "selector": "[data-testid='ref-btn-REV00017/2026-27'], [data-testid='ref-btn-PAY00022/2026-27']", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Export applied filters", "issue": "AllTime screen still13 rows/debit250/credit350. Changing draft toThisFY withoutApply exports Apr1-Oct28 instead. Applied SiteA Jan1-Jan29 exports DO match screen: closing70,debit200,credit230; PDF200 with identical filters.", "affected_selectors": ["export-excel-btn", "export-pdf-btn", "ledger-apply-btn"]},
+      {"flow": "Concurrent filter results", "issue": "Repeated using delayed ACTUAL SiteA response (not mocked money): newer SiteB result150 arrives first; older A70 overwrites it. Filter saysSiteB while table containsSiteA rows and70. Reproduced browser tool and saved UI runner.", "affected_selectors": ["ledger-sites", "ledger-apply-btn", "ledger-due-advance-amount"]},
+      {"flow": "Opening calculations", "issue": "SiteB Jan29 UI150 inherits backend opening error; independently expected50.", "affected_selectors": ["ledger-due-advance-amount", "closing-balance"]}
+    ],
+    "design_issues": [
+      {"screen": "390x844 /ledgers", "issues": ["Painted wrapper x-8,width406,right398 exceeds viewport390 despite document scrollWidth390. This is negative-margin wrapper overflow, NOT company header ellipsis."]},
+      {"screen": "Custom date range", "issues": ["Native input type=date confirmed for both fields, not a calendar component."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/batch1/test_supplier_ledger_journey.py",
+    "/app/tests/batch1/supplier_ledger_ui.py",
+    "/app/test_reports/batch1/supplier_ledger_journey.json",
+    "/app/test_reports/batch1/primary_source_proof.json",
+    "/app/test_reports/batch1/ui_verified_evidence.json",
+    "/app/test_reports/batch1/ui_reproducer_results.json",
+    "/app/test_reports/pytest/batch1_supplier_ledger_final.xml"
+  ],
+  "action_items": [
+    "Fix trade ledger dated/site-scoped generic opening ownership and expose source references.",
+    "Include explicit specialised supplier openings in liability ledger without inserting fake bills.",
+    "Define native generic-opening allocation/settlement; preserve400 evidence and original input math.",
+    "Export every PDF row or reject incomplete export;201-row synthetic regression must pass.",
+    "Fix date portal outside-click handling for menu options and custom inputs.",
+    "Distinguish withholding/noncash types; retain signed contra and line-balance values; expand one effect row only.",
+    "Freeze applied filters for export and ignore/cancel stale ledger responses.",
+    "Correct mobile wrapper bounds, not header ellipsis; review native date picker.",
+    "After fixes use runner phase retest for fresh READONLY API/Excel/PDF evidence; original saved-evidence pytest deliberately retains historical failures. Run supplier_ledger_ui.py and synthetic PDF unit again. Do not rerun175 setup or delete the operation journal.",
+    "Other party kinds and unsupported native supplier credit-note/return remain pending; do not claim wholeBatch1 complete."
+  ],
+  "critical_code_review_comments": [
+    "trade_ledger.py39 uses unconditional materialised party opening_balance, ignoring dated opening_events and opening site ownership; union pipeline contains bills/payments only, not specialised opening sources.",
+    "transactions.py1322 slices entries[:200] after completeness guard accepting up to500.",
+    "LedgersPage.js88 outside mousedown checks only trigger ref, not the portal; menu/input is unmounted before click/focus.",
+    "LedgersPage.js298 unconditionally accepts old responses; handleExport325 uses draft filters rather than last applied response filters.",
+    "TypeBadge64 defaults nonbill toPayment; rows use ref_no identity, credit>0, Math.abs(balance), reproducing incorrect labels/expansion/signs.",
+    "No app fixes performed. Actual role export403 matches missing operations.ledgers.export grants; NOT a backend defect and grants were not changed."
+  ],
+  "updated_files": ["/app/tests/batch1/test_supplier_ledger_journey.py", "/app/tests/batch1/supplier_ledger_ui.py", "/app/test_reports/batch1/", "/app/test_reports/pytest/batch1_supplier_ledger_final.xml", "/app/test_reports/iteration_187.json"],
+  "success_rate": {"backend": "54.5% (6/11 focused forensic pytest cases)", "frontend": "0/8 targeted defect-oracle checks pass; positive navigation/scoped load/applied export flows separately verified"},
+  "test_credentials": "Existing documented FU1750 owner9017532522; siteA2602/siteB2603/readonly2604; XX0000 owner1 and no-grant9000000126. Paced cached helper; no new identities, grants, secrets or auth changes.",
+  "seed_data_creation": "Only dedicated native business sources: B1LedgerSupplier and B1LedgerSupplierRetention,2 dated opening sources,2 invoices,12 payment/contra records,4 retention release events,1 withholding remittance. Existing SitesA/B/material/treasury reused. No resets/direct DB writes. Primary source reads only. Main and specialised native sources both financially settled; net treasury movement450=main340+tax10+specialised100.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Journal is resumable with stable keys and full request/response stored BEFORE each write. Preserve it. Initial harness supplier_payment was not active in native master: corrected field to supplier, preserved original failed attempts separately; no financial output expectation changed. This interruption means some early Jan20-27 cutoffs were re-read after the type correction rather than being pristine sequential write-time snapshots; later write-time cash/ledger captures and independent dated source positions are retained. Initial export-right assumption corrected from actual grants, not403 outputs. Native main A cutoffs60,250,150,150,70,70,150,70,10,0 then company0,advance-30,reverse0 verified. Readonly scoped ledger200 and write403; opposing-site403; no-grant403; crosscompany404. Same-key concurrent existing advance replay returned sameID twice, zero extra bank movement, one source. Original amounts/dates/allocations preserved, negative source-linked contras and audit logs retained. Existing supplier nonzero source-based baseline120 matched API/Excel/PDF. Specialised source closed0 but ledger/export-100. Unknown enum/error payload injection not tested. Synthetic PDF only explicitly MOCKED; race delays real response with no synthetic financial content.",
+  "rca of the issue": "Calculation adapters diverge: native dated opening register/position handles specialised sources correctly, while trade ledger reads timeless/scopeless scalar opening and only unions bills/payments. Excel/PDF reuse those wrong amounts; PDF additionally truncates201+ rows. UI portal containment, reference identity, positive-only cells, draft/applied state separation and request sequencing create independently reproduced usability/display/race defects. Main must fix actual gaps; tester changed only test harness/artifacts."
+}

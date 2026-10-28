@@ -50,11 +50,11 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
         reader.bills.find(bq, {"_id": 0, "id": 1, "party_id": 1, "site_id": 1,
             "bill_no": 1, "bill_date": 1, "due_date": 1, "grand_total": 1, "total_amount": 1,
             "retention_amount": 1, "withholding_amount": 1, "settlement_contract_version": 1,
-            "checked_status": 1}).to_list(None),
+            "checked_status": 1, "remarks": 1, "created_at": 1}).to_list(None),
         reader.payments.find({**base, "payment_date": {"$lte": end}}, {"_id": 0, "id": 1,
             "party_id": 1, "site_id": 1, "payment_no": 1, "payment_date": 1, "amount": 1,
             "allocations": 1, "reversal_id": 1, "reversal_of": 1, "source_payment_id": 1,
-            "source_module": 1, "cost_basis": 1, "checked_status": 1}).to_list(None),
+            "source_module": 1, "cost_basis": 1, "checked_status": 1, "remarks": 1, "created_at": 1}).to_list(None),
         reader.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None),
     )
     if not item_ids and parties:
@@ -64,9 +64,9 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
     parent_query = {"company_id": user["company_id"], "bill_id": {"$in": [b["id"] for b in bills]}}
     releases, remittances = await asyncio.gather(
         reader.bill_retention_events.find({**parent_query, "effective_date": {"$lte": end}},
-            {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "effective_date": 1, "event_type": 1, "amount": 1}).to_list(None),
+            {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "effective_date": 1, "event_type": 1, "amount": 1, "created_at": 1}).to_list(None),
         reader.bill_withholding_remittances.find({**parent_query, "remittance_date": {"$lte": end}},
-            {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1}).to_list(None),
+            {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "created_at": 1}).to_list(None),
     )
     return {"parties": parties, "bills": bills, "payments": payments, "releases": releases, "remittances": remittances,
             "sites": {s["id"]: s["name"] for s in sites}, "end": end, "previous": previous,

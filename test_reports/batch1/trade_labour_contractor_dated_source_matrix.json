@@ -1,0 +1,704 @@
+[
+  {
+    "params": {
+      "to_date": "2026-03-04",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-04",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-04"
+    },
+    "totals": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-05",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      70.0,
+      0,
+      70.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-05",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-05"
+    },
+    "totals": [
+      0,
+      70.0,
+      0,
+      70.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-06",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      70.0,
+      70.0,
+      0.0
+    ],
+    "rows": 2
+  },
+  {
+    "params": {
+      "to_date": "2026-03-06",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-06"
+    },
+    "totals": [
+      0,
+      70.0,
+      70.0,
+      0.0
+    ],
+    "rows": 2
+  },
+  {
+    "params": {
+      "to_date": "2026-03-10",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      300.0,
+      80.0,
+      220.0
+    ],
+    "rows": 4
+  },
+  {
+    "params": {
+      "to_date": "2026-03-10",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-10"
+    },
+    "totals": [
+      0,
+      347.0,
+      80.0,
+      267.0
+    ],
+    "rows": 5
+  },
+  {
+    "params": {
+      "to_date": "2026-03-12",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      300.0,
+      130.0,
+      170.0
+    ],
+    "rows": 5
+  },
+  {
+    "params": {
+      "to_date": "2026-03-12",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-12"
+    },
+    "totals": [
+      0,
+      347.0,
+      130.0,
+      217.0
+    ],
+    "rows": 6
+  },
+  {
+    "params": {
+      "to_date": "2026-03-13",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      300.0,
+      280.0,
+      20.0
+    ],
+    "rows": 6
+  },
+  {
+    "params": {
+      "to_date": "2026-03-13",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-13"
+    },
+    "totals": [
+      0,
+      347.0,
+      280.0,
+      67.0
+    ],
+    "rows": 7
+  },
+  {
+    "params": {
+      "to_date": "2026-03-14",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      300.0,
+      280.0,
+      20.0
+    ],
+    "rows": 7
+  },
+  {
+    "params": {
+      "to_date": "2026-03-14",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      20.0,
+      0,
+      0,
+      20.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-14",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-14",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      47.0,
+      0,
+      0,
+      47.0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-14"
+    },
+    "totals": [
+      0,
+      347.0,
+      280.0,
+      67.0
+    ],
+    "rows": 8
+  },
+  {
+    "params": {
+      "to_date": "2026-03-14",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      67.0,
+      0,
+      0,
+      67.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-15",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      300.0,
+      280.0,
+      20.0
+    ],
+    "rows": 8
+  },
+  {
+    "params": {
+      "to_date": "2026-03-15",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      20.0,
+      0,
+      0,
+      20.0
+    ],
+    "rows": 2
+  },
+  {
+    "params": {
+      "to_date": "2026-03-15",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-15",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      47.0,
+      0,
+      0,
+      47.0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-15"
+    },
+    "totals": [
+      0,
+      347.0,
+      280.0,
+      67.0
+    ],
+    "rows": 9
+  },
+  {
+    "params": {
+      "to_date": "2026-03-15",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      67.0,
+      0,
+      0,
+      67.0
+    ],
+    "rows": 2
+  },
+  {
+    "params": {
+      "to_date": "2026-03-16",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      300.0,
+      300.0,
+      0.0
+    ],
+    "rows": 9
+  },
+  {
+    "params": {
+      "to_date": "2026-03-16",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      20.0,
+      0,
+      20.0,
+      0.0
+    ],
+    "rows": 3
+  },
+  {
+    "params": {
+      "to_date": "2026-03-16",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-16",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      47.0,
+      0,
+      0,
+      47.0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-16"
+    },
+    "totals": [
+      0,
+      347.0,
+      300.0,
+      47.0
+    ],
+    "rows": 10
+  },
+  {
+    "params": {
+      "to_date": "2026-03-16",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      67.0,
+      0,
+      20.0,
+      47.0
+    ],
+    "rows": 3
+  },
+  {
+    "params": {
+      "to_date": "2026-03-17",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      320.0,
+      320.0,
+      0.0
+    ],
+    "rows": 11
+  },
+  {
+    "params": {
+      "to_date": "2026-03-17",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      20.0,
+      20.0,
+      40.0,
+      0.0
+    ],
+    "rows": 5
+  },
+  {
+    "params": {
+      "to_date": "2026-03-17",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      0,
+      47.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-17",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      47.0,
+      0,
+      0,
+      47.0
+    ],
+    "rows": 0
+  },
+  {
+    "params": {
+      "to_date": "2026-03-17"
+    },
+    "totals": [
+      0,
+      367.0,
+      320.0,
+      47.0
+    ],
+    "rows": 12
+  },
+  {
+    "params": {
+      "to_date": "2026-03-17",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      67.0,
+      20.0,
+      40.0,
+      47.0
+    ],
+    "rows": 5
+  },
+  {
+    "params": {
+      "to_date": "2026-03-19",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      320.0,
+      345.0,
+      -25.0
+    ],
+    "rows": 12
+  },
+  {
+    "params": {
+      "to_date": "2026-03-19",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      20.0,
+      20.0,
+      65.0,
+      -25.0
+    ],
+    "rows": 6
+  },
+  {
+    "params": {
+      "to_date": "2026-03-19",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      47.0,
+      0.0
+    ],
+    "rows": 2
+  },
+  {
+    "params": {
+      "to_date": "2026-03-19",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      47.0,
+      0,
+      47.0,
+      0.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-19"
+    },
+    "totals": [
+      0,
+      367.0,
+      392.0,
+      -25.0
+    ],
+    "rows": 14
+  },
+  {
+    "params": {
+      "to_date": "2026-03-19",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      67.0,
+      20.0,
+      112.0,
+      -25.0
+    ],
+    "rows": 7
+  },
+  {
+    "params": {
+      "to_date": "2026-03-20",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803"
+    },
+    "totals": [
+      0,
+      345.0,
+      345.0,
+      0.0
+    ],
+    "rows": 13
+  },
+  {
+    "params": {
+      "to_date": "2026-03-20",
+      "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      20.0,
+      45.0,
+      65.0,
+      0.0
+    ],
+    "rows": 7
+  },
+  {
+    "params": {
+      "to_date": "2026-03-20",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+    },
+    "totals": [
+      0,
+      47.0,
+      47.0,
+      0.0
+    ],
+    "rows": 2
+  },
+  {
+    "params": {
+      "to_date": "2026-03-20",
+      "site_ids": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      47.0,
+      0,
+      47.0,
+      0.0
+    ],
+    "rows": 1
+  },
+  {
+    "params": {
+      "to_date": "2026-03-20"
+    },
+    "totals": [
+      0,
+      392.0,
+      392.0,
+      0.0
+    ],
+    "rows": 15
+  },
+  {
+    "params": {
+      "to_date": "2026-03-20",
+      "from_date": "2026-03-14"
+    },
+    "totals": [
+      67.0,
+      45.0,
+      112.0,
+      0.0
+    ],
+    "rows": 8
+  }
+]

@@ -1,0 +1,653 @@
+[
+  {
+    "party": {
+      "id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "name": "B1TradeUi labour_contractor",
+      "party_type": "labour_contractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "entries": [],
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 0.0,
+      "total_credit": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "advance_amount": 0,
+      "settlement_status": "SETTLED",
+      "cash_paid_net": 0.0,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "reconciliation": {
+      "entity_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "label": "B1TradeUi labour_contractor",
+      "unit": "INR",
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "increases": 0.0,
+      "decreases": 0.0,
+      "closing": 0.0,
+      "calculated_closing": 0.0,
+      "difference": 0.0,
+      "status": "matched",
+      "missing_history": [],
+      "source_ids": [],
+      "equation": "Opening + opening introduced + increases \u2212 decreases = closing"
+    },
+    "missing_history": [],
+    "total_entries": 0,
+    "entries_complete": true,
+    "page": 1,
+    "page_size": 500,
+    "has_more": false,
+    "filters_applied": {
+      "from_date": null,
+      "to_date": "2026-04-01",
+      "site_ids": [
+        "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ]
+    },
+    "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."
+  },
+  {
+    "party": {
+      "id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "name": "B1TradeUi labour_contractor",
+      "party_type": "labour_contractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "entries": [
+      {
+        "row_id": "opening:b1ee92e9-e590-4013-aa37-6f92d547e13b:opening_supplier",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-02",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 40.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      }
+    ],
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 40.0,
+      "total_credit": 0.0,
+      "closing_balance": 40.0,
+      "due_amount": 40.0,
+      "advance_amount": 0,
+      "settlement_status": "DUE",
+      "cash_paid_net": 0.0,
+      "held_retention": 40.0,
+      "withholding_due": 0.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "reconciliation": {
+      "entity_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "label": "B1TradeUi labour_contractor",
+      "unit": "INR",
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "increases": 40.0,
+      "decreases": 0.0,
+      "closing": 40.0,
+      "calculated_closing": 40.0,
+      "difference": 0.0,
+      "status": "matched",
+      "missing_history": [],
+      "source_ids": [
+        "b1ee92e9-e590-4013-aa37-6f92d547e13b"
+      ],
+      "equation": "Opening + opening introduced + increases \u2212 decreases = closing"
+    },
+    "missing_history": [],
+    "total_entries": 1,
+    "entries_complete": true,
+    "page": 1,
+    "page_size": 500,
+    "has_more": false,
+    "filters_applied": {
+      "from_date": null,
+      "to_date": "2026-04-02",
+      "site_ids": [
+        "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ]
+    },
+    "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."
+  },
+  {
+    "party": {
+      "id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "name": "B1TradeUi labour_contractor",
+      "party_type": "labour_contractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "entries": [
+      {
+        "row_id": "opening:b1ee92e9-e590-4013-aa37-6f92d547e13b:opening_supplier",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-02",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 40.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:opening_supplier",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 7.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 47.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:withholding",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "withholding",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Tax withheld; not supplier cash paid",
+        "debit": 0,
+        "credit": 7.0,
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      }
+    ],
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 47.0,
+      "total_credit": 7.0,
+      "closing_balance": 40.0,
+      "due_amount": 40.0,
+      "advance_amount": 0,
+      "settlement_status": "DUE",
+      "cash_paid_net": 0.0,
+      "held_retention": 40.0,
+      "withholding_due": 7.0,
+      "payable_now": 0.0,
+      "unapplied_advance": 0.0
+    },
+    "reconciliation": {
+      "entity_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "label": "B1TradeUi labour_contractor",
+      "unit": "INR",
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "increases": 47.0,
+      "decreases": 7.0,
+      "closing": 40.0,
+      "calculated_closing": 40.0,
+      "difference": 0.0,
+      "status": "matched",
+      "missing_history": [],
+      "source_ids": [
+        "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "7663e45d-e55c-4d43-8a30-0ceeb246722e"
+      ],
+      "equation": "Opening + opening introduced + increases \u2212 decreases = closing"
+    },
+    "missing_history": [],
+    "total_entries": 3,
+    "entries_complete": true,
+    "page": 1,
+    "page_size": 500,
+    "has_more": false,
+    "filters_applied": {
+      "from_date": null,
+      "to_date": "2026-04-03",
+      "site_ids": [
+        "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ]
+    },
+    "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."
+  },
+  {
+    "party": {
+      "id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "name": "B1TradeUi labour_contractor",
+      "party_type": "labour_contractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "entries": [
+      {
+        "row_id": "opening:b1ee92e9-e590-4013-aa37-6f92d547e13b:opening_supplier",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-02",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 40.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:opening_supplier",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 7.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 47.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:withholding",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "withholding",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Tax withheld; not supplier cash paid",
+        "debit": 0,
+        "credit": 7.0,
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "retention_release:33866bfd-d81c-484a-95c1-7ba2324b787a",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "retention_release",
+        "date": "2026-04-11",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Retention reclassified; no cash or extra cost",
+        "debit": 0,
+        "credit": 0,
+        "effect_amount": 40.0,
+        "event_id": "33866bfd-d81c-484a-95c1-7ba2324b787a",
+        "recorded_at": "2026-10-28T19:51:20.967471+00:00",
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      }
+    ],
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 47.0,
+      "total_credit": 7.0,
+      "closing_balance": 40.0,
+      "due_amount": 40.0,
+      "advance_amount": 0,
+      "settlement_status": "DUE",
+      "cash_paid_net": 0.0,
+      "held_retention": 0.0,
+      "withholding_due": 7.0,
+      "payable_now": 40.0,
+      "unapplied_advance": 0.0
+    },
+    "reconciliation": {
+      "entity_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "label": "B1TradeUi labour_contractor",
+      "unit": "INR",
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "increases": 47.0,
+      "decreases": 7.0,
+      "closing": 40.0,
+      "calculated_closing": 40.0,
+      "difference": 0.0,
+      "status": "matched",
+      "missing_history": [],
+      "source_ids": [
+        "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "7663e45d-e55c-4d43-8a30-0ceeb246722e"
+      ],
+      "equation": "Opening + opening introduced + increases \u2212 decreases = closing"
+    },
+    "missing_history": [],
+    "total_entries": 4,
+    "entries_complete": true,
+    "page": 1,
+    "page_size": 500,
+    "has_more": false,
+    "filters_applied": {
+      "from_date": null,
+      "to_date": "2026-04-11",
+      "site_ids": [
+        "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ]
+    },
+    "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."
+  },
+  {
+    "party": {
+      "id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "name": "B1TradeUi labour_contractor",
+      "party_type": "labour_contractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "entries": [
+      {
+        "row_id": "opening:b1ee92e9-e590-4013-aa37-6f92d547e13b:opening_supplier",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-02",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 40.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:opening_supplier",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 7.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 47.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:withholding",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "withholding",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Tax withheld; not supplier cash paid",
+        "debit": 0,
+        "credit": 7.0,
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "retention_release:33866bfd-d81c-484a-95c1-7ba2324b787a",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "retention_release",
+        "date": "2026-04-11",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Retention reclassified; no cash or extra cost",
+        "debit": 0,
+        "credit": 0,
+        "effect_amount": 40.0,
+        "event_id": "33866bfd-d81c-484a-95c1-7ba2324b787a",
+        "recorded_at": "2026-10-28T19:51:20.967471+00:00",
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "payment:9c34c69a-96b7-48f8-8309-0acc1493c601:payment",
+        "entity_id": "9c34c69a-96b7-48f8-8309-0acc1493c601",
+        "entity_type": "payment",
+        "type": "payment",
+        "date": "2026-04-12",
+        "ref_no": "PAY00042/2026-27",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Party cash payment",
+        "debit": 0,
+        "credit": 20.01,
+        "reversal_of": null,
+        "remarks": "TEST B1TradeUi partial retention settlement, apply from detail",
+        "recorded_at": "2026-10-28T19:51:24.848426+00:00",
+        "balance": 19.99,
+        "site_name": "Full175 Site A"
+      }
+    ],
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 47.0,
+      "total_credit": 27.01,
+      "closing_balance": 19.99,
+      "due_amount": 19.99,
+      "advance_amount": 0,
+      "settlement_status": "DUE",
+      "cash_paid_net": 20.01,
+      "held_retention": 0.0,
+      "withholding_due": 7.0,
+      "payable_now": 40.0,
+      "unapplied_advance": 20.01
+    },
+    "reconciliation": {
+      "entity_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "label": "B1TradeUi labour_contractor",
+      "unit": "INR",
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "increases": 47.0,
+      "decreases": 27.01,
+      "closing": 19.99,
+      "calculated_closing": 19.99,
+      "difference": 0.0,
+      "status": "matched",
+      "missing_history": [],
+      "source_ids": [
+        "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "9c34c69a-96b7-48f8-8309-0acc1493c601"
+      ],
+      "equation": "Opening + opening introduced + increases \u2212 decreases = closing"
+    },
+    "missing_history": [],
+    "total_entries": 5,
+    "entries_complete": true,
+    "page": 1,
+    "page_size": 500,
+    "has_more": false,
+    "filters_applied": {
+      "from_date": null,
+      "to_date": "2026-04-12",
+      "site_ids": [
+        "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ]
+    },
+    "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."
+  },
+  {
+    "party": {
+      "id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "name": "B1TradeUi labour_contractor",
+      "party_type": "labour_contractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "entries": [
+      {
+        "row_id": "opening:b1ee92e9-e590-4013-aa37-6f92d547e13b:opening_supplier",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-02",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 40.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:opening_supplier",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "opening_supplier",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Opening liability",
+        "debit": 7.0,
+        "credit": 0,
+        "remarks": "",
+        "recorded_at": null,
+        "balance": 47.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "opening:7663e45d-e55c-4d43-8a30-0ceeb246722e:withholding",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "withholding",
+        "date": "2026-04-03",
+        "ref_no": "B1TradeUi labour_contractor supplier_tax",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Tax withheld; not supplier cash paid",
+        "debit": 0,
+        "credit": 7.0,
+        "recorded_at": null,
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "retention_release:33866bfd-d81c-484a-95c1-7ba2324b787a",
+        "entity_id": "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "entity_type": "opening",
+        "type": "retention_release",
+        "date": "2026-04-11",
+        "ref_no": "B1TradeUi labour_contractor supplier_retention",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Retention reclassified; no cash or extra cost",
+        "debit": 0,
+        "credit": 0,
+        "effect_amount": 40.0,
+        "event_id": "33866bfd-d81c-484a-95c1-7ba2324b787a",
+        "recorded_at": "2026-10-28T19:51:20.967471+00:00",
+        "balance": 40.0,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "payment:9c34c69a-96b7-48f8-8309-0acc1493c601:payment",
+        "entity_id": "9c34c69a-96b7-48f8-8309-0acc1493c601",
+        "entity_type": "payment",
+        "type": "payment",
+        "date": "2026-04-12",
+        "ref_no": "PAY00042/2026-27",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Party cash payment",
+        "debit": 0,
+        "credit": 20.01,
+        "reversal_of": null,
+        "remarks": "TEST B1TradeUi partial retention settlement, apply from detail",
+        "recorded_at": "2026-10-28T19:51:24.848426+00:00",
+        "balance": 19.99,
+        "site_name": "Full175 Site A"
+      },
+      {
+        "row_id": "tax_remittance:2e4eb4a1-31da-4375-9561-51d5f148d00d",
+        "entity_id": "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "entity_type": "opening",
+        "type": "tax_remittance",
+        "date": "2026-04-14",
+        "ref_no": "B1TradeUi remit labour_contractor",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "description": "Tax remitted; already excluded from supplier balance",
+        "debit": 0,
+        "credit": 0,
+        "effect_amount": 7.0,
+        "event_id": "2e4eb4a1-31da-4375-9561-51d5f148d00d",
+        "recorded_at": "2026-10-28T19:56:36.132091+00:00",
+        "balance": 19.99,
+        "site_name": "Full175 Site A"
+      }
+    ],
+    "summary": {
+      "opening_balance": 0.0,
+      "total_debit": 47.0,
+      "total_credit": 27.01,
+      "closing_balance": 19.99,
+      "due_amount": 19.99,
+      "advance_amount": 0,
+      "settlement_status": "DUE",
+      "cash_paid_net": 20.01,
+      "held_retention": 0.0,
+      "withholding_due": 0.0,
+      "payable_now": 40.0,
+      "unapplied_advance": 20.01
+    },
+    "reconciliation": {
+      "entity_id": "154ee14b-9618-461f-92ea-fa52e47cb6a5",
+      "label": "B1TradeUi labour_contractor",
+      "unit": "INR",
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "increases": 47.0,
+      "decreases": 27.01,
+      "closing": 19.99,
+      "calculated_closing": 19.99,
+      "difference": 0.0,
+      "status": "matched",
+      "missing_history": [],
+      "source_ids": [
+        "b1ee92e9-e590-4013-aa37-6f92d547e13b",
+        "7663e45d-e55c-4d43-8a30-0ceeb246722e",
+        "9c34c69a-96b7-48f8-8309-0acc1493c601"
+      ],
+      "equation": "Opening + opening introduced + increases \u2212 decreases = closing"
+    },
+    "missing_history": [],
+    "total_entries": 6,
+    "entries_complete": true,
+    "page": 1,
+    "page_size": 500,
+    "has_more": false,
+    "filters_applied": {
+      "from_date": null,
+      "to_date": "2026-04-14",
+      "site_ids": [
+        "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ]
+    },
+    "basis": "Positive balance is payable; negative is an advance. Debits/credits include noncash positions and dated contras, not only bills/cash."
+  }
+]

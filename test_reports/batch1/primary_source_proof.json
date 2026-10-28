@@ -1,0 +1,2605 @@
+{
+  "parties": [
+    {
+      "id": "421e0198-5002-4c52-a220-efdfc3705022",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "party_type": "supplier",
+      "name": "B1LedgerSupplierRetention",
+      "name_lower": "b1ledgersupplierretention",
+      "code": "B1LEDGERRETENTION",
+      "phone": null,
+      "email": null,
+      "address": null,
+      "gstin": null,
+      "pan": null,
+      "bank_name": null,
+      "bank_account_no": null,
+      "bank_ifsc": null,
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr",
+      "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "status": "active",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:49.501742+00:00",
+      "updated_at": "2026-10-28T18:00:49.501748+00:00",
+      "security_deposit_amount": 0.0
+    },
+    {
+      "id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "party_type": "supplier",
+      "name": "B1LedgerSupplier",
+      "name_lower": "b1ledgersupplier",
+      "code": "B1LEDGERSUPPLIER",
+      "phone": null,
+      "email": null,
+      "address": null,
+      "gstin": null,
+      "pan": null,
+      "bank_name": null,
+      "bank_account_no": null,
+      "bank_ifsc": null,
+      "opening_balance": 100.0,
+      "opening_balance_type": "cr",
+      "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "status": "active",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T17:58:15.190345+00:00",
+      "updated_at": "2026-10-28T17:58:16.244540+00:00",
+      "security_deposit_amount": 0.0,
+      "opening_balance_date": "2026-01-05",
+      "opening_events": [
+        {
+          "source_id": "a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
+          "effective_date": "2026-01-05",
+          "amount": 100.0
+        }
+      ],
+      "source_opening_balance_id": "a9f7fd77-e3a3-4848-a922-1fb53a5431a4"
+    }
+  ],
+  "bills": [
+    {
+      "id": "199f00cf-6234-4b5a-b2e8-73eb9778da6c",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_no": "BILL00004/2026-27",
+      "bill_date": "2026-01-18",
+      "bill_type": "supplier_bill",
+      "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "source_challan_id": null,
+      "line_items": [
+        {
+          "correction_reason": null,
+          "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+          "track_inventory": false,
+          "item_name": "Full175 Cement",
+          "description": null,
+          "unit": "bag",
+          "quantity": 1.0,
+          "rate": 50.0,
+          "amount": 50.0,
+          "tax_percent": 0.0,
+          "tax_amount": 0.0,
+          "total_amount": 50.0,
+          "wp_stage_id": null
+        }
+      ],
+      "subtotal": 50.0,
+      "discount_type": "flat",
+      "discount_value": 0.0,
+      "discount_amount": 0.0,
+      "transport_charge": 0.0,
+      "labour_charge": 0.0,
+      "other_charge": 0.0,
+      "gst_percent": 0.0,
+      "gst_amount": 0.0,
+      "tax_amount": 0.0,
+      "total_amount": 50.0,
+      "grand_total": 50.0,
+      "due_date": "2026-01-18",
+      "remarks": "B1-billB50",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "is_audit": false,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T17:58:19.369005+00:00",
+      "updated_at": "2026-10-28T17:58:19.369010+00:00",
+      "retention_amount": 0.0,
+      "withholding_amount": 0.0,
+      "settlement_contract_version": 2,
+      "party_liability_amount": 50.0,
+      "initial_payable_amount": 50.0,
+      "document_type": "external_purchase",
+      "physical_receipt_date": "2026-01-18",
+      "adjustment_of_bill_id": null,
+      "correction_reason": null
+    },
+    {
+      "id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_no": "BILL00003/2026-27",
+      "bill_date": "2026-01-15",
+      "bill_type": "supplier_bill",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "source_challan_id": null,
+      "line_items": [
+        {
+          "correction_reason": null,
+          "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+          "track_inventory": false,
+          "item_name": "Full175 Cement",
+          "description": null,
+          "unit": "bag",
+          "quantity": 1.0,
+          "rate": 200.0,
+          "amount": 200.0,
+          "tax_percent": 0.0,
+          "tax_amount": 0.0,
+          "total_amount": 200.0,
+          "wp_stage_id": null
+        }
+      ],
+      "subtotal": 200.0,
+      "discount_type": "flat",
+      "discount_value": 0.0,
+      "discount_amount": 0.0,
+      "transport_charge": 0.0,
+      "labour_charge": 0.0,
+      "other_charge": 0.0,
+      "gst_percent": 0.0,
+      "gst_amount": 0.0,
+      "tax_amount": 0.0,
+      "total_amount": 200.0,
+      "grand_total": 200.0,
+      "due_date": "2026-01-15",
+      "remarks": "B1-billA200",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "is_audit": false,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T17:58:18.818207+00:00",
+      "updated_at": "2026-10-28T18:00:44.861980+00:00",
+      "retention_amount": 20.0,
+      "withholding_amount": 10.0,
+      "settlement_contract_version": 2,
+      "party_liability_amount": 190.0,
+      "initial_payable_amount": 170.0,
+      "document_type": "external_purchase",
+      "physical_receipt_date": "2026-01-15",
+      "adjustment_of_bill_id": null,
+      "correction_reason": "B1 native release-held10",
+      "open_count": 1,
+      "page_session_id": "check-release2",
+      "checker_comment": "Reviewed native Batch1 source",
+      "revision": 4,
+      "updated_by": "9be988fe-9812-472b-912f-49af0875f47a"
+    }
+  ],
+  "payments": [
+    {
+      "id": "1095f03e-0e38-4811-b565-2d1429efe92b",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00025/2026-27",
+      "payment_date": "2026-01-30",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "421e0198-5002-4c52-a220-efdfc3705022",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 60.0,
+      "reference_no": "B1-retention-opening-pay60-native-type",
+      "bill_references": [
+        "46b509fa-cd7c-4945-8455-9f72ec4c4591"
+      ],
+      "remarks": "B1-retention-opening-pay60-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:07:19.322637+00:00",
+      "updated_at": "2026-10-28T18:07:19.322637+00:00",
+      "allocations": [
+        {
+          "bill_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+          "bill_no": "B1-retention-opening100",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 60.0,
+          "allocation_date": "2026-01-30"
+        }
+      ],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "9a404572-6d52-4da2-af46-85cb1683b6cb",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00024/2026-27",
+      "payment_date": "2026-01-10",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "421e0198-5002-4c52-a220-efdfc3705022",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 40.0,
+      "reference_no": "B1-retention-opening-pay40-native-type",
+      "bill_references": [
+        "46b509fa-cd7c-4945-8455-9f72ec4c4591"
+      ],
+      "remarks": "B1-retention-opening-pay40-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:51.023217+00:00",
+      "updated_at": "2026-10-28T18:00:51.023217+00:00",
+      "allocations": [
+        {
+          "bill_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+          "bill_no": "B1-retention-opening100",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 40.0,
+          "allocation_date": "2026-01-10"
+        }
+      ],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "03f7165e-6da2-43a0-9c23-10b270f0bea7",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "REV00023/2026-27",
+      "payment_date": "2026-02-03",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": -30.0,
+      "reference_no": "B1-advance30-native-type",
+      "bill_references": [],
+      "remarks": "Reversal of PAY00022/2026-27: B1 reverse advance30 contra",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": "payment_reversal",
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:48.751537+00:00",
+      "updated_at": "2026-10-28T18:00:48.751537+00:00",
+      "allocations": [],
+      "cost_basis": "liability_settlement",
+      "source_payment_id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+      "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "reversal_finalized": true
+    },
+    {
+      "id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00022/2026-27",
+      "payment_date": "2026-02-02",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 30.0,
+      "reference_no": "B1-advance30-native-type",
+      "bill_references": [],
+      "remarks": "B1-advance30-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:47.822221+00:00",
+      "updated_at": "2026-10-28T18:00:48.751537+00:00",
+      "allocations": [],
+      "cost_basis": "liability_settlement",
+      "reversal_id": "03f7165e-6da2-43a0-9c23-10b270f0bea7",
+      "status": "reversed"
+    },
+    {
+      "id": "c705178c-ac11-4aaf-a890-b8b26d13ab8f",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00021/2026-27",
+      "payment_date": "2026-02-01",
+      "payment_type": "supplier",
+      "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 50.0,
+      "reference_no": "B1-settle-B50-native-type",
+      "bill_references": [
+        "199f00cf-6234-4b5a-b2e8-73eb9778da6c"
+      ],
+      "remarks": "B1-settle-B50-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:46.382035+00:00",
+      "updated_at": "2026-10-28T18:00:46.382035+00:00",
+      "allocations": [
+        {
+          "bill_id": "199f00cf-6234-4b5a-b2e8-73eb9778da6c",
+          "bill_no": "BILL00004/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "amount": 50.0,
+          "allocation_date": "2026-02-01"
+        }
+      ],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "aa7ce71a-b16c-4d9b-8f87-8dfd99edbefb",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00020/2026-27",
+      "payment_date": "2026-01-31",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 10.0,
+      "reference_no": "B1-pay-held10-native-type",
+      "bill_references": [
+        "195a1f88-fcb7-4c97-9b06-b4d645204556"
+      ],
+      "remarks": "B1-pay-held10-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:45.345608+00:00",
+      "updated_at": "2026-10-28T18:00:45.345608+00:00",
+      "allocations": [
+        {
+          "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "bill_no": "BILL00003/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 10.0,
+          "allocation_date": "2026-01-31"
+        }
+      ],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "8309b7c1-2f52-41bc-9a5e-055001fb185b",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00019/2026-27",
+      "payment_date": "2026-01-30",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 60.0,
+      "reference_no": "B1-close-generic60-native-type",
+      "bill_references": [],
+      "remarks": "B1-close-generic60-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:12.512174+00:00",
+      "updated_at": "2026-10-28T18:00:12.512174+00:00",
+      "allocations": [],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "c159059d-3918-4efd-bb98-43c075ca5c67",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00018/2026-27",
+      "payment_date": "2026-01-29",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 80.0,
+      "reference_no": "B1-repay80-native-type",
+      "bill_references": [
+        "195a1f88-fcb7-4c97-9b06-b4d645204556"
+      ],
+      "remarks": "B1-repay80-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:11.618564+00:00",
+      "updated_at": "2026-10-28T18:00:11.618564+00:00",
+      "allocations": [
+        {
+          "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "bill_no": "BILL00003/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 80.0,
+          "allocation_date": "2026-01-29"
+        }
+      ],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "5838efec-30e3-427f-ba9f-e8b372222161",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "REV00017/2026-27",
+      "payment_date": "2026-01-28",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": -80.0,
+      "reference_no": "B1-billA-pay80-native-type",
+      "bill_references": [],
+      "remarks": "Reversal of PAY00016/2026-27: B1 reverse80 contra audit",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": "payment_reversal",
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:10.737247+00:00",
+      "updated_at": "2026-10-28T18:00:10.737247+00:00",
+      "allocations": [],
+      "cost_basis": "liability_settlement",
+      "source_payment_id": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+      "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "reversal_finalized": true
+    },
+    {
+      "id": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00016/2026-27",
+      "payment_date": "2026-01-26",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 80.0,
+      "reference_no": "B1-billA-pay80-native-type",
+      "bill_references": [
+        "195a1f88-fcb7-4c97-9b06-b4d645204556"
+      ],
+      "remarks": "B1-billA-pay80-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:09.313745+00:00",
+      "updated_at": "2026-10-28T18:00:10.737247+00:00",
+      "allocations": [
+        {
+          "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "bill_no": "BILL00003/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 80.0,
+          "allocation_date": "2026-01-26"
+        }
+      ],
+      "cost_basis": "liability_settlement",
+      "reversal_id": "5838efec-30e3-427f-ba9f-e8b372222161",
+      "status": "reversed"
+    },
+    {
+      "id": "f110cda6-ffcf-4085-8deb-b6324d98ff74",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00015/2026-27",
+      "payment_date": "2026-01-20",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 100.0,
+      "reference_no": "B1-billA-pay100-native-type",
+      "bill_references": [
+        "195a1f88-fcb7-4c97-9b06-b4d645204556"
+      ],
+      "remarks": "B1-billA-pay100-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:07.978234+00:00",
+      "updated_at": "2026-10-28T18:00:07.978234+00:00",
+      "allocations": [
+        {
+          "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "bill_no": "BILL00003/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 100.0,
+          "allocation_date": "2026-01-20"
+        }
+      ],
+      "cost_basis": "liability_settlement"
+    },
+    {
+      "id": "cca0d4e2-bf9e-471f-8368-37c5ff487509",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "payment_no": "PAY00014/2026-27",
+      "payment_date": "2026-01-10",
+      "payment_type": "supplier",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "party_type": "supplier",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "is_cash": false,
+      "is_audit": true,
+      "amount": 40.0,
+      "reference_no": "B1-generic-unallocated40-native-type",
+      "bill_references": [],
+      "remarks": "B1-generic-unallocated40-native-type",
+      "attachments": [],
+      "checked_status": "unchecked",
+      "source_module": null,
+      "source_loan_id": null,
+      "source_salary_slip_id": null,
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:06.078144+00:00",
+      "updated_at": "2026-10-28T18:00:06.078144+00:00",
+      "allocations": [],
+      "cost_basis": "liability_settlement"
+    }
+  ],
+  "opening_balances": [
+    {
+      "kind": "party",
+      "entity_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "effective_date": "2026-01-05",
+      "amount": 100.0,
+      "direction": "credit",
+      "quantity": null,
+      "wp_stage_id": null,
+      "component": "other",
+      "retention_basis": "earned",
+      "reference": "B1-generic-opening100",
+      "notes": "Batch1 dedicated native source; not an invented invoice",
+      "id": "a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "party_type": "supplier",
+      "staff_party_id": null,
+      "entity_name": "B1LedgerSupplier",
+      "status": "posted",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T17:58:16.113395+00:00",
+      "native_source_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "posted_at": "2026-10-28T17:58:16.246725+00:00",
+      "posted_by": "9be988fe-9812-472b-912f-49af0875f47a"
+    },
+    {
+      "kind": "supplier_retention",
+      "entity_id": "421e0198-5002-4c52-a220-efdfc3705022",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "effective_date": "2026-01-05",
+      "amount": 100.0,
+      "direction": "credit",
+      "quantity": null,
+      "wp_stage_id": null,
+      "component": "other",
+      "retention_basis": "earned",
+      "reference": "B1-retention-opening100",
+      "notes": "Batch1 dedicated native source; not an invented invoice",
+      "id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "party_type": "supplier",
+      "staff_party_id": null,
+      "entity_name": "B1LedgerSupplierRetention",
+      "status": "posted",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:49.728385+00:00",
+      "native_source_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+      "posted_at": "2026-10-28T18:00:49.852959+00:00",
+      "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "correction_reason": "B1 release remaining native opening",
+      "revision": 2,
+      "updated_at": "2026-10-28T18:07:18.955357+00:00",
+      "updated_by": "9be988fe-9812-472b-912f-49af0875f47a"
+    }
+  ],
+  "bill_retention_events": [
+    {
+      "effective_date": "2026-01-25",
+      "amount": 10.0,
+      "reason": "B1 native release10",
+      "id": "e3028edc-45fb-42f9-9f33-3f136cc539e6",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "bill_no": "BILL00003/2026-27",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "event_type": "release",
+      "reverses_event_id": null,
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T17:58:51.793189+00:00"
+    },
+    {
+      "effective_date": "2026-01-31",
+      "amount": 10.0,
+      "reason": "B1 native release-held10",
+      "id": "a39eefd7-085c-48f4-b41f-4b37f7b76475",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "bill_no": "BILL00003/2026-27",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "event_type": "release",
+      "reverses_event_id": null,
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:44.861980+00:00"
+    },
+    {
+      "effective_date": "2026-01-06",
+      "amount": 40.0,
+      "reason": "B1 release explicit held opening",
+      "id": "2136fa53-dfe3-44a9-89a5-a7ab3c82d16c",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+      "bill_no": "B1-retention-opening100",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "party_id": "421e0198-5002-4c52-a220-efdfc3705022",
+      "event_type": "release",
+      "reverses_event_id": null,
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:00:50.766541+00:00"
+    },
+    {
+      "effective_date": "2026-01-30",
+      "amount": 60.0,
+      "reason": "B1 release remaining native opening",
+      "id": "58628524-e0eb-4ffb-a7ad-591f3accd6d1",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+      "bill_no": "B1-retention-opening100",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "party_id": "421e0198-5002-4c52-a220-efdfc3705022",
+      "event_type": "release",
+      "reverses_event_id": null,
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T18:07:18.955357+00:00"
+    }
+  ],
+  "bill_withholding_remittances": [
+    {
+      "id": "9b8ce3ba-429e-4e9d-9d09-5d9f9a449760",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "bill_no": "BILL00003/2026-27",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+      "remittance_date": "2026-01-27",
+      "amount": 10.0,
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "reference": "B1-remit10",
+      "reason": "B1 native remit10",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-10-28T17:59:24.404737+00:00"
+    }
+  ],
+  "audit_logs": [
+    {
+      "id": "a4fad045-e687-4dcd-ba7f-a47ff087ffaa",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "bill",
+      "entity_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "action": "release",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": {
+        "id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "bill_no": "BILL00003/2026-27",
+        "bill_date": "2026-01-15",
+        "bill_type": "supplier_bill",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "track_inventory": false,
+            "item_name": "Full175 Cement",
+            "description": null,
+            "unit": "bag",
+            "quantity": 1.0,
+            "rate": 200.0,
+            "amount": 200.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 200.0,
+            "wp_stage_id": null
+          }
+        ],
+        "subtotal": 200.0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 200.0,
+        "grand_total": 200.0,
+        "due_date": "2026-01-15",
+        "remarks": "B1-billA200",
+        "attachments": [],
+        "checked_status": "checked",
+        "is_audit": false,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T17:58:18.818207+00:00",
+        "updated_at": "2026-10-28T17:59:24.404737+00:00",
+        "retention_amount": 20.0,
+        "withholding_amount": 10.0,
+        "settlement_contract_version": 2,
+        "party_liability_amount": 190.0,
+        "initial_payable_amount": 170.0,
+        "document_type": "external_purchase",
+        "physical_receipt_date": "2026-01-15",
+        "adjustment_of_bill_id": null,
+        "correction_reason": "B1 native remit10",
+        "open_count": 1,
+        "page_session_id": "check-release2",
+        "checker_comment": "Reviewed native Batch1 source",
+        "revision": 3,
+        "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "first_opened_at": "2026-10-28T18:00:13.448932+00:00",
+        "opened_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "checked_at": "2026-10-28T18:00:44.631190+00:00",
+        "checked_by": "9be988fe-9812-472b-912f-49af0875f47a"
+      },
+      "after_data": {
+        "checked_status": "unchecked",
+        "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "updated_at": "2026-10-28T18:00:44.861980+00:00",
+        "correction_reason": "B1 native release-held10",
+        "revision": 4,
+        "source_event_id": "a39eefd7-085c-48f4-b41f-4b37f7b76475",
+        "effective_date": "2026-01-31",
+        "amount": 10.0
+      },
+      "changes": {
+        "checked_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "bill_type": {
+          "before": "supplier_bill",
+          "after": null
+        },
+        "company_id": {
+          "before": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "after": null
+        },
+        "party_id": {
+          "before": "9d91e929-84a1-429c-928f-65b8086719d4",
+          "after": null
+        },
+        "discount_type": {
+          "before": "flat",
+          "after": null
+        },
+        "amount": {
+          "before": null,
+          "after": 10.0
+        },
+        "party_liability_amount": {
+          "before": 190.0,
+          "after": null
+        },
+        "created_at": {
+          "before": "2026-10-28T17:58:18.818207+00:00",
+          "after": null
+        },
+        "revision": {
+          "before": 3,
+          "after": 4
+        },
+        "tax_amount": {
+          "before": 0.0,
+          "after": null
+        },
+        "opened_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "retention_amount": {
+          "before": 20.0,
+          "after": null
+        },
+        "open_count": {
+          "before": 1,
+          "after": null
+        },
+        "effective_date": {
+          "before": null,
+          "after": "2026-01-31"
+        },
+        "other_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "physical_receipt_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "project_id": {
+          "before": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "after": null
+        },
+        "updated_at": {
+          "before": "2026-10-28T17:59:24.404737+00:00",
+          "after": "2026-10-28T18:00:44.861980+00:00"
+        },
+        "subtotal": {
+          "before": 200.0,
+          "after": null
+        },
+        "page_session_id": {
+          "before": "check-release2",
+          "after": null
+        },
+        "attachments": {
+          "before": [],
+          "after": null
+        },
+        "id": {
+          "before": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "after": null
+        },
+        "settlement_contract_version": {
+          "before": 2,
+          "after": null
+        },
+        "first_opened_at": {
+          "before": "2026-10-28T18:00:13.448932+00:00",
+          "after": null
+        },
+        "initial_payable_amount": {
+          "before": 170.0,
+          "after": null
+        },
+        "due_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "source_event_id": {
+          "before": null,
+          "after": "a39eefd7-085c-48f4-b41f-4b37f7b76475"
+        },
+        "checker_comment": {
+          "before": "Reviewed native Batch1 source",
+          "after": null
+        },
+        "correction_reason": {
+          "before": "B1 native remit10",
+          "after": "B1 native release-held10"
+        },
+        "transport_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "labour_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "line_items": {
+          "before": [
+            {
+              "correction_reason": null,
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "track_inventory": false,
+              "item_name": "Full175 Cement",
+              "description": null,
+              "unit": "bag",
+              "quantity": 1.0,
+              "rate": 200.0,
+              "amount": 200.0,
+              "tax_percent": 0.0,
+              "tax_amount": 0.0,
+              "total_amount": 200.0,
+              "wp_stage_id": null
+            }
+          ],
+          "after": null
+        },
+        "site_id": {
+          "before": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "after": null
+        },
+        "document_type": {
+          "before": "external_purchase",
+          "after": null
+        },
+        "grand_total": {
+          "before": 200.0,
+          "after": null
+        },
+        "checked_status": {
+          "before": "checked",
+          "after": "unchecked"
+        },
+        "checked_at": {
+          "before": "2026-10-28T18:00:44.631190+00:00",
+          "after": null
+        },
+        "party_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "total_amount": {
+          "before": 200.0,
+          "after": null
+        },
+        "discount_value": {
+          "before": 0.0,
+          "after": null
+        },
+        "remarks": {
+          "before": "B1-billA200",
+          "after": null
+        },
+        "discount_amount": {
+          "before": 0.0,
+          "after": null
+        },
+        "is_audit": {
+          "before": false,
+          "after": null
+        },
+        "created_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "gst_percent": {
+          "before": 0.0,
+          "after": null
+        },
+        "withholding_amount": {
+          "before": 10.0,
+          "after": null
+        },
+        "bill_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "bill_no": {
+          "before": "BILL00003/2026-27",
+          "after": null
+        },
+        "gst_amount": {
+          "before": 0.0,
+          "after": null
+        }
+      },
+      "created_at": "2026-10-28T18:00:44.868652+00:00"
+    },
+    {
+      "id": "e0969df0-a413-4bbe-8bb6-aab942149519",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "bill",
+      "entity_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "action": "withholding_remittance",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": {
+        "id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "bill_no": "BILL00003/2026-27",
+        "bill_date": "2026-01-15",
+        "bill_type": "supplier_bill",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "track_inventory": false,
+            "item_name": "Full175 Cement",
+            "description": null,
+            "unit": "bag",
+            "quantity": 1.0,
+            "rate": 200.0,
+            "amount": 200.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 200.0,
+            "wp_stage_id": null
+          }
+        ],
+        "subtotal": 200.0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 200.0,
+        "grand_total": 200.0,
+        "due_date": "2026-01-15",
+        "remarks": "B1-billA200",
+        "attachments": [],
+        "checked_status": "checked",
+        "is_audit": false,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T17:58:18.818207+00:00",
+        "updated_at": "2026-10-28T17:58:51.793189+00:00",
+        "retention_amount": 20.0,
+        "withholding_amount": 10.0,
+        "settlement_contract_version": 2,
+        "party_liability_amount": 190.0,
+        "initial_payable_amount": 170.0,
+        "document_type": "external_purchase",
+        "physical_receipt_date": "2026-01-15",
+        "adjustment_of_bill_id": null,
+        "correction_reason": "B1 native release10",
+        "open_count": 1,
+        "page_session_id": "check-remittance",
+        "checker_comment": "Reviewed native Batch1 source",
+        "revision": 2,
+        "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "first_opened_at": "2026-10-28T17:58:53.037667+00:00",
+        "opened_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "checked_at": "2026-10-28T17:59:24.201903+00:00",
+        "checked_by": "9be988fe-9812-472b-912f-49af0875f47a"
+      },
+      "after_data": {
+        "checked_status": "unchecked",
+        "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "updated_at": "2026-10-28T17:59:24.404737+00:00",
+        "correction_reason": "B1 native remit10",
+        "revision": 3,
+        "source_event_id": "9b8ce3ba-429e-4e9d-9d09-5d9f9a449760",
+        "effective_date": "2026-01-27",
+        "amount": 10.0
+      },
+      "changes": {
+        "checked_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "bill_type": {
+          "before": "supplier_bill",
+          "after": null
+        },
+        "company_id": {
+          "before": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "after": null
+        },
+        "party_id": {
+          "before": "9d91e929-84a1-429c-928f-65b8086719d4",
+          "after": null
+        },
+        "discount_type": {
+          "before": "flat",
+          "after": null
+        },
+        "amount": {
+          "before": null,
+          "after": 10.0
+        },
+        "party_liability_amount": {
+          "before": 190.0,
+          "after": null
+        },
+        "created_at": {
+          "before": "2026-10-28T17:58:18.818207+00:00",
+          "after": null
+        },
+        "revision": {
+          "before": 2,
+          "after": 3
+        },
+        "tax_amount": {
+          "before": 0.0,
+          "after": null
+        },
+        "opened_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "retention_amount": {
+          "before": 20.0,
+          "after": null
+        },
+        "open_count": {
+          "before": 1,
+          "after": null
+        },
+        "effective_date": {
+          "before": null,
+          "after": "2026-01-27"
+        },
+        "other_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "physical_receipt_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "project_id": {
+          "before": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "after": null
+        },
+        "updated_at": {
+          "before": "2026-10-28T17:58:51.793189+00:00",
+          "after": "2026-10-28T17:59:24.404737+00:00"
+        },
+        "subtotal": {
+          "before": 200.0,
+          "after": null
+        },
+        "page_session_id": {
+          "before": "check-remittance",
+          "after": null
+        },
+        "attachments": {
+          "before": [],
+          "after": null
+        },
+        "id": {
+          "before": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "after": null
+        },
+        "settlement_contract_version": {
+          "before": 2,
+          "after": null
+        },
+        "first_opened_at": {
+          "before": "2026-10-28T17:58:53.037667+00:00",
+          "after": null
+        },
+        "initial_payable_amount": {
+          "before": 170.0,
+          "after": null
+        },
+        "due_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "source_event_id": {
+          "before": null,
+          "after": "9b8ce3ba-429e-4e9d-9d09-5d9f9a449760"
+        },
+        "checker_comment": {
+          "before": "Reviewed native Batch1 source",
+          "after": null
+        },
+        "correction_reason": {
+          "before": "B1 native release10",
+          "after": "B1 native remit10"
+        },
+        "transport_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "labour_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "line_items": {
+          "before": [
+            {
+              "correction_reason": null,
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "track_inventory": false,
+              "item_name": "Full175 Cement",
+              "description": null,
+              "unit": "bag",
+              "quantity": 1.0,
+              "rate": 200.0,
+              "amount": 200.0,
+              "tax_percent": 0.0,
+              "tax_amount": 0.0,
+              "total_amount": 200.0,
+              "wp_stage_id": null
+            }
+          ],
+          "after": null
+        },
+        "site_id": {
+          "before": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "after": null
+        },
+        "document_type": {
+          "before": "external_purchase",
+          "after": null
+        },
+        "grand_total": {
+          "before": 200.0,
+          "after": null
+        },
+        "checked_status": {
+          "before": "checked",
+          "after": "unchecked"
+        },
+        "checked_at": {
+          "before": "2026-10-28T17:59:24.201903+00:00",
+          "after": null
+        },
+        "party_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "total_amount": {
+          "before": 200.0,
+          "after": null
+        },
+        "discount_value": {
+          "before": 0.0,
+          "after": null
+        },
+        "remarks": {
+          "before": "B1-billA200",
+          "after": null
+        },
+        "discount_amount": {
+          "before": 0.0,
+          "after": null
+        },
+        "is_audit": {
+          "before": false,
+          "after": null
+        },
+        "created_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "gst_percent": {
+          "before": 0.0,
+          "after": null
+        },
+        "withholding_amount": {
+          "before": 10.0,
+          "after": null
+        },
+        "bill_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "bill_no": {
+          "before": "BILL00003/2026-27",
+          "after": null
+        },
+        "gst_amount": {
+          "before": 0.0,
+          "after": null
+        }
+      },
+      "created_at": "2026-10-28T17:59:24.414171+00:00"
+    },
+    {
+      "id": "c92b72e1-261d-47a3-8d0e-ac3bede3a377",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "bill",
+      "entity_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "action": "release",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": {
+        "id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "bill_no": "BILL00003/2026-27",
+        "bill_date": "2026-01-15",
+        "bill_type": "supplier_bill",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "track_inventory": false,
+            "item_name": "Full175 Cement",
+            "description": null,
+            "unit": "bag",
+            "quantity": 1.0,
+            "rate": 200.0,
+            "amount": 200.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 200.0,
+            "wp_stage_id": null
+          }
+        ],
+        "subtotal": 200.0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 200.0,
+        "grand_total": 200.0,
+        "due_date": "2026-01-15",
+        "remarks": "B1-billA200",
+        "attachments": [],
+        "checked_status": "checked",
+        "is_audit": false,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T17:58:18.818207+00:00",
+        "updated_at": "2026-10-28T17:58:18.818215+00:00",
+        "retention_amount": 20.0,
+        "withholding_amount": 10.0,
+        "settlement_contract_version": 2,
+        "party_liability_amount": 190.0,
+        "initial_payable_amount": 170.0,
+        "document_type": "external_purchase",
+        "physical_receipt_date": "2026-01-15",
+        "adjustment_of_bill_id": null,
+        "correction_reason": null,
+        "first_opened_at": "2026-10-28T17:58:20.454068+00:00",
+        "open_count": 1,
+        "opened_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "page_session_id": "check-release1",
+        "checked_at": "2026-10-28T17:58:51.582074+00:00",
+        "checked_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "checker_comment": "Reviewed native Batch1 source"
+      },
+      "after_data": {
+        "checked_status": "unchecked",
+        "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "updated_at": "2026-10-28T17:58:51.793189+00:00",
+        "correction_reason": "B1 native release10",
+        "revision": 2,
+        "source_event_id": "e3028edc-45fb-42f9-9f33-3f136cc539e6",
+        "effective_date": "2026-01-25",
+        "amount": 10.0
+      },
+      "changes": {
+        "checked_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "bill_type": {
+          "before": "supplier_bill",
+          "after": null
+        },
+        "company_id": {
+          "before": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "after": null
+        },
+        "party_id": {
+          "before": "9d91e929-84a1-429c-928f-65b8086719d4",
+          "after": null
+        },
+        "discount_type": {
+          "before": "flat",
+          "after": null
+        },
+        "amount": {
+          "before": null,
+          "after": 10.0
+        },
+        "party_liability_amount": {
+          "before": 190.0,
+          "after": null
+        },
+        "created_at": {
+          "before": "2026-10-28T17:58:18.818207+00:00",
+          "after": null
+        },
+        "revision": {
+          "before": null,
+          "after": 2
+        },
+        "tax_amount": {
+          "before": 0.0,
+          "after": null
+        },
+        "opened_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "retention_amount": {
+          "before": 20.0,
+          "after": null
+        },
+        "open_count": {
+          "before": 1,
+          "after": null
+        },
+        "effective_date": {
+          "before": null,
+          "after": "2026-01-25"
+        },
+        "other_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "physical_receipt_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "project_id": {
+          "before": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "after": null
+        },
+        "updated_at": {
+          "before": "2026-10-28T17:58:18.818215+00:00",
+          "after": "2026-10-28T17:58:51.793189+00:00"
+        },
+        "subtotal": {
+          "before": 200.0,
+          "after": null
+        },
+        "page_session_id": {
+          "before": "check-release1",
+          "after": null
+        },
+        "attachments": {
+          "before": [],
+          "after": null
+        },
+        "first_opened_at": {
+          "before": "2026-10-28T17:58:20.454068+00:00",
+          "after": null
+        },
+        "id": {
+          "before": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+          "after": null
+        },
+        "settlement_contract_version": {
+          "before": 2,
+          "after": null
+        },
+        "updated_by": {
+          "before": null,
+          "after": "9be988fe-9812-472b-912f-49af0875f47a"
+        },
+        "initial_payable_amount": {
+          "before": 170.0,
+          "after": null
+        },
+        "due_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "source_event_id": {
+          "before": null,
+          "after": "e3028edc-45fb-42f9-9f33-3f136cc539e6"
+        },
+        "checker_comment": {
+          "before": "Reviewed native Batch1 source",
+          "after": null
+        },
+        "correction_reason": {
+          "before": null,
+          "after": "B1 native release10"
+        },
+        "transport_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "labour_charge": {
+          "before": 0.0,
+          "after": null
+        },
+        "line_items": {
+          "before": [
+            {
+              "correction_reason": null,
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "track_inventory": false,
+              "item_name": "Full175 Cement",
+              "description": null,
+              "unit": "bag",
+              "quantity": 1.0,
+              "rate": 200.0,
+              "amount": 200.0,
+              "tax_percent": 0.0,
+              "tax_amount": 0.0,
+              "total_amount": 200.0,
+              "wp_stage_id": null
+            }
+          ],
+          "after": null
+        },
+        "site_id": {
+          "before": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "after": null
+        },
+        "document_type": {
+          "before": "external_purchase",
+          "after": null
+        },
+        "grand_total": {
+          "before": 200.0,
+          "after": null
+        },
+        "checked_status": {
+          "before": "checked",
+          "after": "unchecked"
+        },
+        "checked_at": {
+          "before": "2026-10-28T17:58:51.582074+00:00",
+          "after": null
+        },
+        "party_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "total_amount": {
+          "before": 200.0,
+          "after": null
+        },
+        "discount_value": {
+          "before": 0.0,
+          "after": null
+        },
+        "remarks": {
+          "before": "B1-billA200",
+          "after": null
+        },
+        "discount_amount": {
+          "before": 0.0,
+          "after": null
+        },
+        "is_audit": {
+          "before": false,
+          "after": null
+        },
+        "created_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        },
+        "gst_percent": {
+          "before": 0.0,
+          "after": null
+        },
+        "withholding_amount": {
+          "before": 10.0,
+          "after": null
+        },
+        "bill_date": {
+          "before": "2026-01-15",
+          "after": null
+        },
+        "bill_no": {
+          "before": "BILL00003/2026-27",
+          "after": null
+        },
+        "gst_amount": {
+          "before": 0.0,
+          "after": null
+        }
+      },
+      "created_at": "2026-10-28T17:58:51.803668+00:00"
+    },
+    {
+      "id": "7221b837-3d74-45a2-94cd-5f8431e2ca50",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "bill",
+      "entity_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "bill_no": "BILL00003/2026-27",
+        "bill_date": "2026-01-15",
+        "bill_type": "supplier_bill",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "track_inventory": false,
+            "item_name": "Full175 Cement",
+            "description": null,
+            "unit": "bag",
+            "quantity": 1.0,
+            "rate": 200.0,
+            "amount": 200.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 200.0,
+            "wp_stage_id": null
+          }
+        ],
+        "subtotal": 200.0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 200.0,
+        "grand_total": 200.0,
+        "due_date": "2026-01-15",
+        "remarks": "B1-billA200",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "is_audit": false,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T17:58:18.818207+00:00",
+        "updated_at": "2026-10-28T17:58:18.818215+00:00",
+        "retention_amount": 20.0,
+        "withholding_amount": 10.0,
+        "settlement_contract_version": 2,
+        "party_liability_amount": 190.0,
+        "initial_payable_amount": 170.0,
+        "document_type": "external_purchase",
+        "physical_receipt_date": "2026-01-15",
+        "adjustment_of_bill_id": null,
+        "correction_reason": null
+      },
+      "changes": null,
+      "created_at": "2026-10-28T17:58:18.884554+00:00"
+    },
+    {
+      "id": "a1def200-ea6a-4d10-ade9-cc9ebb6c3a91",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "bill",
+      "entity_id": "199f00cf-6234-4b5a-b2e8-73eb9778da6c",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "199f00cf-6234-4b5a-b2e8-73eb9778da6c",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "bill_no": "BILL00004/2026-27",
+        "bill_date": "2026-01-18",
+        "bill_type": "supplier_bill",
+        "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "source_challan_id": null,
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "track_inventory": false,
+            "item_name": "Full175 Cement",
+            "description": null,
+            "unit": "bag",
+            "quantity": 1.0,
+            "rate": 50.0,
+            "amount": 50.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 50.0,
+            "wp_stage_id": null
+          }
+        ],
+        "subtotal": 50.0,
+        "discount_type": "flat",
+        "discount_value": 0.0,
+        "discount_amount": 0.0,
+        "transport_charge": 0.0,
+        "labour_charge": 0.0,
+        "other_charge": 0.0,
+        "gst_percent": 0.0,
+        "gst_amount": 0.0,
+        "tax_amount": 0.0,
+        "total_amount": 50.0,
+        "grand_total": 50.0,
+        "due_date": "2026-01-18",
+        "remarks": "B1-billB50",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "is_audit": false,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T17:58:19.369005+00:00",
+        "updated_at": "2026-10-28T17:58:19.369010+00:00",
+        "retention_amount": 0.0,
+        "withholding_amount": 0.0,
+        "settlement_contract_version": 2,
+        "party_liability_amount": 50.0,
+        "initial_payable_amount": 50.0,
+        "document_type": "external_purchase",
+        "physical_receipt_date": "2026-01-18",
+        "adjustment_of_bill_id": null,
+        "correction_reason": null
+      },
+      "changes": null,
+      "created_at": "2026-10-28T17:58:19.375969+00:00"
+    },
+    {
+      "id": "7be55bf4-d52f-4054-9e03-071cfcdc1303",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "1095f03e-0e38-4811-b565-2d1429efe92b",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "1095f03e-0e38-4811-b565-2d1429efe92b",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00025/2026-27",
+        "payment_date": "2026-01-30",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "421e0198-5002-4c52-a220-efdfc3705022",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 60.0,
+        "reference_no": "B1-retention-opening-pay60-native-type",
+        "bill_references": [
+          "46b509fa-cd7c-4945-8455-9f72ec4c4591"
+        ],
+        "remarks": "B1-retention-opening-pay60-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:07:19.322637+00:00",
+        "updated_at": "2026-10-28T18:07:19.322637+00:00",
+        "allocations": [
+          {
+            "bill_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+            "bill_no": "B1-retention-opening100",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 60.0,
+            "allocation_date": "2026-01-30"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:07:19.333041+00:00"
+    },
+    {
+      "id": "2b36ca31-d9bb-40c1-923f-5a4c3fa263a0",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+      "action": "reverse",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": {
+        "id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00022/2026-27",
+        "payment_date": "2026-02-02",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 30.0,
+        "reference_no": "B1-advance30-native-type",
+        "bill_references": [],
+        "remarks": "B1-advance30-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:47.822221+00:00",
+        "updated_at": "2026-10-28T18:00:47.822221+00:00",
+        "allocations": [],
+        "cost_basis": "liability_settlement"
+      },
+      "after_data": {
+        "reversal_id": "03f7165e-6da2-43a0-9c23-10b270f0bea7",
+        "amount": -30.0,
+        "reason": "B1 reverse advance30 contra"
+      },
+      "changes": {
+        "party_id": {
+          "before": "9d91e929-84a1-429c-928f-65b8086719d4",
+          "after": null
+        },
+        "company_id": {
+          "before": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "after": null
+        },
+        "amount": {
+          "before": 30.0,
+          "after": -30.0
+        },
+        "payment_no": {
+          "before": "PAY00022/2026-27",
+          "after": null
+        },
+        "reason": {
+          "before": null,
+          "after": "B1 reverse advance30 contra"
+        },
+        "bank_account_id": {
+          "before": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "after": null
+        },
+        "created_at": {
+          "before": "2026-10-28T18:00:47.822221+00:00",
+          "after": null
+        },
+        "cost_basis": {
+          "before": "liability_settlement",
+          "after": null
+        },
+        "reversal_id": {
+          "before": null,
+          "after": "03f7165e-6da2-43a0-9c23-10b270f0bea7"
+        },
+        "reference_no": {
+          "before": "B1-advance30-native-type",
+          "after": null
+        },
+        "project_id": {
+          "before": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "after": null
+        },
+        "updated_at": {
+          "before": "2026-10-28T18:00:47.822221+00:00",
+          "after": null
+        },
+        "attachments": {
+          "before": [],
+          "after": null
+        },
+        "allocations": {
+          "before": [],
+          "after": null
+        },
+        "payment_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "is_cash": {
+          "before": false,
+          "after": null
+        },
+        "id": {
+          "before": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+          "after": null
+        },
+        "payment_date": {
+          "before": "2026-02-02",
+          "after": null
+        },
+        "bill_references": {
+          "before": [],
+          "after": null
+        },
+        "site_id": {
+          "before": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "after": null
+        },
+        "checked_status": {
+          "before": "unchecked",
+          "after": null
+        },
+        "party_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "remarks": {
+          "before": "B1-advance30-native-type",
+          "after": null
+        },
+        "is_audit": {
+          "before": true,
+          "after": null
+        },
+        "created_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        }
+      },
+      "created_at": "2026-10-28T18:00:48.769185+00:00"
+    },
+    {
+      "id": "f1eafe73-b62f-4994-a748-94b63e677802",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "54c2ede3-af2b-4962-8d43-bfbddc4ad544",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00022/2026-27",
+        "payment_date": "2026-02-02",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 30.0,
+        "reference_no": "B1-advance30-native-type",
+        "bill_references": [],
+        "remarks": "B1-advance30-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:47.822221+00:00",
+        "updated_at": "2026-10-28T18:00:47.822221+00:00",
+        "allocations": [],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:47.825122+00:00"
+    },
+    {
+      "id": "7ea0ea91-2085-4303-973e-a1ac0cd6ab34",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "8309b7c1-2f52-41bc-9a5e-055001fb185b",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "8309b7c1-2f52-41bc-9a5e-055001fb185b",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00019/2026-27",
+        "payment_date": "2026-01-30",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 60.0,
+        "reference_no": "B1-close-generic60-native-type",
+        "bill_references": [],
+        "remarks": "B1-close-generic60-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:12.512174+00:00",
+        "updated_at": "2026-10-28T18:00:12.512174+00:00",
+        "allocations": [],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:12.516409+00:00"
+    },
+    {
+      "id": "3186cb02-4182-4b31-9c1e-46a4b90de7c8",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "9a404572-6d52-4da2-af46-85cb1683b6cb",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "9a404572-6d52-4da2-af46-85cb1683b6cb",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00024/2026-27",
+        "payment_date": "2026-01-10",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "421e0198-5002-4c52-a220-efdfc3705022",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 40.0,
+        "reference_no": "B1-retention-opening-pay40-native-type",
+        "bill_references": [
+          "46b509fa-cd7c-4945-8455-9f72ec4c4591"
+        ],
+        "remarks": "B1-retention-opening-pay40-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:51.023217+00:00",
+        "updated_at": "2026-10-28T18:00:51.023217+00:00",
+        "allocations": [
+          {
+            "bill_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+            "bill_no": "B1-retention-opening100",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 40.0,
+            "allocation_date": "2026-01-10"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:51.032195+00:00"
+    },
+    {
+      "id": "7e046d88-ab57-4c95-9338-b032ccc9a857",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "aa7ce71a-b16c-4d9b-8f87-8dfd99edbefb",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "aa7ce71a-b16c-4d9b-8f87-8dfd99edbefb",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00020/2026-27",
+        "payment_date": "2026-01-31",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 10.0,
+        "reference_no": "B1-pay-held10-native-type",
+        "bill_references": [
+          "195a1f88-fcb7-4c97-9b06-b4d645204556"
+        ],
+        "remarks": "B1-pay-held10-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:45.345608+00:00",
+        "updated_at": "2026-10-28T18:00:45.345608+00:00",
+        "allocations": [
+          {
+            "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+            "bill_no": "BILL00003/2026-27",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 10.0,
+            "allocation_date": "2026-01-31"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:45.353910+00:00"
+    },
+    {
+      "id": "17f314fb-6e55-49fb-abee-03d15fe95e9c",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+      "action": "reverse",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": {
+        "id": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00016/2026-27",
+        "payment_date": "2026-01-26",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 80.0,
+        "reference_no": "B1-billA-pay80-native-type",
+        "bill_references": [
+          "195a1f88-fcb7-4c97-9b06-b4d645204556"
+        ],
+        "remarks": "B1-billA-pay80-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:09.313745+00:00",
+        "updated_at": "2026-10-28T18:00:09.313745+00:00",
+        "allocations": [
+          {
+            "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+            "bill_no": "BILL00003/2026-27",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 80.0,
+            "allocation_date": "2026-01-26"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "after_data": {
+        "reversal_id": "5838efec-30e3-427f-ba9f-e8b372222161",
+        "amount": -80.0,
+        "reason": "B1 reverse80 contra audit"
+      },
+      "changes": {
+        "party_id": {
+          "before": "9d91e929-84a1-429c-928f-65b8086719d4",
+          "after": null
+        },
+        "company_id": {
+          "before": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "after": null
+        },
+        "amount": {
+          "before": 80.0,
+          "after": -80.0
+        },
+        "payment_no": {
+          "before": "PAY00016/2026-27",
+          "after": null
+        },
+        "reason": {
+          "before": null,
+          "after": "B1 reverse80 contra audit"
+        },
+        "bank_account_id": {
+          "before": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "after": null
+        },
+        "created_at": {
+          "before": "2026-10-28T18:00:09.313745+00:00",
+          "after": null
+        },
+        "cost_basis": {
+          "before": "liability_settlement",
+          "after": null
+        },
+        "reversal_id": {
+          "before": null,
+          "after": "5838efec-30e3-427f-ba9f-e8b372222161"
+        },
+        "reference_no": {
+          "before": "B1-billA-pay80-native-type",
+          "after": null
+        },
+        "project_id": {
+          "before": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "after": null
+        },
+        "updated_at": {
+          "before": "2026-10-28T18:00:09.313745+00:00",
+          "after": null
+        },
+        "attachments": {
+          "before": [],
+          "after": null
+        },
+        "allocations": {
+          "before": [
+            {
+              "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+              "bill_no": "BILL00003/2026-27",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "amount": 80.0,
+              "allocation_date": "2026-01-26"
+            }
+          ],
+          "after": null
+        },
+        "payment_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "is_cash": {
+          "before": false,
+          "after": null
+        },
+        "id": {
+          "before": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+          "after": null
+        },
+        "payment_date": {
+          "before": "2026-01-26",
+          "after": null
+        },
+        "bill_references": {
+          "before": [
+            "195a1f88-fcb7-4c97-9b06-b4d645204556"
+          ],
+          "after": null
+        },
+        "site_id": {
+          "before": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "after": null
+        },
+        "checked_status": {
+          "before": "unchecked",
+          "after": null
+        },
+        "party_type": {
+          "before": "supplier",
+          "after": null
+        },
+        "remarks": {
+          "before": "B1-billA-pay80-native-type",
+          "after": null
+        },
+        "is_audit": {
+          "before": true,
+          "after": null
+        },
+        "created_by": {
+          "before": "9be988fe-9812-472b-912f-49af0875f47a",
+          "after": null
+        }
+      },
+      "created_at": "2026-10-28T18:00:10.760023+00:00"
+    },
+    {
+      "id": "0cd5e402-63ec-4040-8013-443fd996db5f",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "ad313b1b-f5a1-4a47-b9db-47408554ab1e",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00016/2026-27",
+        "payment_date": "2026-01-26",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 80.0,
+        "reference_no": "B1-billA-pay80-native-type",
+        "bill_references": [
+          "195a1f88-fcb7-4c97-9b06-b4d645204556"
+        ],
+        "remarks": "B1-billA-pay80-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:09.313745+00:00",
+        "updated_at": "2026-10-28T18:00:09.313745+00:00",
+        "allocations": [
+          {
+            "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+            "bill_no": "BILL00003/2026-27",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 80.0,
+            "allocation_date": "2026-01-26"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:09.323770+00:00"
+    },
+    {
+      "id": "be676da0-2c64-49ac-a69e-c835d5bc6a88",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "c159059d-3918-4efd-bb98-43c075ca5c67",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "c159059d-3918-4efd-bb98-43c075ca5c67",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00018/2026-27",
+        "payment_date": "2026-01-29",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 80.0,
+        "reference_no": "B1-repay80-native-type",
+        "bill_references": [
+          "195a1f88-fcb7-4c97-9b06-b4d645204556"
+        ],
+        "remarks": "B1-repay80-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:11.618564+00:00",
+        "updated_at": "2026-10-28T18:00:11.618564+00:00",
+        "allocations": [
+          {
+            "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+            "bill_no": "BILL00003/2026-27",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 80.0,
+            "allocation_date": "2026-01-29"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:11.630236+00:00"
+    },
+    {
+      "id": "bd5c7a3f-5784-4020-bf7f-b3d50a01bbb6",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "c705178c-ac11-4aaf-a890-b8b26d13ab8f",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "c705178c-ac11-4aaf-a890-b8b26d13ab8f",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00021/2026-27",
+        "payment_date": "2026-02-01",
+        "payment_type": "supplier",
+        "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 50.0,
+        "reference_no": "B1-settle-B50-native-type",
+        "bill_references": [
+          "199f00cf-6234-4b5a-b2e8-73eb9778da6c"
+        ],
+        "remarks": "B1-settle-B50-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:46.382035+00:00",
+        "updated_at": "2026-10-28T18:00:46.382035+00:00",
+        "allocations": [
+          {
+            "bill_id": "199f00cf-6234-4b5a-b2e8-73eb9778da6c",
+            "bill_no": "BILL00004/2026-27",
+            "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+            "amount": 50.0,
+            "allocation_date": "2026-02-01"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:46.392076+00:00"
+    },
+    {
+      "id": "733901c2-ee19-4480-8d02-8a564d1836f2",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "cca0d4e2-bf9e-471f-8368-37c5ff487509",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "cca0d4e2-bf9e-471f-8368-37c5ff487509",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00014/2026-27",
+        "payment_date": "2026-01-10",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 40.0,
+        "reference_no": "B1-generic-unallocated40-native-type",
+        "bill_references": [],
+        "remarks": "B1-generic-unallocated40-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:06.078144+00:00",
+        "updated_at": "2026-10-28T18:00:06.078144+00:00",
+        "allocations": [],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:06.190629+00:00"
+    },
+    {
+      "id": "5d57d84e-fc76-46f6-88cc-2a03a3cabbf8",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "entity_type": "payment",
+      "entity_id": "f110cda6-ffcf-4085-8deb-b6324d98ff74",
+      "action": "create",
+      "user_id": "9be988fe-9812-472b-912f-49af0875f47a",
+      "user_name": "Full175 Owner",
+      "user_phone": "9017532522",
+      "user_designation": "Super Admin",
+      "before_data": null,
+      "after_data": {
+        "id": "f110cda6-ffcf-4085-8deb-b6324d98ff74",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "payment_no": "PAY00015/2026-27",
+        "payment_date": "2026-01-20",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+        "party_id": "9d91e929-84a1-429c-928f-65b8086719d4",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "is_audit": true,
+        "amount": 100.0,
+        "reference_no": "B1-billA-pay100-native-type",
+        "bill_references": [
+          "195a1f88-fcb7-4c97-9b06-b4d645204556"
+        ],
+        "remarks": "B1-billA-pay100-native-type",
+        "attachments": [],
+        "checked_status": "unchecked",
+        "source_module": null,
+        "source_loan_id": null,
+        "source_salary_slip_id": null,
+        "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+        "created_at": "2026-10-28T18:00:07.978234+00:00",
+        "updated_at": "2026-10-28T18:00:07.978234+00:00",
+        "allocations": [
+          {
+            "bill_id": "195a1f88-fcb7-4c97-9b06-b4d645204556",
+            "bill_no": "BILL00003/2026-27",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": 100.0,
+            "allocation_date": "2026-01-20"
+          }
+        ],
+        "cost_basis": "liability_settlement"
+      },
+      "changes": null,
+      "created_at": "2026-10-28T18:00:07.986910+00:00"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "summary": "Iteration190: native labour_contractor/subcontractor API source-to-ledger lifecycles exercised in FU1750 with isolated bank. 15 focused backend cases pass;2 added refund-lineage cases fail. Main UI94/94 assertions pass;2 source-bank probes fail. Direct labour unavailable. No app edits, reseed, credentials/grants changes, cleanup or source deletion; Batch1 NOT complete.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "GET /api/ledgers/{party_id} and ledger exports",
+        "issue": "Both real refund rows expose reversal_of:null while native payments hold source_payment_id. labour contra627dd746-4ca9-4d12-9c58-3a4653ac4a5f links3b5f0778-7d61-4587-a3e3-811460f47bf9; subcon contra89469d06-ed61-461b-86f5-4301abc34193 links39c56f10-4d49-467f-bf79-b4b6cdfbc369. Amounts/order correct; original-source lineage missing."
+      },
+      {
+        "endpoint": "GET /api/payments/{payment_id}",
+        "issue": "Native detail DTO omits bank_name for known dedicated bank dcef9a74-77ef-46dc-b997-9cdf84e8f984. Source pages for both tested payments show Bank:- instead of B1TradeJourney Bank."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "PaymentDetailPage Bank card reached through /ledgers original source",
+        "issue": "Known bank is displayed as dash for both contractor sources. API supplies bank_account_id but no bank_name.",
+        "selector": "PaymentDetailPage Bank informational card (no data-testid)",
+        "priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Refund source lineage in ledger/export DTO",
+        "issue": "trade_ledger reads reversal_of but native reverse_payment persists source_payment_id; reference number in remarks is not the original source ID.",
+        "affected_selectors": [
+          "ledger-ref-payment:627dd746-4ca9-4d12-9c58-3a4653ac4a5f:payment_reversal",
+          "ledger-ref-payment:89469d06-ed61-461b-86f5-4301abc34193:payment_reversal"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/batch1/trade_ledger_journey.py",
+    "/app/tests/batch1/test_trade_ledger_readonly.py",
+    "/app/tests/batch1/trade_ledger_ui.py",
+    "/app/tests/batch1/trade_source_ui_probe.py",
+    "/app/test_reports/pytest/iteration190_trade_final.xml",
+    "/app/test_reports/pytest/iteration190_trade_lineage.xml",
+    "/app/test_reports/batch1/trade_evidence_summary.json",
+    "/app/test_reports/batch1/trade_journey.json",
+    "/app/test_reports/batch1/trade_primary_sources.json",
+    "/app/test_reports/batch1/trade_ui_final/trade_assertions.json",
+    "/app/test_reports/batch1/trade_source_ui_probe.json"
+  ],
+  "action_items": [
+    "Project native source_payment_id into ledger reversal_of (and exports); preserve contra IDs/date and original financial sources. Retest2 failing lineage cases.",
+    "Enrich tenant-authorized payment detail bank_name or resolve exact bank account in source detail; add bank card testid. Verify both source pages.",
+    "Do not certify Batch1: direct labour unavailable and explicit per-kind untested gates remain in trade_evidence_summary.json. Do not rerun full175/supplier writes or broaden grants."
+  ],
+  "critical_code_review_comments": [
+    "trade_ledger.py:29 maps reversal_of from nonexistent native field; supplier_report_sources.py already projects source_payment_id, so mapping loses available lineage.",
+    "transactions.py:get_payment enriches site/party but not bank; PaymentDetailPage.js:146 relies only on payment.bank_name, producing observed missing custody label."
+  ],
+  "updated_files": [
+    "/app/tests/batch1/trade_ledger_journey.py",
+    "/app/tests/batch1/test_trade_ledger_readonly.py",
+    "/app/tests/batch1/trade_ledger_ui.py",
+    "/app/tests/batch1/trade_source_ui_probe.py",
+    "/app/tests/batch1/trade_evidence_summary.py",
+    "/app/test_reports/iteration_190.json"
+  ],
+  "success_rate": {
+    "backend": "15/17 cases across final focused+lineage runs (88.2%); native amount/scope cases15/15",
+    "frontend": "94/96 assertions including separate2 source-bank probes (97.9%)"
+  },
+  "seed_data_creation": "Small native isolated B1TradeJourney fixture only: counts/IDs in trade_evidence_summary.json. Bank dated opening2000; final1140. Two parties; no reset/reseed, no cleanup/deletes. Original supplier journal SHA unchanged; no writes to supplier bank.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Resume only from trade_journey.json stable keys. Run readonly pytest; do NOT rerun journey setup routinely. Generic party opening cannot receive bill allocation; gross70/90 liabilities and unallocated opening cash remain separate at net0. Native paid amounts are liability settlements, NOT direct expenses. Native service bills302/398 are separate from party cash362/473, remitted tax10/15 and dated openings70/90; no independent work-earned/measurement source certified. Main UI final94/94; original harness failures retained in initial logs/XML. Remaining gates and exact source IDs are in trade_evidence_summary.json. No APIs500, integrations MOCKED or credentials persisted.",
+  "rca of the issue": "Refund reproduction: compare GET /api/payments/{contra_id} source_payment_id with GET /api/ledgers/{party_id} matching payment_reversal row reversal_of. Native field is already queried but wrong key mapped in trade_ledger. Bank reproduction: expand ledger partial-payment row\u2192Open original\u2192PaymentDetailPage Bank:-; known bank master exists and native DTO bank_account_id matches, but get_payment omits bank_name. No source or financial mutation needed for either fix."
+}

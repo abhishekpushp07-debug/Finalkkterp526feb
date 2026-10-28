@@ -1,0 +1,70 @@
+{
+  "summary": "Final194 GET-only retest PASS: 71 unique pytest cases (72 executions), 291/291 UI observations. Remaining193 financial/read-access/currency defects closed; fresh UI XLSX/PDF validated. Bank311.30/old1140 and journal SHA preserved; no product edits/financial writes/replays.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Private attachment proof",
+        "issue": "BLOCKED(INACTIVE): storage unconfigured per prior503 evidence; no upload/download/key retries194. Queued503 test is UNIT MOCKED transport only. Real financial APIs not mocked.",
+        "affected_selectors": [
+          "attachment-input",
+          "attachment-file-input"
+        ]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Native financial date controls",
+        "issues": [
+          "Native input type=date persists instead of shadcn calendar (source review). Final194 desktop1920x800/mobile390x844 scrolled panels and ledgers show no horizontal overflow."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/batch1/trade_ui194/final_matrix.json",
+    "/app/test_reports/batch1/trade_ui194/ui_checks.json",
+    "/app/test_reports/batch1/trade_ui194/b_ui_checks.json",
+    "/app/test_reports/batch1/trade_ui194/scrolled_panel_checks.json",
+    "/app/test_reports/batch1/trade_ui194/journal_immutability.json",
+    "/app/tests/batch1/run_trade194.py",
+    "/app/tests/batch1/test_trade_regression194.py",
+    "/app/test_reports/pytest/iteration194_units_immutability.xml",
+    "/app/test_reports/pytest/iteration194_native_exports.xml",
+    "/app/test_reports/pytest/iteration194_postUI_immutable.xml",
+    "/app/test_reports/pytest/iteration194_explicit_cutoffs_exports.xml",
+    "/app/test_reports/pytest/iteration194_supplier_focused.xml",
+    "/app/test_reports/pytest/iteration194_oldtrade_GET_only.xml"
+  ],
+  "action_items": [
+    "No remaining193 financial bugs reproduced. Keep financial fixtures closed; NEVER rerun allocation/payment/replay writes.",
+    "Leave asset storage INACTIVE; attachments remain unverified.",
+    "Do not extend this focused financial trade result to unsupported legacy labour, measurement module, staff/lender or wholeBatch1/175."
+  ],
+  "critical_code_review_comments": [
+    "unreversed_at removes sentinel collision; read-only Mongo literal pipelines verify absent/null/future/equal/past semantics, including max cutoff.",
+    "Canonical operations.supplier_settlements.edit gates only write form/inputs; pure SYNTHETIC allowedControl accepts exact canonical key and denies create-only/payment-edit/legacy aliases. Owner forms and input-form associations verified without submit."
+  ],
+  "updated_files": [
+    "/app/tests/batch1/trade194_harness.py",
+    "/app/tests/batch1/run_trade194.py",
+    "/app/tests/batch1/test_trade_regression194.py",
+    "/app/tests/batch1/trade_permission_unit194.cjs",
+    "/app/tests/batch1/report_trade194.py",
+    "/app/test_reports/iteration_194.json"
+  ],
+  "success_rate": {
+    "backend": "100%: 71/71 unique cases; 58 prior focused pool +13 new, including9 Mongo expression cases. One additional post-UI immutability rerun PASS.",
+    "frontend": "100%: 291/291 observations, including rows/forms/links, SmartParty, native sources, zero/currency, desktop/mobile overflow, actual4 exports and B403/absent12 checks."
+  },
+  "test_credentials": "Existing FU1750 owner/A-viewer/read_only/B-viewer and XX0000 via paced in-memory auth_session_helper; read memory/test_credentials.md. No new users/grants/auth changes.",
+  "seed_data_creation": "None. No financial writes, DB inserts, replays, new users or grants. Mongo SYNTHETIC $documents pipeline read-only; transport units explicitly MOCKED.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/test_reports/batch1/trade_ui194/final_matrix.json and existing postfix193 immutable financial receipts. All script194 paths isolate new exports/evidence; old193 XLSX/PDF retained as defect evidence, not current failures. Initial screenshot redirection issue corrected: some same-named193 screenshots overwritten; final scrolled194 shots authoritative. Financial trade modes verified ONLY focused supplier/labour_contractor/subcontractor scope. No whole175 certification.",
+  "rca of the issue": "Prior all-time strict sentinel comparison excluded unreversed allocations at9999; fixed absence-or-future predicate now passes all12 scoped/cutoff snapshots+24 API exports and4 actual UI exports. Prior form create gate hid readable rows; detached read rows now visible to A/read_only, no inputs/save/form. Money canonicalizes zero; settled hero now\u20b90.00."
+}

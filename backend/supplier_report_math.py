@@ -35,6 +35,8 @@ def snapshot(sources, positions, cutoff):
                 or original.get("allocations") or parties[p["party_id"]].get("party_type") == "supplier")
             row["cash_paid" if classified else "unclassified_cash"] += money(p.get("amount"))
         for party in parties.values():
+            if sources.get("scope_ids") and party.get("assigned_site_id") not in sources["scope_ids"]:
+                continue
             value = opening_signed(party, cutoff) if cutoff or not (party.get("opening_events") or party.get("opening_balance_date")) else 0
             if value:
                 row = buckets[(party["id"], party.get("assigned_site_id"))]

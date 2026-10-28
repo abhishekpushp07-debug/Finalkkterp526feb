@@ -1,0 +1,296 @@
+[
+  {
+    "label": "mouse date preset this_month",
+    "actual": "This Month",
+    "expected": "This Month",
+    "pass": true
+  },
+  {
+    "label": "mouse date preset last_30d",
+    "actual": "Last 30 Days",
+    "expected": "Last 30 Days",
+    "pass": true
+  },
+  {
+    "label": "mouse date preset last_2y",
+    "actual": "Last 2 Years",
+    "expected": "Last 2 Years",
+    "pass": true
+  },
+  {
+    "label": "mouse date preset this_fy",
+    "actual": "This FY",
+    "expected": "This FY",
+    "pass": true
+  },
+  {
+    "label": "mouse date preset all",
+    "actual": "All Time",
+    "expected": "All Time",
+    "pass": true
+  },
+  {
+    "label": "supplier netzero labelled account only",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "cash summary separate",
+    "actual": "NET CASH PAID \u20b9340.00 Payments minus refunds",
+    "expected": "NET CASH PAID \u20b9340.00 Payments minus refunds",
+    "pass": true
+  },
+  {
+    "label": "source opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0 original amount",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "source ID preserved opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "single row expansion opening:a9f7fd77-e3a3-4848-a922-1fb53a5431a4:opening_0",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "source bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill original amount",
+    "actual": "\u20b9200.00",
+    "expected": "\u20b9200.00",
+    "pass": true
+  },
+  {
+    "label": "source ID preserved bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "single row expansion bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "bill retention breakdown bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "\u20b920.00",
+    "expected": "\u20b920.00",
+    "pass": true
+  },
+  {
+    "label": "bill withholding breakdown bill:195a1f88-fcb7-4c97-9b06-b4d645204556:bill",
+    "actual": "\u20b910.00",
+    "expected": "\u20b910.00",
+    "pass": true
+  },
+  {
+    "label": "source bill:195a1f88-fcb7-4c97-9b06-b4d645204556:withholding original amount",
+    "actual": "\u20b9200.00",
+    "expected": "\u20b9200.00",
+    "pass": true
+  },
+  {
+    "label": "source ID preserved bill:195a1f88-fcb7-4c97-9b06-b4d645204556:withholding",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "single row expansion bill:195a1f88-fcb7-4c97-9b06-b4d645204556:withholding",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "bill retention breakdown bill:195a1f88-fcb7-4c97-9b06-b4d645204556:withholding",
+    "actual": "\u20b920.00",
+    "expected": "\u20b920.00",
+    "pass": true
+  },
+  {
+    "label": "bill withholding breakdown bill:195a1f88-fcb7-4c97-9b06-b4d645204556:withholding",
+    "actual": "\u20b910.00",
+    "expected": "\u20b910.00",
+    "pass": true
+  },
+  {
+    "label": "source payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment original amount",
+    "actual": "\u20b9100.00",
+    "expected": "\u20b9100.00",
+    "pass": true
+  },
+  {
+    "label": "source ID preserved payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "single row expansion payment:f110cda6-ffcf-4085-8deb-b6324d98ff74:payment",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "withholding explicitly noncash",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "refund debit positive visible",
+    "actual": "\u20b980.00",
+    "expected": "\u20b980.00",
+    "pass": true
+  },
+  {
+    "label": "unapplied date export excel",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "unapplied date export pdf",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "custom mouse focus remains mounted",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "negative line balance Cr",
+    "actual": "\u20b930.00 Cr",
+    "expected": "\u20b930.00 Cr",
+    "pass": true
+  },
+  {
+    "label": "negative closing visible",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "custom mouse focus remains mounted",
+    "actual": 1,
+    "expected": 1,
+    "pass": true
+  },
+  {
+    "label": "applied A closing70",
+    "actual": "\u20b970.00",
+    "expected": "\u20b970.00",
+    "pass": true
+  },
+  {
+    "label": "unapplied site exports old applied A",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "latest actual site response wins",
+    "actual": "\u20b950.00",
+    "expected": "\u20b950.00",
+    "pass": true
+  },
+  {
+    "label": "latest site no A rows",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "latest party response wins",
+    "actual": "B1LedgerSupplierRetention",
+    "expected": "B1LedgerSupplierRetention",
+    "pass": true
+  },
+  {
+    "label": "actual existing supplier120",
+    "actual": "\u20b9120.00",
+    "expected": "\u20b9120.00",
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_desktop wrapper bounds",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_desktop visible test-id overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_desktop duplicate eligible testids",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_desktop balance proof visible",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_mobile wrapper bounds",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_mobile visible test-id overflow",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_mobile duplicate eligible testids",
+    "actual": [],
+    "expected": [],
+    "pass": true
+  },
+  {
+    "label": "actual_supplier_mobile balance proof visible",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "mobile source cards rendered",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  },
+  {
+    "label": "no owner error messages",
+    "actual": "",
+    "expected": "",
+    "pass": true
+  },
+  {
+    "label": "readonly ledger readable",
+    "actual": "B1LedgerSupplier",
+    "expected": "B1LedgerSupplier",
+    "pass": true
+  },
+  {
+    "label": "readonly bill detail control matches actual grants",
+    "actual": true,
+    "expected": true,
+    "pass": true
+  }
+]

@@ -221,6 +221,7 @@ export const receiptAPI = {
 
 // Ledger API
 export const ledgerAPI = {
+  getSource: (type, id) => api.get(`${API}${{ bill: '/bills', payment: '/payments', challan: '/challans', opening: '/opening-balances', party: '/parties' }[type]}/${encodeURIComponent(id)}`),
   getPartyLedger: (partyId, params) => api.get(`${API}/ledgers/${partyId}`, { params }),
   exportExcel: (partyId, params) => api.get(`${API}/ledgers/${partyId}/export/excel`, { params, responseType: 'blob' }),
   exportPdf: (partyId, params) => api.get(`${API}/ledgers/${partyId}/export/pdf`, { params, responseType: 'blob' }),

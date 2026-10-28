@@ -1,0 +1,127 @@
+{
+  "company": "FU1750",
+  "bank_id": "dcef9a74-77ef-46dc-b997-9cdf84e8f984",
+  "bank_opening_id": "931fb9da-36d7-4cc9-b521-f3c80c6aa0eb",
+  "source_counts": {
+    "parties": 2,
+    "bills": 6,
+    "payments": 16,
+    "opening_balances": 3,
+    "bill_retention_events": 2,
+    "bill_withholding_remittances": 2,
+    "stock_transactions": 0
+  },
+  "native_operations": 51,
+  "journal_request_receipts": 618,
+  "original_supplier_journal_sha256": "84fcf25877266f5d60b0da8c0467e56fb4059d29eff3b106dca149d79f3579cf",
+  "supplier_journal_unchanged": true,
+  "ui_assertions": {
+    "pass": 94,
+    "total": 94,
+    "source_bank_failures": 2
+  },
+  "small_native_read_latency_seconds": {
+    "labour_contractor": [
+      0.141,
+      0.149,
+      0.133
+    ],
+    "subcontractor": [
+      0.149,
+      0.132,
+      0.141
+    ]
+  },
+  "independent_input_math": {
+    "labour_contractor": {
+      "dated_opening_liability": 70,
+      "native_service_billed_gross": 302,
+      "withheld_tax": 10,
+      "party_cash_net": 362,
+      "tax_cash": 10,
+      "total_bank_outflow": 372,
+      "same_day_refund_and_repayment": 20,
+      "final_net_balance": 0,
+      "gross_generic_opening_liability_unallocated": 70,
+      "gross_unallocated_cash_after_advance_use": 70
+    },
+    "subcontractor": {
+      "dated_opening_liability": 90,
+      "native_service_billed_gross": 398,
+      "withheld_tax": 15,
+      "party_cash_net": 473,
+      "tax_cash": 15,
+      "total_bank_outflow": 488,
+      "same_day_refund_and_repayment": 30,
+      "final_net_balance": 0,
+      "gross_generic_opening_liability_unallocated": 90,
+      "gross_unallocated_cash_after_advance_use": 90
+    },
+    "bank": "2000 - (70+230+47+25) - (90+310+63+25) =1140. Refund/repaid held20/30 net0. Tax remittance is bank cash but not second party liability reduction or service cost."
+  },
+  "party_matrix": {
+    "labour": {
+      "capability": "Unavailable native kind in FU1750; no labour party/bill/payment created",
+      "tested": [
+        "live party/bill/payment masters",
+        "native ledger party-type picker absence"
+      ],
+      "untested": [
+        "all direct-labour entry/lifecycle/date/source/export/scope gates; unsupported without native party kind"
+      ]
+    },
+    "labour_contractor": {
+      "party_id": "6345ae54-fd58-4a2a-b065-bcb4452b41e7",
+      "native_bill_type": "labour_bill",
+      "tested": [
+        "zero",
+        "dated party opening",
+        "before/effective/after dates",
+        "opening allocation rejection with no cash",
+        "native financial-only service bills",
+        "siteB distinct47",
+        "partial/full payable",
+        "retention release20",
+        "tax remittance10",
+        "unapplied advance25 then explicit allocation",
+        "same-day refund20 and repay",
+        "source rows/order/carry/proofs",
+        "XLSX/PDF values and IDs",
+        "two existing A-only actors allowedA/deniedB",
+        "crosscompany owner404",
+        "native replay same ID no extra cash",
+        "desktop1920x800/mobile390x844 source navigation/overflow"
+      ],
+      "blocked": [
+        "refund original source pointer",
+        "original payment bank-name display"
+      ],
+      "untested": [
+        "UI-native bill/payment creation and mutation forms; writes were via real APIs",
+        "restricted actor browser navigation; API permissions tested",
+        "specialised supplier_retention/supplier_tax opening kinds for contractor",
+        "independent work-earned/measurement source and cost-report consumers; bills are recorded native liabilities, not independent earned-work proof",
+        "legacy cash-only contractor sources with unknown earned liability",
+        "attachment proof/content",
+        "separate return/credit-note unsupported routes",
+        "large native volume/concurrency (only small repeated API requests tested)"
+      ]
+    },
+    "subcontractor": {
+      "party_id": "54b73573-2cb5-4039-b639-ffe39629f512",
+      "native_bill_type": "subcontractor_bill",
+      "tested": [
+        "same native gates as labour_contractor with opening90/billA310/retention30/tax15/siteB63/advance25/refund30 distinct amounts"
+      ],
+      "blocked": [
+        "refund original source pointer",
+        "original payment bank-name display"
+      ],
+      "untested": [
+        "same explicit untested gates as labour_contractor"
+      ]
+    }
+  },
+  "mocked": "NONE. Real public business APIs and read-only Mongo source proof; no third-party integration involved.",
+  "complete": false
+}

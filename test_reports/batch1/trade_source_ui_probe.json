@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "labour_contractor",
+    "source_id": "984de787-2d5a-45f0-b8e7-48f0dfaffc36",
+    "bank_account_id": "dcef9a74-77ef-46dc-b997-9cdf84e8f984",
+    "actual_bank_card": "Date\n\n12 Mar 2026\n\nSite\n\nFull175 Site A\n\nParty\n\nB1TradeJourney labour_contractor\n\nBank\n\nB1TradeJourney Bank",
+    "expected_bank_name": "B1TradeJourney Bank",
+    "pass": true,
+    "native_source_url": "https://sitepe-rbac.preview.emergentagent.com/payments/984de787-2d5a-45f0-b8e7-48f0dfaffc36"
+  },
+  {
+    "kind": "subcontractor",
+    "source_id": "8ccab374-e38c-4683-87e1-c37a9b60dcfb",
+    "bank_account_id": "dcef9a74-77ef-46dc-b997-9cdf84e8f984",
+    "actual_bank_card": "Date\n\n12 Mar 2026\n\nSite\n\nFull175 Site A\n\nParty\n\nB1TradeJourney subcontractor\n\nBank\n\nB1TradeJourney Bank",
+    "expected_bank_name": "B1TradeJourney Bank",
+    "pass": true,
+    "native_source_url": "https://sitepe-rbac.preview.emergentagent.com/payments/8ccab374-e38c-4683-87e1-c37a9b60dcfb"
+  }
+]

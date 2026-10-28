@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="29" time="85.859" timestamp="2026-10-28T21:06:03.991282+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="" name="test_real_UI_receipts_persistence_exact_dates_no_duplicates_inventory[labour_contractor]" time="9.845" /><testcase classname="" name="test_real_UI_receipts_persistence_exact_dates_no_duplicates_inventory[subcontractor]" time="0.561" /><testcase classname="" name="test_opening_and_bill_positions_earliest_cash_source_timeline[labour_contractor]" time="3.650" /><testcase classname="" name="test_opening_and_bill_positions_earliest_cash_source_timeline[subcontractor]" time="3.636" /><testcase classname="" name="test_ledger_INPUT_math_running_carry_site_no_missing_history[labour_contractor]" time="1.447" /><testcase classname="" name="test_ledger_INPUT_math_running_carry_site_no_missing_history[subcontractor]" time="1.440" /><testcase classname="" name="test_native_mixed_cursor_limit1_summary_stable_zero_cutoff[labour_contractor]" time="0.904" /><testcase classname="" name="test_native_mixed_cursor_limit1_summary_stable_zero_cutoff[subcontractor]" time="0.896" /><testcase classname="" name="test_active_actor_native_opening_scope_permissions[labour_contractor]" time="28.126" /><testcase classname="" name="test_active_actor_native_opening_scope_permissions[subcontractor]" time="2.157" /><testcase classname="" name="test_final_exports_exact_rows_source_proof[labour_contractor]" time="0.615" /><testcase classname="" name="test_final_exports_exact_rows_source_proof[subcontractor]" time="0.523" /><testcase classname="" name="test_actual_UI_download_content_matches_final_native_sources[labour_contractor]" time="0.140"><failure message="AssertionError: assert {'advance_amo...ount': 0, ...} == {'advance_amo...ount': 0, ...}&#10;  &#10;  Omitting 10 identical items, use -vv to show&#10;  Differing items:&#10;  {'unapplied_advance': 81.23} != {'unapplied_advance': 0.0}&#10;  {'payable_now': 81.23} != {'payable_now': 0.0}&#10;  Use -v to get more diff">owner = &lt;requests.sessions.Session object at 0xfbe7787c5010&gt;
+kind = 'labour_contractor'
+
+    @pytest.mark.parametrize('kind',t.KINDS)
+    def test_actual_UI_download_content_matches_final_native_sources(owner,kind):
+        d=t.read(owner,'/api/ledgers/'+t.J['parties'][kind])
+        x=parse_excel((OUT/('owner_'+kind+'_actual_UI_export.xlsx')).read_bytes())
+&gt;       assert {r['field']:r['value'] for r in x['Summary']}==d['summary']
+E       AssertionError: assert {'advance_amo...ount': 0, ...} == {'advance_amo...ount': 0, ...}
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Differing items:
+E         {'unapplied_advance': 81.23} != {'unapplied_advance': 0.0}
+E         {'payable_now': 81.23} != {'payable_now': 0.0}
+E         Use -v to get more diff
+
+tests/batch1/test_trade_final193.py:133: AssertionError</failure></testcase><testcase classname="" name="test_actual_UI_download_content_matches_final_native_sources[subcontractor]" time="0.136"><failure message="AssertionError: assert {'advance_amo...ount': 0, ...} == {'advance_amo...ount': 0, ...}&#10;  &#10;  Omitting 10 identical items, use -vv to show&#10;  Differing items:&#10;  {'unapplied_advance': 93.47} != {'unapplied_advance': 0.0}&#10;  {'payable_now': 93.47} != {'payable_now': 0.0}&#10;  Use -v to get more diff">owner = &lt;requests.sessions.Session object at 0xfbe7787c5010&gt;
+kind = 'subcontractor'
+
+    @pytest.mark.parametrize('kind',t.KINDS)
+    def test_actual_UI_download_content_matches_final_native_sources(owner,kind):
+        d=t.read(owner,'/api/ledgers/'+t.J['parties'][kind])
+        x=parse_excel((OUT/('owner_'+kind+'_actual_UI_export.xlsx')).read_bytes())
+&gt;       assert {r['field']:r['value'] for r in x['Summary']}==d['summary']
+E       AssertionError: assert {'advance_amo...ount': 0, ...} == {'advance_amo...ount': 0, ...}
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Differing items:
+E         {'unapplied_advance': 93.47} != {'unapplied_advance': 0.0}
+E         {'payable_now': 93.47} != {'payable_now': 0.0}
+E         Use -v to get more diff
+
+tests/batch1/test_trade_final193.py:133: AssertionError</failure></testcase><testcase classname="" name="test_alltime_ledger_gross_positions_equal_dated_settled_sources[labour_contractor]" time="0.551" /><testcase classname="" name="test_alltime_ledger_gross_positions_equal_dated_settled_sources[subcontractor]" time="0.545" /><testcase classname="" name="test_original_journals_bank_input_bridge_preserved" time="0.289" /><testcase classname="" name="test_UNIT_MOCKED_master_transport_backend_frontend_payment_rules" time="1.339" /><testcase classname="" name="test_UNIT_exact_two_decimal_currency" time="0.220" /><testcase classname="" name="test_native_all_cutoffs_and_carry" time="11.247" /><testcase classname="" name="test_site_metadata_and_snapshot_totals" time="0.297" /><testcase classname="" name="test_retention_and_tax_separate_native_positions" time="1.311" /><testcase classname="" name="test_excel_pdf_every_native_phase_full_amounts_filters" time="7.816" /><testcase classname="" name="test_public_pagination_summary_and_validation" time="1.185" /><testcase classname="" name="test_original_sources_cash_bridge_and_wrong_kind_evidence" time="1.355" /><testcase classname="" name="test_scoped_actor_permissions_from_actual_grants" time="1.745" /><testcase classname="" name="test_SYNTHETIC_601_pagination_unit" time="0.007" /><testcase classname="" name="test_SYNTHETIC_complete_pdf_with_source_proof_unit[201]" time="0.861" /><testcase classname="" name="test_SYNTHETIC_complete_pdf_with_source_proof_unit[601]" time="2.407" /></testsuite></testsuites>

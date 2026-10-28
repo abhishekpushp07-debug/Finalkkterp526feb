@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.024" timestamp="2026-10-28T18:52:02.378433+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.batch1.test_supplier_ledger_ui_import_contract" name="test_ledger_uses_heart_badge_not_always_open_attachment_viewer" time="0.001"><failure message="AssertionError: Ledger imports AttachmentHeartBadge as default, but default exports AttachmentViewer; one unconditional fullscreen viewer per invoice/payment replaces the badge.&#10;assert (not &lt;re.Match object; span=(352, 410), match=&quot;import AttachmentHeartBadge from '../AttachmentHe&gt; or 'AttachmentViewer' == 'AttachmentHeartBadge'&#10;  &#10;  - AttachmentHeartBadge&#10;  + AttachmentViewer)">tests/batch1/test_supplier_ledger_ui_import_contract.py:10: in test_ledger_uses_heart_badge_not_always_open_attachment_viewer
+    assert not default_import or default == 'AttachmentHeartBadge', (
+E   AssertionError: Ledger imports AttachmentHeartBadge as default, but default exports AttachmentViewer; one unconditional fullscreen viewer per invoice/payment replaces the badge.
+E   assert (not &lt;re.Match object; span=(352, 410), match="import AttachmentHeartBadge from '../AttachmentHe&gt; or 'AttachmentViewer' == 'AttachmentHeartBadge'
+E     
+E     - AttachmentHeartBadge
+E     + AttachmentViewer)</failure></testcase></testsuite></testsuites>

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { billAPI, formatCurrency, formatDate } from '../services/api';
+import { billAPI, formatDate } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { useBillTypes } from '../hooks/useMasterTypes';
 import { 
   ArrowLeft, Edit, Calendar, MapPin, User, FileText, Link2

@@ -1,0 +1,299 @@
+{
+  "full": {
+    "party": {
+      "id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+      "name": "B1TradeUi subcontractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "bills": [
+      {
+        "id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+        "party_type": "subcontractor",
+        "bill_no": "B1TradeUi subcontractor supplier_retention",
+        "bill_date": "2026-04-02",
+        "bill_type": "opening_position",
+        "grand_total": 40.0,
+        "total_amount": 40.0,
+        "retention_amount": 40.0,
+        "withholding_amount": 0.0,
+        "party_liability_amount": 40.0,
+        "initial_payable_amount": 0,
+        "settlement_contract_version": 2,
+        "checked_status": "unchecked",
+        "source_opening_balance_id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+        "source_type": "opening",
+        "line_items": [],
+        "status": "active",
+        "invoice_amount": 40.0,
+        "retention_released": 40.0,
+        "retention_held": 0.0,
+        "allocated_amount": 40.0,
+        "outstanding_amount": 0.0,
+        "payable_now": 0.0,
+        "withholding_remitted": 0,
+        "withholding_due": 0.0,
+        "closed": true
+      },
+      {
+        "id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7",
+        "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+        "party_type": "subcontractor",
+        "bill_no": "B1TradeUi subcontractor supplier_tax",
+        "bill_date": "2026-04-03",
+        "bill_type": "opening_position",
+        "grand_total": 7.0,
+        "total_amount": 7.0,
+        "retention_amount": 0.0,
+        "withholding_amount": 7.0,
+        "party_liability_amount": 0.0,
+        "initial_payable_amount": 0,
+        "settlement_contract_version": 2,
+        "checked_status": "unchecked",
+        "source_opening_balance_id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7",
+        "source_type": "opening",
+        "line_items": [],
+        "status": "active",
+        "invoice_amount": 7.0,
+        "retention_released": 0,
+        "retention_held": 0.0,
+        "allocated_amount": 0,
+        "outstanding_amount": 0.0,
+        "payable_now": 0.0,
+        "withholding_remitted": 7.0,
+        "withholding_due": 0.0,
+        "closed": true
+      },
+      {
+        "id": "cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+        "bill_no": "BILL00012/2026-27",
+        "bill_date": "2026-04-10",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "source_challan_id": null,
+        "total_amount": 53.47,
+        "grand_total": 53.47,
+        "checked_status": "unchecked",
+        "retention_amount": 0.0,
+        "withholding_amount": 0.0,
+        "settlement_contract_version": 2,
+        "invoice_amount": 53.47,
+        "party_liability_amount": 53.47,
+        "retention_released": 0,
+        "retention_held": 0.0,
+        "allocated_amount": 53.47,
+        "outstanding_amount": 0.0,
+        "payable_now": 0.0,
+        "withholding_remitted": 0,
+        "withholding_due": 0.0,
+        "closed": true
+      }
+    ],
+    "has_more": false,
+    "next_cursor": null,
+    "summary": {
+      "opening": 47.0,
+      "invoiced": 53.47,
+      "paid": 93.47,
+      "allocated": 93.47,
+      "unallocated": 0.0,
+      "withheld": 7.0,
+      "net_due": 0.0,
+      "unchecked_documents": 6
+    },
+    "missing_history": [],
+    "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Opening positions are not new invoices or costs. Internal transfers excluded."
+  },
+  "pages": [
+    {
+      "party": {
+        "id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+        "name": "B1TradeUi subcontractor",
+        "opening_balance": 0.0,
+        "opening_balance_type": "cr"
+      },
+      "bills": [
+        {
+          "id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "party_id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+          "party_type": "subcontractor",
+          "bill_no": "B1TradeUi subcontractor supplier_retention",
+          "bill_date": "2026-04-02",
+          "bill_type": "opening_position",
+          "grand_total": 40.0,
+          "total_amount": 40.0,
+          "retention_amount": 40.0,
+          "withholding_amount": 0.0,
+          "party_liability_amount": 40.0,
+          "initial_payable_amount": 0,
+          "settlement_contract_version": 2,
+          "checked_status": "unchecked",
+          "source_opening_balance_id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028",
+          "source_type": "opening",
+          "line_items": [],
+          "status": "active",
+          "invoice_amount": 40.0,
+          "retention_released": 40.0,
+          "retention_held": 0.0,
+          "allocated_amount": 40.0,
+          "outstanding_amount": 0.0,
+          "payable_now": 0.0,
+          "withholding_remitted": 0,
+          "withholding_due": 0.0,
+          "closed": true
+        }
+      ],
+      "has_more": true,
+      "next_cursor": {
+        "after_date": "2026-04-02",
+        "after_id": "e7ed63c8-9f8b-44b0-8cb2-a520fbd8d028"
+      },
+      "summary": {
+        "opening": 47.0,
+        "invoiced": 53.47,
+        "paid": 93.47,
+        "allocated": 93.47,
+        "unallocated": 0.0,
+        "withheld": 7.0,
+        "net_due": 0.0,
+        "unchecked_documents": 6
+      },
+      "missing_history": [],
+      "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Opening positions are not new invoices or costs. Internal transfers excluded."
+    },
+    {
+      "party": {
+        "id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+        "name": "B1TradeUi subcontractor",
+        "opening_balance": 0.0,
+        "opening_balance_type": "cr"
+      },
+      "bills": [
+        {
+          "id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "party_id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+          "party_type": "subcontractor",
+          "bill_no": "B1TradeUi subcontractor supplier_tax",
+          "bill_date": "2026-04-03",
+          "bill_type": "opening_position",
+          "grand_total": 7.0,
+          "total_amount": 7.0,
+          "retention_amount": 0.0,
+          "withholding_amount": 7.0,
+          "party_liability_amount": 0.0,
+          "initial_payable_amount": 0,
+          "settlement_contract_version": 2,
+          "checked_status": "unchecked",
+          "source_opening_balance_id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7",
+          "source_type": "opening",
+          "line_items": [],
+          "status": "active",
+          "invoice_amount": 7.0,
+          "retention_released": 0,
+          "retention_held": 0.0,
+          "allocated_amount": 0,
+          "outstanding_amount": 0.0,
+          "payable_now": 0.0,
+          "withholding_remitted": 7.0,
+          "withholding_due": 0.0,
+          "closed": true
+        }
+      ],
+      "has_more": true,
+      "next_cursor": {
+        "after_date": "2026-04-03",
+        "after_id": "bd3ad0c4-4e7f-4ab7-9423-d49229d0afe7"
+      },
+      "summary": {
+        "opening": 47.0,
+        "invoiced": 53.47,
+        "paid": 93.47,
+        "allocated": 93.47,
+        "unallocated": 0.0,
+        "withheld": 7.0,
+        "net_due": 0.0,
+        "unchecked_documents": 6
+      },
+      "missing_history": [],
+      "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Opening positions are not new invoices or costs. Internal transfers excluded."
+    },
+    {
+      "party": {
+        "id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+        "name": "B1TradeUi subcontractor",
+        "opening_balance": 0.0,
+        "opening_balance_type": "cr"
+      },
+      "bills": [
+        {
+          "id": "cc949fbe-5cd9-4059-9fe4-73cf0fe10808",
+          "bill_no": "BILL00012/2026-27",
+          "bill_date": "2026-04-10",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "source_challan_id": null,
+          "total_amount": 53.47,
+          "grand_total": 53.47,
+          "checked_status": "unchecked",
+          "retention_amount": 0.0,
+          "withholding_amount": 0.0,
+          "settlement_contract_version": 2,
+          "invoice_amount": 53.47,
+          "party_liability_amount": 53.47,
+          "retention_released": 0,
+          "retention_held": 0.0,
+          "allocated_amount": 53.47,
+          "outstanding_amount": 0.0,
+          "payable_now": 0.0,
+          "withholding_remitted": 0,
+          "withholding_due": 0.0,
+          "closed": true
+        }
+      ],
+      "has_more": false,
+      "next_cursor": null,
+      "summary": {
+        "opening": 47.0,
+        "invoiced": 53.47,
+        "paid": 93.47,
+        "allocated": 93.47,
+        "unallocated": 0.0,
+        "withheld": 7.0,
+        "net_due": 0.0,
+        "unchecked_documents": 6
+      },
+      "missing_history": [],
+      "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Opening positions are not new invoices or costs. Internal transfers excluded."
+    }
+  ],
+  "preopening": {
+    "party": {
+      "id": "5163674d-1f4b-448c-a816-ba8a3dd2d3b0",
+      "name": "B1TradeUi subcontractor",
+      "opening_balance": 0.0,
+      "opening_balance_type": "cr"
+    },
+    "bills": [],
+    "has_more": false,
+    "next_cursor": null,
+    "summary": {
+      "opening": 0.0,
+      "invoiced": 0.0,
+      "paid": 0.0,
+      "allocated": 0.0,
+      "unallocated": 0.0,
+      "withheld": 0.0,
+      "net_due": 0.0,
+      "unchecked_documents": 0
+    },
+    "missing_history": [],
+    "inclusion_policy": "Posted checked and unchecked entries; unchecked values are provisional. Opening positions are not new invoices or costs. Internal transfers excluded."
+  }
+}
