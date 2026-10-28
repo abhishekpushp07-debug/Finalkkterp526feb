@@ -1,0 +1,84 @@
+{
+  "summary": "Built and executed a resumable full175 campaign runner on a NEW fictional company (FU1750) using normal signup/login APIs, generated EXACT 175 campaign rows, and ran representative UI route checks. Only Q01 and Q22 are independently asserted; remaining 173 report contracts are still BLOCKED due missing per-report independent arithmetic or lifecycle oracle coverage in this iteration.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/reports/parties/ledger/{party_id} (route-map contract)",
+        "issue": "Route map uses templated path; without party substitution it fails. Runner now substitutes supplier_id, but this indicates coverage map requires dynamic parameter handling for full automation.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "all 175 report routes",
+        "issue": "Campaign completion blocker: only 2 reports (Q01, Q22) have independent exact assertions in this run; 173 rows remain BLOCKED (not certifiable by HTTP 200 alone).",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/bank-accounts",
+        "issue": "Strict account number validation (9-18 digits) blocked initial setup attempt; runner updated to compliant account format."
+      },
+      {
+        "endpoint": "/api/items",
+        "issue": "Item creation initially failed until required unit 'bag' was created via /api/masters/units."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Module pages",
+        "issue": "Representative direct routes /salary-v2 and /loans-v2 returned 'Page unavailable' in UI run; backend coverage exists but UI coverage for these direct pages is missing/unmapped.",
+        "selector": "h1/h2 page heading after route navigation",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "full175 lifecycle journey",
+        "issue": "End-to-end procurement/payroll/stock/cash/loan complete lifecycle with independent expected-value proofs is not fully implemented in this iteration; campaign rows remain mostly BLOCKED by missing independent oracle assertions.",
+        "affected_selectors": [
+          "N/A (backend report contract coverage gap)"
+        ]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/full175/run_full175_campaign.py",
+    "/app/backend/tests/test_full175_campaign_runner.py",
+    "/app/test_reports/full175/manifest.json",
+    "/app/test_reports/full175/campaign.json",
+    "/app/test_reports/pytest/iteration175_full175.xml"
+  ],
+  "action_items": [
+    "Implement independent arithmetic/lifecycle oracle checks for remaining 173 report IDs (not HTTP-smoke).",
+    "Add full source journeys requested in brief (retention release/remittance/returns/stock transfer lifecycle/payroll advances & reversals/loan-FD-BG/P2/govt receipt complete chain) under the NEW company manifest.",
+    "Add role-based actor setup (site-A-only, site-B-only, report-read-only, cross-company negative) and execute allow/deny/export leakage tests.",
+    "Execute all175 UI pages (where implemented) and mark backend-only routes explicitly as missing UI coverage.",
+    "Extend export assertions (Excel/PDF parsing) per report contract instead of route-level blocking notes."
+  ],
+  "critical_code_review_comments": [
+    "The new runner correctly writes operation keys before requests and stores request/response for resumability, but report status logic still depends on sparse handcrafted assertions (Q01/Q22 only).",
+    "Token persistence risk was mitigated by artifact redaction; keep this guard in any future journey harness.",
+    "Route-map-driven execution needs parameter contracts (party_id, bank_account_id, path placeholders) centrally defined to avoid false blockers."
+  ],
+  "updated_files": [
+    "/app/tests/full175/__init__.py",
+    "/app/tests/full175/run_full175_campaign.py",
+    "/app/backend/tests/test_full175_campaign_runner.py",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/full175/manifest.json",
+    "/app/test_reports/full175/campaign.json",
+    "/app/test_reports/iteration_175.json"
+  ],
+  "success_rate": {
+    "backend": "14% setup journey + 2/175 (1.14%) report contracts independently PASSED",
+    "frontend": "Representative login + module navigation PASS; complete 175-page UI coverage NOT completed"
+  },
+  "seed_data_creation": "Created isolated fictional preview company via normal API signup: code FU1750, owner phone 9017532522; created project/sites/supplier/bank/unit/item/bill/payments. No DB direct seeding/edits.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use existing /app/test_reports/full175/manifest.json to continue idempotently. Current campaign has EXACTLY 175 rows. Q01 and Q22 are PASS; remaining 173 BLOCKED pending independent exact assertions and complete lifecycle + RBAC + export/UI proof coverage. Credentials appended in /app/memory/test_credentials.md under Iteration 175 section.",
+  "rca of the issue": "Primary blocker is coverage-depth mismatch: route mapping and 200 responses exist, but independent business-oracle proofs per report contract are largely unimplemented for this new company lifecycle. Initial setup also exposed strict validations (bank account length, required item unit) and path/query contract requirements (party_id/bank_account_id/templated party path). These are now handled in runner plumbing, but contract-level expected-value logic remains the dominant unresolved scope."
+}

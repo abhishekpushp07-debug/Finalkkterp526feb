@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="6" time="27.924" timestamp="2026-10-28T11:34:58.727381+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.test_iteration185_q13_q18_independent" name="test_source_facts_salary_and_loan_native_math" time="0.011" /><testcase classname="tests.test_iteration185_q13_q18_independent" name="test_q13_full_year_totals_and_site_conservation" time="9.530"><failure message="AssertionError: assert 0.0 == 100.01&#10; +  where 0.0 = m2(0.0)&#10; +    where 0.0 = &lt;built-in method get of dict object at 0xffc681dab140&gt;('total_salary', 0)&#10; +      where &lt;built-in method get of dict object at 0xffc681dab140&gt; = {'combined_net': 0.0, 'staff_count': 0, 'total_advance_given': 0.0, 'total_advance_pending': 0.0, ...}.get">owner_session = &lt;requests.sessions.Session object at 0xffc681dc0550&gt;
+mongo_db = Database(MongoClient(host=['localhost:27017'], document_class=dict, tz_aware=False, connect=True), 'test_database')
+
+    def test_q13_full_year_totals_and_site_conservation(owner_session, mongo_db):
+        expected = independent_staff_math(mongo_db, "2026-12-31")
+        resp = owner_session.get(
+            f"{BASE_URL}/api/simple-reports/people/staff-advance",
+            params={
+                "date_from": "2026-01-01",
+                "date_to": "2026-12-31",
+                "site_ids": f"{SITE_A},{SITE_B}",
+            },
+            timeout=120,
+        )
+        assert resp.status_code == 200, resp.text[:500]
+        payload = resp.json()
+    
+        tiles = payload.get("tiles", {})
+&gt;       assert m2(tiles.get("total_salary", 0)) == 100.01  # legacy paid tile
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 0.0 == 100.01
+E        +  where 0.0 = m2(0.0)
+E        +    where 0.0 = &lt;built-in method get of dict object at 0xffc681dab140&gt;('total_salary', 0)
+E        +      where &lt;built-in method get of dict object at 0xffc681dab140&gt; = {'combined_net': 0.0, 'staff_count': 0, 'total_advance_given': 0.0, 'total_advance_pending': 0.0, ...}.get
+
+backend/tests/test_iteration185_q13_q18_independent.py:246: AssertionError</failure></testcase><testcase classname="tests.test_iteration185_q13_q18_independent" name="test_q13_cutoff_dates_no_500_and_recovery_reversal_behavior" time="0.076"><failure message="AssertionError: 2026-05-31: 500 {&quot;detail&quot;:&quot;Internal server error&quot;}&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code">owner_session = &lt;requests.sessions.Session object at 0xffc681dc0550&gt;
+
+    def test_q13_cutoff_dates_no_500_and_recovery_reversal_behavior(owner_session):
+        checkpoints = [
+            ("2026-05-31", {"total_salary_due": 60.01, "total_advance_pending": 0.0}),
+            ("2026-06-30", {"total_salary_due": 60.01, "total_advance_pending": 30.0}),
+            ("2026-07-31", {"total_salary_due": 168.43, "total_advance_pending": 10.0}),
+            ("2026-08-01", {"total_salary_due": 188.43, "total_advance_pending": 30.0}),
+            ("2026-08-31", {"total_salary_due": 188.43, "total_advance_pending": 30.0}),
+        ]
+        for cutoff, expected in checkpoints:
+            resp = owner_session.get(
+                f"{BASE_URL}/api/simple-reports/people/staff-advance",
+                params={"date_to": cutoff, "site_ids": f"{SITE_A},{SITE_B}"},
+                timeout=120,
+            )
+&gt;           assert resp.status_code == 200, f"{cutoff}: {resp.status_code} {resp.text[:300]}"
+E           AssertionError: 2026-05-31: 500 {"detail":"Internal server error"}
+E           assert 500 == 200
+E            +  where 500 = &lt;Response [500]&gt;.status_code
+
+backend/tests/test_iteration185_q13_q18_independent.py:294: AssertionError</failure></testcase><testcase classname="tests.test_iteration185_q13_q18_independent" name="test_q18_explicit_ab_and_company_rollup" time="0.183" /><testcase classname="tests.test_iteration185_q13_q18_independent" name="test_q18_interest_is_expense_not_cash_subtraction" time="0.092" /><testcase classname="tests.test_iteration185_q13_q18_independent" name="test_q18_scope_own_other_and_no_permission_behaviour" time="17.920"><failure message="AssertionError: {&quot;tiles&quot;:{&quot;gross_profit&quot;:-1201.0,&quot;overhead&quot;:181.0,&quot;interest&quot;:298.65,&quot;net_profit&quot;:-1347.65},&quot;table&quot;:[{&quot;item&quot;:&quot;Revenue (Net Receipts)&quot;,&quot;amount&quot;:1152.0},{&quot;item&quot;:&quot;Supplier Bills (Accrual)&quot;,&quot;amount&quot;:2020.0},{&quot;item&quot;:&quot;Non-supplier Payments (Cash)&quot;,&quot;amount&quot;:0},{&quot;item&quot;:&quot;Direct Cost&quot;,&quot;amount&quot;:2020.0},{&quot;item&quot;:&#10;assert 200 in (401, 403)&#10; +  where 200 = &lt;Response [200]&gt;.status_code">owner_session = &lt;requests.sessions.Session object at 0xffc681dc0550&gt;
+
+    def test_q18_scope_own_other_and_no_permission_behaviour(owner_session):
+        owner_a = owner_session.get(
+            f"{BASE_URL}/api/simple-reports/company/net-profit",
+            params={"date_from": "2026-01-01", "date_to": "2026-12-31", "site_ids": SITE_A},
+            timeout=120,
+        )
+        assert owner_a.status_code == 200, owner_a.text[:300]
+        owner_a_np = m2(owner_a.json().get("tiles", {}).get("net_profit", 0))
+    
+        viewer_a = login_session(COMPANY_CODE, "9017532602")
+        viewer_a_all = viewer_a.get(
+            f"{BASE_URL}/api/simple-reports/company/net-profit",
+            params={"date_from": "2026-01-01", "date_to": "2026-12-31"},
+            timeout=120,
+        )
+        assert viewer_a_all.status_code == 200, viewer_a_all.text[:300]
+        assert m2(viewer_a_all.json().get("tiles", {}).get("net_profit", 0)) == owner_a_np
+    
+        viewer_a_other = viewer_a.get(
+            f"{BASE_URL}/api/simple-reports/company/net-profit",
+            params={"date_from": "2026-01-01", "date_to": "2026-12-31", "site_ids": SITE_B},
+            timeout=120,
+        )
+        assert viewer_a_other.status_code == 403, viewer_a_other.text[:300]
+    
+        no_perm = login_session(COMPANY_CODE, "9017532604")
+        no_perm_resp = no_perm.get(
+            f"{BASE_URL}/api/simple-reports/company/net-profit",
+            params={"date_from": "2026-01-01", "date_to": "2026-12-31"},
+            timeout=120,
+        )
+&gt;       assert no_perm_resp.status_code in (401, 403), no_perm_resp.text[:300]
+E       AssertionError: {"tiles":{"gross_profit":-1201.0,"overhead":181.0,"interest":298.65,"net_profit":-1347.65},"table":[{"item":"Revenue (Net Receipts)","amount":1152.0},{"item":"Supplier Bills (Accrual)","amount":2020.0},{"item":"Non-supplier Payments (Cash)","amount":0},{"item":"Direct Cost","amount":2020.0},{"item":
+E       assert 200 in (401, 403)
+E        +  where 200 = &lt;Response [200]&gt;.status_code
+
+backend/tests/test_iteration185_q13_q18_independent.py:369: AssertionError</failure></testcase></testsuite></testsuites>

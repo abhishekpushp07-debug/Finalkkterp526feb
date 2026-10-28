@@ -1,0 +1,52 @@
+{
+  "summary": "Implemented and executed independent read-only oracles for FU1750 Quick Reports Q01-Q26. Generated /app/tests/full175/quick_report_oracles.py and evidence file /app/test_reports/full175/quick_report_oracles.json with lifecycle, scope, export-cell, and source-ID assertions.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/simple-reports/people/staff-advance",
+        "issue": "Q13 oracle failure: expected salary-earned=150 and advance-pending=30 from payroll source contracts, but tiles returned total_salary=0 and total_advance_pending=0.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/simple-reports/company/net-profit",
+        "issue": "Q18 oracle failure: expected gross_profit=-1300, interest=0, net_profit=-1150 from source-basis company analysis formulas; observed gross_profit=-16351.03, interest=298.65, net_profit=-16497.68. Export missing expected -1150 evidence cell.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/full175/quick_report_oracles.py",
+    "/app/test_reports/full175/quick_report_oracles.json",
+    "/app/test_reports/pytest/quick_report_oracles.xml"
+  ],
+  "action_items": [
+    "Fix Q13 source mapping so staff salary/advance data from salary-v2/advance flows populates /api/simple-reports/people/staff-advance.",
+    "Fix Q18 net-profit formula basis drift (currently inconsistent with approved custom company analysis basis and source-cost vs cash vs liability distinctions).",
+    "After fixes, rerun /app/tests/full175/quick_report_oracles.py and confirm all 26 rows pass with export-cell evidence."
+  ],
+  "critical_code_review_comments": [
+    "Q13 and Q18 violate source-basis contract expectations despite valid source events and IDs.",
+    "Q22/Q23 parameter-scoping issue from legacy false-fail path was avoided by route-specific params (no supplier filter on payment summary/by-bank routes).",
+    "All assertions use strict field presence checks; no get(key,0) fallback masking was used."
+  ],
+  "updated_files": [
+    "/app/tests/full175/quick_report_oracles.py",
+    "/app/test_reports/full175/quick_report_oracles.json",
+    "/app/test_reports/iteration_184.json"
+  ],
+  "success_rate": {
+    "backend": "92.3%",
+    "frontend": "100% (load smoke only)"
+  },
+  "seed_data_creation": "None. Read-only validation on existing FU1750 cached sources.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Q01-Q26 all have independent source-oracle rows in quick_report_oracles.json. 24/26 pass. Only Q13 and Q18 fail with exact expected/observed deltas logged. Keep params route-specific (do not send supplier filters to /payments/summary or /payments/by-bank).",
+  "rca of the issue": "Q13 likely excludes salary-v2 earned/advance source families in report aggregation path (or wrong filter on staff parties). Q18 appears to blend unrelated aggregates and interest basis, diverging from approved company-analysis formulas and producing inflated negative profit values."
+}

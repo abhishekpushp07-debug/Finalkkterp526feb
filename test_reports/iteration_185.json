@@ -1,0 +1,80 @@
+{
+  "summary": "Focused verification for Q13/Q18 with independent source math completed. Q18 canonical math/scoping mostly validated; Q13 remains broken (zero totals and date_to-only 500). WP header acceptance mostly passed, but mobile company-name overflow still exists.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/simple-reports/people/staff-advance",
+        "issue": "Full-year (A+B) returns zero tiles/table despite native salary_slips/salary_payments/staff_advances proving salary_earned 300.03, entitlement 288.44, paid 100.01, due 188.43, advance 30, combined 158.43.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/simple-reports/people/staff-advance?date_to=YYYY-MM-DD&site_ids=A,B",
+        "issue": "Returns 500 Internal server error for date_to-only calls (repro at 2026-05-31/06-30/07-31/08-01/08-31). Backend log: 'NoneType' object is not subscriptable.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/simple-reports/company/net-profit",
+        "issue": "'no-permission' actor (9017532604) currently receives 200 and Site-A scoped financial output; denial expectation not met for this actor profile."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Mobile app header",
+        "issue": "Company name still overflows/truncates on 390x844 in WP reports flow (S1/S4) — OVERFLOW array not empty.",
+        "selector": "[data-testid='mobile-company-name']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "WP Reports mobile header",
+        "issues": [
+          "Company-name text width exceeds container (scrollWidth 278 > clientWidth 262)"
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration185_q13_q18_independent.py",
+    "/app/test_reports/pytest/iteration185_q13_q18.xml",
+    "/app/test_reports/pytest/quick_report_oracles.xml"
+  ],
+  "action_items": [
+    "Fix C3 date-bound handling in staff_summary_report/staff_report_positions (period_bounds usage and end None guard) so date_to-only does not crash and full-year includes salary rows.",
+    "Re-run Q13 checkpoints (May31/Jun30/Jul31/after reversal/Aug31) and confirm recovery/reversal impact on salary_due and advance_pending with unchanged cash.",
+    "Decide expected policy for FU1750 read_only actor 9017532604 and enforce if denial is intended.",
+    "Fix mobile header company-name overflow in Layout and re-run WP S1/S4 1920x800 + 390x844 acceptance."
+  ],
+  "critical_code_review_comments": [
+    "staff_summary_report.py line 11 assigns `start, end = period_bounds(...)` but period_bounds returns `(end, previous)`; this inverts semantics and propagates wrong/None cutoff values.",
+    "staff_report_positions.py line 16 uses `end[:7]` without guarding end=None, causing NoneType subscript for date_to-only report calls.",
+    "Q13 'total_salary' legacy tile behavior (cash-paid) cannot be validated while rows are empty due to the above bug; downstream totals are all forced to zero."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration185_q13_q18_independent.py",
+    "/app/test_reports/iteration_185.json"
+  ],
+  "success_rate": {
+    "backend": "43%",
+    "frontend": "80%"
+  },
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Independent source math is confirmed from native records for FU1750 (salary totals and ACT/365 loan interest 298.65). Q18 A+B and whole-company tiles matched expected values; quick_report_oracles currently not fully trusted as independent oracle snapshots. Known NOT26verified caveats from request retained: Q09 expected2020 due vs actual supplier liability120; Q16 expected51000 bank opening vs actual closing55780.99.",
+  "rca of the issue": {
+    "q13_root_cause": "Incorrect unpacking/semantic use of period_bounds in staff_summary_report and unsafe `end[:7]` usage in staff_report_positions produce empty/full-zero aggregates and date_to-only crashes.",
+    "q13_reproduction": [
+      "Login FU1750 owner 9017532522",
+      "GET /api/simple-reports/people/staff-advance?date_from=2026-01-01&date_to=2026-12-31&site_ids=SITE_A,SITE_B -> 200 with all-zero tiles/table",
+      "GET /api/simple-reports/people/staff-advance?date_to=2026-05-31&site_ids=SITE_A,SITE_B -> 500"
+    ],
+    "q18_confirmation": "Q18 values matched independent expectations: A+B GP -1351.03, NP -1497.68; whole-company GP -16351.03, NP -16497.68; interest expense 298.65 from source events (not cash-net subtraction).",
+    "wp_header_findings": "Desktop overflow arrays were empty on S1/S4; mobile overflow persisted for [data-testid='mobile-company-name'] on S1/S4."
+  }
+}

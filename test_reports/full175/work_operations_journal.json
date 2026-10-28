@@ -1,0 +1,235 @@
+{
+  "generated_at": "2026-10-28T10:25:06.050145+00:00",
+  "company_code": "FU1750",
+  "campaign": "full175",
+  "module": "work_operations",
+  "source_scope": {
+    "site_a": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "site_b": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+    "wp_stage_id": "4dc28cb0-6344-4a2d-b151-eef97eb96c5d"
+  },
+  "rows": [
+    {
+      "row_id": "W01_WPS1",
+      "route": "/api/wp-reports/S1-stock-vs-planned",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "current_stock": 57.0,
+          "planned_requirement": 50.0,
+          "target_requirement": 75.0,
+          "executed_so_far": 28.0,
+          "remaining_need": 47.0,
+          "short_excess": 10.0
+        },
+        "preview": "{'report_name': 'S1: Stock vs Planned Requirement', 'data': [{'item_name': 'Full175 Cement', 'uom': 'bag', 'current_stock': 57.0, 'planned_requirement': 50.0, 'target_requirement': 75.0, 'executed_so_far': 28.0, 'remaining_need': 47.0, 'short_excess': 10.0, 'days_cover': 36.0, 'status': 'Excess'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W02_WPS2",
+      "route": "/api/wp-reports/S2-upcoming-need",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "window_months",
+          "data"
+        ],
+        "nonzero_picks": {
+          "need_next_window": 30.0,
+          "current_stock": 57.0,
+          "net_short": 27.0
+        },
+        "preview": "{'report_name': 'S2: Next 90 Day Need vs Stock', 'window_months': 3, 'data': [{'item_name': 'Full175 Cement', 'uom': 'bag', 'need_next_window': 30.0, 'current_stock': 57.0, 'net_short': 27.0, 'action': 'OK'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W03_WPS3",
+      "route": "/api/wp-reports/S3-availability-risk",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "total_materials": 1.0,
+          "critical_count": 1.0
+        },
+        "preview": "{'report_name': 'S3: Stage-wise Material Availability Risk', 'data': [{'stage_name': 'Unstaged', 'stage_id': 'd73485cb-4470-44eb-9a23-3168e5938161', 'total_materials': 1, 'critical_count': 0, 'top_short': [], 'risk': 'LOW'}, {'stage_name': 'F175 WP Stage Main', 'stage_id': '4dc28cb0-6344-4a2d-b151-eef97eb96c5d', 'total_materials': 1, 'critical_count': 1, 'top_short': [{'item': 'Full175 Cement', 'need': 72.0, 'stock': 57.0, 'gap': -15.0}], 'risk': 'MEDIUM'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W04_WPS4",
+      "route": "/api/wp-reports/S4-movement-variance",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "actual_consumption": 30.0,
+          "variance": -270.0,
+          "planned_consumption": 300.0
+        },
+        "preview": "{'report_name': 'S4: Stock Movement vs Plan Variance (Monthly)', 'data': [{'month': 1, 'planned_consumption': 0.0, 'actual_consumption': 0, 'variance': 0.0}, {'month': 2, 'planned_consumption': 0.0, 'actual_consumption': 1000.0, 'variance': 1000.0}, {'month': 3, 'planned_consumption': 225.0, 'actual_consumption': 1600.0, 'variance': 1375.0}, {'month': 4, 'planned_consumption': 225.0, 'actual_consumption': 0, 'variance': -225.0}, {'month': 5, 'planned_consumption': 300.0, 'actual_consumption': 30.0, 'variance': -270.0}, {'month': 6, 'planned_consumption': 0.0, 'actual_consumption': 0, 'variance"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W05_WPS5",
+      "route": "/api/wp-reports/S5-excess-stock",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "current_stock": 57.0,
+          "excess_qty": 38.0,
+          "blocked_value": 380.0,
+          "future_need": 19.0
+        },
+        "preview": "{'report_name': 'S5: Excess/Dead Stock vs Plan', 'data': [{'item_name': 'Full175 Aggregate', 'current_stock': 50.0, 'future_need': 0, 'excess_qty': 50.0, 'blocked_value': 1000.0, 'recommendation': 'Transfer to another site'}, {'item_name': 'Full175 Cement', 'current_stock': 57.0, 'future_need': 19.0, 'excess_qty': 38.0, 'blocked_value': 380.0, 'recommendation': 'Transfer to another site'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W06_WPT1",
+      "route": "/api/wp-reports/T1-planned-vs-achieved",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "as_of_month",
+          "data"
+        ],
+        "nonzero_picks": {
+          "planned_till_pct": 100.0,
+          "achieved_till_pct": 45.0,
+          "gap_pct": -55.0
+        },
+        "preview": "{'report_name': 'T1: Planned% vs Achieved%', 'as_of_month': 5, 'data': [{'stage_name': 'Unstaged', 'seq_no': 0, 'planned_till_pct': 0, 'achieved_till_pct': 0, 'gap_pct': 0, 'status': 'On Track'}, {'stage_name': 'F175 WP Stage Main', 'seq_no': 1751, 'planned_till_pct': 100.0, 'achieved_till_pct': 45.0, 'gap_pct': -55.0, 'status': 'Delayed'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W07_WPT2",
+      "route": "/api/wp-reports/T2-slippage",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "current_month",
+          "data"
+        ],
+        "nonzero_picks": {
+          "slip_pct": -15.0,
+          "next_month_target": 40.0
+        },
+        "preview": "{'report_name': 'T2: Slippage & Critical Stages', 'current_month': 4, 'data': [{'stage_name': 'F175 WP Stage Main', 'slip_pct': -15.0, 'next_month_target': 40.0, 'risk': 'HIGH'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W08_WPM1",
+      "route": "/api/wp-reports/M1-target-vs-executed",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "executed_qty": 3.0,
+          "executed_amt": 30.0,
+          "variance_qty": -72.0,
+          "variance_amt": -720.0,
+          "target_qty": 75.0,
+          "target_amt": 750.0
+        },
+        "preview": "{'report_name': 'M1: Stage-wise Target vs Executed', 'data': [{'stage_name': 'Unstaged', 'item_name': 'Full175 Cement', 'uom': 'bag', 'target_qty': 0, 'target_amt': 0, 'executed_qty': 25.0, 'executed_amt': 250.0, 'variance_qty': 25.0, 'variance_amt': 250.0, 'qty_status': 'Excess', 'amt_status': 'Overbudget'}, {'stage_name': 'F175 WP Stage Main', 'item_name': 'Full175 Cement', 'uom': 'bag', 'target_qty': 75.0, 'target_amt': 750.0, 'executed_qty': 3.0, 'executed_amt': 30.0, 'variance_qty': -72.0, 'variance_amt': -720.0, 'qty_status': 'Short', 'amt_status': 'Underbudget'}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W09_WPM2",
+      "route": "/api/wp-reports/M2-material-by-stage",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "total_qty": 28.0,
+          "total_amt": 280.0
+        },
+        "preview": "{'report_name': 'M2: Material-wise Consumption by Stage', 'data': [{'item_name': 'Full175 Cement', 'stages': {'Unstaged': 25.0, 'F175 WP Stage Main': 3.0}, 'total_qty': 28.0, 'total_amt': 280.0}]}"
+      },
+      "status": "PASS"
+    },
+    {
+      "row_id": "W10_WPM3",
+      "route": "/api/wp-reports/M3-monthly-trend",
+      "expected": {
+        "basis": "FU1750 native WP lifecycle should surface non-zero planned/actual/cost/stock figures after stage planning + achieved updates + material execution",
+        "must_have_nonzero": true
+      },
+      "observed": {
+        "top_level_keys": [
+          "report_name",
+          "data"
+        ],
+        "nonzero_picks": {
+          "target_consumption": 300.0,
+          "variance": 280.0,
+          "executed_consumption": 280.0
+        },
+        "preview": "{'report_name': 'M3: Monthly Consumption Trend vs Target', 'data': [{'month': 1, 'target_consumption': 0.0, 'executed_consumption': 0, 'variance': 0.0}, {'month': 2, 'target_consumption': 0.0, 'executed_consumption': 0, 'variance': 0.0}, {'month': 3, 'target_consumption': 225.0, 'executed_consumption': 0, 'variance': -225.0}, {'month': 4, 'target_consumption': 225.0, 'executed_consumption': 0, 'variance': -225.0}, {'month': 5, 'target_consumption': 300.0, 'executed_consumption': 0, 'variance': -300.0}, {'month': 6, 'target_consumption': 0.0, 'executed_consumption': 0, 'variance': 0.0}, {'month"
+      },
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 0
+  }
+}

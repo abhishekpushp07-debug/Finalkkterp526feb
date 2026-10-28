@@ -293,9 +293,15 @@ async def b3_site_material_summary(
 @router.get("/sites/due-snapshot")
 async def b4_site_due_snapshot(
     site_ids: Optional[str] = None,
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
     """B4: Site Due Snapshot"""
+    from site_due_report import site_due_report
+    return await site_due_report(user, site_ids, date_from, date_to)
+
+
+async def _retired_site_due_payment_type_join(site_ids, user):
     cid = user["company_id"]
     sites_filter = parse_multi(site_ids)
     all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
@@ -409,9 +415,15 @@ async def c2_party_transactions(
 @router.get("/people/staff-advance")
 async def c3_staff_advance(
     site_ids: Optional[str] = None, party_ids: Optional[str] = None,
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
     """C3: Staff Salary & Advance"""
+    from staff_summary_report import staff_salary_advance_report
+    return await staff_salary_advance_report(user, site_ids, party_ids, date_from, date_to)
+
+
+async def _retired_staff_payment_only_summary(site_ids, party_ids, user):
     cid = user["company_id"]
     pm = await party_name_map(cid)
     sm = await site_name_map(cid)
@@ -487,11 +499,12 @@ async def d1_company_money_summary(
     site_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """D1: Company Money Summary — RPT-W02
-    REPORTS_AGG_MODE=off|shadow|on controls pipeline selection.
-    off/shadow → Python to_list (always safe). on → MongoDB $group pipeline.
-    Shadow: runs new pipeline in background, compares, logs diff (never changes output).
-    """
+    """D1: Dated bank/cash positions and native trade liabilities."""
+    from company_money_report import company_money_report
+    return await company_money_report(user, site_ids, date_from, date_to)
+
+
+async def _retired_opening_only_money_summary(date_from, date_to, site_ids, checked, user):
     from report_shadow import shadow_run_nonblocking, get_rpt_mode
     from report_pipelines import pipeline_money_summary
 
@@ -582,6 +595,7 @@ async def d2_gross_profit(
 @router.get("/company/net-profit")
 async def d3_net_profit(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
+    site_ids: Optional[str] = None,
     checked: Optional[str] = None,
     debug: Optional[str] = None,
     user: dict = Depends(get_current_user)
@@ -589,7 +603,9 @@ async def d3_net_profit(
     """D3: Corrected Net Profit (Company). Uses profit engine.
     Add ?debug=1 to see canonical sources + reconciliation proof."""
     cid = user["company_id"]
-    p = await calculate_profit(cid, date_from=date_from, date_to=date_to, checked=checked or "all")
+    from financial_report_common import scoped
+    selected = scoped(user, site_ids).get("site_id", {}).get("$in", [])
+    p = await calculate_profit(cid, site_ids=selected or None, date_from=date_from, date_to=date_to, checked=checked or "all")
 
     result = {
         "tiles": {"gross_profit": p["profit"]["gross_profit"], "overhead": p["cost_breakdown"]["overhead"], "interest": p["cost_breakdown"]["interest"], "net_profit": p["profit"]["net_profit"]},
@@ -604,7 +620,7 @@ async def d3_net_profit(
             {"item": "Interest", "amount": p["cost_breakdown"]["interest"]},
             {"item": "Net Profit", "amount": p["profit"]["net_profit"]},
         ],
-        "note": "Challans excluded. Supplier expense = Bills. Non-supplier expense = Payments."
+        "note": "Source-recognised revenue and costs. Salary earned, loan interest cost and paid cash are distinct; supplier settlements are not a second expense."
     }
 
     if debug == "1":
@@ -635,7 +651,7 @@ async def d3_net_profit(
                 "date_from": date_from,
                 "date_to": date_to,
                 "checked": checked or "all",
-                "site_ids": "ALL (company-level)",
+                "site_ids": selected or "ALL (company-level)",
             },
             "data_sources": {
                 "bills": "bills collection",
@@ -651,7 +667,7 @@ async def d3_net_profit(
                 "total": p["profit"]["net_profit"],
                 "formula_check": np_from_formula,
                 "diff": round(abs(p["profit"]["net_profit"] - np_from_formula), 2),
-                "diff_ok": abs(p["profit"]["net_profit"] - np_from_formula) < 2.0,
+                "diff_ok": round(abs(p["profit"]["net_profit"] - np_from_formula), 2) == 0,
                 "overhead_breakdown": {
                     "dk": p["expenses"]["daily_kharch"],
                     "salary": p["expenses"]["salary"],

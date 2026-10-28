@@ -1,0 +1,70 @@
+{
+  "summary": "Ran focused FU1750 verification for WP contracts + Q22 correction (not full175 certification): executed existing report_contracts journey, added targeted in-memory WP unit tests, added real-actor scope checks, and verified authenticated WP Reports UI on desktop/mobile.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/wp-reports/S1-stock-vs-planned (restricted actor cross-site)",
+        "issue": "Site-scoped actor cross-site probe returned HTTP 200 with empty data instead of explicit 403/404 deny expected by scope contract.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/app/backend/wp_report_movements.py::monthly_consumption",
+        "issue": "Unit test shows receipt/transfer txn types are counted if leaked into rows; expected behavior is strict exclusion from consumption math.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/export/report (WPS4 payload exports)",
+        "issue": "XLSX/PDF exports include required 250/30 values, but source transaction id fragments were not present in export text parse."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "WP Reports detail table",
+        "issues": [
+          "days_cover null renders as literal 'null' in table cell (readability issue)"
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/full175/report_contracts.py",
+    "/app/backend/tests/test_wp_report_movements_unit_iter182.py",
+    "/app/backend/tests/test_full175_wp_contracts_scope_iter182.py",
+    "/app/test_reports/full175/campaign175.json",
+    "/app/test_reports/pytest/iteration_182_full175_wp.xml"
+  ],
+  "action_items": [
+    "Decide and enforce one scope behavior for restricted actors on cross-site WP reads (explicit 403/404 vs 200 empty) and align tests/contracts accordingly.",
+    "Harden monthly_consumption to defensively ignore non-consumption txn types even if repository/query layer drifts.",
+    "If source reference traceability in exports is required, include source_ids in exported tabular payload/columns for WP S4/M3 reports.",
+    "Register pytest marker 'full175' in pytest.ini to remove unknown-marker warnings.",
+    "Retest using /app/test_reports/pytest/iteration_182_full175_wp.xml targets after fixes."
+  ],
+  "critical_code_review_comments": [
+    "backend_equations_passed and full_journey_verified must stay separate: current run validated backend equations for contracted IDs, while UI/export is only targeted smoke (not full 175 journey certification).",
+    "WP_ReportsPage lacks data-testid on report action buttons, which increases selector brittleness for automation.",
+    "test_full175_report_contracts_and_campaign175_evidence currently passes even when rows can be BLOCKED; downstream certification logic must read row statuses, not pytest pass alone."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_wp_report_movements_unit_iter182.py",
+    "/app/backend/tests/test_full175_wp_contracts_scope_iter182.py",
+    "/app/test_reports/iteration_182.json",
+    "/app/test_reports/pytest/iteration_182_full175_wp.xml",
+    "/app/test_reports/full175/campaign175.json"
+  ],
+  "success_rate": {
+    "backend": "72.73% (8/11 tests passed in focused suite)",
+    "frontend": "100% (WP Reports authenticated desktop/mobile flow tested)"
+  },
+  "seed_data_creation": "None in this iteration; reused existing FU1750 sources/actors and denied-write probes only.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Current campaign175 now shows PASSED=16, BLOCKED=159, FAILED=0 after rerun; contracted IDs (Q22, WPS2/3/4/5, WPM3) are passing. Focus remaining work on scope contract behavior (cross-site restricted actor), defensive movement filtering, and export source-reference visibility.",
+  "rca of the issue": "(1) Scope contract mismatch appears policy-level: restricted actor queries on foreign site are soft-filtered to empty payload with 200 instead of hard deny. (2) monthly_consumption trusts upstream query filtering and has no in-function txn_type guard, so leaked receipt/transfer rows inflate actuals. (3) export source reference gap is presentation-layer: export payload/tabular transformation omits source IDs even when API row carries source_ids."
+}

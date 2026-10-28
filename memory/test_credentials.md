@@ -137,3 +137,24 @@ reliability as fully verified or import JO2026/LO2600 into production.
 - Current preview frontend serves `build` via static_server.mjs. After UI edits,
   `yarn build` and verify new served asset hash before testing; do not clear cache
   or broaden grants to compensate for testing an older bundle.
+
+## Iteration 175 full175 fictional company (preview)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| Full175 Owner | FU1750 | 9017532522 | owner | Signed up via `/api/auth/signup/company`; login verified |
+
+
+### Iteration 176 full175 role actors (preview)
+
+| Name | Company code | Phone | Role intent | Signup/API status |
+|---|---|---|---|---|
+| F175 site_a_viewer | FU1750 | 9017532602 | site-scoped viewer A | Login and scoped reads verified; opposing-site requests denied in final WP/Quick regressions |
+| F175 site_b_viewer | FU1750 | 9017532603 | site-scoped viewer B | Login/scoped WP reads and opposing-site denial verified |
+| F175 read_only | FU1750 | 9017532604 | read-only actor with SiteA report access | Login and scoped report reads200 verified; writes denied. This is NOT a no-permission actor. |
+| Full175 payroll staff master | FU1750 | 9017532601 | salary staff master | Created via `/api/salary-v2/staff` |
+
+### 2026-10-28 verification guidance
+- No credentials or grants changed in the final read-only verification. Use the existing company-code/phone login, with `/app/backend/tests/auth_session_helper.py` and paced in-memory sessions.
+- Do not infer permissions from a role name, and never broaden grants or bypass rate limits for a test. Native role grants live in their tenant-scoped grant collections.
+- Final evidence: `/app/test_reports/iteration_186.json`, XML files `iteration188_q09_q16_focused.xml` and `iteration188_prior22_batch.xml`.

@@ -1,0 +1,2024 @@
+{
+  "meta": {
+    "created_at": "2026-10-28T09:37:35.161946+00:00",
+    "story": "full175_procurement_stock",
+    "updated_at": "2026-10-28T09:43:44.392622+00:00"
+  },
+  "requests": [],
+  "operations": {
+    "create_treasury_bank": {
+      "op_key": "create_treasury_bank",
+      "base_op": "create_treasury_bank",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/bank-accounts",
+      "request": {
+        "bank_name": "Full175 Treasury Bank",
+        "account_name": "Full175 Treasury",
+        "account_no": "175500001",
+        "ifsc_code": "SBIN0001755",
+        "opening_balance": 0,
+        "opening_balance_date": "2026-01-01"
+      },
+      "params": {},
+      "payload_hash": "d2985715ff02b189c98171503c036dab3eea5b95accb9ec9259768d792bf41a1",
+      "idempotency_key": "07b389941ec449d8bf221bcf63dcf3573cbfc0980508db4a7890ab272c0aafa5",
+      "started_at": "2026-10-28T09:37:35.628810+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:37:35.718484+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Bank account created",
+        "account": {
+          "id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "bank_name": "Full175 Treasury Bank",
+          "account_name": "Full175 Treasury",
+          "account_no": "175500001",
+          "ifsc_code": "SBIN0001755",
+          "branch": null,
+          "opening_balance": 0.0,
+          "opening_balance_date": "2026-01-01",
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:37:35.681903+00:00",
+          "updated_at": "2026-10-28T09:37:35.681910+00:00"
+        }
+      }
+    },
+    "create_treasury_opening": {
+      "op_key": "create_treasury_opening",
+      "base_op": "create_treasury_opening",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/opening-balances",
+      "request": {
+        "kind": "bank",
+        "entity_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "effective_date": "2026-01-01",
+        "amount": 50000,
+        "direction": "credit",
+        "component": "other",
+        "reference": "FULL175-TREASURY-OPENING",
+        "notes": "full175 treasury opening"
+      },
+      "params": {},
+      "payload_hash": "e2bbd1c51d964c54bebffbfd8a36b11ded70a335599e66b1d647950afdb8a4c4",
+      "idempotency_key": "5096845a9f275923380d7787e77ba11dec00b486071f5e81b9a95f149f39ba55",
+      "started_at": "2026-10-28T09:37:35.788547+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:37:35.879048+00:00",
+      "status_code": 200,
+      "response": {
+        "entry": {
+          "kind": "bank",
+          "entity_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "site_id": null,
+          "effective_date": "2026-01-01",
+          "amount": 50000.0,
+          "direction": "credit",
+          "quantity": null,
+          "wp_stage_id": null,
+          "component": "other",
+          "retention_basis": "earned",
+          "reference": "FULL175-TREASURY-OPENING",
+          "notes": "full175 treasury opening",
+          "id": "20e96fa4-c816-4fb7-9d1b-021d83bbf47f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "party_type": null,
+          "staff_party_id": null,
+          "entity_name": "Full175 Treasury Bank",
+          "status": "draft",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:37:35.838935+00:00"
+        }
+      }
+    },
+    "post_treasury_opening": {
+      "op_key": "post_treasury_opening",
+      "base_op": "post_treasury_opening",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/opening-balances/20e96fa4-c816-4fb7-9d1b-021d83bbf47f/post",
+      "request": {
+        "confirmed": true
+      },
+      "params": {},
+      "payload_hash": "592bf07eeb8e5647414e70316d8e5dd2638a6ce7216df4f54e9cd9f44ead32e1",
+      "idempotency_key": "4105870422d1f4b297af7550d1159618e6d809a9238de9198e90b92c703c86de",
+      "started_at": "2026-10-28T09:37:35.879345+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:37:35.970287+00:00",
+      "status_code": 200,
+      "response": {
+        "entry": {
+          "kind": "bank",
+          "entity_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "site_id": null,
+          "effective_date": "2026-01-01",
+          "amount": 50000.0,
+          "direction": "credit",
+          "quantity": null,
+          "wp_stage_id": null,
+          "component": "other",
+          "retention_basis": "earned",
+          "reference": "FULL175-TREASURY-OPENING",
+          "notes": "full175 treasury opening",
+          "id": "20e96fa4-c816-4fb7-9d1b-021d83bbf47f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "party_type": null,
+          "staff_party_id": null,
+          "entity_name": "Full175 Treasury Bank",
+          "status": "posted",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:37:35.838935+00:00",
+          "posted_at": "2026-10-28T09:37:35.939958+00:00",
+          "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "native_source_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+        }
+      }
+    },
+    "bill1_pay_close_40": {
+      "op_key": "bill1_pay_close_40",
+      "base_op": "bill1_pay_close_40",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/payments",
+      "request": {
+        "payment_date": "2026-03-01",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "bank_account_id": "d3d4dc3a-c1d9-45d5-93be-1b53c7346983",
+        "is_cash": false,
+        "amount": 40,
+        "allocations": [
+          {
+            "bill_id": "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "amount": 40,
+            "allocation_date": "2026-03-01"
+          }
+        ],
+        "bill_references": [
+          "d1605084-be00-4865-b5e1-fe364cfc011c"
+        ],
+        "remarks": "FULL175-B1-PAY40-CLOSE"
+      },
+      "params": {},
+      "payload_hash": "429003d0de64d3a4d3c9d6af4de3b35ee40793a06a4d3f87359fff2a164ff647",
+      "idempotency_key": "708d6ede8ded035c3798b075122135d764e49e4418fc87cd18fdc4b8ba431f1f",
+      "started_at": "2026-10-28T09:37:36.114586+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:37:36.218148+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment created",
+        "payment": {
+          "id": "e45162b6-111b-4341-ad3d-f5d637a865f6",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00003/2026-27",
+          "payment_date": "2026-03-01",
+          "payment_type": "supplier",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "bank_account_id": "d3d4dc3a-c1d9-45d5-93be-1b53c7346983",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 40.0,
+          "reference_no": null,
+          "bill_references": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c"
+          ],
+          "remarks": "FULL175-B1-PAY40-CLOSE",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "source_module": null,
+          "source_loan_id": null,
+          "source_salary_slip_id": null,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:37:36.162606+00:00",
+          "updated_at": "2026-10-28T09:37:36.162606+00:00",
+          "allocations": [
+            {
+              "bill_id": "d1605084-be00-4865-b5e1-fe364cfc011c",
+              "bill_no": "BILL00001/2026-27",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "amount": 40.0,
+              "allocation_date": "2026-03-01"
+            }
+          ],
+          "cost_basis": "liability_settlement"
+        }
+      }
+    },
+    "check_open_bill_d1605084": {
+      "op_key": "check_open_bill_d1605084",
+      "base_op": "check_open_bill_d1605084",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/d1605084-be00-4865-b5e1-fe364cfc011c/open",
+      "request": {
+        "page_session_id": "full175-89c6de9e41"
+      },
+      "params": {},
+      "payload_hash": "564de6c47410558e35b0d7197667ac682e05a1cf5a661460881e105493ebbd42",
+      "idempotency_key": "4db124750889720b1eb2712e4c636578801634437f8727c5dfc36e1028df957b",
+      "started_at": "2026-10-28T09:37:36.282029+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:37:36.360303+00:00",
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T09:37:36.329240+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      }
+    },
+    "check_verify_bill_d1605084": {
+      "op_key": "check_verify_bill_d1605084",
+      "base_op": "check_verify_bill_d1605084",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/d1605084-be00-4865-b5e1-fe364cfc011c/verify",
+      "request": {
+        "checked_status": "checked",
+        "comment": "full175 procurement_stock verification",
+        "checkbox_confirmed": true
+      },
+      "params": {},
+      "payload_hash": "b8963ba69e8a7fad08620b1e19f907ba372d06e0a34f86ccbb9593072f69524b",
+      "idempotency_key": "8fdf10b91d27af8347c08c20db9526db3d9e8447072a054cbdeb89bca2f0140c",
+      "started_at": "2026-10-28T09:38:07.360857+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:07.457459+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Entry marked as checked",
+        "request_id": "c0f0815f-531c-4d05-a4f8-557438e27994"
+      }
+    },
+    "bill1_release_40": {
+      "op_key": "bill1_release_40",
+      "base_op": "bill1_release_40",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/supplier-settlements/bills/d1605084-be00-4865-b5e1-fe364cfc011c/retention",
+      "request": {
+        "effective_date": "2026-03-02",
+        "amount": 40,
+        "reason": "release part retention for payment"
+      },
+      "params": {},
+      "payload_hash": "1376b97a99718cb56d6c403e3231c21b5392c82dc37c325ce569d2295313aff7",
+      "idempotency_key": "88375b9bc024a3323bbe652c2639e38845689f41020c7cfb91e2d41ae23c5d8d",
+      "started_at": "2026-10-28T09:38:07.457894+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:07.559102+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Retention updated; invoice requires rechecking",
+        "event": {
+          "effective_date": "2026-03-02",
+          "amount": 40.0,
+          "reason": "release part retention for payment",
+          "id": "4958c01b-39b3-4ec3-bcd9-ba5cda7942be",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "bill_id": "d1605084-be00-4865-b5e1-fe364cfc011c",
+          "bill_no": "BILL00001/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "event_type": "release",
+          "reverses_event_id": null,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:07.515312+00:00"
+        }
+      }
+    },
+    "bill1_pay_released_40": {
+      "op_key": "bill1_pay_released_40",
+      "base_op": "bill1_pay_released_40",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/payments",
+      "request": {
+        "payment_date": "2026-03-03",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "bank_account_id": "d3d4dc3a-c1d9-45d5-93be-1b53c7346983",
+        "is_cash": false,
+        "amount": 40,
+        "allocations": [
+          {
+            "bill_id": "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "amount": 40,
+            "allocation_date": "2026-03-03"
+          }
+        ],
+        "bill_references": [
+          "d1605084-be00-4865-b5e1-fe364cfc011c"
+        ],
+        "remarks": "FULL175-B1-PAY40-RELEASED"
+      },
+      "params": {},
+      "payload_hash": "6161d3a392a8dd7a41efcdbaad7d3c2abf5f698743475b468e0064b7657e1cb1",
+      "idempotency_key": "52c916eb27bd331a6e30fd5e75cd95d410604d23e8a7c77fd423060c5f494c9a",
+      "started_at": "2026-10-28T09:38:07.652962+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:07.782511+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment created",
+        "payment": {
+          "id": "74f3e300-8042-44b2-b658-5ce105dec912",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00004/2026-27",
+          "payment_date": "2026-03-03",
+          "payment_type": "supplier",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "bank_account_id": "d3d4dc3a-c1d9-45d5-93be-1b53c7346983",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 40.0,
+          "reference_no": null,
+          "bill_references": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c"
+          ],
+          "remarks": "FULL175-B1-PAY40-RELEASED",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "source_module": null,
+          "source_loan_id": null,
+          "source_salary_slip_id": null,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:07.739001+00:00",
+          "updated_at": "2026-10-28T09:38:07.739001+00:00",
+          "allocations": [
+            {
+              "bill_id": "d1605084-be00-4865-b5e1-fe364cfc011c",
+              "bill_no": "BILL00001/2026-27",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "amount": 40.0,
+              "allocation_date": "2026-03-03"
+            }
+          ],
+          "cost_basis": "liability_settlement"
+        }
+      }
+    },
+    "guard_duplicate_item_name_unit": {
+      "op_key": "guard_duplicate_item_name_unit",
+      "base_op": "guard_duplicate_item_name_unit",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Cement",
+        "code": "F175DUP147E",
+        "unit": "bag"
+      },
+      "params": {},
+      "payload_hash": "2fea9b25bcbad1dd6152fecbfd1a95309e1e50b9e564789f2ae302142b6cefde",
+      "idempotency_key": "c8d85dcb4be1643f9acced087da256723084da13b6eb038a59106c12fec01810",
+      "started_at": "2026-10-28T09:38:07.997552+00:00",
+      "status": "failed",
+      "finished_at": "2026-10-28T09:38:08.078664+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "39eadfb1-2c20-4f06-96cf-fa2682e6a793",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Cement",
+          "name_lower": "full175 cement",
+          "code": "F175DUP147E",
+          "unit": "bag",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:08.042959+00:00",
+          "updated_at": "2026-10-28T09:38:08.042962+00:00"
+        }
+      }
+    },
+    "create_unit_u175kg": {
+      "op_key": "create_unit_u175kg",
+      "base_op": "create_unit_u175kg",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/masters/units",
+      "request": {
+        "name": "Unit 175 KG",
+        "symbol": "u175kg",
+        "unit_type": "weight",
+        "conversion_factor": 1.0
+      },
+      "params": {},
+      "payload_hash": "eebe711e215ed6a69ab644a0524f1b6f82cb7cb8f56a77651efa7069443f8fe0",
+      "idempotency_key": "145c76f9788f3ed1fcc216947e6521dfd3c67713d76187e52a0d8e69787845ee",
+      "started_at": "2026-10-28T09:38:08.214861+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:08.293253+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Unit created",
+        "unit": {
+          "id": "be8527f5-eadf-422f-80b9-2cfa9da303ef",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Unit 175 KG",
+          "symbol": "u175kg",
+          "unit_type": "weight",
+          "conversion_factor": 1.0,
+          "base_unit_id": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:08.259963+00:00",
+          "updated_at": "2026-10-28T09:38:08.259966+00:00"
+        }
+      }
+    },
+    "create_item_2": {
+      "op_key": "create_item_2",
+      "base_op": "create_item_2",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Aggregate",
+        "code": "F175AGG",
+        "unit": "u175kg"
+      },
+      "params": {},
+      "payload_hash": "5f4a725d97c9cc54ccb2aee0d3317d3395d6ae885625966e4b3725d51bc54c4e",
+      "idempotency_key": "e48e89bb75a8f81c5f38b923d8e5333917869785ce66eb1bee57220cf68ae6e2",
+      "started_at": "2026-10-28T09:38:08.363531+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:08.440669+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "2f381fa6-d1cc-48b0-9df4-f643e478cb75",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Aggregate",
+          "name_lower": "full175 aggregate",
+          "code": "F175AGG",
+          "unit": "u175kg",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:08.409013+00:00",
+          "updated_at": "2026-10-28T09:38:08.409019+00:00"
+        }
+      }
+    },
+    "journey2_challan": {
+      "op_key": "journey2_challan",
+      "base_op": "journey2_challan",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/challans",
+      "request": {
+        "challan_date": "2026-03-10",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "line_items": [
+          {
+            "item_id": "2f381fa6-d1cc-48b0-9df4-f643e478cb75",
+            "item_name": "Full175 Aggregate",
+            "unit": "u175kg",
+            "quantity": 50,
+            "rate": 20,
+            "amount": 1000
+          }
+        ],
+        "grand_total": 1000,
+        "gst_percent": 0,
+        "gst_amount": 0,
+        "remarks": "FULL175-CH2-RECEIPT"
+      },
+      "params": {},
+      "payload_hash": "2d34b99933102793f19dcbd7aefdc625c7752ff1c3ab7a7c5821cbb74db01de0",
+      "idempotency_key": "eb422c491055012391e5af3c6044d6a158854dd3b9b07af9d66e9eba67db8f2d",
+      "started_at": "2026-10-28T09:38:08.441288+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:08.545616+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Challan created",
+        "challan": {
+          "id": "7630e7f8-1d81-4195-a808-74b3df82f27a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "challan_no": "CH00001/2026-27",
+          "challan_date": "2026-03-10",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "vehicle_no": null,
+          "line_items": [
+            {
+              "correction_reason": null,
+              "item_id": "2f381fa6-d1cc-48b0-9df4-f643e478cb75",
+              "item_name": "Full175 Aggregate",
+              "unit": "u175kg",
+              "quantity": 50.0,
+              "rate": 20.0,
+              "amount": 1000.0,
+              "wp_stage_id": null,
+              "remarks": null
+            }
+          ],
+          "total_amount": 1000.0,
+          "discount_type": "flat",
+          "discount_value": 0.0,
+          "discount_amount": 0.0,
+          "transport_charge": 0.0,
+          "labour_charge": 0.0,
+          "other_charge": 0.0,
+          "gst_percent": 0.0,
+          "gst_amount": 0.0,
+          "grand_total": 1000.0,
+          "remarks": "FULL175-CH2-RECEIPT",
+          "attachments": [],
+          "status": "submitted",
+          "checked_status": "unchecked",
+          "is_audit": false,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:08.492240+00:00",
+          "updated_at": "2026-10-28T09:38:08.492245+00:00"
+        }
+      }
+    },
+    "journey2_challan_approve": {
+      "op_key": "journey2_challan_approve",
+      "base_op": "journey2_challan_approve",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/challans/7630e7f8-1d81-4195-a808-74b3df82f27a/approve",
+      "request": {},
+      "params": {},
+      "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "idempotency_key": "50a005d313cb3d46213760884cea9ecd234f5037a220cd883b43265c3af31796",
+      "started_at": "2026-10-28T09:38:08.546291+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:08.625858+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Challan approved for billing"
+      }
+    },
+    "journey2_convert_bill": {
+      "op_key": "journey2_convert_bill",
+      "base_op": "journey2_convert_bill",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/challans/7630e7f8-1d81-4195-a808-74b3df82f27a/convert-to-bill",
+      "request": {
+        "bill_date": "2026-03-20",
+        "due_date": "2026-04-10"
+      },
+      "params": {},
+      "payload_hash": "98948827ce544d2bb7828db7c1f500418fbdb1ae9485826b58aa06763c8a259b",
+      "idempotency_key": "07df1dda9db64673cf17fee40e31caba0b96dcebb0b34bd4afdeb0fd40fb62ab",
+      "started_at": "2026-10-28T09:38:08.698187+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:08.799594+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Receipt invoiced without a second stock receipt",
+        "bill": {
+          "id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "bill_no": "BILL00002/2026-27",
+          "bill_date": "2026-03-20",
+          "due_date": "2026-04-10",
+          "bill_type": "supplier_bill",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "source_challan_id": "7630e7f8-1d81-4195-a808-74b3df82f27a",
+          "source_challan_lines": [
+            {
+              "line_index": 0,
+              "quantity": 50.0
+            }
+          ],
+          "document_type": "external_purchase",
+          "line_items": [
+            {
+              "correction_reason": null,
+              "item_id": "2f381fa6-d1cc-48b0-9df4-f643e478cb75",
+              "item_name": "Full175 Aggregate",
+              "unit": "u175kg",
+              "quantity": 50.0,
+              "rate": 20.0,
+              "amount": 1000.0,
+              "wp_stage_id": null,
+              "remarks": null
+            }
+          ],
+          "total_amount": 1000.0,
+          "grand_total": 1000.0,
+          "discount_amount": 0.0,
+          "transport_charge": 0.0,
+          "labour_charge": 0.0,
+          "other_charge": 0.0,
+          "gst_amount": 0.0,
+          "subtotal": 1000.0,
+          "tax_amount": 0.0,
+          "gst_percent": 0.0,
+          "discount_type": "flat",
+          "discount_value": 0.0,
+          "remarks": "FULL175-CH2-RECEIPT",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:08.745358+00:00",
+          "updated_at": "2026-10-28T09:38:08.745358+00:00",
+          "rounding_adjustment": 0.0
+        },
+        "remaining_quantities": [
+          0.0
+        ]
+      }
+    },
+    "journey2_update_bill_retention_withholding": {
+      "op_key": "journey2_update_bill_retention_withholding",
+      "base_op": "journey2_update_bill_retention_withholding",
+      "revision": 1,
+      "method": "PUT",
+      "path": "/api/bills/c33715cf-477c-438b-b13c-fad803e7b13b",
+      "request": {
+        "bill_date": "2026-03-20",
+        "bill_type": "supplier_bill",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "source_challan_id": "7630e7f8-1d81-4195-a808-74b3df82f27a",
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "2f381fa6-d1cc-48b0-9df4-f643e478cb75",
+            "item_name": "Full175 Aggregate",
+            "unit": "u175kg",
+            "quantity": 50.0,
+            "rate": 20.0,
+            "amount": 1000.0,
+            "wp_stage_id": null,
+            "remarks": null
+          }
+        ],
+        "subtotal": 1000,
+        "discount_type": "flat",
+        "discount_value": 0,
+        "discount_amount": 0,
+        "transport_charge": 0,
+        "labour_charge": 0,
+        "other_charge": 0,
+        "gst_percent": 0,
+        "gst_amount": 0,
+        "tax_amount": 0,
+        "total_amount": 1000,
+        "grand_total": 1000,
+        "due_date": "2026-04-10",
+        "retention_amount": 100,
+        "withholding_amount": 20,
+        "remarks": "FULL175-BILL2-1000-W20-R100"
+      },
+      "params": {},
+      "payload_hash": "d2a0bb75f44c48718d3e90f58c5b7b7fb8d6c4d6eb01e15c04edbf473b0139c8",
+      "idempotency_key": "0ca27ef900b8d6636caaee2eab69050756252b9c1662d24d95ea4c55e4891910",
+      "started_at": "2026-10-28T09:38:08.870208+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:08.960082+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Bill updated"
+      }
+    },
+    "journey2_pay_200": {
+      "op_key": "journey2_pay_200",
+      "base_op": "journey2_pay_200",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/payments",
+      "request": {
+        "payment_date": "2026-03-25",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "amount": 200,
+        "allocations": [
+          {
+            "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+            "amount": 200,
+            "allocation_date": "2026-03-25"
+          }
+        ],
+        "bill_references": [
+          "c33715cf-477c-438b-b13c-fad803e7b13b"
+        ],
+        "remarks": "FULL175-B2-PAY-200"
+      },
+      "params": {},
+      "payload_hash": "085937f53a7bcbe7ac2a89284272425aca82e8862cd756a1c7518a26980c4903",
+      "idempotency_key": "a631d03b30971ece0f3f21f444f01abb551e1e8151e713434c08d8a6712e4d77",
+      "started_at": "2026-10-28T09:38:09.099100+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:09.201399+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment created",
+        "payment": {
+          "id": "3c284d6a-55b7-4de4-a161-76f4f913338a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00005/2026-27",
+          "payment_date": "2026-03-25",
+          "payment_type": "supplier",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 200.0,
+          "reference_no": null,
+          "bill_references": [
+            "c33715cf-477c-438b-b13c-fad803e7b13b"
+          ],
+          "remarks": "FULL175-B2-PAY-200",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "source_module": null,
+          "source_loan_id": null,
+          "source_salary_slip_id": null,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:09.156004+00:00",
+          "updated_at": "2026-10-28T09:38:09.156004+00:00",
+          "allocations": [
+            {
+              "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+              "bill_no": "BILL00002/2026-27",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "amount": 200.0,
+              "allocation_date": "2026-03-25"
+            }
+          ],
+          "cost_basis": "liability_settlement"
+        }
+      }
+    },
+    "journey2_pay_680": {
+      "op_key": "journey2_pay_680",
+      "base_op": "journey2_pay_680",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/payments",
+      "request": {
+        "payment_date": "2026-03-28",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "amount": 680,
+        "allocations": [
+          {
+            "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+            "amount": 680,
+            "allocation_date": "2026-03-28"
+          }
+        ],
+        "bill_references": [
+          "c33715cf-477c-438b-b13c-fad803e7b13b"
+        ],
+        "remarks": "FULL175-B2-PAY-680"
+      },
+      "params": {},
+      "payload_hash": "6a240baa73bba396950ef09c4ffcc6a527a0de5902f649d1aea0fffb783c8a51",
+      "idempotency_key": "361c09b04ab7412e95847cde768b8d9d2c51a087cbd2b1b6f50db7365b729293",
+      "started_at": "2026-10-28T09:38:09.265176+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:09.363897+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment created",
+        "payment": {
+          "id": "23982b34-898a-431f-ba48-7354575bd834",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00006/2026-27",
+          "payment_date": "2026-03-28",
+          "payment_type": "supplier",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 680.0,
+          "reference_no": null,
+          "bill_references": [
+            "c33715cf-477c-438b-b13c-fad803e7b13b"
+          ],
+          "remarks": "FULL175-B2-PAY-680",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "source_module": null,
+          "source_loan_id": null,
+          "source_salary_slip_id": null,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:09.313072+00:00",
+          "updated_at": "2026-10-28T09:38:09.313072+00:00",
+          "allocations": [
+            {
+              "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+              "bill_no": "BILL00002/2026-27",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "amount": 680.0,
+              "allocation_date": "2026-03-28"
+            }
+          ],
+          "cost_basis": "liability_settlement"
+        }
+      }
+    },
+    "check_open_bill_c33715cf": {
+      "op_key": "check_open_bill_c33715cf",
+      "base_op": "check_open_bill_c33715cf",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/open",
+      "request": {
+        "page_session_id": "full175-cd39d251c1"
+      },
+      "params": {},
+      "payload_hash": "4f3eccec907883ec048b81ab0d11e49cd2ce9f37df6a157dd6ce5c8743576a8c",
+      "idempotency_key": "6590297fe8b90381537b11d2c2a484c26def7518c1027f017eaaa3eca003b524",
+      "started_at": "2026-10-28T09:38:09.443165+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:09.521004+00:00",
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T09:38:09.488071+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      }
+    },
+    "check_verify_bill_c33715cf": {
+      "op_key": "check_verify_bill_c33715cf",
+      "base_op": "check_verify_bill_c33715cf",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/verify",
+      "request": {
+        "checked_status": "checked",
+        "comment": "full175 procurement_stock verification",
+        "checkbox_confirmed": true
+      },
+      "params": {},
+      "payload_hash": "b8963ba69e8a7fad08620b1e19f907ba372d06e0a34f86ccbb9593072f69524b",
+      "idempotency_key": "f14cf70b2a19fdda8b0a6b8cfee7fd218cab427262b2f32ef436dcca7683a489",
+      "started_at": "2026-10-28T09:38:40.522001+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:40.665397+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Entry marked as checked",
+        "request_id": "4f53a790-2568-444b-80c8-b18b8ec3e00d"
+      }
+    },
+    "journey2_release_40": {
+      "op_key": "journey2_release_40",
+      "base_op": "journey2_release_40",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/supplier-settlements/bills/c33715cf-477c-438b-b13c-fad803e7b13b/retention",
+      "request": {
+        "effective_date": "2026-04-05",
+        "amount": 40,
+        "reason": "release part retention for chain"
+      },
+      "params": {},
+      "payload_hash": "5dcfb56307d7a1805fedf23777642e0cd87a21489d70e943330c14bbcbbc9afc",
+      "idempotency_key": "c4e86ac0a27e5fd14eea9e87be5214bbf39c66c86aecfa5cce7598dc1b159fad",
+      "started_at": "2026-10-28T09:38:40.666294+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:40.762981+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Retention updated; invoice requires rechecking",
+        "event": {
+          "effective_date": "2026-04-05",
+          "amount": 40.0,
+          "reason": "release part retention for chain",
+          "id": "f74bf4d5-441c-44f3-9705-5577c2c99dae",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+          "bill_no": "BILL00002/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "event_type": "release",
+          "reverses_event_id": null,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:40.722395+00:00"
+        }
+      }
+    },
+    "journey2_pay_40": {
+      "op_key": "journey2_pay_40",
+      "base_op": "journey2_pay_40",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/payments",
+      "request": {
+        "payment_date": "2026-04-06",
+        "payment_type": "supplier",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "is_cash": false,
+        "amount": 40,
+        "allocations": [
+          {
+            "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+            "amount": 40,
+            "allocation_date": "2026-04-06"
+          }
+        ],
+        "bill_references": [
+          "c33715cf-477c-438b-b13c-fad803e7b13b"
+        ],
+        "remarks": "FULL175-B2-PAY-40"
+      },
+      "params": {},
+      "payload_hash": "deff56314e373832910a57fdb1258127229c4a0f634e07c0c9b2c230dc88808f",
+      "idempotency_key": "555e26dcb7e949cfe01845338377ad793c32f3df51d0e3984bfe92d46d90f145",
+      "started_at": "2026-10-28T09:38:40.842366+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:40.942078+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment created",
+        "payment": {
+          "id": "5e8a5856-f9d8-45b7-97bd-b9b5c59ce614",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00007/2026-27",
+          "payment_date": "2026-04-06",
+          "payment_type": "supplier",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "party_type": "supplier",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 40.0,
+          "reference_no": null,
+          "bill_references": [
+            "c33715cf-477c-438b-b13c-fad803e7b13b"
+          ],
+          "remarks": "FULL175-B2-PAY-40",
+          "attachments": [],
+          "checked_status": "unchecked",
+          "source_module": null,
+          "source_loan_id": null,
+          "source_salary_slip_id": null,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:38:40.893453+00:00",
+          "updated_at": "2026-10-28T09:38:40.893453+00:00",
+          "allocations": [
+            {
+              "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+              "bill_no": "BILL00002/2026-27",
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "amount": 40.0,
+              "allocation_date": "2026-04-06"
+            }
+          ],
+          "cost_basis": "liability_settlement"
+        }
+      }
+    },
+    "check_open_bill_c33715cf__r2": {
+      "op_key": "check_open_bill_c33715cf__r2",
+      "base_op": "check_open_bill_c33715cf",
+      "revision": 2,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/open",
+      "request": {
+        "page_session_id": "full175-88e5f89246"
+      },
+      "params": {},
+      "payload_hash": "e253073537f785136b7fce2bf6a57f71a7fa2ae92a3be23f3145764785deb66e",
+      "idempotency_key": "293ab1e94d9e7090c7a6891e6deb64e295c62358307f2ca78ed4785d8fc5a83c",
+      "started_at": "2026-10-28T09:38:41.008466+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:38:41.087370+00:00",
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T09:38:41.056433+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      }
+    },
+    "journey2_withholding_remit_20": {
+      "op_key": "journey2_withholding_remit_20",
+      "base_op": "journey2_withholding_remit_20",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/supplier-settlements/bills/c33715cf-477c-438b-b13c-fad803e7b13b/withholding-remittances",
+      "request": {
+        "effective_date": "2026-04-07",
+        "amount": 20,
+        "reason": "withholding remittance full175",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "reference": "FULL175-TAX-REM-20"
+      },
+      "params": {},
+      "payload_hash": "46389ec4c4be948be1f469363d0bcde2b6ce016d813aaec46c8770ee6783c3cd",
+      "idempotency_key": "df95a5d044f4783f091ea18cab74c2f1f6cc34f2c5420af3023d3363490e33d3",
+      "started_at": "2026-10-28T09:39:12.088493+00:00",
+      "status": "failed",
+      "finished_at": "2026-10-28T09:39:12.186364+00:00",
+      "status_code": 409,
+      "response": {
+        "detail": "Check the invoice before remitting its withholding"
+      }
+    },
+    "check_open_bill_d1605084_c1": {
+      "op_key": "check_open_bill_d1605084_c1",
+      "base_op": "check_open_bill_d1605084_c1",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/d1605084-be00-4865-b5e1-fe364cfc011c/open",
+      "request": {
+        "page_session_id": "full175-6ab7438134"
+      },
+      "params": {},
+      "payload_hash": "9bb7e8684dd9f2f1111495b9e841e3e9f6f08d2d2bd2763dd0ce3ec3cf244066",
+      "idempotency_key": "9721878fd0ddd1c9a1795d320ce19fa8f946edcf5d6b292970d0a9013c7ba53c",
+      "started_at": "2026-10-28T09:39:46.000902+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:39:46.079415+00:00",
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T09:39:46.047628+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      }
+    },
+    "check_verify_bill_d1605084_c1": {
+      "op_key": "check_verify_bill_d1605084_c1",
+      "base_op": "check_verify_bill_d1605084_c1",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/d1605084-be00-4865-b5e1-fe364cfc011c/verify",
+      "request": {
+        "checked_status": "checked",
+        "comment": "full175 procurement_stock verification",
+        "checkbox_confirmed": true
+      },
+      "params": {},
+      "payload_hash": "b8963ba69e8a7fad08620b1e19f907ba372d06e0a34f86ccbb9593072f69524b",
+      "idempotency_key": "0fb5ecb3cc1a8617a540d0c5f8a8c49e3855c2cef84fc20dbb1f00339f1ffc84",
+      "started_at": "2026-10-28T09:40:17.080533+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:17.177439+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Entry marked as checked",
+        "request_id": "26ed5bc1-15ba-4189-b912-e38f0d54ad21"
+      }
+    },
+    "guard_duplicate_item_name_unit__r2": {
+      "op_key": "guard_duplicate_item_name_unit__r2",
+      "base_op": "guard_duplicate_item_name_unit",
+      "revision": 2,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Cement",
+        "code": "F175DUPE454",
+        "unit": "bag"
+      },
+      "params": {},
+      "payload_hash": "638ce6014494a3716ddd5b4d25b75139beb4a96280845395eeee2f221406e42f",
+      "idempotency_key": "8d20d9b219f1a32f1df911a3ce3d2129353a7f61489700abdc19f68fb8cbd39a",
+      "started_at": "2026-10-28T09:40:17.484949+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:17.564714+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "8e146331-b08a-401f-a8ca-3a12c5ffb081",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Cement",
+          "name_lower": "full175 cement",
+          "code": "F175DUPE454",
+          "unit": "bag",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:17.531727+00:00",
+          "updated_at": "2026-10-28T09:40:17.531733+00:00"
+        }
+      }
+    },
+    "journey2_update_bill_retention_withholding__r2": {
+      "op_key": "journey2_update_bill_retention_withholding__r2",
+      "base_op": "journey2_update_bill_retention_withholding",
+      "revision": 2,
+      "method": "PUT",
+      "path": "/api/bills/c33715cf-477c-438b-b13c-fad803e7b13b",
+      "request": {
+        "bill_date": "2026-03-20",
+        "bill_type": "supplier_bill",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_type": "supplier",
+        "source_challan_id": "7630e7f8-1d81-4195-a808-74b3df82f27a",
+        "line_items": [
+          {
+            "correction_reason": null,
+            "item_id": "2f381fa6-d1cc-48b0-9df4-f643e478cb75",
+            "track_inventory": true,
+            "item_name": "Full175 Aggregate",
+            "description": null,
+            "unit": "u175kg",
+            "quantity": 50.0,
+            "rate": 20.0,
+            "amount": 1000.0,
+            "tax_percent": 0.0,
+            "tax_amount": 0.0,
+            "total_amount": 1000.0,
+            "wp_stage_id": null
+          }
+        ],
+        "subtotal": 1000,
+        "discount_type": "flat",
+        "discount_value": 0,
+        "discount_amount": 0,
+        "transport_charge": 0,
+        "labour_charge": 0,
+        "other_charge": 0,
+        "gst_percent": 0,
+        "gst_amount": 0,
+        "tax_amount": 0,
+        "total_amount": 1000,
+        "grand_total": 1000,
+        "due_date": "2026-04-10",
+        "retention_amount": 100,
+        "withholding_amount": 20,
+        "remarks": "FULL175-BILL2-1000-W20-R100"
+      },
+      "params": {},
+      "payload_hash": "986a2ab0a7a4de7297d8f7f40e8a5ba0d4265c14473ba0ff3dccb3e9d27a69c0",
+      "idempotency_key": "5ce0668d7f7941152a524c6cc829f19aaa4d685bec94fee808411a328f239ac7",
+      "started_at": "2026-10-28T09:40:17.889720+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:17.973069+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Bill updated"
+      }
+    },
+    "check_open_bill_c33715cf_c1": {
+      "op_key": "check_open_bill_c33715cf_c1",
+      "base_op": "check_open_bill_c33715cf_c1",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/open",
+      "request": {
+        "page_session_id": "full175-85d5db6345"
+      },
+      "params": {},
+      "payload_hash": "dcd5d23b91d179ea102e994f31c06c8c885c634e46db96a73c13805ad733655f",
+      "idempotency_key": "8ed879683fff4731614a1c92f9effd65a154d3734c68182feca4ff64d24b0cb5",
+      "started_at": "2026-10-28T09:40:18.226296+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:18.300933+00:00",
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T09:40:18.270578+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      }
+    },
+    "check_verify_bill_c33715cf_c1": {
+      "op_key": "check_verify_bill_c33715cf_c1",
+      "base_op": "check_verify_bill_c33715cf_c1",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/verify",
+      "request": {
+        "checked_status": "checked",
+        "comment": "full175 procurement_stock verification",
+        "checkbox_confirmed": true
+      },
+      "params": {},
+      "payload_hash": "b8963ba69e8a7fad08620b1e19f907ba372d06e0a34f86ccbb9593072f69524b",
+      "idempotency_key": "e54bb0553c1c46f9333333b8f4e2111e6e5f6bd313f4dbeedd83dfcf1d49fa48",
+      "started_at": "2026-10-28T09:40:49.302107+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:49.447180+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Entry marked as checked",
+        "request_id": "f723de78-81b5-45bd-a763-3f2af3295ef8"
+      }
+    },
+    "journey2_withholding_remit_20__r2": {
+      "op_key": "journey2_withholding_remit_20__r2",
+      "base_op": "journey2_withholding_remit_20",
+      "revision": 2,
+      "method": "POST",
+      "path": "/api/supplier-settlements/bills/c33715cf-477c-438b-b13c-fad803e7b13b/withholding-remittances",
+      "request": {
+        "effective_date": "2026-04-07",
+        "amount": 20,
+        "reason": "withholding remittance full175",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "reference": "FULL175-TAX-REM-20"
+      },
+      "params": {},
+      "payload_hash": "46389ec4c4be948be1f469363d0bcde2b6ce016d813aaec46c8770ee6783c3cd",
+      "idempotency_key": "121596b99955aa0b710b9be0d398a14ffda99c543e5142007a2cae80496de009",
+      "started_at": "2026-10-28T09:40:49.579803+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:49.681412+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Withholding remitted once; invoice requires rechecking",
+        "remittance": {
+          "id": "28e7ed63-49ec-4b7c-890a-fb3c5162e87b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "bill_id": "c33715cf-477c-438b-b13c-fad803e7b13b",
+          "bill_no": "BILL00002/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "remittance_date": "2026-04-07",
+          "amount": 20.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reference": "FULL175-TAX-REM-20",
+          "reason": "withholding remittance full175",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:49.631669+00:00"
+        }
+      }
+    },
+    "stock_consume_30": {
+      "op_key": "stock_consume_30",
+      "base_op": "stock_consume_30",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/inventory/consumption",
+      "request": {
+        "consumption_date": "2026-03-12",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "items": [
+          {
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "item_name": "Full175 Cement",
+            "unit": "bag",
+            "quantity": 30
+          }
+        ],
+        "work_description": "full175 usage",
+        "remarks": "FULL175-CONSUME-30"
+      },
+      "params": {},
+      "payload_hash": "cc47161b8e2fade8d6a7b01bf763e2c18c0d776bfd768edd09dbda6162a3273e",
+      "idempotency_key": "48f748732727262969215b1520d18a444b6561144e15aba9073bf79aae616613",
+      "started_at": "2026-10-28T09:40:50.092784+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:50.199758+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Consumption posted at actual issue cost",
+        "consumption": {
+          "id": "a9ac5323-44f3-4e0d-98e6-fb0e75d0adf0",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00001/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "consumption",
+          "txn_date": "2026-03-12",
+          "items": [
+            {
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "item_name": "Full175 Cement",
+              "unit": "bag",
+              "quantity": 30.0,
+              "source_wp_stage_id": null,
+              "rate": 10.0,
+              "amount": 300.0,
+              "wp_stage_id": null,
+              "stock_wp_stage_id": null
+            }
+          ],
+          "total_amount": 300.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:50.146238+00:00",
+          "updated_at": "2026-10-28T09:40:50.146238+00:00",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "issued_to": null,
+          "work_description": "full175 usage",
+          "remarks": "FULL175-CONSUME-30"
+        }
+      }
+    },
+    "stock_return_5": {
+      "op_key": "stock_return_5",
+      "base_op": "stock_return_5",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/inventory/consumptions/a9ac5323-44f3-4e0d-98e6-fb0e75d0adf0/return",
+      "request": {
+        "return_date": "2026-03-13",
+        "reason": "unused bags",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 5
+          }
+        ]
+      },
+      "params": {},
+      "payload_hash": "2d1c6752f7a5dcaaf758d5e4818a7df19196b90a747663586d07ae06e9f0f03d",
+      "idempotency_key": "088f8874ccb466ba65b47214d13d40a618c4bbee72c9bb9434804e7ed36fd381",
+      "started_at": "2026-10-28T09:40:50.200931+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:50.314665+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Unused material returned at original issue cost",
+        "return": {
+          "id": "357d6a28-8f1d-4905-8d56-5150db826496",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00001/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "return_in",
+          "txn_date": "2026-03-13",
+          "items": [
+            {
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "item_name": "Full175 Cement",
+              "unit": "bag",
+              "quantity": 5.0,
+              "source_wp_stage_id": null,
+              "rate": 10.0,
+              "amount": 50.0,
+              "wp_stage_id": null,
+              "stock_wp_stage_id": null,
+              "source_line_index": 0
+            }
+          ],
+          "total_amount": 50.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:50.262340+00:00",
+          "updated_at": "2026-10-28T09:40:50.262340+00:00",
+          "source_consumption_id": "a9ac5323-44f3-4e0d-98e6-fb0e75d0adf0",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "remarks": "unused bags"
+        }
+      }
+    },
+    "stock_transfer_create_20": {
+      "op_key": "stock_transfer_create_20",
+      "base_op": "stock_transfer_create_20",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/site-transfers",
+      "request": {
+        "transfer_date": "2026-03-15",
+        "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "line_items": [
+          {
+            "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+            "item_name": "Full175 Cement",
+            "unit": "bag",
+            "quantity": 20
+          }
+        ],
+        "remarks": "FULL175-TRF-20"
+      },
+      "params": {},
+      "payload_hash": "3be6491cadf4fc671767d67b1c60fc5a82dbcda126d78800be0e521ada18e5a9",
+      "idempotency_key": "704acfe5abf4ce324a31e3bbab648679b0dd458edf406274d5e238635f232a83",
+      "started_at": "2026-10-28T09:40:50.376817+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:50.472238+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Transfer requested; no stock moved yet",
+        "transfer": {
+          "id": "ff9ca553-f423-4045-868a-608410dff69a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "transfer_no": "ST00001/2026-27",
+          "transfer_date": "2026-03-15",
+          "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "line_items": [
+            {
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "item_name": "Full175 Cement",
+              "unit": "bag",
+              "quantity": 20.0,
+              "base_rate": 0,
+              "final_rate": 0,
+              "rate": 0,
+              "amount": 0,
+              "adjustment_type": "none",
+              "adjustment_pct": 0,
+              "source_wp_stage_id": null,
+              "wp_stage_id": null,
+              "base_rate_source": null,
+              "final_rate_source": "auto_adjusted"
+            }
+          ],
+          "remarks": "FULL175-TRF-20",
+          "vehicle_no": null,
+          "source_site_name": "Full175 Site A",
+          "destination_site_name": "Full175 Site B",
+          "document_type": "site_to_site",
+          "status": "requested",
+          "checked_status": "unchecked",
+          "total_amount": 0,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:50.427246+00:00",
+          "updated_at": "2026-10-28T09:40:50.427251+00:00",
+          "financial_effect": "none",
+          "receipts": [],
+          "returns": []
+        }
+      }
+    },
+    "stock_transfer_approve": {
+      "op_key": "stock_transfer_approve",
+      "base_op": "stock_transfer_approve",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/site-transfers/ff9ca553-f423-4045-868a-608410dff69a/approve",
+      "request": {},
+      "params": {},
+      "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "idempotency_key": "d370093956199a70d5e1f0bc33d93e854580906edafd9dea2484f31901afec37",
+      "started_at": "2026-10-28T09:40:50.473515+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:50.552996+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Transfer approved"
+      }
+    },
+    "stock_transfer_dispatch": {
+      "op_key": "stock_transfer_dispatch",
+      "base_op": "stock_transfer_dispatch",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/site-transfers/ff9ca553-f423-4045-868a-608410dff69a/dispatch",
+      "request": {},
+      "params": {},
+      "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "idempotency_key": "42141b73c95b8d153d033a72b1934a2005ac89ce64497cb856024d62c5fbee45",
+      "started_at": "2026-10-28T09:40:50.554318+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:50.655628+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Dispatched at carrying value; goods are in transit",
+        "challan_no": "CH00002/2026-27"
+      }
+    },
+    "stock_transfer_receive_15": {
+      "op_key": "stock_transfer_receive_15",
+      "base_op": "stock_transfer_receive_15",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/site-transfers/ff9ca553-f423-4045-868a-608410dff69a/receive",
+      "request": {
+        "receipt_date": "2026-03-16",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 15,
+            "disputed_quantity": 0
+          }
+        ]
+      },
+      "params": {},
+      "payload_hash": "e22a0f0ab150a0ff5045b80a4d7f813e3bec08c94bf6f6ef1791e2e38a13b07e",
+      "idempotency_key": "9272e117f9544a6e7812bc1da17c22b55669303e4a6cfa9c1de4164076423059",
+      "started_at": "2026-10-28T09:40:50.784226+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:50.878153+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Cargo movement recorded; no supplier bill or company income created",
+        "movement": {
+          "id": "d3414ae9-c29d-4d6f-81d6-aa0b0982545c",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00001/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "txn_type": "transfer_in",
+          "txn_date": "2026-03-16",
+          "items": [
+            {
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "item_name": "Full175 Cement",
+              "unit": "bag",
+              "quantity": 15.0,
+              "rate": 10.0,
+              "amount": 150.0,
+              "transfer_line_index": 0,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 150.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:50.831357+00:00",
+          "updated_at": "2026-10-28T09:40:50.831357+00:00",
+          "transfer_id": "ff9ca553-f423-4045-868a-608410dff69a",
+          "movement_kind": "transfer_receipt",
+          "remarks": null
+        },
+        "pending_quantity": 5.0
+      }
+    },
+    "stock_transfer_return_5": {
+      "op_key": "stock_transfer_return_5",
+      "base_op": "stock_transfer_return_5",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/site-transfers/ff9ca553-f423-4045-868a-608410dff69a/return",
+      "request": {
+        "receipt_date": "2026-03-17",
+        "reason": "remaining cargo returned",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 5,
+            "disputed_quantity": 0
+          }
+        ]
+      },
+      "params": {},
+      "payload_hash": "cdbe8027b65b3b7757143ce4a4dd64a82c0bbf378d05b289d79aec3ec033f213",
+      "idempotency_key": "9df453302a4d8e718b752fed2fd5e614e8b084714aaa95acff4fcd6eae31569d",
+      "started_at": "2026-10-28T09:40:51.010118+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:51.100726+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Cargo movement recorded; no supplier bill or company income created",
+        "movement": {
+          "id": "c5e81c03-eb1b-497c-9e3d-8bd5e971e55b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00002/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "return_in",
+          "txn_date": "2026-03-17",
+          "items": [
+            {
+              "item_id": "a8443f8c-b252-4e10-8535-a8f1d155a38b",
+              "item_name": "Full175 Cement",
+              "unit": "bag",
+              "quantity": 5.0,
+              "rate": 10.0,
+              "amount": 50.0,
+              "transfer_line_index": 0,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 50.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:40:51.056950+00:00",
+          "updated_at": "2026-10-28T09:40:51.056950+00:00",
+          "transfer_id": "ff9ca553-f423-4045-868a-608410dff69a",
+          "movement_kind": "in_transit_return",
+          "remarks": "remaining cargo returned"
+        },
+        "pending_quantity": 0.0
+      }
+    },
+    "stock_transfer_close": {
+      "op_key": "stock_transfer_close",
+      "base_op": "stock_transfer_close",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/site-transfers/ff9ca553-f423-4045-868a-608410dff69a/close",
+      "request": {},
+      "params": {},
+      "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "idempotency_key": "3916ed56006572bb845544ee28a11a54e00d5bb47b9cd06400c93945b00a3249",
+      "started_at": "2026-10-28T09:40:51.102147+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:40:51.182306+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Transfer closed; company quantity/value conserved"
+      }
+    },
+    "guard_duplicate_item_name_unit__r3": {
+      "op_key": "guard_duplicate_item_name_unit__r3",
+      "base_op": "guard_duplicate_item_name_unit",
+      "revision": 3,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Cement",
+        "code": "F175DUPE304",
+        "unit": "bag"
+      },
+      "params": {},
+      "payload_hash": "14145471b9f777515cf82607558ef3a1ca01200db411fbd7414df12e80183082",
+      "idempotency_key": "da8464165635c9dbbbdb21a6c9b9a6fecd4d0682ddf4d05a8da885560c2a909f",
+      "started_at": "2026-10-28T09:41:03.744888+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:41:03.844231+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "d63c742e-8ada-4b14-9115-f5b6989c7b1d",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Cement",
+          "name_lower": "full175 cement",
+          "code": "F175DUPE304",
+          "unit": "bag",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:41:03.807654+00:00",
+          "updated_at": "2026-10-28T09:41:03.807660+00:00"
+        }
+      }
+    },
+    "check_open_bill_c33715cf_c2": {
+      "op_key": "check_open_bill_c33715cf_c2",
+      "base_op": "check_open_bill_c33715cf_c2",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/open",
+      "request": {
+        "page_session_id": "full175-aabcd513b5"
+      },
+      "params": {},
+      "payload_hash": "aa28fdc1d1602c37a4d3e4256ef85867924675d57fff0444d61d9754b53166f1",
+      "idempotency_key": "c1349661dba12994d457c0fbfaaeb6851fb3bcf90e81bf56956d92cd21cd38c2",
+      "started_at": "2026-10-28T09:41:04.494610+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:41:04.575346+00:00",
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T09:41:04.541121+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      }
+    },
+    "check_verify_bill_c33715cf_c2": {
+      "op_key": "check_verify_bill_c33715cf_c2",
+      "base_op": "check_verify_bill_c33715cf_c2",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/checking/bills/c33715cf-477c-438b-b13c-fad803e7b13b/verify",
+      "request": {
+        "checked_status": "checked",
+        "comment": "full175 procurement_stock verification",
+        "checkbox_confirmed": true
+      },
+      "params": {},
+      "payload_hash": "b8963ba69e8a7fad08620b1e19f907ba372d06e0a34f86ccbb9593072f69524b",
+      "idempotency_key": "013af288abad88de776ed1f89a4c9671802d2218f584feef3bb52529e0580741",
+      "started_at": "2026-10-28T09:41:35.576898+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:41:35.673815+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Entry marked as checked",
+        "request_id": "dbb8bf69-33eb-4597-b5de-f029294c6063"
+      }
+    },
+    "guard_duplicate_item_name_unit__r4": {
+      "op_key": "guard_duplicate_item_name_unit__r4",
+      "base_op": "guard_duplicate_item_name_unit",
+      "revision": 4,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Cement",
+        "code": "F175DUP9D3D",
+        "unit": "bag"
+      },
+      "params": {},
+      "payload_hash": "f9ced2f64ee333b719011a8e65c58c2be3d59014e0a91e23f744fabab26c37e5",
+      "idempotency_key": "ca5567af96d4c1cbbcc0d8cbaae47144f202f5eb362d049cf36c784c6efb4e0d",
+      "started_at": "2026-10-28T09:41:57.975474+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:41:58.056530+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "c4863709-5c7f-4688-9d61-5561788bc5c1",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Cement",
+          "name_lower": "full175 cement",
+          "code": "F175DUP9D3D",
+          "unit": "bag",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:41:58.023872+00:00",
+          "updated_at": "2026-10-28T09:41:58.023877+00:00"
+        }
+      }
+    },
+    "guard_duplicate_item_name_unit__r5": {
+      "op_key": "guard_duplicate_item_name_unit__r5",
+      "base_op": "guard_duplicate_item_name_unit",
+      "revision": 5,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Cement",
+        "code": "F175DUP3673",
+        "unit": "bag"
+      },
+      "params": {},
+      "payload_hash": "08dbbe5d2dbbb322aadd1d55ffed1c995842a9973cc0d746b7230f5dad1286c1",
+      "idempotency_key": "d1723abc8708a977252b1de27bbd736edd521ad2c95cbcebb1833e0d38eb24a5",
+      "started_at": "2026-10-28T09:43:26.616039+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:43:26.691843+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "7de4ad3d-ef35-4341-814b-1dceaac88160",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Cement",
+          "name_lower": "full175 cement",
+          "code": "F175DUP3673",
+          "unit": "bag",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:43:26.656519+00:00",
+          "updated_at": "2026-10-28T09:43:26.656522+00:00"
+        }
+      }
+    },
+    "guard_duplicate_item_name_unit__r6": {
+      "op_key": "guard_duplicate_item_name_unit__r6",
+      "base_op": "guard_duplicate_item_name_unit",
+      "revision": 6,
+      "method": "POST",
+      "path": "/api/items",
+      "request": {
+        "name": "Full175 Cement",
+        "code": "F175DUP9E8D",
+        "unit": "bag"
+      },
+      "params": {},
+      "payload_hash": "6f3cb0e24cd5bea3428050706421696680d7817deda43b7ce332f30a303551e3",
+      "idempotency_key": "cbebb23b2215ef2029eb0a9199ed3bf497776b916b66a51a0171776f3d1127f6",
+      "started_at": "2026-10-28T09:43:41.294384+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:43:41.374510+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "9af0b71a-d5f5-4dc2-9001-79f4cd6fdf3c",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "Full175 Cement",
+          "name_lower": "full175 cement",
+          "code": "F175DUP9E8D",
+          "unit": "bag",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:43:41.341047+00:00",
+          "updated_at": "2026-10-28T09:43:41.341055+00:00"
+        }
+      }
+    }
+  },
+  "stages": {
+    "procurement_existing_bill": "completed",
+    "procurement_second_journey": "completed_with_po_blocker",
+    "stock_lifecycle": "completed"
+  },
+  "expected": {
+    "bill1": {
+      "as_of_2026_02_28": {
+        "allocated": 880,
+        "retention_held": 100,
+        "payable_now": 40
+      },
+      "as_of_2026_03_31": {
+        "allocated": 960,
+        "retention_held": 60,
+        "payable_now": 0
+      },
+      "original_bank_closing": 40
+    },
+    "bill2": {
+      "as_of_2026_03_31": {
+        "allocated": 880,
+        "retention_held": 100,
+        "payable_now": 0,
+        "withholding_due": 20
+      },
+      "as_of_2026_04_30": {
+        "allocated": 920,
+        "retention_held": 60,
+        "payable_now": 0,
+        "withholding_due": 0
+      },
+      "treasury_closing": 49060
+    },
+    "stock": {
+      "consumption": -30,
+      "return": 5,
+      "transfer_out": 20,
+      "partial_receive": 15,
+      "return_to_source": 5,
+      "company_quantity_conserved": true,
+      "company_value_conserved": true
+    }
+  },
+  "observed": {
+    "bill1_mar": {
+      "invoice_amount": 1020.0,
+      "withholding_amount": 0.0,
+      "party_liability_amount": 1020.0,
+      "retention_amount": 100.0,
+      "retention_released": 40.0,
+      "retention_held": 60.0,
+      "allocated_amount": 960.0,
+      "outstanding_amount": 60.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "bill2_mar": {
+      "invoice_amount": 1000.0,
+      "withholding_amount": 20.0,
+      "party_liability_amount": 980.0,
+      "retention_amount": 100.0,
+      "retention_released": 0,
+      "retention_held": 100.0,
+      "allocated_amount": 880.0,
+      "outstanding_amount": 100.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 0,
+      "withholding_due": 20.0,
+      "closed": false
+    },
+    "bill2_apr": {
+      "invoice_amount": 1000.0,
+      "withholding_amount": 20.0,
+      "party_liability_amount": 980.0,
+      "retention_amount": 100.0,
+      "retention_released": 40.0,
+      "retention_held": 60.0,
+      "allocated_amount": 920.0,
+      "outstanding_amount": 60.0,
+      "payable_now": 0.0,
+      "withholding_remitted": 20.0,
+      "withholding_due": 0.0,
+      "closed": false
+    },
+    "original_bank": {
+      "bank_id": "d3d4dc3a-c1d9-45d5-93be-1b53c7346983",
+      "bank_name": "Full175 Bank",
+      "account_status": "active",
+      "balance_history_status": "posted_sources",
+      "account_no": "175000001",
+      "opening_balance": 0.0,
+      "opening_introduced": 1000.0,
+      "total_debit": 960.0,
+      "total_credit": 0,
+      "closing_balance": 40.0,
+      "transactions": 4,
+      "source_totals": {
+        "payments": {
+          "transactions": 4,
+          "debit": 960.0
+        }
+      }
+    },
+    "treasury_bank": {
+      "bank_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "bank_name": "Full175 Treasury Bank",
+      "account_status": "active",
+      "balance_history_status": "posted_sources",
+      "account_no": "175500001",
+      "opening_balance": 0.0,
+      "opening_introduced": 50000.0,
+      "total_debit": 940.0,
+      "total_credit": 0,
+      "closing_balance": 49060.0,
+      "transactions": 4,
+      "source_totals": {
+        "payments": {
+          "transactions": 3,
+          "debit": 920.0
+        },
+        "bill_withholding_remittances": {
+          "transactions": 1,
+          "debit": 20.0
+        }
+      }
+    },
+    "stock": {
+      "qty_a_start": 60.0,
+      "qty_a_after_use": 60.0,
+      "qty_a_final": 60.0,
+      "qty_b_start": 15.0,
+      "qty_b_final": 15.0,
+      "company_qty_pre_transfer": 75.0,
+      "company_qty_final": 75.0,
+      "company_val_pre_transfer": 750.0,
+      "company_val_final": 750.0
+    }
+  },
+  "oracles": {
+    "double_receipt_prevented": true,
+    "transfer_pending_zero": true,
+    "transfer_carrying_rate_preserved": true
+  },
+  "source_ids": {
+    "office_site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+    "bill_1": "d1605084-be00-4865-b5e1-fe364cfc011c",
+    "bill_2": "c33715cf-477c-438b-b13c-fad803e7b13b",
+    "challan_2": "7630e7f8-1d81-4195-a808-74b3df82f27a",
+    "transfer_1": "ff9ca553-f423-4045-868a-608410dff69a",
+    "consumption_1": "a9ac5323-44f3-4e0d-98e6-fb0e75d0adf0",
+    "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+  },
+  "blockers": [
+    {
+      "stage": "purchase_order",
+      "issue": "Native purchase-order API route is unavailable (/api/purchase-orders)",
+      "status_code": 404
+    }
+  ],
+  "issues": [
+    "Duplicate item name+unit was accepted; expected uniqueness guard rejection"
+  ],
+  "check_cycles": {
+    "d1605084-be00-4865-b5e1-fe364cfc011c": 1,
+    "c33715cf-477c-438b-b13c-fad803e7b13b": 2
+  },
+  "final_state": {
+    "completed_operation_count": 36,
+    "failed_operation_count": 0,
+    "incomplete_stages": [
+      "purchase_order"
+    ]
+  }
+}

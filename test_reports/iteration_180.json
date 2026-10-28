@@ -1,0 +1,56 @@
+{
+  "summary": "Completed FU1750 native work-programme lifecycle via APIs and verified W01-W10 with nonzero plan/actual/cost outputs.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "/api/work-programme/stages/{stage_id}/achieved-monthly",
+        "issue": "422 if payload uses month/achieved_qty shape; endpoint strictly requires cells[{month_no, achieved_pct}] model."
+      },
+      {
+        "endpoint": "/api/inventory/consumption",
+        "issue": "409 occurs when consuming against a WP stage with no stage-tagged stock; request must pass source_wp_stage_id=null and wp_stage_id=target stage for stage-attributed consumption from unassigned stock."
+      },
+      {
+        "endpoint": "/api/work-programme/materials/recalc-executed",
+        "issue": "Requires query param site_id; missing it causes request failure in native flow."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/full175/work_operations.py",
+    "/app/test_reports/full175/work_operations.json",
+    "/app/test_reports/full175/work_operations_journal.json",
+    "/app/test_reports/pytest/work_operations.xml"
+  ],
+  "action_items": [
+    "Keep using achieved-monthly cells payload shape for all FU1750 WP updates.",
+    "For stage-attributed issues from unassigned stock, include source_wp_stage_id explicitly in consumption lines.",
+    "Preserve site_id param on recalc-executed calls in future campaign steps."
+  ],
+  "critical_code_review_comments": [
+    "Work-programme and WP-report routes use strict Pydantic schemas; small payload-shape deviations fail hard and should be guarded by client-side request builders.",
+    "Consumption flow is stage-source sensitive; without explicit source stage intent, valid site stock may still be rejected by design."
+  ],
+  "updated_files": [
+    "/app/tests/full175/work_operations.py",
+    "/app/test_reports/full175/work_operations.json",
+    "/app/test_reports/full175/work_operations_journal.json",
+    "/app/test_reports/pytest/work_operations.xml",
+    "/app/test_reports/iteration_180.json"
+  ],
+  "success_rate": {
+    "backend": "100%",
+    "frontend": "100% (load precheck only)"
+  },
+  "seed_data_creation": "Created FU1750 stage 'F175 WP Stage Main' and WP stage material plan via normal APIs only (no DB writes).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "FU1750 WP lifecycle is now present with nonzero W01-W10 outputs. Reuse operation keys in /app/test_reports/full175/work_operations.json for idempotent continuation. Avoid old failed op keys wp_stage_achieved_m3 and wp_stage_consumption_3bags; superseded by wp_stage_achieved_cells_3_4 and wp_stage_consumption_3bags_from_unassigned.",
+  "rca of the issue": "Initial failures were contract mismatches, not backend crashes: (1) achieved-monthly expects cells[] payload, (2) consumption validates stock at source stage and rejected when stage had no staged stock, (3) recalc-executed requires site_id. After switching to exact native contracts, lifecycle and W01-W10 verification passed."
+}

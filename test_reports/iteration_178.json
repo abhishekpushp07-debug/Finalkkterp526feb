@@ -1,0 +1,40 @@
+{
+  "summary": "Resumed and completed FU1750 payroll/cash/roles verification via /app/tests/full175/payroll_cash_roles.py with paced cached auth sessions and validated the new roznamcha expense reversal flow end-to-end.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/full175/payroll_cash_roles.py",
+    "/app/test_reports/full175/payroll_cash_roles.json",
+    "/app/test_reports/pytest/iteration178_payroll_cash_roles.xml"
+  ],
+  "action_items": [
+    "Continue next planned finance/P2/govt/WP stages from FU1750 artifacts; this run intentionally focused on payroll/cash/roles + expense reversal fix verification.",
+    "Optional hygiene: register pytest mark 'full175' to remove PytestUnknownMarkWarning."
+  ],
+  "critical_code_review_comments": [
+    "Reversal command wiring is active: POST /api/source-actions/roznamcha_expenses/{id} with action=reverse_expense now creates linked CREDIT entry + negative expense contra and preserves original source facts.",
+    "Guard behavior validated as expected: 50%+50.01% allocation request is correctly rejected (100.01%), while 50%+50% yields 100.01 rupee split in payroll site_costs (50.00 + 50.01).",
+    "Prior false blockers were corrected in tests only: no frontend-route expectation on /salary-v2 or /loans-v2, and no PO-mandatory bug classification in this scope."
+  ],
+  "updated_files": [
+    "/app/tests/full175/payroll_cash_roles.py",
+    "/app/test_reports/full175/payroll_cash_roles.json",
+    "/app/test_reports/iteration_178.json"
+  ],
+  "success_rate": {
+    "backend": "100% (1/1 targeted FU1750 regression passed)",
+    "frontend": "100% (root/login screen smoke-loaded, no page error selectors found)"
+  },
+  "seed_data_creation": "No direct DB seeding. Used native APIs only; added runtime probe records (wallet adjustment/expense/reversal) inside FU1750 for deterministic reversal assertions.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/test_reports/full175/payroll_cash_roles.json latest state. Verified reversal invariants include: earlier-date 409 no-effect, partial-amount 409, same Idempotency-Key stable replay (no extra cash), different key duplicate 409, contra reversal 409, read-only/cross-scope actor 403, action_options available only on unreversed positive source then removed after reversal.",
+  "rca of the issue": "Main prior blockers were test-side: stale assumption that roznamcha expense reversal was unsupported and direct repeated logins risking auth lock. Updated test now uses cached paced auth_session_helper and validates the shipped reversal implementation without patching app logic."
+}

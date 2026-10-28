@@ -2,17 +2,34 @@
 WP Reports — EXACT 10 reports as specified
 5 Stock + 2 Timely Execution + 3 Material Consumption
 """
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from typing import Optional
 from deps import db, get_current_user
+from transaction_queries import assert_site_access
 
-router = APIRouter(prefix="/api/wp-reports", tags=["WP Reports"])
+
+async def _enforce_wp_scope(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    if site_id is not None:
+        assert_site_access(user, site_id)
+
+
+router = APIRouter(prefix="/api/wp-reports", tags=["WP Reports"], dependencies=[Depends(_enforce_wp_scope)])
 
 
 def _safe_div(a, b): return round(a / b, 4) if b and b != 0 else 0
 
 
+def _stock_totals(rows):
+    totals = {}
+    for row in rows:
+        name = row.get("item_name", "")
+        totals[name] = totals.get(name, 0) + row.get("quantity", 0)
+    return totals
+
+
 async def _get_wp_data(cid, site_id):
+    if not await db.sites.find_one({"company_id": cid, "id": site_id}, {"_id": 0, "id": 1}):
+        raise HTTPException(404, "Site not found in this company")
     stages = await db.wp_stage.find({"company_id": cid, "site_id": site_id, "is_active": True}, {"_id": 0}).sort("seq_no", 1).to_list(500)
     plans = await db.wp_stage_plan_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     achieved = await db.wp_stage_achieved_monthly.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
@@ -77,15 +94,16 @@ async def s1_stock_vs_planned(site_id: str, user: dict = Depends(get_current_use
     for item, need in item_need.items():
         stock = stock_map.get(item, 0)
         executed = exec_map.get(item, 0)
-        remaining = need["target_total"] - executed
+        remaining = max(0, need["target_total"] - executed)
         short_excess = round(stock - remaining, 3)
-        days_cover = round(stock / (remaining / 30), 0) if remaining > 0 else 999
+        days_cover = None
         rows.append({
             "item_name": item, "uom": need["uom"],
             "current_stock": round(stock, 3), "planned_requirement": round(need["planned_total"], 3),
             "target_requirement": round(need["target_total"], 3), "executed_so_far": round(executed, 3),
             "remaining_need": round(max(0, remaining), 3), "short_excess": short_excess,
-            "days_cover": min(days_cover, 999),
+            "days_cover": days_cover,
+            "coverage_basis": "Daily consumption rate not recorded; target coverage is shown separately",
             "status": "Excess" if short_excess > 0 else "Short" if short_excess < 0 else "OK",
         })
     rows.sort(key=lambda x: x["short_excess"])
@@ -97,7 +115,7 @@ async def s2_upcoming_need(site_id: str, window_months: int = 3, user: dict = De
     """S2: Next 30/60/90 day material need vs stock."""
     cid = user["company_id"]
     d = await _get_wp_data(cid, site_id)
-    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
+    stock_map = _stock_totals(d["stocks"])
     # Calculate need for next N months based on planned% and target qty
     config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
     plan_by_stage = {}
@@ -122,9 +140,9 @@ async def s2_upcoming_need(site_id: str, window_months: int = 3, user: dict = De
         stock = stock_map.get(item, 0)
         net = round(stock - data["need"], 3)
         rows.append({"item_name": item, "uom": data["uom"], "need_next_window": round(data["need"], 3),
-                      "current_stock": round(stock, 3), "net_short": net,
+                      "current_stock": round(stock, 3), "net_short": max(0, -net), "surplus": max(0, net),
                       "action": "Procure" if net < 0 else "OK"})
-    rows.sort(key=lambda x: x["net_short"])
+    rows.sort(key=lambda x: x["net_short"], reverse=True)
     return {"report_name": f"S2: Next {window_months*30} Day Need vs Stock", "window_months": window_months, "data": rows}
 
 
@@ -133,7 +151,7 @@ async def s3_availability_risk(site_id: str, user: dict = Depends(get_current_us
     """S3: Stage-wise material availability risk."""
     cid = user["company_id"]
     d = await _get_wp_data(cid, site_id)
-    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
+    stock_map = _stock_totals(d["stocks"])
     exec_map = {}
     for e in d["executed"]:
         exec_map.setdefault(e["stage_id"], {}).setdefault(e.get("item_name", ""), 0)
@@ -157,12 +175,12 @@ async def s3_availability_risk(site_id: str, user: dict = Depends(get_current_us
 
 
 @router.get("/S4-movement-variance")
-async def s4_movement_variance(site_id: str, user: dict = Depends(get_current_user)):
+async def s4_movement_variance(site_id: str, user: dict = Depends(get_current_user), date_from: Optional[str] = None, date_to: Optional[str] = None):
     """S4: Stock movement vs plan variance (monthly)."""
     cid = user["company_id"]
     d = await _get_wp_data(cid, site_id)
     config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
-    total_months = config["total_months"] if config else 18
+    total_months = config["total_months"] if config else (18 if d["materials"] or d["plans"] else 0)
     plan_by_stage = {}
     for p in d["plans"]:
         plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
@@ -176,24 +194,22 @@ async def s4_movement_variance(site_id: str, user: dict = Depends(get_current_us
             planned_cost += mat.get("target_amt", 0) * pct / 100
         monthly[m_no] = {"month": m_no, "planned_consumption": round(planned_cost, 2), "actual_consumption": 0}
     # Actual from stock_transactions by month
-    txns = await db.stock_transactions.find({"company_id": cid, "site_id": site_id}, {"_id": 0, "txn_date": 1, "items": 1}).to_list(None)
-    for txn in txns:
-        date = txn.get("txn_date", "")
-        try:
-            month = int(date[5:7]) if date else 0
-        except Exception:
-            month = 0
-        for ti in txn.get("items", []):
-            amt = abs(ti.get("quantity", 0)) * ti.get("rate", 0)
-            if month in monthly:
-                monthly[month]["actual_consumption"] += amt
+    from wp_report_movements import monthly_consumption, selected_month
+    for month, actual in (await monthly_consumption(cid, site_id, config, date_from, date_to)).items():
+        if month in monthly:
+            monthly[month]["actual_consumption"] = actual["amount"]
+            monthly[month]["source_ids"] = actual["source_ids"]
     rows = []
     for m_no in range(1, total_months + 1):
+        if not selected_month(m_no, config, date_from, date_to):
+            continue
         r = monthly.get(m_no, {"month": m_no, "planned_consumption": 0, "actual_consumption": 0})
         r["actual_consumption"] = round(r["actual_consumption"], 2)
         r["variance"] = round(r["actual_consumption"] - r["planned_consumption"], 2)
         rows.append(r)
-    return {"report_name": "S4: Stock Movement vs Plan Variance (Monthly)", "data": rows}
+    return {"report_name": "S4: Stock Movement vs Plan Variance (Monthly)", "data": rows,
+            "basis": "Whole-month targets; actual consumption within selected source dates",
+            "period": {"from": date_from, "to": date_to}}
 
 
 @router.get("/S5-excess-stock")
@@ -201,7 +217,7 @@ async def s5_excess_stock(site_id: str, user: dict = Depends(get_current_user)):
     """S5: Excess/dead stock vs plan."""
     cid = user["company_id"]
     d = await _get_wp_data(cid, site_id)
-    stock_map = {s.get("item_name", ""): s.get("quantity", 0) for s in d["stocks"]}
+    stock_map = _stock_totals(d["stocks"])
     # Total future need per item
     exec_map = {}
     for e in d["executed"]:
@@ -210,7 +226,9 @@ async def s5_excess_stock(site_id: str, user: dict = Depends(get_current_user)):
     item_need = {}
     for m in d["materials"]:
         k = m.get("item_name", "")
-        item_need[k] = item_need.get(k, 0) + m.get("target_qty", 0) - exec_map.get(k, 0)
+        item_need[k] = item_need.get(k, 0) + m.get("target_qty", 0)
+    for item in item_need:
+        item_need[item] -= exec_map.get(item, 0)
     rows = []
     for item, stock_qty in stock_map.items():
         future_need = max(0, item_need.get(item, 0))
@@ -322,12 +340,12 @@ async def m2_material_by_stage(site_id: str, item_name: Optional[str] = None, us
 
 
 @router.get("/M3-monthly-trend")
-async def m3_monthly_trend(site_id: str, user: dict = Depends(get_current_user)):
+async def m3_monthly_trend(site_id: str, user: dict = Depends(get_current_user), date_from: Optional[str] = None, date_to: Optional[str] = None):
     """M3: Monthly consumption trend vs target."""
     cid = user["company_id"]
     d = await _get_wp_data(cid, site_id)
     config = await db.wp_site_config.find_one({"company_id": cid, "site_id": site_id}, {"_id": 0})
-    total_months = config["total_months"] if config else 18
+    total_months = config["total_months"] if config else (18 if d["materials"] or d["plans"] else 0)
     plan_by_stage = {}
     for p in d["plans"]:
         plan_by_stage.setdefault(p["stage_id"], {})[p["month_no"]] = p.get("planned_pct", 0)
@@ -341,21 +359,22 @@ async def m3_monthly_trend(site_id: str, user: dict = Depends(get_current_user))
             target_amt += mat.get("target_amt", 0) * pct / 100
         monthly[m_no] = {"month": m_no, "target_consumption": round(target_amt, 2), "executed_consumption": 0}
     # Executed by month from exec records
-    for e in d["executed"]:
-        date = e.get("as_of_date", "")
-        try:
-            month = int(date[5:7]) if date else 0
-        except Exception:
-            month = 0
+    from wp_report_movements import monthly_consumption, selected_month
+    for month, actual in (await monthly_consumption(cid, site_id, config, date_from, date_to)).items():
         if month in monthly:
-            monthly[month]["executed_consumption"] += e.get("executed_amt", 0)
+            monthly[month]["executed_consumption"] = actual["amount"]
+            monthly[month]["source_ids"] = actual["source_ids"]
     rows = []
     for m_no in range(1, total_months + 1):
+        if not selected_month(m_no, config, date_from, date_to):
+            continue
         r = monthly[m_no]
         r["executed_consumption"] = round(r["executed_consumption"], 2)
         r["variance"] = round(r["executed_consumption"] - r["target_consumption"], 2)
         rows.append(r)
-    return {"report_name": "M3: Monthly Consumption Trend vs Target", "data": rows}
+    return {"report_name": "M3: Monthly Consumption Trend vs Target", "data": rows,
+            "basis": "Whole-month targets; actual consumption within selected source dates",
+            "period": {"from": date_from, "to": date_to}}
 
 
 # ═══ STAGE-WISE INVENTORY REPORTS (3 new) ═══

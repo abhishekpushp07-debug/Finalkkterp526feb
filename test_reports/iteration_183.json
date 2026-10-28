@@ -1,0 +1,46 @@
+{
+  "summary": "Focused FU1750 retest completed for new universal /api/export/report behavior and WP reports UI flows (desktop/mobile). Added targeted backend regression tests for source_id preservation, >50 rows/>10 columns export shape, formula-safe spreadsheet text, WP date filters, and actor scope controls.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "WP Reports mobile header",
+        "issue": "Mobile overflow probe returned offender H1:mobile-company-name (non-empty overflow offender list), so overflow[] expectation is not fully met on 390x844.",
+        "selector": "[data-testid='mobile-company-name']",
+        "priority": "HIGH"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_iteration184_wp_export_universal.py",
+    "/app/test_reports/pytest/iteration184_wp_export_universal.xml"
+  ],
+  "action_items": [
+    "Investigate and eliminate residual mobile overflow offender on 390x844 (mobile-company-name element) to satisfy strict OVERFLOW[] requirement.",
+    "Optionally add stable data-testid for month rows in WP table to simplify deterministic UI numeric assertions for March(250) and May(30)."
+  ],
+  "critical_code_review_comments": [
+    "Universal export now correctly preserves full row/column shape and late source_ids union; no 50-row/10-column truncation observed in targeted regression.",
+    "Spreadsheet formula-like strings remain text (not executable formulas) in XLSX/CSV, verified with openpyxl cell type checks and CSV prefixing.",
+    "WP dated reports (S4/M3) correctly expose basis text showing full-month targets with date-filtered actuals."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iteration184_wp_export_universal.py",
+    "/app/test_reports/pytest/iteration184_wp_export_universal.xml",
+    "/app/test_reports/iteration_183.json"
+  ],
+  "success_rate": {
+    "backend": "100% (4/4 focused tests passed)",
+    "frontend": "85% (core WP flow passed; mobile overflow expectation not fully clean)"
+  },
+  "seed_data_creation": "None. Reused existing FU1750 manifest actors/sites and existing story data.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend evidence file: /app/test_reports/pytest/iteration184_wp_export_universal.xml. UI run confirmed: SiteA selection, S1/S4/M3 open, export payload reflected applied May filter and SiteA data only, basis text present, mobile days_cover rendered as '—' (not null). One follow-up defect: mobile overflow offender list contained mobile-company-name at 390x844.",
+  "rca of the issue": "RCA for remaining UI defect: overflow checker flagged the mobile header company-name element due text width pressure/truncation behavior on 390x844, indicating the inset/wrapper fix improved root layout but did not fully guarantee empty offender list for all visible elements."
+}

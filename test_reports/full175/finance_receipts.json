@@ -1,0 +1,1806 @@
+{
+  "meta": {
+    "created_at": "2026-10-28T10:14:30.284396+00:00",
+    "story": "full175_finance_receipts",
+    "updated_at": "2026-10-28T10:15:35.672597+00:00"
+  },
+  "checkpoints": [
+    {
+      "name": "pre_mutation_create_lender_f175",
+      "at": "2026-10-28T10:14:39.867137+00:00",
+      "idempotency_key": "f017203ab952256e293fb4c7c30b1fefaac75267af2e83d32fa2f9bb61fc17cd"
+    },
+    {
+      "name": "pre_mutation_loan_create_f175_jan",
+      "at": "2026-10-28T10:14:39.952686+00:00",
+      "idempotency_key": "7c10eac62bdcde3724607b0e14139106cf3c16d5339a04d1906818273c04fb8c"
+    },
+    {
+      "name": "pre_mutation_loan_draw_1000",
+      "at": "2026-10-28T10:14:40.115704+00:00",
+      "idempotency_key": "61ebda2811963b0adfb2694e0527738ff13bc360f2192a6830d8ac8119971f0d"
+    },
+    {
+      "name": "pre_mutation_loan_pay_interest_100",
+      "at": "2026-10-28T10:14:40.288946+00:00",
+      "idempotency_key": "950a931038b786422efcca450e98bd682c8a16c30a9be1a2e9ef89a20176039e"
+    },
+    {
+      "name": "pre_mutation_loan_interest_refund_20",
+      "at": "2026-10-28T10:15:00.107929+00:00",
+      "idempotency_key": "a94f20eca82200798b1e023d1e9cf12e1915265e344e2deaccf3f8829dc529f8"
+    },
+    {
+      "name": "pre_mutation_loan_pay_principal_200",
+      "at": "2026-10-28T10:15:00.222041+00:00",
+      "idempotency_key": "eb4c021713b673d264a3824a11b1c527b08e70d1ddeba8d90f586463c669d51a"
+    },
+    {
+      "name": "pre_mutation_loan_draw_extra_50",
+      "at": "2026-10-28T10:15:00.328505+00:00",
+      "idempotency_key": "0402c06f369eed9a9021cede752b7fe5f153520d660c64248a4f233e323190ff"
+    },
+    {
+      "name": "pre_mutation_loan_reverse_extra_draw_50",
+      "at": "2026-10-28T10:15:00.428789+00:00",
+      "idempotency_key": "0489a589816882e9187b9f36aac327f49444a4a47edeabd1d2f6fcbee87ac7b7"
+    },
+    {
+      "name": "pre_mutation_loan_reverse_extra_draw_again_guard",
+      "at": "2026-10-28T10:15:00.530483+00:00",
+      "idempotency_key": "4c772678975ffddeb8153bb1f0620d4c58341be45b9390aed4bc155af38b9a0b"
+    },
+    {
+      "name": "pre_mutation_fd_create_100_funded",
+      "at": "2026-10-28T10:15:00.627551+00:00",
+      "idempotency_key": "2fdd2f542b73d5f3c11bbb8c6e05ff8f7025ec27b57066171e14d36704d8806d"
+    },
+    {
+      "name": "pre_mutation_bg_create_link_fd",
+      "at": "2026-10-28T10:15:00.722719+00:00",
+      "idempotency_key": "af1e9e71e6e2276a99d81ebc006bac04ade0d2869d7bc5f894efa7646d14a1e7"
+    },
+    {
+      "name": "pre_mutation_fd_release_40_i2_l1",
+      "at": "2026-10-28T10:15:00.823100+00:00",
+      "idempotency_key": "6c550972836b9d90eb9573717febca51c093933bc200dd7a7c5492a6716503e4"
+    },
+    {
+      "name": "pre_mutation_fd_reverse_release_40",
+      "at": "2026-10-28T10:15:01.012045+00:00",
+      "idempotency_key": "e011d3baef60a9d7dcea587c8b3cf27957472c64a6e62f4665444b8e53e9ea83"
+    },
+    {
+      "name": "pre_mutation_fd_reverse_release_again_guard",
+      "at": "2026-10-28T10:15:01.112592+00:00",
+      "idempotency_key": "ccf8a56b3661d0e043943977eae806e8a63b91f81aa5667d02812102346822b8"
+    },
+    {
+      "name": "pre_mutation_fd_release_40_i2_l1_again",
+      "at": "2026-10-28T10:15:01.205516+00:00",
+      "idempotency_key": "bf34b80220853b5248992d952635c877c38899b71f1168d119053cca6b499a63"
+    },
+    {
+      "name": "pre_mutation_bg_change_lien_30",
+      "at": "2026-10-28T10:15:01.375930+00:00",
+      "idempotency_key": "3179d1f97519c72c7791e8376165dc4dca4d36f351ff6ae91a8e33ed4f2bac0a"
+    },
+    {
+      "name": "pre_mutation_create_p2_supplier",
+      "at": "2026-10-28T10:15:01.724356+00:00",
+      "idempotency_key": "359d05dae421abf4c244578e52108bf123b3491b5675caf8818278d37c0d8ee7"
+    },
+    {
+      "name": "pre_mutation_p2_create_deal_20000_15000",
+      "at": "2026-10-28T10:15:01.806029+00:00",
+      "idempotency_key": "63ab25a24af6b96a70db147bced497d1e960850008577497269a0c9727d3530e"
+    },
+    {
+      "name": "pre_mutation_p2_receipt_2000",
+      "at": "2026-10-28T10:15:01.900867+00:00",
+      "idempotency_key": "898a75c0e43a7a03be8010c4349a189bf10807c514fd3fa69573ae41ceb9ee61"
+    },
+    {
+      "name": "pre_mutation_p2_receipt_3000",
+      "at": "2026-10-28T10:15:02.002847+00:00",
+      "idempotency_key": "851170b000633d7919b08f5694449e71e6e88686f483d2a998f9db5817d8f88e"
+    },
+    {
+      "name": "pre_mutation_govt_receipt_create_1000",
+      "at": "2026-10-28T10:15:02.261768+00:00",
+      "idempotency_key": "a3eeefc197d8a5ecf3d1d4fa46d88e4e2a0961688df1a2219d9f53c608160f25"
+    },
+    {
+      "name": "pre_mutation_check_open_govt_receipt",
+      "at": "2026-10-28T10:15:02.882252+00:00",
+      "idempotency_key": "04a5aac7ad538bea74e0e09a8a95c32387ddf6f8747517fb646ea4664372a986"
+    },
+    {
+      "name": "pre_mutation_check_verify_govt_receipt",
+      "at": "2026-10-28T10:15:33.964726+00:00",
+      "idempotency_key": "274b2c2c82e47d531163e46eaa72008e4ff2b8d2391686bb0100e7d4059d7347"
+    },
+    {
+      "name": "pre_mutation_govt_retention_collect_40",
+      "at": "2026-10-28T10:15:34.179667+00:00",
+      "idempotency_key": "3dfd30bf5b8a43cdfc5cd104f88fa9e90b389c62c0d0a62f281387226521266b"
+    },
+    {
+      "name": "pre_mutation_govt_reverse_retention_40",
+      "at": "2026-10-28T10:15:34.286075+00:00",
+      "idempotency_key": "e25cb48a3d46467459efa6d9cd9c8d01618d6e8b80300813ffdf80c2b99412d9"
+    },
+    {
+      "name": "pre_mutation_govt_retention_collect_100",
+      "at": "2026-10-28T10:15:34.409339+00:00",
+      "idempotency_key": "93acbaae73187fc8b20aa7e91ae1b63759dbc79a8d348900b564f7b5d1addba9"
+    },
+    {
+      "name": "pre_mutation_other_income_150",
+      "at": "2026-10-28T10:15:34.589843+00:00",
+      "idempotency_key": "09d177423231907c5b00332800ff018394170d6ffc0b9ca96b0c419ae7fa31c7"
+    },
+    {
+      "name": "pre_mutation_other_income_void_delete",
+      "at": "2026-10-28T10:15:34.679780+00:00",
+      "idempotency_key": "9b93d7a1e2fbf2313e2f4cb46b80b9ef791d47b4ad5b0baecd97d9ffec3cdfe0"
+    },
+    {
+      "name": "pre_mutation_other_income_150_live",
+      "at": "2026-10-28T10:15:34.758601+00:00",
+      "idempotency_key": "63beba3ddb93e1c5ed1f2c086f11ad33b7ece10de4770c6c9c9dbb4ff14cf97e"
+    }
+  ],
+  "operations": {
+    "create_lender_f175": {
+      "op_key": "create_lender_f175",
+      "method": "POST",
+      "path": "/api/parties",
+      "request": {
+        "party_type": "lender",
+        "name": "Full175 Lender",
+        "code": "F175LNDR",
+        "opening_balance": 0
+      },
+      "params": {},
+      "payload_hash": "fb9ae01cef9763d17800756326b876dd2b0b3d9360872303294bb3eb9f4100b2",
+      "idempotency_key": "f017203ab952256e293fb4c7c30b1fefaac75267af2e83d32fa2f9bb61fc17cd",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:14:39.867124+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:14:39.867134+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Party created",
+        "party": {
+          "id": "d2ce362c-03f4-430d-839b-43b25bc7a792",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "party_type": "lender",
+          "name": "Full175 Lender",
+          "name_lower": "full175 lender",
+          "code": "F175LNDR",
+          "phone": null,
+          "email": null,
+          "address": null,
+          "gstin": null,
+          "pan": null,
+          "bank_name": null,
+          "bank_account_no": null,
+          "bank_ifsc": null,
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr",
+          "assigned_site_id": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:14:39.914269+00:00",
+          "updated_at": "2026-10-28T10:14:39.914275+00:00",
+          "security_deposit_amount": 0.0
+        }
+      },
+      "last_finished_at": "2026-10-28T10:14:39.952383+00:00"
+    },
+    "loan_create_f175_jan": {
+      "op_key": "loan_create_f175_jan",
+      "method": "POST",
+      "path": "/api/loans-v2",
+      "request": {
+        "lender_type": "PARTY",
+        "lender_party_id": "d2ce362c-03f4-430d-839b-43b25bc7a792",
+        "loan_name": "FULL175 Loan Jan 2026",
+        "start_date": "2026-01-01",
+        "principal_amount": 1000,
+        "principal_basis": "drawdowns",
+        "interest_rate": 36.5,
+        "interest_frequency": "MONTHLY",
+        "repayment_type": "INTEREST_ONLY",
+        "day_count_convention": "ACTUAL/365",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "notes": "full175 finance receipts loan"
+      },
+      "params": {},
+      "payload_hash": "20a96209109f9515c8898038908d18b0ed7157d756b493b1409deb086a6c80ad",
+      "idempotency_key": "7c10eac62bdcde3724607b0e14139106cf3c16d5339a04d1906818273c04fb8c",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:14:39.952677+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:14:39.952683+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Loan created",
+        "loan": {
+          "id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "loan_no": "LOAN00001/2026-27",
+          "loan_name": "FULL175 Loan Jan 2026",
+          "lender_type": "PARTY",
+          "lender_bank_id": null,
+          "lender_party_id": "d2ce362c-03f4-430d-839b-43b25bc7a792",
+          "lender_name": "Full175 Lender",
+          "start_date": "2026-01-01",
+          "principal_amount": 1000.0,
+          "outstanding_amount": 0,
+          "interest_contract_version": 2,
+          "principal_basis": "drawdowns",
+          "revision": 1,
+          "interest_rate": 36.5,
+          "interest_frequency": "MONTHLY",
+          "repayment_type": "INTEREST_ONLY",
+          "day_count_convention": "ACTUAL/365",
+          "tenure_months": null,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "status": "active",
+          "notes": "full175 finance receipts loan",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:14:40.004880+00:00",
+          "updated_at": "2026-10-28T10:14:40.004887+00:00"
+        },
+        "schedules_generated": 24
+      },
+      "last_finished_at": "2026-10-28T10:14:40.115331+00:00"
+    },
+    "loan_draw_1000": {
+      "op_key": "loan_draw_1000",
+      "method": "POST",
+      "path": "/api/loans-v2/9ad3ff55-2272-4dc6-975a-203ba8e45536/disbursements",
+      "request": {
+        "date": "2026-01-01",
+        "amount": 1000,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 principal draw"
+      },
+      "params": {},
+      "payload_hash": "fe4b699ec2002d36a4fc350bf9cad4837255c8ccf6e49d7f7739ad3ca0971a93",
+      "idempotency_key": "61ebda2811963b0adfb2694e0527738ff13bc360f2192a6830d8ac8119971f0d",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:14:40.115696+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:14:40.115702+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Disbursement recorded",
+        "disbursement": {
+          "id": "932fa950-8cbe-4ef6-a103-9fd4beecd978",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "date": "2026-01-01",
+          "amount": 1000.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reference": null,
+          "remarks": "full175 principal draw",
+          "event_type": "drawdown",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:14:40.171272+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:14:40.216267+00:00"
+    },
+    "loan_pay_interest_100": {
+      "op_key": "loan_pay_interest_100",
+      "method": "POST",
+      "path": "/api/loans-v2/9ad3ff55-2272-4dc6-975a-203ba8e45536/payments",
+      "request": {
+        "date": "2026-02-01",
+        "amount_total": 100,
+        "allocation_principal": 0,
+        "allocation_interest": 100,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 interest cash100"
+      },
+      "params": {},
+      "payload_hash": "aec4f6a669045bf17da2eba9499908115a01b24299e9af863f866334e1816a0e",
+      "idempotency_key": "950a931038b786422efcca450e98bd682c8a16c30a9be1a2e9ef89a20176039e",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:14:40.288935+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:14:40.288943+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Loan cash event recorded",
+        "payment": {
+          "id": "9f39c885-9b28-4040-81c8-91138cdee95f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "date": "2026-02-01",
+          "amount_total": 100.0,
+          "allocation_interest": 100.0,
+          "allocation_principal": 0.0,
+          "linked_schedule_id": null,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "remarks": "full175 interest cash100",
+          "event_type": "payment",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:14:40.344187+00:00",
+          "source_payment_id": "f51b247d-cd59-49ce-aa87-24b2c6fc7719"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:14:40.399241+00:00"
+    },
+    "loan_interest_refund_20": {
+      "op_key": "loan_interest_refund_20",
+      "method": "POST",
+      "path": "/api/loans-v2/9ad3ff55-2272-4dc6-975a-203ba8e45536/interest-refunds",
+      "request": {
+        "date": "2026-02-02",
+        "reason": "full175 refund",
+        "amount": 20,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "params": {},
+      "payload_hash": "af81d3d3685fa92774581118ad13815ae4253877f80c9b3bf4555b48d5c6eb69",
+      "idempotency_key": "a94f20eca82200798b1e023d1e9cf12e1915265e344e2deaccf3f8829dc529f8",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.107917+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.107926+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Loan cash event recorded",
+        "payment": {
+          "id": "fc24e90a-f0e5-4ac1-895f-ed9dc15132f7",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "date": "2026-02-02",
+          "amount_total": -20.0,
+          "allocation_principal": 0,
+          "allocation_interest": -20.0,
+          "linked_schedule_id": null,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "remarks": "full175 refund",
+          "event_type": "interest_refund",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:00.163812+00:00",
+          "source_payment_id": "7aec508e-879e-43d5-a863-b8cdfa404038"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.221565+00:00"
+    },
+    "loan_pay_principal_200": {
+      "op_key": "loan_pay_principal_200",
+      "method": "POST",
+      "path": "/api/loans-v2/9ad3ff55-2272-4dc6-975a-203ba8e45536/payments",
+      "request": {
+        "date": "2026-02-03",
+        "amount_total": 200,
+        "allocation_principal": 200,
+        "allocation_interest": 0,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 principal repay 200"
+      },
+      "params": {},
+      "payload_hash": "00851d77562a3991063a8cd65668aa285458b1105107d753adbf3a6e18b6fb01",
+      "idempotency_key": "eb4c021713b673d264a3824a11b1c527b08e70d1ddeba8d90f586463c669d51a",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.222032+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.222038+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Loan cash event recorded",
+        "payment": {
+          "id": "0704c686-cb4c-4d38-94b5-bd5f755ffbba",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "date": "2026-02-03",
+          "amount_total": 200.0,
+          "allocation_interest": 0.0,
+          "allocation_principal": 200.0,
+          "linked_schedule_id": null,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "remarks": "full175 principal repay 200",
+          "event_type": "payment",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:00.275271+00:00",
+          "source_payment_id": "d7e03980-4ade-4950-a8af-ef709fadac71"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.328008+00:00"
+    },
+    "loan_draw_extra_50": {
+      "op_key": "loan_draw_extra_50",
+      "method": "POST",
+      "path": "/api/loans-v2/9ad3ff55-2272-4dc6-975a-203ba8e45536/disbursements",
+      "request": {
+        "date": "2026-02-04",
+        "amount": 50,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 extra draw for reversal"
+      },
+      "params": {},
+      "payload_hash": "51e288ab19cbf2c90bc1caff0a2f49be4feac2ffc6c4e77c05e7af2c54d813d6",
+      "idempotency_key": "0402c06f369eed9a9021cede752b7fe5f153520d660c64248a4f233e323190ff",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.328496+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.328502+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Disbursement recorded",
+        "disbursement": {
+          "id": "661572fb-bbde-4d6f-8d74-69500f191cce",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "date": "2026-02-04",
+          "amount": 50.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reference": null,
+          "remarks": "full175 extra draw for reversal",
+          "event_type": "drawdown",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:00.388302+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.428256+00:00"
+    },
+    "loan_reverse_extra_draw_50": {
+      "op_key": "loan_reverse_extra_draw_50",
+      "method": "POST",
+      "path": "/api/source-actions/loans_v2/9ad3ff55-2272-4dc6-975a-203ba8e45536",
+      "request": {
+        "action": "reverse_drawdown",
+        "date": "2026-02-05",
+        "reason": "full175 reverse extra draw",
+        "target_id": "661572fb-bbde-4d6f-8d74-69500f191cce"
+      },
+      "params": {},
+      "payload_hash": "bbd2c35d432f310ee98e418ca57741d2bc0acf28cbcf66eecd07ec20a6e3f68d",
+      "idempotency_key": "0489a589816882e9187b9f36aac327f49444a4a47edeabd1d2f6fcbee87ac7b7",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.428781+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.428786+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Drawdown reversed in original bank; principal and history retained",
+        "result": {
+          "message": "Drawdown reversed in original bank; principal and history retained",
+          "disbursement": {
+            "id": "d9a40745-f1f3-4fd9-b376-3f2abb3e1428",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "date": "2026-02-05",
+            "amount": -50.0,
+            "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+            "event_type": "drawdown_reversal",
+            "reverses_drawdown_id": "661572fb-bbde-4d6f-8d74-69500f191cce",
+            "remarks": "full175 reverse extra draw",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T10:15:00.486654+00:00"
+          }
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.529909+00:00"
+    },
+    "loan_reverse_extra_draw_again_guard": {
+      "op_key": "loan_reverse_extra_draw_again_guard",
+      "method": "POST",
+      "path": "/api/source-actions/loans_v2/9ad3ff55-2272-4dc6-975a-203ba8e45536",
+      "request": {
+        "action": "reverse_drawdown",
+        "date": "2026-02-05",
+        "reason": "full175 reverse guard",
+        "target_id": "661572fb-bbde-4d6f-8d74-69500f191cce"
+      },
+      "params": {},
+      "payload_hash": "bb98fab129538e3baec2c2b8e92da7e1bd250692fe99ec2d1339a605678500c0",
+      "idempotency_key": "4c772678975ffddeb8153bb1f0620d4c58341be45b9390aed4bc155af38b9a0b",
+      "status": "expected_rejection",
+      "first_started_at": "2026-10-28T10:15:00.530474+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.530480+00:00"
+        }
+      ],
+      "status_code": 409,
+      "response": {
+        "detail": "Correction is unavailable or its original source has already changed"
+      },
+      "last_finished_at": "2026-10-28T10:15:00.626931+00:00"
+    },
+    "fd_create_100_funded": {
+      "op_key": "fd_create_100_funded",
+      "method": "POST",
+      "path": "/api/fd-bg/fd",
+      "request": {
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "fd_number": "F175-FD-100",
+        "principal_amount": 100,
+        "start_date": "2026-01-10",
+        "maturity_date": "2026-12-31",
+        "interest_rate": 0,
+        "funding_basis": "funded"
+      },
+      "params": {},
+      "payload_hash": "e10766fa630884b6413bfe78fd578ed7324dc348ce4963415501066a2dceec83",
+      "idempotency_key": "2fdd2f542b73d5f3c11bbb8c6e05ff8f7025ec27b57066171e14d36704d8806d",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.627543+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.627548+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "FD created",
+        "fd": {
+          "id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "site_name": "Full175 Site A",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "bank_name": "Full175 Treasury Bank",
+          "fd_number": "F175-FD-100",
+          "principal_amount": 100.0,
+          "funding_basis": "funded",
+          "principal_remaining": 100.0,
+          "start_date": "2026-01-10",
+          "maturity_date": "2026-12-31",
+          "interest_rate": 0.0,
+          "maturity_amount": 100.0,
+          "amount_received": 0,
+          "interest_earned": 0,
+          "status": "ACTIVE",
+          "notes": null,
+          "linked_bg_ids": [],
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_by_name": "Full175 Owner",
+          "created_at": "2026-10-28T10:15:00.682148+00:00",
+          "updated_at": "2026-10-28T10:15:00.682148+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.722089+00:00"
+    },
+    "bg_create_link_fd": {
+      "op_key": "bg_create_link_fd",
+      "method": "POST",
+      "path": "/api/fd-bg/bg",
+      "request": {
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "bg_number": "F175-BG-60",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "beneficiary_name": "Full175 Beneficiary",
+        "bg_amount": 60,
+        "issue_date": "2026-01-11",
+        "expiry_date": "2026-12-31",
+        "linked_fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+        "lien_amount": 60
+      },
+      "params": {},
+      "payload_hash": "104a7289b6442c9fe56254c506ea1d37d6a42429e955f078af8f1a14f614fc48",
+      "idempotency_key": "af1e9e71e6e2276a99d81ebc006bac04ade0d2869d7bc5f894efa7646d14a1e7",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.722711+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.722717+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "BG created",
+        "bg": {
+          "id": "66cdb606-0b6e-4bea-b251-311517a0a18c",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "site_name": "Full175 Site A",
+          "bg_number": "F175-BG-60",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "bank_name": "Full175 Treasury Bank",
+          "beneficiary_name": "Full175 Beneficiary",
+          "bg_amount": 60.0,
+          "issue_date": "2026-01-11",
+          "expiry_date": "2026-12-31",
+          "linked_fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+          "lien_amount": 60.0,
+          "total_charges": 0,
+          "status": "ACTIVE",
+          "notes": null,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_by_name": "Full175 Owner",
+          "created_at": "2026-10-28T10:15:00.774317+00:00",
+          "updated_at": "2026-10-28T10:15:00.774317+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.822434+00:00"
+    },
+    "fd_release_40_i2_l1": {
+      "op_key": "fd_release_40_i2_l1",
+      "method": "POST",
+      "path": "/api/source-actions/fd_master/f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+      "request": {
+        "action": "release",
+        "date": "2026-01-12",
+        "reason": "full175 fd release",
+        "amount": 40,
+        "interest": 2,
+        "principal_loss": 1
+      },
+      "params": {},
+      "payload_hash": "f20b1a233769ee57c8dbde67bbabf05ae32b68d3336d224ff9f953a67131c390",
+      "idempotency_key": "6c550972836b9d90eb9573717febca51c093933bc200dd7a7c5492a6716503e4",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:00.823091+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:00.823097+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Deposit movement recorded; checking required again",
+        "result": {
+          "message": "Deposit movement recorded; checking required again",
+          "status": "ACTIVE",
+          "interest_received": 2.0,
+          "principal_returned": 40.0,
+          "cash_movement": {
+            "id": "d4ec0d01-eb26-4063-91f2-27ca98d55bdb",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+            "fd_number": "F175-FD-100",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+            "movement_date": "2026-01-12",
+            "movement_type": "release",
+            "principal_returned": 40.0,
+            "interest_received": 2.0,
+            "principal_loss": 1.0,
+            "amount": 41.0,
+            "reverses_movement_id": null,
+            "reason": "full175 fd release",
+            "income_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "checked_status": "unchecked",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T10:15:00.885932+00:00"
+          }
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:00.940642+00:00"
+    },
+    "fd_reverse_release_40": {
+      "op_key": "fd_reverse_release_40",
+      "method": "POST",
+      "path": "/api/source-actions/fd_master/f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+      "request": {
+        "action": "reverse_release",
+        "target_id": "d4ec0d01-eb26-4063-91f2-27ca98d55bdb",
+        "date": "2026-01-13",
+        "reason": "full175 fd reverse"
+      },
+      "params": {},
+      "payload_hash": "7cfac05b779f8270ee46be49fb958236cf8737ede87d9bd7d584f162edb53dca",
+      "idempotency_key": "e011d3baef60a9d7dcea587c8b3cf27957472c64a6e62f4665444b8e53e9ea83",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:01.012031+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.012042+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Deposit movement recorded; checking required again",
+        "result": {
+          "message": "Deposit movement recorded; checking required again",
+          "status": "ACTIVE",
+          "interest_received": -2.0,
+          "principal_returned": -40.0,
+          "cash_movement": {
+            "id": "97325bee-810f-4335-8927-f997be656667",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+            "fd_number": "F175-FD-100",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+            "movement_date": "2026-01-13",
+            "movement_type": "release_reversal",
+            "principal_returned": -40.0,
+            "interest_received": -2.0,
+            "principal_loss": -1.0,
+            "amount": -41.0,
+            "reverses_movement_id": "d4ec0d01-eb26-4063-91f2-27ca98d55bdb",
+            "reason": "full175 fd reverse",
+            "income_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "checked_status": "unchecked",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T10:15:01.063673+00:00"
+          }
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:01.111838+00:00"
+    },
+    "fd_reverse_release_again_guard": {
+      "op_key": "fd_reverse_release_again_guard",
+      "method": "POST",
+      "path": "/api/source-actions/fd_master/f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+      "request": {
+        "action": "reverse_release",
+        "target_id": "d4ec0d01-eb26-4063-91f2-27ca98d55bdb",
+        "date": "2026-01-13",
+        "reason": "full175 fd reverse guard"
+      },
+      "params": {},
+      "payload_hash": "b1250db7412f3cbcbf9c218fb328de0455d4e9c3922c514d46c6211b91975296",
+      "idempotency_key": "ccf8a56b3661d0e043943977eae806e8a63b91f81aa5667d02812102346822b8",
+      "status": "expected_rejection",
+      "first_started_at": "2026-10-28T10:15:01.112583+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.112590+00:00"
+        }
+      ],
+      "status_code": 409,
+      "response": {
+        "detail": "Correction is unavailable or its original source has already changed"
+      },
+      "last_finished_at": "2026-10-28T10:15:01.204739+00:00"
+    },
+    "fd_release_40_i2_l1_again": {
+      "op_key": "fd_release_40_i2_l1_again",
+      "method": "POST",
+      "path": "/api/source-actions/fd_master/f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+      "request": {
+        "action": "release",
+        "date": "2026-01-14",
+        "reason": "full175 fd release final",
+        "amount": 40,
+        "interest": 2,
+        "principal_loss": 1
+      },
+      "params": {},
+      "payload_hash": "ce18718641832461ec5dfa25d17d895382c2dd8c85e7a4bab0ee3cc71424e008",
+      "idempotency_key": "bf34b80220853b5248992d952635c877c38899b71f1168d119053cca6b499a63",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:01.205508+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.205514+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Deposit movement recorded; checking required again",
+        "result": {
+          "message": "Deposit movement recorded; checking required again",
+          "status": "ACTIVE",
+          "interest_received": 2.0,
+          "principal_returned": 40.0,
+          "cash_movement": {
+            "id": "9c793cc3-8780-43cb-bc85-22fc4d129bb8",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+            "fd_number": "F175-FD-100",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+            "movement_date": "2026-01-14",
+            "movement_type": "release",
+            "principal_returned": 40.0,
+            "interest_received": 2.0,
+            "principal_loss": 1.0,
+            "amount": 41.0,
+            "reverses_movement_id": null,
+            "reason": "full175 fd release final",
+            "income_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "checked_status": "unchecked",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T10:15:01.259162+00:00"
+          }
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:01.304415+00:00"
+    },
+    "bg_change_lien_30": {
+      "op_key": "bg_change_lien_30",
+      "method": "POST",
+      "path": "/api/source-actions/bg_master/66cdb606-0b6e-4bea-b251-311517a0a18c",
+      "request": {
+        "action": "change_lien",
+        "date": "2026-01-15",
+        "reason": "full175 free fd",
+        "amount": 30
+      },
+      "params": {},
+      "payload_hash": "fac212e1085ca93dbb0cade0a390baa266068bb074c3a69c78086a7db376fb66",
+      "idempotency_key": "3179d1f97519c72c7791e8376165dc4dca4d36f351ff6ae91a8e33ed4f2bac0a",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:01.375919+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.375928+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Guarantee collateral changed without cash posting; checking required",
+        "result": {
+          "message": "Guarantee collateral changed without cash posting; checking required",
+          "event": {
+            "id": "768fa8e2-ec72-4a70-9710-51e2bee94555",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "bg_id": "66cdb606-0b6e-4bea-b251-311517a0a18c",
+            "fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "date": "2026-01-15",
+            "previous_lien": 60.0,
+            "lien_amount": 30.0,
+            "reason": "full175 free fd",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T10:15:01.423752+00:00"
+          }
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:01.463356+00:00"
+    },
+    "create_p2_supplier": {
+      "op_key": "create_p2_supplier",
+      "method": "POST",
+      "path": "/api/parties",
+      "request": {
+        "party_type": "supplier",
+        "name": "Full175 P2 Supplier",
+        "code": "F175P2SUP",
+        "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "opening_balance": 0,
+        "opening_balance_type": "cr"
+      },
+      "params": {},
+      "payload_hash": "46d5b7e7428ed419f036ebaad4a3d0e475a89a7fc347e3f1aa1d8f940ad3c9c1",
+      "idempotency_key": "359d05dae421abf4c244578e52108bf123b3491b5675caf8818278d37c0d8ee7",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:01.724342+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.724353+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Party created",
+        "party": {
+          "id": "c983d7bf-c523-41c4-bae7-95cfb7541371",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "party_type": "supplier",
+          "name": "Full175 P2 Supplier",
+          "name_lower": "full175 p2 supplier",
+          "code": "F175P2SUP",
+          "phone": null,
+          "email": null,
+          "address": null,
+          "gstin": null,
+          "pan": null,
+          "bank_name": null,
+          "bank_account_no": null,
+          "bank_ifsc": null,
+          "opening_balance": 0.0,
+          "opening_balance_type": "cr",
+          "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:01.767268+00:00",
+          "updated_at": "2026-10-28T10:15:01.767275+00:00",
+          "security_deposit_amount": 0.0
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:01.805187+00:00"
+    },
+    "p2_create_deal_20000_15000": {
+      "op_key": "p2_create_deal_20000_15000",
+      "method": "POST",
+      "path": "/api/p2/deals",
+      "request": {
+        "deal_date": "2026-04-01",
+        "counterparty_party_id": "c983d7bf-c523-41c4-bae7-95cfb7541371",
+        "bill_amount": 20000,
+        "commission_type": "FLAT",
+        "commission_rate_or_amount": 15000,
+        "notes": "FULL175-P2-DEAL-MAIN"
+      },
+      "params": {},
+      "payload_hash": "e8d304904890eef0626a674ba804651eacad84a9775947698d57a6c8ab8ba060",
+      "idempotency_key": "63ab25a24af6b96a70db147bced497d1e960850008577497269a0c9727d3530e",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:01.806021+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.806027+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "P2 deal created",
+        "deal": {
+          "id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "deal_no": "P200001/2026-27",
+          "deal_date": "2026-04-01",
+          "counterparty_party_id": "c983d7bf-c523-41c4-bae7-95cfb7541371",
+          "counterparty_name": "Full175 P2 Supplier",
+          "bill_amount": 20000.0,
+          "commission_type": "FLAT",
+          "commission_rate_or_amount": 15000.0,
+          "commission_amount": 15000.0,
+          "net_receivable_amount": 5000.0,
+          "received_total": 0,
+          "pending_amount": 5000.0,
+          "over_received_amount": 0,
+          "office_site_id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+          "office_site_name": "OFFICE",
+          "status": "OPEN",
+          "notes": "FULL175-P2-DEAL-MAIN",
+          "attachment": null,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_by_name": "Full175 Owner",
+          "created_at": "2026-10-28T10:15:01.852229+00:00",
+          "updated_at": "2026-10-28T10:15:01.852229+00:00",
+          "source_validation": {
+            "status": "source_unresolved",
+            "financial_status": "OPEN",
+            "message": "Supporting evidence pending review. The declared commercial entry and actual collections can be recorded; financial settlement does not certify supporting documents.",
+            "is_blocking": false,
+            "can_create_financial_effect": true
+          }
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:01.899999+00:00"
+    },
+    "p2_receipt_2000": {
+      "op_key": "p2_receipt_2000",
+      "method": "POST",
+      "path": "/api/p2/receipts",
+      "request": {
+        "p2_deal_id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+        "receipt_date": "2026-04-05",
+        "amount_received": 2000,
+        "mode": "bank",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "reference_no": "F175P2R2000",
+        "remarks": "full175 partial"
+      },
+      "params": {},
+      "payload_hash": "6c05f143ba0edb5c1b545819f1c47b5a6ddbfb87a788d289984396c8cf989f2a",
+      "idempotency_key": "898a75c0e43a7a03be8010c4349a189bf10807c514fd3fa69573ae41ceb9ee61",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:01.900859+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:01.900865+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Receipt recorded",
+        "receipt": {
+          "id": "9debb2d1-3c13-4aaa-ac97-3f1cf266e2bb",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "receipt_no": "P2R00001/2026-27",
+          "p2_deal_id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+          "receipt_date": "2026-04-05",
+          "amount_received": 2000.0,
+          "mode": "bank",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "cash_wallet_id": null,
+          "receiving_account_name": "Full175 Treasury Bank",
+          "receiving_account_last4": "0001",
+          "collection_basis": "bank_cash",
+          "reference_no": "F175P2R2000",
+          "site_id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+          "remarks": "full175 partial",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_by_name": "Full175 Owner",
+          "created_at": "2026-10-28T10:15:01.957082+00:00",
+          "updated_at": "2026-10-28T10:15:01.957082+00:00"
+        },
+        "deal_status": {
+          "received": 2000.0,
+          "pending": 3000.0,
+          "over_received_amount": 0.0,
+          "status": "OPEN"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:02.000066+00:00"
+    },
+    "p2_receipt_3000": {
+      "op_key": "p2_receipt_3000",
+      "method": "POST",
+      "path": "/api/p2/receipts",
+      "request": {
+        "p2_deal_id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+        "receipt_date": "2026-04-10",
+        "amount_received": 3000,
+        "mode": "bank",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "reference_no": "F175P2R3000",
+        "remarks": "full175 final"
+      },
+      "params": {},
+      "payload_hash": "b272180de448cbb7e3a40adc34efa8fd6b6910ef5d1dd2ae609c87cda206fe49",
+      "idempotency_key": "851170b000633d7919b08f5694449e71e6e88686f483d2a998f9db5817d8f88e",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:02.002836+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:02.002844+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Receipt recorded",
+        "receipt": {
+          "id": "17ad84ee-d7f6-4647-8edd-57742d075ea0",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "receipt_no": "P2R00002/2026-27",
+          "p2_deal_id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+          "receipt_date": "2026-04-10",
+          "amount_received": 3000.0,
+          "mode": "bank",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "cash_wallet_id": null,
+          "receiving_account_name": "Full175 Treasury Bank",
+          "receiving_account_last4": "0001",
+          "collection_basis": "bank_cash",
+          "reference_no": "F175P2R3000",
+          "site_id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+          "remarks": "full175 final",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_by_name": "Full175 Owner",
+          "created_at": "2026-10-28T10:15:02.056737+00:00",
+          "updated_at": "2026-10-28T10:15:02.056737+00:00"
+        },
+        "deal_status": {
+          "received": 5000.0,
+          "pending": 0,
+          "over_received_amount": 0.0,
+          "status": "CLOSED"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:02.098586+00:00"
+    },
+    "govt_receipt_create_1000": {
+      "op_key": "govt_receipt_create_1000",
+      "method": "POST",
+      "path": "/api/govt-receipts",
+      "request": {
+        "receipt_date": "2026-04-12",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "ra_bill_no": "F175-GR-001",
+        "expected_amount": 1000,
+        "gross_amount": 1000,
+        "tds_deduction": 0,
+        "gst_deduction": 20,
+        "retention_deduction": 100,
+        "other_deduction": 10,
+        "net_amount": 870,
+        "tds_treatment": "expense",
+        "gst_treatment": "recoverable",
+        "other_treatment": "expense",
+        "retention_basis": "deferred",
+        "payment_mode": "neft",
+        "cheque_no": "F175-GR-001-NEFT",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 govt receipt"
+      },
+      "params": {},
+      "payload_hash": "46c3809dc1b2c110931e5f9c936f50d9d834c31499197cfca9e3b1504b5136a2",
+      "idempotency_key": "a3eeefc197d8a5ecf3d1d4fa46d88e4e2a0961688df1a2219d9f53c608160f25",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:02.261756+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:02.261766+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Receipt created with explicit deduction classifications",
+        "receipt": {
+          "receipt_date": "2026-04-12",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "ra_bill_no": "F175-GR-001",
+          "expected_amount": 1000.0,
+          "gross_amount": 1000.0,
+          "tds_deduction": 0.0,
+          "gst_deduction": 20.0,
+          "retention_deduction": 100.0,
+          "other_deduction": 10.0,
+          "net_amount": 870.0,
+          "tds_treatment": "expense",
+          "gst_treatment": "recoverable",
+          "other_treatment": "expense",
+          "retention_basis": "deferred",
+          "payment_mode": "neft",
+          "cheque_no": "F175-GR-001-NEFT",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "remarks": "full175 govt receipt",
+          "id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "receipt_no": "REC00001/2026-27",
+          "receipt_contract_version": 2,
+          "record_type": "original",
+          "revision": 1,
+          "recognized_revenue": 900.0,
+          "deduction_expense": 10.0,
+          "pending_amount": 0.0,
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:02.310150+00:00",
+          "updated_at": "2026-10-28T10:15:02.310150+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:02.807088+00:00"
+    },
+    "check_open_govt_receipt": {
+      "op_key": "check_open_govt_receipt",
+      "method": "POST",
+      "path": "/api/checking/govt_receipts/9a6b69bd-7b62-4000-a6a1-5bac7047698a/open",
+      "request": {
+        "page_session_id": "full175-fin-gr"
+      },
+      "params": {},
+      "payload_hash": "6d3b396e63f611d4175110ffb13bdc86bd6fe3113baca206f8fed0bd4e0d3024",
+      "idempotency_key": "04a5aac7ad538bea74e0e09a8a95c32387ddf6f8747517fb646ea4664372a986",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:02.882238+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:02.882249+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "first_opened_at": "2026-10-28T10:15:02.928786+00:00",
+        "remaining_seconds": 30,
+        "min_review_seconds": 30
+      },
+      "last_finished_at": "2026-10-28T10:15:02.963539+00:00"
+    },
+    "check_verify_govt_receipt": {
+      "op_key": "check_verify_govt_receipt",
+      "method": "POST",
+      "path": "/api/checking/govt_receipts/9a6b69bd-7b62-4000-a6a1-5bac7047698a/verify",
+      "request": {
+        "checked_status": "checked",
+        "checkbox_confirmed": true,
+        "comment": "full175 govt receipt verify"
+      },
+      "params": {},
+      "payload_hash": "5eb0a2e9d14b779c55fc1f61567c22df8817bfc716810f325739cfdcf0fb414f",
+      "idempotency_key": "274b2c2c82e47d531163e46eaa72008e4ff2b8d2391686bb0100e7d4059d7347",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:33.964711+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:33.964723+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Entry marked as checked",
+        "request_id": "b6af4b5a-653c-4b4f-b444-17b48e983ac1"
+      },
+      "last_finished_at": "2026-10-28T10:15:34.087366+00:00"
+    },
+    "govt_retention_collect_40": {
+      "op_key": "govt_retention_collect_40",
+      "method": "POST",
+      "path": "/api/govt-receipts/9a6b69bd-7b62-4000-a6a1-5bac7047698a/settlements",
+      "request": {
+        "date": "2026-04-15",
+        "reason": "full175 partial retention",
+        "reference": "F175-RET40",
+        "component": "retention",
+        "kind": "collection",
+        "amount": 40,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "params": {},
+      "payload_hash": "21df5d8725457fc0f31f89fed4e4d9bc5818d560c51e5c3f58c1abae359c949c",
+      "idempotency_key": "3dfd30bf5b8a43cdfc5cd104f88fa9e90b389c62c0d0a62f281387226521266b",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:34.179656+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:34.179664+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "e29ca5bb-c4ed-4de2-a80e-6f877ff3d64e",
+          "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "date": "2026-04-15",
+          "reason": "full175 partial retention",
+          "reference": "F175-RET40",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.230705+00:00",
+          "kind": "collection",
+          "component": "retention",
+          "amount": 40.0,
+          "cash_amount": 40.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "revenue_amount": 40.0,
+          "expense_amount": 0,
+          "mirror_receipt_id": "c8a0979a-f541-49f7-a0f8-b57f0c6bda68"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:34.284952+00:00"
+    },
+    "govt_reverse_retention_40": {
+      "op_key": "govt_reverse_retention_40",
+      "method": "POST",
+      "path": "/api/govt-receipts/9a6b69bd-7b62-4000-a6a1-5bac7047698a/events/e29ca5bb-c4ed-4de2-a80e-6f877ff3d64e/reverse",
+      "request": {
+        "date": "2026-04-16",
+        "reason": "full175 reverse partial",
+        "reference": "F175-RET40-R"
+      },
+      "params": {},
+      "payload_hash": "dc759949851c47eecdf31667221b7a9ca9fcd18bec52d975816c637c4d7a0ff1",
+      "idempotency_key": "e25cb48a3d46467459efa6d9cd9c8d01618d6e8b80300813ffdf80c2b99412d9",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:34.286066+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:34.286073+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "6d1616d0-2f0d-41f7-ba79-722b2a73935d",
+          "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "date": "2026-04-16",
+          "reason": "full175 reverse partial",
+          "reference": "F175-RET40-R",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.339888+00:00",
+          "kind": "collection_reversal",
+          "component": "retention",
+          "amount": -40.0,
+          "cash_amount": -40.0,
+          "revenue_amount": -40.0,
+          "expense_amount": 0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reverses_event_id": "e29ca5bb-c4ed-4de2-a80e-6f877ff3d64e",
+          "mirror_receipt_id": "e4918ce5-eb05-41c2-91a2-9269ace5fbeb"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:34.408160+00:00"
+    },
+    "govt_retention_collect_100": {
+      "op_key": "govt_retention_collect_100",
+      "method": "POST",
+      "path": "/api/govt-receipts/9a6b69bd-7b62-4000-a6a1-5bac7047698a/settlements",
+      "request": {
+        "date": "2026-04-17",
+        "reason": "full175 final retention",
+        "reference": "F175-RET100",
+        "component": "retention",
+        "kind": "collection",
+        "amount": 100,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "params": {},
+      "payload_hash": "76fd985e38983b7748c082891d08b9a8084820b6926decf555089d377fac9fd6",
+      "idempotency_key": "93acbaae73187fc8b20aa7e91ae1b63759dbc79a8d348900b564f7b5d1addba9",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:34.409330+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:34.409336+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Source-linked receipt event recorded",
+        "event": {
+          "id": "3dd50090-c5f0-44da-b5bb-d0ab303a68d3",
+          "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "date": "2026-04-17",
+          "reason": "full175 final retention",
+          "reference": "F175-RET100",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.467566+00:00",
+          "kind": "collection",
+          "component": "retention",
+          "amount": 100.0,
+          "cash_amount": 100.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "revenue_amount": 100.0,
+          "expense_amount": 0,
+          "mirror_receipt_id": "e94ab95c-3dd6-49c8-b07f-ec1b3533c2ab"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:34.516966+00:00"
+    },
+    "other_income_150": {
+      "op_key": "other_income_150",
+      "method": "POST",
+      "path": "/api/other-income/entries",
+      "request": {
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "income_source": "Service Income",
+        "received_from": "Full175 Misc Client",
+        "income_date": "2026-04-20",
+        "payment_mode": "bank",
+        "cash_amount": 0,
+        "bank_amount": 150,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "reference_no": "F175-OI-150",
+        "remarks": "full175 other income"
+      },
+      "params": {},
+      "payload_hash": "058c41ae3fe947f347e65d0aec6db1c37c13e4c2ab894911d52889c5ecc661fe",
+      "idempotency_key": "09d177423231907c5b00332800ff018394170d6ffc0b9ca96b0c419ae7fa31c7",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:34.589832+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:34.589840+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Income entry created",
+        "entry": {
+          "id": "bcdb407d-7e20-40fa-a9c7-58b98be40b21",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "entry_no": "OI00001/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "site_name": "Full175 Site A",
+          "income_source": "Service Income",
+          "received_from": "Full175 Misc Client",
+          "income_date": "2026-04-20",
+          "payment_mode": "bank",
+          "cash_amount": 0.0,
+          "bank_amount": 150.0,
+          "total_amount": 150.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reference_no": "F175-OI-150",
+          "remarks": "full175 other income",
+          "status": "approved",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.638176+00:00",
+          "updated_at": "2026-10-28T10:15:34.638182+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:34.678523+00:00"
+    },
+    "other_income_void_delete": {
+      "op_key": "other_income_void_delete",
+      "method": "DELETE",
+      "path": "/api/other-income/entries/bcdb407d-7e20-40fa-a9c7-58b98be40b21",
+      "request": {},
+      "params": {},
+      "payload_hash": "956241cce5cf210b7f0a06b53c6430685c12ef7969385767c3b975760b7e886e",
+      "idempotency_key": "9b93d7a1e2fbf2313e2f4cb46b80b9ef791d47b4ad5b0baecd97d9ffec3cdfe0",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:34.679771+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:34.679777+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Entry deleted"
+      },
+      "last_finished_at": "2026-10-28T10:15:34.757410+00:00"
+    },
+    "other_income_150_live": {
+      "op_key": "other_income_150_live",
+      "method": "POST",
+      "path": "/api/other-income/entries",
+      "request": {
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "income_source": "Service Income",
+        "received_from": "Full175 Misc Client",
+        "income_date": "2026-04-21",
+        "payment_mode": "bank",
+        "cash_amount": 0,
+        "bank_amount": 150,
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "reference_no": "F175-OI-150-LIVE",
+        "remarks": "full175 other income live"
+      },
+      "params": {},
+      "payload_hash": "29ad0398e9ea3339265609440bcd1e3b3b033a4a7b2d1223e966c66d94fb5fe7",
+      "idempotency_key": "63beba3ddb93e1c5ed1f2c086f11ad33b7ece10de4770c6c9c9dbb4ff14cf97e",
+      "status": "success",
+      "first_started_at": "2026-10-28T10:15:34.758592+00:00",
+      "attempts": [
+        {
+          "started_at": "2026-10-28T10:15:34.758598+00:00"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "message": "Income entry created",
+        "entry": {
+          "id": "4fa1cbac-28f2-48ec-b279-1308cdcfea36",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "entry_no": "OI00002/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "site_name": "Full175 Site A",
+          "income_source": "Service Income",
+          "received_from": "Full175 Misc Client",
+          "income_date": "2026-04-21",
+          "payment_mode": "bank",
+          "cash_amount": 0.0,
+          "bank_amount": 150.0,
+          "total_amount": 150.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reference_no": "F175-OI-150-LIVE",
+          "remarks": "full175 other income live",
+          "status": "approved",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.808993+00:00",
+          "updated_at": "2026-10-28T10:15:34.808997+00:00"
+        }
+      },
+      "last_finished_at": "2026-10-28T10:15:34.845363+00:00"
+    }
+  },
+  "ids": {
+    "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+    "loan_draw_id": "932fa950-8cbe-4ef6-a103-9fd4beecd978",
+    "loan_interest_payment_id": "9f39c885-9b28-4040-81c8-91138cdee95f",
+    "fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+    "bg_id": "66cdb606-0b6e-4bea-b251-311517a0a18c",
+    "p2_deal_id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+    "govt_receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+    "other_income_entry_id": "4fa1cbac-28f2-48ec-b279-1308cdcfea36",
+    "real_office_site_id": "6d725437-a17e-4b13-b815-eecf8ae6efb2"
+  },
+  "expected": {
+    "loan": {
+      "jan_accrued": 31.0,
+      "interest_cash": 100.0,
+      "prepaid_after_interest": 69.0,
+      "interest_refund": 20.0,
+      "principal_repay": 200.0
+    },
+    "fd_bg": {
+      "fd_principal": 100.0,
+      "release_principal": 40.0,
+      "interest_income": 2.0,
+      "principal_loss": 1.0,
+      "principal_remaining": 60.0,
+      "bg_lien_initial": 60.0,
+      "bg_lien_after_change": 30.0
+    },
+    "p2": {
+      "gross": 20000.0,
+      "commission": 15000.0,
+      "net": 5000.0,
+      "receipts": [
+        2000.0,
+        3000.0
+      ]
+    },
+    "govt_receipt": {
+      "gross": 1000.0,
+      "permanent_expense": 10.0,
+      "recoverable_tax": 20.0,
+      "retention": 100.0,
+      "cash_component": 870.0
+    },
+    "other_income": {
+      "cash_bank_income": 150.0
+    }
+  },
+  "observed": {
+    "loan_pos_jan": {
+      "principal_outstanding": 1000.0,
+      "interest_accrued_total": 31.0,
+      "interest_accrued_unpaid": 31.0,
+      "interest_due_unpaid": 31.0,
+      "interest_paid_total": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_disbursed": 1000.0,
+      "interest_earned_covered": 0.0,
+      "interest_allocated_total": 0.0,
+      "interest_unapplied_total": 0.0,
+      "effective_interest_rate": 36.5,
+      "next_due_date": "2026-01-31"
+    },
+    "loan_pos_after_interest": {
+      "principal_outstanding": 1000.0,
+      "interest_accrued_total": 32.0,
+      "interest_accrued_unpaid": 0.0,
+      "interest_due_unpaid": 0.0,
+      "interest_paid_total": 100.0,
+      "prepaid_interest": 68.0,
+      "principal_disbursed": 1000.0,
+      "interest_earned_covered": 32.0,
+      "interest_allocated_total": 31.0,
+      "interest_unapplied_total": 69.0,
+      "effective_interest_rate": 36.5,
+      "next_due_date": "2026-02-28"
+    },
+    "fd": {
+      "id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "site_name": "Full175 Site A",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "bank_name": "Full175 Treasury Bank",
+      "fd_number": "F175-FD-100",
+      "principal_amount": 100.0,
+      "funding_basis": "funded",
+      "principal_remaining": 60.0,
+      "start_date": "2026-01-10",
+      "maturity_date": "2026-12-31",
+      "interest_rate": 0.0,
+      "maturity_amount": 100.0,
+      "amount_received": 41.0,
+      "interest_earned": 2.0,
+      "status": "ACTIVE",
+      "notes": null,
+      "linked_bg_ids": [
+        "66cdb606-0b6e-4bea-b251-311517a0a18c"
+      ],
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_by_name": "Full175 Owner",
+      "created_at": "2026-10-28T10:15:00.682148+00:00",
+      "updated_at": "2026-10-28T10:15:01.265371+00:00",
+      "close_date": null,
+      "closure_cash_id": null,
+      "maturity_received": 0,
+      "principal_loss": 1.0
+    },
+    "bg": {
+      "id": "66cdb606-0b6e-4bea-b251-311517a0a18c",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "site_name": "Full175 Site A",
+      "bg_number": "F175-BG-60",
+      "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "bank_name": "Full175 Treasury Bank",
+      "beneficiary_name": "Full175 Beneficiary",
+      "bg_amount": 60.0,
+      "issue_date": "2026-01-11",
+      "expiry_date": "2026-12-31",
+      "linked_fd_id": "f5b0d34f-9ae3-4410-a4ee-5bbe15f32b62",
+      "lien_amount": 30.0,
+      "total_charges": 0,
+      "status": "ACTIVE",
+      "notes": null,
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_by_name": "Full175 Owner",
+      "created_at": "2026-10-28T10:15:00.774317+00:00",
+      "updated_at": "2026-10-28T10:15:01.428347+00:00",
+      "lien_changed_date": "2026-01-15"
+    },
+    "p2_deal": {
+      "id": "bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "deal_no": "P200001/2026-27",
+      "deal_date": "2026-04-01",
+      "counterparty_party_id": "c983d7bf-c523-41c4-bae7-95cfb7541371",
+      "counterparty_name": "Full175 P2 Supplier",
+      "bill_amount": 20000.0,
+      "commission_type": "FLAT",
+      "commission_rate_or_amount": 15000.0,
+      "commission_amount": 15000.0,
+      "net_receivable_amount": 5000.0,
+      "received_total": 5000.0,
+      "pending_amount": 0,
+      "over_received_amount": 0.0,
+      "office_site_id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+      "office_site_name": "OFFICE",
+      "status": "CLOSED",
+      "notes": "FULL175-P2-DEAL-MAIN",
+      "attachment": null,
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_by_name": "Full175 Owner",
+      "created_at": "2026-10-28T10:15:01.852229+00:00",
+      "updated_at": "2026-10-28T10:15:02.059421+00:00",
+      "source_validation": {
+        "status": "source_unresolved",
+        "financial_status": "CLOSED",
+        "message": "Supporting evidence pending review. The declared commercial entry and actual collections can be recorded; financial settlement does not certify supporting documents.",
+        "is_blocking": false,
+        "can_create_financial_effect": true
+      }
+    },
+    "govt_before": {
+      "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+      "as_of": "2026-04-12",
+      "balances": {
+        "tds": 0.0,
+        "gst": 20.0,
+        "retention": 100.0,
+        "other": 0.0
+      },
+      "cash_received": 870.0,
+      "revenue_recognized": 900.0,
+      "expense_recognized": 10.0,
+      "status": "open",
+      "events": []
+    },
+    "govt_after": {
+      "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+      "as_of": "2026-04-17",
+      "balances": {
+        "tds": 0.0,
+        "gst": 20.0,
+        "retention": 0.0,
+        "other": 0.0
+      },
+      "cash_received": 970.0,
+      "revenue_recognized": 1000.0,
+      "expense_recognized": 10.0,
+      "status": "open",
+      "events": [
+        {
+          "id": "e29ca5bb-c4ed-4de2-a80e-6f877ff3d64e",
+          "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "date": "2026-04-15",
+          "reason": "full175 partial retention",
+          "reference": "F175-RET40",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.230705+00:00",
+          "kind": "collection",
+          "component": "retention",
+          "amount": 40.0,
+          "cash_amount": 40.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "revenue_amount": 40.0,
+          "expense_amount": 0,
+          "mirror_receipt_id": "c8a0979a-f541-49f7-a0f8-b57f0c6bda68"
+        },
+        {
+          "id": "6d1616d0-2f0d-41f7-ba79-722b2a73935d",
+          "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "date": "2026-04-16",
+          "reason": "full175 reverse partial",
+          "reference": "F175-RET40-R",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.339888+00:00",
+          "kind": "collection_reversal",
+          "component": "retention",
+          "amount": -40.0,
+          "cash_amount": -40.0,
+          "revenue_amount": -40.0,
+          "expense_amount": 0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "reverses_event_id": "e29ca5bb-c4ed-4de2-a80e-6f877ff3d64e",
+          "mirror_receipt_id": "e4918ce5-eb05-41c2-91a2-9269ace5fbeb"
+        },
+        {
+          "id": "3dd50090-c5f0-44da-b5bb-d0ab303a68d3",
+          "receipt_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "date": "2026-04-17",
+          "reason": "full175 final retention",
+          "reference": "F175-RET100",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T10:15:34.467566+00:00",
+          "kind": "collection",
+          "component": "retention",
+          "amount": 100.0,
+          "cash_amount": 100.0,
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "revenue_amount": 100.0,
+          "expense_amount": 0,
+          "mirror_receipt_id": "e94ab95c-3dd6-49c8-b07f-ec1b3533c2ab"
+        }
+      ]
+    },
+    "receipt_report_row": {
+      "source_id": "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+      "source_type": "receipt",
+      "receipt_no": "REC00001/2026-27",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "date": "2026-04-12",
+      "checked": "checked",
+      "recorded_gross": 1000.0,
+      "history_status": "verified_source",
+      "status": "open",
+      "cash_received_to_date": 970.0,
+      "opening_recoverables": 0.0,
+      "period_cash_received": 970.0,
+      "period_revenue_recognized": 1000.0,
+      "period_deduction_expense": 10.0,
+      "recoverable_tds": 0.0,
+      "recoverable_gst": 20.0,
+      "recoverable_other": 0.0,
+      "earned_retention": 0,
+      "deferred_retention": 0.0,
+      "earned_receivable": 20.0,
+      "period_gross_net": 1000.0
+    }
+  },
+  "export_proofs": {
+    "loan": {
+      "xlsx_bytes": 7760,
+      "pdf_bytes": 8280,
+      "xlsx_has_id": true
+    },
+    "fd": {
+      "xlsx_bytes": 6939,
+      "pdf_bytes": 5596,
+      "xlsx_has_id": true
+    },
+    "receipt": {
+      "xlsx_bytes": 6864,
+      "pdf_bytes": 5606,
+      "xlsx_has_id": true
+    }
+  },
+  "blockers": [],
+  "issues": [
+    "Native other-income has delete (void) but no dated reversal/contra API"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "summary": "Executed full175 procurement + stock lifecycle via native APIs and representative UI source-view paths. Added persistent idempotent pytest runner and generated exact expected-vs-observed oracles in /app/test_reports/full175/procurement_stock.json.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/items",
+        "issue": "Duplicate item name+unit was accepted (guard test expected rejection).",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/purchase-orders",
+        "issue": "Native purchase-order route unavailable (404/405), so required PO->receipt->invoice chain cannot be fully native-complete.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/full175/procurement_stock.py",
+    "/app/test_reports/full175/procurement_stock.json",
+    "/app/test_reports/pytest/procurement_stock.xml"
+  ],
+  "action_items": [
+    "Enforce same-name/unit uniqueness guard in native item creation path (/api/items).",
+    "Implement/enable native purchase-order APIs to satisfy mandatory PO stage coverage for this lifecycle scope.",
+    "After fixes, rerun /app/tests/full175/procurement_stock.py and verify blocker removal in procurement_stock.json final_state.incomplete_stages."
+  ],
+  "critical_code_review_comments": [
+    "Business flow gap: procurement lifecycle required PO stage has no native route coverage.",
+    "Validation gap: item uniqueness guard does not reject duplicate semantic item (same name+unit)."
+  ],
+  "updated_files": [
+    "/app/tests/full175/procurement_stock.py",
+    "/app/test_reports/full175/manifest.json",
+    "/app/test_reports/full175/procurement_stock.json",
+    "/app/test_reports/iteration_176.json"
+  ],
+  "success_rate": {
+    "backend": "90%",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "No direct DB writes. Native API-created data includes treasury bank/opening, second challan/bill lifecycle records, and stock movement records.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "State is persisted in /app/test_reports/full175/procurement_stock.json with operation revisions and source IDs (bill_1, bill_2, challan_2, transfer_1, treasury_bank). Existing bill payable chain and second bill chain are completed through release/payment/remittance; stock lifecycle consumption/return/transfer partial receive/return is completed and conserved.",
+  "rca of the issue": "RCA1 duplicate-item guard: /api/items accepted same name+unit variant during guard test, indicating missing semantic uniqueness validation at API/service layer for this combination. RCA2 missing PO: no native purchase-order route exposed (404/405), preventing strict PO stage execution though downstream challan->bill linkage works."
+}

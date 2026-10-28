@@ -31,6 +31,10 @@ async def staff_positions(user, end, site_ids=None):
         shares = slip.get("site_costs", [])
         try:
             net = allocate_salary_cost(money(slip["salary_entitlement"] - recovered), shares)
+            earned = dict((share["site_id"], amount) for share, amount in
+                          allocate_salary_cost(money(slip.get("salary_cost", 0)), shares))
+            entitled = dict((share["site_id"], amount) for share, amount in
+                            allocate_salary_cost(money(slip["salary_entitlement"]), shares))
             paid = defaultdict(float)
             for payment in pays[slip["id"]]:
                 for share, amount in allocate_salary_cost(money(payment["amount"]), payment.get("site_costs") or shares):
@@ -46,6 +50,8 @@ async def staff_positions(user, end, site_ids=None):
             salary_rows.append({"source_id": slip["id"], "source_type": "opening" if slip.get("source_opening_balance_id") else "salary_slip", "staff_id": slip.get("staff_id"),
                 "staff": slip.get("staff_name", ""), "staff_party_id": slip.get("staff_party_id") or parties.get(slip.get("staff_id")), "site_id": sid, "date": slip["salary_date"],
                 "entitlement_after_dated_recovery": entitlement, "salary_cash_paid": money(paid[sid]),
+                "salary_earned": 0 if slip.get("source_opening_balance_id") else earned[sid],
+                "salary_entitlement": entitled[sid], "salary_recovered": money(entitled[sid] - entitlement),
                 "salary_payable": max(due, 0), "salary_overpayment": max(-due, 0)})
     advances = await complete("staff_advances", {**scope, "advance_date": {"$lte": end}})
     settlements = await complete("staff_advance_settlements", {"company_id": cid, "advance_id": {"$in": [a["id"] for a in advances]}, "settlement_date": {"$lte": end}})

@@ -18,6 +18,15 @@ async def action_options(user, module, source, resource, deleted=False):
     def option(key, title, **more):
         return {"key": key, "title": title, "permission": f"{resource}.edit", **more}
     options = []
+    if module == "roznamcha_expenses" and source.get("amount", 0) > 0 and not source.get("reverses_expense_id"):
+        existing = await db.roznamcha_expenses.find_one({**scope, "reverses_expense_id": source["id"]}, {"_id": 0, "id": 1})
+        if not existing:
+            from wallet_sources import get_wallet_source
+            try:
+                await get_wallet_source(user, source["wallet_id"], active=False)
+                options.append(option("reverse_expense", "Reverse cash expense and restore cash"))
+            except HTTPException:
+                pass
     if module == "p2_deals" and user.get("is_admin"):
         from p2_source_evidence import cancellable_posting
         if await cancellable_posting(source):
@@ -113,6 +122,9 @@ async def perform_correction(module, record_id, req, user):
     if module == "staff_advances":
         from advance_reversals import reverse_settlement
         return await reverse_settlement(source, req, user)
+    if module == "roznamcha_expenses":
+        from wallet_expense_reversals import reverse_cash_expense
+        return await reverse_cash_expense(source, req, user)
     if module == "loans_v2":
         from loan_commands import reverse_drawdown
         return await reverse_drawdown(source, req, user)

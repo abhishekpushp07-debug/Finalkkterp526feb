@@ -1,0 +1,2597 @@
+{
+  "meta": {
+    "created_at": "2026-10-28T09:51:21.723724+00:00",
+    "story": "full175_payroll_cash_roles",
+    "updated_at": "2026-10-28T10:08:26.318665+00:00"
+  },
+  "checkpoints": [
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T09:51:21.978018+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T09:51:50.074502+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T09:51:50.391683+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T09:51:51.078176+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T09:52:38.030439+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T09:52:38.160718+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T09:52:38.553823+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T09:52:39.293568+00:00"
+    },
+    {
+      "name": "cash_flow_complete",
+      "at": "2026-10-28T09:52:40.187473+00:00"
+    },
+    {
+      "name": "rbac_scope_complete",
+      "at": "2026-10-28T09:52:43.192207+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T09:52:55.825966+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T09:52:55.991654+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T09:52:56.289577+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T09:52:56.719235+00:00"
+    },
+    {
+      "name": "cash_flow_complete",
+      "at": "2026-10-28T09:52:57.019226+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T09:53:19.262527+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T09:53:19.388420+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T09:53:19.688295+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T09:53:20.163805+00:00"
+    },
+    {
+      "name": "cash_flow_complete",
+      "at": "2026-10-28T09:53:20.489698+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T09:59:28.310441+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T09:59:28.430971+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T09:59:28.725458+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T09:59:29.123923+00:00"
+    },
+    {
+      "name": "cash_flow_complete",
+      "at": "2026-10-28T09:59:29.408699+00:00"
+    },
+    {
+      "name": "rbac_scope_complete",
+      "at": "2026-10-28T09:59:31.428590+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:03:01.783943+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:03:01.946657+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:03:02.246456+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:03:02.673829+00:00"
+    },
+    {
+      "name": "cash_flow_complete",
+      "at": "2026-10-28T10:03:04.146954+00:00"
+    },
+    {
+      "name": "rbac_scope_complete",
+      "at": "2026-10-28T10:03:29.997018+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:04:06.736204+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:04:06.807824+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:04:07.103281+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:04:07.527870+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:05:50.588566+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:05:50.670227+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:05:50.967246+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:05:51.402719+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:06:15.476210+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:06:15.550945+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:06:15.828680+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:06:16.234646+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:06:34.089674+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:06:34.156410+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:06:34.461927+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:06:34.865954+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:06:59.563930+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:06:59.636699+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:06:59.936193+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:07:00.368257+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:07:24.215427+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:07:24.287427+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:07:24.577821+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:07:25.023276+00:00"
+    },
+    {
+      "name": "owner_login_ok",
+      "at": "2026-10-28T10:07:57.577827+00:00"
+    },
+    {
+      "name": "payroll_staff_ready",
+      "at": "2026-10-28T10:07:57.645003+00:00"
+    },
+    {
+      "name": "payroll_oracles_complete",
+      "at": "2026-10-28T10:07:57.920639+00:00"
+    },
+    {
+      "name": "advance_recovery_reversal_complete",
+      "at": "2026-10-28T10:07:58.323427+00:00"
+    },
+    {
+      "name": "cash_flow_complete",
+      "at": "2026-10-28T10:07:59.608587+00:00"
+    },
+    {
+      "name": "rbac_scope_complete",
+      "at": "2026-10-28T10:08:25.873554+00:00"
+    }
+  ],
+  "operations": {
+    "create_payroll_staff": {
+      "op_key": "create_payroll_staff",
+      "base_op": "create_payroll_staff",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/staff",
+      "request": {
+        "name": "Full175 Payroll Staff",
+        "phone": "9017532601",
+        "designation": "Payroll Worker",
+        "joining_date": "2026-01-01",
+        "salary_type": "monthly",
+        "base_salary": 90.92,
+        "site_allocations": [
+          {
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "allocation_pct": 50.0,
+            "effective_from": "2026-01-01"
+          },
+          {
+            "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+            "allocation_pct": 50.01,
+            "effective_from": "2026-01-01"
+          }
+        ],
+        "pf_enabled": false,
+        "esi_enabled": false
+      },
+      "params": {},
+      "payload_hash": "b7841df81bf25736b09d1418217f54a15f3923f2e9e7608b3b4979395d8a558f",
+      "idempotency_key": "cc6399781a4d5b6067d1aceb13e20c60082171a57d6882c9f9bc42b4922f4e63",
+      "started_at": "2026-10-28T09:51:22.140641+00:00",
+      "status": "failed",
+      "finished_at": "2026-10-28T09:51:50.295808+00:00",
+      "status_code": 409,
+      "response": {
+        "detail": "Salary site allocations must total exactly 100 percent"
+      }
+    },
+    "create_payroll_staff__r2": {
+      "op_key": "create_payroll_staff__r2",
+      "base_op": "create_payroll_staff",
+      "revision": 2,
+      "method": "POST",
+      "path": "/api/salary-v2/staff",
+      "request": {
+        "name": "Full175 Payroll Staff",
+        "phone": "9017532601",
+        "designation": "Payroll Worker",
+        "joining_date": "2026-01-01",
+        "salary_type": "monthly",
+        "base_salary": 90.92,
+        "site_allocations": [
+          {
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "allocation_pct": 50.0,
+            "effective_from": "2026-01-01"
+          },
+          {
+            "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+            "allocation_pct": 50.0,
+            "effective_from": "2026-01-01"
+          }
+        ],
+        "pf_enabled": false,
+        "esi_enabled": false
+      },
+      "params": {},
+      "payload_hash": "94ed51fbdacbe380dd330bbd63be353b07b9e07c7f36854cc1ba7473cc9f1a5b",
+      "idempotency_key": "fa8965b2ad7a85d635cffabe7daa31340207f755a49bde6820876712ad1ea1f3",
+      "started_at": "2026-10-28T09:51:50.296154+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:50.391359+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Staff created",
+        "staff": {
+          "id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "record_type": "staff_master",
+          "masters_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "name": "Full175 Payroll Staff",
+          "phone": "9017532601",
+          "designation": "Payroll Worker",
+          "joining_date": "2026-01-01",
+          "salary_type": "monthly",
+          "base_salary": 90.92,
+          "site_allocations": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "allocation_pct": 50.0,
+              "effective_from": "2026-01-01"
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "allocation_pct": 50.0,
+              "effective_from": "2026-01-01"
+            }
+          ],
+          "bank_details": null,
+          "pf_enabled": false,
+          "esi_enabled": false,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:50.348145+00:00",
+          "updated_at": "2026-10-28T09:51:50.348150+00:00"
+        }
+      }
+    },
+    "run_payroll_may_2026": {
+      "op_key": "run_payroll_may_2026",
+      "base_op": "run_payroll_may_2026",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-05",
+        "staff_ids": [
+          "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1"
+        ]
+      },
+      "params": {},
+      "payload_hash": "d825242e942356048e0ae44e43ac02a2ee6512bd5c831df0046da31b12e54dac",
+      "idempotency_key": "a476148634e764974eb71af874193eeded37598b3611ab21f83ef8eaf992da64",
+      "started_at": "2026-10-28T09:51:50.392805+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:50.483859+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "1953c394-0afc-4161-aad4-c83312b4c043",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+            "staff_name": "Full175 Payroll Staff",
+            "designation": "Payroll Worker",
+            "month": "2026-05",
+            "salary_type": "monthly",
+            "salary_date": "2026-05-31",
+            "financial_contract_version": 2,
+            "party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 100.01,
+            "salary_entitlement": 100.01,
+            "advance_recovery_amount": 0.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 90.92,
+            "employer_contributions": {
+              "pf": 0,
+              "esi": 0,
+              "base": 90.92,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 90.92,
+                "amount": 90.92
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 9.09
+              }
+            ],
+            "deductions": [],
+            "gross": 100.01,
+            "total_deductions": 0.0,
+            "net_salary": 100.01,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 50.0,
+                "cost": 50.0
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 50.0,
+                "cost": 50.01
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 100.01,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T09:51:50.444526+00:00",
+            "updated_at": "2026-10-28T09:51:50.444531+00:00"
+          }
+        ]
+      }
+    },
+    "salary_pay_may_40": {
+      "op_key": "salary_pay_may_40",
+      "base_op": "salary_pay_may_40",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "1953c394-0afc-4161-aad4-c83312b4c043",
+        "amount": 40.0,
+        "payment_date": "2026-05-31",
+        "payment_mode": "bank",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 may partial 40"
+      },
+      "params": {},
+      "payload_hash": "1978981529fb195d231aff39de0e609c3a565a145150ee9b332eddedd43f6ac2",
+      "idempotency_key": "9b674b61961db2359deaaf8f3801794f2a225697c5555d06333e2eef901c2f03",
+      "started_at": "2026-10-28T09:51:50.557568+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:50.673189+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "08cdfbda-f9ea-4207-83cd-4f0a5308c8b9",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00001/2026-27",
+          "slip_id": "1953c394-0afc-4161-aad4-c83312b4c043",
+          "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+          "staff_name": "Full175 Payroll Staff",
+          "month": "2026-05",
+          "amount": 40.0,
+          "payment_date": "2026-05-31",
+          "payment_mode": "bank",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "remarks": "full175 may partial 40",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:50.611433+00:00",
+          "updated_at": "2026-10-28T09:51:50.611433+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 50.0,
+              "cost": 50.0
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 50.0,
+              "cost": 50.01
+            }
+          ],
+          "source_payment_id": "74bc6435-68da-4762-ae7e-b757a15c4a28"
+        },
+        "new_balance": 60.01,
+        "status": "partial"
+      }
+    },
+    "salary_pay_june_6001": {
+      "op_key": "salary_pay_june_6001",
+      "base_op": "salary_pay_june_6001",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "1953c394-0afc-4161-aad4-c83312b4c043",
+        "amount": 60.01,
+        "payment_date": "2026-06-03",
+        "payment_mode": "bank",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "remarks": "full175 may final 60.01"
+      },
+      "params": {},
+      "payload_hash": "d94e8a95a2aa51e7fb8067767d7b081d80046466620b04c6b0ecd609f79fd336",
+      "idempotency_key": "fedbd1a1132406a2dbfa7e21407dd0e4c29a51a80cb2107854db1ab7b8f2b3a3",
+      "started_at": "2026-10-28T09:51:50.673689+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:50.780778+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "11f59479-e222-43d8-9dcd-c6e8369490a2",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00002/2026-27",
+          "slip_id": "1953c394-0afc-4161-aad4-c83312b4c043",
+          "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+          "staff_name": "Full175 Payroll Staff",
+          "month": "2026-05",
+          "amount": 60.01,
+          "payment_date": "2026-06-03",
+          "payment_mode": "bank",
+          "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+          "remarks": "full175 may final 60.01",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:50.725250+00:00",
+          "updated_at": "2026-10-28T09:51:50.725250+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 50.0,
+              "cost": 50.0
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 50.0,
+              "cost": 50.01
+            }
+          ],
+          "source_payment_id": "5c8c559b-7a0b-4181-ad56-cd13cf5b41f6"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      }
+    },
+    "toggle_staff_pf_esi_after_may": {
+      "op_key": "toggle_staff_pf_esi_after_may",
+      "base_op": "toggle_staff_pf_esi_after_may",
+      "revision": 1,
+      "method": "PUT",
+      "path": "/api/salary-v2/staff/6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+      "request": {
+        "pf_enabled": true,
+        "esi_enabled": true
+      },
+      "params": {},
+      "payload_hash": "26e0ae7480788286d2ab24756ea1a3554221bbea218af0d9d87b50e18a7e47a7",
+      "idempotency_key": "76f996f56d796ce426c8ee94b0ad8b84daa03228300f2e71d9ba812c0be43218",
+      "started_at": "2026-10-28T09:51:50.927866+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:51.005483+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Staff updated"
+      }
+    },
+    "run_payroll_july_2026": {
+      "op_key": "run_payroll_july_2026",
+      "base_op": "run_payroll_july_2026",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-07",
+        "staff_ids": [
+          "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1"
+        ]
+      },
+      "params": {},
+      "payload_hash": "f84a99a308c4df00eeb1b54049a6c6571fb9fbf283c6160b52f858ff5f339532",
+      "idempotency_key": "fd2046057db444b211e214b32ea63464b63c4522c0f525c78959e5cf3e176366",
+      "started_at": "2026-10-28T09:51:51.078714+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:51.163437+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "340bdebe-538d-4d18-a7a4-cf2e3b1a917b",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+            "staff_name": "Full175 Payroll Staff",
+            "designation": "Payroll Worker",
+            "month": "2026-07",
+            "salary_type": "monthly",
+            "salary_date": "2026-07-31",
+            "financial_contract_version": 2,
+            "party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 100.01,
+            "salary_entitlement": 88.42,
+            "advance_recovery_amount": 0.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 90.92,
+            "employer_contributions": {
+              "pf": 10.91,
+              "esi": 2.95,
+              "base": 90.92,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 90.92,
+                "amount": 90.92
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 9.09
+              }
+            ],
+            "deductions": [
+              {
+                "name": "PF",
+                "type": "pct_of_basic",
+                "value": 12,
+                "amount": 10.91
+              },
+              {
+                "name": "ESI",
+                "type": "pct_of_basic",
+                "value": 0.75,
+                "amount": 0.68
+              }
+            ],
+            "gross": 100.01,
+            "total_deductions": 11.59,
+            "net_salary": 88.42,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 50.0,
+                "cost": 50.0
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 50.0,
+                "cost": 50.01
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 88.42,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T09:51:51.130362+00:00",
+            "updated_at": "2026-10-28T09:51:51.130367+00:00"
+          }
+        ]
+      }
+    },
+    "create_staff_advance_30_cash": {
+      "op_key": "create_staff_advance_30_cash",
+      "base_op": "create_staff_advance_30_cash",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/staff-advances",
+      "request": {
+        "advance_date": "2026-06-30",
+        "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "amount": 30.0,
+        "is_cash": true,
+        "remarks": "full175 advance 30"
+      },
+      "params": {},
+      "payload_hash": "09f152a9508373a6cb9b98c164f6797cf0259dd3233bcfbfb211bce0defe6ce0",
+      "idempotency_key": "62596a00962c44e77c879767b56940847bcbce1cf2825f1c470aa148e7a088bd",
+      "started_at": "2026-10-28T09:51:51.228361+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:51.335320+00:00",
+      "status_code": 200,
+      "response": {
+        "advance": {
+          "advance_date": "2026-06-30",
+          "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 30.0,
+          "bank_account_id": null,
+          "is_cash": true,
+          "purpose": null,
+          "remarks": "full175 advance 30",
+          "id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_name": "Full175 Site A",
+          "advance_no": "ADV00001/2026-27",
+          "staff_name": "Full175 Payroll Staff",
+          "financial_contract_version": 2,
+          "source_payment_id": "2e1e5d8b-5f3c-461b-a09b-c46e85a6fa54",
+          "status": "outstanding",
+          "settled_amount": 0,
+          "remaining_amount": 30.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:51.270872+00:00",
+          "updated_at": "2026-10-28T09:51:51.270872+00:00"
+        },
+        "payment": {
+          "id": "2e1e5d8b-5f3c-461b-a09b-c46e85a6fa54",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00010/2026-27",
+          "payment_date": "2026-06-30",
+          "payment_type": "staff_advance",
+          "party_type": "staff",
+          "party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "bank_account_id": null,
+          "is_cash": true,
+          "is_audit": false,
+          "amount": 30.0,
+          "reference_no": "ADV00001/2026-27",
+          "source_module": "staff_advance",
+          "source_staff_advance_id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+          "financial_contract_version": 2,
+          "remarks": "full175 advance 30",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:51.270872+00:00",
+          "updated_at": "2026-10-28T09:51:51.270872+00:00"
+        },
+        "message": "Advance and payment recorded"
+      }
+    },
+    "attempt_recovery_on_fully_paid_may_slip": {
+      "op_key": "attempt_recovery_on_fully_paid_may_slip",
+      "base_op": "attempt_recovery_on_fully_paid_may_slip",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/staff-advances/b3ae48c0-de3f-4f61-84a3-742a95154519/settle",
+      "request": {
+        "settlement_date": "2026-05-31",
+        "amount": 1.0,
+        "settlement_type": "salary_recovery",
+        "salary_slip_id": "1953c394-0afc-4161-aad4-c83312b4c043",
+        "remarks": "should fail fully settled source"
+      },
+      "params": {},
+      "payload_hash": "17e9d4c382374fd36596616cd266a74084ccaf818c2398e1e48ccdbb684a32da",
+      "idempotency_key": "f25fe2e2e36e43fd9606d43644e1869068789e9a39432dc757fb137488cd810a",
+      "started_at": "2026-10-28T09:51:51.336038+00:00",
+      "status": "expected_rejection",
+      "finished_at": "2026-10-28T09:51:51.422968+00:00",
+      "status_code": 409,
+      "response": {
+        "detail": "Recovery exceeds unpaid salary; existing payouts cannot be rewritten"
+      }
+    },
+    "recover_20_from_july_slip": {
+      "op_key": "recover_20_from_july_slip",
+      "base_op": "recover_20_from_july_slip",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/staff-advances/b3ae48c0-de3f-4f61-84a3-742a95154519/settle",
+      "request": {
+        "settlement_date": "2026-07-31",
+        "amount": 20.0,
+        "settlement_type": "salary_recovery",
+        "salary_slip_id": "340bdebe-538d-4d18-a7a4-cf2e3b1a917b",
+        "remarks": "full175 linked salary recovery"
+      },
+      "params": {},
+      "payload_hash": "c85f369474201542b1121089455c396b9d019101d832cee258f9913da3a0ed54",
+      "idempotency_key": "210da5744954b9b16a71fe2fb5ea773f0eb6a5a14d7ec455b1281d41a5ec40b7",
+      "started_at": "2026-10-28T09:51:51.493904+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:51.593641+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Advance recovered against salary; checking required again",
+        "settlement": {
+          "id": "5a0a026b-24c5-44ce-b002-74104f77034a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "advance_id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+          "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 20.0,
+          "settlement_date": "2026-07-31",
+          "settlement_type": "salary_recovery",
+          "salary_slip_id": "340bdebe-538d-4d18-a7a4-cf2e3b1a917b",
+          "source_payment_id": null,
+          "remarks": "full175 linked salary recovery",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:51.541510+00:00"
+        },
+        "slip": {
+          "id": "340bdebe-538d-4d18-a7a4-cf2e3b1a917b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+          "staff_name": "Full175 Payroll Staff",
+          "designation": "Payroll Worker",
+          "month": "2026-07",
+          "salary_type": "monthly",
+          "salary_date": "2026-07-31",
+          "financial_contract_version": 2,
+          "party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "party_type": "staff",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "salary_cost": 100.01,
+          "salary_entitlement": 88.42,
+          "advance_recovery_amount": 20.0,
+          "revision": 2,
+          "checked_status": "unchecked",
+          "base_salary": 90.92,
+          "employer_contributions": {
+            "pf": 10.91,
+            "esi": 2.95,
+            "base": 90.92,
+            "pf_rate": 12,
+            "esi_rate": 3.25,
+            "basis": "Payroll-time configured employer contribution"
+          },
+          "earnings": [
+            {
+              "name": "Basic",
+              "type": "fixed",
+              "value": 90.92,
+              "amount": 90.92
+            },
+            {
+              "name": "HRA",
+              "type": "pct_of_basic",
+              "value": 10,
+              "amount": 9.09
+            }
+          ],
+          "deductions": [
+            {
+              "name": "PF",
+              "type": "pct_of_basic",
+              "value": 12,
+              "amount": 10.91
+            },
+            {
+              "name": "ESI",
+              "type": "pct_of_basic",
+              "value": 0.75,
+              "amount": 0.68
+            },
+            {
+              "name": "Advance Recovery",
+              "code": "advance_recovery",
+              "type": "fixed",
+              "value": 20.0,
+              "amount": 20.0
+            }
+          ],
+          "gross": 100.01,
+          "total_deductions": 31.59,
+          "net_salary": 68.42,
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 50.0,
+              "cost": 50.0
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 50.0,
+              "cost": 50.01
+            }
+          ],
+          "paid_amount": 0.0,
+          "balance": 68.42,
+          "payment_status": "unpaid",
+          "is_locked": false,
+          "remarks": "",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:51:51.130362+00:00",
+          "updated_at": "2026-10-28T09:51:51.556368+00:00",
+          "correction_reason": "full175 linked salary recovery"
+        }
+      }
+    },
+    "reverse_salary_recovery": {
+      "op_key": "reverse_salary_recovery",
+      "base_op": "reverse_salary_recovery",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/source-actions/staff_advances/b3ae48c0-de3f-4f61-84a3-742a95154519",
+      "request": {
+        "action": "reverse_settlement",
+        "date": "2026-07-31",
+        "reason": "full175 native reversal",
+        "target_id": "5a0a026b-24c5-44ce-b002-74104f77034a"
+      },
+      "params": {},
+      "payload_hash": "74fec646768a02aea2c87627a495983a2e0fd88a42deed072f1344b05de282e5",
+      "idempotency_key": "587a0b3ae2700865139fea30b60f77d11506ec827089139f7962cd6228bded31",
+      "started_at": "2026-10-28T09:51:51.594518+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:51:51.714237+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Settlement reversed with dated linked sources; checking required",
+        "result": {
+          "message": "Settlement reversed with dated linked sources; checking required",
+          "settlement": {
+            "id": "55e33a24-676f-409e-9812-eb365187a02b",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "advance_id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+            "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": -20.0,
+            "settlement_date": "2026-07-31",
+            "settlement_type": "salary_recovery_reversal",
+            "salary_slip_id": "340bdebe-538d-4d18-a7a4-cf2e3b1a917b",
+            "source_payment_id": null,
+            "remarks": "full175 native reversal",
+            "checked_status": "unchecked",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T09:51:51.672652+00:00",
+            "reverses_settlement_id": "5a0a026b-24c5-44ce-b002-74104f77034a"
+          }
+        }
+      }
+    },
+    "restore_staff_pf_esi_false": {
+      "op_key": "restore_staff_pf_esi_false",
+      "base_op": "restore_staff_pf_esi_false",
+      "revision": 1,
+      "method": "PUT",
+      "path": "/api/salary-v2/staff/6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+      "request": {
+        "pf_enabled": false,
+        "esi_enabled": false
+      },
+      "params": {},
+      "payload_hash": "9773d83850e06f23e2baeddc6c84397ac6db52628215d8fd57ffd75193a76154",
+      "idempotency_key": "160c259d0b1dc1059dc4e4fb3e8496285392c112b0291b89e1a248bb17ba62be",
+      "started_at": "2026-10-28T09:52:38.468077+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:38.553007+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Staff updated"
+      }
+    },
+    "run_payroll_aug_2026": {
+      "op_key": "run_payroll_aug_2026",
+      "base_op": "run_payroll_aug_2026",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-08",
+        "staff_ids": [
+          "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1"
+        ]
+      },
+      "params": {},
+      "payload_hash": "eb5051a065b51503d063e23640770cbdbe4141383b7d4ea3e642858cb485cd6f",
+      "idempotency_key": "322099248de063e1fc622e178e3743e147aecd9b3c1fb68f73cb88d4349ac8dc",
+      "started_at": "2026-10-28T09:52:38.554708+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:38.643763+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "bf157215-42d0-4225-b686-998117a8cbbe",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+            "staff_name": "Full175 Payroll Staff",
+            "designation": "Payroll Worker",
+            "month": "2026-08",
+            "salary_type": "monthly",
+            "salary_date": "2026-08-31",
+            "financial_contract_version": 2,
+            "party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 100.01,
+            "salary_entitlement": 100.01,
+            "advance_recovery_amount": 0.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 90.92,
+            "employer_contributions": {
+              "pf": 0,
+              "esi": 0,
+              "base": 90.92,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 90.92,
+                "amount": 90.92
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 9.09
+              }
+            ],
+            "deductions": [],
+            "gross": 100.01,
+            "total_deductions": 0.0,
+            "net_salary": 100.01,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 50.0,
+                "cost": 50.0
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 50.0,
+                "cost": 50.01
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 100.01,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T09:52:38.606217+00:00",
+            "updated_at": "2026-10-28T09:52:38.606223+00:00"
+          }
+        ]
+      }
+    },
+    "recover_20_from_aug_slip": {
+      "op_key": "recover_20_from_aug_slip",
+      "base_op": "recover_20_from_aug_slip",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/staff-advances/b3ae48c0-de3f-4f61-84a3-742a95154519/settle",
+      "request": {
+        "settlement_date": "2026-08-31",
+        "amount": 20.0,
+        "settlement_type": "salary_recovery",
+        "salary_slip_id": "bf157215-42d0-4225-b686-998117a8cbbe",
+        "remarks": "full175 linked salary recovery"
+      },
+      "params": {},
+      "payload_hash": "deb0ce85a9acb91e1b9fa8dede135263af8750b3fd1b1a3701a56252f23dc7da",
+      "idempotency_key": "06af65b5b528d1bdc2f1485bd431f63611fb3dd1117f93a7214f559f6c76a09e",
+      "started_at": "2026-10-28T09:52:38.781342+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:38.890691+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Advance recovered against salary; checking required again",
+        "settlement": {
+          "id": "1eb68800-61c5-4abb-a59e-398425691c65",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "advance_id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+          "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 20.0,
+          "settlement_date": "2026-08-31",
+          "settlement_type": "salary_recovery",
+          "salary_slip_id": "bf157215-42d0-4225-b686-998117a8cbbe",
+          "source_payment_id": null,
+          "remarks": "full175 linked salary recovery",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:52:38.843720+00:00"
+        },
+        "slip": {
+          "id": "bf157215-42d0-4225-b686-998117a8cbbe",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+          "staff_name": "Full175 Payroll Staff",
+          "designation": "Payroll Worker",
+          "month": "2026-08",
+          "salary_type": "monthly",
+          "salary_date": "2026-08-31",
+          "financial_contract_version": 2,
+          "party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "party_type": "staff",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "salary_cost": 100.01,
+          "salary_entitlement": 100.01,
+          "advance_recovery_amount": 20.0,
+          "revision": 2,
+          "checked_status": "unchecked",
+          "base_salary": 90.92,
+          "employer_contributions": {
+            "pf": 0,
+            "esi": 0,
+            "base": 90.92,
+            "pf_rate": 12,
+            "esi_rate": 3.25,
+            "basis": "Payroll-time configured employer contribution"
+          },
+          "earnings": [
+            {
+              "name": "Basic",
+              "type": "fixed",
+              "value": 90.92,
+              "amount": 90.92
+            },
+            {
+              "name": "HRA",
+              "type": "pct_of_basic",
+              "value": 10,
+              "amount": 9.09
+            }
+          ],
+          "deductions": [
+            {
+              "name": "Advance Recovery",
+              "code": "advance_recovery",
+              "type": "fixed",
+              "value": 20.0,
+              "amount": 20.0
+            }
+          ],
+          "gross": 100.01,
+          "total_deductions": 20.0,
+          "net_salary": 80.01,
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 50.0,
+              "cost": 50.0
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 50.0,
+              "cost": 50.01
+            }
+          ],
+          "paid_amount": 0.0,
+          "balance": 80.01,
+          "payment_status": "unpaid",
+          "is_locked": false,
+          "remarks": "",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:52:38.606217+00:00",
+          "updated_at": "2026-10-28T09:52:38.851414+00:00",
+          "correction_reason": "full175 linked salary recovery"
+        }
+      }
+    },
+    "reverse_salary_recovery__r2": {
+      "op_key": "reverse_salary_recovery__r2",
+      "base_op": "reverse_salary_recovery",
+      "revision": 2,
+      "method": "POST",
+      "path": "/api/source-actions/staff_advances/b3ae48c0-de3f-4f61-84a3-742a95154519",
+      "request": {
+        "action": "reverse_settlement",
+        "date": "2026-08-31",
+        "reason": "full175 native reversal",
+        "target_id": "1eb68800-61c5-4abb-a59e-398425691c65"
+      },
+      "params": {},
+      "payload_hash": "1be59050a926b43f20f2e30b580f401521b7552aaa896986e1f7e194b26c9663",
+      "idempotency_key": "363983a251fa3f17e6175e475b1a964929065d8fb422d5a9b8738344e7064579",
+      "started_at": "2026-10-28T09:52:38.891680+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:38.992958+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Settlement reversed with dated linked sources; checking required",
+        "result": {
+          "message": "Settlement reversed with dated linked sources; checking required",
+          "settlement": {
+            "id": "95eb50cd-6d52-490a-aa5b-83b77d3c087c",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "advance_id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+            "staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "amount": -20.0,
+            "settlement_date": "2026-08-31",
+            "settlement_type": "salary_recovery_reversal",
+            "salary_slip_id": "bf157215-42d0-4225-b686-998117a8cbbe",
+            "source_payment_id": null,
+            "remarks": "full175 native reversal",
+            "checked_status": "unchecked",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-10-28T09:52:38.951161+00:00",
+            "reverses_settlement_id": "1eb68800-61c5-4abb-a59e-398425691c65"
+          }
+        }
+      }
+    },
+    "wallet_f175_office_wallet": {
+      "op_key": "wallet_f175_office_wallet",
+      "base_op": "wallet_f175_office_wallet",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/roznamcha/wallets",
+      "request": {
+        "name": "F175 Office Wallet",
+        "wallet_type": "OFFICE",
+        "owner_id": "office",
+        "opening_balance": 120.0,
+        "opening_date": "2026-06-01"
+      },
+      "params": {},
+      "payload_hash": "1d0c127e3680d378706ff4997a70aa321ab2982d930fd216e17f2810bff8cd41",
+      "idempotency_key": "f1204f4aee61264223ce43074cf2fc1be0cfcdff6ce9d88dd509d2252aa596d8",
+      "started_at": "2026-10-28T09:52:39.360899+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:39.460582+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Wallet created",
+        "wallet": {
+          "id": "c2db6549-6af2-494c-b327-79293f78bbab",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "wallet_type": "OFFICE",
+          "owner_id": "office",
+          "site_id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+          "opening_date": "2026-06-01",
+          "name": "F175 Office Wallet",
+          "owner_name": "OFFICE",
+          "currency": "INR",
+          "opening_balance": 120.0,
+          "current_balance": 120.0,
+          "active": true,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:52:39.423015+00:00",
+          "updated_at": "2026-10-28T09:52:39.423019+00:00"
+        }
+      }
+    },
+    "wallet_f175_sitea_wallet": {
+      "op_key": "wallet_f175_sitea_wallet",
+      "base_op": "wallet_f175_sitea_wallet",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/roznamcha/wallets",
+      "request": {
+        "name": "F175 SiteA Wallet",
+        "wallet_type": "SITE",
+        "owner_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "opening_balance": 0.0,
+        "opening_date": "2026-06-01"
+      },
+      "params": {},
+      "payload_hash": "09b0b9e7602318ab1095da85a94fcb91c50d02abceeaf1083b82eb9bbdad897e",
+      "idempotency_key": "10e210810e202ddf96be430932cf20db458f1d43308b7dcafcce36781d9624ca",
+      "started_at": "2026-10-28T09:52:39.461665+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:39.542962+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Wallet created",
+        "wallet": {
+          "id": "c523e452-169f-4341-be5e-d384575cc449",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "wallet_type": "SITE",
+          "owner_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "opening_date": "2026-06-01",
+          "name": "F175 SiteA Wallet",
+          "owner_name": "Full175 Site A",
+          "currency": "INR",
+          "opening_balance": 0.0,
+          "current_balance": 0.0,
+          "active": true,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:52:39.505955+00:00",
+          "updated_at": "2026-10-28T09:52:39.505960+00:00"
+        }
+      }
+    },
+    "wallet_f175_staff_wallet": {
+      "op_key": "wallet_f175_staff_wallet",
+      "base_op": "wallet_f175_staff_wallet",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/roznamcha/wallets",
+      "request": {
+        "name": "F175 Staff Wallet",
+        "wallet_type": "STAFF",
+        "owner_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+        "opening_balance": 0.0,
+        "opening_date": "2026-06-01"
+      },
+      "params": {},
+      "payload_hash": "bb897533a570c4a7c5b93591d3025d28cbfff3757594e68060cfd06dba0ffa30",
+      "idempotency_key": "1678a79a95623efcbe46f101575bbe71c96143a733674919188d182d535a5ac5",
+      "started_at": "2026-10-28T09:52:39.544074+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:39.630657+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Wallet created",
+        "wallet": {
+          "id": "56558c10-d23e-4a5a-871d-da34295629b3",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "wallet_type": "STAFF",
+          "owner_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+          "site_id": null,
+          "opening_date": "2026-06-01",
+          "name": "F175 Staff Wallet",
+          "owner_name": "Full175 Payroll Staff",
+          "currency": "INR",
+          "opening_balance": 0.0,
+          "current_balance": 0.0,
+          "active": true,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-10-28T09:52:39.594830+00:00",
+          "updated_at": "2026-10-28T09:52:39.594833+00:00"
+        }
+      }
+    },
+    "wallet_transfer_office_to_site": {
+      "op_key": "wallet_transfer_office_to_site",
+      "base_op": "wallet_transfer_office_to_site",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/roznamcha/transfer",
+      "request": {
+        "from_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+        "to_wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+        "amount": 50.0,
+        "entry_date": "2026-06-05",
+        "narration": "custody funding"
+      },
+      "params": {},
+      "payload_hash": "c741c40009584d9e4e3e0cc6e46b9a15b78e84ba28071d6cb0c1b891cb204f95",
+      "idempotency_key": "12ec2e38564fec8e3a395fc9c8468c9848128ff54d407a88eca71885ae5861ca",
+      "started_at": "2026-10-28T09:52:39.631779+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:39.740624+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Transfer successful",
+        "transfer_id": "43d47db3-3d4f-4167-ae89-267b4a0d2138",
+        "source_balance": 70.0,
+        "destination_balance": 50.0
+      }
+    },
+    "wallet_transfer_site_to_staff": {
+      "op_key": "wallet_transfer_site_to_staff",
+      "base_op": "wallet_transfer_site_to_staff",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/roznamcha/transfer",
+      "request": {
+        "from_wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+        "to_wallet_id": "56558c10-d23e-4a5a-871d-da34295629b3",
+        "amount": 20.0,
+        "entry_date": "2026-06-06",
+        "narration": "staff custody"
+      },
+      "params": {},
+      "payload_hash": "bb878b9318d5febe9ac3bc87a7822f8ddebd46a89c620e95707d2d8de120df75",
+      "idempotency_key": "ee9f4f8bf583088c2cc3f2cb40c4ff942bfed303d780a860c6e03ed4ef8fd6de",
+      "started_at": "2026-10-28T09:52:39.741742+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:39.833845+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Transfer successful",
+        "transfer_id": "5be6c88a-3c28-40da-8221-4b80ac085a69",
+        "source_balance": 30.0,
+        "destination_balance": 20.0
+      }
+    },
+    "wallet_expense_staff_10": {
+      "op_key": "wallet_expense_staff_10",
+      "base_op": "wallet_expense_staff_10",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/roznamcha/expense",
+      "request": {
+        "wallet_id": "56558c10-d23e-4a5a-871d-da34295629b3",
+        "amount": 10.0,
+        "entry_date": "2026-06-07",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "paid_to_name": "F175 Tea Vendor",
+        "category": "Food",
+        "purpose": "Site refreshment",
+        "payment_mode": "cash",
+        "remarks": "full175 wallet expense"
+      },
+      "params": {},
+      "payload_hash": "810c7ce2d84bdb9aae62aed861ebe93a86829386df98c3058b4291bf67117851",
+      "idempotency_key": "507939df4dcd840478a1590ba8923555c9644be0d81b15e93ceadad7976d5798",
+      "started_at": "2026-10-28T09:52:39.834975+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:39.952589+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Expense recorded",
+        "expense_id": "cb6376aa-ee53-4020-a3a7-a40e05dc86d2",
+        "wallet_balance": 10.0
+      }
+    },
+    "designation_site_a_viewer": {
+      "op_key": "designation_site_a_viewer",
+      "base_op": "designation_site_a_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/designations",
+      "request": {
+        "name": "F175 Site-A Viewer",
+        "description": "F175 Site-A Viewer",
+        "is_admin": false,
+        "permissions": [
+          "report_view"
+        ]
+      },
+      "params": {},
+      "payload_hash": "ab3948f66aefd2527082bcabb75110d837661c9763d04a3d862f3400fdb94c8a",
+      "idempotency_key": "f833e29715a6753c291e0b5063abe3e5a13657ab89c82229223038450949005c",
+      "started_at": "2026-10-28T09:52:40.252314+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:40.328961+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Designation created",
+        "designation": {
+          "id": "94d934a1-d56b-401d-9001-ef33b2b2496d",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "F175 Site-A Viewer",
+          "description": "F175 Site-A Viewer",
+          "is_admin": false,
+          "permissions": [
+            "report_view"
+          ],
+          "created_at": "2026-10-28T09:52:40.293887+00:00",
+          "updated_at": "2026-10-28T09:52:40.293894+00:00"
+        }
+      }
+    },
+    "designation_site_b_viewer": {
+      "op_key": "designation_site_b_viewer",
+      "base_op": "designation_site_b_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/designations",
+      "request": {
+        "name": "F175 Site-B Viewer",
+        "description": "F175 Site-B Viewer",
+        "is_admin": false,
+        "permissions": [
+          "report_view"
+        ]
+      },
+      "params": {},
+      "payload_hash": "6af08cc096acaba2191a5c45b52cede3c3d93cf8e630d0196f4f74c68a1e501b",
+      "idempotency_key": "1ddeb1d2d95d33b0e4fe8937f0bb6bbc27723255e24d9e2af4e9033bddd9a67d",
+      "started_at": "2026-10-28T09:52:40.330133+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:40.412537+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Designation created",
+        "designation": {
+          "id": "386fccd9-d9c8-4eb4-8431-8f59b606f1dd",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "F175 Site-B Viewer",
+          "description": "F175 Site-B Viewer",
+          "is_admin": false,
+          "permissions": [
+            "report_view"
+          ],
+          "created_at": "2026-10-28T09:52:40.379000+00:00",
+          "updated_at": "2026-10-28T09:52:40.379007+00:00"
+        }
+      }
+    },
+    "designation_read_only": {
+      "op_key": "designation_read_only",
+      "base_op": "designation_read_only",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/designations",
+      "request": {
+        "name": "F175 Read-Only",
+        "description": "F175 Read-Only",
+        "is_admin": false,
+        "permissions": [
+          "report_view"
+        ]
+      },
+      "params": {},
+      "payload_hash": "2710031008cb103e7728f3694ee67069cd5f1f55f4d0e99c3543b2605f7deee3",
+      "idempotency_key": "bbcf7a447f48de471e685aa3ee4cb9788d9163d364578b8a4f108b3d660a1fd5",
+      "started_at": "2026-10-28T09:52:40.413747+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:40.513170+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Designation created",
+        "designation": {
+          "id": "2e00466e-75b2-44f5-b96c-24b889846f0c",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "F175 Read-Only",
+          "description": "F175 Read-Only",
+          "is_admin": false,
+          "permissions": [
+            "report_view"
+          ],
+          "created_at": "2026-10-28T09:52:40.480030+00:00",
+          "updated_at": "2026-10-28T09:52:40.480037+00:00"
+        }
+      }
+    },
+    "signup_site_a_viewer": {
+      "op_key": "signup_site_a_viewer",
+      "base_op": "signup_site_a_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/auth/signup/employee",
+      "request": {
+        "company_code": "FU1750",
+        "phone": "9017532602",
+        "name": "F175 site_a_viewer"
+      },
+      "params": {},
+      "payload_hash": "0bcd2773c7da31d0aa652c84dcc634721ee1b09fc0643b671de0864e781d1395",
+      "idempotency_key": "a7ba5ac6f8cc5643b4be650f3b4435439704e599b11d1855304af9fcc7581d2c",
+      "started_at": "2026-10-28T09:52:40.514383+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:40.678557+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Registration successful. Please wait for admin approval.",
+        "user_id": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+        "status": "pending"
+      }
+    },
+    "approve_site_a_viewer": {
+      "op_key": "approve_site_a_viewer",
+      "base_op": "approve_site_a_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/users/approve",
+      "request": {
+        "user_id": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+        "designation_id": "94d934a1-d56b-401d-9001-ef33b2b2496d",
+        "assigned_site_ids": [
+          "784cea58-f95f-4a1a-9ecb-b02c01269803"
+        ]
+      },
+      "params": {},
+      "payload_hash": "1e9d8c8f7a417e254176cc5531e63cf4ea147ad379f88c92e7cb9d988bbe9db2",
+      "idempotency_key": "1b7f38b6ff07cead98f3eb0239f9c252e669cda74ec3ea6789d546c3dd31c764",
+      "started_at": "2026-10-28T09:52:40.749494+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:40.824240+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "User approved successfully"
+      }
+    },
+    "signup_site_b_viewer": {
+      "op_key": "signup_site_b_viewer",
+      "base_op": "signup_site_b_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/auth/signup/employee",
+      "request": {
+        "company_code": "FU1750",
+        "phone": "9017532603",
+        "name": "F175 site_b_viewer"
+      },
+      "params": {},
+      "payload_hash": "c7ba4dbf4a73db6182eaf05056810053ec19137a55c05f3b25889dc2d4d84940",
+      "idempotency_key": "f5d1f716854f46b7a26acf002cfa6e8d942ed41e3cea648ae8e2f5a66e2539fd",
+      "started_at": "2026-10-28T09:52:40.825446+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:40.891612+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Registration successful. Please wait for admin approval.",
+        "user_id": "a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+        "status": "pending"
+      }
+    },
+    "approve_site_b_viewer": {
+      "op_key": "approve_site_b_viewer",
+      "base_op": "approve_site_b_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/users/approve",
+      "request": {
+        "user_id": "a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+        "designation_id": "386fccd9-d9c8-4eb4-8431-8f59b606f1dd",
+        "assigned_site_ids": [
+          "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+        ]
+      },
+      "params": {},
+      "payload_hash": "b5ee40291d3698504e760112001a7ca1e1ff4097c787e65256f4ed58bff8d9d4",
+      "idempotency_key": "d014bcfe1d0ebc70bb6f4a730aae6d8968a4434f5a6c3db1d69e9ced678b5595",
+      "started_at": "2026-10-28T09:52:40.954738+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.039168+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "User approved successfully"
+      }
+    },
+    "signup_read_only": {
+      "op_key": "signup_read_only",
+      "base_op": "signup_read_only",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/auth/signup/employee",
+      "request": {
+        "company_code": "FU1750",
+        "phone": "9017532604",
+        "name": "F175 read_only"
+      },
+      "params": {},
+      "payload_hash": "41dccaca158741aede90aa135b128233fe0d0c680e43fdf83fc745a170e49448",
+      "idempotency_key": "9ecf83d06690871d086e039c85eb80ceef60622db7ee75b4678066b8d59f8f9a",
+      "started_at": "2026-10-28T09:52:41.040418+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.104063+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Registration successful. Please wait for admin approval.",
+        "user_id": "76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+        "status": "pending"
+      }
+    },
+    "approve_read_only": {
+      "op_key": "approve_read_only",
+      "base_op": "approve_read_only",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/users/approve",
+      "request": {
+        "user_id": "76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+        "designation_id": "2e00466e-75b2-44f5-b96c-24b889846f0c",
+        "assigned_site_ids": [
+          "784cea58-f95f-4a1a-9ecb-b02c01269803"
+        ]
+      },
+      "params": {},
+      "payload_hash": "a0eee7c6fd83593638a78f74ae9eb613224c4aebff05f8b308434accfab6e467",
+      "idempotency_key": "db0dcb315482d1a236dd90193fd91fd06ab3218ae7fe1695dacb645f87a8af85",
+      "started_at": "2026-10-28T09:52:41.173370+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.260298+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "User approved successfully"
+      }
+    },
+    "create_role_site_a_viewer": {
+      "op_key": "create_role_site_a_viewer",
+      "base_op": "create_role_site_a_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/access-control/roles",
+      "request": {
+        "name": "F175 Role Site-A Viewer",
+        "permission_keys": [
+          "admin.access_control.view",
+          "admin.audit.view",
+          "admin.permission.view",
+          "admin.user.view",
+          "audit.history.view",
+          "finance.advance.view",
+          "finance.bill.view",
+          "finance.expense.view",
+          "finance.fd_bg.view",
+          "finance.loan.view",
+          "finance.p2.view",
+          "finance.payment.view",
+          "finance.receipt.view",
+          "finance.roznamcha.view",
+          "finance.salary.view",
+          "masters.bank.view",
+          "masters.bill_type.view",
+          "masters.cost_center.view",
+          "masters.department.view",
+          "masters.designation.view",
+          "masters.equipment.view",
+          "masters.expense_category.view",
+          "masters.hsn_code.view",
+          "masters.item.view",
+          "masters.item_category.view",
+          "masters.item_supplier_mapping.view",
+          "masters.item_unit_mapping.view",
+          "masters.labour_category.view",
+          "masters.opening_balance.view",
+          "masters.party.view",
+          "masters.party_type.view",
+          "masters.payment_type.view",
+          "masters.project.view",
+          "masters.rate_contract.view",
+          "masters.site.view",
+          "masters.site_party_mapping.view",
+          "masters.unit.view",
+          "masters.vehicle.view",
+          "operations.admin.view",
+          "operations.audit_logs.view",
+          "operations.bg.view",
+          "operations.budget.view",
+          "operations.business_commands.view",
+          "operations.cache.view",
+          "operations.challan.view",
+          "operations.ci.view",
+          "operations.fd.view",
+          "operations.files.view",
+          "operations.inventory.view",
+          "operations.ledgers.view",
+          "operations.market.view",
+          "operations.metrics.view",
+          "operations.other_expenses.view",
+          "operations.other_income.view",
+          "operations.outstanding.view",
+          "operations.rate.view",
+          "operations.saved_filters.view",
+          "operations.seed.view",
+          "operations.service_info.view",
+          "operations.site_transfer.view",
+          "operations.site_transfer_kpi.view",
+          "operations.staff.view",
+          "operations.stock_count.view",
+          "operations.supplier_settlements.view",
+          "operations.suppliers.view",
+          "operations.suppliers_for_item.view",
+          "operations.support.view",
+          "operations.system.view",
+          "operations.units_for_item.view",
+          "operations.user.view",
+          "operations.work_programme.view",
+          "reports.bank_book.view",
+          "reports.bill_register.view",
+          "reports.catalog.view",
+          "reports.challan_register.view",
+          "reports.checking_summary.view",
+          "reports.dashboard.view",
+          "reports.detailed_reports.view",
+          "reports.dues_summary.view",
+          "reports.expense_register.view",
+          "reports.expense_reports.view",
+          "reports.fd_bg_reports.view",
+          "reports.financial.view",
+          "reports.inventory.view",
+          "reports.inventory_reports.view",
+          "reports.kpi.view",
+          "reports.loan_interest.view",
+          "reports.operations.view",
+          "reports.p2_reports.view",
+          "reports.parties.view",
+          "reports.party_outstanding.view",
+          "reports.payment_register.view",
+          "reports.projects.view",
+          "reports.roznamcha_reports.view",
+          "reports.simple_reports.view",
+          "reports.site_cost.view",
+          "reports.site_profit.view",
+          "reports.site_transfer_reports.view",
+          "reports.wp_reports.view",
+          "workflow.checking.view"
+        ],
+        "expected_revision": null
+      },
+      "params": {},
+      "payload_hash": "eb08622f47e061b50c9e3bbbb6745c4a13f276e005c91fa8505970c59ea975d8",
+      "idempotency_key": "0ab1ef0cdc2d0e706f48b55df242c204a690d51688c166034f33ec186c56b8cf",
+      "started_at": "2026-10-28T09:52:41.489882+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.578444+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Role saved",
+        "id": "7382ee28-ec78-4d5f-9e0c-fdbea747f2b4"
+      }
+    },
+    "create_role_site_b_viewer": {
+      "op_key": "create_role_site_b_viewer",
+      "base_op": "create_role_site_b_viewer",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/access-control/roles",
+      "request": {
+        "name": "F175 Role Site-B Viewer",
+        "permission_keys": [
+          "admin.access_control.view",
+          "admin.audit.view",
+          "admin.permission.view",
+          "admin.user.view",
+          "audit.history.view",
+          "finance.advance.view",
+          "finance.bill.view",
+          "finance.expense.view",
+          "finance.fd_bg.view",
+          "finance.loan.view",
+          "finance.p2.view",
+          "finance.payment.view",
+          "finance.receipt.view",
+          "finance.roznamcha.view",
+          "finance.salary.view",
+          "masters.bank.view",
+          "masters.bill_type.view",
+          "masters.cost_center.view",
+          "masters.department.view",
+          "masters.designation.view",
+          "masters.equipment.view",
+          "masters.expense_category.view",
+          "masters.hsn_code.view",
+          "masters.item.view",
+          "masters.item_category.view",
+          "masters.item_supplier_mapping.view",
+          "masters.item_unit_mapping.view",
+          "masters.labour_category.view",
+          "masters.opening_balance.view",
+          "masters.party.view",
+          "masters.party_type.view",
+          "masters.payment_type.view",
+          "masters.project.view",
+          "masters.rate_contract.view",
+          "masters.site.view",
+          "masters.site_party_mapping.view",
+          "masters.unit.view",
+          "masters.vehicle.view",
+          "operations.admin.view",
+          "operations.audit_logs.view",
+          "operations.bg.view",
+          "operations.budget.view",
+          "operations.business_commands.view",
+          "operations.cache.view",
+          "operations.challan.view",
+          "operations.ci.view",
+          "operations.fd.view",
+          "operations.files.view",
+          "operations.inventory.view",
+          "operations.ledgers.view",
+          "operations.market.view",
+          "operations.metrics.view",
+          "operations.other_expenses.view",
+          "operations.other_income.view",
+          "operations.outstanding.view",
+          "operations.rate.view",
+          "operations.saved_filters.view",
+          "operations.seed.view",
+          "operations.service_info.view",
+          "operations.site_transfer.view",
+          "operations.site_transfer_kpi.view",
+          "operations.staff.view",
+          "operations.stock_count.view",
+          "operations.supplier_settlements.view",
+          "operations.suppliers.view",
+          "operations.suppliers_for_item.view",
+          "operations.support.view",
+          "operations.system.view",
+          "operations.units_for_item.view",
+          "operations.user.view",
+          "operations.work_programme.view",
+          "reports.bank_book.view",
+          "reports.bill_register.view",
+          "reports.catalog.view",
+          "reports.challan_register.view",
+          "reports.checking_summary.view",
+          "reports.dashboard.view",
+          "reports.detailed_reports.view",
+          "reports.dues_summary.view",
+          "reports.expense_register.view",
+          "reports.expense_reports.view",
+          "reports.fd_bg_reports.view",
+          "reports.financial.view",
+          "reports.inventory.view",
+          "reports.inventory_reports.view",
+          "reports.kpi.view",
+          "reports.loan_interest.view",
+          "reports.operations.view",
+          "reports.p2_reports.view",
+          "reports.parties.view",
+          "reports.party_outstanding.view",
+          "reports.payment_register.view",
+          "reports.projects.view",
+          "reports.roznamcha_reports.view",
+          "reports.simple_reports.view",
+          "reports.site_cost.view",
+          "reports.site_profit.view",
+          "reports.site_transfer_reports.view",
+          "reports.wp_reports.view",
+          "workflow.checking.view"
+        ],
+        "expected_revision": null
+      },
+      "params": {},
+      "payload_hash": "546fb923ef34513cf2164da2e49cc34e97df54b1963dfba42d278e4bb0aac839",
+      "idempotency_key": "bdca24ce735c00c59bf0a28fbabb98c6e943ea4c8ab4dd2c3c66c63f699f6500",
+      "started_at": "2026-10-28T09:52:41.579892+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.661766+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Role saved",
+        "id": "cb5e243b-a9a4-47b4-b948-30efdadde1cf"
+      }
+    },
+    "create_role_read_only": {
+      "op_key": "create_role_read_only",
+      "base_op": "create_role_read_only",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/access-control/roles",
+      "request": {
+        "name": "F175 Role Read-Only",
+        "permission_keys": [
+          "admin.access_control.view",
+          "admin.audit.view",
+          "admin.permission.view",
+          "admin.user.view",
+          "audit.history.view",
+          "finance.advance.view",
+          "finance.bill.view",
+          "finance.expense.view",
+          "finance.fd_bg.view",
+          "finance.loan.view",
+          "finance.p2.view",
+          "finance.payment.view",
+          "finance.receipt.view",
+          "finance.roznamcha.view",
+          "finance.salary.view",
+          "masters.bank.view",
+          "masters.bill_type.view",
+          "masters.cost_center.view",
+          "masters.department.view",
+          "masters.designation.view",
+          "masters.equipment.view",
+          "masters.expense_category.view",
+          "masters.hsn_code.view",
+          "masters.item.view",
+          "masters.item_category.view",
+          "masters.item_supplier_mapping.view",
+          "masters.item_unit_mapping.view",
+          "masters.labour_category.view",
+          "masters.opening_balance.view",
+          "masters.party.view",
+          "masters.party_type.view",
+          "masters.payment_type.view",
+          "masters.project.view",
+          "masters.rate_contract.view",
+          "masters.site.view",
+          "masters.site_party_mapping.view",
+          "masters.unit.view",
+          "masters.vehicle.view",
+          "operations.admin.view",
+          "operations.audit_logs.view",
+          "operations.bg.view",
+          "operations.budget.view",
+          "operations.business_commands.view",
+          "operations.cache.view",
+          "operations.challan.view",
+          "operations.ci.view",
+          "operations.fd.view",
+          "operations.files.view",
+          "operations.inventory.view",
+          "operations.ledgers.view",
+          "operations.market.view",
+          "operations.metrics.view",
+          "operations.other_expenses.view",
+          "operations.other_income.view",
+          "operations.outstanding.view",
+          "operations.rate.view",
+          "operations.saved_filters.view",
+          "operations.seed.view",
+          "operations.service_info.view",
+          "operations.site_transfer.view",
+          "operations.site_transfer_kpi.view",
+          "operations.staff.view",
+          "operations.stock_count.view",
+          "operations.supplier_settlements.view",
+          "operations.suppliers.view",
+          "operations.suppliers_for_item.view",
+          "operations.support.view",
+          "operations.system.view",
+          "operations.units_for_item.view",
+          "operations.user.view",
+          "operations.work_programme.view",
+          "reports.bank_book.view",
+          "reports.bill_register.view",
+          "reports.catalog.view",
+          "reports.challan_register.view",
+          "reports.checking_summary.view",
+          "reports.dashboard.view",
+          "reports.detailed_reports.view",
+          "reports.dues_summary.view",
+          "reports.expense_register.view",
+          "reports.expense_reports.view",
+          "reports.fd_bg_reports.view",
+          "reports.financial.view",
+          "reports.inventory.view",
+          "reports.inventory_reports.view",
+          "reports.kpi.view",
+          "reports.loan_interest.view",
+          "reports.operations.view",
+          "reports.p2_reports.view",
+          "reports.parties.view",
+          "reports.party_outstanding.view",
+          "reports.payment_register.view",
+          "reports.projects.view",
+          "reports.roznamcha_reports.view",
+          "reports.simple_reports.view",
+          "reports.site_cost.view",
+          "reports.site_profit.view",
+          "reports.site_transfer_reports.view",
+          "reports.wp_reports.view",
+          "workflow.checking.view"
+        ],
+        "expected_revision": null
+      },
+      "params": {},
+      "payload_hash": "b4b2f9ee3e244ce04096c8f63bbeadd7cf177941188986a23caf4f58429dfeaf",
+      "idempotency_key": "b54516643270e45aab5f1a43894a8fb9eca5319384e0d0babce34fee5e8dbd7a",
+      "started_at": "2026-10-28T09:52:41.663251+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.747462+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Role saved",
+        "id": "b3f3a8ad-553e-4258-9cd9-b695d2be6d70"
+      }
+    },
+    "assign_role_site_a_viewer": {
+      "op_key": "assign_role_site_a_viewer",
+      "base_op": "assign_role_site_a_viewer",
+      "revision": 1,
+      "method": "PUT",
+      "path": "/api/access-control/users/ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+      "request": {
+        "role_ids": [
+          "7382ee28-ec78-4d5f-9e0c-fdbea747f2b4"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 0,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "39c5909681321bf6832a28d4cbd169fe383bb5aeea7156307b8fa342ee568d2c",
+      "idempotency_key": "c6d5ced0df37c1790fa3e51fe2a179a630ff4d52b90de101b12e9c80c4c30f69",
+      "started_at": "2026-10-28T09:52:41.828219+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:41.924078+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 1
+      }
+    },
+    "assign_role_site_b_viewer": {
+      "op_key": "assign_role_site_b_viewer",
+      "base_op": "assign_role_site_b_viewer",
+      "revision": 1,
+      "method": "PUT",
+      "path": "/api/access-control/users/a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+      "request": {
+        "role_ids": [
+          "cb5e243b-a9a4-47b4-b948-30efdadde1cf"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 0,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "26eda71456ea859a746a6455e91d45585d564e4d35fbd455b58fc6e48c4d5598",
+      "idempotency_key": "daed2690c2bfe3e5d1d7946e610a1571872183584b0e8c6d712bb4018fd7202c",
+      "started_at": "2026-10-28T09:52:41.992814+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:42.102870+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 1
+      }
+    },
+    "assign_role_read_only": {
+      "op_key": "assign_role_read_only",
+      "base_op": "assign_role_read_only",
+      "revision": 1,
+      "method": "PUT",
+      "path": "/api/access-control/users/76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+      "request": {
+        "role_ids": [
+          "b3f3a8ad-553e-4258-9cd9-b695d2be6d70"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 0,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "7dc42ffcd41bca7aa8a0b933e17a1db0144ba237e396a7b9cca3b119095eb393",
+      "idempotency_key": "dfad5e571fc83eaf3e4f2ee0b4472854c2d9ee18f1844851c263e532fc543348",
+      "started_at": "2026-10-28T09:52:42.185241+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:52:42.281798+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 1
+      }
+    },
+    "assign_role_site_a_viewer__r2": {
+      "op_key": "assign_role_site_a_viewer__r2",
+      "base_op": "assign_role_site_a_viewer",
+      "revision": 2,
+      "method": "PUT",
+      "path": "/api/access-control/users/ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+      "request": {
+        "role_ids": [
+          "7382ee28-ec78-4d5f-9e0c-fdbea747f2b4"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 1,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "4009650fb336a4eab225588c87ec0c75f4d25de613551b44796fc1bdcc121282",
+      "idempotency_key": "c23b6517f9025659ca7c7fdabf9a775d467c9329f98656ee261fd6b3d8f339bd",
+      "started_at": "2026-10-28T09:53:21.051322+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:53:21.136718+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 2
+      }
+    },
+    "assign_role_site_b_viewer__r2": {
+      "op_key": "assign_role_site_b_viewer__r2",
+      "base_op": "assign_role_site_b_viewer",
+      "revision": 2,
+      "method": "PUT",
+      "path": "/api/access-control/users/a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+      "request": {
+        "role_ids": [
+          "cb5e243b-a9a4-47b4-b948-30efdadde1cf"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 1,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "400e08adb5e59735ddea92c9190c82516ea7c47bab63193061a80696621b2704",
+      "idempotency_key": "e5c8b4bff4d3339e547f3573865b6ba31bf7cc9ceda4459a9f92cc390765cb86",
+      "started_at": "2026-10-28T09:53:21.205138+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:53:21.312511+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 2
+      }
+    },
+    "assign_role_read_only__r2": {
+      "op_key": "assign_role_read_only__r2",
+      "base_op": "assign_role_read_only",
+      "revision": 2,
+      "method": "PUT",
+      "path": "/api/access-control/users/76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+      "request": {
+        "role_ids": [
+          "b3f3a8ad-553e-4258-9cd9-b695d2be6d70"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 1,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "ccdb5f863287843caee7008eb562bc4be7539808ad0ecc59cd33d196f9ef3247",
+      "idempotency_key": "2bb3c750504413918e4b4a0df198e3e068c325d38d8c13800cb8e85c2540f8e5",
+      "started_at": "2026-10-28T09:53:21.381201+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:53:21.468355+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 2
+      }
+    },
+    "assign_role_site_a_viewer__r3": {
+      "op_key": "assign_role_site_a_viewer__r3",
+      "base_op": "assign_role_site_a_viewer",
+      "revision": 3,
+      "method": "PUT",
+      "path": "/api/access-control/users/ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+      "request": {
+        "role_ids": [
+          "7382ee28-ec78-4d5f-9e0c-fdbea747f2b4"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 2,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "d26d6730ce39a5006c4b9e2d232575b6938d747bd4f4c4da3ee4da62aea6534f",
+      "idempotency_key": "c5028c3be35030d5a30589c4a53e7e3736b72226bc487e7c386fceb2bc8ea3b2",
+      "started_at": "2026-10-28T09:59:30.164853+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:59:30.251040+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 3
+      }
+    },
+    "assign_role_site_b_viewer__r3": {
+      "op_key": "assign_role_site_b_viewer__r3",
+      "base_op": "assign_role_site_b_viewer",
+      "revision": 3,
+      "method": "PUT",
+      "path": "/api/access-control/users/a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+      "request": {
+        "role_ids": [
+          "cb5e243b-a9a4-47b4-b948-30efdadde1cf"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 2,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "8b6b3cfb39c29b9fd07b8921aec26f769c626be5bc6a4597065135b9da8a6195",
+      "idempotency_key": "b74ce3420ddbea46134500f3f8e5abd7346ad4aecbb97d84edee498c72c54a78",
+      "started_at": "2026-10-28T09:59:30.317416+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:59:30.401450+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 3
+      }
+    },
+    "assign_role_read_only__r3": {
+      "op_key": "assign_role_read_only__r3",
+      "base_op": "assign_role_read_only",
+      "revision": 3,
+      "method": "PUT",
+      "path": "/api/access-control/users/76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+      "request": {
+        "role_ids": [
+          "b3f3a8ad-553e-4258-9cd9-b695d2be6d70"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 2,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "1a5ebcfb68409f41d0283a6b1e913df8940c255b026f36a0adea6122154739bb",
+      "idempotency_key": "4d0d0bdac69002372593ddbb356bc5eae391445154b148ce913269c16d232c8d",
+      "started_at": "2026-10-28T09:59:30.466618+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T09:59:30.554736+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 3
+      }
+    },
+    "guard_allocations_sum_10001": {
+      "op_key": "guard_allocations_sum_10001",
+      "base_op": "guard_allocations_sum_10001",
+      "revision": 1,
+      "method": "POST",
+      "path": "/api/salary-v2/staff",
+      "request": {
+        "name": "Full175 Invalid Alloc Guard",
+        "phone": "9017532698",
+        "designation": "Guard Probe",
+        "joining_date": "2026-01-01",
+        "salary_type": "monthly",
+        "base_salary": 90.92,
+        "site_allocations": [
+          {
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "allocation_pct": 50.0,
+            "effective_from": "2026-01-01"
+          },
+          {
+            "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+            "allocation_pct": 50.01,
+            "effective_from": "2026-01-01"
+          }
+        ],
+        "pf_enabled": false,
+        "esi_enabled": false
+      },
+      "params": {},
+      "payload_hash": "2322c5ad4e1d9e3c5bb19a55f65f8d387492c1e5b82046d16388de60314b1945",
+      "idempotency_key": "00c97ecf9e3c62f5a4212ca554e089aabbf5ccd0844d729706089ff71ae245e2",
+      "started_at": "2026-10-28T10:03:01.785640+00:00",
+      "status": "expected_rejection",
+      "finished_at": "2026-10-28T10:03:01.874700+00:00",
+      "status_code": 409,
+      "response": {
+        "detail": "Salary site allocations must total exactly 100 percent"
+      }
+    },
+    "assign_role_site_a_viewer__r4": {
+      "op_key": "assign_role_site_a_viewer__r4",
+      "base_op": "assign_role_site_a_viewer",
+      "revision": 4,
+      "method": "PUT",
+      "path": "/api/access-control/users/ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+      "request": {
+        "role_ids": [
+          "7382ee28-ec78-4d5f-9e0c-fdbea747f2b4"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 3,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "ae93450bb9c55b51a46b3230f29ec9f22e124666ac8ff165e5ad3fc27aa5e768",
+      "idempotency_key": "86725e2a5bb2ab242488c18f6cafb249add51386dad085ed0b8591eafcb0cf8a",
+      "started_at": "2026-10-28T10:03:04.742541+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T10:03:04.828137+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 4
+      }
+    },
+    "assign_role_site_b_viewer__r4": {
+      "op_key": "assign_role_site_b_viewer__r4",
+      "base_op": "assign_role_site_b_viewer",
+      "revision": 4,
+      "method": "PUT",
+      "path": "/api/access-control/users/a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+      "request": {
+        "role_ids": [
+          "cb5e243b-a9a4-47b4-b948-30efdadde1cf"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 3,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "af02e1121e3c1a677260392a622a21422a22c335a58bfa61562f8a3d5dc274df",
+      "idempotency_key": "6c121c808f6816c85617834cab6eba55e747e1a43ea389ba42217b62eb4c0303",
+      "started_at": "2026-10-28T10:03:04.898428+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T10:03:04.991012+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 4
+      }
+    },
+    "assign_role_read_only__r4": {
+      "op_key": "assign_role_read_only__r4",
+      "base_op": "assign_role_read_only",
+      "revision": 4,
+      "method": "PUT",
+      "path": "/api/access-control/users/76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+      "request": {
+        "role_ids": [
+          "b3f3a8ad-553e-4258-9cd9-b695d2be6d70"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 3,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "90262fabbc3e94ebf98ec33f3debc1421f4efac39a885d711b8a2b85cd2b6b69",
+      "idempotency_key": "41d6c0f75d1a059b91d70382c6025ccdea61128138a667c1cdafc6621397d487",
+      "started_at": "2026-10-28T10:03:05.059766+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T10:03:05.148682+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 4
+      }
+    },
+    "assign_role_site_a_viewer__r5": {
+      "op_key": "assign_role_site_a_viewer__r5",
+      "base_op": "assign_role_site_a_viewer",
+      "revision": 5,
+      "method": "PUT",
+      "path": "/api/access-control/users/ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+      "request": {
+        "role_ids": [
+          "7382ee28-ec78-4d5f-9e0c-fdbea747f2b4"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 4,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "d004a138c75d3aa9920a99e850348f0e57f6f952132d5e7fede29f8b376ff9fc",
+      "idempotency_key": "d5834fc9e874becf18440dc699eccfc901327c82e9ba280514542a197ab41940",
+      "started_at": "2026-10-28T10:08:00.139284+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T10:08:00.227234+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 5
+      }
+    },
+    "assign_role_site_b_viewer__r5": {
+      "op_key": "assign_role_site_b_viewer__r5",
+      "base_op": "assign_role_site_b_viewer",
+      "revision": 5,
+      "method": "PUT",
+      "path": "/api/access-control/users/a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+      "request": {
+        "role_ids": [
+          "cb5e243b-a9a4-47b4-b948-30efdadde1cf"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 4,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "323222695377ad67a17f9df79383d64b9b6ce715e2f9906d51e4a21c90982f49",
+      "idempotency_key": "610d6001ae7127b36d6f8f46f3b651b8a0daad0c79252f89edf8bf0b37fbd83b",
+      "started_at": "2026-10-28T10:08:00.295253+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T10:08:00.377408+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 5
+      }
+    },
+    "assign_role_read_only__r5": {
+      "op_key": "assign_role_read_only__r5",
+      "base_op": "assign_role_read_only",
+      "revision": 5,
+      "method": "PUT",
+      "path": "/api/access-control/users/76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+      "request": {
+        "role_ids": [
+          "b3f3a8ad-553e-4258-9cd9-b695d2be6d70"
+        ],
+        "direct_permission_keys": [],
+        "expected_revision": 4,
+        "confirm_super_admin": false
+      },
+      "params": {},
+      "payload_hash": "d1656c07104a6b356b1c823dd6a4ae293b07cc460bac14900de79546f2791cb3",
+      "idempotency_key": "cdac6498c06e24909baecfe5c089b44e5648600d9cb63760c1a5a785158ff2b4",
+      "started_at": "2026-10-28T10:08:00.446875+00:00",
+      "status": "success",
+      "finished_at": "2026-10-28T10:08:00.534341+00:00",
+      "status_code": 200,
+      "response": {
+        "message": "Access saved; effective on the next request",
+        "access_revision": 5
+      }
+    }
+  },
+  "ids": {
+    "payroll_staff_id": "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1",
+    "payroll_staff_party_id": "1f8508c7-c67a-4d05-901f-0e7920e48956",
+    "may_slip_id": "1953c394-0afc-4161-aad4-c83312b4c043",
+    "july_slip_id": "340bdebe-538d-4d18-a7a4-cf2e3b1a917b",
+    "advance_id": "b3ae48c0-de3f-4f61-84a3-742a95154519",
+    "recovery_settlement_id": "1eb68800-61c5-4abb-a59e-398425691c65",
+    "aug_slip_id": "bf157215-42d0-4225-b686-998117a8cbbe",
+    "office_wallet": "c2db6549-6af2-494c-b327-79293f78bbab",
+    "site_wallet": "c523e452-169f-4341-be5e-d384575cc449",
+    "staff_wallet": "56558c10-d23e-4a5a-871d-da34295629b3",
+    "wallet_expense_id": "cb6376aa-ee53-4020-a3a7-a40e05dc86d2",
+    "user_site_a_viewer": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
+    "user_site_b_viewer": "a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
+    "user_read_only": "76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
+    "wallet_expense_reversal_probe_id": "625b38c5-80f4-4c6e-8fae-80aa8242cb47"
+  },
+  "oracles": {
+    "may_earned_paid_due": {
+      "earned": 100.01,
+      "paid": 40.0,
+      "due": 60.01
+    },
+    "june_earned_paid_due": {
+      "earned": 0.0,
+      "paid": 60.01,
+      "due": 0.0
+    },
+    "site_share": {
+      "site_a": 50.0,
+      "site_b": 50.01
+    },
+    "allocation_guard_10001_rejected": true,
+    "ctc_snapshot_stable": true,
+    "recovery_zero_cash_bank_delta": true,
+    "expense_reversal": {
+      "original_expense_id": "625b38c5-80f4-4c6e-8fae-80aa8242cb47",
+      "reversal_expense_id": "949c34eb-f720-5a3e-8080-ecc119e653e4",
+      "reversal_cash_entry_id": "a740f7d6-5aed-52c2-9384-6e66abc81cc1",
+      "asof": {
+        "before_original": 25.0,
+        "after_expense": 15.0,
+        "before_reversal": 35.0,
+        "after_reversal": 45.0
+      }
+    }
+  },
+  "rbac": {
+    "site_a_viewer": {
+      "positive_site": "A",
+      "negative_other_site": 403,
+      "negative_write": 403
+    },
+    "site_b_viewer": {
+      "positive_site": "B",
+      "negative_export": 403
+    },
+    "read_only": {
+      "negative_write": 403
+    }
+  },
+  "exports": {
+    "payroll_xlsx_bytes": 7615,
+    "payroll_pdf_bytes": 9324,
+    "cash_pdf_bytes": 1647
+  },
+  "issues": [
+    "Requested allocation A50/B50.01 rejected by strict 100% validator; fallback A50/B50 used for continuation",
+    "Owner login blocked by auth rate-limit lock"
+  ]
+}

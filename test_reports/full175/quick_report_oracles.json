@@ -1,0 +1,3316 @@
+{
+  "generated_at": "2026-10-28T11:58:09.113510+00:00",
+  "family": "FU1750_all26_quick_reports",
+  "rows_total": 26,
+  "rows": [
+    {
+      "id": "Q01",
+      "route": "/api/simple-reports/suppliers/due-summary",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q01_tiles.period_invoice_face",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_tiles.period_cash_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1880.0,
+          "observed": 1880.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_tiles.held_retention",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_tiles.supplier_liability",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_drilldown_contains_bill1",
+          "equation": "invoice_positions must include canonical bill1 source_id",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c"
+          ]
+        },
+        {
+          "name": "Q01_before_tiles.supplier_liability",
+          "equation": "before cutoff check",
+          "expected": 140.0,
+          "observed": 140.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_before_tiles.held_retention",
+          "equation": "before cutoff check",
+          "expected": 100.0,
+          "observed": 100.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_partial_tiles.supplier_liability",
+          "equation": "partial cutoff check",
+          "expected": 160.0,
+          "observed": 160.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_partial_tiles.tax_due",
+          "equation": "partial cutoff check",
+          "expected": 20.0,
+          "observed": 20.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_after_tiles.supplier_liability",
+          "equation": "after cutoff check",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_after_tiles.tax_due",
+          "equation": "after cutoff check",
+          "expected": 0.0,
+          "observed": 0.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_lifecycle_http",
+          "equation": "before/partial/after/reversal all reachable",
+          "expected": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "observed": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q01_export_contains_2020",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=8182"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q02",
+      "route": "/api/simple-reports/suppliers/transactions",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q02_sections.summary.closing_supplier_liability",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_sections.summary.period_cash_out",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1900.0,
+          "observed": 1900.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_before_sections.summary.closing_supplier_liability",
+          "equation": "before cutoff check",
+          "expected": 140.0,
+          "observed": 140.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_partial_sections.summary.closing_supplier_liability",
+          "equation": "partial cutoff check",
+          "expected": 160.0,
+          "observed": 160.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_after_sections.summary.closing_supplier_liability",
+          "equation": "after cutoff check",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_lifecycle_http",
+          "equation": "before/partial/after/reversal all reachable",
+          "expected": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "observed": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q02_export_contains_1900",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=8132"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q03",
+      "route": "/api/simple-reports/suppliers/item-spend",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q03_sections.summary.verified_selected_line_value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2000.0,
+          "observed": 2000.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_sections.summary.invoice_count",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_before_sections.summary.invoice_count",
+          "equation": "before cutoff check",
+          "expected": 1,
+          "observed": 1,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_partial_sections.summary.invoice_count",
+          "equation": "partial cutoff check",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_after_sections.summary.invoice_count",
+          "equation": "after cutoff check",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_lifecycle_http",
+          "equation": "before/partial/after/reversal all reachable",
+          "expected": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "observed": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q03_export_contains_2000",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=7148"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q04",
+      "route": "/api/simple-reports/suppliers/rate-compare",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q04_sections.summary.verified_selected_line_value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2000.0,
+          "observed": 2000.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_sections.summary.invoice_count",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_before_sections.summary.invoice_count",
+          "equation": "before cutoff check",
+          "expected": 1,
+          "observed": 1,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_partial_sections.summary.invoice_count",
+          "equation": "partial cutoff check",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_after_sections.summary.invoice_count",
+          "equation": "after cutoff check",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_lifecycle_http",
+          "equation": "before/partial/after/reversal all reachable",
+          "expected": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "observed": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q04_export_contains_20",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=7152"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q05",
+      "route": "/api/simple-reports/suppliers/unchecked",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q05_table.0.amount",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 30.0,
+          "observed": 30.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q05_table.14.amount",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 100.0,
+          "observed": 100.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q05_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q05_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q05_export_contains_680",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=6031"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q06",
+      "route": "/api/simple-reports/sites/money-snapshot",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q06_tiles.received",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 970.0,
+          "observed": 970.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q06_tiles.paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2290.01,
+          "observed": 2290.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q06_tiles.net",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": -1320.01,
+          "observed": -1320.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q06_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q06_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q06_export_contains_2290.01",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5661"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q07",
+      "route": "/api/simple-reports/sites/cost-split",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q07_tiles.material",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q07_table.0.total",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q07_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q07_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q07_export_contains_2020",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5643"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q08",
+      "route": "/api/simple-reports/sites/material-summary",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q08_tiles.total_items",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 3,
+          "observed": 3,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q08_tiles.total_value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1720.0,
+          "observed": 1720.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q08_table.2.value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 150.0,
+          "observed": 150.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q08_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q08_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q08_export_contains_1720",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5702"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q09",
+      "route": "/api/simple-reports/sites/due-snapshot",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q09_table.0.suppliers_due",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q09_table.0.total_due",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q09_table.0.held_retention",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q09_table.0.payable_now",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 0.0,
+          "observed": 0.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q09_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q09_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q09_export_contains_120",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=7732"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q10",
+      "route": "/api/simple-reports/sites/unchecked-control",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q10_table.0.total",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 21,
+          "observed": 21,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q10_table.1.total",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q10_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q10_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q10_export_contains_21",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5584"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q11",
+      "route": "/api/simple-reports/people/party-summary",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q11_sections.summary.verified_gross_payables",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q11_sections.payables.0.source_id",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "observed": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q11_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q11_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q11_export_contains_120",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=6064"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q12",
+      "route": "/api/simple-reports/people/transactions",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q12_table.0.payment",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 40.0,
+          "observed": 40.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q12_table.8.bill",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1020.0,
+          "observed": 1020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q12_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q12_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q12_export_contains_1020",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5813"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q13",
+      "route": "/api/simple-reports/people/staff-advance",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": true,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q13_tiles.total_salary",
+          "equation": "Reviewed native-source equation",
+          "expected": 100.01,
+          "observed": 100.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_tiles.total_salary_earned",
+          "equation": "Reviewed native-source equation",
+          "expected": 300.03,
+          "observed": 300.03,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_tiles.total_salary_due",
+          "equation": "Reviewed native-source equation",
+          "expected": 188.43,
+          "observed": 188.43,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_tiles.total_advance_pending",
+          "equation": "Reviewed native-source equation",
+          "expected": 30.0,
+          "observed": 30.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_tiles.combined_net",
+          "equation": "Reviewed native-source equation",
+          "expected": 158.43,
+          "observed": 158.43,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q13_export_contains_300.03",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=6406"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q14",
+      "route": "/api/simple-reports/people/labour-subcontract",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q14_tiles.supplier_liability",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 0,
+          "observed": 0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q14_tiles.held_retention",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 0,
+          "observed": 0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q14_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q14_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q14_export_contains_0",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=6256"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q15",
+      "route": "/api/simple-reports/people/lender-interest",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q15_sections.summary.verified_principal_outstanding",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 800.0,
+          "observed": 800.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q15_sections.summary.verified_period_interest_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 80.0,
+          "observed": 80.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q15_sections.positions.0.source_id",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "observed": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q15_drilldown_contains_loan",
+          "equation": "positions must include loan source id",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536"
+          ]
+        },
+        {
+          "name": "Q15_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q15_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q15_export_contains_800",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=8320"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q16",
+      "route": "/api/simple-reports/company/money-summary",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q16_tiles.total_received",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 970.0,
+          "observed": 970.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q16_tiles.total_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2290.01,
+          "observed": 2290.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q16_tiles.bank_balance",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": null,
+          "observed": null,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q16_tiles.total_due",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q16_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q16_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q16_export_contains_120",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=9149"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q17",
+      "route": "/api/simple-reports/company/gross-profit",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q17_tiles.revenue",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 970.0,
+          "observed": 970.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q17_tiles.direct_cost",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q17_tiles.gross_profit",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": -1050.0,
+          "observed": -1050.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q17_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q17_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q17_export_contains_-1050",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5851"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q18",
+      "route": "/api/simple-reports/company/net-profit",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": true,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q18_tiles.gross_profit",
+          "equation": "Reviewed native-source equation",
+          "expected": -1351.03,
+          "observed": -1351.03,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q18_tiles.interest",
+          "equation": "Reviewed native-source equation",
+          "expected": 298.65,
+          "observed": 298.65,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q18_tiles.net_profit",
+          "equation": "Reviewed native-source equation",
+          "expected": -1497.68,
+          "observed": -1497.68,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q18_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q18_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q18_export_contains_-1497.68",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5943"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q19",
+      "route": "/api/simple-reports/company/where-money-went",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q19_tiles.grand_total",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2140.01,
+          "observed": 2140.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q19_table.0.amount",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q19_table.1.amount",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 100.01,
+          "observed": 100.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q19_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q19_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q19_export_contains_2140.01",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5686"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q20",
+      "route": "/api/simple-reports/company/cashflow",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q20_tiles.money_in",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1120.0,
+          "observed": 1120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q20_tiles.money_out",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2030.01,
+          "observed": 2030.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q20_tiles.net_cash",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": -910.01,
+          "observed": -910.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q20_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q20_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q20_export_contains_2030.01",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5879"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q21",
+      "route": "/api/simple-reports/company/detailed-analysis",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "party_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "party_ids": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "bank_account_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q21_site_count",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2,
+          "observed": 2,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_kpis.0.value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1000.0,
+          "observed": 1000.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_kpis.2.value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 970.0,
+          "observed": 970.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_kpis.6.value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_kpis.34.value",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 150.0,
+          "observed": 150.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q21_export_contains_1000",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=13597"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q22",
+      "route": "/api/simple-reports/payments/summary",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q22_tiles.total_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2290.01,
+          "observed": 2290.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q22_tiles.cash_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 30.0,
+          "observed": 30.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q22_tiles.bank_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2260.01,
+          "observed": 2260.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q22_tiles.count",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 13,
+          "observed": 13,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q22_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q22_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q22_export_contains_2290.01",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=6140"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q23",
+      "route": "/api/simple-reports/payments/by-bank",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q23_table.0.paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1300.01,
+          "observed": 1300.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q23_table.1.paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 960.0,
+          "observed": 960.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q23_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q23_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q23_export_contains_1300.01",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5625"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q24",
+      "route": "/api/simple-reports/payments/by-party-type",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q24_tiles.staff_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 130.01,
+          "observed": 130.01,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q24_tiles.supplier_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1880.0,
+          "observed": 1880.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q24_tiles.lender_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 280.0,
+          "observed": 280.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q24_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q24_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q24_export_contains_1880",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=5753"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q25",
+      "route": "/api/simple-reports/payments/due-vs-paid",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q25_tiles.period_invoice_face",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 2020.0,
+          "observed": 2020.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_tiles.period_cash_paid",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 1880.0,
+          "observed": 1880.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_tiles.supplier_liability",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_drilldown_contains_bill1",
+          "equation": "invoice_positions must include canonical bill1 source_id",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c"
+          ]
+        },
+        {
+          "name": "Q25_before_tiles.supplier_liability",
+          "equation": "before cutoff check",
+          "expected": 140.0,
+          "observed": 140.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_partial_tiles.supplier_liability",
+          "equation": "partial cutoff check",
+          "expected": 160.0,
+          "observed": 160.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_after_tiles.supplier_liability",
+          "equation": "after cutoff check",
+          "expected": 120.0,
+          "observed": 120.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_lifecycle_http",
+          "equation": "before/partial/after/reversal all reachable",
+          "expected": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "observed": {
+            "before": 200,
+            "partial": 200,
+            "after": 200,
+            "reversal": 200
+          },
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q25_export_contains_1880",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=8201"
+          ]
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "id": "Q26",
+      "route": "/api/simple-reports/payments/recent",
+      "source_ids": [
+        "d1605084-be00-4865-b5e1-fe364cfc011c",
+        "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+      ],
+      "request": {
+        "from_date": "2026-01-01",
+        "to_date": "2026-12-31",
+        "date_from": "2026-01-01",
+        "date_to": "2026-12-31",
+        "supplier_id": "79776aad-9b9f-4d2f-a0f3-9f848580ae6c",
+        "treasury_bank": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+        "site_ids": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "sites": "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7"
+      },
+      "status_code": 200,
+      "required_lifecycle_stages": [
+        "before",
+        "partial",
+        "after",
+        "reversal"
+      ],
+      "independent_equation_verified": false,
+      "full_journey_verified": false,
+      "assertions": [
+        {
+          "name": "Q26_table.0.amount",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 30.0,
+          "observed": 30.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q26_table.12.amount",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 100.0,
+          "observed": 100.0,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q26_total",
+          "equation": "Regression snapshot; not independent certification",
+          "expected": 13,
+          "observed": 13,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q26_scope_site_a_http",
+          "equation": "site A scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q26_scope_site_b_http",
+          "equation": "site B scoped request",
+          "expected": 200,
+          "observed": 200,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a"
+          ]
+        },
+        {
+          "name": "Q26_export_contains_680",
+          "equation": "Excel export should carry non-zero evidence cell",
+          "expected": true,
+          "observed": true,
+          "pass": true,
+          "status": "PASS",
+          "source_ids": [
+            "d1605084-be00-4865-b5e1-fe364cfc011c",
+            "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+            "9a6b69bd-7b62-4000-a6a1-5bac7047698a",
+            "excel_bytes=6117"
+          ]
+        }
+      ],
+      "result": "PASS"
+    }
+  ],
+  "summary": {
+    "candidate_checks_passed": 26,
+    "failed": 0,
+    "reviewed_independent_equations": [
+      "Q13",
+      "Q18"
+    ],
+    "full175_certified": false,
+    "note": "Candidate regression checks. Unreviewed constants are NOT independent proof; full lifecycle/scope/UI certification is incomplete."
+  }
+}

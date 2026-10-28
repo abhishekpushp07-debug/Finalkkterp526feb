@@ -315,7 +315,7 @@ const Layout = () => {
     <div className="app-shell flex flex-col overflow-hidden" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
       {/* Mobile Header */}
       <header data-testid="mobile-app-header" className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-white border-b border-slate-200/60 px-4 py-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 min-w-0">
           <button
             type="button"
             aria-label="Open navigation"
@@ -328,7 +328,7 @@ const Layout = () => {
           >
             <Menu className="w-6 h-6 text-slate-600" />
           </button>
-          <h1 data-testid="mobile-company-name" className="min-w-0 truncate font-bold text-lg text-slate-800">
+          <h1 data-testid="mobile-company-name" className="min-w-0 truncate font-bold text-lg text-slate-800" style={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
             {company?.name || 'ERP'}
           </h1>
           <div className="w-10 shrink-0" />
@@ -337,8 +337,8 @@ const Layout = () => {
 
       {/* Sidebar */}
       <aside id="app-sidebar" data-testid="app-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-72 transform transition-transform duration-300 lg:translate-x-0 lg:visible ${
-          sidebarOpen ? 'translate-x-0 visible' : '-translate-x-full invisible'
+        className={`fixed inset-y-0 left-0 z-40 w-72 overflow-hidden transform transition-transform duration-300 lg:block lg:translate-x-0 lg:visible ${
+          sidebarOpen ? 'block translate-x-0 visible' : 'hidden -translate-x-full invisible'
         }`}
         style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)', borderRight: '1px solid rgba(13,148,136,0.12)', boxShadow: '4px 0 24px rgba(13,148,136,0.07)' }}
       >

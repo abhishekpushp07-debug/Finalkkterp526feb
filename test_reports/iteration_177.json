@@ -1,0 +1,57 @@
+{
+  "summary": "Implemented and ran full175 payroll/cash/roles regression at /app/tests/full175/payroll_cash_roles.py using real APIs plus resumable idempotency artifacting. Core payroll, advance/recovery/reversal, and native cash custody stages executed; final scoped-actor relogin checks were blocked by auth rate-limit lock.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/auth/login",
+        "issue": "429 lock (Too many attempts / locked 300s) interrupted owner+actor verification in-run, blocking completion of scoped actor assertions.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "/api/salary-v2/staff",
+        "issue": "Requested allocation A50/B50.01 rejected with 409 (must total exactly 100%)."
+      },
+      {
+        "endpoint": "/api/source-actions/roznamcha_expenses/{expense_id}",
+        "issue": "Native cash expense reversal/correction not available in current flow (409 observed)."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/full175/payroll_cash_roles.py",
+    "/app/test_reports/full175/payroll_cash_roles.json",
+    "/app/test_reports/pytest/payroll_cash_roles.xml"
+  ],
+  "action_items": [
+    "Re-run scoped actor login+permission checks after auth lock cool-off using existing artifact operations/IDs.",
+    "Clarify whether 50/50.01 allocation must be accepted; current validator enforces strict 100.00 total.",
+    "If required, add native reversal/correction support for roznamcha expense sources and retest cashbook non-duplication proofs."
+  ],
+  "critical_code_review_comments": [
+    "Auth lock sensitivity can break long multi-actor e2e runs; pacing/token reuse strategy is needed for stable regression completion.",
+    "Allocation validation contract appears stricter than requested paise-split oracle requirements.",
+    "Source-action parity gap: staff advance reversal exists, but roznamcha expense reversal appears unsupported."
+  ],
+  "updated_files": [
+    "/app/tests/full175/payroll_cash_roles.py",
+    "/app/test_reports/full175/payroll_cash_roles.json",
+    "/app/memory/test_credentials.md",
+    "/app/test_reports/iteration_177.json"
+  ],
+  "success_rate": {
+    "backend": "78%",
+    "frontend": "100%"
+  },
+  "seed_data_creation": "None (normal APIs only, no direct DB seeding).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Resume from /app/test_reports/full175/payroll_cash_roles.json. Checkpoints through cash_flow_complete are persisted with IDs (staff, slips, advance, wallets, users, roles). Re-run only remaining scoped-actor assertions and export proofs once /api/auth/login lock window expires.",
+  "rca of the issue": "RCA1: auth throttling/lock policy was triggered by repeated owner+actor logins during iterative reruns, causing 429 and halting completion. RCA2: salary allocation validator enforces exact 100% sum so 50/50.01 split is rejected, creating a contract mismatch versus requested oracle inputs."
+}
