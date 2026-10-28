@@ -545,3 +545,12 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 3. **P0:** integrate separately verified report evidence into the resumable175 matrix, then complete ALL lifecycle/date/role/export/UI/source-link gates. Keep full175_certified=false until genuinely complete.
 4. **P1:** wider nonzero operational inputs where native fields exist, positive restricted-role/source permissions, high-volume and concurrent performance. Never invent fuel/productivity inputs/PO workflows absent from native app.
 5. **P1/P2:** remaining aggregate/source drilldowns and custom-reference bridges; immutable dated reconciliation snapshots remain a useful future enhancement.
+
+## Latest user direction — sequential 15-batch plan (2026-10-28)
+- User now explicitly wants **one report at a time**, with15 priority batches. Current task was list/planning only, not starting another broad testing/fixing pass.
+- First9 priorities, in order: individual party/person ledgers; compiled totals; site cards; site transfers; P2; wallets; salary; roznamcha; stock.
+- User clarified compiled totals means **all suppliers in one list, all sites, all materials, all staff**. Do not re-ask this or interpret it as only company profit comparison.
+- Exact175-ID assignment and per-report execution/sign-off rules: **`/app/plan/report_15_batches.md`**. Validated15 batches,175 unique entries, none duplicated/missing. Counts: **4,19,8,13,6,2,10,4,19,17,5,13,20,19,16**.
+- Batches10–15: purchasing/bills/challans/payments; government/other income/tax; banks/loans/FD/BG; company expenses/profit/cashflow; work programme/project progress; audit/checking/admin controls.
+- **Next active report when execution begins: Batch1 → Q02 Supplier Transactions / individual supplier source ledger.** Then V38, Q12, S03. Reuse trustworthy prior evidence, but close applicable report-specific gates before moving on. No batch has been newly certified by this planning step.
+- This user priority supersedes the previous broad next-task ordering. Known source defects remain real blockers: fix them as dependencies if they affect the active report; do not falsely certify an earlier report simply because its broken source is assigned to a later batch.
