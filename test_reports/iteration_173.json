@@ -1,0 +1,72 @@
+{
+  "summary": "Backend-only deep baseline executed for N01-N10, T01-T10, Z01-Z05 with independent source-oracle assertions and clean-company IT5105 zero-state probe across mapped175 routes. Generated /app/test_reports/report173_baseline.json and pytest XML.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "/api/inventory-reports/valuation",
+        "issue": "N01 ignores as-of/date_to and reads latest inventory_stock cache. Oracle qty for phase1 item/site at 2026-02-24 is 6.0, API returned 6.25.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/inventory-reports/movement",
+        "issue": "N02 silently truncates detail rows to first100 while summary.total_txns=407.",
+        "priority": "HIGH"
+      },
+      {
+        "endpoint": "/api/site-transfer-reports/in-transit",
+        "issue": "T02 excludes partially_received transfers with pending cargo. Expected transfer_nos [ST00002/2026-27, ST00003/2026-27], API returned none.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/roznamcha-reports/wallet-balances",
+        "issue": "Z01 uses current_balance/opening_balance cache and ignores dated opening context. For wallet IT167-27a0ded6 as_of 2030-12-31 ledger closing is 0, report shows 200.",
+        "priority": "CRITICAL"
+      },
+      {
+        "endpoint": "/api/reports/financial/bank-reconciliation",
+        "issue": "Clean-company IT5105 mapped-route probe hit 500 (middleware log: MIDDLEWARE_ERROR|ServiceIsolation|...|'basis').",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/test_iteration173_reports.py",
+    "/app/test_reports/report173_baseline.json",
+    "/app/test_reports/pytest/iteration173_baseline.xml"
+  ],
+  "action_items": [
+    "Implement as-of aware valuation path for N01 (source transactions/opening+movement model), not latest snapshot-only.",
+    "Remove hardcoded N02 row cap or provide explicit pagination/export contract without silent truncation.",
+    "T02/T09 should include partially_received in in-transit universe and compute aging from report cutoff + dispatch business date.",
+    "Refactor Z01 to use ledger-based dated balances (opening updates/future opening semantics), not current_balance cache.",
+    "Fix /api/reports/financial/bank-reconciliation 500 for true zero companies (missing basis key path)."
+  ],
+  "critical_code_review_comments": [
+    "reports_inventory.py: /valuation signature has no usable as-of contract and query ignores extra date params, forcing latest-stock behavior.",
+    "reports_inventory.py: /movement returns txns[:100] while summary counts full set, causing reconciliation/export mismatch.",
+    "reports_site_transfer.py: /in-transit filters statuses=[dispatched] only; partially_received open cargo is dropped by design.",
+    "reports_site_transfer.py: aging uses datetime.now() instead of report cutoff, making historical reports unstable/non-reproducible.",
+    "roznamcha_reports.py: /wallet-balances reads wallet.current_balance/opening_balance directly instead of ledger/opening_contracts dated logic.",
+    "Mapped-route clean-company sweep shows an unhandled key path in bank-reconciliation ('basis') leading to 500 on empty tenant."
+  ],
+  "updated_files": [
+    "/app/tests/test_iteration173_reports.py",
+    "/app/test_reports/report173_baseline.json",
+    "/app/test_reports/iteration_173.json"
+  ],
+  "success_rate": {
+    "backend": "16.7%",
+    "frontend": "N/A (backend-only scope)"
+  },
+  "seed_data_creation": "None (read-only; no writes performed).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Use /app/tests/test_iteration173_reports.py for deterministic reproduction. Baseline timings/schemas and clean-company mapped175 probe are in /app/test_reports/report173_baseline.json. Critical failures are N01 as-of drift, N02 truncation, T02 in-transit omission, Z01 dated-wallet mismatch, and bank-reconciliation 500 on IT5105.",
+  "rca of the issue": "Reproduction: pytest /app/tests/test_iteration173_reports.py -v --junitxml=/app/test_reports/pytest/iteration173_baseline.xml. Root causes: (1) inventory valuation reads inventory_stock without period logic, (2) movement and transfer report data arrays are manually sliced, (3) in-transit route only includes dispatched status, (4) wallet balances route bypasses wallet_ledger/opening_signed dated computation, (5) bank-reconciliation path assumes non-empty basis payload and crashes for clean tenant."
+}

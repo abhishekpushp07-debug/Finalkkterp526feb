@@ -3,11 +3,11 @@
     "total_entries": 175,
     "mapped_routes": 175,
     "unmapped_entries": 0,
-    "http_smoke_only": 155,
+    "http_smoke_only": 130,
     "source_equation_verified": 5,
-    "source_equation_partial": 15,
+    "source_equation_partial": 40,
     "unverified": 0,
-    "note": "All routes mapped and JSON-smoke tested. Historical5 equation records retained;15 scoped equation evidence records are PARTIAL, not full certification. All175 certification remains incomplete."
+    "note": "All routes mapped and JSON-smoke tested. Historical5 equation records retained; additional scoped equation evidence records are PARTIAL, not full certification. All175 certification remains incomplete."
   },
   "entries": [
     {
@@ -1305,7 +1305,7 @@
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
           "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
         },
-        "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-27\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
+        "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-28\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
       }
     },
     {
@@ -1327,7 +1327,7 @@
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
           "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
         },
-        "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-20\",\"to\":\"2026-10-27\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
+        "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-21\",\"to\":\"2026-10-28\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
       }
     },
     {
@@ -2322,8 +2322,8 @@
       "id": "N01",
       "sheet_name": "Stock Valuation",
       "mapped_route": "/api/inventory-reports/valuation",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2332,15 +2332,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Stock Valuation Report\",\"total_value\":0,\"total_items\":0,\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Valuation\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N02",
       "sheet_name": "Stock Movement",
       "mapped_route": "/api/inventory-reports/movement",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2349,15 +2351,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Stock Movement Register\",\"summary\":{\"total_txns\":0,\"inbound\":0,\"outbound\":0},\"by_type\":[],\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Movement\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate "
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N03",
       "sheet_name": "Low Stock Alert",
       "mapped_route": "/api/inventory-reports/low-stock",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2366,15 +2370,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Low Stock Alert\",\"summary\":{\"total_items\":0,\"low_stock\":0,\"zero_stock\":0,\"normal\":0},\"low_stock_items\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Low Stock\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N04",
       "sheet_name": "Item-wise Summary",
       "mapped_route": "/api/inventory-reports/by-item",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2383,15 +2389,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Item-wise Stock Summary\",\"total_items\":0,\"total_value\":0,\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory By Item\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate i"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N05",
       "sheet_name": "Site-wise Distribution",
       "mapped_route": "/api/inventory-reports/by-site",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2400,15 +2408,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Site-wise Stock Distribution\",\"total_sites\":6,\"data\":[{\"site_id\":\"5a8493be-57c7-4e64-9fc6-1ac0ec06c942\",\"name\":\"CJ-LOAN-MATH-2026-SITE\",\"items\":6,\"total_qty\":336.25,\"total_value\":33625.0},{\"site_id\":\"accd6ae8-56ff-482b-896e-6dfbe0d784d3\",\"name\":\"T1 Isolated Site T1S1238A\",\"items\":3,\""
-      }
+        "response_preview": "{\"report_name\":\"Inventory By Site\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate i"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N06",
       "sheet_name": "Rate History",
       "mapped_route": "/api/inventory-reports/rate-history",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2417,15 +2427,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Purchase Rate History\",\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Rate History\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplic"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N07",
       "sheet_name": "Supplier Purchase",
       "mapped_route": "/api/inventory-reports/supplier-purchase",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2434,15 +2446,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Supplier Purchase Summary\",\"total\":0,\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Supplier Purchase\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not d"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N08",
       "sheet_name": "Consumption Analysis",
       "mapped_route": "/api/inventory-reports/consumption",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2451,15 +2465,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Consumption Analysis\",\"summary\":{\"total_transactions\":0},\"by_item\":[],\"by_site\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Consumption\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplica"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N09",
       "sheet_name": "Dead Stock",
       "mapped_route": "/api/inventory-reports/dead-stock",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2468,15 +2484,17 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Dead Stock (No movement in 90 days)\",\"summary\":{\"dead_items\":0,\"dead_value\":0,\"threshold_days\":90},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Inventory Dead Stock\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicat"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "N10",
       "sheet_name": "Transfer Summary",
       "mapped_route": "/api/inventory-reports/transfers",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2485,8 +2503,10 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Stock Transfer Summary\",\"summary\":{\"total_transfers\":0,\"completed\":0,\"pending\":0},\"from_sites\":[],\"to_sites\":[],\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Register\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"pe"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "P01",
@@ -2679,8 +2699,8 @@
       "id": "Z01",
       "sheet_name": "Wallet Balances",
       "mapped_route": "/api/roznamcha-reports/wallet-balances",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2689,15 +2709,17 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Wallet Balances\",\"tiles\":{\"total_wallets\":9,\"total_balance\":3500.0},\"by_type\":[{\"type\":\"SITE\",\"count\":8,\"total_balance\":1400.0},{\"type\":\"OFFICE\",\"count\":1,\"total_balance\":2100.0}],\"data\":[{\"wallet_name\":\"IT167-27a0ded6 Wallet\",\"wallet_type\":\"SITE\",\"owner_name\":\"IT167-27a0ded6 Site A\""
-      }
+        "response_preview": "{\"report_name\":\"Cash Wallet Balances\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "Z02",
       "sheet_name": "Transfers Summary",
       "mapped_route": "/api/roznamcha-reports/transfers-summary",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2706,15 +2728,17 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Transfers Summary\",\"tiles\":{\"total_transfers\":0,\"total_transferred\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Cash Transfers Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "Z03",
       "sheet_name": "Site Cash Spent",
       "mapped_route": "/api/roznamcha-reports/site-expenses",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2723,15 +2747,17 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Site Cash Spent (Roznamcha Expenses)\",\"tiles\":{\"total_expenses\":0,\"total_spent\":0},\"by_site\":[],\"by_category\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Cash Site Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":\"2"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "Z04",
       "sheet_name": "Staff Cash Spent",
       "mapped_route": "/api/roznamcha-reports/staff-expenses",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2740,15 +2766,17 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Staff Cash Spent\",\"tiles\":{\"total\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Cash Staff Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":\""
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "Z05",
       "sheet_name": "Pending Unchecked",
       "mapped_route": "/api/roznamcha-reports/pending-expenses",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2757,15 +2785,17 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Pending Unchecked Expenses\",\"tiles\":{\"pending_count\":0,\"pending_amount\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Cash Pending Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\""
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T01",
       "sheet_name": "Transfer Summary",
       "mapped_route": "/api/site-transfer-reports/summary",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2773,15 +2803,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Site-to-Site Transfer Summary\",\"tiles\":{\"total_transfers\":0,\"total_qty\":0,\"total_value\":0},\"by_status\":[],\"monthly\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"per"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T02",
       "sheet_name": "In Transit",
       "mapped_route": "/api/site-transfer-reports/in-transit",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2789,15 +2821,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfers In Transit\",\"tiles\":{\"in_transit\":0,\"total_value\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer In Transit\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\""
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T03",
       "sheet_name": "By Source Site",
       "mapped_route": "/api/site-transfer-reports/by-source",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2805,15 +2839,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfers by Source Site\",\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer By Source\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"p"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T04",
       "sheet_name": "By Destination Site",
       "mapped_route": "/api/site-transfer-reports/by-destination",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2821,15 +2857,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfers by Destination Site\",\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer By Destination\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T05",
       "sheet_name": "Item-wise Transfers",
       "mapped_route": "/api/site-transfer-reports/by-item",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2837,15 +2875,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Item-wise Transfers\",\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer By Item\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"per"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T06",
       "sheet_name": "Transfer Register",
       "mapped_route": "/api/site-transfer-reports/register",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2853,15 +2893,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfer Register\",\"tiles\":{\"total\":0,\"total_value\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Register\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"pe"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T07",
       "sheet_name": "Value Impact",
       "mapped_route": "/api/site-transfer-reports/value-impact",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2869,15 +2911,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfer Value Impact (Site-level P&L)\",\"tiles\":{\"total_internal_income\":0,\"total_internal_expense\":0,\"company_net_impact\":0},\"data\":[],\"note\":\"At company level, internal transfers cancel out (net zero). Site-level shows reallocation.\"}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Value Impact\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\""
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T08",
       "sheet_name": "Warehouse Movement",
       "mapped_route": "/api/site-transfer-reports/warehouse-movement",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2885,15 +2929,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Warehouse-wise Transfer Movement\",\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Warehouse Movement\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excl"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T09",
       "sheet_name": "Delayed Receipts",
       "mapped_route": "/api/site-transfer-reports/delayed-receipts",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2901,15 +2947,17 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Delayed Receipts (>3 days)\",\"tiles\":{\"delayed_count\":0,\"delayed_value\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Delayed Receipts\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances exclud"
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "T10",
       "sheet_name": "Exceptions",
       "mapped_route": "/api/site-transfer-reports/exceptions",
-      "verification": "http_smoke_only",
-      "evidence": "Successful scoped JSON report; amount equation not certified",
+      "verification": "source_equation_partial",
+      "evidence": "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification.",
       "smoke": {
         "status_code": 200,
         "ok": true,
@@ -2917,8 +2965,10 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"tiles\":{\"total_exceptions\":0},\"data\":[]}"
-      }
+        "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\""
+      },
+      "equation_tests": "tests/test_iteration174_report_proofs.py",
+      "full_certification": false
     },
     {
       "id": "WPS1",
@@ -3988,5 +4038,5 @@
       "ok": true
     }
   },
-  "generated_on": "2026-10-27T22:23:50.244835+00:00"
+  "generated_on": "2026-10-28T08:05:17.077112+00:00"
 }

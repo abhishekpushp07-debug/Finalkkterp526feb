@@ -17,16 +17,17 @@ export const downloadSourceReport = async (data, format) => {
 };
 
 const label = key => key.replace(/_/g, ' ');
-const display = (key, value) => {
+const display = (key, value, unit = null) => {
   if (value == null) return 'Not available';
   if (typeof value !== 'number') return typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (/quantity|qty/.test(key) || (unit && unit !== 'INR' && ['opening', 'opening_introduced', 'increases', 'decreases', 'closing', 'calculated_closing', 'difference'].includes(key))) return `${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
   if (/count|days|index|periods|order/.test(key) || ['total_staff', 'total_slips', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
-  if (/rate|pct/.test(key)) return `${value.toLocaleString('en-IN')}%`;
+  if (/pct|percent|interest_rate/.test(key)) return `${value.toLocaleString('en-IN')}%`;
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 };
 
 export const SourceRecordLink = ({ type, id, testId }) => {
-  const paths = { opening: '/settings/opening-balances?source_id=', salary_slip: '/salary/slips?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
+  const paths = { opening: '/settings/opening-balances?source_id=', wallet: '/roznamcha/ledger/', transfer: '/site-transfers/', salary_slip: '/salary/slips?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
   if (!id || !paths[type]) return null;
   const target = paths[type] + encodeURIComponent(id);
   return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"
@@ -36,9 +37,9 @@ export const SourceRecordLink = ({ type, id, testId }) => {
 };
 
 const Fields = ({ row, id }) => <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-3 min-w-0">
-  {Object.entries(row).filter(([key]) => !key.startsWith('_')).map(([key, value]) => <div key={key} className="min-w-0 border-b border-slate-100 pb-2">
+  {Object.entries(row).filter(([key, value]) => !key.startsWith('_') && !(key === 'missing_history' && Array.isArray(value) && !value.length)).map(([key, value]) => <div key={key} className="min-w-0 border-b border-slate-100 pb-2">
     <dt className="text-xs capitalize text-slate-500">{label(key)}</dt>
-    <dd className="text-sm font-medium text-slate-800 [overflow-wrap:anywhere]" data-testid={`${id}-${key.replace(/_/g, '-')}`}>{key === 'sources' && Array.isArray(value) ? <div className="flex flex-wrap gap-3">{value.map((source, i) => <SourceRecordLink key={`${source.source_id}-${i}`} type={source.source_type} id={source.source_id} testId={`${id}-underlying-source-${i}`} />)}</div> : display(key, value)}</dd>
+    <dd className="text-sm font-medium text-slate-800 [overflow-wrap:anywhere]" data-testid={`${id}-${key.replace(/_/g, '-')}`}>{key === 'source_ids' && Array.isArray(value) ? <details data-testid={`${id}-references`}><summary className="cursor-pointer text-teal-700" data-testid={`${id}-references-toggle`}>{value.length} source references</summary><ul className="mt-2 max-h-48 overflow-y-auto space-y-1 font-mono text-xs">{value.map((reference, i) => <li key={reference + i} data-testid={`${id}-reference-${i}`}>{reference}</li>)}</ul></details> : key === 'sources' && Array.isArray(value) ? <div className="flex flex-wrap gap-3">{value.map((source, i) => <SourceRecordLink key={`${source.source_id}-${i}`} type={source.source_type} id={source.source_id} testId={`${id}-underlying-source-${i}`} />)}</div> : display(key, value, row.unit)}</dd>
   </div>)}
 </dl>;
 
@@ -53,10 +54,10 @@ const SourceSection = ({ name, rows, id }) => {
       if (typeof row !== 'object' || !row) return <p key={key} data-testid={key}>{String(row)}</p>;
       return <details key={key} className="border border-slate-200 rounded-lg p-4 min-w-0" data-testid={`${key}-details`}>
         <summary className="text-sm font-semibold cursor-pointer [overflow-wrap:anywhere] capitalize" data-testid={`${key}-open`}>
-          {row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || label(row.family || row.type || row.source_type || 'Source')} · {row.date || row.start_date || String(row.source_id || '').slice(0, 8)}
+          {row.label || row.wallet_name || row.transfer_no || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || label(row.family || row.type || row.source_type || 'Source')} · {row.date || row.start_date || String(row.source_id || '').slice(0, 8)}
         </summary>
         <div className="flex flex-wrap gap-4 my-4">
-          <SourceRecordLink type={row.source_type} id={row.source_id} testId={`${key}-source-link`} />
+          <SourceRecordLink type={row.original_source_type || row.source_type} id={row.original_source_id || row.source_id} testId={`${key}-source-link`} />
           <SourceRecordLink type="payment" id={row.related_payment_id} testId={`${key}-related-payment-link`} />
         </div>
         <Fields row={row} id={key} />
@@ -91,6 +92,7 @@ export const SourcePositionReport = ({ data, showExport = false }) => {
     <p className="text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="source-position-basis">{data.basis}</p>
   </header>
   {Object.entries(data.sections || {}).map(([name, values]) => {
+    if (name === 'missing_history' && Array.isArray(values) && !values.length) return null;
     const id = `source-${name.replace(/_/g, '-')}`;
     return Array.isArray(values) ? <SourceSection key={name} name={name} rows={values} id={id} /> :
       <section key={name} className="space-y-4 min-w-0"><h2 className="text-base md:text-lg font-semibold capitalize">{label(name)}</h2>

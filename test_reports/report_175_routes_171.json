@@ -1242,7 +1242,7 @@
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
           "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
         },
-        "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-27\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
+        "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-28\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
       }
     },
     {
@@ -1263,7 +1263,7 @@
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
           "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
         },
-        "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-20\",\"to\":\"2026-10-27\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
+        "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-21\",\"to\":\"2026-10-28\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
       }
     },
     {
@@ -2192,7 +2192,7 @@
     {
       "id": "N01",
       "sheet_name": "Stock Valuation",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/valuation",
       "smoke": {
         "status_code": 200,
@@ -2202,13 +2202,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Stock Valuation Report\",\"total_value\":0,\"total_items\":0,\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Valuation\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate"
       }
     },
     {
       "id": "N02",
       "sheet_name": "Stock Movement",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/movement",
       "smoke": {
         "status_code": 200,
@@ -2218,13 +2218,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Stock Movement Register\",\"summary\":{\"total_txns\":0,\"inbound\":0,\"outbound\":0},\"by_type\":[],\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Movement\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate "
       }
     },
     {
       "id": "N03",
       "sheet_name": "Low Stock Alert",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/low-stock",
       "smoke": {
         "status_code": 200,
@@ -2234,13 +2234,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Low Stock Alert\",\"summary\":{\"total_items\":0,\"low_stock\":0,\"zero_stock\":0,\"normal\":0},\"low_stock_items\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Low Stock\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate"
       }
     },
     {
       "id": "N04",
       "sheet_name": "Item-wise Summary",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/by-item",
       "smoke": {
         "status_code": 200,
@@ -2250,13 +2250,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Item-wise Stock Summary\",\"total_items\":0,\"total_value\":0,\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory By Item\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate i"
       }
     },
     {
       "id": "N05",
       "sheet_name": "Site-wise Distribution",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/by-site",
       "smoke": {
         "status_code": 200,
@@ -2266,13 +2266,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Site-wise Stock Distribution\",\"total_sites\":6,\"data\":[{\"site_id\":\"5a8493be-57c7-4e64-9fc6-1ac0ec06c942\",\"name\":\"CJ-LOAN-MATH-2026-SITE\",\"items\":6,\"total_qty\":336.25,\"total_value\":33625.0},{\"site_id\":\"accd6ae8-56ff-482b-896e-6dfbe0d784d3\",\"name\":\"T1 Isolated Site T1S1238A\",\"items\":3,\""
+        "response_preview": "{\"report_name\":\"Inventory By Site\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate i"
       }
     },
     {
       "id": "N06",
       "sheet_name": "Rate History",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/rate-history",
       "smoke": {
         "status_code": 200,
@@ -2282,13 +2282,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Purchase Rate History\",\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Rate History\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplic"
       }
     },
     {
       "id": "N07",
       "sheet_name": "Supplier Purchase",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/supplier-purchase",
       "smoke": {
         "status_code": 200,
@@ -2298,13 +2298,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Supplier Purchase Summary\",\"total\":0,\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Supplier Purchase\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not d"
       }
     },
     {
       "id": "N08",
       "sheet_name": "Consumption Analysis",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/consumption",
       "smoke": {
         "status_code": 200,
@@ -2314,13 +2314,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Consumption Analysis\",\"summary\":{\"total_transactions\":0},\"by_item\":[],\"by_site\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Consumption\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplica"
       }
     },
     {
       "id": "N09",
       "sheet_name": "Dead Stock",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/dead-stock",
       "smoke": {
         "status_code": 200,
@@ -2330,13 +2330,13 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Dead Stock (No movement in 90 days)\",\"summary\":{\"dead_items\":0,\"dead_value\":0,\"threshold_days\":90},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Inventory Dead Stock\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicat"
       }
     },
     {
       "id": "N10",
       "sheet_name": "Transfer Summary",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/inventory-reports/transfers",
       "smoke": {
         "status_code": 200,
@@ -2346,7 +2346,7 @@
           "date_to": "2033-01-31",
           "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Stock Transfer Summary\",\"summary\":{\"total_transfers\":0,\"completed\":0,\"pending\":0},\"from_sites\":[],\"to_sites\":[],\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer Register\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"pe"
       }
     },
     {
@@ -2528,7 +2528,7 @@
     {
       "id": "Z01",
       "sheet_name": "Wallet Balances",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/roznamcha-reports/wallet-balances",
       "smoke": {
         "status_code": 200,
@@ -2538,13 +2538,13 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Wallet Balances\",\"tiles\":{\"total_wallets\":9,\"total_balance\":3500.0},\"by_type\":[{\"type\":\"SITE\",\"count\":8,\"total_balance\":1400.0},{\"type\":\"OFFICE\",\"count\":1,\"total_balance\":2100.0}],\"data\":[{\"wallet_name\":\"IT167-27a0ded6 Wallet\",\"wallet_type\":\"SITE\",\"owner_name\":\"IT167-27a0ded6 Site A\""
+        "response_preview": "{\"report_name\":\"Cash Wallet Balances\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":"
       }
     },
     {
       "id": "Z02",
       "sheet_name": "Transfers Summary",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/roznamcha-reports/transfers-summary",
       "smoke": {
         "status_code": 200,
@@ -2554,13 +2554,13 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Transfers Summary\",\"tiles\":{\"total_transfers\":0,\"total_transferred\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Cash Transfers Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from"
       }
     },
     {
       "id": "Z03",
       "sheet_name": "Site Cash Spent",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/roznamcha-reports/site-expenses",
       "smoke": {
         "status_code": 200,
@@ -2570,13 +2570,13 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Site Cash Spent (Roznamcha Expenses)\",\"tiles\":{\"total_expenses\":0,\"total_spent\":0},\"by_site\":[],\"by_category\":[]}"
+        "response_preview": "{\"report_name\":\"Cash Site Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":\"2"
       }
     },
     {
       "id": "Z04",
       "sheet_name": "Staff Cash Spent",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/roznamcha-reports/staff-expenses",
       "smoke": {
         "status_code": 200,
@@ -2586,13 +2586,13 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Staff Cash Spent\",\"tiles\":{\"total\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Cash Staff Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":\""
       }
     },
     {
       "id": "Z05",
       "sheet_name": "Pending Unchecked",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/roznamcha-reports/pending-expenses",
       "smoke": {
         "status_code": 200,
@@ -2602,13 +2602,13 @@
           "date_to": "2033-01-31",
           "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
         },
-        "response_preview": "{\"report_name\":\"Pending Unchecked Expenses\",\"tiles\":{\"pending_count\":0,\"pending_amount\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Cash Pending Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\""
       }
     },
     {
       "id": "T01",
       "sheet_name": "Transfer Summary",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/summary",
       "smoke": {
         "status_code": 200,
@@ -2617,13 +2617,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Site-to-Site Transfer Summary\",\"tiles\":{\"total_transfers\":0,\"total_qty\":0,\"total_value\":0},\"by_status\":[],\"monthly\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"per"
       }
     },
     {
       "id": "T02",
       "sheet_name": "In Transit",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/in-transit",
       "smoke": {
         "status_code": 200,
@@ -2632,13 +2632,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfers In Transit\",\"tiles\":{\"in_transit\":0,\"total_value\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer In Transit\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\""
       }
     },
     {
       "id": "T03",
       "sheet_name": "By Source Site",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/by-source",
       "smoke": {
         "status_code": 200,
@@ -2647,13 +2647,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfers by Source Site\",\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer By Source\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"p"
       }
     },
     {
       "id": "T04",
       "sheet_name": "By Destination Site",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/by-destination",
       "smoke": {
         "status_code": 200,
@@ -2662,13 +2662,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfers by Destination Site\",\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer By Destination\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded"
       }
     },
     {
       "id": "T05",
       "sheet_name": "Item-wise Transfers",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/by-item",
       "smoke": {
         "status_code": 200,
@@ -2677,13 +2677,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Item-wise Transfers\",\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer By Item\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"per"
       }
     },
     {
       "id": "T06",
       "sheet_name": "Transfer Register",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/register",
       "smoke": {
         "status_code": 200,
@@ -2692,13 +2692,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfer Register\",\"tiles\":{\"total\":0,\"total_value\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer Register\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"pe"
       }
     },
     {
       "id": "T07",
       "sheet_name": "Value Impact",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/value-impact",
       "smoke": {
         "status_code": 200,
@@ -2707,13 +2707,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfer Value Impact (Site-level P&L)\",\"tiles\":{\"total_internal_income\":0,\"total_internal_expense\":0,\"company_net_impact\":0},\"data\":[],\"note\":\"At company level, internal transfers cancel out (net zero). Site-level shows reallocation.\"}"
+        "response_preview": "{\"report_name\":\"Transfer Value Impact\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\""
       }
     },
     {
       "id": "T08",
       "sheet_name": "Warehouse Movement",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/warehouse-movement",
       "smoke": {
         "status_code": 200,
@@ -2722,13 +2722,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Warehouse-wise Transfer Movement\",\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer Warehouse Movement\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excl"
       }
     },
     {
       "id": "T09",
       "sheet_name": "Delayed Receipts",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/delayed-receipts",
       "smoke": {
         "status_code": 200,
@@ -2737,13 +2737,13 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Delayed Receipts (>3 days)\",\"tiles\":{\"delayed_count\":0,\"delayed_value\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer Delayed Receipts\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances exclud"
       }
     },
     {
       "id": "T10",
       "sheet_name": "Exceptions",
-      "previous_verification": "http_smoke_only",
+      "previous_verification": "source_equation_partial",
       "mapped_route": "/api/site-transfer-reports/exceptions",
       "smoke": {
         "status_code": 200,
@@ -2752,7 +2752,7 @@
           "date_from": "2033-01-01",
           "date_to": "2033-01-31"
         },
-        "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"tiles\":{\"total_exceptions\":0},\"data\":[]}"
+        "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\""
       }
     },
     {
@@ -4321,7 +4321,7 @@
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
         "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
       },
-      "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-27\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
+      "response_preview": "{\"report_name\":\"Daily Progress Report\",\"sections\":{\"date\":\"2026-10-28\",\"summary\":{\"challans\":0,\"challan_value\":0,\"expenses\":0,\"expense_value\":0,\"payments\":0,\"payment_value\":0},\"insights\":[\"Day activity: 0 challans, 0 expenses, 0 payments\"]}}"
     },
     "/api/reports/projects/weekly-summary": {
       "status_code": 200,
@@ -4336,7 +4336,7 @@
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87",
         "staff_id": "7b6a6d5f-88d3-488b-bddf-d9838c4baa33"
       },
-      "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-20\",\"to\":\"2026-10-27\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
+      "response_preview": "{\"report_name\":\"Weekly Summary\",\"period\":{\"from\":\"2026-10-21\",\"to\":\"2026-10-28\"},\"sections\":{\"summary\":{\"challans\":0,\"challan_value\":0,\"bills\":0,\"bill_value\":0,\"payments\":0,\"payment_value\":0,\"expenses\":0,\"expense_value\":0},\"insights\":[\"Weekly: 0 challans (informational), 0 bills (P&L), 0 payments, 0"
     },
     "/api/reports/projects/monthly-review": {
       "status_code": 200,
@@ -4987,7 +4987,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Stock Valuation Report\",\"total_value\":0,\"total_items\":0,\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Valuation\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate"
     },
     "/api/inventory-reports/movement": {
       "status_code": 200,
@@ -4997,7 +4997,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Stock Movement Register\",\"summary\":{\"total_txns\":0,\"inbound\":0,\"outbound\":0},\"by_type\":[],\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Movement\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate "
     },
     "/api/inventory-reports/low-stock": {
       "status_code": 200,
@@ -5007,7 +5007,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Low Stock Alert\",\"summary\":{\"total_items\":0,\"low_stock\":0,\"zero_stock\":0,\"normal\":0},\"low_stock_items\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Low Stock\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate"
     },
     "/api/inventory-reports/by-item": {
       "status_code": 200,
@@ -5017,7 +5017,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Item-wise Stock Summary\",\"total_items\":0,\"total_value\":0,\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory By Item\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate i"
     },
     "/api/inventory-reports/by-site": {
       "status_code": 200,
@@ -5027,7 +5027,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Site-wise Stock Distribution\",\"total_sites\":6,\"data\":[{\"site_id\":\"5a8493be-57c7-4e64-9fc6-1ac0ec06c942\",\"name\":\"CJ-LOAN-MATH-2026-SITE\",\"items\":6,\"total_qty\":336.25,\"total_value\":33625.0},{\"site_id\":\"accd6ae8-56ff-482b-896e-6dfbe0d784d3\",\"name\":\"T1 Isolated Site T1S1238A\",\"items\":3,\""
+      "response_preview": "{\"report_name\":\"Inventory By Site\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate i"
     },
     "/api/inventory-reports/rate-history": {
       "status_code": 200,
@@ -5037,7 +5037,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Purchase Rate History\",\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Rate History\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplic"
     },
     "/api/inventory-reports/supplier-purchase": {
       "status_code": 200,
@@ -5047,7 +5047,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Supplier Purchase Summary\",\"total\":0,\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Supplier Purchase\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not d"
     },
     "/api/inventory-reports/consumption": {
       "status_code": 200,
@@ -5057,7 +5057,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Consumption Analysis\",\"summary\":{\"total_transactions\":0},\"by_item\":[],\"by_site\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Consumption\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplica"
     },
     "/api/inventory-reports/dead-stock": {
       "status_code": 200,
@@ -5067,7 +5067,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Dead Stock (No movement in 90 days)\",\"summary\":{\"dead_items\":0,\"dead_value\":0,\"threshold_days\":90},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Inventory Dead Stock\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicat"
     },
     "/api/inventory-reports/transfers": {
       "status_code": 200,
@@ -5077,7 +5077,7 @@
         "date_to": "2033-01-31",
         "sites": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Stock Transfer Summary\",\"summary\":{\"total_transfers\":0,\"completed\":0,\"pending\":0},\"from_sites\":[],\"to_sites\":[],\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer Register\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"pe"
     },
     "/api/p2-reports/deal-summary": {
       "status_code": 200,
@@ -5197,7 +5197,7 @@
         "date_to": "2033-01-31",
         "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Wallet Balances\",\"tiles\":{\"total_wallets\":9,\"total_balance\":3500.0},\"by_type\":[{\"type\":\"SITE\",\"count\":8,\"total_balance\":1400.0},{\"type\":\"OFFICE\",\"count\":1,\"total_balance\":2100.0}],\"data\":[{\"wallet_name\":\"IT167-27a0ded6 Wallet\",\"wallet_type\":\"SITE\",\"owner_name\":\"IT167-27a0ded6 Site A\""
+      "response_preview": "{\"report_name\":\"Cash Wallet Balances\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":"
     },
     "/api/roznamcha-reports/transfers-summary": {
       "status_code": 200,
@@ -5207,7 +5207,7 @@
         "date_to": "2033-01-31",
         "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Transfers Summary\",\"tiles\":{\"total_transfers\":0,\"total_transferred\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Cash Transfers Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from"
     },
     "/api/roznamcha-reports/site-expenses": {
       "status_code": 200,
@@ -5217,7 +5217,7 @@
         "date_to": "2033-01-31",
         "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Site Cash Spent (Roznamcha Expenses)\",\"tiles\":{\"total_expenses\":0,\"total_spent\":0},\"by_site\":[],\"by_category\":[]}"
+      "response_preview": "{\"report_name\":\"Cash Site Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":\"2"
     },
     "/api/roznamcha-reports/staff-expenses": {
       "status_code": 200,
@@ -5227,7 +5227,7 @@
         "date_to": "2033-01-31",
         "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Staff Cash Spent\",\"tiles\":{\"total\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Cash Staff Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\":\""
     },
     "/api/roznamcha-reports/pending-expenses": {
       "status_code": 200,
@@ -5237,7 +5237,7 @@
         "date_to": "2033-01-31",
         "site_ids": "08e4d63f-5335-49af-ac57-0050a8853a87"
       },
-      "response_preview": "{\"report_name\":\"Pending Unchecked Expenses\",\"tiles\":{\"pending_count\":0,\"pending_amount\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Cash Pending Expenses\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated opening + credits \u2212 debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.\",\"period\":{\"from\""
     },
     "/api/site-transfer-reports/summary": {
       "status_code": 200,
@@ -5246,7 +5246,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Site-to-Site Transfer Summary\",\"tiles\":{\"total_transfers\":0,\"total_qty\":0,\"total_value\":0},\"by_status\":[],\"monthly\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer Summary\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"per"
     },
     "/api/site-transfer-reports/in-transit": {
       "status_code": 200,
@@ -5255,7 +5255,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Transfers In Transit\",\"tiles\":{\"in_transit\":0,\"total_value\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer In Transit\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\""
     },
     "/api/site-transfer-reports/by-source": {
       "status_code": 200,
@@ -5264,7 +5264,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Transfers by Source Site\",\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer By Source\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"p"
     },
     "/api/site-transfer-reports/by-destination": {
       "status_code": 200,
@@ -5273,7 +5273,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Transfers by Destination Site\",\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer By Destination\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded"
     },
     "/api/site-transfer-reports/by-item": {
       "status_code": 200,
@@ -5282,7 +5282,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Item-wise Transfers\",\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer By Item\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"per"
     },
     "/api/site-transfer-reports/register": {
       "status_code": 200,
@@ -5291,7 +5291,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Transfer Register\",\"tiles\":{\"total\":0,\"total_value\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer Register\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\"pe"
     },
     "/api/site-transfer-reports/value-impact": {
       "status_code": 200,
@@ -5300,7 +5300,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Transfer Value Impact (Site-level P&L)\",\"tiles\":{\"total_internal_income\":0,\"total_internal_expense\":0,\"company_net_impact\":0},\"data\":[],\"note\":\"At company level, internal transfers cancel out (net zero). Site-level shows reallocation.\"}"
+      "response_preview": "{\"report_name\":\"Transfer Value Impact\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\""
     },
     "/api/site-transfer-reports/warehouse-movement": {
       "status_code": 200,
@@ -5309,7 +5309,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Warehouse-wise Transfer Movement\",\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer Warehouse Movement\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excl"
     },
     "/api/site-transfer-reports/delayed-receipts": {
       "status_code": 200,
@@ -5318,7 +5318,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Delayed Receipts (>3 days)\",\"tiles\":{\"delayed_count\":0,\"delayed_value\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer Delayed Receipts\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances exclud"
     },
     "/api/site-transfer-reports/exceptions": {
       "status_code": 200,
@@ -5327,7 +5327,7 @@
         "date_from": "2033-01-01",
         "date_to": "2033-01-31"
       },
-      "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"tiles\":{\"total_exceptions\":0},\"data\":[]}"
+      "response_preview": "{\"report_name\":\"Transfer Exceptions\",\"report_contract\":\"source-positions-v165\",\"basis\":\"Dated carrying-value movements. Dispatch \u2212 receipt \u2212 return = goods in transit. Internal asset relocation is not company income/expense. Quantities grouped only by item/unit; restricted-site balances excluded.\",\""
     },
     "/api/wp-reports/S1-stock-vs-planned": {
       "status_code": 200,

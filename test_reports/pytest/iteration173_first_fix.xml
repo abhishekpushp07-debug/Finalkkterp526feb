@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="5" time="14.225" timestamp="2026-10-28T07:16:29.505012+00:00" hostname="agent-env-f8acfc13-0bdc-49be-88f5-f809f2ad6864"><testcase classname="tests.test_iteration173_reports" name="test_n01_valuation_should_be_asof_not_latest_cache" time="0.679" /><testcase classname="tests.test_iteration173_reports" name="test_n02_movement_must_not_silently_truncate_100_rows" time="0.142" /><testcase classname="tests.test_iteration173_reports" name="test_t02_in_transit_must_include_partially_received" time="0.081" /><testcase classname="tests.test_iteration173_reports" name="test_z01_wallet_balances_should_use_dated_ledger_not_current_cache" time="0.139"><failure message="AssertionError: GET /api/roznamcha-reports/wallet-balances -&gt; 500 {&quot;detail&quot;:&quot;Internal server error&quot;}&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code">ctx = {'coverage175': {'entries': [{'evidence': 'Successful scoped JSON report; amount equation not certified', 'id': 'Q01',...fd', 'item_id': '9edd431e-fb44-48eb-91d7-040b1164fcad', 'lender_id': '89bb8081-531b-497c-b1c0-c271d43fdf2b', ...}, ...}
+
+    def test_z01_wallet_balances_should_use_dated_ledger_not_current_cache(ctx):
+        # Module: Z01 dated opening/future-opening check via wallet ledger comparison
+        s = ctx["owner_xx"]
+        db = ctx["db"]
+        company_id = ctx["xx_company_id"]
+        wallet_id = ctx["opening167"]["wallet_id"]
+        as_of = "2030-12-31"
+    
+        wallet = db.roznamcha_wallets.find_one({"company_id": company_id, "id": wallet_id}, {"_id": 0, "name": 1})
+        assert wallet, "wallet from opening167 manifest not found"
+    
+        ledger = _req(s, f"/api/roznamcha/ledger/{wallet_id}", params={"date_to": as_of}).json()
+        expected = round(float(ledger.get("summary", {}).get("current_balance", 0) or 0), 2)
+    
+&gt;       report = _req(s, "/api/roznamcha-reports/wallet-balances", params={"date_to": as_of}).json()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../tests/test_iteration173_reports.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+session = &lt;requests.sessions.Session object at 0xfec58c28d990&gt;
+path = '/api/roznamcha-reports/wallet-balances'
+
+    def _req(session: requests.Session, path: str, *, params: dict | None = None, timeout: int = 120):
+        resp = session.get(f"{BASE_URL}{path}", params=params, timeout=timeout)
+&gt;       assert resp.status_code == 200, f"GET {path} -&gt; {resp.status_code} {resp.text[:700]}"
+E       AssertionError: GET /api/roznamcha-reports/wallet-balances -&gt; 500 {"detail":"Internal server error"}
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+../tests/test_iteration173_reports.py:46: AssertionError</failure></testcase><testcase classname="tests.test_iteration173_reports" name="test_clean_company_it5105_true_zero_and_no_false_missing_history" time="13.032"><failure message="AssertionError: false missing-history warnings for clean zero company: [{'id': 'Q02', 'path': '/api/simple-reports/suppliers/transactions'}, {'id': 'Q03', 'path': '/api/simple-reports/suppliers/item-spend'}, {'id': 'Q04', 'path': '/api/simple-reports/suppliers/rate-compare'}, {'id': 'Q11', 'path': '/api/simple-reports/people/party-summary'}, {'id': 'Q15', 'path': '/api/simple-reports/people/lender-interest'}, {'id': 'F04', 'path': '/api/reports/financial/receipts-analysis'}, {'id': 'F09', 'path': '/api/reports/financial/tax-summary'}, {'id': 'F11', 'path': '/api/reports/financial/outstanding-payables'}]&#10;assert not [{'id': 'Q02', 'path': '/api/simple-reports/suppliers/transactions'}, {'id': 'Q03', 'path': '/api/simple-reports/suppl... '/api/simple-reports/people/lender-interest'}, {'id': 'F04', 'path': '/api/reports/financial/receipts-analysis'}, ...]">ctx = {'coverage175': {'entries': [{'evidence': 'Successful scoped JSON report; amount equation not certified', 'id': 'Q01',...fd', 'item_id': '9edd431e-fb44-48eb-91d7-040b1164fcad', 'lender_id': '89bb8081-531b-497c-b1c0-c271d43fdf2b', ...}, ...}
+
+    def test_clean_company_it5105_true_zero_and_no_false_missing_history(ctx):
+        # Module: clean-company check on mapped 175 routes and false missing-history detection
+        s = ctx["owner_it"]
+        db = ctx["db"]
+        company_id = ctx["it_company_id"]
+        entries = ctx["coverage175"].get("entries", [])
+    
+        # genuine zero/empty source verification first
+        financial_cols = [
+            "bills", "challans", "payments", "govt_receipts", "site_transfers_v2", "stock_transactions",
+            "inventory_stock", "roznamcha_entries", "roznamcha_expenses", "salary_slips", "opening_balances",
+            "other_income", "loans_v2", "fd_bg_accounts",
+        ]
+        counts = {c: db[c].count_documents({"company_id": company_id}) for c in financial_cols}
+        assert sum(counts.values()) == 0, f"IT5105 is not empty: {counts}"
+    
+        probed = 0
+        warnings = []
+        failures = []
+        for entry in entries:
+            path = entry.get("mapped_route")
+            if not path:
+                continue
+            params = (entry.get("smoke") or {}).get("params") or {"date_from": "2033-01-01", "date_to": "2033-01-31"}
+            resp = s.get(f"{BASE_URL}{path}", params=params, timeout=60)
+            probed += 1
+            if resp.status_code &gt;= 500:
+                failures.append({"id": entry.get("id"), "path": path, "status": resp.status_code})
+                continue
+            if resp.headers.get("content-type", "").startswith("application/json"):
+                try:
+                    payload = resp.json()
+                except Exception:
+                    payload = None
+                text = json.dumps(payload).lower() if payload is not None else ""
+                if "missing history" in text or "missing_history" in text:
+                    warnings.append({"id": entry.get("id"), "path": path})
+    
+        assert probed &gt;= 175
+        assert not failures, f"clean-company mapped routes 5xx failures: {failures[:8]}"
+&gt;       assert not warnings, f"false missing-history warnings for clean zero company: {warnings[:8]}"
+E       AssertionError: false missing-history warnings for clean zero company: [{'id': 'Q02', 'path': '/api/simple-reports/suppliers/transactions'}, {'id': 'Q03', 'path': '/api/simple-reports/suppliers/item-spend'}, {'id': 'Q04', 'path': '/api/simple-reports/suppliers/rate-compare'}, {'id': 'Q11', 'path': '/api/simple-reports/people/party-summary'}, {'id': 'Q15', 'path': '/api/simple-reports/people/lender-interest'}, {'id': 'F04', 'path': '/api/reports/financial/receipts-analysis'}, {'id': 'F09', 'path': '/api/reports/financial/tax-summary'}, {'id': 'F11', 'path': '/api/reports/financial/outstanding-payables'}]
+E       assert not [{'id': 'Q02', 'path': '/api/simple-reports/suppliers/transactions'}, {'id': 'Q03', 'path': '/api/simple-reports/suppl... '/api/simple-reports/people/lender-interest'}, {'id': 'F04', 'path': '/api/reports/financial/receipts-analysis'}, ...]
+
+../tests/test_iteration173_reports.py:351: AssertionError</failure></testcase></testsuite></testsuites>

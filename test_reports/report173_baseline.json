@@ -1,0 +1,550 @@
+{
+  "generated_for": "iteration173_baseline",
+  "base_url": "https://sitepe-rbac.preview.emergentagent.com",
+  "tenant": {
+    "existing_data": "XX0000",
+    "clean_company": "IT5105"
+  },
+  "timings": {
+    "N01": {
+      "path": "/api/inventory-reports/valuation",
+      "params": {
+        "sites": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942",
+        "items": "ad859510-ce61-416e-b523-16ff8d96aa95"
+      },
+      "p50_ms": 70.9,
+      "p95_ms": 71.53,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N02": {
+      "path": "/api/inventory-reports/movement",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 113.65,
+      "p95_ms": 127.14,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N03": {
+      "path": "/api/inventory-reports/low-stock",
+      "params": {
+        "sites": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942"
+      },
+      "p50_ms": 82.51,
+      "p95_ms": 85.61,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N04": {
+      "path": "/api/inventory-reports/by-item",
+      "params": {
+        "sites": "5a8493be-57c7-4e64-9fc6-1ac0ec06c942"
+      },
+      "p50_ms": 85.09,
+      "p95_ms": 105.87,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N05": {
+      "path": "/api/inventory-reports/by-site",
+      "params": {
+        "items": "ad859510-ce61-416e-b523-16ff8d96aa95"
+      },
+      "p50_ms": 71.75,
+      "p95_ms": 85.58,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N06": {
+      "path": "/api/inventory-reports/rate-history",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 84.1,
+      "p95_ms": 100.13,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N07": {
+      "path": "/api/inventory-reports/supplier-purchase",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 84.59,
+      "p95_ms": 85.51,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N08": {
+      "path": "/api/inventory-reports/consumption",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 77.45,
+      "p95_ms": 84.79,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N09": {
+      "path": "/api/inventory-reports/dead-stock",
+      "params": {
+        "days": 90
+      },
+      "p50_ms": 91.88,
+      "p95_ms": 106.51,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "summary",
+        "total_items",
+        "total_value"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "N10": {
+      "path": "/api/inventory-reports/transfers",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 85.16,
+      "p95_ms": 89.75,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T01": {
+      "path": "/api/site-transfer-reports/summary",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 90.93,
+      "p95_ms": 94.06,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T02": {
+      "path": "/api/site-transfer-reports/in-transit",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 71.71,
+      "p95_ms": 75.89,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T03": {
+      "path": "/api/site-transfer-reports/by-source",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 85.13,
+      "p95_ms": 92.25,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T04": {
+      "path": "/api/site-transfer-reports/by-destination",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 82.54,
+      "p95_ms": 91.07,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T05": {
+      "path": "/api/site-transfer-reports/by-item",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 82.56,
+      "p95_ms": 95.1,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T06": {
+      "path": "/api/site-transfer-reports/register",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 85.26,
+      "p95_ms": 89.58,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T07": {
+      "path": "/api/site-transfer-reports/value-impact",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 85.02,
+      "p95_ms": 86.0,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T08": {
+      "path": "/api/site-transfer-reports/warehouse-movement",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 84.79,
+      "p95_ms": 86.75,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T09": {
+      "path": "/api/site-transfer-reports/delayed-receipts",
+      "params": {
+        "days_threshold": 3
+      },
+      "p50_ms": 70.97,
+      "p95_ms": 77.46,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "T10": {
+      "path": "/api/site-transfer-reports/exceptions",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 81.94,
+      "p95_ms": 85.18,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "Z01": {
+      "path": "/api/roznamcha-reports/wallet-balances",
+      "params": {
+        "date_to": "2030-12-31"
+      },
+      "p50_ms": 71.29,
+      "p95_ms": 74.46,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "Z02": {
+      "path": "/api/roznamcha-reports/transfers-summary",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 64.64,
+      "p95_ms": 71.63,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "Z03": {
+      "path": "/api/roznamcha-reports/site-expenses",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 65.76,
+      "p95_ms": 68.75,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "Z04": {
+      "path": "/api/roznamcha-reports/staff-expenses",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 70.59,
+      "p95_ms": 73.99,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    },
+    "Z05": {
+      "path": "/api/roznamcha-reports/pending-expenses",
+      "params": {
+        "date_from": "2026-01-01",
+        "date_to": "2034-12-31"
+      },
+      "p50_ms": 66.79,
+      "p95_ms": 71.1,
+      "status_code": 200,
+      "top_level_keys": [
+        "basis",
+        "data",
+        "period",
+        "report_contract",
+        "report_name",
+        "sections",
+        "tiles"
+      ],
+      "warning_or_error_fields": {}
+    }
+  },
+  "clean_company_zero_counts": {
+    "bills": 0,
+    "challans": 0,
+    "payments": 0,
+    "govt_receipts": 0,
+    "site_transfers_v2": 0,
+    "stock_transactions": 0,
+    "inventory_stock": 0,
+    "roznamcha_entries": 0,
+    "roznamcha_expenses": 0,
+    "salary_slips": 0,
+    "opening_balances": 0,
+    "other_income": 0,
+    "expenses": 0,
+    "salary_payments": 0,
+    "loans_v2": 0,
+    "loan_drawdowns": 0,
+    "loan_payments_v2": 0,
+    "fd_master": 0,
+    "bg_master": 0,
+    "fd_cash_movements": 0,
+    "bg_charges": 0
+  },
+  "clean_company_175_route_probe": {
+    "total_routes": 175,
+    "status_5xx": 0,
+    "missing_history_warnings": []
+  }
+}

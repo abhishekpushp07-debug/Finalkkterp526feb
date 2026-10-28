@@ -22,8 +22,8 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
     period = dict(base)
     if from_date: period["txn_date"] = {"$gte": from_date}
     if to_date: period.setdefault("txn_date", {})["$lte"] = to_date
-    sign_in = {"$cond": [{"$in": ["$txn_type", IN_TYPES]}, {"$abs": "$items.quantity"}, 0]}
-    sign_out = {"$cond": [{"$in": ["$txn_type", OUT_TYPES]}, {"$abs": "$items.quantity"}, 0]}
+    sign_in = {"$cond": [{"$in": ["$txn_type", IN_TYPES]}, "$items.quantity", 0]}
+    sign_out = {"$cond": [{"$in": ["$txn_type", OUT_TYPES]}, "$items.quantity", 0]}
 
     async def totals(query):
         rows = await db.stock_transactions.aggregate([
@@ -59,7 +59,7 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
         for line in doc.get("items", []):
             if not (line.get("item_id") == item_id or (not line.get("item_id") and line.get("item_name") == item["name"])):
                 continue
-            qty = abs(line.get("quantity", 0))
+            qty = line.get("quantity", 0)
             inbound, outbound = (qty if doc["txn_type"] in IN_TYPES else 0), (qty if doc["txn_type"] in OUT_TYPES else 0)
             running += inbound - outbound
             if txn_type and doc["txn_type"] != txn_type:

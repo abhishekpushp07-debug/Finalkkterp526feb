@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
@@ -13,7 +14,7 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -117,14 +118,14 @@ const RoznamchaReportsPage = () => {
 
   if (activeReport) {
     return (
-      <ReportShell title="..." palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-report-detail" icon={BookOpen}>
+      <ReportShell inset title={activeReport.name} palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-report-detail" icon={BookOpen}>
         <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent={PAL.accent} shadow={PAL.shadow}>
           <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <button onClick={goBack} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="report-back-btn"><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
               <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><BookOpen style={{ width: 18, height: 18, color: '#fff' }} /></div>
               <div>
-                <h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h1>
+                <h2 data-testid="cash-report-subheading" style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h2>
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{activeReport.description}</p>
               </div>
             </div>
@@ -157,7 +158,7 @@ const RoznamchaReportsPage = () => {
           : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
             <div style={{ padding: '16px' }} data-testid="report-content">
-              {Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+              {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
             </div>
           </FloatCard>
         ) : null}
@@ -166,7 +167,7 @@ const RoznamchaReportsPage = () => {
   }
 
   return (
-    <ReportShell title="Roznamcha Reports" subtitle="Cash register & imprest reports" palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-reports-home" icon={BookOpen}>
+    <ReportShell inset title="Roznamcha Reports" subtitle="Cash register & imprest reports" palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-reports-home" icon={BookOpen}>
       <ReportHomeGrid reports={catalog.reports} onSelect={selectReport} testIdPrefix="rz-report" />
     </ReportShell>
   );

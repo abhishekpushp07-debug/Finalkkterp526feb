@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
@@ -13,7 +14,7 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
-const API = '';
+const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -102,6 +103,9 @@ const InventoryReportsNewPage = () => {
       if (filters.parties.length) params.parties = filters.parties.join(',');
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
+      ['amount_min', 'amount_max', 'keyword'].forEach(key => {
+        if (filters[key] !== '' && filters[key] != null) params[key] = filters[key];
+      });
       const res = await api.get(`/api/inventory-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch { toast.error('Failed to load report'); }
@@ -128,6 +132,7 @@ const InventoryReportsNewPage = () => {
   if (activeReport) {
     return (
       <ReportShell
+        inset
         title={activeReport.name}
         subtitle={activeReport.description}
         icon={Package}
@@ -165,13 +170,13 @@ const InventoryReportsNewPage = () => {
         />
 
         <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
-          config={[{key:'amount_min',label:'Value Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Value Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Item / Keyword',type:'text',placeholder:'Search item...'}]} />
+          config={[{key:'amount_min',label:'Closing Value Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Closing Value Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Item / Keyword',type:'text',placeholder:'Search item...'}]} />
 
         {loading ? <ReportLoadingState palette={PAL} />
           : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
             <div style={{ padding: '16px' }} data-testid="report-content">
-              {Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+              {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
             </div>
           </FloatCard>
         ) : null}
@@ -181,6 +186,7 @@ const InventoryReportsNewPage = () => {
 
   return (
     <ReportShell
+      inset
       title="Inventory Reports"
       subtitle={`${catalog.reports.length} dynamic inventory reports`}
       icon={Package}

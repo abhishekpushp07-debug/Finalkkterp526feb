@@ -393,13 +393,21 @@ def test_07_generate_175_routes_mapping_and_smoke(ctx):
         known = {f"E{i:02}": "Zero-cost opening settlements; Jan earned100.01 vs cash40; Feb cost0 vs cash60.01; dated source totals" for i in range(1, 10)}
         known.update({key: "Arrears300-paid120=180; pre-opening exclusion; dated payroll cash/site allocation and entitlement bridge" for key in ("S03", "S04", "S07")})
         known.update({key: "Original payroll gross100.01 split50/50.01; historical employer CTC unknown remains null; snapshot helper tests" for key in ("CTC01", "CTC02", "CTC03")})
+        extended_xml = Path("/app/test_reports/pytest/iteration174_full.xml")
+        new_report_ids = {f"N{i:02}" for i in range(1, 11)} | {f"T{i:02}" for i in range(1, 11)} | {f"Z{i:02}" for i in range(1, 6)}
+        if extended_xml.exists():
+            extended = ElementTree.parse(extended_xml).getroot()
+            assert not list(extended.iter("failure")) and not list(extended.iter("error"))
+            assert len(list(extended.iter("testcase"))) >= 107
+            known.update({key: "Dated movement proofs; native stock/transfer/cash source checks, signed corrections, identity/unit grouping, zero-company and scope checks. Sampled scenarios only, not full certification."
+                          for key in new_report_ids})
         previous = {r["id"]: r for r in coverage["entries"]}
         revised = []
         for result in results:
             entry = {**previous[result["id"]], "mapped_route": result["mapped_route"], "smoke": result["smoke"]}
             if result["id"] in known:
                 entry.update(verification="source_equation_partial", evidence=known[result["id"]],
-                    equation_tests="backend/tests/test_iteration172_source_reports.py", full_certification=False)
+                    equation_tests="tests/test_iteration174_report_proofs.py" if result["id"] in new_report_ids else "backend/tests/test_iteration172_source_reports.py", full_certification=False)
             elif entry["verification"] != "source_equation_verified":
                 entry.update(verification="http_smoke_only", evidence="Successful scoped JSON report; amount equation not certified")
             revised.append(entry)
@@ -407,5 +415,5 @@ def test_07_generate_175_routes_mapping_and_smoke(ctx):
         coverage.update(generated_on=datetime.now(timezone.utc).isoformat(), entries=revised,
             summary={"total_entries": 175, "mapped_routes": len({r["mapped_route"] for r in revised}),
                 "unmapped_entries": 0, **counts, "unverified": 0,
-                "note": "All routes mapped and JSON-smoke tested. Historical5 equation records retained;15 scoped equation evidence records are PARTIAL, not full certification. All175 certification remains incomplete."})
+                "note": "All routes mapped and JSON-smoke tested. Historical5 equation records retained; additional scoped equation evidence records are PARTIAL, not full certification. All175 certification remains incomplete."})
         COVERAGE_175.write_text(json.dumps(coverage, indent=2), encoding="utf-8")

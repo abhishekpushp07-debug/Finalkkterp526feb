@@ -40,6 +40,7 @@ def transaction_index_specs():
         IndexModel([("company_id", 1), ("source_bill_id", 1)], name="stock_txn_bill_source"),
         IndexModel([("company_id", 1), ("source_challan_id", 1)], name="stock_txn_challan_source"),
         IndexModel([("company_id", 1), ("items.item_id", 1), ("site_id", 1), ("txn_date", 1)], name="stock_txn_item_ledger"),
+        IndexModel([("company_id", 1), ("transfer_id", 1), ("txn_date", 1)], name="stock_transfer_dated_report"),
     ]
     specs["daily_summary"] = [IndexModel([("company_id", 1), ("site_id", 1), ("date", 1)], name="summary_tenant_scope_date")]
     specs["staff_advances"] = [

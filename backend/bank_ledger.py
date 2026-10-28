@@ -51,7 +51,9 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
     banks = await db.bank_accounts.find(query, {"_id": 0}).to_list(None)
     ids = [bank["id"] for bank in banks]
     if not ids:
-        return {"banks": [], "total_balance": 0}
+        return {"banks": [], "total_balance": 0,
+                "basis": "site_allocated_movements_not_bank_balance" if site_ids else "posted_bank_cash",
+                "site_ids": site_ids or [], "excludes": ["company_bank_opening", "other_sites", "unallocated_sources"] if site_ids else []}
     # A BG charge belongs to its explicitly linked issuing FD bank unless an
     # explicit bank_account_id is present on the charge itself.
     bg_bank = [
