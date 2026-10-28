@@ -1,5 +1,15 @@
 # SitePe — user-prioritized 15-batch report plan
 
+## Latest scope correction — existing screens, NOT new reports
+- User explicitly said: **"New mat banana kya tumhe mila mere 9 report jiski baat ki maine"**.
+- The175-ID table below is only a broad inventory/backlog grouping. It did NOT by itself identify the user's exact screens. Do not use its "19 compiled reports" count as confirmation of what the user meant.
+- **Batch1 must begin with the existing `/ledgers` screen (`LedgersPage.js`, `ledgerAPI.getPartyLedger`)**, not substitute the separate Q02 Quick Report for the user's individual ledger. Existing staff/stock/wallet ledger screens remain native related views.
+- Confirmed existing priority areas: Ledgers; Current Status Concurrent/Aggregate comparisons; Current Status individual site cards; Site Transfers; P2; Wallets; Salary; Roznamcha; Inventory/Stock.
+- Compiled comparisons are already in `/company-report` (`CompanyReportPage.js`): **Concurrent Supplier Report**, **Concurrent Party (Except Suppliers)**, **Concurrent Site Report (Site-wise)**, **Concurrent Party Report (Site-wise)**. These open existing aggregate/concurrent modals, not new standalone reports. Supplier/material/staff-related totals must be tied to actual existing views; do not claim these four all contain a dedicated material aggregate without checking it. Existing item-wise material totals are in Inventory reports.
+- Site cards also live in `/company-report` (individual site cards/site summary), not just generic Q/J report endpoints.
+- Other confirmed routes: `/site-transfers`, `/p2`, `/roznamcha/wallets`, `/salary`, `/roznamcha/ledger/:walletId`, `/roznamcha/expenses`, `/inventory`, `/inventory/stock`, `/inventory/ledger`.
+- No new report, screen, module, or duplicate view is requested. Read-only existence mapping is not a correctness sign-off. No feature implementation was started for this clarification.
+
 ## User direction
 - Work on **one report at a time**, inside one batch at a time.
 - Preserve the user's first nine priorities: individual ledgers → compiled totals → site cards → site transfer → P2 → wallet → salary → roznamcha → stock. Everything else follows.
@@ -31,7 +41,7 @@ Source: `/app/test_reports/report_175_coverage.json`. All175 existing IDs assign
 Site cards, ledger drawers and native input screens are UI acceptance surfaces linked to these reports; do not invent extra report IDs for them. Bank-account/FD-specific ledgers belong to batch12; batch1 is the individual party/person ledger family.
 
 ## Batch1 sequence
-1. **Q02 Supplier Transactions / Supplier Source Ledger** — one supplier first; dated opening, invoice, payment, allocations, retention/tax, partial settlement, reversal/return and closing, as applicable.
+1. **Existing `/ledgers` → one supplier's individual ledger first.** Dated opening, invoice, payment, allocations, retention/tax, partial settlement, reversal/return and closing, as applicable. Q02 is a separate related Quick Report, not a substitute for this screen.
 2. **V38 Party Ledger** — applicable labour/subcontractor/lender/other-party cases; source-specific balance definitions, not one guessed formula for every party type.
 3. **Q12 Party Transactions** — dated source history, correct classification, row/total agreement and permissions.
 4. **S03 Staff Salary Ledger** — earnings, payable, paid cash, advances/recoveries, reversals and site allocation kept distinct.
