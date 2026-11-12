@@ -24,6 +24,7 @@ from payment_sources import salary_source, payment_bank, allocate_salary_cost
 from ledger_periods import validate_period
 from payroll_recoveries import period_end, component_total, recovery_total, prepare_recoveries, apply_recoveries, payroll_sites
 from supplier_settlement import money
+from salary_payout_reversals import SalaryPayoutReversal, reverse_salary_payout
 from corrections import correction_reason
 from transaction_queries import assert_site_access, site_scope
 from access_control.salary_scope import (salary_scope, assert_salary_record,
@@ -555,6 +556,11 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     return {"message": "Payment recorded", "payment": payment, "new_balance": max(0, new_balance), "status": new_status}
 
 
+@router.post("/payments/{payment_id}/reverse")
+async def reverse_salary_payment(payment_id: str, req: SalaryPayoutReversal, user: dict = Depends(get_current_user)):
+    return await reverse_salary_payout(payment_id, req, user)
+
+
 @router.get("/payments")
 async def list_payments(month: Optional[str] = None, staff_id: Optional[str] = None,
                         date_from: Optional[str] = None, date_to: Optional[str] = None,
@@ -610,8 +616,8 @@ async def staff_salary_ledger(staff_id: str, date_from: Optional[str] = None, da
         from staff_financials import staff_party_ledger
         result = await staff_party_ledger(user, party, date_from, date_to)
         result["staff"] = {"id": staff["id"], "name": staff["name"], "designation": staff.get("designation", "")}
-        result["summary"].update({"total_salary_due": result["summary"]["total_debit"],
-            "total_paid": result["summary"]["total_credit"], "outstanding": result["summary"]["closing_balance"]})
+        result["summary"].update({"total_salary_due": result["summary"]["salary_entitled"],
+            "total_paid": result["summary"]["salary_paid_net"], "outstanding": result["summary"]["closing_balance"]})
         return result
     slips = await bounded_salary_rows(db.salary_slips.find({"company_id": cid, "staff_id": staff_id, **salary_scope(user)}, {"_id": 0}).sort("month", 1))
     payments = await bounded_salary_rows(db.salary_payments.find({"company_id": cid, "staff_id": staff_id, "slip_id": {"$in": [s["id"] for s in slips]}}, {"_id": 0}).sort("payment_date", 1))

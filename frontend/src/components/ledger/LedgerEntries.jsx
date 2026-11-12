@@ -6,10 +6,18 @@ import { formatDate } from '../../services/api';
 import { formatLedgerMoney as formatCurrency } from './ledgerFormat';
 import { AttachmentHeartBadge } from '../AttachmentHeartBadge';
 
-const typeLabel = type => type?.startsWith('opening') ? 'Opening position' : ({ bill: 'Invoice', payment: 'Payment',
+const OPENING_LABELS = { opening_salary_arrears: 'Opening salary arrears', opening_staff_advance: 'Opening staff advance',
+  opening_loan_principal: 'Opening loan principal', opening_loan_interest_due: 'Opening interest payable', opening_loan_interest_credit: 'Opening prepaid interest' };
+const TYPE_LABELS = { bill: 'Invoice', payment: 'Payment',
   payment_reversal: 'Payment reversal', withholding: 'Tax withheld · noncash', retention_release: 'Retention release · noncash',
-  tax_remittance: 'Tax remittance', challan: 'Challan', salary_due: 'Salary earned', salary_payment: 'Salary payment',
-  advance: 'Advance', loan_disbursement: 'Loan received', loan_principal: 'Principal repayment', loan_interest: 'Interest' }[type] || type?.replace(/_/g, ' '));
+  tax_remittance: 'Tax remittance', challan: 'Challan', salary_due: 'Salary entitlement', salary_payment: 'Salary payment',
+  salary_payment_reversal: 'Salary payment reversal', advance: 'Advance paid', advance_refund: 'Advance refund',
+  advance_refund_reversal: 'Advance refund reversal', advance_recovery: 'Advance recovered · noncash',
+  advance_recovery_reversal: 'Advance recovery reversal · noncash', salary_recovery: 'Salary recovery · noncash',
+  salary_recovery_reversal: 'Salary recovery reversal · noncash', loan_drawdown: 'Loan received', loan_drawdown_reversal: 'Drawdown reversal',
+  interest_accrual: 'Interest accrued', loan_payment: 'Loan repayment', loan_payment_reversal: 'Repayment reversal', loan_interest_refund: 'Interest refund' };
+const CASH_TYPES = ['payment', 'salary_payment', 'advance', 'advance_refund', 'loan_payment', 'loan_interest_refund'];
+export const typeLabel = type => OPENING_LABELS[type] || (type?.startsWith('opening') ? 'Opening position' : TYPE_LABELS[type] || type?.replace(/_/g, ' '));
 const balanceLabel = amount => `${formatCurrency(Math.abs(amount))}${amount > 0 ? ' Dr' : amount < 0 ? ' Cr' : ''}`;
 
 export const LedgerEntries = ({ entries = [] }) => {
@@ -29,7 +37,7 @@ export const LedgerEntries = ({ entries = [] }) => {
       onClick={() => setExpanded(expanded === entry.row_id ? null : entry.row_id)} className="text-teal-700 p-1 hover:bg-teal-50 rounded">
       <ExternalLink size={14} />
     </ScopedControl>}
-    {['bill', 'payment', 'challan'].includes(entry.type) && <ScopedControl as="span" policy={{ action: 'navigate' }} navigationTarget={ledgerSourcePath(entry)}>
+    {(['bill', 'challan'].includes(entry.type) || (CASH_TYPES.includes(entry.type) && entry.entity_type === 'payment')) && <ScopedControl as="span" policy={{ action: 'navigate' }} navigationTarget={ledgerSourcePath(entry)}>
       <AttachmentHeartBadge entityType={entry.entity_type} entityId={entry.entity_id} count={0} size="sm" />
     </ScopedControl>}
   </div>;

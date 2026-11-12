@@ -1,6 +1,16 @@
 {
-  "pages/CompanyReportPage.js:CompanyReportPage:div:0ad6a9f66c27": {"action":"local","file":"pages/CompanyReportPage.js","owner":"CompanyReportPage","code":"onClick={() => setShowSiteSummary(false)}"},
-  "pages/CompanyReportPage.js:CompanyReportPage:button:0ad6a9f66c27": {"action":"local","file":"pages/CompanyReportPage.js","owner":"CompanyReportPage","code":"onClick={() => setShowSiteSummary(false)}"},
+  "pages/CompanyReportPage.js:CompanyReportPage:div:0ad6a9f66c27": {
+    "action": "local",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "code": "onClick={() => setShowSiteSummary(false)}"
+  },
+  "pages/CompanyReportPage.js:CompanyReportPage:button:0ad6a9f66c27": {
+    "action": "local",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "code": "onClick={() => setShowSiteSummary(false)}"
+  },
   "pages/P2DealDetailPage.js:P2DealDetailPage:P2CashField:f10379ad45bd": {
     "action": "local",
     "file": "pages/P2DealDetailPage.js",
@@ -11821,5 +11831,41 @@
     "owner": "LoanLifecycleDetail",
     "line": 47,
     "code": "onClick={() => setSchedulePage(p => p + 1)}"
+  },
+  "components/salary/SalaryPayoutReverseDialog.jsx:SalaryPayoutReverseDialog:form:8b7df9cd4cbc": {
+    "action": "write",
+    "permission": "finance.salary.edit",
+    "file": "components/salary/SalaryPayoutReverseDialog.jsx",
+    "owner": "SalaryPayoutReverseDialog",
+    "line": 26,
+    "code": "onSubmit={submit}"
+  },
+  "components/salary/SalaryPayoutReverseDialog.jsx:SalaryPayoutReverseDialog:Input:f1ea260a066c": {
+    "action": "local",
+    "file": "components/salary/SalaryPayoutReverseDialog.jsx",
+    "owner": "SalaryPayoutReverseDialog",
+    "line": 30,
+    "code": "onChange={e => setForm(f => ({ ...f, reversal_date: e.target.value }))}"
+  },
+  "components/salary/SalaryPayoutReverseDialog.jsx:SalaryPayoutReverseDialog:Input:137118eb2c96": {
+    "action": "local",
+    "file": "components/salary/SalaryPayoutReverseDialog.jsx",
+    "owner": "SalaryPayoutReverseDialog",
+    "line": 33,
+    "code": "onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"
+  },
+  "components/salary/SalaryPayoutReverseDialog.jsx:SalaryPayoutReverseDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/salary/SalaryPayoutReverseDialog.jsx",
+    "owner": "SalaryPayoutReverseDialog",
+    "line": 37,
+    "code": "onClick={onClose}"
+  },
+  "components/salary/SalaryPayoutReverseDialog.jsx:SalaryPayoutReverseDialog:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/salary/SalaryPayoutReverseDialog.jsx",
+    "owner": "SalaryPayoutReverseDialog",
+    "line": 38,
+    "code": "SUBMIT"
   }
 }

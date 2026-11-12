@@ -1121,7 +1121,11 @@ async def get_party_ledger(party_id: str, from_date: Optional[str] = None, to_da
 
     if party.get("party_type") == "staff":
         from staff_financials import staff_party_ledger
-        return await staff_party_ledger(user, party, from_date, to_date, site_ids)
+        return await staff_party_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
+
+    if party.get("party_type") == "lender":
+        from lender_ledger import lender_ledger
+        return await lender_ledger(user, party, from_date, to_date, site_ids, limit=page_size, page=page)
 
     if party.get("party_type") in ("supplier", "labour", "labour_contractor", "subcontractor"):
         from trade_ledger import trade_ledger

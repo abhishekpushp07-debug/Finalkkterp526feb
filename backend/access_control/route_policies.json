@@ -3208,6 +3208,17 @@
     "action": "view",
     "endpoint": "routers.salary_v2.staff_salary_ledger"
   },
+  "POST /api/salary-v2/payments/{payment_id}/reverse": {
+    "kind": "business",
+    "permission": "finance.salary.edit",
+    "legacy_permissions": [
+      "salary_edit"
+    ],
+    "module": "finance",
+    "feature": "salary",
+    "action": "edit",
+    "endpoint": "routers.salary_v2.reverse_salary_payment"
+  },
   "GET /api/salary-v2/payments": {
     "kind": "business",
     "permission": "finance.salary.view",

@@ -20,6 +20,10 @@ import axios from '../services/managedAxios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { StaffLedgerView } from '../components/salary/StaffLedgerView';
+import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
+import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
+import { ScopedControl } from '../components/access/ScopedControl';
 
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -471,32 +475,7 @@ const StaffLedgerPage = () => {
           </Select></div>
       </div>
       {loading && <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div>}
-      {ledger && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg"><p className="text-xs text-slate-500">Total Due</p><p className="text-lg font-bold text-blue-700">{formatCurrency(ledger.summary.total_salary_due)}</p></div>
-            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg"><p className="text-xs text-slate-500">Total Paid</p><p className="text-lg font-bold text-emerald-700">{formatCurrency(ledger.summary.total_paid)}</p></div>
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg"><p className="text-xs text-slate-500">Outstanding</p><p className="text-lg font-bold text-amber-700">{formatCurrency(ledger.summary.outstanding)}</p></div>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-2 text-left">Date</th><th className="p-2">Type</th><th className="p-2 text-left">Description</th><th className="p-2 text-right">Debit</th><th className="p-2 text-right">Credit</th><th className="p-2 text-right">Balance</th></tr></thead>
-              <tbody>
-                {ledger.entries.map((e, i) => (
-                  <tr key={i} className="border-b border-slate-50 hover:bg-slate-50/50">
-                    <td className="p-2 text-xs font-mono">{e.date}</td>
-                    <td className="p-2 text-center"><span className={`px-1.5 py-0.5 rounded text-[10px] ${e.type === 'salary_due' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}`}>{e.type === 'salary_due' ? 'Due' : 'Paid'}</span></td>
-                    <td className="p-2 text-xs text-slate-600">{e.description}</td>
-                    <td className="p-2 text-right text-xs">{e.debit > 0 ? formatCurrency(e.debit) : '-'}</td>
-                    <td className="p-2 text-right text-xs text-emerald-600">{e.credit > 0 ? formatCurrency(e.credit) : '-'}</td>
-                    <td className="p-2 text-right text-xs font-bold">{formatCurrency(e.balance)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      {ledger && <StaffLedgerView ledger={ledger} />}
     </div>
   );
 };
@@ -692,6 +671,14 @@ const SalaryReportsPage = () => {
 };
 
 // ═══ SALARY PAYMENTS LIST ═══
+const PayoutAction = ({ payment, onReverse, prefix = '' }) => {
+  if (payment.reverses_salary_payment_id) return <span className="text-rose-700" data-testid={`${prefix}salary-payout-contra-${payment.id}`}>Reversal contra</span>;
+  if (payment.status === 'reversed') return <span className="text-slate-500" data-testid={`${prefix}salary-payout-reversed-${payment.id}`}>Reversed</span>;
+  if (payment.financial_contract_version !== 2 || !(payment.amount > 0)) return <span className="text-slate-400">—</span>;
+  return <ScopedControl policy={{ permission: 'finance.salary.edit' }} type="button" data-testid={`${prefix}salary-payout-reverse-${payment.id}`}
+    onClick={() => onReverse(payment)} className="text-rose-700 underline underline-offset-2 hover:text-rose-900">Reverse</ScopedControl>;
+};
+
 const SalaryPaymentsPage = () => {
   const navigate = useNavigate();
   const [payments, setPayments] = useState([]);
@@ -709,6 +696,7 @@ const SalaryPaymentsPage = () => {
     bank_account_id: '',
   });
   const [saving, setSaving] = useState(false);
+  const [reversing, setReversing] = useState(null);
 
   const loadPayments = useCallback(() => {
     api.get('/api/salary-v2/payments?limit=100').then(r => setPayments(r.data?.payments || [])).catch(() => {}).finally(() => setLoading(false));
@@ -832,23 +820,25 @@ const SalaryPaymentsPage = () => {
         </DialogContent>
       </Dialog>
 
+      {reversing && <SalaryPayoutReverseDialog api={api} payment={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); loadPayments(); }} />}
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
-          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold">{formatCurrency(p.amount)} <span className="text-xs font-normal">{p.payment_mode}</span></p></article>)}</div>
+          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold" data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)} <span className="text-xs font-normal">{p.payment_mode}</span></p><PayoutAction payment={p} onReverse={setReversing} prefix="mobile-" /></article>)}</div>
           <table className="hidden md:table w-full text-sm">
-            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th></tr></thead>
+            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th><th className="p-3">Correction</th></tr></thead>
             <tbody>
               {payments.map(p => (
                 <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50">
                   <td className="p-3 font-mono text-xs text-teal-700">{p.pay_no}</td>
                   <td className="p-3 font-medium">{p.staff_name}</td>
                   <td className="p-3 text-center text-xs">{p.month}</td>
-                  <td className="p-3 text-right font-bold">{formatCurrency(p.amount)}</td>
+                  <td className="p-3 text-right font-bold" data-testid={`salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</td>
                   <td className="p-3 text-center text-xs"><span className="px-2 py-0.5 rounded-full bg-slate-100">{p.payment_mode}</span></td>
                   <td className="p-3 text-xs">{p.payment_date}</td>
+                  <td className="p-3 text-xs"><PayoutAction payment={p} onReverse={setReversing} /></td>
                 </tr>
               ))}
-              {payments.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}
+              {payments.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}
             </tbody>
           </table>
         </div>

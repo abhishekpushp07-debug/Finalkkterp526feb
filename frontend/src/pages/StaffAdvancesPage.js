@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, ArrowDownLeft, ExternalLink, Loader2, ChevronLeft, ChevronRight, History } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -33,6 +33,8 @@ export default function StaffAdvancesPage() {
   const [slips, setSlips] = useState([]);
   const [history, setHistory] = useState(null);
   const headers = { Authorization: `Bearer ${token}` };
+  const [sourceParams] = useSearchParams();
+  const sourceId = sourceParams.get('source');
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
@@ -73,6 +75,11 @@ export default function StaffAdvancesPage() {
     try { const r = await axios.get(`${API}/api/staff-advances/${advance.id}`, { headers }); setHistory(r.data); }
     catch (e) { setError(errorMessage(e)); }
   };
+  useEffect(() => {
+    if (!sourceId) return;
+    axios.get(`${API}/api/staff-advances/${encodeURIComponent(sourceId)}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => setHistory(r.data)).catch(e => setError(errorMessage(e)));
+  }, [sourceId, token]);
   return <section className="min-w-0 space-y-6 max-w-6xl mx-auto" data-testid="staff-advances-page">
     <header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl font-bold" data-testid="advances-title">Staff advances</h1><p className="text-sm text-slate-500" data-testid="advances-count">{data.total} advances</p></div>{hasPermission('advance_create') && <Button data-testid="new-advance-btn" onClick={create}><Plus className="w-4 h-4 mr-2" />New advance</Button>}</header>
     <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-y py-5">

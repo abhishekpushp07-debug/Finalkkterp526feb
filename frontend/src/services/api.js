@@ -221,7 +221,7 @@ export const receiptAPI = {
 
 // Ledger API
 export const ledgerAPI = {
-  getSource: (type, id) => api.get(`${API}${{ bill: '/bills', payment: '/payments', challan: '/challans', opening: '/opening-balances', party: '/parties' }[type]}/${encodeURIComponent(id)}`),
+  getSource: (type, id) => { const base = { bill: '/bills', payment: '/payments', challan: '/challans', opening: '/opening-balances', party: '/parties', loan: '/loans-v2', salary_slip: '/salary-v2/slips', staff_advance: '/staff-advances' }[type]; return base ? api.get(`${API}${base}/${encodeURIComponent(id)}`) : Promise.reject(new Error('Open the original source for these details')); },
   getPartyLedger: (partyId, params) => api.get(`${API}/ledgers/${partyId}`, { params }),
   exportExcel: (partyId, params) => api.get(`${API}/ledgers/${partyId}/export/excel`, { params, responseType: 'blob' }),
   exportPdf: (partyId, params) => api.get(`${API}/ledgers/${partyId}/export/pdf`, { params, responseType: 'blob' }),

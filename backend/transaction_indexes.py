@@ -35,6 +35,8 @@ def transaction_index_specs():
                 [("company_id", 1), ("party_id", 1), (field, -1), ("_id", -1)], name=f"{collection}_cursor_party"))
     specs["payments"].append(IndexModel([("company_id", 1), ("source_payment_id", 1)],
         name="one_reversal_per_payment", unique=True, partialFilterExpression={"source_module": "payment_reversal"}))
+    specs["payments"].append(IndexModel([("company_id", 1), ("source_payment_id", 1)],
+        name="one_salary_payout_reversal", unique=True, partialFilterExpression={"source_module": "salary_payout_reversal"}))
     specs["stock_transactions"] = [
         IndexModel([("company_id", 1), ("id", 1)], unique=True, name="stock_txn_tenant_id"),
         IndexModel([("company_id", 1), ("source_bill_id", 1)], name="stock_txn_bill_source"),
@@ -63,7 +65,9 @@ def transaction_index_specs():
         IndexModel([("company_id", 1), ("financial_contract_version", 1), ("salary_date", 1)], name="payroll_cost_period"),
         IndexModel([("company_id", 1), ("staff_id", 1), ("month", 1)], name="ix_salslip_cid_staff_month"),
     ]
-    specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance")]
+    specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance"),
+        IndexModel([("company_id", 1), ("reverses_salary_payment_id", 1)], unique=True, name="salary_one_payout_reversal",
+            partialFilterExpression={"reverses_salary_payment_id": {"$type": "string"}})]
     specs["fd_cash_movements"] = [
         IndexModel([("company_id", 1), ("id", 1)], name="fd_cash_event_identity", unique=True),
         IndexModel([("company_id", 1), ("reverses_movement_id", 1)], name="fd_one_movement_reversal", unique=True,

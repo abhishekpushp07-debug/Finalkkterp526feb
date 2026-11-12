@@ -5,17 +5,17 @@ import { SourceRecordLink } from '../reports/SourcePositionReport';
 import { ScopedControl } from '../access/ScopedControl';
 
 export const ledgerSourcePath = entry => ({ bill: '/bills/', payment: '/payments/', challan: '/challans/',
-  opening: '/settings/opening-balances?source_id=', party: '/parties/' }[entry.entity_type] || '') + entry.entity_id;
+  opening: '/settings/opening-balances?source_id=', party: '/parties/', loan: '/loans?source=', salary_slip: '/salary/slips?source=',
+  staff_advance: '/advances?source=' }[entry.entity_type] || '') + entry.entity_id;
+const amountOf = d => d.grand_total ?? d.total_amount ?? d.salary_entitlement ?? d.principal_amount ?? d.amount ?? d.opening_balance;
 
 export const LedgerSourceDetails = ({ entry, onClose }) => {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    const module = { bill: 'bills', payment: 'payments', challan: 'challans', opening: 'opening-balances', party: 'parties' }[entry.entity_type];
-    if (!module) { setError('Open the original source for these details'); return; }
     ledgerAPI.getSource(entry.entity_type, entry.entity_id).then(response => {
-      const source = response.data?.entry || response.data?.[entry.entity_type] || response.data;
+      const source = response.data?.entry || response.data?.slip || response.data?.advance || response.data?.[entry.entity_type] || response.data;
       if (!source || typeof source !== 'object' || !source.id) throw new Error('Invalid source response');
       if (active) setDetail(source);
     }).catch(e => { if (active) setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Source details unavailable'); });
@@ -29,8 +29,9 @@ export const LedgerSourceDetails = ({ entry, onClose }) => {
     </div>
     {error ? <p role="alert" data-testid={`ledger-detail-error-${id}`}>{error}</p> : !detail ? <p role="status">Loading source…</p> : <>
       <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {Object.entries({ Date: formatDate(entry.date), 'Original amount': formatCurrency(detail.grand_total ?? detail.total_amount ?? detail.amount ?? detail.opening_balance),
-          Retention: formatCurrency(detail.retention_amount ?? 0), Withholding: formatCurrency(detail.withholding_amount ?? 0),
+        {Object.entries({ Date: formatDate(entry.date), 'Original amount': formatCurrency(amountOf(detail)),
+          ...(detail.retention_amount != null ? { Retention: formatCurrency(detail.retention_amount) } : {}),
+          ...(detail.withholding_amount != null ? { Withholding: formatCurrency(detail.withholding_amount) } : {}),
           Debit: formatCurrency(entry.debit), Credit: formatCurrency(entry.credit),
           ...(entry.effect_amount != null ? { 'Event amount': formatCurrency(entry.effect_amount) } : {}) }).map(([key, value]) =>
           <div key={key} className="min-w-0"><dt className="text-xs text-slate-500">{key}</dt><dd className="break-words" data-testid={`ledger-detail-${id}-${key.toLowerCase().replace(/ /g, '-')}`}>{value}</dd></div>)}

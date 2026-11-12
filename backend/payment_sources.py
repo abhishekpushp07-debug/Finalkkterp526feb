@@ -15,6 +15,9 @@ def allocate_salary_cost(amount, site_costs):
     weights = [Decimal(str(row.get("allocation_pct", 0))) for row in site_costs]
     if any(not value.is_finite() or value < 0 for value in weights) or sum(weights) != Decimal(100):
         raise HTTPException(409, "Salary site allocations must total exactly 100 percent")
+    if Decimal(str(amount)) < 0:
+        # A contra mirrors its original's paise split exactly.
+        return [(row, -value) for row, value in allocate_salary_cost(-Decimal(str(amount)), site_costs)]
     paise = int(Decimal(str(amount)) * 100)
     shares = [Decimal(paise) * weight / 100 for weight in weights]
     floors = [int(value.to_integral_value(rounding=ROUND_FLOOR)) for value in shares]

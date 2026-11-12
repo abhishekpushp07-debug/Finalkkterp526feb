@@ -1,0 +1,191 @@
+"""Staff statement from native payroll, advance, refund and opening sources; read-only."""
+from fastapi import HTTPException
+
+from deps import db
+from ledger_periods import validate_period
+from financial_report_common import complete
+from transaction_queries import site_scope
+from access_control.salary_scope import salary_scope
+from payment_sources import allocate_salary_cost
+from payroll_recoveries import period_end, recovery_total
+from opening_adapters import salary_document
+from supplier_settlement import money
+from party_ledger_rows import effect, master_opening_rows, statement
+
+RECOVERY = ("salary_recovery", "salary_recovery_reversal")
+
+
+def entitlement(slip):
+    if "salary_entitlement" in slip:
+        return money(slip["salary_entitlement"])
+    return money(slip.get("net_salary", 0) + recovery_total(slip.get("deductions") or []))
+
+
+def split(amount, costs, fallback, warnings, source_id):
+    try:
+        return [(row["site_id"], value) for row, value in allocate_salary_cost(money(amount), costs)] if costs else [(fallback, money(amount))]
+    except HTTPException as error:
+        warnings.append({"source_id": source_id, "reason": f"Salary source {source_id}: {error.detail}; shown at its recorded site"})
+        return [(fallback, money(amount))]
+
+
+def shared_rows(source_id, source_type, kind, when, ref, parts, signed, description, selected, **extra):
+    rows, multi = [], len(parts) > 1
+    for site, value in parts:
+        if not value or (selected and site not in selected):
+            continue
+        row = effect(source_id, source_type, kind, when, ref, site, signed * value,
+                     description + (" · site share" if multi else ""), **extra)
+        if multi:
+            row["row_id"] += f":{site}"
+        rows.append(row)
+    return rows
+
+
+async def staff_sources(user, pid, end, site_ids):
+    cid = user["company_id"]
+    staff = await complete("salary_staff", {"company_id": cid, "masters_party_id": pid}, 50, {"_id": 0, "id": 1})
+    slips = await complete("salary_slips", {"company_id": cid, "staff_id": {"$in": [s["id"] for s in staff]}, **salary_scope(user, site_ids)})
+    arrears = await complete("opening_balances", {"company_id": cid, "kind": "salary_arrears", "status": "posted",
+        "staff_party_id": pid, "effective_date": {"$lte": end}, **site_scope(user, site_ids)})
+    payments = await complete("payments", {"company_id": cid, "party_id": pid, "payment_date": {"$lte": end}})
+    salary_ids = [p["source_salary_payment_id"] for p in payments if p.get("source_salary_payment_id")]
+    payouts = {r["id"]: r for r in await complete("salary_payments", {"company_id": cid, "id": {"$in": salary_ids}})}
+    advances = {a["id"]: a for a in await complete("staff_advances", {"company_id": cid, "staff_party_id": pid})}
+    settlements = await complete("staff_advance_settlements", {"company_id": cid, "staff_party_id": pid,
+        "settlement_type": {"$in": list(RECOVERY)}, "settlement_date": {"$lte": end}})
+    sites = {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
+    arrears = [{**salary_document(e), "reference": e.get("reference"), "created_at": e.get("created_at")} for e in arrears]
+    return slips, arrears, payments, payouts, advances, settlements, sites
+
+
+def slip_rows(slips, selected, end, warnings):
+    rows = []
+    for slip in slips:
+        when = slip.get("salary_date") or period_end(slip["month"])
+        if when > end:
+            continue
+        value = entitlement(slip)
+        opening = bool(slip.get("source_opening_balance_id"))
+        parts = split(value, slip.get("site_costs"), slip.get("site_id"), warnings, slip["id"])
+        deducted = money(slip.get("gross", value) - value)
+        label = "Salary arrears carried forward; not new cost" if opening else (
+            f"Salary {slip.get('month', '')} entitlement" + (f" (gross {slip.get('gross')} less {deducted} statutory/other deductions)" if deducted else ""))
+        rows += shared_rows(slip["id"], "opening" if opening else "salary_slip", "opening_salary_arrears" if opening else "salary_due",
+                            when, slip.get("reference") if opening else slip.get("month"), parts, 1, label, selected,
+                            position="salary", recorded_at=slip.get("created_at"), revision=slip.get("revision"))
+    return rows
+
+
+def payment_rows(payments, payouts, visible, advances, selected, warnings):
+    rows = []
+    for p in payments:
+        amount, module = money(p["amount"]), p.get("source_module")
+        common = dict(remarks=p.get("remarks", ""), recorded_at=p.get("created_at"))
+        if p.get("payment_type") == "staff_salary" and not p.get("source_salary_slip_id"):
+            warnings.append({"source_id": p["id"], "reason": f"Legacy salary payment {p.get('payment_no')} has no payroll slip link; shown at its payment site"})
+        if p.get("payment_type") == "staff_salary" and p.get("source_salary_slip_id"):
+            slip = visible.get(p["source_salary_slip_id"])
+            if not slip:
+                continue
+            costs = (payouts.get(p.get("source_salary_payment_id")) or {}).get("site_costs") or slip.get("site_costs")
+            parts = split(abs(amount), costs, p.get("site_id"), warnings, p["id"])
+            reversal = amount < 0
+            rows += shared_rows(p["id"], "payment", "salary_payment_reversal" if reversal else "salary_payment",
+                                p["payment_date"], p.get("payment_no"), parts, 1 if reversal else -1,
+                                "Salary payout reversed; payable restored" if reversal else f"Salary paid ({'cash' if p.get('is_cash') else 'bank'})",
+                                selected, position="salary", reversal_of=p.get("reversal_of") if reversal else None, **common)
+            continue
+        advance = advances.get(p.get("source_staff_advance_id"))
+        site = (advance or {}).get("site_id") or p.get("site_id")
+        if selected and site not in selected:
+            continue
+        if p.get("payment_type") == "staff_advance":
+            kind, text = {"staff_advance_refund": ("advance_refund", "Advance refunded by staff; asset reduced"),
+                          "staff_advance_refund_reversal": ("advance_refund_reversal", "Advance refund reversed; asset restored")
+                          }.get(module, ("advance", "Advance paid; staff asset, not salary cost"))
+            if not advance:
+                warnings.append({"source_id": p["id"], "reason": f"Legacy advance payment {p.get('payment_no')} has no linked advance record; recovery history unavailable"})
+            rows.append(effect(p["id"], "payment", kind, p["payment_date"], p.get("payment_no"), site, -amount, text,
+                               position="advance", reversal_of=p.get("reverses_payment_id"), **common))
+        else:
+            salary = p.get("payment_type") == "staff_salary"
+            kind = ("salary_payment_reversal" if amount < 0 else "salary_payment") if salary else ("payment_reversal" if amount < 0 else "payment")
+            rows.append(effect(p["id"], "payment", kind, p["payment_date"], p.get("payment_no"), site, -amount,
+                               "Legacy salary payment" if salary else "Payment contra" if amount < 0 else "Other payment to staff",
+                               position="salary" if salary else "other", reversal_of=p.get("source_payment_id") if amount < 0 else None, **common))
+    return rows
+
+
+def advance_rows(advances, settlements, visible, selected, end, warnings):
+    rows = []
+    for advance in advances.values():
+        if selected and advance.get("site_id") not in selected or advance["advance_date"] > end:
+            continue
+        if advance.get("financial_contract_version") != 2:
+            warnings.append({"source_id": advance["id"], "reason": f"Legacy advance {advance.get('advance_no')}: settlement history unavailable"})
+        if advance.get("source_opening_balance_id") and not advance.get("source_payment_id"):
+            rows.append(effect(advance["source_opening_balance_id"], "opening", "opening_staff_advance", advance["advance_date"],
+                               advance.get("advance_no"), advance["site_id"], -advance["amount"],
+                               "Staff advance carried forward; asset, not cash", position="advance", recorded_at=advance.get("created_at")))
+    by_slip = {}
+    for s in sorted(settlements, key=lambda r: (r["settlement_date"], str(r.get("created_at", "")), r["id"])):
+        reversal = s["settlement_type"].endswith("_reversal")
+        advance = advances.get(s["advance_id"]) or {}
+        if not (selected and advance.get("site_id") not in selected):
+            row = effect(s["advance_id"], "staff_advance", "advance_recovery_reversal" if reversal else "advance_recovery",
+                         s["settlement_date"], advance.get("advance_no"), advance.get("site_id"), s["amount"],
+                         "Recovery reversed; advance restored" if reversal else "Advance recovered through salary; no cash",
+                         position="advance", event_id=s["id"], recorded_at=s.get("created_at"))
+            row["row_id"] = f"advance_recovery:{s['id']}"
+            rows.append(row)
+        slip = visible.get(s.get("salary_slip_id"))
+        if not slip:
+            continue
+        before = by_slip.get(slip["id"], 0)
+        after = by_slip[slip["id"]] = money(before + s["amount"])
+        base = entitlement(slip)
+        old = dict(split(base - before, slip.get("site_costs"), slip.get("site_id"), warnings, slip["id"]))
+        new = dict(split(base - after, slip.get("site_costs"), slip.get("site_id"), warnings, slip["id"]))
+        parts = [(site, money(old[site] - new[site])) for site in old]
+        for row in shared_rows(slip["id"], "salary_slip", "salary_recovery_reversal" if reversal else "salary_recovery",
+                               s["settlement_date"], slip.get("month"), parts, -1,
+                               "Recovery reversed; salary payable restored" if reversal else "Salary withheld to recover advance",
+                               selected, position="salary", event_id=s["id"], recorded_at=s.get("created_at")):
+            row["row_id"] = row["row_id"].replace(f"salary_slip:{slip['id']}", f"recovery:{s['id']}")
+            rows.append(row)
+    return rows
+
+
+async def staff_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1):
+    validate_period(date_from, date_to)
+    end = date_to or "9999-12-31"
+    scope = site_scope(user, site_ids)
+    selected = scope.get("site_id", {}).get("$in", [])
+    slips, arrears, payments, payouts, advances, settlements, sites = await staff_sources(user, party["id"], end, site_ids)
+    rows, carry, warnings = master_opening_rows(party, selected)
+    for row in rows:
+        row["position"] = "other"
+    visible = {s["id"]: s for s in slips + arrears}
+    rows += slip_rows(slips + arrears, selected, end, warnings)
+    rows += payment_rows(payments, payouts, visible, advances, selected, warnings)
+    rows += advance_rows(advances, settlements, visible, selected, end, warnings)
+    upto = [r for r in rows if r["date"] <= end]
+    inside = [r for r in upto if not date_from or r["date"] >= date_from]
+    position = lambda name: money(sum(r["debit"] - r["credit"] for r in upto if r.get("position") == name))
+    flow = lambda kinds, sign=1: money(sum(sign * (r["debit"] - r["credit"]) for r in inside if r["type"] in kinds))
+    extra = {"salary_payable": position("salary"), "advance_outstanding": money(-position("advance")),
+             "other_balance": money(position("other") + carry),
+             "salary_entitled": flow({"salary_due", "opening_salary_arrears"}),
+             "salary_recovered_net": flow({"salary_recovery", "salary_recovery_reversal"}, -1),
+             "salary_paid_net": flow({"salary_payment", "salary_payment_reversal"}, -1),
+             "advance_paid": flow({"advance", "opening_staff_advance"}, -1),
+             "advance_refunded_net": flow({"advance_refund", "advance_refund_reversal"}),
+             "advance_recovered_net": flow({"advance_recovery", "advance_recovery_reversal"})}
+    unique = {(w["source_id"], w["reason"]): w for w in warnings}
+    result = statement(party, rows, sites, date_from, date_to, selected, carry=carry, warnings=list(unique.values()),
+                       limit=limit, page=page, extra=extra)
+    result["basis"] = ("Positive balance is salary payable to staff; negative is an advance the staff owes. "
+                       "Entitlement is before advance recovery; recovery reduces both salary payable and the advance asset; "
+                       "statutory deductions and employer cost are excluded.")
+    return result

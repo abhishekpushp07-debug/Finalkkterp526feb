@@ -58,6 +58,15 @@ const PARTY_TYPES_FALLBACK = [
   { value:'staff', label:'Staff' }, { value:'lender', label:'Lenders' },
 ];
 
+const POSITION_CARDS = [
+  ['salary_payable', 'Salary payable', 'Entitlement − recovery − paid', 4], ['advance_outstanding', 'Advance outstanding', 'Staff owes · asset', 3],
+  ['salary_entitled', 'Salary entitlement', 'This period', 6], ['salary_recovered_net', 'Recovered from salary', 'Advance recovery · noncash', 6],
+  ['salary_paid_net', 'Salary paid', 'Net of reversals', 3],
+  ['principal_outstanding', 'Principal outstanding', 'Loan principal owed', 4], ['interest_accrued_unpaid', 'Interest unpaid', 'Earned, not yet paid', 4],
+  ['prepaid_interest', 'Prepaid interest', 'Interest paid ahead · asset', 3], ['interest_accrued', 'Interest accrued', 'This period', 6],
+  ['interest_paid_net', 'Interest paid', 'Net of refunds/reversals', 3],
+];
+
 // ── TypeBadge ─────────────────────────────────────────────────────────────
 const TypeBadge = ({ type }) => {
   const c = type==='bill' ? { bg:'rgba(225,29,72,0.1)', color:'#e11d48' } : { bg:'rgba(5,150,105,0.1)', color:'#059669' };
@@ -599,6 +608,8 @@ const LedgersPage = () => {
               {summary.cash_paid_net != null && <SummaryCard testId="ledger-cash-paid" label="Net cash paid" value={summary.cash_paid_net} sub="Payments minus refunds" pal={PALETTE[3]} />}
               {summary.held_retention != null && <SummaryCard testId="ledger-retention" label="Held retention" value={summary.held_retention} sub="Not a second expense" pal={PALETTE[4]} />}
               {summary.withholding_due != null && <SummaryCard testId="ledger-withholding" label="Tax payable" value={summary.withholding_due} sub="Separate from supplier cash" pal={PALETTE[4]} />}
+              {POSITION_CARDS.filter(([key]) => summary[key] != null).map(([key, label, sub, tone]) =>
+                <SummaryCard key={key} testId={`ledger-${key.replace(/_/g, '-')}`} label={label} value={summary[key]} sub={sub} pal={PALETTE[tone]} />)}
               <FloatCard bg={closingPos?'linear-gradient(145deg,#fff1f2,#ffe4e6)':'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
                 accent={closingPos?'#e11d48':'#059669'} shadow={closingPos?'225,29,72':'5,150,105'}>
                 <div style={{padding:'12px 14px'}} data-testid="closing-balance">
@@ -613,6 +624,10 @@ const LedgersPage = () => {
             {ledger.basis && <p data-testid="ledger-basis" className="text-xs text-slate-500">{ledger.basis}</p>}
             <p data-testid="ledger-applied-period" className="text-xs text-slate-600">Displayed: {appliedFilters?.params.from_date || 'All dates'} → {appliedFilters?.params.to_date || 'All dates'} · {appliedFilters?.params.site_ids ? `${appliedFilters.params.site_ids.split(',').length} selected site(s)` : 'All accessible sites'}</p>
             {ledger.reconciliation && <p data-testid="ledger-balance-proof" className="text-sm text-teal-800">{formatCurrency(summary.opening_balance)} + {formatCurrency(summary.total_debit)} − {formatCurrency(summary.total_credit)} = {formatCurrency(summary.closing_balance)} · {ledger.reconciliation.status}</p>}
+            {summary.interest_accrued_to && <p data-testid="ledger-interest-as-of" className="text-xs text-slate-600">Interest accrued to {formatDate(summary.interest_accrued_to)}</p>}
+            {(summary.loan_positions || []).map(loan => <p key={loan.loan_id} data-testid={`ledger-loan-check-${loan.loan_id}`} className="text-xs text-slate-600 break-words">
+              {loan.loan_no}: principal {formatCurrency(loan.principal_outstanding)} + interest {formatCurrency(loan.interest_accrued_unpaid)} − prepaid {formatCurrency(loan.prepaid_interest)} = {formatCurrency(loan.engine_balance)} · ledger {formatCurrency(loan.ledger_balance)}{loan.difference ? ` · difference ${formatCurrency(loan.difference)}` : ' · matched'}
+            </p>)}
             {(ledger.missing_history || []).map((warning, index) => <p key={index} role="alert" data-testid={`ledger-history-warning-${index}`} className="text-sm text-amber-800">{warning.reason}</p>)}
             <SectionLabel text={`Transactions (${ledger.total_entries ?? ledger.entries?.length ?? 0})`} />
             <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
