@@ -600,3 +600,8 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - RBAC as designed: single-site actors don't see 60/40 multi-site payroll slips (salary_scope); site-A viewer staff ledger −20.00 (arrears 180 − advance 200), lender only L1; exports 403 for viewers; opposing site 403; cross-company 404.
 - **Remaining in Batch1:** configured party types `government` and `bank` still use the generic ledger path — unverified. Site picker lists out-of-scope site names to restricted viewers (data still 403-protected).
 - **Next (user order):** P0 attachments storage (Emergent object storage, upload/download flow) → P1 Site cards → Site transfers → Totals/comparisons → P2/Wallet/Salary/Roznamcha/Stock → rest of 175. P2: harden orphaned regression subprocesses blocking reload.
+
+## User direction 2026-11-12 (latest) — batches only
+- Suggest ONLY the next batch/report from `/app/plan/report_15_batches.md`; no random feature ideas. Parked items are in that file under "Future — after Batch15" (govt/bank party ledgers, attachments, site-card source tracing, lender interest statement).
+- Wrong/clutter features list: `/app/plan/wrong_features_list.md` — remove/hide only after user approval.
+- Next: close Batch1 report IDs Q02, V38, Q12, S03 using existing fixtures, then Batch2 (19 compiled-total reports).

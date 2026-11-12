@@ -41,6 +41,7 @@ Source: `/app/test_reports/report_175_coverage.json`. All175 existing IDs assign
 Site cards, ledger drawers and native input screens are UI acceptance surfaces linked to these reports; do not invent extra report IDs for them. Bank-account/FD-specific ledgers belong to batch12; batch1 is the individual party/person ledger family.
 
 ## Batch1 sequence
+**Checkpoint 2026-11-12 (iterations195–196):** `/ledgers` screen verified for all 5 party types (supplier, labour contractor, subcontractor, staff, lender) with native journeys, reports, bank and access checks. **Still open to close Batch1:** the 4 assigned report IDs need their own evidence using the SAME existing fixtures (no new data): Q02 Supplier Transactions, V38 Party Ledger, Q12 Party Transactions, S03 Staff Salary Ledger. Then Batch2.
 **Latest execution checkpoint 2026-10-28, iteration194:** existing `/ledgers` supplier financial regression plus labour_contractor/subcontractor native/UI journeys verified within recorded fixture scope:71 unique pytest cases,291 UI observations, actual source entry and fresh exports. See `test_reports/batch1/trade_ui194/final_matrix.json` and PRD latest section. This is NOT wholeBatch1, Q02/V38 or175 certification. Attachments remain INACTIVE/unconfigured. **Next: staff, lender, remaining applicable individual-party modes**, then the user's compiled-total priority. All financial fixtures190–193 are CLOSED; do not replay successful writes. The original planning-only notes above are historical.
 
 1. **Existing `/ledgers` → one supplier's individual ledger first.** Dated opening, invoice, payment, allocations, retention/tax, partial settlement, reversal/return and closing, as applicable. Q02 is a separate related Quick Report, not a substitute for this screen.
@@ -62,3 +63,13 @@ Site cards, ledger drawers and native input screens are UI acceptance surfaces l
 Other-income physical deletion/history is a known unresolved issue, assigned with D08 in batch11. If it affects an earlier current ledger/report, fix that dependency then rather than certifying an incorrect earlier report. Other previously documented risks remain in PRD; this plan changes execution priority, not historical verification claims.
 
 Planning validation:15 batches,175 assigned IDs,175 unique IDs, exact match with existing inventory. No application code/data changes or report tests executed for this planning request.
+## User direction 2026-11-12 — follow batches only, no random features
+- User: "You already made the plan in batches. Why are you not suggesting a batch? Why are you suggesting random features? Keep them in memory. Add them in the last batch." ERP must be professional, no clutter.
+- Next-step suggestions must ONLY be the next batch/report from this plan. Do not suggest new features.
+- Wrong/clutter features list: `/app/plan/wrong_features_list.md` (nothing removed without user approval).
+
+## Future — after Batch15 (user parked these; do not suggest earlier)
+1. Government and bank party-type ledgers on `/ledgers` (configured types; generic path, unverified).
+2. Attachment uploads (bill photos/proofs) with secure upload + download (storage currently inactive).
+3. Site card totals traced to source entries (note: site cards are also Batch3 acceptance surface — verify numbers there; this future item is only the extra traced-source view).
+4. One-click monthly lender interest statement per loan (new feature).
