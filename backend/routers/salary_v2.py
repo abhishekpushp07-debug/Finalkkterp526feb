@@ -873,12 +873,12 @@ async def reports_catalog(user: dict = Depends(get_current_user)):
     return {
         "total": 7,
         "reports": [
-            {"id": 1, "name": "Salary Register", "endpoint": "/salary-register", "description": "Month-wise salary slips with gross/net/status"},
-            {"id": 2, "name": "Site-wise Salary Cost", "endpoint": "/site-cost-summary", "description": "Salary cost allocated per site"},
-            {"id": 3, "name": "Staff Salary Ledger", "endpoint": "/staff-ledger-summary", "description": "Staff-wise dues and payments summary"},
-            {"id": 4, "name": "Payment Status", "endpoint": "/payment-status", "description": "Paid/partial/unpaid salary breakdown"},
-            {"id": 5, "name": "Components Breakdown", "endpoint": "/components-breakdown", "description": "Earnings vs deductions breakdown"},
-            {"id": 6, "name": "Designation Summary", "endpoint": "/designation-summary", "description": "Salary grouped by designation"},
+            {"id": 1, "name": "Salary Register", "endpoint": "/salary-register", "filters": ["month", "site_id", "designation", "payment_status"], "description": "Month-wise salary slips with gross/net/status"},
+            {"id": 2, "name": "Site-wise Salary Cost", "endpoint": "/site-cost-summary", "filters": ["month", "site_id"], "description": "Salary cost allocated per site"},
+            {"id": 3, "name": "Staff Salary Ledger", "endpoint": "/staff-ledger-summary", "filters": ["month", "site_id", "designation"], "description": "Staff-wise dues and payments summary"},
+            {"id": 4, "name": "Payment Status", "endpoint": "/payment-status", "filters": ["month", "site_id", "payment_status"], "description": "Paid/partial/unpaid salary breakdown"},
+            {"id": 5, "name": "Components Breakdown", "endpoint": "/components-breakdown", "filters": ["month", "site_id", "designation"], "description": "Earnings vs deductions breakdown"},
+            {"id": 6, "name": "Designation Summary", "endpoint": "/designation-summary", "filters": ["month", "site_id"], "description": "Salary grouped by designation"},
             {"id": 7, "name": "Total Report", "endpoint": "/total-report", "description": "Staff-wise salary due, payments, status, CTC for site"},
         ],
     }

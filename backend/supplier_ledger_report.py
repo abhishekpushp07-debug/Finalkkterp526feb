@@ -25,7 +25,8 @@ async def supplier_ledger_report(user, start=None, end=None, site_ids=None, part
         original = payments.get(payment.get("source_payment_id"), payment)
         classified = original.get("cost_basis") == "liability_settlement" or original.get("allocations") or parties[payment["party_id"]].get("party_type") == "supplier"
         amount = money(payment["amount"])
-        event(payment, payment["payment_date"], "settlement_cash" if classified else "unclassified_cash", 20,
+        # A contra first restores its allocations, then returns the cash.
+        event(payment, payment["payment_date"], "settlement_cash" if classified else "unclassified_cash", 20 if amount > 0 else 35,
             advance=amount if classified else 0, cash=amount, source_type="payment")
         if amount <= 0:
             continue
@@ -80,10 +81,15 @@ async def supplier_ledger_report(user, start=None, end=None, site_ids=None, part
         for source_key, position_key in (("liability_delta", "supplier_liability"), ("held_delta", "held_retention"), ("tax_delta", "tax_due"), ("advance_delta", "unapplied_advance")):
             row[position_key] = money(row[position_key] + action[source_key])
         if in_period:
-            entries.append({**{k: v for k, v in action.items() if k != "priority"}, "supplier": parties[action["supplier_id"]]["name"],
+            entries.append({"label": f'{parties[action["supplier_id"]]["name"]} · {action["type"].replace("_", " ")}',
+                **{k: v for k, v in action.items() if k != "priority"}, "supplier": parties[action["supplier_id"]]["name"],
+                "party_type": parties[action["supplier_id"]].get("party_type"), "site_name": source["sites"].get(action["site_id"], "Unassigned"),
                 **row, "payable_now": money(row["supplier_liability"]-row["held_retention"]), "net_position": money(row["supplier_liability"]-row["unapplied_advance"])})
     close = total()
     return report("Supplier Source Ledger", start, end, {**{f"opening_{k}": v for k, v in (opening or close).items()},
-        **{f"closing_{k}": v for k, v in close.items()}, "period_cash_out": money(sum(e["cash_out"] for e in entries)), "missing_history_count": len(missing)},
+        **{f"closing_{k}": v for k, v in close.items()},
+        "period_supplier_cash_net": money(sum(e["cash_out"] for e in entries if e["source_type"] == "payment")),
+        "period_tax_remitted": money(sum(e["cash_out"] for e in entries if e["type"] == "tax_remittance")),
+        "period_cash_out": money(sum(e["cash_out"] for e in entries)), "missing_history_count": len(missing)},
         basis="Chronological per supplier/site liability, held retention, tax and advance. Allocations/releases are not cash; tax remittance is not supplier cash settlement. Current recorded source history only.",
         transactions=entries, missing_history=missing)

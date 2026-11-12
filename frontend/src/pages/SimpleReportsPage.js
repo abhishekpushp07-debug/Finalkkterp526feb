@@ -170,7 +170,8 @@ const SimpleReportsPage = () => {
   const getFiltersForSection = () => {
     if (!section) return null;
     const sid = section.id;
-    const checkedFilter = (
+    const hidden = new Set(report?.hidden_filters || []);
+    const checkedFilter = hidden.has('checked') ? null : (
       <div style={{ minWidth: 130 }}>
         <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
         <Select value={filters.checked} onValueChange={v => setFilters(f => ({...f, checked: v}))}>
@@ -179,7 +180,7 @@ const SimpleReportsPage = () => {
         </Select>
       </div>
     );
-    if (sid === 'suppliers') return <><MSD label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} testId="filter-suppliers" placeholder="Suppliers" /><MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items" placeholder="Items" />{checkedFilter}</>;
+    if (sid === 'suppliers') return <><MSD label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} testId="filter-suppliers" placeholder="Suppliers" />{!hidden.has('items') && <MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items" placeholder="Items" />}{checkedFilter}</>;
     if (sid === 'sites') return <><MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items-sites" placeholder="Items" />{checkedFilter}</>;
     if (sid === 'people') return <><MSD label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-type" placeholder="Party Types" /><MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties" placeholder="Parties" />{checkedFilter}</>;
     if (sid === 'company') return <>{checkedFilter}</>;

@@ -80,11 +80,10 @@ async def a2_supplier_transactions(
     user: dict = Depends(get_current_user)
 ):
     from supplier_ledger_report import supplier_ledger_report
-    payload = await supplier_ledger_report(user, date_from, date_to, site_ids, parse_multi(supplier_ids))
     if checked and checked.lower() not in ("all", ""):
         from fastapi import HTTPException
         raise HTTPException(400, "A running ledger needs all settlement events; use Due Summary for checked-invoice filtering")
-    return payload
+    return await supplier_ledger_report(user, date_from, date_to, site_ids, parse_multi(supplier_ids))
 
 
 @router.get("/suppliers/item-spend")
@@ -381,35 +380,15 @@ async def c1_party_summary(
 async def c2_party_transactions(
     date_from: Optional[str] = None, date_to: Optional[str] = None,
     party_ids: Optional[str] = None, site_ids: Optional[str] = None,
-    checked: Optional[str] = None,
+    party_type: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """C2: Party Transactions"""
-    cid = user["company_id"]
-    p_filter = parse_multi(party_ids)
-    s_filter = parse_multi(site_ids)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    bq = {"company_id": cid}
-    pq = {"company_id": cid}
-    if p_filter: bq["party_id"] = {"$in": p_filter}; pq["party_id"] = {"$in": p_filter}
-    if s_filter: bq["site_id"] = {"$in": s_filter}; pq["site_id"] = {"$in": s_filter}
-    apply_date_range(bq, "bill_date", date_from, date_to)
-    apply_date_range(pq, "payment_date", date_from, date_to)
-    apply_checked(bq, checked)
-
-    bills = await db.bills.find(bq, {"_id": 0}).to_list(None)
-    payments = await db.payments.find(pq, {"_id": 0}).to_list(None)
-
-    rows = []
-    for b in bills:
-        rows.append({"date": b.get("bill_date"), "site": sm.get(b.get("site_id"), ""), "party": pm.get(b.get("party_id"), {}).get("name", ""), "bill": b.get("grand_total", b.get("total_amount", 0)), "payment": 0, "checked": b.get("checked_status", "unchecked")})
-    for p in payments:
-        rows.append({"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "party": pm.get(p.get("party_id"), {}).get("name", ""), "bill": 0, "payment": p.get("amount", 0), "checked": p.get("checked_status", "checked")})
-
-    rows.sort(key=lambda x: x["date"] or "", reverse=True)
-    return {"table": rows[:500]}
+    """C2: every party's own ledger rows, so the register equals each individual ledger."""
+    if checked and checked.lower() not in ("all", ""):
+        from fastapi import HTTPException
+        raise HTTPException(400, "A running party register needs every source event; use the source checking reports")
+    from party_transactions_report import party_transactions_report
+    return await party_transactions_report(user, date_from, date_to, site_ids, parse_multi(party_ids), parse_multi(party_type))
 
 
 @router.get("/people/staff-advance")
@@ -3061,7 +3040,7 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
         "sections": [
             {"id": "suppliers", "name": "Suppliers", "icon": "truck", "reports": [
                 {"id": "due-summary", "name": "Supplier Due Summary", "endpoint": "/suppliers/due-summary"},
-                {"id": "transactions", "name": "Supplier Transactions", "endpoint": "/suppliers/transactions"},
+                {"id": "transactions", "name": "Supplier Transactions", "endpoint": "/suppliers/transactions", "hidden_filters": ["items", "checked"]},
                 {"id": "item-spend", "name": "Supplier Item Spend", "endpoint": "/suppliers/item-spend"},
                 {"id": "rate-compare", "name": "Supplier Rate Compare", "endpoint": "/suppliers/rate-compare"},
                 {"id": "unchecked", "name": "Supplier Unchecked List", "endpoint": "/suppliers/unchecked"},
@@ -3074,8 +3053,8 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
                 {"id": "unchecked-control", "name": "Site Unchecked Control", "endpoint": "/sites/unchecked-control"},
             ]},
             {"id": "people", "name": "People / Individuals", "icon": "users", "reports": [
-                {"id": "party-summary", "name": "Party Summary", "endpoint": "/people/party-summary"},
-                {"id": "transactions", "name": "Party Transactions", "endpoint": "/people/transactions"},
+                {"id": "party-summary", "name": "Party Summary", "endpoint": "/people/party-summary", "hidden_filters": ["checked"]},
+                {"id": "transactions", "name": "Party Transactions", "endpoint": "/people/transactions", "hidden_filters": ["checked"]},
                 {"id": "staff-advance", "name": "Staff Salary & Advance", "endpoint": "/people/staff-advance"},
                 {"id": "labour-subcontract", "name": "Labour / Subcontract Summary", "endpoint": "/people/labour-subcontract"},
                 {"id": "lender-interest", "name": "Lender & Interest", "endpoint": "/people/lender-interest"},

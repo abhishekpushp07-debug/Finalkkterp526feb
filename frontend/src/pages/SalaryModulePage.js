@@ -531,7 +531,7 @@ const SalaryReportsPage = () => {
         if (trDateFrom) params.date_from = trDateFrom;
         if (trDateTo) params.date_to = trDateTo;
       } else {
-        Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
+        Object.entries(filters).forEach(([k, v]) => { if (v && (!rpt.filters || rpt.filters.includes(k))) params[k] = v; });
       }
       const res = await api.get(`/api/salary-v2/reports${rpt.endpoint}`, { params });
       setReportData(res.data);
@@ -554,6 +554,7 @@ const SalaryReportsPage = () => {
 
   if (activeReport) {
     const isTotalReport = activeReport.endpoint === '/total-report';
+    const shows = key => !activeReport.filters || activeReport.filters.includes(key);
     return (
       <div className="space-y-4" data-testid="salary-report-detail">
         <div className="flex items-center gap-3">
@@ -590,18 +591,18 @@ const SalaryReportsPage = () => {
           /* Standard filters for other reports */
           <div className="bg-white border border-slate-200 rounded-xl p-3">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div><label className="text-[10px] text-slate-500">Month</label><Input type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>
-              <div><label className="text-[10px] text-slate-500">Site</label>
+              {shows('month') && <div><label className="text-[10px] text-slate-500">{activeReport.endpoint === '/staff-ledger-summary' ? 'Position at end of month' : 'Month'}</label><Input data-testid="salary-report-month" type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>}
+              {shows('site_id') && <div><label className="text-[10px] text-slate-500">Site</label>
                 <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
                   <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-                </Select></div>
-            <div><label className="text-[10px] text-slate-500">Designation</label><Input className="h-8 text-xs" value={filters.designation} onChange={e => setFilters(f => ({ ...f, designation: e.target.value }))} placeholder="All" /></div>
-            <div><label className="text-[10px] text-slate-500">Payment Status</label>
+                </Select></div>}
+            {shows('designation') && <div><label className="text-[10px] text-slate-500">Designation</label><Input data-testid="salary-report-designation" className="h-8 text-xs" value={filters.designation} onChange={e => setFilters(f => ({ ...f, designation: e.target.value }))} placeholder="All" /></div>}
+            {shows('payment_status') && <div><label className="text-[10px] text-slate-500">Payment Status</label>
               <Select value={filters.payment_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, payment_status: v === 'all' ? '' : v }))}>
                 <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="paid">Paid</SelectItem><SelectItem value="partial">Partial</SelectItem><SelectItem value="unpaid">Unpaid</SelectItem></SelectContent>
-              </Select></div>
+              </Select></div>}
             <div className="flex items-end"><Button size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button></div>
           </div>
         </div>

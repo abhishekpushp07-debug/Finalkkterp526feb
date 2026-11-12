@@ -1214,10 +1214,16 @@ async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: 
 
 
 @router.get("/parties/ledger/{party_id}")
-async def party_ledger(party_id: str, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
+async def party_ledger(party_id: str, period: str = "fy", from_date: str = None, to_date: str = None,
+                       site_id: str = None, site_ids: str = None, user: dict = Depends(get_current_user)):
     from party_report_sources import party_source_report
-    sd, ed = get_date_range(period, from_date, to_date)
-    return await party_source_report(user, party_id, sd.date().isoformat(), ed.date().isoformat())
+    if from_date or to_date:
+        # Typed dates replace the period; a missing start means all recorded history.
+        start, end = from_date or None, to_date or datetime.now(timezone.utc).date().isoformat()
+    else:
+        sd, ed = get_date_range(period, from_date, to_date)
+        start, end = sd.date().isoformat(), ed.date().isoformat()
+    return await party_source_report(user, party_id, start, end, site_ids or site_id or None)
 
 
 @router.get("/parties/subcontractor-analysis")

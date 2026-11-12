@@ -404,8 +404,8 @@ class TestSectionC_People:
         response = api_client.get(f"{BASE_URL}/api/simple-reports/people/transactions")
         assert response.status_code == 200
         data = response.json()
-        assert "table" in data
-        print(f"✓ Party Transactions: {len(data['table'])} rows")
+        assert "transactions" in data["sections"]
+        print(f"✓ Party Transactions: {len(data['sections']['transactions'])} rows")
     
     def test_c3_staff_advance(self, api_client):
         """GET /api/simple-reports/people/staff-advance returns staff data"""
