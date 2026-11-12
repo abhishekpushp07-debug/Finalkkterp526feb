@@ -27,7 +27,7 @@ const display = (key, value, unit = null) => {
 };
 
 export const SourceRecordLink = ({ type, id, testId }) => {
-  const paths = { opening: '/settings/opening-balances?source_id=', wallet: '/roznamcha/ledger/', transfer: '/site-transfers/', salary_slip: '/salary/slips?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
+  const paths = { opening: '/settings/opening-balances?source_id=', wallet: '/roznamcha/ledger/', transfer: '/site-transfers/', salary_slip: '/salary/slips?source=', staff_advance: '/advances?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
   if (!id || !paths[type]) return null;
   const target = paths[type] + encodeURIComponent(id);
   return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"

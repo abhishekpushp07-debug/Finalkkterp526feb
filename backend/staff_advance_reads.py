@@ -29,8 +29,12 @@ async def list_advances(user, *, staff_party_id=None, status=None, site_id=None,
     ids = list({row["staff_party_id"] for row in result["advances"]})
     names = {p["id"]: p["name"] for p in await db.parties.find({"company_id": user["company_id"],
         "id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(limit)}
+    site_ids = list({row["site_id"] for row in result["advances"] if row.get("site_id")})
+    sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": user["company_id"],
+        "id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(site_ids) or 1)}
     for row in result["advances"]:
         row["staff_name"] = names.get(row["staff_party_id"], row.get("staff_name", "Unknown"))
+        row["site_name"] = sites.get(row.get("site_id")) or row.get("site_name")
         row["remaining_amount"] = round(row["amount"] - row.get("settled_amount", 0), 2)
         row["requires_reconciliation"] = row.get("financial_contract_version") != 2
     totals = await db.staff_advances.aggregate([{"$match": query}, {"$group": {"_id": None,

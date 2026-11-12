@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency } from '../services/api';
 import {
   Users, Plus, Loader2, Search, Edit2, Trash2, ArrowLeft, Building2,
   DollarSign, Play, CreditCard, FileText, BarChart3, ChevronRight, X,
@@ -22,6 +21,9 @@ import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { StaffLedgerView } from '../components/salary/StaffLedgerView';
 import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
+
+// Salary amounts carry paise; never round them for display.
+const formatCurrency = value => formatLedgerMoney(value ?? 0);
 import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
 
@@ -374,7 +376,7 @@ const SalarySlipsPage = () => {
           <div className="md:hidden divide-y" data-testid="mobile-salary-slips">
             {slips.map(s => <article className="p-4 space-y-3 min-w-0" key={s.id} data-testid={`mobile-salary-slip-${s.id}`}>
               <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}</span></div>
-              <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
+              <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ...(s.salary_entitlement != null && s.salary_entitlement !== s.net_salary ? [['Entitlement', s.salary_entitlement]] : []), ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
               <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{formatCurrency(s.balance)} due</strong>{s.balance > 0 && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
               <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`mobile-salary-history-${s.id}`} />
             </article>)}
@@ -390,7 +392,7 @@ const SalarySlipsPage = () => {
                   <td className="p-3 text-center font-mono text-xs">{s.month}</td>
                   <td className="p-3 text-right">{formatCurrency(s.gross)}</td>
                   <td className="p-3 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>
-                  <td className="p-3 text-right font-bold">{formatCurrency(s.net_salary)}</td>
+                  <td className="p-3 text-right font-bold" data-testid={`salary-slip-net-${s.id}`}>{formatCurrency(s.net_salary)}{s.salary_entitlement != null && s.salary_entitlement !== s.net_salary && <span className="block text-[10px] font-normal text-slate-500" data-testid={`salary-slip-entitlement-${s.id}`}>Entitlement {formatCurrency(s.salary_entitlement)} before advance recovery</span>}</td>
                   <td className="p-3 text-right text-emerald-600">{formatCurrency(s.paid_amount)}</td>
                   <td className="p-3 text-right font-semibold">{formatCurrency(s.balance)}</td>
                   <td className="p-3 text-center"><span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${statusColor(s.payment_status)}`}>{s.payment_status}</span></td>
@@ -823,7 +825,7 @@ const SalaryPaymentsPage = () => {
       {reversing && <SalaryPayoutReverseDialog api={api} payment={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); loadPayments(); }} />}
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
-          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold" data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)} <span className="text-xs font-normal">{p.payment_mode}</span></p><PayoutAction payment={p} onReverse={setReversing} prefix="mobile-" /></article>)}</div>
+          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold"><span data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</span> <span className="text-xs font-normal">{p.payment_mode}</span></p><PayoutAction payment={p} onReverse={setReversing} prefix="mobile-" /></article>)}</div>
           <table className="hidden md:table w-full text-sm">
             <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th><th className="p-3">Correction</th></tr></thead>
             <tbody>
