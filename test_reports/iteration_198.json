@@ -1,0 +1,39 @@
+{
+  "summary": "Frontend-only, GET-only check on FU1750 (owner 9017532522). (1) I retested the Company Insights popups #40-#43. Every iteration_197 bug is fixed. MOBILE 390x844: all 4 sheets are portalled to body and fit inside the viewport (sheet top 50-88, bottom 844, width 390, no document overflow). The position drill also fits (top 397, bottom 844, w 390) and its close returns to the popup. Paise now show and match exactly: #40 bill ₹188.70 (Bills ₹94.70 + Opening due ₹94.00), paid ₹228.70 (TDS ₹14.00 + Cash ₹214.70), status ₹40.00, balance -₹120.00, incl. earlier -₹160.00. #41 ₹86,507.31 / ₹10,480.08 / -₹76,027.23 / -₹76,825.88. #43 ₹86,696.01 / ₹10,708.78 / -₹75,987.23 / -₹76,945.88. #43 date inputs, set to Jul1-Sep30: before -₹961.45, bill ₹85,431.36, paid ₹3,850.07, status -₹81,581.29, balance -₹82,542.74, final line 'Final balance till 2026-09-30'. The #43 search 'Full175' recomputes the grand to 'GRAND TOTAL — SEARCH RESULT' (₹262.03 bill, -₹1,223.48 balance, 3 rows numbered 1..3). Site chips: all chips stay visible after clicking one; a second chip can be added; ALL restores the totals. Serials run 1..N in display order. No 'KPI #33-36' subtitles remain. The final summary wraps within 358px on mobile. Desktop Jul-Sep for #40/#41/#42/#43 is consistent with iteration_197. (2) Suppliers step: every number matches the expected values to the paise. Q01 Apr1-Nov13 tiles 260/120/380/0/260/120 and bridge 160, 94.70, 80, 14, 0, 14, 214.70. Q01 Jan tiles 150/0/150/0/100/50 and bridge 0, 250, 100, 0, party opening 100, 10, 390. The bridge equation holds for Apr-Nov (=120), Jan (=50) and all-history (=120). Q14 160/0/160/0/160/0. Q03 ₹94.70 (2 invoices) and all-time ₹3,044.70 (12 invoices). V37 equals Q01. V39 90/90/0, face 53.47, cash 93.47. V40 70/70/0, face 41.23, cash 81.23. V39+V40 equals Q14. V41 gross payables ₹77,914.79 and receivables ₹988.91. V11 ₹77,914.79. L01 equals Q01 all-history. L06 ₹77,914.79. tests/batch2/sup_tie.py rerun: 0 failures. Layout: no document-level horizontal overflow on Q01, V37 or V48 at 1920x800 and 390x844. ONE CRITICAL FAILURE: V48 Transaction Summary (report-card-48) crashes the whole page to 'Something went wrong' as soon as it is opened, on desktop and mobile, so the party picker cannot be used. The backend API itself returns the expected numbers when called with party_id.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ReportsCenterPage V48 Transaction Summary", "issue": "Opening report-card-48 immediately calls GET /api/reports/parties/transaction-summary?period=fy with no party_id. The API returns 422 with a Pydantic detail ARRAY. toast.error(err.response.data.detail) then renders that object as a React child (minified React error #31), and the ErrorBoundary shows 'Something went wrong' for the whole /reports/advanced route. Reproduced at 1920x800 and 390x844.", "selector": "[data-testid=report-card-48]", "priority": "CRITICAL"},
+      {"component": "ReportsCenterPage loadReport", "issue": "Even without the crash, party_id is never sent for query-param endpoints. Only '{party_id}' path templates are substituted (lines 206-208). So V48 (endpoint '/parties/transaction-summary', requires_party true) can never load in the UI even after a party is picked.", "selector": "[data-testid=report-filter-party]", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "V48 Transaction Summary for party B1TradeUi labour_contractor / Full175 Supplier", "issue": "The UI could not be verified because of the crash. I checked the API directly with party_id (tests/batch2/v48_api_probe.py, GET only). All values are correct. Labour contractor: bills 1, bill ₹41.23, opening due ₹47.00, payments 3, payment ₹81.23, tds ₹7.00, before 0, change 0, till end 0, outstanding 0, SETTLED. Full175 Supplier: before ₹160.00, till end ₹120.00, DUE.", "affected_selectors": ["[data-testid=report-card-48]", "[data-testid=report-filter-party-trigger]", "[data-testid=report-filter-apply]"]}
+    ],
+    "design_issues": [
+      {"screen": "V41 / V11 / L06 source rows", "issues": ["Row titles show uuid fragments such as 'Supplier Current · 9d91e929' or 'Loan Principal · 56717cff' instead of the party/loan name. The name is only visible inside the expanded details."]},
+      {"screen": "Insights popups mobile header", "issues": ["The date inputs render full-width and tall on mobile. The header takes about 360px of the 844px viewport, so little room is left for the grand total. Content is still reachable."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/batch2/v48_api_probe.py", "/app/tests/batch2/sup_tie.py", "/app/tests/batch2/ui_q_helpers.txt"],
+  "action_items": [
+    "ReportsCenterPage.selectReport: do not auto-load when activeReport.requires_party is true and no party is picked. Currently it only checks for '{party_id}' in the endpoint.",
+    "ReportsCenterPage.loadReport: when requires_party is true and the endpoint has no '{party_id}' template, add params.party_id = partyId.",
+    "ReportsCenterPage.loadReport catch: never pass a non-string detail to toast. Use typeof detail === 'string' ? detail : detail?.[0]?.msg || 'Failed to load report'. Audit the other toast.error(err.response?.data?.detail) call sites in the app for the same crash.",
+    "After the fix, yarn build and register any new handlers in controlPolicyManifest.json. Then retest V48 for both parties with dates 2026-04-01..2026-11-13."
+  ],
+  "critical_code_review_comments": [
+    "positionParts.js remarkOf/statusColor use Math.round(v) in whole rupees, while amounts now show paise. A status of -₹0.40 would show 'SETTLED' in grey. Use paise(v) for the sign test so the remark matches the displayed amount.",
+    "ReportsPage.js Party Type Select has a duplicate SelectItem value='staff' (lines 472 and 474), which gives a duplicate key and a duplicate option.",
+    "KpiDrilldownModals.js is about 1430 lines; split it per modal."
+  ],
+  "updated_files": ["/app/tests/batch2/v48_api_probe.py", "/app/tests/batch2/ui_q_helpers.txt"],
+  "success_rate": {"backend": "n/a (frontend only; V48 API probe and sup_tie 100%)", "frontend": "97% (all popup retests, Q01/Q14/Q03, V37/V39/V40/V41/V11, L01/L06 and layout pass; V48 UI fails)"},
+  "seed_data_creation": "None. GET-only; no data created or modified.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login FU1750/9017532522 and wait 5s. Simple reports: /reports -> section-suppliers|section-people -> report-due-summary|report-item-spend|report-labour-subcontract. Dates: click report-filter-date-toggle, then report-filter-from-date / report-filter-to-date, then report-filter-apply. Values are in supplier-total-* and supplier-bridge-*. Advanced: /reports/advanced -> section-card-parties|section-card-financial -> report-card-N. Party picker: report-filter-party-trigger -> report-filter-party-search -> report-filter-party-option-<id> (labour contractor id 154ee14b-..., Full175 Supplier 79776aad-...). Legacy: /reports/old -> report-tab-dues-summary|party-outstanding; the date inputs have no testid (input[type=date] nth 0/1), then apply-filters-btn. Only V48 needs a retest.",
+  "rca of the issue": "V48 crash. Repro: /reports/advanced -> section-card-parties -> report-card-48, and the page crashes at once. Console shows: 422 on /api/reports/parties/transaction-summary?period=fy, then 'Minified React error #31 (object with keys type, loc, msg, input, url)', then ErrorBoundary UI_CRASH. Cause: selectReport only skips the auto-load for '{party_id}' path templates. Catalog #48 uses a query-param party_id, so it is auto-loaded without one; FastAPI returns a detail list, and toast.error renders that object, which crashes React. Mitigation: see action_items."
+}

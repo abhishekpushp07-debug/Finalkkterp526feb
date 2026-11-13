@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
+import { formatReportMoney } from '../services/reportMoney';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { SourcePositionReport, downloadSourceReport } from '../components/reports/SourcePositionReport';
 import {
@@ -52,6 +53,7 @@ const SECTION_BG = {
 };
 
 const api = axios.create({ baseURL: API });
+const needsParty = report => Boolean(report?.requires_party || report?.endpoint?.includes('{party_id}'));
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -63,7 +65,7 @@ const SummaryCard = ({ label, value, prefix = '₹', isCurrency = true }) => (
   <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`summary-card-${label.toLowerCase().replace(/\s+/g, '-')}`}>
     <p className="text-xs text-slate-500 uppercase tracking-wide font-medium">{label}</p>
     <p className="text-lg font-bold text-slate-900 mt-1">
-      {isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}
+      {isCurrency ? formatReportMoney(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}
     </p>
   </div>
 );
@@ -93,7 +95,7 @@ const DataTable = ({ data, maxRows = 20 }) => {
                 <td key={k} className="py-2 px-3 text-slate-700 whitespace-nowrap">
                   {typeof row[k] === 'number'
                     ? (k.includes('amount') || k.includes('value') || k.includes('cost') || k.includes('paid') || k.includes('billed') || k.includes('outstanding') || k.includes('income') || k.includes('expense') || k.includes('profit') || k.includes('balance') || k.includes('debit') || k.includes('credit') || k.includes('rate') || k.includes('budget') || k.includes('actual'))
-                      ? formatCurrency(row[k])
+                      ? formatReportMoney(row[k] || 0)
                       : row[k].toLocaleString('en-IN')
                     : String(row[k] ?? '')}
                 </td>
@@ -203,11 +205,12 @@ const ReportsCenterPage = () => {
     setReportData(null);
     try {
       let endpoint = report.endpoint;
-      if (endpoint.includes('{party_id}')) {
-        if (!partyId) { toast.error('Select a party first'); setLoading(false); return; }
-        endpoint = endpoint.replace('{party_id}', partyId);
-      }
       const params = {};
+      if (needsParty(report)) {
+        if (!partyId) { toast.error('Select a party first'); setLoading(false); return; }
+        if (endpoint.includes('{party_id}')) endpoint = endpoint.replace('{party_id}', partyId);
+        else params.party_id = partyId;
+      }
       if (filters.period && !filters.from_date && !filters.to_date) params.period = filters.period;
       if (filters.site_id && filters.site_id !== 'all') params.site_id = filters.site_id;
       if (filters.from_date) params.from_date = filters.from_date;
@@ -215,7 +218,8 @@ const ReportsCenterPage = () => {
       const res = await api.get(`/api/reports${endpoint}`, { params });
       setReportData(res.data);
     } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to load report');
+      const detail = err.response?.data?.detail;
+      toast.error(typeof detail === 'string' ? detail : detail?.[0]?.msg || 'Failed to load report');
     } finally {
       setLoading(false);
     }
@@ -231,7 +235,7 @@ const ReportsCenterPage = () => {
       }
       const slug = activeReport.endpoint.split('/').pop();
       const res = await api.get(`/api/reports/export/${activeSection.id}/${slug}`, {
-        params: { format, period: filters.period, site_id: (filters.site_id && filters.site_id !== 'all') ? filters.site_id : undefined, from_date: filters.from_date || undefined, to_date: filters.to_date || undefined },
+        params: { format, period: filters.period, site_id: (filters.site_id && filters.site_id !== 'all') ? filters.site_id : undefined, from_date: filters.from_date || undefined, to_date: filters.to_date || undefined, party_id: needsParty(activeReport) ? partyId || undefined : undefined },
         responseType: 'blob'
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));
@@ -249,7 +253,7 @@ const ReportsCenterPage = () => {
   const selectReport = (section, report) => {
     setActiveSection(section);
     setActiveReport(report);
-    if (!report.endpoint.includes('{party_id}') || partyId) loadReport(report);
+    if (!needsParty(report) || partyId) loadReport(report);
   };
 
   const goBack = () => {

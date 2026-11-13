@@ -1874,7 +1874,7 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
 
 
 @router.get("/export/{section}/{report_slug}")
-async def export_report(section: str, report_slug: str, format: str = "excel", period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+async def export_report(section: str, report_slug: str, format: str = "excel", period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, party_id: str = None, user: dict = Depends(get_current_user)):
     """Export exactly the source report, including its scoped totals and rows."""
     from access_control.report_export import export_payload
     import inspect
@@ -1882,7 +1882,8 @@ async def export_report(section: str, report_slug: str, format: str = "excel", p
     source = next((r.endpoint for r in router.routes if r.path == target and "GET" in r.methods), None)
     if source is None or source is export_report:
         raise HTTPException(404, "Report not found")
-    values = {"period": period, "from_date": from_date, "to_date": to_date, "site_id": site_id, "user": user}
+    values = {"period": period, "from_date": from_date, "to_date": to_date, "site_id": site_id, "user": user,
+              **({"party_id": party_id} if party_id else {})}
     params = inspect.signature(source).parameters
     missing = [name for name, param in params.items() if param.default is inspect.Parameter.empty and name not in values]
     if missing:

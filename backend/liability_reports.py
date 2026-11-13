@@ -32,10 +32,10 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
     for row in staff["advances"]:
         add(receivable, "staff_advance", row["advance_outstanding"], row)
     for row in loans["sections"]["positions"]:
-        add(payable, "loan_principal", row["principal_outstanding"], row)
-        add(payable, "loan_interest_due", row["interest_due_unpaid"], row)
-        add(payable, "loan_interest_accrued_not_due", row["accrued_not_due"], row)
-        add(receivable, "prepaid_loan_interest", row["prepaid_interest"], row)
+        add(payable, "loan_principal", row["principal_outstanding"], row, loan_no=row.get("loan_no"))
+        add(payable, "loan_interest_due", row["interest_due_unpaid"], row, loan_no=row.get("loan_no"))
+        add(payable, "loan_interest_accrued_not_due", row["accrued_not_due"], row, loan_no=row.get("loan_no"))
+        add(receivable, "prepaid_loan_interest", row["prepaid_interest"], row, loan_no=row.get("loan_no"))
     for row in receipts["sections"]["positions"]:
         add(receivable, "earned_receipt_recoverables", row["earned_receivable"], row)
         add(deferred, "deferred_retention_claim", row["deferred_retention"], row)

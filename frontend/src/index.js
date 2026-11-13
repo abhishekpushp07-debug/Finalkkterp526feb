@@ -3,6 +3,13 @@ import ReactDOM from "react-dom/client";
 import "@/index.css";
 import App from "@/App";
 import { enforceStrictBackendMatch } from "./guards/backendMatchGuard";
+import { toast } from "sonner";
+
+// API validation errors arrive as arrays/objects; React cannot render them as a toast child (crash #31).
+const toastText = m => (typeof m === "string" || React.isValidElement(m) || m == null ? m
+  : Array.isArray(m) ? m.map(d => d?.msg || String(d)).join("; ") : m.msg || m.message || String(m));
+const originalToastError = toast.error;
+toast.error = (message, options) => originalToastError(toastText(message), options);
 
 // S0_STRICT_BACKEND_MATCH — runs BEFORE React mount.
 // Same-origin "/api" always passes. Blocks only on cross-origin mismatch.
