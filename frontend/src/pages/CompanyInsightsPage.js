@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import axios from 'axios';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { PAGE_BG } from '../components/Theme.jsx';
@@ -731,7 +732,8 @@ const CompanyInsightsShell = ({ onClose }) => {
         onClose={() => setSelectedKpi(null)}
       />
 
-      {/* Specialized Drilldown Modals */}
+      {/* Specialized Drilldown Modals — portalled so mobile GPU transforms on page wrappers can't misplace position:fixed */}
+      {specialModal && createPortal(<>
       {specialModal?.type === 'supplier_aggregate' && (
         <SupplierAggModal onClose={() => setSpecialModal(null)} period={period} />
       )}
@@ -764,6 +766,7 @@ const CompanyInsightsShell = ({ onClose }) => {
           />
         ) : null;
       })()}
+      </>, document.body)}
     </div>
   );
 };

@@ -9,11 +9,11 @@ import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
-export const fmt = v => {
-  if (v === null || v === undefined || v === 0) return '₹0';
-  const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
-  return v < 0 ? `-₹${abs}` : `₹${abs}`;
-};
+const paise = v => Math.round((v || 0) * 100);
+const plain = v => (Math.abs(paise(v)) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const r2 = v => paise(v) / 100;
+export const fmt = v => (paise(v) < 0 ? `-₹${plain(v)}` : `₹${plain(v)}`);
+const fmtPdf = v => (paise(v) < 0 ? `-${plain(v)}` : plain(v));
 
 export const BILL_LABELS = { bills: 'Bills', opening: 'Opening due', salary: 'Salary earned', loan: 'Loan principal', interest: 'Interest', other: 'Other' };
 export const PAY_LABELS = { cash: 'Cash/Bank paid', tds: 'TDS (your entry)', advance: 'Advance (net)', recovery: 'Salary recovery', opening_advance: 'Opening advance', other: 'Other' };
@@ -43,7 +43,7 @@ export const RemarkTag = ({ r, testId }) => {
 };
 
 export const PartsList = ({ parts, labels, testId }) => {
-  const items = Object.entries(parts || {}).filter(([, v]) => Math.round(v) !== 0);
+  const items = Object.entries(parts || {}).filter(([, v]) => paise(v) !== 0);
   if (!items.length) return null;
   return (
     <div data-testid={testId} style={{ marginTop: 2 }}>
@@ -75,14 +75,14 @@ export const PosCells = ({ pos, testId, parts = true, size = 10 }) => (
     <p data-testid={`${testId}-status`} style={{ fontSize: size, fontWeight: 800, color: statusColor(pos.status), margin: 0, textAlign: 'right', padding: '0 4px' }}>{fmt(pos.status)}</p>
     <div style={{ textAlign: 'right', padding: '0 4px' }}>
       <p data-testid={`${testId}-balance`} style={{ fontSize: size + 1, fontWeight: 900, color: statusColor(pos.balance), margin: 0 }}>{fmt(pos.balance)}</p>
-      {Math.round(pos.before_balance || 0) !== 0 && <p data-testid={`${testId}-before`} style={{ fontSize: 8, color: '#94a3b8', margin: 0, fontWeight: 600 }}>incl. earlier {fmt(pos.before_balance)}</p>}
+      {paise(pos.before_balance) !== 0 && <p data-testid={`${testId}-before`} style={{ fontSize: 8, color: '#94a3b8', margin: 0, fontWeight: 600 }}>incl. earlier {fmt(pos.before_balance)}</p>}
     </div>
     <div style={{ padding: '0 4px' }}><RemarkTag r={pos.balance_remarks || remarkOf(pos.balance)} testId={`${testId}-remark`} /></div>
   </>
 );
 
 export const FinalSummary = ({ pos, period, testId }) => (
-  <div data-testid={testId} style={{ padding: '10px 12px', borderTop: '1px dashed #cbd5e1', background: '#fff' }}>
+  <div data-testid={testId} style={{ padding: '10px 12px', borderTop: '1px dashed #cbd5e1', background: '#fff', position: 'sticky', left: 0, maxWidth: 'calc(100vw - 32px)', boxSizing: 'border-box', overflowWrap: 'anywhere' }}>
     <p style={{ fontSize: 10, color: '#475569', margin: '0 0 3px', fontFamily: 'monospace' }}>
       This period ({period?.from} → {period?.to}): Paid {fmt(pos.pay_total)} − Bill {fmt(pos.bill_total)} = <b style={{ color: statusColor(pos.status) }}>{fmt(pos.status)} {remarkOf(pos.status)}</b>
     </p>
@@ -96,7 +96,7 @@ export const FinalSummary = ({ pos, period, testId }) => (
 const DrillLines = ({ title, parts, labels, total, color, testId }) => (
   <div data-testid={testId} style={{ borderRadius: 10, border: '1px solid #e2e8f0', marginBottom: 8, overflow: 'hidden' }}>
     <p style={{ fontSize: 9, fontWeight: 800, color, margin: 0, padding: '6px 10px', background: '#f8fafc', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{title}</p>
-    {Object.entries(parts || {}).filter(([, v]) => Math.round(v) !== 0).map(([k, v]) => (
+    {Object.entries(parts || {}).filter(([, v]) => paise(v) !== 0).map(([k, v]) => (
       <div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 10px' }}>
         <p style={{ fontSize: 10, color: '#64748b', margin: 0 }}>{labels[k] || k}</p><p style={{ fontSize: 10, fontWeight: 700, color: '#334155', margin: 0 }}>{fmt(v)}</p>
       </div>
@@ -138,9 +138,9 @@ export const IncompleteNote = ({ list, testId }) => (list || []).length > 0 && (
 
 const BILL_KEYS = Object.keys(BILL_LABELS);
 const PAY_KEYS = Object.keys(PAY_LABELS);
-const partsText = (parts, labels) => Object.entries(parts || {}).filter(([, v]) => Math.round(v) !== 0).map(([k, v]) => `${labels[k] || k} ${Math.round(v).toLocaleString('en-IN')}`).join(' · ');
-const excelLine = (a, b, p) => [a, b, ...BILL_KEYS.map(k => p.bill_parts?.[k] || 0), p.bill_total, ...PAY_KEYS.map(k => p.pay_parts?.[k] || 0), p.pay_total, p.status, p.before_balance, p.balance, p.balance_remarks || remarkOf(p.balance)];
-const pdfLine = (a, b, p) => [a, b, fmt(p.bill_total), partsText(p.bill_parts, BILL_LABELS), fmt(p.pay_total), partsText(p.pay_parts, PAY_LABELS), fmt(p.status), fmt(p.before_balance), fmt(p.balance), p.balance_remarks || remarkOf(p.balance)];
+const partsText = (parts, labels) => Object.entries(parts || {}).filter(([, v]) => paise(v) !== 0).map(([k, v]) => `${labels[k] || k} ${fmtPdf(v)}`).join(' · ');
+const excelLine = (a, b, p) => [a, b, ...BILL_KEYS.map(k => r2(p.bill_parts?.[k])), r2(p.bill_total), ...PAY_KEYS.map(k => r2(p.pay_parts?.[k])), r2(p.pay_total), r2(p.status), r2(p.before_balance), r2(p.balance), p.balance_remarks || remarkOf(p.balance)];
+const pdfLine = (a, b, p) => [a, b, fmtPdf(p.bill_total), partsText(p.bill_parts, BILL_LABELS), fmtPdf(p.pay_total), partsText(p.pay_parts, PAY_LABELS), fmtPdf(p.status), fmtPdf(p.before_balance), fmtPdf(p.balance), p.balance_remarks || remarkOf(p.balance)];
 
 // groups: [{ title, rows: [{ a, b, pos }], subtotal: { a, pos } }]
 export const exportPositions = (format, groups, grand, { filename, title, period, cols }) => {

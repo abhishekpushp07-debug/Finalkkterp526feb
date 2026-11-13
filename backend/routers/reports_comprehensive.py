@@ -1382,29 +1382,52 @@ async def compliance_status(user: dict = Depends(get_current_user)):
 
 @router.get("/parties/transaction-summary")
 async def transaction_summary(party_id: str, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 48: Party Transaction Summary"""
+    """V48: counts from native sources; every balance comes from the party's own ledger rows.
+    Bill side includes dated openings; paid side includes TDS (same split as Current Status)."""
+    from routers.transactions import get_party_ledger
+    from current_status_comparisons import classify, remark
+    from supplier_settlement import money
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
+    start, end = sd.date().isoformat(), ed.date().isoformat()
     party = await db.parties.find_one({"id": party_id, "company_id": cid}, {"_id": 0})
     if not party:
         raise HTTPException(status_code=404, detail="Party not found")
-
-    challans = await db.challans.find({"company_id": cid, "party_id": party_id, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid, "party_id": party_id, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, "party_id": party_id, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
+    sites = current_report_sites()
+    ledger = await get_party_ledger(party_id, start, end, ",".join(sites) if sites else None, False, user, 1, 10000)
+    if not ledger.get("entries_complete", True):
+        raise HTTPException(409, "More than 10000 ledger rows in this period; narrow the dates")
+    bill, paid, counts = defaultdict(float), defaultdict(float), defaultdict(int)
+    for row in ledger["entries"]:
+        signed = money(row["debit"] - row["credit"])
+        if not signed:
+            continue
+        side, bucket = classify(row["type"], signed)
+        (bill if side == "bill" else paid)[bucket] += signed if side == "bill" else -signed
+        counts[bucket] += 1
+    challans = await db.challans.find({"company_id": cid, "party_id": party_id, "status": {"$ne": "cancelled"},
+                                       **_date_filter("challan_date", sd, ed)}, {"_id": 0, "total_amount": 1}).to_list(None)
+    bill_side, paid_side = money(sum(bill.values())), money(sum(paid.values()))
+    opening, closing = money(ledger["summary"]["opening_balance"]), money(ledger["summary"]["closing_balance"])
+    status = remark(-closing)
     return {
         "report_name": f"Transaction Summary - {party['name']}",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
+        "period": {"from": start, "to": end},
+        "basis": "Balance = party ledger. Positive = you owe the party (DUE), negative = advance with the party.",
         "sections": {
-            # CANONICAL FIX: bill amounts use grand_total (includes tax/charges)
-            # Flag: R78_TRANSACTION_SUMMARY_GRAND_TOTAL_V2
-            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans),
-                        "bills": len(bills), "bill_value": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills),
-                        "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments),
-                        "outstanding": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills) - sum(p.get("amount", 0) for p in payments)},
-            "insights": [f"₹{sum(b.get('grand_total', b.get('total_amount', 0)) for b in bills):,.0f} billed, ₹{sum(p.get('amount',0) for p in payments):,.0f} paid"]
-        }
+            "summary": {"challans": len(challans), "challan_value": money(sum(c.get("total_amount", 0) for c in challans)),
+                        "bills": counts["bills"], "bill_value": money(bill["bills"]),
+                        "opening_due_value": money(bill["opening"]),
+                        "other_billed_value": money(bill_side - bill["bills"] - bill["opening"]),
+                        "payments": counts["cash"], "payment_value": money(paid["cash"]),
+                        "tds_value": money(paid["tds"]),
+                        "other_paid_value": money(paid_side - paid["cash"] - paid["tds"]),
+                        "balance_before_period": opening,
+                        "period_balance_change": money(bill_side - paid_side),
+                        "balance_till_end": closing, "outstanding": closing, "status": status},
+            "insights": [f"This period: billed ₹{bill_side:,.2f} (incl. openings), paid ₹{paid_side:,.2f} (incl. TDS)",
+                         f"Balance till {end}: ₹{abs(closing):,.2f} {status}"],
+        },
     }
 
 

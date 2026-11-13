@@ -8,10 +8,10 @@
   "site_ids": "all",
   "checked": 29,
   "timings": {
-   "supplier-aggregate": 0.2,
-   "party-individual-aggregate": 0.22,
+   "supplier-aggregate": 0.1,
+   "party-individual-aggregate": 0.14,
    "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.15
+   "concurrent-parties": 0.13
   },
   "failures": [],
   "data_errors": []
@@ -25,10 +25,10 @@
   "site_ids": "all",
   "checked": 15,
   "timings": {
-   "supplier-aggregate": 0.16,
-   "party-individual-aggregate": 0.12,
+   "supplier-aggregate": 0.1,
+   "party-individual-aggregate": 0.11,
    "concurrent-suppliers": 0.09,
-   "concurrent-parties": 0.16
+   "concurrent-parties": 0.12
   },
   "failures": [],
   "data_errors": []
@@ -42,9 +42,9 @@
   "site_ids": "all",
   "checked": 20,
   "timings": {
-   "supplier-aggregate": 0.1,
+   "supplier-aggregate": 0.08,
    "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.15,
+   "concurrent-suppliers": 0.1,
    "concurrent-parties": 0.11
   },
   "failures": [],

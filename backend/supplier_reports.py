@@ -56,6 +56,8 @@ async def supplier_report(user, date_from=None, date_to=None, site_ids=None,
             "period_invoice_face": money(sum(money(b.get("grand_total", b.get("total_amount"))) for b in period_bills if not b.get("source_opening_balance_id"))),
             "period_opening_liability": money(sum(b["party_liability_amount"] for b in period_bills if b.get("source_opening_balance_id"))),
             "period_opening_withholding": money(sum(b["withholding_amount"] for b in period_bills if b.get("source_opening_balance_id"))),
+            # Dated party opening effective inside the period: + we owe the party, − party owes us.
+            "period_party_opening": money(close["opening_balance"] - before.get("opening_balance", 0)),
             "period_withholding": money(close["withholding_amount"] - before.get("withholding_amount", 0)),
             "period_cash_paid": money(close["cash_paid"] - before.get("cash_paid", 0)),
             "period_allocations_net": money(close["allocated_amount"] - before.get("allocated_amount", 0)),
@@ -67,7 +69,7 @@ async def supplier_report(user, date_from=None, date_to=None, site_ids=None,
             "legacy_unclassified_cash": close["unclassified_cash"], "unchecked_invoice_face": close["unchecked"],
             "oldest_payable_due_date": min(due_dates) if due_dates else None}
         if source["invoice_filtered"]:
-            for key in ("opening_advance", "opening_net_position", "period_cash_paid", "unapplied_advance", "net_position", "legacy_unclassified_cash"):
+            for key in ("opening_advance", "opening_net_position", "period_party_opening", "period_cash_paid", "unapplied_advance", "net_position", "legacy_unclassified_cash"):
                 row[key] = None
         rows.append(row)
     for bill in bills:

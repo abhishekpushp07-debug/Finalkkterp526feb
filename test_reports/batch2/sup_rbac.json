@@ -1,0 +1,95 @@
+{
+ "probes": [
+  {
+   "role": "site_a_viewer",
+   "path": "/api/simple-reports/suppliers/due-summary",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "path": "/api/reports/dues-summary",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "path": "/api/reports/parties/supplier-analysis",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "path": "/api/simple-reports/people/labour-subcontract",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "path": "/api/reports/parties/outstanding-summary",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "path": "/api/simple-reports/suppliers/due-summary",
+   "foreign_site": "Full175 Site A",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "path": "/api/reports/dues-summary",
+   "foreign_site": "Full175 Site A",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "path": "/api/reports/parties/supplier-analysis",
+   "foreign_site": "Full175 Site A",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "path": "/api/simple-reports/people/labour-subcontract",
+   "foreign_site": "Full175 Site A",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "path": "/api/reports/parties/outstanding-summary",
+   "foreign_site": "Full175 Site A",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "path": "/api/simple-reports/suppliers/due-summary",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "path": "/api/reports/dues-summary",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "path": "/api/reports/parties/supplier-analysis",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "path": "/api/simple-reports/people/labour-subcontract",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "path": "/api/reports/parties/outstanding-summary",
+   "foreign_site": "Full175 Site B",
+   "http": 403
+  }
+ ],
+ "failures": []
+}

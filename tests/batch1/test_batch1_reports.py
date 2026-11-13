@@ -28,6 +28,7 @@ PEOPLE = {**TRADE, 'staff': SL['ids']['staff_party_id'], 'lender': SL['ids']['le
 TRADE_FINAL = {'supplier': (100, 0, 0, 100), 'ret_supplier': (0, 0, 0, 0), 'labour': (70, 0, 0, 70), 'sub': (90, 0, 0, 90),
                'ui_labour': (0, 0, 0, 0), 'ui_sub': (0, 0, 0, 0)}
 CLOSING = {'staff': 560.07, 'lender': 75107.42}
+EVIDENCE_DATE = '2026-11-12'  # lender interest accrues daily; expected closings were fixed on this date
 CUTS = ['2026-01-15', '2026-01-28', '2026-02-02', '2026-04-11', '2026-04-14', '2026-08-31', '2026-10-31']
 LEDGER_KEYS = ('opening_balance', 'total_debit', 'total_credit', 'closing_balance')
 
@@ -136,7 +137,7 @@ def test_v38_equals_ledgers(owner, name, window):
 def test_v38_all_history_closings(owner):
     for name, closing in CLOSING.items():
         summary_key = SECTION[name][0]
-        assert get(owner, f"/api/reports/parties/ledger/{PEOPLE[name]}", {'from_date': '2026-01-01'})['sections'][summary_key]['closing_balance'] == closing
+        assert get(owner, f"/api/reports/parties/ledger/{PEOPLE[name]}", {'from_date': '2026-01-01', 'to_date': EVIDENCE_DATE})['sections'][summary_key]['closing_balance'] == closing
 
 
 # ── Q12 Party Transactions = every party's own ledger ──
@@ -156,7 +157,7 @@ def check_register(s, params, site=None, frm=None, to=None):
 
 
 def test_q12_company_register(owner):
-    d = check_register(owner, {})
+    d = check_register(owner, {'date_to': EVIDENCE_DATE}, to=EVIDENCE_DATE)
     rows = {r['party_id']: r for r in d['parties']}
     assert {n: rows[p]['closing_balance'] for n, p in PEOPLE.items()} == {**{n: 0.0 for n in TRADE}, **CLOSING}
     all_parties = {p['id'] for p in DB.parties.find({'company_id': CID}, {'id': 1})}

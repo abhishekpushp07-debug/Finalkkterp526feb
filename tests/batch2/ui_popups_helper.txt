@@ -1,0 +1,2 @@
+Playwright scripts for batch2 popup UI checks were executed via browser_automation tool (iteration_197).
+Cards: insight-card-40..43 on /dashboard?insights=1 for FU1750.

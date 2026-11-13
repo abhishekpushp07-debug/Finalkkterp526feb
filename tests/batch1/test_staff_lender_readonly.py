@@ -56,8 +56,11 @@ def get(s, path, params=None, ok=200):
     return r.json() if 'json' in r.headers.get('content-type', '') else r.content
 
 
+EVIDENCE_DATE = '2026-11-12'  # lender interest accrues daily; expected all-time numbers were fixed on this date
+
+
 def ledger(s, pid, frm=None, to=None, site=None, ok=200):
-    params = {k: v for k, v in (('from_date', frm), ('to_date', to), ('site_ids', site)) if v}
+    params = {k: v for k, v in (('from_date', frm), ('to_date', to or EVIDENCE_DATE), ('site_ids', site)) if v}
     return get(s, f'/api/ledgers/{pid}', params, ok)
 
 
@@ -175,13 +178,13 @@ def test_lender_site_split(owner, loan):
 
 
 def test_lender_reports_agree(owner):
-    c5 = {p['source_id']: p for p in get(owner, '/api/simple-reports/people/lender-interest')['sections']['positions']}
+    c5 = {p['source_id']: p for p in get(owner, '/api/simple-reports/people/lender-interest', {'date_to': EVIDENCE_DATE})['sections']['positions']}
     for loan, (principal, unpaid, prepaid, _, site) in LOANS.items():
         assert (c5[loan]['principal_outstanding'], c5[loan]['interest_accrued_unpaid'], c5[loan]['prepaid_interest'], c5[loan]['site_id']) == (principal, unpaid, prepaid, site)
     rows = {r['id']: r for r in get(owner, '/api/source-reports/loan-interest', {'from_date': '2026-07-01', 'to_date': '2026-10-31'})['rows']}
     assert (rows[L1]['period_interest_cost'], rows[L1]['period_interest_cash'], rows[L1]['closing_prepaid']) == (2160.82, 2800, 639.18)
     assert (rows[L2]['period_interest_cost'], rows[L2]['period_interest_cash'], rows[L2]['closing_accrued_unpaid']) == (909.88, 750, 509.88)
-    c1 = get(owner, '/api/simple-reports/people/party-summary', {'party_ids': LENDER})['sections']
+    c1 = get(owner, '/api/simple-reports/people/party-summary', {'party_ids': LENDER, 'date_to': EVIDENCE_DATE})['sections']
     pay = money(sum(r['amount'] for r in c1['payables'] if r['party_id'] == LENDER))
     rec = money(sum(r['amount'] for r in c1['receivables'] if r['party_id'] == LENDER))
     assert (pay, rec, money(pay - rec)) == (75598.65, 491.23, 75107.42)
@@ -197,12 +200,12 @@ def test_bank_book_once(owner):
 @pytest.mark.parametrize('pid', [STAFF, LENDER])
 def test_exports_match_screen(owner, pid):
     d = ledger(owner, pid)
-    book = openpyxl.load_workbook(io.BytesIO(get(owner, f'/api/ledgers/{pid}/export/excel')), read_only=True)
+    book = openpyxl.load_workbook(io.BytesIO(get(owner, f'/api/ledgers/{pid}/export/excel', {'to_date': EVIDENCE_DATE})), read_only=True)
     cells = [c for row in book.active.iter_rows(values_only=True) for c in row if c is not None]
     for e in d['entries']:
         assert e['row_id'] in cells
     assert d['summary']['closing_balance'] in cells
-    pdf = get(owner, f'/api/ledgers/{pid}/export/pdf')
+    pdf = get(owner, f'/api/ledgers/{pid}/export/pdf', {'to_date': EVIDENCE_DATE})
     from pypdf import PdfReader
     text = ''.join(p.extract_text() for p in PdfReader(io.BytesIO(pdf)).pages)
     assert f"{d['summary']['closing_balance']}" in text.replace(',', '')

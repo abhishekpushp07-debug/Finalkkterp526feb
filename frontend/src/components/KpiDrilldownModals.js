@@ -133,22 +133,35 @@ const SiteFilterBar = ({ allSites, selSites, toggleSite, selectAll }) => (
   </div>
 );
 
+// Latest-request-wins GET: a slower earlier response can never overwrite newer filters.
+const useReport = url => {
+  const [state, setState] = useState({ data: null, loading: true });
+  useEffect(() => {
+    let live = true;
+    setState(s => ({ ...s, loading: true }));
+    authAxios().get(url)
+      .then(r => live && setState({ data: r.data, loading: false }))
+      .catch(() => live && setState({ data: null, loading: false }));
+    return () => { live = false; };
+  }, [url]);
+  return state;
+};
+const periodQuery = (from, to) => (from && to ? `date_from=${from}&date_to=${to}` : '');
+
 const useConcurrentData = (endpoint, period) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [selSites, setSelSites] = useState([]);
-  const fetchData = useCallback((siteList) => {
-    setLoading(true);
-    const a = authAxios();
-    const siteParam = siteList.length > 0 ? siteList.join(',') : 'all';
-    const params = `?site_ids=${siteParam}${period ? `&date_from=${period.from}&date_to=${period.to}` : ''}`;
-    a.get(`/api/simple-reports/company/${endpoint}${params}`)
-      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
-  }, [endpoint, period]);
-  useEffect(() => { fetchData([]); }, [fetchData]);
-  const toggleSite = sid => { const next = selSites.includes(sid) ? selSites.filter(s => s !== sid) : [...selSites, sid]; setSelSites(next); fetchData(next); };
-  const selectAll = () => { setSelSites([]); fetchData([]); };
-  return { data, loading, selSites, toggleSite, selectAll };
+  const [dateFrom, setDateFrom] = useState(period?.from || '');
+  const [dateTo, setDateTo] = useState(period?.to || '');
+  const [siteOptions, setSiteOptions] = useState([]);
+  const sites = selSites.length > 0 ? selSites.join(',') : 'all';
+  const { data, loading } = useReport(`/api/simple-reports/company/${endpoint}?site_ids=${sites}&${periodQuery(dateFrom, dateTo)}`);
+  useEffect(() => {
+    if (!data?.all_sites) return;
+    setSiteOptions(prev => { const seen = new Map(prev.map(x => [x.id, x])); data.all_sites.forEach(x => seen.set(x.id, x)); return [...seen.values()]; });
+  }, [data]);
+  const toggleSite = sid => setSelSites(p => (p.includes(sid) ? p.filter(x => x !== sid) : [...p, sid]));
+  const selectAll = () => setSelSites([]);
+  return { data, loading, selSites, toggleSite, selectAll, siteOptions, dateFrom, setDateFrom, dateTo, setDateTo };
 };
 
 const slideUpStyle = `@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }`;
@@ -249,8 +262,6 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
 // ═══ SUPPLIER AGGREGATE MODAL (KPI #33) ══════════════════════════════════════
 
 export const SupplierAggModal = ({ onClose, period }) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [drill, setDrill] = useState(null);
   const [expanded, setExpanded] = useState({});
@@ -259,15 +270,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
   const [dateFrom, setDateFrom] = useState(period?.from || '');
   const [dateTo, setDateTo] = useState(period?.to || '');
 
-  const fetchData = useCallback((from, to) => {
-    setLoading(true);
-    const a = authAxios();
-    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
-    a.get(`/api/simple-reports/company/supplier-aggregate${params}`)
-      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
+  const { data, loading } = useReport(`/api/simple-reports/company/supplier-aggregate?${periodQuery(dateFrom, dateTo)}`);
 
   // Derive unique sites from data
   const allSites = [];
@@ -313,7 +316,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
               <span style={{fontSize:16}}>🏭</span>
               <div>
                 <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Supplier Report</p>
-                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #33 · {filtered.length} supplier{filtered.length!==1?'s':''}</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>{filtered.length} supplier{filtered.length!==1?'s':''} with entries · {data?.period?.from} → {data?.period?.to}</p>
               </div>
             </div>
             <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
@@ -324,9 +327,9 @@ export const SupplierAggModal = ({ onClose, period }) => {
           {/* Date range row */}
           <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
-            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <input data-testid="supplier-agg-date-from" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
-            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <input data-testid="supplier-agg-date-to" type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
           </div>
 
           {/* Search + Dropdowns row */}
@@ -334,7 +337,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
             {/* Search */}
             <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+              <input data-testid="supplier-agg-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
             </div>
 
@@ -473,8 +476,6 @@ export const SupplierAggModal = ({ onClose, period }) => {
 // ═══ PARTY INDIVIDUAL AGGREGATE MODAL (KPI #34) ══════════════════════════════
 
 export const PartyAggModal = ({ onClose, period }) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState({});
   const [drill, setDrill] = useState(null);
@@ -490,15 +491,7 @@ export const PartyAggModal = ({ onClose, period }) => {
   const [siteShowCount, setSiteShowCount] = useState(4);
   const [indShowCount, setIndShowCount] = useState(4);
 
-  const fetchData = useCallback((from, to) => {
-    setLoading(true);
-    const a = authAxios();
-    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
-    a.get(`/api/simple-reports/company/party-individual-aggregate${params}`)
-      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
+  const { data, loading } = useReport(`/api/simple-reports/company/party-individual-aggregate?${periodQuery(dateFrom, dateTo)}`);
 
   // Exclude supplier types
   const nonSupTypes = (data?.party_types || []).filter(pt => !pt.party_type.toLowerCase().includes('supplier'));
@@ -557,7 +550,7 @@ export const PartyAggModal = ({ onClose, period }) => {
               <span style={{fontSize:16}}>👥</span>
               <div>
                 <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Party (Except Suppliers)</p>
-                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #34 · {filteredTypes.length} type{filteredTypes.length!==1?'s':''}</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>{filteredTypes.length} type{filteredTypes.length!==1?'s':''} · {data?.period?.from} → {data?.period?.to}</p>
               </div>
             </div>
             <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
@@ -568,16 +561,16 @@ export const PartyAggModal = ({ onClose, period }) => {
           {/* Date range */}
           <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
-            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <input data-testid="party-agg-date-from" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
-            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <input data-testid="party-agg-date-to" type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
           </div>
 
           {/* Search + Party Type dropdown */}
           <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
             <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search individual…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+              <input data-testid="party-agg-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search individual…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
             </div>
 
@@ -736,8 +729,6 @@ export const PartyAggModal = ({ onClose, period }) => {
 // ═══ CONCURRENT SUPPLIER MODAL (KPI #35) ═════════════════════════════════════
 
 export const ConcurrentSupplierModal = ({ onClose, period }) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState({});
   const [drill, setDrill] = useState(null);
@@ -750,15 +741,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
   const [supShowCount, setSupShowCount] = useState(4);
   const [siteShowCount, setSiteShowCount] = useState(4);
 
-  const fetchData = useCallback((from, to) => {
-    setLoading(true);
-    const a = authAxios();
-    const params = from && to ? `?date_from=${from}&date_to=${to}` : '';
-    a.get(`/api/simple-reports/company/concurrent-suppliers${params}`)
-      .then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
+  const { data, loading } = useReport(`/api/simple-reports/company/concurrent-suppliers?${periodQuery(dateFrom, dateTo)}`);
 
   // Pivot: supplier→site_breakdown to site→suppliers
   const hasUnassigned = (data?.suppliers || []).some(s => (s.site_breakdown || []).some(sb => !sb.site_id));
@@ -802,7 +785,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
               <span style={{fontSize:16}}>🏗️</span>
               <div>
                 <p style={{fontSize:13,fontWeight:900,color:'#fff',margin:0}}>Concurrent Site Report</p>
-                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>KPI #35 · Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''}</p>
+                <p style={{fontSize:9,color:'rgba(255,255,255,0.55)',margin:'1px 0 0'}}>Site-wise · {siteGroups.length} site{siteGroups.length!==1?'s':''} · {data?.period?.from} → {data?.period?.to}</p>
               </div>
             </div>
             <button onClick={onClose} data-testid="modal-close-btn" style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,0.18)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
@@ -813,16 +796,16 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
           {/* Date range */}
           <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
-            <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <input data-testid="site-report-date-from" type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
-            <input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <input data-testid="site-report-date-to" type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
           </div>
 
           {/* Search + Dropdowns */}
           <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:6}}>
             <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search site…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
+              <input data-testid="site-report-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search site…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
             </div>
 
@@ -947,7 +930,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
 // ═══ CONCURRENT PARTY MODAL (KPI #36) ════════════════════════════════════════
 
 export const ConcurrentPartyModal = ({ onClose, period }) => {
-  const { data, loading, selSites, toggleSite, selectAll } = useConcurrentData('concurrent-parties', period);
+  const { data, loading, selSites, toggleSite, selectAll, siteOptions, dateFrom, setDateFrom, dateTo, setDateTo } = useConcurrentData('concurrent-parties', period);
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState({});
   const [drill, setDrill] = useState(null);
@@ -963,14 +946,20 @@ export const ConcurrentPartyModal = ({ onClose, period }) => {
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8}}>
             <div style={{display:'flex',alignItems:'center',gap:10}}>
               <span style={{fontSize:20}}>👥</span>
-              <div><p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Concurrent Party</p><p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #36 · {data?.period?.from} → {data?.period?.to} · {filtered.length} parties</p></div>
+              <div><p style={{fontSize:14,fontWeight:900,color:'#fff',margin:0}}>Concurrent Party</p><p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>Site-wise · {data?.period?.from} → {data?.period?.to} · {filtered.length} parties</p></div>
             </div>
             <button onClick={onClose} data-testid="modal-close-btn" style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
           </div>
-          <SiteFilterBar allSites={data?.all_sites||[]} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll}/>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
+            <input type="date" data-testid="concurrent-party-date-from" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+            <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
+            <input type="date" data-testid="concurrent-party-date-to" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
+          </div>
+          <SiteFilterBar allSites={siteOptions} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll}/>
           <div style={{display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)'}}>
             <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party name…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
+            <input data-testid="concurrent-party-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party name…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:12,flex:1}}/>
             {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:14}}>×</button>}
           </div>
           <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
@@ -978,24 +967,26 @@ export const ConcurrentPartyModal = ({ onClose, period }) => {
         <div style={{flex:1,overflow:'auto'}}>
           {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
           {!loading&&!data&&<p data-testid="concurrent-party-error" style={{textAlign:'center',color:'#dc2626',fontSize:12,padding:28}}>Report could not load. Narrow the sites or dates and try again.</p>}
-          {!loading&&data&&(
+          {!loading&&data&&(()=>{
+            const gt = search ? sumPositions(filtered) : data.grand_total;
+            return (
           <div style={{padding:'12px 16px',minWidth:POS_MIN_WIDTH}}>
             <IncompleteNote list={data.incomplete_parties} testId="concurrent-party-incomplete"/>
             <div data-testid="concurrent-party-grand-total" style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
-              <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total — All Parties</p></div>
+              <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>{search ? 'Grand Total — Search Result' : 'Grand Total — All Parties'}</p></div>
               <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#f8fafc'}}>
                 <div/>
-                <p style={{fontSize:10,fontWeight:800,color:'#64748b',margin:0,padding:'0 4px'}}>All · {selSites.length ? `${selSites.length} site(s)` : 'All Sites'}</p>
-                <PosCells pos={data.grand_total} testId="concurrent-party-grand" size={11}/>
+                <p style={{fontSize:10,fontWeight:800,color:'#64748b',margin:0,padding:'0 4px'}}>{search ? `Matching “${search}”` : 'All'} · {selSites.length ? `${selSites.length} site(s)` : 'All Sites'}</p>
+                <PosCells pos={gt} testId="concurrent-party-grand" size={11}/>
               </div>
-              <FinalSummary pos={data.grand_total} period={data.period} testId="concurrent-party-final"/>
+              <FinalSummary pos={gt} period={data.period} testId="concurrent-party-final"/>
             </div>
             <PosHeader color={COLOR} name="Name / Site" testId="concurrent-party-header"/>
             {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:24}}>No parties found</p>}
-            {filtered.map(pty=>{const isExp=expanded[pty.party_id];const ptc=getPTC(pty.party_type);return(
+            {filtered.map((pty,idx)=>{const isExp=expanded[pty.party_id];const ptc=getPTC(pty.party_type);return(
               <div key={pty.party_id} data-testid={`concurrent-party-${pty.party_id}`} style={{marginBottom:6,borderRadius:10,overflow:'hidden',border:'1px solid #e2e8f0'}}>
                 <div onClick={()=>setDrill(pty)} style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#fff',cursor:'pointer'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
-                  <p style={{fontSize:10,color:'#94a3b8',margin:0,padding:'0 3px'}}>{pty.serial}</p>
+                  <p style={{fontSize:10,color:'#94a3b8',margin:0,padding:'0 3px'}}>{idx+1}</p>
                   <div style={{padding:'0 4px'}}>
                     <p style={{fontSize:12,fontWeight:700,color:'#0f172a',margin:0}}>{pty.party_name}</p>
                     <div style={{display:'flex',alignItems:'center',gap:5}}>
@@ -1017,7 +1008,8 @@ export const ConcurrentPartyModal = ({ onClose, period }) => {
             );})}
             <p style={{textAlign:'center',fontSize:9,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 0 4px'}}>Status = Paid − Bill · Balance till end = party ledger closing · Excludes transfer bills</p>
           </div>
-          )}
+            );
+          })()}
         </div>
       </div>
       {drill&&<PositionDrill title={drill.party_name} subtitle={drill.party_type} pos={drill} period={data?.period} color={COLOR} onClose={()=>setDrill(null)}/>}
