@@ -32,8 +32,9 @@ def parse_date(date_str: str):
 
 def get_date_range(period: str = None, from_date: str = None, to_date: str = None):
     now = datetime.now(timezone.utc)
-    if from_date and to_date:
-        return parse_date(from_date), parse_date(to_date)
+    if from_date or to_date:
+        # Typed dates replace the period; a missing start means all recorded history.
+        return parse_date(from_date or "2000-01-01"), parse_date(to_date) if to_date else now.replace(tzinfo=None)
     ranges = {
         'today': now.replace(hour=0, minute=0, second=0, microsecond=0),
         'week': now - timedelta(days=7),

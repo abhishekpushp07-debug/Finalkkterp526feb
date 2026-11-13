@@ -421,11 +421,11 @@ const Layout = () => {
               ))}
 
               {/* Roznamcha Section */}
-              <div className="pt-6 pb-2">
+              {roznamchaItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                   Roznamcha
                 </span>
-              </div>
+              </div>}
               {roznamchaItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
@@ -435,11 +435,11 @@ const Layout = () => {
               ))}
 
               {/* P2 Section */}
-              <div className="pt-6 pb-2">
+              {p2Items.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                   P2
                 </span>
-              </div>
+              </div>}
               {p2Items.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
@@ -449,11 +449,11 @@ const Layout = () => {
               ))}
 
               {/* FD & BG Section */}
-              <div className="pt-6 pb-2">
+              {fdBgItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                   FD & BG
                 </span>
-              </div>
+              </div>}
               {fdBgItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
@@ -480,11 +480,11 @@ const Layout = () => {
               )}
 
               {/* Work Programme Section */}
-              <div className="pt-6 pb-2">
+              {wpNavItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
                 <span className="text-xs font-semibold text-violet-400 uppercase tracking-wider px-4">
                   Work Programme
                 </span>
-              </div>
+              </div>}
               {wpNavItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 

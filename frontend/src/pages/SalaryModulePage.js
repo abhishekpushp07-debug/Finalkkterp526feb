@@ -594,16 +594,16 @@ const SalaryReportsPage = () => {
               {shows('month') && <div><label className="text-[10px] text-slate-500">{activeReport.endpoint === '/staff-ledger-summary' ? 'Position at end of month' : 'Month'}</label><Input data-testid="salary-report-month" type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>}
               {shows('site_id') && <div><label className="text-[10px] text-slate-500">Site</label>
                 <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
-                  <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="h-8 text-xs" data-testid="salary-report-site"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
                 </Select></div>}
             {shows('designation') && <div><label className="text-[10px] text-slate-500">Designation</label><Input data-testid="salary-report-designation" className="h-8 text-xs" value={filters.designation} onChange={e => setFilters(f => ({ ...f, designation: e.target.value }))} placeholder="All" /></div>}
             {shows('payment_status') && <div><label className="text-[10px] text-slate-500">Payment Status</label>
               <Select value={filters.payment_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, payment_status: v === 'all' ? '' : v }))}>
-                <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="All" /></SelectTrigger>
+                <SelectTrigger className="h-8 text-xs" data-testid="salary-report-payment-status"><SelectValue placeholder="All" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="paid">Paid</SelectItem><SelectItem value="partial">Partial</SelectItem><SelectItem value="unpaid">Unpaid</SelectItem></SelectContent>
               </Select></div>}
-            <div className="flex items-end"><Button size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button></div>
+            <div className="flex items-end"><Button data-testid="salary-report-standard-apply" size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button></div>
           </div>
         </div>
         )}

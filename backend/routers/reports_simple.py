@@ -1793,15 +1793,14 @@ async def company_detailed_analysis(
                 {"label": "Status = 0 → SETTLED",     "value": ""},
             ]}])}); n += 1
 
-    # KPI #35 — Individual Aggregate (all party types EXCEPT supplier + salary staff)
-    all_party_count = await db.parties.count_documents({"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}})
-    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}})
-    sal_staff_count = await db.salary_staff.count_documents({"company_id": cid})
-    kpis.append({"no": n, "group": "Parties", "label": f"Concurrent Party (Except Suppliers) ({all_party_count} parties + {sal_staff_count} staff)", "value": all_party_count + sal_staff_count, "type": "number", "drilldown_type": "party_individual_aggregate",
-        "details": detail("Party Type → Individual → Site-wise Bills vs Payments (excludes suppliers; includes salary staff)",
-            "Bills + Payments + Salary modules (all party types except supplier)", "All individual parties (lender, staff, contractor etc.) with bills, payments and salary staff with due vs paid salary.",
+    # KPI #35 — Individual Aggregate (all party types EXCEPT payable types; staff salary comes from the staff's own ledger)
+    all_party_count = await db.parties.count_documents({"company_id": cid, "party_type": {"$nin": _payable_types}})
+    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "party_type": {"$nin": _payable_types}})
+    kpis.append({"no": n, "group": "Parties", "label": f"Concurrent Party (Except Suppliers) ({all_party_count} parties)", "value": all_party_count, "type": "number", "drilldown_type": "party_individual_aggregate",
+        "details": detail("Party Type → Individual → Site-wise Bill vs Paid from each party's own ledger (excludes suppliers)",
+            "Party ledgers: bills, payments, salary, advances, loans, interest, openings", "Lender: loan received + interest vs repayments. Staff: salary earned vs salary paid + advance. Status = Paid − Bill.",
             [],
-            [{"title": "Party Types Included", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)] + [{"label": "Staff (Salary)", "value": sal_staff_count}]}])}); n += 1
+            [{"title": "Party Types Included", "rows": [{"label": pt.title(), "value": 0} for pt in sorted(all_pt)]}])}); n += 1
 
     # KPI #36 — Concurrent Supplier
     kpis.append({"no": n, "group": "Suppliers", "label": "Concurrent Site Report (Site-wise)", "value": 0, "type": "number", "drilldown_type": "concurrent_suppliers",
@@ -2534,7 +2533,17 @@ async def partb_drilldown(
 
 
 
-# ── Party Individual Aggregate Report (KPI #35) ──────────────────────────────
+# ── Current Status comparisons (KPI #33-#36) ─────────────────────────────────
+# Custom formula kept: Status = Paid − Bill. Bill/Paid come from each party's own
+# ledger rows (current_status_comparisons), so Balance till end = −ledger closing.
+
+def _comparison_meta(data):
+    return {key: data[key] for key in ("period", "all_sites", "basis", "warnings", "incomplete_parties")}
+
+
+def _serial_rows(rows, start):
+    return [{"serial": start + i, **row} for i, row in enumerate(rows)], start + len(rows)
+
 
 @router.get("/company/party-individual-aggregate")
 async def party_individual_aggregate(
@@ -2543,157 +2552,32 @@ async def party_individual_aggregate(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #35: All party types EXCEPT supplier + salary staff."""
-    cid = user["company_id"]
-    now = datetime.now(timezone.utc)
-    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
-    df = date_from or fy_start
-    dt = date_to or now.strftime("%Y-%m-%d")
-    sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
-
-    all_sites = await db.sites.find(
-        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    active_ids = [s["id"] for s in all_sites]
-    if sites_filter:
-        active_ids = [s for s in active_ids if s in sites_filter]
-    site_name_map = {s["id"]: s["name"] for s in all_sites}
-
-    # FIX C001: Dynamic payable types
-    _payable_types = await get_payable_party_types(cid)
-    # ALL parties EXCEPT payable (supplier, etc.)
-    all_parties = await db.parties.find(
-        {"company_id": cid, "status": "active", "party_type": {"$nin": _payable_types}},
-        {"_id": 0, "id": 1, "name": 1, "party_type": 1}
-    ).to_list(None)
-    party_name_map = {p["id"]: p["name"]       for p in all_parties}
-    party_type_map = {p["id"]: p["party_type"] for p in all_parties}
-    non_sup_ids = [p["id"] for p in all_parties]
-
-    bills_pipe = [
-        {"$match": {
-            "company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
-            "party_id": {"$in": non_sup_ids},
-            "bill_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": active_ids},
-        }},
-        {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                    "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-    ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
-
-    pay_pipe = [
-        {"$match": {
-            "company_id": cid, "party_id": {"$in": non_sup_ids},
-            "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": active_ids},
-        }},
-        {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                    "pay_total": {"$sum": "$amount"}}}
-    ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
-
-    merged: dict = defaultdict(lambda: {"bill_total": 0.0, "pay_total": 0.0})
-    for b in bills_agg:
-        k = (b["_id"]["party"], b["_id"]["site"])
-        merged[k]["bill_total"] += b["bill_total"]
-    for p in pay_agg:
-        k = (p["_id"]["party"], p["_id"]["site"])
-        merged[k]["pay_total"] += p["pay_total"]
-
-    type_party_data: dict = defaultdict(lambda: defaultdict(list))
-    for (pid, sid), vals in merged.items():
-        pt = party_type_map.get(pid, "other")
-        type_party_data[pt][pid].append({
-            "site_id": sid, "site_name": site_name_map.get(sid, sid),
-            "bill_total": round(vals["bill_total"], 2),
-            "pay_total":  round(vals["pay_total"],  2),
-        })
-
-    # Salary staff section
-    salary_staff_list = await db.salary_staff.find(
-        {"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)
-    sal_staff_map = {s["id"]: s["name"] for s in salary_staff_list}
-
-    slips_pipe = [
-        {"$match": {"company_id": cid, "is_locked": True}},
-        {"$group": {"_id": "$staff_id", "total_due": {"$sum": "$net_salary"}}}
-    ]
-    slips_agg = await db.salary_slips.aggregate(slips_pipe).to_list(None)
-    sal_due_map = {s["_id"]: round(s["total_due"], 2) for s in slips_agg}
-
-    sal_pay_pipe = [
-        {"$match": {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}},
-        {"$group": {"_id": "$staff_id", "total_paid": {"$sum": "$amount"}}}
-    ]
-    sal_pay_agg = await db.salary_payments.aggregate(sal_pay_pipe).to_list(None)
-    sal_paid_map = {s["_id"]: round(s["total_paid"], 2) for s in sal_pay_agg}
-
-    for sid_s in set(sal_due_map.keys()) | set(sal_paid_map.keys()):
-        if sid_s not in sal_staff_map:
-            continue
-        due  = sal_due_map.get(sid_s, 0.0)
-        paid = sal_paid_map.get(sid_s, 0.0)
-        type_party_data["staff (salary)"][sid_s].append({
-            "site_id": "company", "site_name": "Company (Salary)",
-            "bill_total": due, "pay_total": paid,
-        })
-        party_name_map[sid_s] = sal_staff_map[sid_s]
-        party_type_map[sid_s] = "staff (salary)"
-
-    # Ensure ALL non-supplier party types appear, even with no activity
-    for p in all_parties:
-        pt = p["party_type"]
-        pid = p["id"]
-        if pid not in type_party_data.get(pt, {}):
-            type_party_data[pt][pid]  # triggers defaultdict creation
-
-    def remarks(st):
-        return "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"
-
-    result = []
-    grand_bill = grand_pay = 0.0
-    serial = 1
-
-    for pt in sorted(type_party_data.keys()):
-        pt_bill = pt_pay = 0.0
-        individuals = []
-        for pid in sorted(type_party_data[pt].keys(), key=lambda x: party_name_map.get(x, "")):
-            rows = sorted(type_party_data[pt][pid], key=lambda r: r["site_name"])
-            sub_bill = round(sum(r["bill_total"] for r in rows), 2)
-            sub_pay  = round(sum(r["pay_total"]  for r in rows), 2)
-            sub_st   = round(sub_pay - sub_bill, 2)
-            enriched = []
-            for r in rows:
-                st = round(r["pay_total"] - r["bill_total"], 2)
-                enriched.append({"serial": serial, "site_id": r["site_id"],
-                    "site_name": r["site_name"], "bill_total": r["bill_total"],
-                    "pay_total": r["pay_total"], "status": st, "remarks": remarks(st)})
-                serial += 1
-            individuals.append({
-                "party_id": pid, "party_name": party_name_map.get(pid, pid),
-                "rows": enriched,
-                "subtotal": {"bill_total": sub_bill, "pay_total": sub_pay,
-                             "status": sub_st, "remarks": remarks(sub_st)},
-            })
-            pt_bill += sub_bill
-            pt_pay  += sub_pay
-        pt_st = round(pt_pay - pt_bill, 2)
-        result.append({
-            "party_type": pt, "individuals": individuals,
-            "type_subtotal": {"bill_total": round(pt_bill,2), "pay_total": round(pt_pay,2),
-                              "status": pt_st, "remarks": remarks(pt_st)},
-        })
-        grand_bill += pt_bill
-        grand_pay  += pt_pay
-
-    grand_st = round(grand_pay - grand_bill, 2)
-    return {
-        "period": {"from": df, "to": dt},
-        "party_types": result,
-        "grand_total": {"bill_total": round(grand_bill,2), "pay_total": round(grand_pay,2),
-                        "status": grand_st, "remarks": remarks(grand_st)},
-    }
+    """KPI #34: every party type except payable (supplier/contractor) types → individual → site."""
+    from current_status_comparisons import comparison, combine
+    data = await comparison(user, date_from, date_to, site_ids,
+                            exclude=await get_payable_party_types(user["company_id"]), keep_empty=True)
+    groups, serial = defaultdict(list), 1
+    for item in data["parties"]:
+        rows, serial = _serial_rows(item["rows"], serial)
+        groups[item["party"].get("party_type") or "other"].append({
+            "party_id": item["party"]["id"], "party_name": item["party"]["name"],
+            "rows": rows, "subtotal": item["subtotal"], "ledger_error": item.get("ledger_error")})
+    types = [{"party_type": pt, "individuals": inds, "type_subtotal": combine([i["subtotal"] for i in inds])}
+             for pt, inds in sorted(groups.items())]
+    return {**_comparison_meta(data), "party_types": types, "grand_total": data["grand_total"]}
 
 
-# ── Concurrent Supplier (KPI #36) ────────────────────────────────────────────
+async def _concurrent(user, date_from, date_to, site_ids, include, key, plural):
+    from current_status_comparisons import comparison
+    data = await comparison(user, date_from, date_to, site_ids, include=include)
+    out = [{"serial": i, f"{key}_id": item["party"]["id"], f"{key}_name": item["party"]["name"],
+            "party_type": item["party"].get("party_type") or "other", **item["subtotal"],
+            "site_breakdown": item["rows"], "ledger_error": item.get("ledger_error")} for i, item in enumerate(data["parties"], 1)]
+    out.sort(key=lambda x: (x["balance"], x["status"]))
+    chosen = set(s.strip() for s in (site_ids or "").split(",") if s.strip() and s.strip().lower() != "all")
+    selected = [s for s in data["all_sites"] if not chosen or s["id"] in chosen]
+    return {**_comparison_meta(data), "selected_sites": selected, "grand_total": data["grand_total"], plural: out}
+
 
 @router.get("/company/concurrent-suppliers")
 async def concurrent_suppliers(
@@ -2702,99 +2586,10 @@ async def concurrent_suppliers(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #36: Supplier-wise totals for selected sites, grand total at top."""
-    cid = user["company_id"]
-    now = datetime.now(timezone.utc)
-    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
-    df = date_from or fy_start
-    dt = date_to or now.strftime("%Y-%m-%d")
+    """KPI #35: Supplier-wise positions for selected sites, grand total at top."""
+    return await _concurrent(user, date_from, date_to, site_ids,
+                             await get_payable_party_types(user["company_id"]), "supplier", "suppliers")
 
-    all_sites = await db.sites.find(
-        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    active_ids = [s["id"] for s in all_sites]
-    site_name_map = {s["id"]: s["name"] for s in all_sites}
-
-    if site_ids and site_ids.strip().lower() not in ("all", ""):
-        sel_ids = [s.strip() for s in site_ids.split(",") if s.strip() and s.strip() in active_ids]
-    else:
-        sel_ids = list(active_ids)
-
-    # FIX C001: Dynamic payable types
-    _payable_types = await get_payable_party_types(cid)
-
-    sup_parties = await db.parties.find(
-        {"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"},
-        {"_id": 0, "id": 1, "name": 1}).to_list(2000)
-    sup_name_map = {s["id"]: s["name"] for s in sup_parties}
-
-    bills_pipe = [
-        {"$match": {
-            "company_id": cid, "party_type": {"$in": _payable_types},
-            "bill_type": {"$ne": "site_transfer_bill"},
-            "bill_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": sel_ids},
-        }},
-        {"$group": {"_id": {"sup": "$party_id", "site": "$site_id"},
-                    "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-    ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
-
-    pay_pipe = [
-        {"$match": {
-            "company_id": cid, "party_type": {"$in": _payable_types},
-            "payment_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": sel_ids},
-        }},
-        {"$group": {"_id": {"sup": "$party_id", "site": "$site_id"},
-                    "pay_total": {"$sum": "$amount"}}}
-    ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
-
-    merged: dict = defaultdict(lambda: defaultdict(lambda: {"bill": 0.0, "pay": 0.0}))
-    for b in bills_agg:
-        merged[b["_id"]["sup"]][b["_id"]["site"]]["bill"] += b["bill_total"]
-    for p in pay_agg:
-        merged[p["_id"]["sup"]][p["_id"]["site"]]["pay"]  += p["pay_total"]
-
-    def remarks(st):
-        return "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"
-
-    suppliers_out = []
-    grand_bill = grand_pay = 0.0
-    serial = 1
-
-    for sup_id in sorted(merged.keys(), key=lambda x: sup_name_map.get(x, "")):
-        site_data = merged[sup_id]
-        sub_bill = round(sum(v["bill"] for v in site_data.values()), 2)
-        sub_pay  = round(sum(v["pay"]  for v in site_data.values()), 2)
-        sub_st   = round(sub_pay - sub_bill, 2)
-        site_bd  = []
-        for sid in sorted(site_data.keys(), key=lambda x: site_name_map.get(x, x)):
-            b = round(site_data[sid]["bill"], 2)
-            p = round(site_data[sid]["pay"],  2)
-            site_bd.append({"site_id": sid, "site_name": site_name_map.get(sid, sid),
-                             "bill_total": b, "pay_total": p, "status": round(p-b,2), "remarks": remarks(round(p-b,2))})
-        suppliers_out.append({
-            "serial": serial, "supplier_id": sup_id,
-            "supplier_name": sup_name_map.get(sup_id, sup_id),
-            "bill_total": sub_bill, "pay_total": sub_pay, "status": sub_st,
-            "remarks": remarks(sub_st), "site_breakdown": site_bd,
-        })
-        grand_bill += sub_bill
-        grand_pay  += sub_pay
-        serial += 1
-
-    suppliers_out.sort(key=lambda x: x["status"])
-    grand_st = round(grand_pay - grand_bill, 2)
-    return {
-        "period": {"from": df, "to": dt},
-        "selected_sites": [{"id": s, "name": site_name_map.get(s, s)} for s in sel_ids],
-        "all_sites": [{"id": s["id"], "name": s["name"]} for s in all_sites],
-        "grand_total": {"bill_total": round(grand_bill,2), "pay_total": round(grand_pay,2),
-                        "status": grand_st, "remarks": remarks(grand_st)},
-        "suppliers": suppliers_out,
-    }
-
-
-# ── Concurrent Party (KPI #37) ───────────────────────────────────────────────
 
 @router.get("/company/concurrent-parties")
 async def concurrent_parties(
@@ -2803,94 +2598,8 @@ async def concurrent_parties(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #37: All parties (all types) active on selected sites."""
-    cid = user["company_id"]
-    now = datetime.now(timezone.utc)
-    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
-    df = date_from or fy_start
-    dt = date_to or now.strftime("%Y-%m-%d")
-
-    all_sites = await db.sites.find(
-        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    active_ids = [s["id"] for s in all_sites]
-    site_name_map = {s["id"]: s["name"] for s in all_sites}
-
-    if site_ids and site_ids.strip().lower() not in ("all", ""):
-        sel_ids = [s.strip() for s in site_ids.split(",") if s.strip() and s.strip() in active_ids]
-    else:
-        sel_ids = list(active_ids)
-
-    all_parties = await db.parties.find(
-        {"company_id": cid, "status": "active"},
-        {"_id": 0, "id": 1, "name": 1, "party_type": 1}).to_list(None)
-    party_map = {p["id"]: p for p in all_parties}
-
-    bills_pipe = [
-        {"$match": {
-            "company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
-            "bill_date": {"$gte": df, "$lte": dt}, "site_id": {"$in": sel_ids},
-        }},
-        {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                    "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-    ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
-
-    pay_pipe = [
-        {"$match": {
-            "company_id": cid, "payment_date": {"$gte": df, "$lte": dt},
-            "site_id": {"$in": sel_ids},
-        }},
-        {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                    "pay_total": {"$sum": "$amount"}}}
-    ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
-
-    merged: dict = defaultdict(lambda: defaultdict(lambda: {"bill": 0.0, "pay": 0.0}))
-    for b in bills_agg:
-        merged[b["_id"]["party"]][b["_id"]["site"]]["bill"] += b["bill_total"]
-    for p in pay_agg:
-        merged[p["_id"]["party"]][p["_id"]["site"]]["pay"]  += p["pay_total"]
-
-    def remarks(st):
-        return "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"
-
-    parties_out = []
-    grand_bill = grand_pay = 0.0
-    serial = 1
-
-    for pid in sorted(merged.keys(), key=lambda x: party_map.get(x, {}).get("name", "")):
-        site_data = merged[pid]
-        sub_bill = round(sum(v["bill"] for v in site_data.values()), 2)
-        sub_pay  = round(sum(v["pay"]  for v in site_data.values()), 2)
-        sub_st   = round(sub_pay - sub_bill, 2)
-        site_bd  = []
-        for sid in sorted(site_data.keys(), key=lambda x: site_name_map.get(x, x)):
-            b = round(site_data[sid]["bill"], 2)
-            p = round(site_data[sid]["pay"],  2)
-            site_bd.append({"site_id": sid, "site_name": site_name_map.get(sid, sid),
-                             "bill_total": b, "pay_total": p, "status": round(p-b,2), "remarks": remarks(round(p-b,2))})
-        p_info = party_map.get(pid, {})
-        parties_out.append({
-            "serial": serial, "party_id": pid,
-            "party_name": p_info.get("name", pid),
-            "party_type": p_info.get("party_type", "other"),
-            "bill_total": sub_bill, "pay_total": sub_pay, "status": sub_st,
-            "remarks": remarks(sub_st), "site_breakdown": site_bd,
-        })
-        grand_bill += sub_bill
-        grand_pay  += sub_pay
-        serial += 1
-
-    parties_out.sort(key=lambda x: x["status"])
-    grand_st = round(grand_pay - grand_bill, 2)
-    return {
-        "period": {"from": df, "to": dt},
-        "selected_sites": [{"id": s, "name": site_name_map.get(s, s)} for s in sel_ids],
-        "all_sites": [{"id": s["id"], "name": s["name"]} for s in all_sites],
-        "grand_total": {"bill_total": round(grand_bill,2), "pay_total": round(grand_pay,2),
-                        "status": grand_st, "remarks": remarks(grand_st)},
-        "parties": parties_out,
-    }
+    """KPI #36: All parties (all types) on selected sites."""
+    return await _concurrent(user, date_from, date_to, site_ids, None, "party", "parties")
 
 
 @router.get("/company/supplier-aggregate")
@@ -2900,136 +2609,17 @@ async def supplier_aggregate_report(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    """KPI #34: Supplier Aggregate — site-wise bills vs payments per supplier."""
-    cid = user["company_id"]
-    now = datetime.now(timezone.utc)
-    fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
-    df = date_from or fy_start
-    dt = date_to or now.strftime("%Y-%m-%d")
-    sites_filter = [s.strip() for s in site_ids.split(",") if s.strip()] if site_ids else None
-
-    # Active sites
-    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    active_ids = [s["id"] for s in all_sites]
-    if sites_filter:
-        active_ids = [s for s in active_ids if s in sites_filter]
-    site_name_map = {s["id"]: s["name"] for s in all_sites}
-
-    # FIX C001: Dynamic payable types
-    _payable_types = await get_payable_party_types(cid)
-
-    # All suppliers for this company
-    suppliers = await db.parties.find(
-        {"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"},
-        {"_id": 0, "id": 1, "name": 1}
-    ).to_list(2000)
-    sup_name_map = {s["id"]: s["name"] for s in suppliers}
-
-    # ── Bills aggregation by supplier + site (exclude transfer bills) ──
-    bills_pipe = [
-        {"$match": {
-            "company_id": cid,
-            "party_type": {"$in": _payable_types},
-            "bill_type": {"$ne": "site_transfer_bill"},
-            "bill_date": {"$gte": df, "$lte": dt},
-            "site_id": {"$in": active_ids},
-        }},
-        {"$group": {
-            "_id": {"sup": "$party_id", "site": "$site_id"},
-            "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}
-        }}
-    ]
-    bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
-
-    # ── Payments aggregation by supplier + site ──
-    pay_pipe = [
-        {"$match": {
-            "company_id": cid,
-            "party_type": {"$in": _payable_types},
-            "payment_date": {"$gte": df, "$lte": dt},
-            "site_id": {"$in": active_ids},
-        }},
-        {"$group": {
-            "_id": {"sup": "$party_id", "site": "$site_id"},
-            "pay_total": {"$sum": "$amount"}
-        }}
-    ]
-    pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
-
-    # ── Merge into (sup_id, site_id) dict ──
-    merged: dict = defaultdict(lambda: {"bill_total": 0.0, "pay_total": 0.0})
-    for b in bills_agg:
-        k = (b["_id"]["sup"], b["_id"]["site"])
-        merged[k]["bill_total"] += b["bill_total"]
-    for p in pay_agg:
-        k = (p["_id"]["sup"], p["_id"]["site"])
-        merged[k]["pay_total"] += p["pay_total"]
-
-    # ── Group by supplier ──
-    sup_map: dict = defaultdict(list)
-    for (sup_id, site_id), vals in merged.items():
-        name = sup_name_map.get(sup_id, "Unknown Supplier")
-        sup_map[sup_id].append({
-            "site_id": site_id,
-            "site_name": site_name_map.get(site_id, site_id),
-            "bill_total": round(vals["bill_total"], 2),
-            "pay_total":  round(vals["pay_total"],  2),
-        })
-
-    def remarks(status):
-        if status > 0: return "ADVANCE"
-        if status < 0: return "DUE"
-        return "SETTLED"
-
-    result = []
-    grand_bill = grand_pay = 0.0
-    serial = 1
-
-    for sup_id in sorted(sup_map.keys(), key=lambda x: sup_name_map.get(x, "")):
-        rows = sorted(sup_map[sup_id], key=lambda r: r["site_name"])
-        sub_bill = round(sum(r["bill_total"] for r in rows), 2)
-        sub_pay  = round(sum(r["pay_total"]  for r in rows), 2)
-        sub_st   = round(sub_pay - sub_bill, 2)
-
-        enriched = []
-        for r in rows:
-            st = round(r["pay_total"] - r["bill_total"], 2)
-            enriched.append({
-                "serial":      serial,
-                "site_id":     r["site_id"],
-                "site_name":   r["site_name"],
-                "bill_total":  r["bill_total"],
-                "pay_total":   r["pay_total"],
-                "status":      st,
-                "remarks":     remarks(st),
-            })
-            serial += 1
-
-        result.append({
-            "supplier_id":   sup_id,
-            "supplier_name": sup_name_map.get(sup_id, sup_id),
-            "rows":          enriched,
-            "subtotal": {
-                "bill_total": sub_bill,
-                "pay_total":  sub_pay,
-                "status":     sub_st,
-                "remarks":    remarks(sub_st),
-            },
-        })
-        grand_bill += sub_bill
-        grand_pay  += sub_pay
-
-    grand_st = round(grand_pay - grand_bill, 2)
-    return {
-        "period":     {"from": df, "to": dt},
-        "suppliers":  result,
-        "grand_total": {
-            "bill_total": round(grand_bill, 2),
-            "pay_total":  round(grand_pay,  2),
-            "status":     grand_st,
-            "remarks":    remarks(grand_st),
-        },
-    }
+    """KPI #33: Supplier → site positions with supplier subtotals and grand total."""
+    from current_status_comparisons import comparison
+    data = await comparison(user, date_from, date_to, site_ids,
+                            include=await get_payable_party_types(user["company_id"]))
+    suppliers, serial = [], 1
+    for item in data["parties"]:
+        rows, serial = _serial_rows(item["rows"], serial)
+        suppliers.append({"supplier_id": item["party"]["id"], "supplier_name": item["party"]["name"],
+                          "party_type": item["party"].get("party_type"), "rows": rows, "subtotal": item["subtotal"],
+                          "ledger_error": item.get("ledger_error")})
+    return {**_comparison_meta(data), "suppliers": suppliers, "grand_total": data["grand_total"]}
 
 
 # ── Report Catalog ──

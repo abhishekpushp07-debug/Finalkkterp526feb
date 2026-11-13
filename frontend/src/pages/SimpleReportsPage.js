@@ -240,7 +240,7 @@ const SimpleReportsPage = () => {
           sites={sites || []}
           selectedSites={filters.site_ids}
           onSitesChange={v => setFilters(f => ({...f, site_ids: v}))}
-          showParty={section?.id === 'people' || section?.id === 'payments'}
+          showParty={false}
           selectedParty={(filters.party_ids && filters.party_ids.length === 1) ? filters.party_ids[0] : ''}
           onPartyChange={v => setFilters(f => ({...f, party_ids: v ? [v] : []}))}
           partyLabel={section?.id === 'payments' ? 'Party / Supplier' : 'Party'}

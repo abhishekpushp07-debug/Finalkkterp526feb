@@ -7,9 +7,8 @@ from supplier_settlement import money
 from party_ledger_rows import effect, master_opening_rows, statement
 
 
-async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None, limit=500, page=1):
-    validate_period(date_from, date_to)
-    src = await supplier_sources(user, date_from, date_to or "9999-12-31", site_ids, party_ids=[party["id"]], party_types=[party["party_type"]])
+def trade_rows(party, src):
+    """Dated ledger rows for one party from already-loaded sources (shared with Current Status comparisons)."""
     rows, carry, warnings = master_opening_rows(party, src["scope_ids"])
     bills = {bill["id"]: bill for bill in src["bills"]}
     for bill in bills.values():
@@ -37,6 +36,13 @@ async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None,
                          description, effect_amount=event["amount"], event_id=event["id"], recorded_at=event.get("created_at"))
             row["row_id"] = f"{kind}:{event['id']}"
             rows.append(row)
+    return rows, carry, warnings
+
+
+async def trade_ledger(user, party, date_from=None, date_to=None, site_ids=None, limit=500, page=1):
+    validate_period(date_from, date_to)
+    src = await supplier_sources(user, date_from, date_to or "9999-12-31", site_ids, party_ids=[party["id"]], party_types=[party["party_type"]])
+    rows, carry, warnings = trade_rows(party, src)
     positions = list(snapshot(src, await bill_positions(user["company_id"], src["bills"], src["end"]), src["end"]).values())
     period_payments = [p for p in src["payments"] if not date_from or p["payment_date"] >= date_from]
     extra = {"cash_paid_net": money(sum(p["amount"] for p in period_payments)),

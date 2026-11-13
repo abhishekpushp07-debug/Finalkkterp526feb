@@ -7,6 +7,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Loader2 } from 'lucide-react';
 import axios from 'axios';
+import { fmt, sumPositions, PosHeader, PosCells, FinalSummary, PositionDrill, IncompleteNote, exportPositions, POS_GRID, POS_MIN_WIDTH } from './positionParts';
 
 const API = '';
 const authAxios = () => {
@@ -15,12 +16,6 @@ const authAxios = () => {
   return a;
 };
 
-const fmt = v => {
-  if (v === null || v === undefined) return '₹0';
-  if (v === 0) return '₹0';
-  const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
-  return v < 0 ? `-₹${abs}` : `₹${abs}`;
-};
 
 // ═══ EXPORT UTILITIES ═══════════════════════════════════════════════════════
 import * as XLSX from 'xlsx';
@@ -129,12 +124,6 @@ const PARTY_TYPE_STYLES = {
 };
 const getPTStyle = pt => PARTY_TYPE_STYLES[pt?.toLowerCase()] || PARTY_TYPE_STYLES.default;
 
-const RemarksTagC = ({ r }) => {
-  const m = { DUE: ['#fef2f2','#dc2626','#fecaca'], ADVANCE: ['#f0fdf4','#059669','#bbf7d0'], SETTLED: ['#f8fafc','#64748b','#e2e8f0'] };
-  const [bg, txt, bdr] = m[r] || m.SETTLED;
-  return <span style={{ fontSize: 9, fontWeight: 800, padding: '2px 7px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.06em' }}>{r}</span>;
-};
-
 const SiteFilterBar = ({ allSites, selSites, toggleSite, selectAll }) => (
   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '10px 14px', background: 'rgba(255,255,255,0.08)', borderRadius: 10, marginBottom: 10 }}>
     <button onClick={selectAll} style={{ fontSize: 9, fontWeight: 800, padding: '4px 10px', borderRadius: 20, border: '1px solid rgba(255,255,255,0.4)', background: selSites.length === 0 ? 'rgba(255,255,255,0.3)' : 'transparent', color: '#fff', cursor: 'pointer', letterSpacing: '0.07em' }}>ALL</button>
@@ -143,57 +132,6 @@ const SiteFilterBar = ({ allSites, selSites, toggleSite, selectAll }) => (
     ))}
   </div>
 );
-
-const ConcTableHdr = ({ color }) => (
-  <div style={{ background: color, padding: '8px 14px', display: 'grid', gridTemplateColumns: '30px 1fr 105px 105px 105px 70px', gap: 2, borderRadius: 10, marginBottom: 8 }}>
-    {['#','Name / Site','Bill Value','Paid','Status','Remark'].map((h,i) => (
-      <p key={i} style={{ fontSize: 9, fontWeight: 800, color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: 0, textAlign: i>1&&i<5?'right':'left', padding: '0 3px' }}>{h}</p>
-    ))}
-  </div>
-);
-
-const GrandBanner = ({ gt, color, title }) => (
-  <div style={{ borderRadius: 14, overflow: 'hidden', border: `2px solid ${color}`, marginBottom: 12 }}>
-    <div style={{ background: color, padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <p style={{ fontSize: 11, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.1em' }}>{title}</p>
-    </div>
-    <div style={{ background: '#f8fafc', padding: '12px 16px', display: 'grid', gridTemplateColumns: '1fr 110px 110px 110px 70px', gap: 2, alignItems: 'center' }}>
-      <p style={{ fontSize: 11, fontWeight: 700, color: '#64748b', margin: 0 }}>All · All Sites</p>
-      <p style={{ fontSize: 13, fontWeight: 900, color: '#7c3aed', margin: 0, textAlign: 'right' }}>{fmt(gt.bill_total)}</p>
-      <p style={{ fontSize: 13, fontWeight: 900, color: '#0891b2', margin: 0, textAlign: 'right' }}>{fmt(gt.pay_total)}</p>
-      <p style={{ fontSize: 14, fontWeight: 900, color: gt.status<0?'#dc2626':gt.status>0?'#059669':'#64748b', margin: 0, textAlign: 'right' }}>{fmt(gt.status)}</p>
-      <div style={{ textAlign: 'center' }}><RemarksTagC r={gt.remarks} /></div>
-    </div>
-  </div>
-);
-
-const DrillPanel = ({ drill, onClose, color, titleKey, typeKey }) => {
-  if (!drill) return null;
-  return (
-    <div style={{ position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)' }}>
-        <div style={{ padding:'14px 20px 12px',background:'linear-gradient(135deg,#f0fdfa,#ccfbf1)',borderBottom:'1px solid #ccfbf1',display:'flex',justifyContent:'space-between',alignItems:'flex-start' }}>
-          <div>
-            <p style={{ fontSize:13,fontWeight:900,color,margin:'0 0 2px' }}>{drill[titleKey]}</p>
-            {typeKey && <span style={{ fontSize:9,fontWeight:800,padding:'1px 7px',borderRadius:12,background:`${color}18`,color,textTransform:'uppercase' }}>{drill[typeKey]}</span>}
-          </div>
-          <button onClick={onClose} style={{ padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer' }}><X style={{ width:14,height:14,color:'#64748b' }}/></button>
-        </div>
-        <div style={{ overflowY:'auto',padding:16 }}>
-          {[['Total Bill Value',fmt(drill.bill_total),'#7c3aed'],['Total Payments',fmt(drill.pay_total),'#0891b2'],['Status',fmt(drill.status),drill.status<0?'#dc2626':'#059669'],['Remark',drill.remarks,drill.remarks==='DUE'?'#dc2626':'#059669']].map(([l,v,c],i)=>(
-            <div key={i} style={{ display:'flex',justifyContent:'space-between',padding:'9px 12px',borderRadius:10,background:i%2===0?'#f8fafc':'#fff',marginBottom:5 }}>
-              <p style={{ fontSize:11,color:'#64748b',fontWeight:600,margin:0 }}>{l}</p><p style={{ fontSize:12,fontWeight:800,color:c,margin:0 }}>{v}</p>
-            </div>
-          ))}
-          <div style={{ padding:'10px 12px',borderRadius:10,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:6 }}>
-            <p style={{ fontSize:10,color,fontWeight:700,margin:'0 0 4px',textTransform:'uppercase',letterSpacing:'0.08em' }}>Reconciliation</p>
-            <p style={{ fontFamily:'monospace',fontSize:11,color:'#475569',margin:0 }}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 const useConcurrentData = (endpoint, period) => {
   const [data, setData] = useState(null);
@@ -347,10 +285,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
       if (selSites.length === 0) return s;
       const filteredRows = s.rows.filter(r => selSites.includes(r.site_id));
       if (filteredRows.length === 0) return null;
-      const sub = { bill_total: filteredRows.reduce((a, r) => a + r.bill_total, 0), pay_total: filteredRows.reduce((a, r) => a + r.pay_total, 0), status: 0, remarks: '' };
-      sub.status = sub.pay_total - sub.bill_total;
-      sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
-      return { ...s, rows: filteredRows, subtotal: sub };
+      return { ...s, rows: filteredRows, subtotal: sumPositions(filteredRows) };
     })
     .filter(Boolean);
 
@@ -387,7 +322,7 @@ export const SupplierAggModal = ({ onClose, period }) => {
           </div>
 
           {/* Date range row */}
-          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
             <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
@@ -395,9 +330,9 @@ export const SupplierAggModal = ({ onClose, period }) => {
           </div>
 
           {/* Search + Dropdowns row */}
-          <div style={{display:'flex',gap:6,marginBottom:6}}>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:6}}>
             {/* Search */}
-            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search supplier…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
@@ -473,104 +408,50 @@ export const SupplierAggModal = ({ onClose, period }) => {
         </div>
 
         {/* ── SCROLLABLE BODY ── */}
-        <div style={{flex:1,overflowY:'auto'}}>
+        <div style={{flex:1,overflow:'auto'}}>
           {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:'#0f766e',animation:'spin 1s linear infinite'}}/></div>}
-          {!loading&&data&&(
-            <div style={{padding:'10px 14px'}}>
-              {/* Grand Total — RIGHT AT TOP (dynamic based on filters) */}
-              {(()=>{
-                const gt_bill = filtered.reduce((a,s) => a + s.subtotal.bill_total, 0);
-                const gt_pay = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
-                const gt_status = gt_pay - gt_bill;
-                const gt_remarks = gt_status < 0 ? 'DUE' : gt_status > 0 ? 'ADVANCE' : 'SETTLED';
-                return (
-                <div style={{borderRadius:12,overflow:'hidden',border:'2px solid #0f766e',marginBottom:12}}>
-                  <div style={{background:'#0f766e',padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f0fdfa'}}>
-                    <p style={{fontSize:10,fontWeight:800,color:'#0f766e',margin:0}}>All Selected Suppliers · All Selected Sites</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(gt_bill)}</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(gt_pay)}</p>
-                    <p style={{fontSize:12,fontWeight:900,color:gt_status<0?'#dc2626':gt_status>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(gt_status)}</p>
-                    <div style={{textAlign:'center'}}><RTag r={gt_remarks}/></div>
-                  </div>
+          {!loading&&!data&&<p data-testid="supplier-agg-error" style={{textAlign:'center',color:'#dc2626',fontSize:12,padding:28}}>Report could not load. Narrow the sites or dates and try again.</p>}
+          {!loading&&data&&(()=>{
+            const gt = sumPositions(filtered.map(s => s.subtotal));
+            const groups = filtered.map(sup => ({ title: sup.supplier_name, rows: sup.rows.map(r => ({ a: '', b: r.site_name, pos: r })), subtotal: { a: `${sup.supplier_name} Subtotal`, pos: sup.subtotal } }));
+            const opts = { filename: 'concurrent_supplier_report', title: 'Concurrent Supplier Report', period: data.period, cols: ['Supplier', 'Site'] };
+            return (
+            <div style={{padding:'10px 14px',minWidth:POS_MIN_WIDTH}}>
+              <div data-testid="supplier-agg-grand-total" style={{borderRadius:12,overflow:'hidden',border:'2px solid #0f766e',marginBottom:12}}>
+                <div style={{background:'#0f766e',padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
+                <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#f0fdfa'}}>
+                  <div/>
+                  <p style={{fontSize:10,fontWeight:800,color:'#0f766e',margin:0,padding:'0 4px'}}>All Selected Suppliers · All Selected Sites</p>
+                  <PosCells pos={gt} testId="supplier-agg-grand" size={11}/>
                 </div>
-                );
-              })()}
-
-              {/* Export buttons */}
-              <ExportBar
-                onPDF={() => {
-                  const d = [];
-                  d.push({ type: 'colheader', values: ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'] });
-                  filtered.forEach(sup => {
-                    d.push({ type: 'supplier_header', values: [sup.supplier_name, `${sup.rows.length} site(s)`, '', '', '', ''] });
-                    sup.rows.forEach(r => d.push({ type: 'row', values: ['', r.site_name, fmtPlain(r.bill_total), fmtPlain(r.pay_total), fmtPlain(r.status), r.remarks] }));
-                    d.push({ type: 'subtotal', values: [sup.supplier_name + ' Subtotal', '', fmtPlain(sup.subtotal.bill_total), fmtPlain(sup.subtotal.pay_total), fmtPlain(sup.subtotal.status), sup.subtotal.remarks] });
-                  });
-                  const gt_b = filtered.reduce((a,s) => a + s.subtotal.bill_total, 0);
-                  const gt_p = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
-                  const gt_s = gt_p - gt_b;
-                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportPDF(d, 'concurrent_supplier_report', 'Concurrent Supplier Report', `${dateFrom} to ${dateTo}`);
-                }}
-                onExcel={() => {
-                  const d = [];
-                  d.push({ type: 'colheader', values: ['Supplier', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'] });
-                  filtered.forEach(sup => {
-                    d.push({ type: 'supplier_header', values: [sup.supplier_name, `${sup.rows.length} site(s)`, '', '', '', ''] });
-                    sup.rows.forEach(r => d.push({ type: 'row', values: ['', r.site_name, r.bill_total, r.pay_total, r.status, r.remarks] }));
-                    d.push({ type: 'subtotal', values: [sup.supplier_name + ' Subtotal', '', sup.subtotal.bill_total, sup.subtotal.pay_total, sup.subtotal.status, sup.subtotal.remarks] });
-                  });
-                  const gt_b = filtered.reduce((a,s) => a + s.subtotal.bill_total, 0);
-                  const gt_p = filtered.reduce((a,s) => a + s.subtotal.pay_total, 0);
-                  const gt_s = gt_p - gt_b;
-                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportExcel(d, 'concurrent_supplier_report');
-                }}
-              />
-
-              {/* Column header - #33 */}
-              <div style={{position:'sticky',top:0,zIndex:10,background:'#0f766e',borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
-                {['#','Supplier / Site','Bill Value','Paid','Status','Remark'].map((h,i)=>(
-                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
-                ))}
+                <FinalSummary pos={gt} period={data.period} testId="supplier-agg-final"/>
               </div>
-
+              <ExportBar onPDF={() => exportPositions('pdf', groups, gt, opts)} onExcel={() => exportPositions('excel', groups, gt, opts)}/>
+              <PosHeader color="#0f766e" name="Supplier / Site" testId="supplier-agg-header"/>
               {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No suppliers found</p>}
-
               {filtered.map(sup=>{
                 const isOpen = expanded[sup.supplier_id] === true;
                 return (
-                <div key={sup.supplier_id} style={{marginBottom:8}}>
+                <div key={sup.supplier_id} data-testid={`supplier-agg-supplier-${sup.supplier_id}`} style={{marginBottom:8}}>
                   <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:'8px 8px 0 0',padding:'7px 12px',display:'flex',alignItems:'center',gap:7}}>
                     <div style={{width:22,height:22,borderRadius:6,background:'#0f766e',display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:900,color:'#fff',flexShrink:0}}>{sup.supplier_name.charAt(0).toUpperCase()}</div>
-                    <p style={{fontSize:11,fontWeight:800,color:'#0f766e',margin:0,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{sup.supplier_name}</p>
+                    <p style={{fontSize:11,fontWeight:800,color:'#0f766e',margin:0,flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{sup.supplier_name} <span style={{fontSize:8,fontWeight:700,color:'#64748b',textTransform:'uppercase'}}>{(sup.party_type||'').replace('_',' ')}</span></p>
                     <button onClick={()=>setExpanded(p=>({...p,[sup.supplier_id]:!isOpen}))} style={{fontSize:9,fontWeight:700,padding:'3px 10px',borderRadius:14,border:'1px solid #0f766e',background:isOpen?'#0f766e':'transparent',color:isOpen?'#fff':'#0f766e',cursor:'pointer'}}>
                       {isOpen ? '▲ Hide' : `▼ ${sup.rows.length} Sites`}
                     </button>
                   </div>
-
-                  {/* Subtotal — always visible */}
-                  <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',border:'1px solid #e2e8f0',borderTop:'none',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
+                  <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',border:'1px solid #e2e8f0',borderTop:'none',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
                     <div style={{fontSize:8,color:'#059669',padding:'0 4px'}}>∑</div>
                     <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>Subtotal</p></div>
-                    <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(sup.subtotal.bill_total)}</div>
-                    <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(sup.subtotal.pay_total)}</div>
-                    <div style={{fontSize:10,fontWeight:800,color:sup.subtotal.status<0?'#dc2626':sup.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(sup.subtotal.status)}</div>
-                    <div style={{padding:'0 4px'}}><RTag r={sup.subtotal.remarks}/></div>
+                    <PosCells pos={sup.subtotal} testId={`supplier-agg-subtotal-${sup.supplier_id}`}/>
                   </div>
-
-                  {/* Site rows — only when expanded */}
                   {isOpen && (
                     <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
                       {sup.rows.map((row,ri)=>(
-                        <div key={row.site_id} onClick={()=>setDrill({supplierName:sup.supplier_name,...row})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<sup.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
+                        <div key={row.site_id||'unassigned'} onClick={()=>setDrill({supplierName:sup.supplier_name,...row})} style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',cursor:'pointer',background:ri%2===0?'#fff':'#fafafa',borderBottom:ri<sup.rows.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':'#fafafa'}>
                           <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{row.serial}</div>
                           <div style={{padding:'0 4px'}}><p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{row.site_name}</p></div>
-                          <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(row.bill_total)}</div>
-                          <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(row.pay_total)}</div>
-                          <div style={{fontSize:10,fontWeight:800,color:row.status<0?'#dc2626':row.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(row.status)}</div>
-                          <div style={{padding:'0 4px'}}><RTag r={row.remarks}/></div>
+                          <PosCells pos={row} testId={`supplier-agg-row-${row.serial}`}/>
                         </div>
                       ))}
                     </div>
@@ -578,32 +459,13 @@ export const SupplierAggModal = ({ onClose, period }) => {
                 </div>
                 );
               })}
-              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes internal transfers</p>
+              <p style={{textAlign:'center',fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Paid − Bill · Balance till end = party ledger closing · Excludes internal transfers</p>
             </div>
-          )}
+            );
+          })()}
         </div>
       </div>
-      {drill&&(
-        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
-            <div style={{padding:'12px 16px 10px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderBottom:'1px solid #d1fae5',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
-              <div><p style={{fontSize:11,fontWeight:800,color:'#0f766e',margin:'0 0 2px'}}>{drill.supplierName}</p><p style={{fontSize:9,color:'#64748b',margin:0}}>{drill.site_name} · Row #{drill.serial}</p></div>
-              <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:6,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
-            </div>
-            <div style={{overflowY:'auto',padding:14}}>
-              {[{l:'Supplier',v:drill.supplierName,c:'#0f766e'},{l:'Site',v:drill.site_name,c:'#475569'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
-                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
-                  <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
-                </div>
-              ))}
-              <div style={{padding:'8px 10px',borderRadius:8,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:4}}>
-                <p style={{fontSize:9,color:'#0f766e',fontWeight:700,margin:'0 0 3px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
-                <p style={{fontFamily:'monospace',fontSize:10,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {drill&&<PositionDrill title={drill.supplierName} subtitle={`${drill.site_name} · Row #${drill.serial}`} pos={drill} period={data?.period} color="#0f766e" onClose={()=>setDrill(null)}/>}
     </div>
   );
 };
@@ -667,17 +529,11 @@ export const PartyAggModal = ({ onClose, period }) => {
           if (selSites.length === 0) return ind;
           const filtRows = ind.rows.filter(r => selSites.includes(r.site_id));
           if (filtRows.length === 0) return null;
-          const sub = { bill_total: filtRows.reduce((a,r) => a + r.bill_total, 0), pay_total: filtRows.reduce((a,r) => a + r.pay_total, 0), status: 0, remarks: '' };
-          sub.status = sub.pay_total - sub.bill_total;
-          sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
-          return { ...ind, rows: filtRows, subtotal: sub };
+          return { ...ind, rows: filtRows, subtotal: sumPositions(filtRows) };
         })
         .filter(Boolean);
       if (filtInds.length === 0) return null;
-      const sub = { bill_total: filtInds.reduce((a, i) => a + i.subtotal.bill_total, 0), pay_total: filtInds.reduce((a, i) => a + i.subtotal.pay_total, 0), status: 0, remarks: '' };
-      sub.status = sub.pay_total - sub.bill_total;
-      sub.remarks = sub.status < 0 ? 'DUE' : sub.status > 0 ? 'ADVANCE' : 'SETTLED';
-      return { ...pt, individuals: filtInds, type_subtotal: sub };
+      return { ...pt, individuals: filtInds, type_subtotal: sumPositions(filtInds.map(i => i.subtotal)) };
     })
     .filter(Boolean);
 
@@ -710,7 +566,7 @@ export const PartyAggModal = ({ onClose, period }) => {
           </div>
 
           {/* Date range */}
-          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
             <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
@@ -718,8 +574,8 @@ export const PartyAggModal = ({ onClose, period }) => {
           </div>
 
           {/* Search + Party Type dropdown */}
-          <div style={{display:'flex',gap:6}}>
-            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search individual…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
@@ -807,78 +663,33 @@ export const PartyAggModal = ({ onClose, period }) => {
         </div>
 
         {/* BODY */}
-        <div style={{flex:1,overflowY:'auto'}}>
+        <div style={{flex:1,overflow:'auto'}}>
           {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
-          {!loading&&data&&(
-            <div style={{padding:'10px 14px'}}>
-              {/* Dynamic Grand Total */}
-              {(()=>{
-                const gt_b = filteredTypes.reduce((a,t) => a + t.type_subtotal.bill_total, 0);
-                const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
-                const gt_s = gt_p - gt_b;
-                const gt_r = gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED';
-                return (
-                <div style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
-                  <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f5f3ff'}}>
-                    <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0}}>All Selected Types · All Individuals</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(gt_b)}</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(gt_p)}</p>
-                    <p style={{fontSize:12,fontWeight:900,color:gt_s<0?'#dc2626':gt_s>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(gt_s)}</p>
-                    <div style={{textAlign:'center'}}><RTag r={gt_r}/></div>
-                  </div>
+          {!loading&&!data&&<p data-testid="party-agg-error" style={{textAlign:'center',color:'#dc2626',fontSize:12,padding:28}}>Report could not load. Narrow the sites or dates and try again.</p>}
+          {!loading&&data&&(()=>{
+            const gt = sumPositions(filteredTypes.map(t => t.type_subtotal));
+            const groups = filteredTypes.map(pt => ({ title: `${pt.party_type} (${pt.individuals.length})`, rows: pt.individuals.map(ind => ({ a: '', b: ind.party_name, pos: ind.subtotal })), subtotal: { a: `${pt.party_type} Total`, pos: pt.type_subtotal } }));
+            const opts = { filename: 'concurrent_party_report', title: 'Concurrent Party (Except Suppliers)', period: data.period, cols: ['Party Type', 'Individual'] };
+            return (
+            <div style={{padding:'10px 14px',minWidth:POS_MIN_WIDTH}}>
+              <IncompleteNote list={data.incomplete_parties} testId="party-agg-incomplete"/>
+              <div data-testid="party-agg-grand-total" style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
+                <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
+                <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#f5f3ff'}}>
+                  <div/>
+                  <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0,padding:'0 4px'}}>All Selected Types · All Individuals</p>
+                  <PosCells pos={gt} testId="party-agg-grand" size={11}/>
                 </div>
-                );
-              })()}
-
-              {/* Export */}
-              <ExportBar
-                onPDF={() => {
-                  const d = [];
-                  d.push({ type: 'colheader', values: ['Party Type', 'Individual', 'Bill Value', 'Paid', 'Status', 'Remark'] });
-                  filteredTypes.forEach(pt => {
-                    const pts = getPTStyle(pt.party_type);
-                    d.push({ type: 'site_header', values: [`${pts.icon} ${pt.party_type}`, `${pt.individuals.length} individual(s)`, '', '', '', ''] });
-                    pt.individuals.forEach(ind => d.push({ type: 'row', values: ['', ind.party_name, fmtPlain(ind.subtotal.bill_total), fmtPlain(ind.subtotal.pay_total), fmtPlain(ind.subtotal.status), ind.subtotal.remarks] }));
-                    d.push({ type: 'subtotal', values: [`${pt.party_type} Total`, '', fmtPlain(pt.type_subtotal.bill_total), fmtPlain(pt.type_subtotal.pay_total), fmtPlain(pt.type_subtotal.status), pt.type_subtotal.remarks] });
-                  });
-                  const gt_b = filteredTypes.reduce((a,t) => a + t.type_subtotal.bill_total, 0);
-                  const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
-                  const gt_s = gt_p - gt_b;
-                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportPDF(d, 'concurrent_party_report', 'Concurrent Party (Except Suppliers)', `${dateFrom} to ${dateTo}`);
-                }}
-                onExcel={() => {
-                  const d = [];
-                  d.push({ type: 'colheader', values: ['Party Type', 'Individual', 'Bill Value', 'Paid', 'Status', 'Remark'] });
-                  filteredTypes.forEach(pt => {
-                    d.push({ type: 'site_header', values: [pt.party_type, `${pt.individuals.length} individual(s)`, '', '', '', ''] });
-                    pt.individuals.forEach(ind => d.push({ type: 'row', values: ['', ind.party_name, ind.subtotal.bill_total, ind.subtotal.pay_total, ind.subtotal.status, ind.subtotal.remarks] }));
-                    d.push({ type: 'subtotal', values: [`${pt.party_type} Total`, '', pt.type_subtotal.bill_total, pt.type_subtotal.pay_total, pt.type_subtotal.status, pt.type_subtotal.remarks] });
-                  });
-                  const gt_b = filteredTypes.reduce((a,t) => a + t.type_subtotal.bill_total, 0);
-                  const gt_p = filteredTypes.reduce((a,t) => a + t.type_subtotal.pay_total, 0);
-                  const gt_s = gt_p - gt_b;
-                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportExcel(d, 'concurrent_party_report');
-                }}
-              />
-
-              {/* Column header */}
-              <div style={{position:'sticky',top:0,zIndex:10,background:COLOR,borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
-                {['#','Individual','Bill Value','Paid','Status','Remark'].map((h,i)=>(
-                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
-                ))}
+                <FinalSummary pos={gt} period={data.period} testId="party-agg-final"/>
               </div>
-
+              <ExportBar onPDF={() => exportPositions('pdf', groups, gt, opts)} onExcel={() => exportPositions('excel', groups, gt, opts)}/>
+              <PosHeader color={COLOR} name="Individual" testId="party-agg-header"/>
               {filteredTypes.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No matching parties</p>}
-
               {filteredTypes.map(ptData => {
                 const pts = getPTStyle(ptData.party_type);
                 const isOpen = expanded[ptData.party_type] === true;
                 return (
-                <div key={ptData.party_type} style={{marginBottom:10}}>
-                  {/* Party Type header */}
+                <div key={ptData.party_type} data-testid={`party-agg-type-${ptData.party_type}`} style={{marginBottom:10}}>
                   <div style={{background:pts.bg,border:`1.5px solid ${pts.border}`,borderRadius:'8px 8px 0 0',padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
                     <span style={{fontSize:14}}>{pts.icon}</span>
                     <p style={{fontSize:12,fontWeight:800,color:pts.color,margin:0,flex:1,textTransform:'capitalize'}}>{ptData.party_type}</p>
@@ -886,31 +697,24 @@ export const PartyAggModal = ({ onClose, period }) => {
                       {isOpen ? '▲ Hide' : `▼ ${ptData.individuals.length} Individuals`}
                     </button>
                   </div>
-
-                  {/* Type subtotal — always visible */}
-                  <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:pts.bg,border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
+                  <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',background:pts.bg,border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
                     <div style={{fontSize:8,color:pts.color,padding:'0 4px'}}>∑</div>
                     <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:pts.color,margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>{ptData.party_type} Total</p></div>
-                    <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.bill_total)}</div>
-                    <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.pay_total)}</div>
-                    <div style={{fontSize:10,fontWeight:800,color:ptData.type_subtotal.status<0?'#dc2626':ptData.type_subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(ptData.type_subtotal.status)}</div>
-                    <div style={{padding:'0 4px'}}><RTag r={ptData.type_subtotal.remarks}/></div>
+                    <PosCells pos={ptData.type_subtotal} testId={`party-agg-type-total-${ptData.party_type}`}/>
                   </div>
-
-                  {/* Individuals — only when expanded */}
                   {isOpen && (
                     <div style={{border:`1px solid ${pts.border}`,borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
                       {ptData.individuals.map((ind, ii) => (
-                        <div key={ind.party_id} onClick={()=>setDrill({partyName:ind.party_name,partyType:ptData.party_type,...ind.subtotal})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',cursor:'pointer',background:ii%2===0?'#fff':'#fafafa',borderBottom:ii<ptData.individuals.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background=ii%2===0?'#fff':'#fafafa'}>
+                        <div key={ind.party_id} onClick={()=>setDrill({partyName:ind.party_name,partyType:ptData.party_type,...ind.subtotal})} style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',cursor:'pointer',background:ii%2===0?'#fff':'#fafafa',borderBottom:ii<ptData.individuals.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background=ii%2===0?'#fff':'#fafafa'}>
                           <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{ii+1}</div>
                           <div style={{padding:'0 4px',display:'flex',alignItems:'center',gap:6}}>
                             <div style={{width:20,height:20,borderRadius:5,background:pts.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:9,fontWeight:900,color:'#fff',flexShrink:0}}>{ind.party_name.charAt(0).toUpperCase()}</div>
-                            <p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{ind.party_name}</p>
+                            <div>
+                              <p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{ind.party_name}</p>
+                              {ind.ledger_error&&<p data-testid={`party-agg-ledger-error-${ind.party_id}`} style={{fontSize:8,color:'#dc2626',margin:0,fontWeight:700}}>Ledger error: {ind.ledger_error}</p>}
+                            </div>
                           </div>
-                          <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.bill_total)}</div>
-                          <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.pay_total)}</div>
-                          <div style={{fontSize:10,fontWeight:800,color:ind.subtotal.status<0?'#dc2626':ind.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(ind.subtotal.status)}</div>
-                          <div style={{padding:'0 4px'}}><RTag r={ind.subtotal.remarks}/></div>
+                          <PosCells pos={ind.subtotal} testId={`party-agg-ind-${ind.party_id}`}/>
                         </div>
                       ))}
                     </div>
@@ -918,32 +722,13 @@ export const PartyAggModal = ({ onClose, period }) => {
                 </div>
                 );
               })}
-              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes site-to-site transfers</p>
+              <p style={{textAlign:'center',fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Paid − Bill · Lender: loan principal + interest vs repayments · Staff: salary earned vs salary paid + advance</p>
             </div>
-          )}
+            );
+          })()}
         </div>
       </div>
-
-      {/* Drill panel */}
-      {drill&&(
-        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
-            {(()=>{const dpts=getPTStyle(drill.partyType);return(<>
-              <div style={{padding:'12px 16px 10px',background:dpts.bg,borderBottom:`1px solid ${dpts.border}`,display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
-                <div><p style={{fontSize:9,fontWeight:700,color:dpts.color,margin:'0 0 2px',textTransform:'capitalize'}}>{dpts.icon} {drill.partyType}</p><p style={{fontSize:11,fontWeight:800,color:'#0f172a',margin:0}}>{drill.partyName}</p></div>
-                <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:'50%',background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
-              </div>
-              <div style={{overflowY:'auto',padding:14}}>
-                {[{l:'Party Type',v:drill.partyType,c:dpts.color},{l:'Individual',v:drill.partyName,c:'#0f172a'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
-                  <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
-                    <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0,textTransform:'capitalize'}}>{item.v}</p>
-                  </div>
-                ))}
-              </div>
-            </>);})()}
-          </div>
-        </div>
-      )}
+      {drill&&<PositionDrill title={drill.partyName} subtitle={drill.partyType} pos={drill} period={data?.period} color={COLOR} onClose={()=>setDrill(null)}/>}
     </div>
   );
 };
@@ -976,7 +761,8 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
   useEffect(() => { fetchData(dateFrom, dateTo); }, [fetchData, dateFrom, dateTo]);
 
   // Pivot: supplier→site_breakdown to site→suppliers
-  const allSitesList = data?.all_sites || [];
+  const hasUnassigned = (data?.suppliers || []).some(s => (s.site_breakdown || []).some(sb => !sb.site_id));
+  const allSitesList = [...(data?.all_sites || []), ...(hasUnassigned ? [{ id: null, name: 'Unassigned' }] : [])];
   const allSuppliersList = (data?.suppliers || []).map(s => ({ id: s.supplier_id, name: s.supplier_name }));
 
   const siteGroups = (allSitesList)
@@ -990,13 +776,10 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
         })
         .map(sup => {
           const sb = (sup.site_breakdown || []).find(sb => sb.site_id === site.id);
-          return { supplier_id: sup.supplier_id, supplier_name: sup.supplier_name, bill_total: sb?.bill_total || 0, pay_total: sb?.pay_total || 0, status: sb?.status || 0, remarks: sb?.remarks || 'SETTLED' };
+          return { ...sb, supplier_id: sup.supplier_id, supplier_name: sup.supplier_name };
         });
       if (suppliers.length === 0) return null;
-      const subtotal = { bill_total: suppliers.reduce((a, s) => a + s.bill_total, 0), pay_total: suppliers.reduce((a, s) => a + s.pay_total, 0), status: 0, remarks: '' };
-      subtotal.status = subtotal.pay_total - subtotal.bill_total;
-      subtotal.remarks = subtotal.status < 0 ? 'DUE' : subtotal.status > 0 ? 'ADVANCE' : 'SETTLED';
-      return { ...site, suppliers, subtotal };
+      return { ...site, suppliers, subtotal: sumPositions(suppliers) };
     })
     .filter(Boolean);
 
@@ -1028,7 +811,7 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
           </div>
 
           {/* Date range */}
-          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8}}>
+          <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:8,flexWrap:'wrap'}}>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>FROM</span>
             <input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{fontSize:10,fontWeight:600,padding:'4px 8px',borderRadius:6,border:'1px solid rgba(255,255,255,0.25)',background:'rgba(255,255,255,0.12)',color:'#fff',outline:'none',colorScheme:'dark'}}/>
             <span style={{fontSize:9,fontWeight:700,color:'rgba(255,255,255,0.5)',letterSpacing:'0.05em'}}>TO</span>
@@ -1036,8 +819,8 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
           </div>
 
           {/* Search + Dropdowns */}
-          <div style={{display:'flex',gap:6,marginBottom:6}}>
-            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+          <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:6}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search site…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}}/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}
@@ -1099,105 +882,50 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
         </div>
 
         {/* BODY */}
-        <div style={{flex:1,overflowY:'auto'}}>
+        <div style={{flex:1,overflow:'auto'}}>
           {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:28,height:28,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
-          {!loading&&data&&(
-            <div style={{padding:'10px 14px'}}>
-              {/* Grand Total at TOP (dynamic based on filters) */}
-              {(()=>{
-                const gt_bill = siteGroups.reduce((a,s) => a + s.subtotal.bill_total, 0);
-                const gt_pay = siteGroups.reduce((a,s) => a + s.subtotal.pay_total, 0);
-                const gt_status = gt_pay - gt_bill;
-                const gt_remarks = gt_status < 0 ? 'DUE' : gt_status > 0 ? 'ADVANCE' : 'SETTLED';
-                return (
-                <div style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
-                  <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 100px 100px 100px 68px',gap:2,padding:'10px 12px',alignItems:'center',background:'#f0fdfa'}}>
-                    <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0}}>All Selected Sites · All Selected Suppliers</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#7c3aed',margin:0,textAlign:'right'}}>{fmt(gt_bill)}</p>
-                    <p style={{fontSize:11,fontWeight:900,color:'#0891b2',margin:0,textAlign:'right'}}>{fmt(gt_pay)}</p>
-                    <p style={{fontSize:12,fontWeight:900,color:gt_status<0?'#dc2626':gt_status>0?'#059669':'#94a3b8',margin:0,textAlign:'right'}}>{fmt(gt_status)}</p>
-                    <div style={{textAlign:'center'}}><RTag r={gt_remarks}/></div>
-                  </div>
+          {!loading&&!data&&<p data-testid="site-report-error" style={{textAlign:'center',color:'#dc2626',fontSize:12,padding:28}}>Report could not load. Narrow the sites or dates and try again.</p>}
+          {!loading&&data&&(()=>{
+            const gt = sumPositions(siteGroups.map(s => s.subtotal));
+            const groups = siteGroups.map(site => ({ title: site.name, rows: site.suppliers.map(s => ({ a: '', b: s.supplier_name, pos: s })), subtotal: { a: `${site.name} Total`, pos: site.subtotal } }));
+            const opts = { filename: 'concurrent_site_report', title: 'Concurrent Site Report', period: data.period, cols: ['Site', 'Supplier'] };
+            return (
+            <div style={{padding:'10px 14px',minWidth:POS_MIN_WIDTH}}>
+              <div data-testid="site-report-grand-total" style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
+                <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total</p></div>
+                <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#f0fdfa'}}>
+                  <div/>
+                  <p style={{fontSize:10,fontWeight:800,color:COLOR,margin:0,padding:'0 4px'}}>All Selected Sites · All Selected Suppliers</p>
+                  <PosCells pos={gt} testId="site-report-grand" size={11}/>
                 </div>
-                );
-              })()}
-
-              {/* Export buttons */}
-              <ExportBar
-                onPDF={() => {
-                  const d = [];
-                  d.push({ type: 'colheader', values: ['Site', 'Supplier', 'Bill Value', 'Paid', 'Status', 'Remark'] });
-                  siteGroups.forEach(site => {
-                    d.push({ type: 'site_header', values: [site.name, `${site.suppliers.length} supplier(s)`, '', '', '', ''] });
-                    site.suppliers.forEach(s => d.push({ type: 'row', values: ['', s.supplier_name, fmtPlain(s.bill_total), fmtPlain(s.pay_total), fmtPlain(s.status), s.remarks] }));
-                    d.push({ type: 'subtotal', values: [site.name + ' Total', '', fmtPlain(site.subtotal.bill_total), fmtPlain(site.subtotal.pay_total), fmtPlain(site.subtotal.status), site.subtotal.remarks] });
-                  });
-                  const gt_b = siteGroups.reduce((a,s) => a + s.subtotal.bill_total, 0);
-                  const gt_p = siteGroups.reduce((a,s) => a + s.subtotal.pay_total, 0);
-                  const gt_s = gt_p - gt_b;
-                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', fmtPlain(gt_b), fmtPlain(gt_p), fmtPlain(gt_s), gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportPDF(d, 'concurrent_site_report', 'Concurrent Site Report', `${dateFrom} to ${dateTo}`);
-                }}
-                onExcel={() => {
-                  const d = [];
-                  d.push({ type: 'colheader', values: ['Site', 'Supplier', 'Bill Value', 'Paid', 'Status', 'Remark'] });
-                  siteGroups.forEach(site => {
-                    d.push({ type: 'site_header', values: [site.name, `${site.suppliers.length} supplier(s)`, '', '', '', ''] });
-                    site.suppliers.forEach(s => d.push({ type: 'row', values: ['', s.supplier_name, s.bill_total, s.pay_total, s.status, s.remarks] }));
-                    d.push({ type: 'subtotal', values: [site.name + ' Total', '', site.subtotal.bill_total, site.subtotal.pay_total, site.subtotal.status, site.subtotal.remarks] });
-                  });
-                  const gt_b = siteGroups.reduce((a,s) => a + s.subtotal.bill_total, 0);
-                  const gt_p = siteGroups.reduce((a,s) => a + s.subtotal.pay_total, 0);
-                  const gt_s = gt_p - gt_b;
-                  d.push({ type: 'grandtotal', values: ['GRAND TOTAL', 'All Selected', gt_b, gt_p, gt_s, gt_s < 0 ? 'DUE' : gt_s > 0 ? 'ADVANCE' : 'SETTLED'] });
-                  exportExcel(d, 'concurrent_site_report');
-                }}
-              />
-
-              {/* Column header */}
-              <div style={{position:'sticky',top:0,zIndex:10,background:COLOR,borderRadius:10,padding:'8px 8px',display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,marginBottom:8}}>
-                {['#','Supplier','Bill Value','Paid','Status','Remark'].map((h,i)=>(
-                  <div key={i} style={{fontSize:8,fontWeight:800,color:'rgba(255,255,255,0.8)',textTransform:'uppercase',letterSpacing:'0.1em',textAlign:i>1&&i<5?'right':'left',padding:'0 4px'}}>{h}</div>
-                ))}
+                <FinalSummary pos={gt} period={data.period} testId="site-report-final"/>
               </div>
-
+              <ExportBar onPDF={() => exportPositions('pdf', groups, gt, opts)} onExcel={() => exportPositions('excel', groups, gt, opts)}/>
+              <PosHeader color={COLOR} name="Supplier" testId="site-report-header"/>
               {siteGroups.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:12,padding:28}}>No data found</p>}
-
               {siteGroups.map(site => {
                 const isOpen = expanded[site.id] === true;
                 return (
-                  <div key={site.id} style={{marginBottom:10}}>
-                    {/* Site header */}
+                  <div key={site.id||'unassigned'} data-testid={`site-report-site-${site.id||'unassigned'}`} style={{marginBottom:10}}>
                     <div style={{background:'linear-gradient(90deg,#f0fdfa,#e6fffa)',border:'1px solid #ccfbf1',borderRadius:'8px 8px 0 0',padding:'8px 12px',display:'flex',alignItems:'center',gap:8}}>
                       <div style={{width:24,height:24,borderRadius:6,background:COLOR,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:900,color:'#fff',flexShrink:0}}>{site.name.charAt(0)}</div>
-                      <p style={{fontSize:12,fontWeight:800,color:COLOR,margin:0,flex:1}}>{site.name}</p>
+                      <p style={{fontSize:12,fontWeight:800,color:COLOR,margin:0,flex:1}}>{site.name}{site.status&&site.status!=='active'&&<span style={{fontSize:8,fontWeight:700,color:'#94a3b8',marginLeft:6,textTransform:'uppercase'}}>{site.status}</span>}</p>
                       <button onClick={()=>setExpanded(p=>({...p,[site.id]:!isOpen}))} style={{fontSize:9,fontWeight:700,padding:'3px 10px',borderRadius:14,border:`1px solid ${COLOR}`,background:isOpen?COLOR:'transparent',color:isOpen?'#fff':COLOR,cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
                         {isOpen ? '▲ Hide' : `▼ ${site.suppliers.length} Suppliers`}
                       </button>
                     </div>
-
-                    {/* Site subtotal — always visible */}
-                    <div style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',border:'1px solid #e2e8f0',borderTop:isOpen?'none':'1px solid #e2e8f0',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
+                    <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',background:'linear-gradient(90deg,#f0fdf4,#fafafa)',border:'1px solid #e2e8f0',borderTop:isOpen?'none':'1px solid #e2e8f0',borderRadius:isOpen?'0':'0 0 8px 8px'}}>
                       <div style={{fontSize:8,color:'#059669',padding:'0 4px'}}>∑</div>
                       <div style={{padding:'0 4px'}}><p style={{fontSize:9,fontWeight:800,color:'#059669',margin:0,textTransform:'uppercase',letterSpacing:'0.06em'}}>{site.name} Total</p></div>
-                      <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.bill_total)}</div>
-                      <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.pay_total)}</div>
-                      <div style={{fontSize:10,fontWeight:800,color:site.subtotal.status<0?'#dc2626':site.subtotal.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(site.subtotal.status)}</div>
-                      <div style={{padding:'0 4px'}}><RTag r={site.subtotal.remarks}/></div>
+                      <PosCells pos={site.subtotal} testId={`site-report-site-total-${site.id||'unassigned'}`}/>
                     </div>
-
-                    {/* Suppliers list — only when expanded */}
                     {isOpen && (
                       <div style={{border:'1px solid #e2e8f0',borderTop:'none',borderRadius:'0 0 8px 8px',overflow:'hidden'}}>
                         {site.suppliers.map((sup, si) => (
-                          <div key={sup.supplier_id} onClick={()=>setDrill({siteName:site.name,...sup})} style={{display:'grid',gridTemplateColumns:'30px 1fr 100px 100px 100px 68px',gap:2,padding:'7px 8px',alignItems:'center',cursor:'pointer',background:si%2===0?'#fff':'#fafafa',borderBottom:si<site.suppliers.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=si%2===0?'#fff':'#fafafa'}>
+                          <div key={sup.supplier_id} onClick={()=>setDrill({siteName:site.name,...sup})} style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',cursor:'pointer',background:si%2===0?'#fff':'#fafafa',borderBottom:si<site.suppliers.length-1?'1px solid #f1f5f9':'none'}} onMouseEnter={e=>e.currentTarget.style.background='#f0fdfa'} onMouseLeave={e=>e.currentTarget.style.background=si%2===0?'#fff':'#fafafa'}>
                             <div style={{fontSize:9,color:'#94a3b8',padding:'0 4px'}}>{si+1}</div>
                             <div style={{padding:'0 4px'}}><p style={{fontSize:10,fontWeight:600,color:'#475569',margin:0}}>{sup.supplier_name}</p></div>
-                            <div style={{fontSize:10,fontWeight:800,color:'#7c3aed',textAlign:'right',padding:'0 4px'}}>{fmt(sup.bill_total)}</div>
-                            <div style={{fontSize:10,fontWeight:800,color:'#0891b2',textAlign:'right',padding:'0 4px'}}>{fmt(sup.pay_total)}</div>
-                            <div style={{fontSize:10,fontWeight:800,color:sup.status<0?'#dc2626':sup.status>0?'#059669':'#94a3b8',textAlign:'right',padding:'0 4px'}}>{fmt(sup.status)}</div>
-                            <div style={{padding:'0 4px'}}><RTag r={sup.remarks}/></div>
+                            <PosCells pos={sup} testId={`site-report-row-${site.id||'unassigned'}-${sup.supplier_id}`}/>
                           </div>
                         ))}
                       </div>
@@ -1205,34 +933,13 @@ export const ConcurrentSupplierModal = ({ onClose, period }) => {
                   </div>
                 );
               })}
-              <p style={{textAlign:'center',fontSize:8,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes transfer bills</p>
+              <p style={{textAlign:'center',fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',padding:'12px 0 4px'}}>Status = Paid − Bill · Balance till end = party ledger closing · Excludes transfer bills</p>
             </div>
-          )}
+            );
+          })()}
         </div>
       </div>
-
-      {/* Drill panel */}
-      {drill&&(
-        <div style={{position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={()=>setDrill(null)}>
-          <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'18px 18px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)'}}>
-            <div style={{padding:'12px 16px 10px',background:'linear-gradient(135deg,#f0fdf4,#dcfce7)',borderBottom:'1px solid #d1fae5',display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
-              <div><p style={{fontSize:11,fontWeight:800,color:COLOR,margin:'0 0 2px'}}>{drill.supplier_name}</p><p style={{fontSize:9,color:'#64748b',margin:0}}>{drill.siteName}</p></div>
-              <button onClick={()=>setDrill(null)} style={{width:24,height:24,borderRadius:'50%',background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><X style={{width:12,height:12,color:'#64748b'}}/></button>
-            </div>
-            <div style={{overflowY:'auto',padding:14}}>
-              {[{l:'Site',v:drill.siteName,c:COLOR},{l:'Supplier',v:drill.supplier_name,c:'#475569'},{l:'Bill Value',v:fmt(drill.bill_total),c:'#7c3aed'},{l:'Payments',v:fmt(drill.pay_total),c:'#0891b2'},{l:'Status',v:fmt(drill.status),c:drill.status<0?'#dc2626':'#059669'},{l:'Remark',v:drill.remarks,c:drill.remarks==='DUE'?'#dc2626':'#059669'}].map((item,i)=>(
-                <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 10px',borderRadius:8,background:i%2===0?'#f8fafc':'#fff',marginBottom:4}}>
-                  <p style={{fontSize:10,color:'#64748b',fontWeight:600,margin:0}}>{item.l}</p><p style={{fontSize:11,fontWeight:800,color:item.c,margin:0}}>{item.v}</p>
-                </div>
-              ))}
-              <div style={{padding:'8px 10px',borderRadius:8,background:'#f0fdfa',border:'1px solid #ccfbf1',marginTop:4}}>
-                <p style={{fontSize:9,color:COLOR,fontWeight:700,margin:'0 0 3px',textTransform:'uppercase',letterSpacing:'0.08em'}}>Reconciliation</p>
-                <p style={{fontFamily:'monospace',fontSize:10,color:'#475569',margin:0}}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {drill&&<PositionDrill title={drill.supplier_name} subtitle={drill.siteName} pos={drill} period={data?.period} color={COLOR} onClose={()=>setDrill(null)}/>}
     </div>
   );
 };
@@ -1268,15 +975,26 @@ export const ConcurrentPartyModal = ({ onClose, period }) => {
           </div>
           <div style={{width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'10px auto 0'}}/>
         </div>
-        <div style={{flex:1,overflowY:'auto',padding:'12px 16px'}}>
+        <div style={{flex:1,overflow:'auto'}}>
           {loading&&<div style={{display:'flex',justifyContent:'center',padding:40}}><Loader2 style={{width:26,height:26,color:COLOR,animation:'spin 1s linear infinite'}}/></div>}
-          {!loading&&data&&(<>
-            {data.grand_total&&<GrandBanner gt={data.grand_total} color={COLOR} title="Grand Total — All Parties"/>}
-            <ConcTableHdr color={COLOR}/>
+          {!loading&&!data&&<p data-testid="concurrent-party-error" style={{textAlign:'center',color:'#dc2626',fontSize:12,padding:28}}>Report could not load. Narrow the sites or dates and try again.</p>}
+          {!loading&&data&&(
+          <div style={{padding:'12px 16px',minWidth:POS_MIN_WIDTH}}>
+            <IncompleteNote list={data.incomplete_parties} testId="concurrent-party-incomplete"/>
+            <div data-testid="concurrent-party-grand-total" style={{borderRadius:12,overflow:'hidden',border:`2px solid ${COLOR}`,marginBottom:12}}>
+              <div style={{background:COLOR,padding:'6px 14px'}}><p style={{fontSize:10,fontWeight:900,color:'#fff',margin:0,textTransform:'uppercase',letterSpacing:'0.1em'}}>Grand Total — All Parties</p></div>
+              <div style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#f8fafc'}}>
+                <div/>
+                <p style={{fontSize:10,fontWeight:800,color:'#64748b',margin:0,padding:'0 4px'}}>All · {selSites.length ? `${selSites.length} site(s)` : 'All Sites'}</p>
+                <PosCells pos={data.grand_total} testId="concurrent-party-grand" size={11}/>
+              </div>
+              <FinalSummary pos={data.grand_total} period={data.period} testId="concurrent-party-final"/>
+            </div>
+            <PosHeader color={COLOR} name="Name / Site" testId="concurrent-party-header"/>
             {filtered.length===0&&<p style={{textAlign:'center',color:'#94a3b8',fontSize:13,padding:24}}>No parties found</p>}
             {filtered.map(pty=>{const isExp=expanded[pty.party_id];const ptc=getPTC(pty.party_type);return(
-              <div key={pty.party_id} style={{marginBottom:6,borderRadius:10,overflow:'hidden',border:'1px solid #e2e8f0'}}>
-                <div onClick={()=>setDrill(pty)} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'10px 14px',alignItems:'center',background:'#fff',cursor:'pointer'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
+              <div key={pty.party_id} data-testid={`concurrent-party-${pty.party_id}`} style={{marginBottom:6,borderRadius:10,overflow:'hidden',border:'1px solid #e2e8f0'}}>
+                <div onClick={()=>setDrill(pty)} style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'10px 8px',alignItems:'start',background:'#fff',cursor:'pointer'}} onMouseEnter={e=>e.currentTarget.style.background='#f5f3ff'} onMouseLeave={e=>e.currentTarget.style.background='#fff'}>
                   <p style={{fontSize:10,color:'#94a3b8',margin:0,padding:'0 3px'}}>{pty.serial}</p>
                   <div style={{padding:'0 4px'}}>
                     <p style={{fontSize:12,fontWeight:700,color:'#0f172a',margin:0}}>{pty.party_name}</p>
@@ -1284,29 +1002,25 @@ export const ConcurrentPartyModal = ({ onClose, period }) => {
                       <span style={{fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:12,background:`${ptc}18`,color:ptc,textTransform:'uppercase'}}>{pty.party_type}</span>
                       <button onClick={e=>{e.stopPropagation();setExpanded(p=>({...p,[pty.party_id]:!isExp}));}} style={{fontSize:9,color:COLOR,background:'none',border:'none',cursor:'pointer',padding:0,fontWeight:700}}>{isExp?'▲':`▼ ${pty.site_breakdown?.length||0} site(s)`}</button>
                     </div>
+                    {pty.ledger_error&&<p data-testid={`concurrent-party-ledger-error-${pty.party_id}`} style={{fontSize:8,color:'#dc2626',margin:0,fontWeight:700}}>Ledger error: {pty.ledger_error}</p>}
                   </div>
-                  <p style={{fontSize:11,fontWeight:700,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(pty.bill_total)}</p>
-                  <p style={{fontSize:11,fontWeight:700,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(pty.pay_total)}</p>
-                  <p style={{fontSize:11,fontWeight:800,color:pty.status<0?'#dc2626':pty.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(pty.status)}</p>
-                  <div style={{padding:'0 3px'}}><RemarksTagC r={pty.remarks}/></div>
+                  <PosCells pos={pty} testId={`concurrent-party-row-${pty.party_id}`}/>
                 </div>
                 {isExp&&(pty.site_breakdown||[]).map((sr,ri)=>(
-                  <div key={sr.site_id} style={{display:'grid',gridTemplateColumns:'30px 1fr 105px 105px 105px 70px',gap:2,padding:'7px 14px',alignItems:'center',background:ri%2===0?'#f8fafc':'#fff',borderTop:'1px solid #f1f5f9'}}>
+                  <div key={sr.site_id||'unassigned'} style={{display:'grid',gridTemplateColumns:POS_GRID,gap:2,padding:'7px 8px',alignItems:'start',background:ri%2===0?'#f8fafc':'#fff',borderTop:'1px solid #f1f5f9'}}>
                     <p style={{fontSize:8,color:'#cbd5e1',margin:0}}>↳</p>
                     <p style={{fontSize:10,color:'#475569',margin:0,padding:'0 4px',fontStyle:'italic'}}>{sr.site_name}</p>
-                    <p style={{fontSize:10,color:'#7c3aed',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.bill_total)}</p>
-                    <p style={{fontSize:10,color:'#0891b2',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.pay_total)}</p>
-                    <p style={{fontSize:10,color:sr.status<0?'#dc2626':sr.status>0?'#059669':'#94a3b8',margin:0,textAlign:'right',padding:'0 3px'}}>{fmt(sr.status)}</p>
-                    <div style={{padding:'0 3px'}}><RemarksTagC r={sr.remarks}/></div>
+                    <PosCells pos={sr} testId={`concurrent-party-site-${pty.party_id}-${sr.site_id||'unassigned'}`}/>
                   </div>
                 ))}
               </div>
             );})}
-            <p style={{textAlign:'center',fontSize:9,color:'#cbd5e1',textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 0 4px'}}>Status = Payment − Bill · Excludes transfer bills</p>
-          </>)}
+            <p style={{textAlign:'center',fontSize:9,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.12em',padding:'12px 0 4px'}}>Status = Paid − Bill · Balance till end = party ledger closing · Excludes transfer bills</p>
+          </div>
+          )}
         </div>
       </div>
-      {drill&&<DrillPanel drill={drill} onClose={()=>setDrill(null)} color={COLOR} titleKey="party_name" typeKey="party_type"/>}
+      {drill&&<PositionDrill title={drill.party_name} subtitle={drill.party_type} pos={drill} period={data?.period} color={COLOR} onClose={()=>setDrill(null)}/>}
     </div>
   );
 };
@@ -1514,7 +1228,7 @@ export const TotalDuesModal = ({ onClose, period }) => {
 
           {/* Search + Dropdowns */}
           <div style={{display:'flex',gap:6,marginBottom:6}}>
-            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:1}}>
+            <div style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.12)',borderRadius:8,padding:'5px 10px',border:'1px solid rgba(255,255,255,0.2)',flex:'1 1 160px'}}>
               <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
               <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search party…" style={{background:'transparent',border:'none',outline:'none',color:'#fff',fontSize:11,fontWeight:500,flex:1}} data-testid="dues-search"/>
               {search&&<button onClick={()=>setSearch('')} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.6)',fontSize:13,lineHeight:1}}>×</button>}

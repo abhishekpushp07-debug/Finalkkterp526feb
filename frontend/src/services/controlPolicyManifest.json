@@ -11867,5 +11867,26 @@
     "owner": "SalaryPayoutReverseDialog",
     "line": 38,
     "code": "SUBMIT"
+  },
+  "components/positionParts.js:PositionDrill:div:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/positionParts.js",
+    "owner": "PositionDrill",
+    "line": 111,
+    "code": "onClick={onClose}"
+  },
+  "components/positionParts.js:PositionDrill:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/positionParts.js",
+    "owner": "PositionDrill",
+    "line": 112,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/positionParts.js:PositionDrill:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/positionParts.js",
+    "owner": "PositionDrill",
+    "line": 118,
+    "code": "onClick={onClose}"
   }
 }

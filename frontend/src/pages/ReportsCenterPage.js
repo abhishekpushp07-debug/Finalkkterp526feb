@@ -208,7 +208,7 @@ const ReportsCenterPage = () => {
         endpoint = endpoint.replace('{party_id}', partyId);
       }
       const params = {};
-      if (filters.period) params.period = filters.period;
+      if (filters.period && !filters.from_date && !filters.to_date) params.period = filters.period;
       if (filters.site_id && filters.site_id !== 'all') params.site_id = filters.site_id;
       if (filters.from_date) params.from_date = filters.from_date;
       if (filters.to_date) params.to_date = filters.to_date;
@@ -249,7 +249,7 @@ const ReportsCenterPage = () => {
   const selectReport = (section, report) => {
     setActiveSection(section);
     setActiveReport(report);
-    loadReport(report);
+    if (!report.endpoint.includes('{party_id}') || partyId) loadReport(report);
   };
 
   const goBack = () => {
@@ -297,7 +297,7 @@ const ReportsCenterPage = () => {
         <ReportFilterPanel
           sites={sites || []}
           selectedSites={filters.site_id && filters.site_id !== 'all' ? [filters.site_id] : []}
-          onSitesChange={v => setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' }))}
+          onSitesChange={v => { if (v.length > 1) { toast.info('This report shows one site or all sites'); return; } setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' })); }}
           showParty={activeReport.requires_party}
           selectedParty={partyId}
           onPartyChange={setPartyId}
@@ -312,9 +312,9 @@ const ReportsCenterPage = () => {
           testId="reports-center-filter-panel"
           extraFilters={
             <div>
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Period</label>
-              <Select value={filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))}>
-                <SelectTrigger className="w-[130px] h-9"><SelectValue /></SelectTrigger>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>{filters.from_date || filters.to_date ? 'Period (dates set)' : 'Period'}</label>
+              <Select value={filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))} disabled={Boolean(filters.from_date || filters.to_date)}>
+                <SelectTrigger className="w-[160px] h-9" data-testid="reports-center-period"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="fy">Financial Year</SelectItem>
                   <SelectItem value="year">Calendar Year</SelectItem>
@@ -353,7 +353,7 @@ const ReportsCenterPage = () => {
             })}
           </div>
         ) : (
-          <div className="flex items-center justify-center h-48 text-slate-400"><AlertCircle className="w-5 h-5 mr-2" /> No data</div>
+          <div className="flex items-center justify-center h-48 text-slate-400" data-testid="report-empty-state"><AlertCircle className="w-5 h-5 mr-2" /> {activeReport.requires_party && !partyId ? 'Select a party, then Apply' : 'No data'}</div>
         )}
       </div>
     );

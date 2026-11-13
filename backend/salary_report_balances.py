@@ -82,7 +82,7 @@ async def salary_balance_report(user, site_id=None, staff_id=None, date_from=Non
             summary[key] = None
     result = report("Salary Liability and Cost", date_from, end, summary,
         basis="Closing salary = cumulative entitlement after dated recoveries + arrears opening − salary cash through cutoff. Advance assets remain separate. Period earned salary excludes openings and payouts; historical site allocations retained. Unknown history is not zero.",
-        staff=data, salary_sources=[s for s in current["salary"] if s["staff_id"] in allowed_ids],
+        staff=[{k: v for k, v in r.items() if k not in ("total_paid", "outstanding")} for r in data], salary_sources=[s for s in current["salary"] if s["staff_id"] in allowed_ids],
         advance_sources=[a for a in current["advances"] if a["staff_party_id"] in {p.get("masters_party_id") for p in profiles}],
         missing_history=missing)
     return {**result, "data": data, "tiles": summary}

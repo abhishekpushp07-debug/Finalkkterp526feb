@@ -10,7 +10,8 @@ from deps import db, get_payable_party_types
 
 
 def statement(entries):
-    return [{"label": e.get("description") or e["type"], **e, "source_type": e.get("entity_type"), "source_id": e.get("entity_id")} for e in entries]
+    return [{"label": " · ".join(filter(None, [e.get("ref_no"), e.get("description") or e["type"]])), **e,
+        "source_type": e.get("entity_type"), "source_id": e.get("entity_id")} for e in entries]
 
 
 async def party_source_report(user, party_id, start=None, end=None, site_ids=None):

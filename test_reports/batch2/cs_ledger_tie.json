@@ -1,0 +1,53 @@
+[
+ {
+  "company": "FU1750",
+  "window": [
+   "2000-01-01",
+   "2099-12-31"
+  ],
+  "site_ids": "all",
+  "checked": 29,
+  "timings": {
+   "supplier-aggregate": 0.2,
+   "party-individual-aggregate": 0.22,
+   "concurrent-suppliers": 0.1,
+   "concurrent-parties": 0.15
+  },
+  "failures": [],
+  "data_errors": []
+ },
+ {
+  "company": "FU1750",
+  "window": [
+   "2026-04-01",
+   "2026-06-30"
+  ],
+  "site_ids": "all",
+  "checked": 15,
+  "timings": {
+   "supplier-aggregate": 0.16,
+   "party-individual-aggregate": 0.12,
+   "concurrent-suppliers": 0.09,
+   "concurrent-parties": 0.16
+  },
+  "failures": [],
+  "data_errors": []
+ },
+ {
+  "company": "FU1750",
+  "window": [
+   "2025-04-01",
+   "2026-03-31"
+  ],
+  "site_ids": "all",
+  "checked": 20,
+  "timings": {
+   "supplier-aggregate": 0.1,
+   "party-individual-aggregate": 0.11,
+   "concurrent-suppliers": 0.15,
+   "concurrent-parties": 0.11
+  },
+  "failures": [],
+  "data_errors": []
+ }
+]

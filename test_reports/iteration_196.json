@@ -1,0 +1,45 @@
+{
+  "summary": "READ-ONLY UI verification of the 4 Batch-1 reports (Q02 Supplier Transactions, Q12 Party Transactions, V38 Party Ledger, S03 Staff Salary Ledger) plus a cross-check against /ledgers, access control for 3 accounts and a mobile overflow check. Nothing was created, edited, reversed, paid or deleted. Backend regression tests/batch1/test_batch1_reports.py: 74/74 passed. Every expected value in the review request matched exactly in the browser. No functional bugs found. Only minor cosmetic and clutter items are listed below.",
+  "verified": {
+    "Q02": "Filters shown: Site, Suppliers and Date only. filter-items and filter-checked are absent. They still appear on Due Summary, including after switching between reports. B1LedgerSupplier: closing liability 100.00, held retention 0.00, tax 0.00, unapplied advance 100.00, cash net 340.00, tax remitted 10.00, cash out 350.00. 22 rows over 2 pages. Row titles read 'party · type · date'. Every expanded row shows a Site A or Site B name and an 'Original bill/payment/opening' link. Unapplied advance is never negative: the 2026-01-28 allocation_reversal row (index 10, 120.00) comes before the cash contra row (index 11, 40.00). Excel and PDF downloads work.",
+    "Q12": "No Status filter. Party Type and Parties filters are present. Summary: party count 11, closing 76,925.37, debit 1,23,264.22, credit 46,338.85, transactions 180. Party rows: Staff 560.07 (33), Lender 75,107.42 (24), B1LedgerSupplier 0.00 (17). Party transaction counts add up to 180. Pages: 1/9, 20 rows per page. Party Type = Staff shows only the 2 staff parties. Site A shows 141 rows, all Full175 Site A on page 1. Excel export works.",
+    "Ledgers cross-check": "/ledgers, All Time: B1StaffLender Staff 560.07 with 33 transactions; B1StaffLender Lender 75,107.42 with 24. Both match Q12.",
+    "V38": "The Advanced filters block is gone. With From 2026-01-01: period 2026-01-01 → 2026-11-12. Lender: closing 75,107.42, principal 75,000.00, Loans 2, Lender ledger 24 rows, 24 of 24 source links. Staff: 560.07 / payable 760.07 / advance 200.00 / 33 rows. B1LedgerSupplier: Ledger summary closing 0.00, payable_now 100.00, unapplied advance 100.00, 17 rows. Staff + Site A = 328.04; staff + Site B = 232.03. Excel downloads.",
+    "S03": "Filters: Position at end of month, Site, Designation. Payment Status appears only on #1 Salary Register and #4 Payment Status. Default: due 2,210.14, paid 1,450.07, payable 760.07, advance 200.00, combined 560.07. Month 2026-08: payable 1,490.14, combined 1,390.14. Site A: payable 528.04, combined 328.04. Excel export works.",
+    "Access": "Site-A viewer: Q02 loads 103 rows, Site A only; choosing Site B gets 403 and a 'You don't have access to this site' toast. Q12 shows B1StaffLender Staff closing -20.00 and only Site A rows. V38 staff -20.00, and Site B gets 403. S03 combined -20.00. No-grant XX0000 user: /reports, /reports/advanced, /salary/reports and /ledgers all show page-access-denied.",
+    "Mobile": "390x844: scrollWidth is 390 on the Q12 and V38 pages with rows expanded. No element overflows."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SourcePositionReport row summary", "issue": "Rows with no date end in a dangling ' · ', for example 'B1LedgerSupplier · Supplier ·', 'LOAN00003/2026-27 ·' and 'B1StaffLender Staff ·'. Seen in the Q12 Parties section, V38 Loans and the S03 Staff section. The fallback is String(row.source_id).slice(0,8), which is empty for these rows.", "selector": "[data-testid^=source-parties-][data-testid$=-open]", "priority": "LOW"},
+      {"component": "ReportsCenterPage (V38)", "issue": "Opening report #38 calls loadReport straight away, so a 'Select a party first' error toast appears before the user has done anything.", "selector": "[data-testid=report-card-38]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Quick Reports > Party Transactions (Q12)", "issues": ["Two party pickers write to the same party_ids state: 'Party' (report-filter-party, single) and 'Parties' (filter-parties, multi). This is redundant clutter."]},
+      {"screen": "V38 Party Ledger", "issues": ["The 'Period' (Financial Year) select is still shown and sent even when an explicit From date overrides it, which is confusing. Its label is also clipped ('Financial Yea').", "Lender ledger titles such as 'Interest Accrued 2026-10-01 → 2026-10-31 · 2026-10-31' look like duplicates because the loan number is not in the title (2 loans)."]},
+      {"screen": "Expanded source rows (Q02/Q12/V38/S03)", "issues": ["Raw UUID fields (Event Id, Supplier Id, Site Id, Row Id, Staff Id) are listed with business fields. S03 also repeats values: Total Salary Paid = Total Paid, and Balance = Outstanding = Salary Payable. This is noisy for a professional ERP."]},
+      {"screen": "Report date filters", "issues": ["ReportFilterPanel (report-filter-from-date / to-date) and S03 month use native browser date and month pickers, not the shadcn calendar."]},
+      {"screen": "Sidebar for a no-grant user", "issues": ["Empty group headers (ROZNAMCHA, P2, FD & BG, WORK PROGRAMME) are shown with no items under them."]}
+    ]
+  },
+  "critical_code_review_comments": [
+    "SalaryModulePage SalaryReportsPage: the Site Select trigger, the Payment Status Select trigger and the standard 'Apply' button have no data-testid.",
+    "ReportsCenterPage onSitesChange turns a 2-site selection into 'all' (v.length === 1 ? v[0] : 'all'). Choosing two sites silently means all sites.",
+    "Observation, by design: a site-A viewer sees B1StaffLender Staff at -20.00, but the owner filtering by Site A sees 328.04. access_control/salary_scope hides multi-site slips from single-site users. This is consistent across Q12, V38 and S03, but there is no on-screen note explaining why the two Site A totals differ."
+  ],
+  "test_report_links": ["/app/tests/batch1/test_batch1_reports.py"],
+  "action_items": [
+    "(Low) Drop the trailing ' · ' in SourcePositionReport summaries when the row has no date or source_id.",
+    "(Low) On Q12, remove either the single 'Party' picker or the 'Parties' multi-select.",
+    "(Low) V38: do not auto-load (and toast) when a party is required; hide or disable the Period select while explicit dates are set; add the loan number to lender ledger row titles.",
+    "(Optional) Hide raw id fields and duplicate fields in expanded rows; add data-testids to the S03 Site Select, Payment Status Select and Apply button."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (74/74 existing batch1 tests)", "frontend": "100% of requested checks passed; 2 low cosmetic bugs plus design notes"},
+  "seed_data_creation": "None. Strictly read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Auth: build sessions with /app/backend/tests/auth_session_helper.login_session and set localStorage 'token'. Selectors: Quick Reports use section-{suppliers|people} then report-{transactions|due-summary}; filters are report-filter-site (open with '> button', pick option by exact role=button name), filter-suppliers / filter-party-type ('> button'), report-filter-apply. Full Reports use section-card-parties then report-card-38; party picker is report-filter-party-trigger / -search / -dropdown; date is report-filter-date-toggle then report-filter-from-date. Salary reports use salary-report-3 and salary-report-month, the site is the first [role=combobox], and Apply is the button named 'Apply'. Values are read from source-summary-*, source-{section}-summary-* and source-{section}-{i}-{field}. Clicking an already-selected site option toggles it off."
+}
