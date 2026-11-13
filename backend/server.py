@@ -8,7 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from typing import Optional
 from datetime import datetime, timezone
-import os, uuid, time, logging, re
+import os, uuid, time, logging, re, asyncio
 
 perf_logger = logging.getLogger("perf")
 perf_logger.setLevel(logging.INFO)
@@ -720,8 +720,11 @@ async def shutdown_db_client():
 
 @app.on_event("startup")
 async def start_background_schedulers():
-    """Start the existing CI regression scheduler, not a backup timer."""
-    # CI Scheduler
+    """Opt-in CI regression scheduler. It runs pytest (incl. mutation suites) inside the web process,
+    so it must never start in production replicas unless NIGHTLY_CI_SCHEDULER=enabled is set explicitly."""
+    if os.environ.get("NIGHTLY_CI_SCHEDULER") != "enabled":
+        perf_logger.info("CI_SCHEDULER|disabled|set NIGHTLY_CI_SCHEDULER=enabled to opt in")
+        return
     try:
         from apscheduler.schedulers.asyncio import AsyncIOScheduler
         from apscheduler.triggers.cron import CronTrigger
@@ -808,11 +811,8 @@ async def business_request_metadata(request, call_next):
     try:
         response = await call_next(request)
         if context.get("company_id") and context["method"] == "GET":
-            revision = await raw_db.business_read_versions.find_one(
-                {"_id": context["company_id"]}, {"_id": 0, "revision": 1})
-            busy = await raw_db.business_locks.find_one(
-                {"_id": context["company_id"]}, {"_id": 1})
-            if busy or (revision or {}).get("revision", 0) != context.get("read_revision", 0):
+            from business_commands.service import read_was_disturbed
+            if await read_was_disturbed(raw_db, context):
                 from starlette.responses import JSONResponse
                 return JSONResponse({"detail": "Company data changed during this read. Retry for a consistent result."},
                                     status_code=423, headers={"Retry-After": "2"})

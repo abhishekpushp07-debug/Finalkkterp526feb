@@ -9,20 +9,11 @@ import ScrollDebugBanner from './components/ScrollDebugBanner';
 
 // ── Auth pages — eager (always needed) ──────────────────────────────────
 import LoginPage from './pages/LoginPage';
-import CompanySignupPage from './pages/CompanySignupPage';
-import EmployeeSignupPage from './pages/EmployeeSignupPage';
+const CompanySignupPage = React.lazy(() => import('./pages/CompanySignupPage'));
+const EmployeeSignupPage = React.lazy(() => import('./pages/EmployeeSignupPage'));
 import UnknownRoutePage from './pages/UnknownRoutePage';
 
-// ── B5: Prefetch top routes on idle after login ─────────────────────────
-const prefetchRoutes = () => {
-  if (typeof requestIdleCallback === 'function') {
-    requestIdleCallback(() => {
-      import(/* webpackChunkName: "ledger" */ './pages/LedgersPage');
-      import(/* webpackChunkName: "payments" */ './pages/PaymentsPage');
-      import(/* webpackChunkName: "bills" */ './pages/BillsPage');
-    });
-  }
-};
+// Common-screen code warm-up after login lives in services/routePrefetch.js (delayed, skips slow/data-saver).
 
 // ── ALL other pages — lazy (loaded only when visited) ───────────────────
 // This splits the bundle into 80+ small chunks → 60-70% faster initial load
@@ -173,11 +164,6 @@ const PageLoader = () => (
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, loading, sessionError, token } = useAuth();
-  
-  // B5: Prefetch top routes after login (idle callback)
-  useEffect(() => {
-    if (isAuthenticated) prefetchRoutes();
-  }, [isAuthenticated]);
   
   if (loading) {
     return (

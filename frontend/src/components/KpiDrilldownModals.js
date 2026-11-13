@@ -18,17 +18,16 @@ const authAxios = () => {
 
 
 // ═══ EXPORT UTILITIES ═══════════════════════════════════════════════════════
-import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { loadXlsx, loadPdf } from '../utils/exportLibs';
 
 const fmtPlain = v => {
   if (v === null || v === undefined || v === 0) return '0';
   return Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
 };
 
-const exportExcel = (sheetData, filename) => {
+const exportExcel = async (sheetData, filename) => {
+  const XLSX = await loadXlsx();
   // sheetData = [{ type: 'header'|'row'|'subtotal'|'grandtotal', values: [...] }]
   const rows = sheetData.map(r => r.values);
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -40,7 +39,8 @@ const exportExcel = (sheetData, filename) => {
   saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
 };
 
-const exportPDF = (sheetData, filename, title, period) => {
+const exportPDF = async (sheetData, filename, title, period) => {
+  const { jsPDF, autoTable } = await loadPdf();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   
   // Title

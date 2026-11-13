@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import './styles/theme-tokens.css';
 @import './styles/mobile.css';
 
@@ -65,7 +64,6 @@ main,
 [data-testid*="list"],
 [data-testid*="table"] {
   -webkit-overflow-scrolling: touch;
-  will-change: scroll-position;
 }
 
 /* Prevent scroll jank on all page containers */
@@ -114,11 +112,9 @@ main > div > * {
   100% { background-position: -200% 0; }
 }
 
-/* Content visibility — GPU-hint for long lists */
+/* Cards: isolate layout/paint work. No forced GPU layer per card (mobile memory + scroll jank). */
 .float-card, .glass-card {
   contain: layout style paint;
-  will-change: transform, opacity;
-  transform: translateZ(0);
 }
 
 /* Smooth table scroll */

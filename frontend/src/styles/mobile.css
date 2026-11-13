@@ -40,19 +40,20 @@ html, body, #root {
     overflow-y: auto !important;
   }
   
-  /* Butter-smooth scroll everywhere */
-  * {
-    -webkit-overflow-scrolling: touch !important;
+  /* No blanket translateZ/backface on [data-testid]/main/overflow boxes: it created one GPU layer
+     per element (heavy scroll, high memory) and pinned position:fixed popups to their parent. */
+
+  /* Phone light mode: live blur and big soft shadows are re-painted on every scroll frame. */
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
-  
-  /* GPU-accelerated scrolling for all containers */
-  [style*="overflow"],
-  .overflow-auto,
-  .overflow-y-auto,
-  main,
-  [data-testid] {
-    transform: translateZ(0);
-    backface-visibility: hidden;
+  .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+    --tw-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08) !important;
+    --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color) !important;
+  }
+  [style*="box-shadow"] {
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
   }
   
   /* Safe area insets for notched phones */

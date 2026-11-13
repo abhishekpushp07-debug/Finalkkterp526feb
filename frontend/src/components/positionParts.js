@@ -4,10 +4,8 @@
  */
 import React from 'react';
 import { X } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { loadXlsx, loadPdf } from '../utils/exportLibs';
 
 const paise = v => Math.round((v || 0) * 100);
 const plain = v => (Math.abs(paise(v)) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -143,7 +141,7 @@ const excelLine = (a, b, p) => [a, b, ...BILL_KEYS.map(k => r2(p.bill_parts?.[k]
 const pdfLine = (a, b, p) => [a, b, fmtPdf(p.bill_total), partsText(p.bill_parts, BILL_LABELS), fmtPdf(p.pay_total), partsText(p.pay_parts, PAY_LABELS), fmtPdf(p.status), fmtPdf(p.before_balance), fmtPdf(p.balance), p.balance_remarks || remarkOf(p.balance)];
 
 // groups: [{ title, rows: [{ a, b, pos }], subtotal: { a, pos } }]
-export const exportPositions = (format, groups, grand, { filename, title, period, cols }) => {
+export const exportPositions = async (format, groups, grand, { filename, title, period, cols }) => {
   const periodText = `${period?.from} to ${period?.to}`;
   if (format === 'excel') {
     const head = [cols[0], cols[1], ...BILL_KEYS.map(k => BILL_LABELS[k]), 'Bill Value', ...PAY_KEYS.map(k => PAY_LABELS[k]), 'Paid', 'Period Status', 'Carried before', 'Balance till end', 'Remark'];
@@ -154,6 +152,7 @@ export const exportPositions = (format, groups, grand, { filename, title, period
       if (g.subtotal) rows.push(excelLine(g.subtotal.a, '', g.subtotal.pos));
     });
     rows.push(excelLine('GRAND TOTAL', 'All selected', grand));
+    const XLSX = await loadXlsx();
     const ws = XLSX.utils.aoa_to_sheet(rows);
     ws['!cols'] = head.map((h, i) => ({ wch: i < 2 ? 26 : 14 }));
     const wb = XLSX.utils.book_new();
@@ -161,6 +160,7 @@ export const exportPositions = (format, groups, grand, { filename, title, period
     saveAs(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/octet-stream' }), `${filename}.xlsx`);
     return;
   }
+  const { jsPDF, autoTable } = await loadPdf();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   doc.setFontSize(15); doc.setTextColor(15, 118, 110); doc.text(title, 14, 14);
   doc.setFontSize(8); doc.setTextColor(100, 116, 139);

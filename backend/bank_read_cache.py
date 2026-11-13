@@ -8,7 +8,7 @@ import json
 import logging
 
 from cache import InMemoryTTLCache, cache_key
-from deps import db
+from deps import raw_db as db  # infra counter: no preimage/audit round trips around every write
 
 logger = logging.getLogger(__name__)
 bank_cache = InMemoryTTLCache(max_size=200)

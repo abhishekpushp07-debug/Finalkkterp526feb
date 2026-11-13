@@ -1,5 +1,6 @@
 """Lender statement: native principal, engine-dated interest, openings and cash; read-only."""
 from collections import defaultdict
+import asyncio
 from datetime import date, timedelta
 
 from fastapi import HTTPException
@@ -19,8 +20,8 @@ EVENTS = (("loan_disbursements_v2", "draws", "date"), ("loan_payments_v2", "paym
 async def loan_sources(cid, loans):
     result = {l["id"]: {key: [] for _, key, _ in EVENTS} for l in loans}
     query = {"company_id": cid, "loan_id": {"$in": list(result)}}
-    for collection, key, field in EVENTS:
-        rows = await complete(collection, query)
+    fetched = await asyncio.gather(*(complete(collection, query) for collection, _, _ in EVENTS))
+    for (collection, key, field), rows in zip(EVENTS, fetched):
         rows.sort(key=lambda r: (r.get(field, ""), str(r.get("created_at", "")), r.get("id", "")))
         for row in rows:
             result[row["loan_id"]][key].append(row)

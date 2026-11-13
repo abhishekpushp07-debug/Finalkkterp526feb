@@ -28,6 +28,16 @@ from typing import Optional
 logger = logging.getLogger("erp.cache")
 
 
+def _versioned(key: str) -> Optional[str]:
+    """Bind a cache key to the company's DB read revision (bumped by every save on any replica).
+    Outside a revision-checked GET there is no safe version, so nothing is cached or served."""
+    from business_commands.context import request_context
+    ctx = request_context.get() or {}
+    if "read_revision" not in ctx or not ctx.get("company_id"):
+        return None
+    return f"{key}|db-rev:{ctx['company_id']}:{ctx['read_revision']}"
+
+
 class InMemoryTTLCache:
     """Thread-safe in-memory cache with TTL support."""
     
@@ -40,6 +50,10 @@ class InMemoryTTLCache:
         self._revisions = {}
     
     async def get(self, key: str) -> Optional[dict]:
+        key = _versioned(key)
+        if key is None:
+            self._misses += 1
+            return None
         if key in self._store:
             val, expire_at = self._store[key]
             if time.time() < expire_at:
@@ -51,6 +65,9 @@ class InMemoryTTLCache:
         return None
     
     async def set(self, key: str, value: dict, ttl: int = 60):
+        key = _versioned(key)
+        if key is None:
+            return
         # Evict expired entries if at capacity
         if len(self._store) >= self._max_size:
             now = time.time()
@@ -64,7 +81,9 @@ class InMemoryTTLCache:
         self._store[key] = (json.dumps(value, default=str), time.time() + ttl)
     
     async def delete(self, key: str):
-        self._store.pop(key, None)
+        versioned = _versioned(key)
+        for k in [k for k in self._store if k == key or k == versioned or k.startswith(f"{key}|db-rev:")]:
+            self._store.pop(k, None)
 
     async def invalidate_company(self, company_id: str):
         self._revisions[company_id] = self._revisions.get(company_id, 0) + 1
@@ -73,6 +92,8 @@ class InMemoryTTLCache:
                 self._store.pop(key, None)
 
     async def get_or_compute(self, key, company_id, compute, ttl=60):
+        if _versioned(key) is None:
+            return await compute()
         value = await self.get(key)
         if value is not None:
             return value

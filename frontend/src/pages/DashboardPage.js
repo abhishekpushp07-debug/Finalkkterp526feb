@@ -15,6 +15,7 @@ import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
+import { WhenVisible } from '../components/WhenVisible';
 import { FF_THEME_DASHBOARD_V1 } from '../utils/featureFlags';
 
 // Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
@@ -362,9 +363,11 @@ const DashboardPage = () => {
         {analytics && (
           <>
             <SectionLabel text="Analytics" />
-            <Suspense fallback={<ChartsSkeleton />}>
-              <DashboardCharts analytics={analytics} isWidgetVisible={isWidgetVisible} />
-            </Suspense>
+            <WhenVisible fallback={<ChartsSkeleton />}>
+              <Suspense fallback={<ChartsSkeleton />}>
+                <DashboardCharts analytics={analytics} isWidgetVisible={isWidgetVisible} />
+              </Suspense>
+            </WhenVisible>
           </>
         )}
 

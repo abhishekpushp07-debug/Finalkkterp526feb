@@ -23,9 +23,14 @@ export const AuthProvider = ({ children }) => {
   const [authAttempt, setAuthAttempt] = useState(0);
   const [token, setToken] = useState(localStorage.getItem('token'));
   const accessRefresh = useRef(null);
-  const refreshAccess = useCallback(async () => {
+  const lastRefresh = useRef(0);
+  // Token whose user/company came straight from the login response: re-verify in background, don't block the UI.
+  const freshLogin = useRef(null);
+  const refreshAccess = useCallback(async ({ maxAgeMs = 0 } = {}) => {
     if (!token) return;
     if (accessRefresh.current) return accessRefresh.current;
+    if (maxAgeMs && Date.now() - lastRefresh.current < maxAgeMs) return;
+    lastRefresh.current = Date.now();
     const activeToken = token;
     accessRefresh.current = authClient.get(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then(r => { if (localStorage.getItem('token') === activeToken) { setUser(r.data.user); setCompany(r.data.company); } })
@@ -34,9 +39,11 @@ export const AuthProvider = ({ children }) => {
   }, [token]);
   useEffect(() => {
     const refresh = () => refreshAccess().catch(() => {});
-    window.addEventListener('focus', refresh);
+    // Coming back to the tab re-checks access at most every 30s; a 403 always re-checks at once.
+    const onFocus = () => refreshAccess({ maxAgeMs: 30000 }).catch(() => {});
+    window.addEventListener('focus', onFocus);
     window.addEventListener('access-permissions-changed', refresh);
-    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('access-permissions-changed', refresh); };
+    return () => { window.removeEventListener('focus', onFocus); window.removeEventListener('access-permissions-changed', refresh); };
   }, [refreshAccess]);
 
   // Configure axios defaults
@@ -55,7 +62,10 @@ export const AuthProvider = ({ children }) => {
     const checkAuth = async () => {
       setSessionError(null);
       if (token) {
-        setLoading(true);
+        const background = freshLogin.current === token;
+        freshLogin.current = null;
+        if (!background) setLoading(true);
+        lastRefresh.current = Date.now();
         try {
           const response = await authClient.get(`${API}/auth/me`, {
             signal: controller.signal, headers: { Authorization: `Bearer ${token}` },
@@ -68,7 +78,7 @@ export const AuthProvider = ({ children }) => {
           // An aborted request/network outage is not proof of invalid credentials.
           if (active && localStorage.getItem('token') === token) {
             if ([401, 403].includes(error.response?.status)) logout();
-            else if (!axios.isCancel(error)) setSessionError('Your sign-in is saved, but the server could not verify it. Retry the connection to continue.');
+            else if (!background && !axios.isCancel(error)) setSessionError('Your sign-in is saved, but the server could not verify it. Retry the connection to continue.');
           }
         }
       }
@@ -83,8 +93,8 @@ export const AuthProvider = ({ children }) => {
   const activateSession = (data) => {
     if (!data?.token || !data?.user?.id) throw new Error('Invalid authentication response');
     localStorage.setItem('token', data.token);
+    freshLogin.current = data.token;
     setSessionError(null);
-    setLoading(true);
     setToken(data.token);
     setUser(data.user);
     setCompany(data.company || { code: data.company_code });

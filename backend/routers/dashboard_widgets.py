@@ -13,6 +13,8 @@ from ledger_periods import validate_period
 from transaction_queries import site_scope
 from status_salary import salary_components
 from status_commission import commission_components
+from status_references import reference_sources, reference_totals
+import asyncio
 import time
 import json
 import logging
@@ -83,84 +85,93 @@ async def compute_partb_site_table(
 
     active_site_ids = [s["id"] for s in target_sites]
 
-    # ── Data #1: Bills — bulk $group by site_id ──────────────────────────
-    bill_match = {
-        "company_id": company_id,
-        "bill_type": {"$ne": "site_transfer_bill"},
-        "bill_date": {"$gte": df, "$lte": dt},
-    }
-    if active_site_ids:
-        bill_match["site_id"] = {"$in": active_site_ids}
+    # All source reads below are independent: run them concurrently (same queries, same formulas).
+    def scoped(match, field="site_id"):
+        if active_site_ids:
+            match[field] = {"$in": active_site_ids}
+        return match
 
-    bills_agg = await db.bills.aggregate([
-        {"$match": bill_match},
-        {"$group": {
-            "_id": "$site_id",
-            "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
-            "count": {"$sum": 1},
-        }},
-    ]).to_list(500)
-    db_queries += 1
-    bills_by_site = {r["_id"]: r for r in bills_agg}
-
-    # ── Data #2: Non-supplier payments — bulk $group by site_id ──────────
-    # FIX D015: Dynamic party types instead of hardcoded $ne "supplier"
-    # FIX D016: Exclude dual-write payments (salary/loan already in Other Cost/Interest)
+    # ── Data #1: Bills ── Data #2: non-supplier payments (FIX D015/D016) ──
+    bill_match = scoped({"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}})
     payable_types = await get_payable_party_types(company_id)
-    pay_match = {
+    pay_match = scoped({
         "company_id": company_id,
         "party_type": {"$nin": payable_types},
         "payment_date": {"$gte": df, "$lte": dt},
         "source_module": {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]},
         "cost_basis": {"$ne": "liability_settlement"},
         "source_expense_id": {"$in": [None, ""]},
-    }
-    if active_site_ids:
-        pay_match["site_id"] = {"$in": active_site_ids}
-
-    pays_agg = await db.payments.aggregate([
-        {"$match": pay_match},
-        {"$group": {
-            "_id": "$site_id",
-            "non_supplier_cost": {"$sum": "$amount"},
-            "count": {"$sum": 1},
-        }},
-    ]).to_list(500)
-    db_queries += 1
-    pays_by_site = {r["_id"]: r for r in pays_agg}
-
+    })
     # ── Data #3: Other Cost (DK + Salary allocated + Wallet + P2 + BG) ───
-
-    # 3a. Daily Kharch (non-salary expenses)
-    dk_match = {
-        "company_id": company_id,
-        "expense_type": {"$ne": "salary"},
-        "expense_date": {"$gte": df, "$lte": dt},
-    }
+    dk_match = scoped({"company_id": company_id, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}})
+    roz_match = scoped({"company_id": company_id})
+    bg_match = scoped({"company_id": company_id, "expense_date": {"$gte": df, "$lte": dt}})
+    # ── Data #4: Transfer net — only completed (no draft/cancelled) ──────
+    tr_match = {"company_id": company_id, "transfer_date": {"$gte": df, "$lte": dt}, "status": "completed"}
     if active_site_ids:
-        dk_match["site_id"] = {"$in": active_site_ids}
-    dk_agg = await db.expenses.aggregate([
-        {"$match": dk_match},
-        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
-    ]).to_list(500)
-    db_queries += 1
-    dk_by_site = {r["_id"]: r for r in dk_agg}
+        tr_match["$or"] = [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]
+    # ── Data #6 & #7: Govt Receipts ── Data #8: Other Income ─────────────
+    rec_match = scoped({"company_id": company_id, "receipt_date": {"$gte": df, "$lte": dt}})
+    oi_match = scoped({"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}})
 
-    # Earned cost and actual cash retain immutable original source allocations.
-    salary = await salary_components(company_id, df, dt, active_site_ids, actor)
+    (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, all_transfers,
+     rec_agg, oi_agg, fd_income, reference_rows) = await asyncio.gather(
+        db.bills.aggregate([
+            {"$match": bill_match},
+            {"$group": {"_id": "$site_id", "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
+        ]).to_list(500),
+        db.payments.aggregate([
+            {"$match": pay_match},
+            {"$group": {"_id": "$site_id", "non_supplier_cost": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+        ]).to_list(500),
+        db.expenses.aggregate([
+            {"$match": dk_match},
+            {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+        ]).to_list(500),
+        # Earned cost and actual cash retain immutable original source allocations.
+        salary_components(company_id, df, dt, active_site_ids, actor),
+        db.roznamcha_expenses.find(roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}).to_list(None),
+        commission_components(company_id, df, dt, active_site_ids),
+        db.bg_expenses.aggregate([
+            {"$match": bg_match},
+            {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
+        ]).to_list(500),
+        db.site_transfers_v2.find(tr_match, {"_id": 0, "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None),
+        db.govt_receipts.aggregate([
+            {"$match": rec_match},
+            {"$group": {
+                "_id": "$site_id",
+                "gross_received": {"$sum": "$gross_amount"},
+                "cheque_received": {"$sum": "$net_amount"},
+                "retention": {"$sum": "$retention_deduction"},
+                "tds": {"$sum": "$tds_deduction"},
+                "gst": {"$sum": "$gst_deduction"},
+                "other_ded": {"$sum": "$other_deduction"},
+                "recognized": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
+                "deduction_expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
+                "count": {"$sum": 1},
+            }},
+        ]).to_list(500),
+        db.other_income.aggregate([
+            {"$match": oi_match},
+            {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}},
+        ]).to_list(500),
+        db.fd_income.aggregate([
+            {"$match": {"company_id": company_id, "site_id": {"$in": active_site_ids}, "income_date": {"$gte": df, "$lte": dt}}},
+            {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}},
+        ]).to_list(None),
+        reference_sources(actor, df, dt, active_site_ids),
+    )
+    db_queries += 15
+
+    bills_by_site = {r["_id"]: r for r in bills_agg}
+    pays_by_site = {r["_id"]: r for r in pays_agg}
+    dk_by_site = {r["_id"]: r for r in dk_agg}
     salary_by_site = {sid: values["earned"] + values["legacy_cash"] for sid, values in salary["by_site"].items()}
     salary_count_by_site = {sid: values["count"] for sid, values in salary["by_site"].items()}
     salary_cash_by_site = {sid: values["cash"] for sid, values in salary["by_site"].items()}
-    db_queries += 3
 
     # 3c. Wallet / Roznamcha
-    roz_match = {"company_id": company_id}
-    if active_site_ids:
-        roz_match["site_id"] = {"$in": active_site_ids}
-    roz_entries = await db.roznamcha_expenses.find(
-        roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}
-    ).to_list(None)
-    db_queries += 1
     roz_by_site = defaultdict(float)
     roz_count_by_site = defaultdict(int)
     for e in roz_entries:
@@ -171,37 +182,7 @@ async def compute_partb_site_table(
         roz_by_site[sid_] += e.get("amount", 0)
         roz_count_by_site[sid_] += 1
 
-    # 3d. P2 Commission
-    p2_by_site, p2_source_rows = await commission_components(company_id, df, dt, active_site_ids)
-    db_queries += 2
-
-    # 3e. BG Charges (site-tagged)
-    bg_match = {"company_id": company_id, "expense_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        bg_match["site_id"] = {"$in": active_site_ids}
-    bg_agg = await db.bg_expenses.aggregate([
-        {"$match": bg_match},
-        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
-    ]).to_list(500)
-    db_queries += 1
     bg_by_site = {r["_id"]: r for r in bg_agg}
-
-    # ── Data #4: Transfer net — only completed (no draft/cancelled) ──────
-    tr_match = {
-        "company_id": company_id,
-        "transfer_date": {"$gte": df, "$lte": dt},
-        "status": "completed",
-    }
-    if active_site_ids:
-        tr_match["$or"] = [
-            {"source_site_id": {"$in": active_site_ids}},
-            {"destination_site_id": {"$in": active_site_ids}},
-        ]
-    all_transfers = await db.site_transfers_v2.find(
-        tr_match,
-        {"_id": 0, "source_site_id": 1, "destination_site_id": 1, "total_amount": 1},
-    ).to_list(None)
-    db_queries += 1
     transfer_sent = defaultdict(float)
     transfer_recv = defaultdict(float)
     transfer_count = defaultdict(int)
@@ -216,43 +197,8 @@ async def compute_partb_site_table(
             transfer_recv[dst] += val
             transfer_count[dst] += 1
 
-    # ── Data #6 & #7: Govt Receipts — bulk $group ────────────────────────
-    rec_match = {"company_id": company_id, "receipt_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        rec_match["site_id"] = {"$in": active_site_ids}
-    rec_agg = await db.govt_receipts.aggregate([
-        {"$match": rec_match},
-        {"$group": {
-            "_id": "$site_id",
-            "gross_received": {"$sum": "$gross_amount"},
-            "cheque_received": {"$sum": "$net_amount"},
-            "retention": {"$sum": "$retention_deduction"},
-            "tds": {"$sum": "$tds_deduction"},
-            "gst": {"$sum": "$gst_deduction"},
-            "other_ded": {"$sum": "$other_deduction"},
-            "recognized": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
-            "deduction_expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
-            "count": {"$sum": 1},
-        }},
-    ]).to_list(500)
-    db_queries += 1
     rec_by_site = {r["_id"]: r for r in rec_agg}
-
-    # ── Data #8: Other Income — bulk $group ──────────────────────────────
-    oi_match = {"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}}
-    if active_site_ids:
-        oi_match["site_id"] = {"$in": active_site_ids}
-    oi_agg = await db.other_income.aggregate([
-        {"$match": oi_match},
-        {"$group": {"_id": "$site_id", "total": {"$sum": "$total_amount"}}},
-    ]).to_list(500)
-    db_queries += 1
     oi_by_site = {r["_id"]: r for r in oi_agg}
-    fd_income = await db.fd_income.aggregate([
-        {"$match": {"company_id": company_id, "site_id": {"$in": active_site_ids}, "income_date": {"$gte": df, "$lte": dt}}},
-        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}},
-    ]).to_list(None)
-    db_queries += 1
     for row in fd_income:
         oi_by_site.setdefault(row["_id"], {"total": 0})["total"] += row["total"]
 
@@ -381,8 +327,6 @@ async def compute_partb_site_table(
     company_totals["salary_coverage"] = {"unresolved_source_count": salary["unresolved_source_count"],
         "unallocated_earned_cost": salary["unallocated_earned_cost"], "legacy_cash_basis": company_totals["salary_legacy_cash"]}
     company_totals["unresolved_commission_count"] = sum(r["basis"].startswith("Unlinked") for r in p2_source_rows)
-    from status_references import reference_sources, reference_totals
-    reference_rows = await reference_sources(actor, df, dt, active_site_ids)
     company_totals.update(reference_totals(reference_rows))
     for site in sites_result:
         site.update(reference_totals({key: [r for r in rows if r.get("site_id") == site["site_id"]]

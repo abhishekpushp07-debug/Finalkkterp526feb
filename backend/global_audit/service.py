@@ -1,5 +1,6 @@
 """Redacted source-change history, emitted from durable preimages before commit."""
 from datetime import datetime, timezone
+import asyncio
 import re
 import uuid
 from bson import ObjectId
@@ -68,10 +69,10 @@ def make_event(collection, before, after, context, command_id=None):
 
 
 async def emit_journal_changes(journal, context):
+    steps = [step for step in list(journal.steps) if auditable(step["collection"])]
+    afters = await asyncio.gather(*(journal.db[step["collection"]].find_one({"_id": step["document_id"]}) for step in steps))
     events = []
-    for step in list(journal.steps):
-        if not auditable(step["collection"]): continue
-        after = await journal.db[step["collection"]].find_one({"_id": step["document_id"]})
+    for step, after in zip(steps, afters):
         event = make_event(step["collection"], step["before"], after, context, journal.command_id)
         if event:
             if not event["record_id"]: event["record_id"] = str(step["document_id"])

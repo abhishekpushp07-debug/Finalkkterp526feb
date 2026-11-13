@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone
-import uuid, re
+import uuid, re, asyncio
 
 from deps import (
     db, get_current_user, require_permission, serialize_doc,
@@ -235,9 +235,10 @@ async def get_sites(
         query["status"] = {"$in": allowed_statuses}
     if search:
         query["name"] = {"$regex": re.escape(search), "$options": "i"}
-    total = await db.sites.count_documents(query)
     skip = (page - 1) * limit
-    sites = await db.sites.find(query, {"_id": 0}).sort("name", 1).skip(skip).limit(limit).to_list(limit)
+    total, sites = await asyncio.gather(
+        db.sites.count_documents(query),
+        db.sites.find(query, {"_id": 0}).sort("name", 1).skip(skip).limit(limit).to_list(limit))
     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
     proj_map = {}
     if proj_ids:

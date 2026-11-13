@@ -109,8 +109,10 @@ class JournalCollection:
             result = await self.raw.insert_one(document, **kwargs)
             await self._audit_after([], [result.inserted_id])
             return result
+        fresh = "_id" not in document
         document.setdefault("_id", ObjectId())
-        if await self.raw.find_one({"_id": document["_id"]}, {"_id": 1}):
+        # A just-generated ObjectId cannot already exist; only caller-supplied identities need the check.
+        if not fresh and await self.raw.find_one({"_id": document["_id"]}, {"_id": 1}):
             raise DuplicateKeyError("Document identity already exists")
         await journal.remember(self.raw.name, document["_id"], None)
         return await self.raw.insert_one(document, **kwargs)
@@ -124,8 +126,9 @@ class JournalCollection:
             await self._audit_after([], result.inserted_ids)
             return result
         for document in documents:
+            fresh = "_id" not in document
             document.setdefault("_id", ObjectId())
-            if await self.raw.find_one({"_id": document["_id"]}, {"_id": 1}):
+            if not fresh and await self.raw.find_one({"_id": document["_id"]}, {"_id": 1}):
                 raise DuplicateKeyError("Document identity already exists")
             await journal.remember(self.raw.name, document["_id"], None)
         return await self.raw.insert_many(documents, **kwargs)

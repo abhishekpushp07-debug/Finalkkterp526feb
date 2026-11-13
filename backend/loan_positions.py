@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import date, timedelta
 from decimal import Decimal
 from bisect import bisect_right
+import asyncio
 
 from dateutil.relativedelta import relativedelta
 from fastapi import HTTPException
@@ -16,21 +17,24 @@ MAX_PERIODS = 602
 
 async def loan_sources(loan):
     scope = {"company_id": loan["company_id"], "loan_id": loan["id"]}
-    draws = await db.loan_disbursements_v2.aggregate([
-        {"$match": scope}, {"$group": {"_id": "$date", "amount": {"$sum": "$amount"}}},
-        {"$project": {"_id": 0, "date": "$_id", "amount": 1}}, {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
-    ], maxTimeMS=10000).to_list(MAX_EVENTS + 1)
-    payments = await db.loan_payments_v2.aggregate([
-        {"$match": scope}, {"$group": {"_id": {"date": "$date", "target": {"$ifNull": ["$linked_schedule_id", ""]}},
-            "allocation_interest": {"$sum": "$allocation_interest"}, "allocation_principal": {"$sum": "$allocation_principal"}, "amount_total": {"$sum": "$amount_total"}}},
-        {"$project": {"_id": 0, "date": "$_id.date", "linked_schedule_id": "$_id.target", "allocation_interest": 1, "allocation_principal": 1, "amount_total": 1}},
-        {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
-    ], maxTimeMS=10000).to_list(MAX_EVENTS + 1)
-    if loan.get("interest_openings"):
-        payments = await db.loan_payments_v2.find(scope, {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
-    rates = await db.loan_rate_events.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
-    overrides = await db.loan_interest_overrides.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
-    schedules = await db.loan_schedule_v2.find(scope, {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}).sort("period_start_date", 1).limit(MAX_PERIODS).to_list(MAX_PERIODS)
+    # Six independent reads of the same loan: one concurrent round trip (same filters, sorts and limits).
+    payments_read = (db.loan_payments_v2.find(scope, {"_id": 0}).sort([("date", 1), ("created_at", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
+                     if loan.get("interest_openings") else
+                     db.loan_payments_v2.aggregate([
+                         {"$match": scope}, {"$group": {"_id": {"date": "$date", "target": {"$ifNull": ["$linked_schedule_id", ""]}},
+                             "allocation_interest": {"$sum": "$allocation_interest"}, "allocation_principal": {"$sum": "$allocation_principal"}, "amount_total": {"$sum": "$amount_total"}}},
+                         {"$project": {"_id": 0, "date": "$_id.date", "linked_schedule_id": "$_id.target", "allocation_interest": 1, "allocation_principal": 1, "amount_total": 1}},
+                         {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
+                     ], maxTimeMS=10000).to_list(MAX_EVENTS + 1))
+    draws, payments, rates, overrides, schedules = await asyncio.gather(
+        db.loan_disbursements_v2.aggregate([
+            {"$match": scope}, {"$group": {"_id": "$date", "amount": {"$sum": "$amount"}}},
+            {"$project": {"_id": 0, "date": "$_id", "amount": 1}}, {"$sort": {"date": 1}}, {"$limit": MAX_EVENTS + 1},
+        ], maxTimeMS=10000).to_list(MAX_EVENTS + 1),
+        payments_read,
+        db.loan_rate_events.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
+        db.loan_interest_overrides.find(scope, {"_id": 0}).sort([("effective_date", 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1),
+        db.loan_schedule_v2.find(scope, {"_id": 0, "id": 1, "period_start_date": 1, "period_end_date": 1}).sort("period_start_date", 1).limit(MAX_PERIODS).to_list(MAX_PERIODS))
     for row in draws:
         row["amount"] = float(rounded(row["amount"]))
     for row in payments:
@@ -243,12 +247,15 @@ async def sources_for_loans(loans):
     specs = [("loan_disbursements_v2", "draws", "date"), ("loan_payments_v2", "payments", "date"),
              ("loan_rate_events", "rates", "effective_date"), ("loan_interest_overrides", "overrides", "effective_date"),
              ("loan_schedule_v2", "schedules", "period_start_date")]
-    for collection, key, field in specs:
+    def read(collection, key, field):
         projection = {"_id": 0, "id": 1, "loan_id": 1, field: 1}
         for name in {"draws": ["amount"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id", "event_type", "reverses_payment_id", "created_at"],
                      "rates": ["interest_rate"], "overrides": ["amount", "schedule_id"], "schedules": ["period_end_date"]}[key]:
             projection[name] = 1
-        rows = await db[collection].find(query, projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
+        return db[collection].find(query, projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)
+    # Five independent collections: one concurrent round trip.
+    fetched = await asyncio.gather(*(read(*spec) for spec in specs))
+    for (collection, key, field), rows in zip(specs, fetched):
         if len(rows) > MAX_EVENTS:
             raise HTTPException(409, "Loan page history exceeds the calculation batch; request a smaller page")
         for row in rows:

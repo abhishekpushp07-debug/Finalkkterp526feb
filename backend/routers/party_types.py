@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime, timezone
-import uuid
+import uuid, asyncio
 
 from deps import db, get_current_user, create_audit_log, require_permission
 
@@ -59,11 +59,11 @@ class PartyTypeUpdate(BaseModel):
 @router.get("")
 async def list_party_types(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    await ensure_defaults(cid)
-    types = await db.party_types.find(
-        {"company_id": cid, "is_active": True},
-        {"_id": 0}
-    ).sort("sort_order", 1).to_list(100)
+    active = lambda: db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0}).sort("sort_order", 1).to_list(100)
+    count, types = await asyncio.gather(db.party_types.count_documents({"company_id": cid}), active())
+    if count == 0:
+        await ensure_defaults(cid)
+        types = await active()
     return {"party_types": types}
 
 

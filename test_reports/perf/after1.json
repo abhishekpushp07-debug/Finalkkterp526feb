@@ -1,0 +1,596 @@
+{
+ "desktop": {
+  "profile": "desktop",
+  "pages": {
+   "dashboard": {
+    "idle_ms": 882,
+    "api_calls": 7,
+    "api_sum_ms": 731,
+    "api_slowest": [
+     [
+      "/api/projects",
+      115,
+      398,
+      654
+     ],
+     [
+      "/api/auth/me",
+      111,
+      1652,
+      646
+     ],
+     [
+      "/api/party-types",
+      111,
+      512,
+      653
+     ],
+     [
+      "/api/user/widget-settings",
+      108,
+      127,
+      654
+     ],
+     [
+      "/api/kpi/pack",
+      103,
+      1109,
+      653
+     ],
+     [
+      "/api/sites",
+      103,
+      502,
+      654
+     ],
+     [
+      "/api/auth/me",
+      80,
+      1685,
+      252
+     ]
+    ],
+    "js_kb_loaded": 378,
+    "dom_nodes": 1038,
+    "testid_nodes": 114
+   },
+   "current_status": {
+    "idle_ms": 881,
+    "api_calls": 6,
+    "api_sum_ms": 702,
+    "api_slowest": [
+     [
+      "/api/projects",
+      157,
+      398,
+      701
+     ],
+     [
+      "/api/dashboard/company-report/current_status_v1",
+      122,
+      1301,
+      701
+     ],
+     [
+      "/api/sites",
+      111,
+      502,
+      701
+     ],
+     [
+      "/api/auth/me",
+      108,
+      1652,
+      694
+     ],
+     [
+      "/api/auth/me",
+      103,
+      1685,
+      275
+     ],
+     [
+      "/api/dashboard/company-report/current_status_registry_v1",
+      101,
+      114,
+      693
+     ]
+    ],
+    "js_kb_loaded": 284,
+    "dom_nodes": 1134,
+    "testid_nodes": 243
+   },
+   "insights": {
+    "idle_ms": 835,
+    "api_calls": 8,
+    "api_sum_ms": 971,
+    "api_slowest": [
+     [
+      "/api/user/widget-settings",
+      155,
+      127,
+      616
+     ],
+     [
+      "/api/simple-reports/company/detailed-analysis",
+      147,
+      6402,
+      608
+     ],
+     [
+      "/api/party-types",
+      129,
+      512,
+      615
+     ],
+     [
+      "/api/projects",
+      129,
+      398,
+      616
+     ],
+     [
+      "/api/sites",
+      128,
+      502,
+      616
+     ],
+     [
+      "/api/auth/me",
+      97,
+      1652,
+      608
+     ],
+     [
+      "/api/kpi/pack",
+      95,
+      1109,
+      616
+     ],
+     [
+      "/api/auth/me",
+      91,
+      1685,
+      203
+     ]
+    ],
+    "js_kb_loaded": 523,
+    "dom_nodes": 752,
+    "testid_nodes": 102
+   },
+   "reports": {
+    "idle_ms": 853,
+    "api_calls": 10,
+    "api_sum_ms": 1156,
+    "api_slowest": [
+     [
+      "/api/payment-types",
+      159,
+      319,
+      666
+     ],
+     [
+      "/api/sites",
+      136,
+      502,
+      667
+     ],
+     [
+      "/api/party-types",
+      122,
+      512,
+      667
+     ],
+     [
+      "/api/projects",
+      122,
+      398,
+      667
+     ],
+     [
+      "/api/parties",
+      117,
+      1458,
+      666
+     ],
+     [
+      "/api/bank-accounts",
+      113,
+      789,
+      666
+     ],
+     [
+      "/api/items",
+      99,
+      733,
+      666
+     ],
+     [
+      "/api/auth/me",
+      97,
+      1685,
+      248
+     ],
+     [
+      "/api/auth/me",
+      96,
+      1685,
+      659
+     ],
+     [
+      "/api/simple-reports/catalog",
+      95,
+      750,
+      666
+     ]
+    ],
+    "js_kb_loaded": 281,
+    "dom_nodes": 591,
+    "testid_nodes": 82
+   },
+   "bills": {
+    "idle_ms": 1156,
+    "api_calls": 8,
+    "api_sum_ms": 906,
+    "api_slowest": [
+     [
+      "/api/masters/smart/parties",
+      136,
+      1392,
+      1016
+     ],
+     [
+      "/api/auth/me",
+      128,
+      1685,
+      428
+     ],
+     [
+      "/api/saved-filters",
+      122,
+      14,
+      1016
+     ],
+     [
+      "/api/bill-types",
+      108,
+      437,
+      877
+     ],
+     [
+      "/api/sites",
+      107,
+      502,
+      877
+     ],
+     [
+      "/api/projects",
+      107,
+      398,
+      877
+     ],
+     [
+      "/api/bills",
+      102,
+      2326,
+      877
+     ],
+     [
+      "/api/auth/me",
+      96,
+      1652,
+      870
+     ]
+    ],
+    "js_kb_loaded": 251,
+    "dom_nodes": 946,
+    "testid_nodes": 137
+   },
+   "payments": {
+    "idle_ms": 1098,
+    "api_calls": 8,
+    "api_sum_ms": 917,
+    "api_slowest": [
+     [
+      "/api/payments",
+      176,
+      7922,
+      700
+     ],
+     [
+      "/api/payment-types",
+      129,
+      319,
+      699
+     ],
+     [
+      "/api/sites",
+      114,
+      502,
+      700
+     ],
+     [
+      "/api/auth/me",
+      108,
+      1685,
+      692
+     ],
+     [
+      "/api/projects",
+      105,
+      398,
+      700
+     ],
+     [
+      "/api/saved-filters",
+      102,
+      14,
+      937
+     ],
+     [
+      "/api/auth/me",
+      97,
+      1652,
+      281
+     ],
+     [
+      "/api/masters/smart/parties",
+      86,
+      1352,
+      937
+     ]
+    ],
+    "js_kb_loaded": 251,
+    "dom_nodes": 2880,
+    "testid_nodes": 353
+   },
+   "challans": {
+    "idle_ms": 930,
+    "api_calls": 7,
+    "api_sum_ms": 666,
+    "api_slowest": [
+     [
+      "/api/challans",
+      103,
+      828,
+      694
+     ],
+     [
+      "/api/saved-filters",
+      103,
+      14,
+      824
+     ],
+     [
+      "/api/auth/me",
+      98,
+      1652,
+      687
+     ],
+     [
+      "/api/sites",
+      95,
+      502,
+      694
+     ],
+     [
+      "/api/auth/me",
+      93,
+      1652,
+      280
+     ],
+     [
+      "/api/masters/smart/parties",
+      92,
+      1352,
+      824
+     ],
+     [
+      "/api/projects",
+      82,
+      398,
+      694
+     ]
+    ],
+    "js_kb_loaded": 265,
+    "dom_nodes": 618,
+    "testid_nodes": 99
+   },
+   "bill_new": {
+    "idle_ms": 851,
+    "api_calls": 7,
+    "api_sum_ms": 915,
+    "api_slowest": [
+     [
+      "/api/party-types",
+      171,
+      512,
+      668
+     ],
+     [
+      "/api/bill-types",
+      171,
+      437,
+      668
+     ],
+     [
+      "/api/projects",
+      171,
+      398,
+      668
+     ],
+     [
+      "/api/sites",
+      129,
+      502,
+      668
+     ],
+     [
+      "/api/auth/me",
+      99,
+      1652,
+      222
+     ],
+     [
+      "/api/auth/me",
+      97,
+      1652,
+      636
+     ],
+     [
+      "/api/masters/units",
+      77,
+      333,
+      668
+     ]
+    ],
+    "js_kb_loaded": 290,
+    "dom_nodes": 649,
+    "testid_nodes": 103
+   },
+   "payment_new": {
+    "idle_ms": 795,
+    "api_calls": 8,
+    "api_sum_ms": 1121,
+    "api_slowest": [
+     [
+      "/api/projects",
+      159,
+      398,
+      627
+     ],
+     [
+      "/api/masters/smart/parties",
+      158,
+      693,
+      626
+     ],
+     [
+      "/api/bank-accounts",
+      158,
+      789,
+      626
+     ],
+     [
+      "/api/party-types",
+      158,
+      512,
+      627
+     ],
+     [
+      "/api/sites",
+      158,
+      502,
+      627
+     ],
+     [
+      "/api/payment-types",
+      157,
+      319,
+      626
+     ],
+     [
+      "/api/auth/me",
+      97,
+      1652,
+      603
+     ],
+     [
+      "/api/auth/me",
+      76,
+      1652,
+      212
+     ]
+    ],
+    "js_kb_loaded": 274,
+    "dom_nodes": 583,
+    "testid_nodes": 89
+   },
+   "ledgers": {
+    "idle_ms": 814,
+    "api_calls": 6,
+    "api_sum_ms": 707,
+    "api_slowest": [
+     [
+      "/api/projects",
+      147,
+      398,
+      664
+     ],
+     [
+      "/api/auth/me",
+      124,
+      1652,
+      656
+     ],
+     [
+      "/api/party-types",
+      119,
+      512,
+      663
+     ],
+     [
+      "/api/masters/smart/parties",
+      118,
+      1352,
+      663
+     ],
+     [
+      "/api/sites",
+      118,
+      502,
+      664
+     ],
+     [
+      "/api/auth/me",
+      81,
+      1652,
+      261
+     ]
+    ],
+    "js_kb_loaded": 251,
+    "dom_nodes": 517,
+    "testid_nodes": 81
+   }
+  },
+  "login": {
+   "form_visible_ms": 1156,
+   "js_kb": 187,
+   "css_kb": 24,
+   "requests": 6,
+   "files": [
+    [
+     "/static/js/main.4e62c615.js",
+     190694,
+     321
+    ],
+    [
+     "/static/css/main.64af454d.css",
+     22639,
+     179
+    ],
+    [
+     ";600;700;800&family=JetBrains+Mono:wght@400;500&display=swap",
+     1475,
+     190
+    ],
+    [
+     "/env-config.js",
+     482,
+     92
+    ],
+    [
+     "https://assets.emergent.sh/scripts/emergent-main.js",
+     0,
+     354
+    ],
+    [
+     "beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+     0,
+     290
+    ]
+   ]
+  },
+  "login_to_dashboard_idle_ms": 1271
+ }
+}

@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -29,11 +30,18 @@ async def guard_company_access(raw_db, user):
         return
     context["company_id"] = user["company_id"]
     if context["method"] == "GET":
-        version = await raw_db.business_read_versions.find_one(
-            {"_id": user["company_id"]}, {"_id": 0, "revision": 1})
-        context["read_revision"] = (version or {}).get("revision", 0)
-    lock = await raw_db.business_locks.find_one(
-        {"_id": user["company_id"]}, {"_id": 0, "command_id": 1})
+        # Order matters: a save takes the lock BEFORE bumping the revision, so the revision is read
+        # first and the lock second ($unionWith runs its sub-read after the first): one round trip.
+        rows = await raw_db.business_read_versions.aggregate([
+            {"$match": {"_id": user["company_id"]}}, {"$project": {"_id": 0, "revision": 1}},
+            {"$unionWith": {"coll": "business_locks", "pipeline": [
+                {"$match": {"_id": user["company_id"]}}, {"$project": {"_id": 0, "command_id": 1, "locked": {"$literal": True}}}]}},
+        ]).to_list(3)
+        context["read_revision"] = next((row.get("revision", 0) for row in rows if not row.get("locked")), 0)
+        lock = next((row for row in rows if row.get("locked")), None)
+    else:
+        lock = await raw_db.business_locks.find_one(
+            {"_id": user["company_id"]}, {"_id": 0, "command_id": 1})
     if not lock:
         return
     command = await raw_db.business_commands.find_one(
@@ -46,6 +54,20 @@ async def guard_company_access(raw_db, user):
         return
     raise HTTPException(423, "A company save is in progress or needs recovery. No partial figures are available.",
                         headers={"Retry-After": "2", "X-Business-Command-ID": lock["command_id"]})
+
+
+async def read_was_disturbed(raw_db, context):
+    """After a GET: True if a save held the lock or bumped the revision since the read began.
+    Lock first, then revision ($unionWith runs its sub-read after the lock read): one round trip."""
+    cid = context["company_id"]
+    rows = await raw_db.business_locks.aggregate([
+        {"$match": {"_id": cid}}, {"$project": {"_id": 0, "busy": {"$literal": True}}},
+        {"$unionWith": {"coll": "business_read_versions",
+                        "pipeline": [{"$match": {"_id": cid}}, {"$project": {"_id": 0, "revision": 1}}]}},
+    ]).to_list(3)
+    busy = any(row.get("busy") for row in rows)
+    revision = next((row.get("revision", 0) for row in rows if not row.get("busy")), 0)
+    return busy or revision != context.get("read_revision", 0)
 
 
 def command_handler(fn, raw_db):
@@ -70,7 +92,16 @@ def command_handler(fn, raw_db):
         payload = jsonable_encoder({k: v for k, v in kwargs.items() if k != "user" and not isinstance(v, (Request, UploadFile))})
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         journal = Journal(raw_db, command_id)
-        prior = await journal.commands.find_one({"_id": command_id})
+        # Replay lookup and lock claim are independent single-document reads/writes: one round trip.
+        prior, claimed = await asyncio.gather(
+            journal.commands.find_one({"_id": command_id}),
+            raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
+                                              "creator_id": user["id"], "acquired_at": now()}),
+            return_exceptions=True)
+        if (isinstance(prior, BaseException) or prior) and not isinstance(claimed, BaseException):
+            await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+        if isinstance(prior, BaseException):
+            raise prior
         if prior:
             if prior["payload_hash"] != digest:
                 raise HTTPException(409, "This save key was already used for different values")
@@ -81,23 +112,25 @@ def command_handler(fn, raw_db):
                 context["command_state"] = "rolled_back"
                 raise HTTPException(prior.get("error_status", 409), prior.get("error_message", "Save was rolled back; start a new save"))
             raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate")
-        try:
-            await raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
-                                                     "creator_id": user["id"], "acquired_at": now()})
-        except DuplicateKeyError:
+        if isinstance(claimed, DuplicateKeyError):
             raise HTTPException(423, "Another company save is in progress. Retry this same save shortly.",
                                 headers={"Retry-After": "2"}) from None
+        if isinstance(claimed, BaseException):
+            raise claimed
+        # Revision bump starts right after the lock (as before) and overlaps the durable command insert.
+        bump = asyncio.ensure_future(raw_db.business_read_versions.update_one(
+            {"_id": cid}, {"$inc": {"revision": 1}}, upsert=True))
         try:
             await journal.commands.insert_one({"_id": command_id, "company_id": cid,
                 "creator_id": user["id"], "operation": context["path"], "method": context["method"],
                 "payload_hash": digest, "state": "running", "created_at": now(), "preimages": []})
         except Exception:
+            await asyncio.gather(bump, return_exceptions=True)
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
             raise
         token = active_journal.set(journal)
         try:
-            await raw_db.business_read_versions.update_one(
-                {"_id": cid}, {"$inc": {"revision": 1}}, upsert=True)
+            await bump
             result = await fn(**kwargs)
             from global_audit.service import emit_journal_changes
             await emit_journal_changes(journal, context)
@@ -106,6 +139,7 @@ def command_handler(fn, raw_db):
                 "state": "succeeded", "result": encoded, "finished_at": now()}})
             context["command_state"] = "succeeded"
         except Exception as exc:
+            context.pop("after_commit", None)
             if isinstance(exc, DuplicateKeyError):
                 logger.warning("BUSINESS_DUPLICATE_KEY command=%s fields=%s", command_id, list((exc.details or {}).get("keyPattern", {})))
             if not isinstance(exc, (HTTPException, PyMongoError)):
@@ -143,6 +177,10 @@ def command_handler(fn, raw_db):
             raise HTTPException(503, detail) from None
         finally:
             active_journal.reset(token)
+        # Derived dashboard counters: applied once after commit, before the lock is released.
+        jobs = context.pop("after_commit", [])
+        if jobs:
+            await asyncio.gather(*(job() for job in jobs))
         from cache import report_cache
         await report_cache.invalidate_company(cid)
         await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})

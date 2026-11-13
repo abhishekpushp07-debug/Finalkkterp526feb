@@ -158,3 +158,10 @@ reliability as fully verified or import JO2026/LO2600 into production.
 - No credentials or grants changed in the final read-only verification. Use the existing company-code/phone login, with `/app/backend/tests/auth_session_helper.py` and paced in-memory sessions.
 - Do not infer permissions from a role name, and never broaden grants or bypass rate limits for a test. Native role grants live in their tenant-scoped grant collections.
 - Final evidence: `/app/test_reports/iteration_186.json`, XML files `iteration188_q09_q16_focused.xml` and `iteration188_prior22_batch.xml`.
+
+## Speed-work write probe company (2026-11-13, fictional preview only)
+
+| Name | Company code | Phone | Role intent | Status |
+|---|---|---|---|---|
+| Perf Probe Owner | PE9301 | 9093010001 | owner | Created via signup API by tests/perf/write_probe.py; has "Perf Site" + "Perf Supplier". Use THIS company for any new save/write tests — never write into FU1750 (Batch1/2 fixture journals). |
+| Full175 Owner (read-only use) | FU1750 | 9017532522 | owner | Read/GET checks only |

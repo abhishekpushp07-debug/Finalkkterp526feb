@@ -8,7 +8,8 @@
 
 import { prepareSaveIntent, signalSaveStatus } from './saveIntent';
 
-const MAX_CONCURRENT = 4;
+// Browsers multiplex over HTTP/2; 4 forced most pages into 2-3 serial waves on mobile networks.
+const MAX_CONCURRENT = 8;
 let inflight = 0;
 const queue = [];               // { run, priority, resolve, reject, label }
 const inflightGets = new Map(); // dedupeKey → Promise
@@ -26,6 +27,21 @@ function _emit(type, detail) {
     console.log(`[RM] ${type}`, entry);
   }
 }
+
+// ── Short-lived master-data cache ───────────────────────────────────────
+// Only slow-changing master lists (never money, reports or ledgers). Any successful
+// write, permission change or new token clears it, so the user's own edits show at once.
+const MASTER_TTL_MS = 60000;
+const MASTER_PATH = /^\/api\/(sites|projects|party-types|payment-types|bill-types|bank-accounts|saved-filters|user\/widget-settings|masters\/(units|smart\/parties))\/?$/;
+const masterCache = new Map(); // key → { at, response }
+export function clearMasterCache() { masterCache.clear(); }
+if (typeof window !== 'undefined') window.addEventListener('access-permissions-changed', clearMasterCache);
+function masterKey(config) {
+  const path = String(config.url || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+  if ((config.method || 'get').toLowerCase() !== 'get' || config.noCache || !MASTER_PATH.test(path)) return null;
+  return `${localStorage.getItem('token') || ''}|${config.url}|${config.params ? JSON.stringify(config.params, Object.keys(config.params).sort()) : ''}`;
+}
+const copyResponse = r => ({ ...r, data: typeof structuredClone === 'function' ? structuredClone(r.data) : JSON.parse(JSON.stringify(r.data)) });
 
 // ── Queue drain ─────────────────────────────────────────────────────────
 function drain() {
@@ -75,6 +91,13 @@ export function managedRequest(axiosInstance, config) {
   const dk = dedupeKey(method, config.url, config.params);
   const label = `${method.toUpperCase()} ${(config.url || '').replace(/^https?:\/\/[^/]+/, '')}`;
 
+  const mk = masterKey(config);
+  const hit = mk && masterCache.get(mk);
+  if (hit && Date.now() - hit.at < MASTER_TTL_MS) {
+    _emit('CACHE_HIT', { label });
+    return Promise.resolve(copyResponse(hit.response));
+  }
+
   // TASK C: Dedupe — reuse in-flight GET
   if (dk && inflightGets.has(dk)) {
     _emit('DEDUPE_HIT', { label });
@@ -93,12 +116,17 @@ export function managedRequest(axiosInstance, config) {
     const clearIntent = await prepareSaveIntent(config);
     try {
       const response = await axiosInstance.request(config);
-      if (response.status >= 200 && response.status < 300) clearIntent?.();
+      if (response.status >= 200 && response.status < 300) {
+        clearIntent?.();
+        if (isWrite) clearMasterCache();
+        else if (mk) masterCache.set(mk, { at: Date.now(), response: copyResponse(response) });
+      }
       if (!String(config.url).includes('/auth/') && !String(config.url).includes('/business-commands')) {
         signalSaveStatus('ready');
       }
       return response;
     } catch (error) {
+      if (isWrite) clearMasterCache();
       const status = error.response?.status;
       // Preserve identity on uncertain outcomes and busy saves. A conclusive
       // validation/permission rejection can safely begin a corrected attempt.

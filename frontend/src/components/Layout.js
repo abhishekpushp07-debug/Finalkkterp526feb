@@ -6,6 +6,7 @@ import { canVisitPage } from '../services/pagePolicies';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { createCancelGroup, cancelGroup } from '../services/requestManager';
+import { prefetchCommonRoutes } from '../services/routePrefetch';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
@@ -43,6 +44,8 @@ const Layout = () => {
     createCancelGroup('page');                   // fresh group for the new page
     return () => cancelGroup('page');            // cleanup on unmount
   }, [location.pathname]);
+
+  useEffect(() => { prefetchCommonRoutes(); }, []);
 
   const handleLogout = () => {
     logout();

@@ -45,46 +45,63 @@ async def _inc_summary(company_id: str, date: str, inc_fields: dict, site_id: Op
     """
     Atomic $inc update to daily_summary for a given company+date.
     Never raises — errors are logged but don't break the main flow.
+    Inside a save, it runs once right after the save commits (still under the company lock),
+    so a rolled-back save never moves a counter and needs no preimage round trips.
     """
+    from business_commands.context import active_journal, request_context
+    context = request_context.get()
+    if active_journal.get() is not None and context is not None:
+        context.setdefault("after_commit", []).append(lambda: _inc_summary_now(company_id, date, inc_fields, site_id))
+        return
+    await _inc_summary_now(company_id, date, inc_fields, site_id)
+
+
+async def _inc_summary_now(company_id: str, date: str, inc_fields: dict, site_id: Optional[str] = None):
+    from pymongo.errors import DuplicateKeyError
     try:
         doc_id = _summary_id(company_id, date, site_id)
-        await db.daily_summary.update_one(
-            {"_id": doc_id, "company_id": company_id, "date": date},
-            {
-                "$setOnInsert": {
-                    "_id": doc_id,
-                    "company_id": company_id,
-                    "date": date,
-                    "site_id": site_id,
-                    "source": "incremental",
-                    "created_at": datetime.now(timezone.utc).isoformat(),
-                },
-                "$inc": inc_fields,
-                "$set": {"updated_at": datetime.now(timezone.utc).isoformat()},
-                "$unset": {"verified_snapshot_version": ""},
+        update = {
+            "$setOnInsert": {
+                "_id": doc_id,
+                "company_id": company_id,
+                "date": date,
+                "site_id": site_id,
+                "source": "incremental",
+                "created_at": datetime.now(timezone.utc).isoformat(),
             },
-            upsert=True,
-        )
+            "$inc": inc_fields,
+            "$set": {"updated_at": datetime.now(timezone.utc).isoformat()},
+            "$unset": {"verified_snapshot_version": ""},
+        }
+        query = {"_id": doc_id, "company_id": company_id, "date": date}
+        try:
+            await db.daily_summary.update_one(query, update, upsert=True)
+        except DuplicateKeyError:
+            # Two counters created the same new day row at once: the row exists now, so just add.
+            await db.daily_summary.update_one(query, update, upsert=True)
         from cache import report_cache
         await report_cache.invalidate_company(company_id)
     except Exception as e:
         logger.warning(f"daily_summary inc failed ({company_id} {date}): {e}")
 
 
+async def _inc_site_and_company(company_id: str, date: str, inc_fields: dict, site_id: Optional[str]):
+    """Site row and company-wide row are separate documents: update both concurrently."""
+    if site_id is None:
+        await _inc_summary(company_id, date, dict(inc_fields))
+        await _inc_summary(company_id, date, dict(inc_fields))
+        return
+    await asyncio.gather(_inc_summary(company_id, date, dict(inc_fields), site_id), _inc_summary(company_id, date, dict(inc_fields)))
+
+
 # ── Module-specific helpers ───────────────────────────────────────────────
 
 async def on_bill_create(company_id: str, site_id: str, date: str, total: float, grand_total: float):
-    await _inc_summary(company_id, _ist_date(date), {
+    await _inc_site_and_company(company_id, _ist_date(date), {
         "kpis.bills.count": 1,
         "kpis.bills.total": grand_total if grand_total is not None else total,
         "kpis.bills.unchecked": 1,
     }, site_id)
-    # Also update company-wide (site_id=None)
-    await _inc_summary(company_id, _ist_date(date), {
-        "kpis.bills.count": 1,
-        "kpis.bills.total": grand_total if grand_total is not None else total,
-        "kpis.bills.unchecked": 1,
-    })
 
 async def on_bill_update(company_id: str, site_id: str, date: str, old_total: float, new_total: float, old_checked: str, new_checked: str):
     delta_total = new_total - old_total
@@ -92,32 +109,26 @@ async def on_bill_update(company_id: str, site_id: str, date: str, old_total: fl
     inc = {"kpis.bills.total": delta_total}
     if delta_unc != 0: inc["kpis.bills.unchecked"] = delta_unc
     if delta_total != 0 or delta_unc != 0:
-        await _inc_summary(company_id, _ist_date(date), inc, site_id)
-        await _inc_summary(company_id, _ist_date(date), inc)
+        await _inc_site_and_company(company_id, _ist_date(date), inc, site_id)
 
 async def on_bill_delete(company_id: str, site_id: str, date: str, total: float, checked_status: str):
     inc = {"kpis.bills.count": -1, "kpis.bills.total": -total}
     if checked_status in ("unchecked","flagged"):
         inc["kpis.bills.unchecked"] = -1
-    await _inc_summary(company_id, _ist_date(date), inc, site_id)
-    await _inc_summary(company_id, _ist_date(date), inc)
+    await _inc_site_and_company(company_id, _ist_date(date), inc, site_id)
 
 
 async def on_challan_create(company_id: str, site_id: str, date: str, total: float):
-    await _inc_summary(company_id, _ist_date(date), {"kpis.challans.count":1,"kpis.challans.total":total,"kpis.challans.unchecked":1}, site_id)
-    await _inc_summary(company_id, _ist_date(date), {"kpis.challans.count":1,"kpis.challans.total":total,"kpis.challans.unchecked":1})
+    await _inc_site_and_company(company_id, _ist_date(date), {"kpis.challans.count":1,"kpis.challans.total":total,"kpis.challans.unchecked":1}, site_id)
 
 async def on_payment_create(company_id: str, site_id: str, date: str, amount: float):
-    await _inc_summary(company_id, _ist_date(date), {"kpis.payments.count":1,"kpis.payments.total":amount,"kpis.payments.unchecked":1}, site_id)
-    await _inc_summary(company_id, _ist_date(date), {"kpis.payments.count":1,"kpis.payments.total":amount,"kpis.payments.unchecked":1})
+    await _inc_site_and_company(company_id, _ist_date(date), {"kpis.payments.count":1,"kpis.payments.total":amount,"kpis.payments.unchecked":1}, site_id)
 
 async def on_expense_create(company_id: str, site_id: str, date: str, amount: float):
-    await _inc_summary(company_id, _ist_date(date), {"kpis.expenses.count":1,"kpis.expenses.total":amount,"kpis.expenses.unchecked":1}, site_id)
-    await _inc_summary(company_id, _ist_date(date), {"kpis.expenses.count":1,"kpis.expenses.total":amount,"kpis.expenses.unchecked":1})
+    await _inc_site_and_company(company_id, _ist_date(date), {"kpis.expenses.count":1,"kpis.expenses.total":amount,"kpis.expenses.unchecked":1}, site_id)
 
 async def on_receipt_create(company_id: str, site_id: str, date: str, amount: float):
-    await _inc_summary(company_id, _ist_date(date), {"kpis.receipts.count":1,"kpis.receipts.total":amount}, site_id)
-    await _inc_summary(company_id, _ist_date(date), {"kpis.receipts.count":1,"kpis.receipts.total":amount})
+    await _inc_site_and_company(company_id, _ist_date(date), {"kpis.receipts.count":1,"kpis.receipts.total":amount}, site_id)
 
 async def on_checked_status_change(module: str, company_id: str, site_id: str, date: str, old_status: str, new_status: str):
     """When operator verifies/rejects/flags — update unchecked counter."""
@@ -127,8 +138,7 @@ async def on_checked_status_change(module: str, company_id: str, site_id: str, d
         return
     delta = 1 if is_pending else -1
     inc = {f"kpis.{module}.unchecked": delta}
-    await _inc_summary(company_id, _ist_date(date), inc, site_id)
-    await _inc_summary(company_id, _ist_date(date), inc)
+    await _inc_site_and_company(company_id, _ist_date(date), inc, site_id)
 
 
 # ── Read helpers ──────────────────────────────────────────────────────────

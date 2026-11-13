@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from typing import List, Optional
 from datetime import datetime, timezone
+import asyncio
 import uuid
 
 from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
@@ -18,6 +19,11 @@ from conversion_models import ChallanConversionRequest
 from ledger_periods import period_opening, validate_period
 from supplier_settlement import PaymentAllocation, resolve_allocations, guard_allocated_bill_edit, external_bill_query
 from material_movements import validate_stages
+from access_control.service import _none
+
+
+async def _empty():
+    return []
 from corrections import correction_reason, protect_invoiced_receipt, protect_linked_invoice, protect_used_receipt
 from receipt_models import GovtReceiptRequest, ReceiptResult
 
@@ -180,17 +186,18 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     assert_site_access(user, request.site_id)
     # FIX D001, D050: Validate party_type against party_types collection
-    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
-        pt_valid = await db.party_types.find_one(
-            {"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1})
+    check_types = flag_enabled("FF_VALIDATE_TXN_TYPES_V1")
+    # Independent master lookups: one concurrent round trip; errors are still raised in the original order.
+    pt_valid, party_check, site = await asyncio.gather(
+        db.party_types.find_one({"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1}) if check_types else _none(),
+        db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1}) if check_types and request.party_id else _none(),
+        db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0}))
+    if check_types:
         if not pt_valid:
             raise HTTPException(400, f"Invalid party_type: '{request.party_type}'")
         if request.party_id:
-            party_check = await db.parties.find_one(
-                {"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1})
             if party_check and party_check.get("party_type") != request.party_type:
                 raise HTTPException(400, f"Party type mismatch: party is '{party_check['party_type']}', request says '{request.party_type}'")
-    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
     if not user.get("is_admin") and not user.get("is_owner"):
@@ -378,8 +385,11 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     # Bulk prefetch sites + parties (eliminates N+1)
     site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
     party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
-    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
+    sites_rows, party_rows = await asyncio.gather(
+        db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if site_ids_set else _empty(),
+        db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if party_ids_set else _empty())
+    site_map = {s["id"]: s["name"] for s in sites_rows}
+    party_map = {p["id"]: p["name"] for p in party_rows}
     for bill in bills:
         bill["site_name"] = site_map.get(bill.get("site_id"))
         bill["party_name"] = party_map.get(bill.get("party_id"))
@@ -428,15 +438,17 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         if latest and request.bill_date < latest["txn_date"]:
             raise HTTPException(409, "A linked receipt adjustment cannot rewrite dates before subsequent stock movements")
     assert_site_access(user, request.site_id)
-    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    check_types = flag_enabled("FF_VALIDATE_TXN_TYPES_V1")
+    # Independent master lookups: one concurrent round trip; errors are still raised in the original order.
+    site, party, pt_valid = await asyncio.gather(
+        db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0}),
+        db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0}),
+        db.party_types.find_one({"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1}) if check_types else _none())
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
-    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     # FIX D002, D005: Validate party_type and bill_type (flag-gated)
-    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
-        pt_valid = await db.party_types.find_one(
-            {"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1})
+    if check_types:
         if not pt_valid:
             raise HTTPException(400, f"Invalid party_type: '{request.party_type}'")
         # FIX D054: Cross-validate party_type matches actual party
@@ -613,9 +625,13 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     site_ids_set = {p.get("site_id") for p in payments if p.get("site_id")}
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
     bank_ids_set = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
-    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
-    bank_map = {b["id"]: b.get("bank_name", b.get("name", "")) for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100)} if bank_ids_set else {}
+    sites_rows, party_rows, bank_rows = await asyncio.gather(
+        db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if site_ids_set else _empty(),
+        db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if party_ids_set else _empty(),
+        db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100) if bank_ids_set else _empty())
+    site_map = {s["id"]: s["name"] for s in sites_rows}
+    party_map = {p["id"]: p["name"] for p in party_rows}
+    bank_map = {b["id"]: b.get("bank_name", b.get("name", "")) for b in bank_rows}
     for payment in payments:
         payment["site_name"] = site_map.get(payment.get("site_id"))
         payment["party_name"] = party_map.get(payment.get("party_id"))
@@ -666,15 +682,18 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     if request.amount <= 0:
         raise HTTPException(400, "Payment amount must be greater than 0")
     # FIX D003, D004: Validate payment_type against masters (flag-gated)
-    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1"):
-        pt_valid = await db.payment_types.find_one(
-            {"company_id": user["company_id"], "code": request.payment_type, "is_active": True}, {"_id": 0, "id": 1})
-        if not pt_valid:
-            raise HTTPException(400, f"Invalid payment_type: '{request.payment_type}'")
-    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+    check_types = flag_enabled("FF_VALIDATE_TXN_TYPES_V1")
+    check_bank = flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.bank_account_id
+    # Independent master lookups: one concurrent round trip; errors are still raised in the original order.
+    pt_valid, site, party, bank = await asyncio.gather(
+        db.payment_types.find_one({"company_id": user["company_id"], "code": request.payment_type, "is_active": True}, {"_id": 0, "id": 1}) if check_types else _none(),
+        db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0}),
+        db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0}),
+        db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1}) if check_bank else _none())
+    if check_types and not pt_valid:
+        raise HTTPException(400, f"Invalid payment_type: '{request.payment_type}'")
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
-    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not party: raise HTTPException(status_code=404, detail="Party not found")
     # FIX D053: Cross-validate party_type matches actual party
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.party_type:
@@ -682,10 +701,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
             raise HTTPException(400, f"Party type mismatch: party is '{party.get('party_type')}', request says '{request.party_type}'")
     if not request.is_cash and not request.bank_account_id: raise HTTPException(status_code=400, detail="Bank account is required for non-cash payment")
     # FIX D057: Validate bank account exists
-    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.bank_account_id:
-        bank = await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
-        if not bank:
-            raise HTTPException(400, f"Invalid bank_account_id: '{request.bank_account_id}'")
+    if check_bank and not bank:
+        raise HTTPException(400, f"Invalid bank_account_id: '{request.bank_account_id}'")
     # FIX D058: Validate bill references exist and belong to same party
     if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.bill_references:
         from validators import validate_bill_references

@@ -7,7 +7,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from datetime import datetime, timezone
 from pathlib import Path
 from dotenv import load_dotenv
-import os, uuid, logging, time
+import os, uuid, logging, time, asyncio
 
 logger = logging.getLogger("erp.deps")
 
@@ -158,18 +158,27 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     context = request_context.get()
     if context and context.get("resolved_user", {}).get("id") == user_id:
         return context["resolved_user"]
-    user = await db.users.find_one({"id": user_id, "company_id": payload.get("company_id")}, {"_id": 0, "password_hash": 0})
+    from access_control.service import load_access, fetch_user_access
+    from business_commands.service import guard_company_access
+    cid = payload.get("company_id")
+    # User row + designation, grants and the company save-lock guard need only token ids: one concurrent round trip.
+    fetched, guarded = await asyncio.gather(
+        fetch_user_access(raw_db, cid, user_id),
+        guard_company_access(raw_db, {"company_id": cid}),
+        return_exceptions=True)
+    if isinstance(fetched, BaseException):
+        raise fetched
+    user, rows = fetched
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     if user.get("status") != "approved":
         raise HTTPException(status_code=403, detail="User not approved")
-    from access_control.service import load_access
-    user.update(await load_access(raw_db, user))
+    if isinstance(guarded, BaseException):
+        raise guarded
+    user.update(await load_access(raw_db, user, rows))
     if context is not None:
         context["resolved_user"] = user
         context["actor"] = {k: user.get(k) for k in ("id", "name", "company_id")}
-    from business_commands.service import guard_company_access
-    await guard_company_access(raw_db, user)
     return user
 
 
@@ -231,13 +240,19 @@ async def create_audit_log(company_id: str, entity_type: str, entity_id: str,
         for key in set(list(before_data.keys()) + list(after_data.keys())):
             if before_data.get(key) != after_data.get(key):
                 changes[key] = {"before": before_data.get(key), "after": after_data.get(key)}
-    # Enrich with user designation
+    # Enrich with user designation (the signed-in actor is already resolved for this request)
+    from business_commands.context import request_context
+    actor = (request_context.get() or {}).get("resolved_user") or {}
     designation_name = ""
-    user_doc = await db.users.find_one({"id": user_id, "company_id": company_id}, {"_id": 0, "designation_id": 1, "phone": 1})
-    if user_doc and user_doc.get("designation_id"):
-        desig = await db.designations.find_one({"id": user_doc["designation_id"]}, {"_id": 0, "name": 1})
-        if desig:
-            designation_name = desig["name"]
+    if actor.get("id") == user_id and actor.get("company_id") == company_id:
+        user_doc = actor
+        designation_name = (actor.get("legacy_designation") or "") if actor.get("designation_id") else ""
+    else:
+        user_doc = await db.users.find_one({"id": user_id, "company_id": company_id}, {"_id": 0, "designation_id": 1, "phone": 1})
+        if user_doc and user_doc.get("designation_id"):
+            desig = await db.designations.find_one({"id": user_doc["designation_id"]}, {"_id": 0, "name": 1})
+            if desig:
+                designation_name = desig["name"]
     log = {
         "id": str(uuid.uuid4()), "company_id": company_id,
         "entity_type": entity_type, "entity_id": entity_id,

@@ -4,10 +4,8 @@
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Loader2, ChevronDown, ChevronUp, Search, Download } from 'lucide-react';
-import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { loadXlsx, loadPdf } from '../utils/exportLibs';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -76,7 +74,8 @@ export const buildSheetData = (columns, groups) => {
   return d;
 };
 
-export const doExportExcel = (sheetData, filename) => {
+export const doExportExcel = async (sheetData, filename) => {
+  const XLSX = await loadXlsx();
   const rows = sheetData.map(r => r.values);
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!cols'] = rows[0]?.map(() => ({ wch: 20 }));
@@ -86,7 +85,8 @@ export const doExportExcel = (sheetData, filename) => {
   saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
 };
 
-export const doExportPDF = (sheetData, filename, title, period) => {
+export const doExportPDF = async (sheetData, filename, title, period) => {
+  const { jsPDF, autoTable } = await loadPdf();
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
   doc.setFontSize(16); doc.setTextColor(15, 118, 110); doc.text(title, 14, 15);
   if (period) { doc.setFontSize(9); doc.setTextColor(100); doc.text(`Period: ${period}`, 14, 21); }
