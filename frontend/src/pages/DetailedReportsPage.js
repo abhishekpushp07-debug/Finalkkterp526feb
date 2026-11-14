@@ -138,7 +138,7 @@ const TxnCard = ({ card, reportId }) => {
   const amount  = card.grand_total||card.total_amount||card.amount||card.net_amount||card.bill_amount||card.interest_due_final||0;
   const party   = card.party_name||card.staff_name||card.counterparty_name||'';
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||'';
-  const module  = card.expense_module||'';
+  const module  = (card.expense_module||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
 
   return (
