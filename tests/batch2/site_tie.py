@@ -38,7 +38,7 @@ def inside(day, start, end):
 
 async def raw(cid):
     names = ("bills", "payments", "expenses", "salary_slips", "salary_payments", "roznamcha_expenses", "govt_receipts",
-             "other_income", "p2_deals", "p2_receipts", "loan_disbursements_v2", "loans_v2", "fd_master", "fd_cash_movements",
+             "other_income", "p2_deals", "p2_receipts", "p2_expenses", "loan_disbursements_v2", "loans_v2", "fd_master", "fd_cash_movements",
              "bill_withholding_remittances", "bg_charges", "bg_expenses", "loan_payments_v2")
     rows = await asyncio.gather(*[db[n].find({"company_id": cid, "is_deleted": {"$ne": True}}, {"_id": 0}).to_list(None) for n in names])
     return dict(zip(names, rows))
@@ -67,9 +67,9 @@ def expected(src, start, end):
         if inside(f["movement_date"], start, end):
             cost[f["site_id"]]["other_cost"] += f.get("principal_loss", 0)
             money[f["site_id"]]["fd_returned"] += f.get("amount", 0)
-    for d in src["p2_deals"]:
-        if inside(d.get("deal_date"), start, end):
-            cost[d.get("office_site_id") or d.get("site_id")]["other_cost"] += d.get("commission_amount", 0)
+    for p in src["p2_expenses"]:  # dated Office commission postings incl. cancellation contras
+        if inside(p.get("expense_date"), start, end):
+            cost[p["site_id"]]["other_cost"] += p["amount"]
     for e in src["expenses"]:
         if inside(e["expense_date"], start, end) and e.get("expense_type") != "salary":
             cost[e["site_id"]]["other_cost"] += e["amount"]

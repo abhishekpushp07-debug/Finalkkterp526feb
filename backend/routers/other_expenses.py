@@ -177,14 +177,12 @@ async def other_expenses_summary(
 
     # 5. P2 COMMISSION
     if not type_filter or "p2_commission" in type_filter:
-        p2q = {"company_id": cid, "status": "OPEN"}
-        deals = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1, "site_id": 1, "party_name": 1}).to_list(None)
-        if s_ids:
-            deals = [d for d in deals if d.get("site_id") in s_ids]
-        p2_total = sum(d.get("commission_amount", 0) for d in deals)
+        from p2_reporting import commission_postings
+        deals = await commission_postings(user, df, dt, s_ids or None)
+        p2_total = sum(d["commission_amount"] for d in deals)
         p2_by_site = defaultdict(float)
         for d in deals:
-            p2_by_site[site_map.get(d.get("site_id", ""), "?")] += d.get("commission_amount", 0)
+            p2_by_site[site_map.get(d["site_id"], "?")] += d["commission_amount"]
         results["p2_commission"] = {
             "label": "P2 Commission", "source": "P2 Module",
             "total": round(p2_total, 2), "count": len(deals),

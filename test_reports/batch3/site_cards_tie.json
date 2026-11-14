@@ -65,18 +65,18 @@
   "2026-08-31",
   "2026-11-14"
  ],
- "checks": 8666,
+ "checks": 8693,
  "failures": [],
  "proof_owner_all_sites": {
   "2000-01-01..2026-11-14": {
    "company": {
     "total_bill_value": 3064.7,
-    "other_cost": 17530.19,
+    "other_cost": 17838.83,
     "transfer_net_effect": 0.0,
-    "total_expense": 20594.89,
+    "total_expense": 20903.53,
     "effective_revenue": 1000.0,
     "income_from_source": 152.0,
-    "status_value": -19442.89,
+    "status_value": -19751.53,
     "interest_accrued": 3607.91
    },
    "sites": {
@@ -125,15 +125,15 @@
     "OFFICE": {
      "total_bill_value": 0,
      "non_supplier_cost": 0,
-     "other_cost": 15000.0,
+     "other_cost": 15308.64,
      "transfer_net_effect": 0,
-     "total_cost": 15000.0,
-     "total_expense": 15000.0,
+     "total_cost": 15308.64,
+     "total_expense": 15308.64,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": -15000.0,
+     "status_value": -15308.64,
      "interest_accrued": 0.0
     }
    }
@@ -141,12 +141,12 @@
   "2026-04-01..2026-11-14": {
    "company": {
     "total_bill_value": 94.7,
-    "other_cost": 17530.19,
+    "other_cost": 17838.83,
     "transfer_net_effect": 0.0,
-    "total_expense": 17624.89,
+    "total_expense": 17933.53,
     "effective_revenue": 1000.0,
     "income_from_source": 150.0,
-    "status_value": -16474.89,
+    "status_value": -16783.53,
     "interest_accrued": 3529.26
    },
    "sites": {
@@ -195,15 +195,15 @@
     "OFFICE": {
      "total_bill_value": 0,
      "non_supplier_cost": 0,
-     "other_cost": 15000.0,
+     "other_cost": 15308.64,
      "transfer_net_effect": 0,
-     "total_cost": 15000.0,
-     "total_expense": 15000.0,
+     "total_cost": 15308.64,
+     "total_expense": 15308.64,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": -15000.0,
+     "status_value": -15308.64,
      "interest_accrued": 0.0
     }
    }
@@ -421,12 +421,12 @@
   "2026-07-01..2026-09-30": {
    "company": {
     "total_bill_value": 0.0,
-    "other_cost": 2400.18,
+    "other_cost": 2708.82,
     "transfer_net_effect": 0.0,
-    "total_expense": 2400.18,
+    "total_expense": 2708.82,
     "effective_revenue": 0.0,
     "income_from_source": 0.0,
-    "status_value": -2400.18,
+    "status_value": -2708.82,
     "interest_accrued": 2532.79
    },
    "sites": {
@@ -475,15 +475,15 @@
     "OFFICE": {
      "total_bill_value": 0,
      "non_supplier_cost": 0,
-     "other_cost": 0,
+     "other_cost": 308.64,
      "transfer_net_effect": 0,
-     "total_cost": 0,
-     "total_expense": 0,
+     "total_cost": 308.64,
+     "total_expense": 308.64,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": 0,
+     "status_value": -308.64,
      "interest_accrued": 0.0
     }
    }
@@ -701,12 +701,12 @@
   "2026-07-21..2026-08-01": {
    "company": {
     "total_bill_value": 0.0,
-    "other_cost": 1200.09,
+    "other_cost": 1508.73,
     "transfer_net_effect": 0.0,
-    "total_expense": 1200.09,
+    "total_expense": 1508.73,
     "effective_revenue": 0.0,
     "income_from_source": 0.0,
-    "status_value": -1200.09,
+    "status_value": -1508.73,
     "interest_accrued": 374.53
    },
    "sites": {
@@ -755,15 +755,15 @@
     "OFFICE": {
      "total_bill_value": 0,
      "non_supplier_cost": 0,
-     "other_cost": 0,
+     "other_cost": 308.64,
      "transfer_net_effect": 0,
-     "total_cost": 0,
-     "total_expense": 0,
+     "total_cost": 308.64,
+     "total_expense": 308.64,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": 0,
+     "status_value": -308.64,
      "interest_accrued": 0.0
     }
    }
@@ -825,15 +825,15 @@
     "OFFICE": {
      "total_bill_value": 0,
      "non_supplier_cost": 0,
-     "other_cost": 0,
+     "other_cost": 0.0,
      "transfer_net_effect": 0,
-     "total_cost": 0,
-     "total_expense": 0,
+     "total_cost": 0.0,
+     "total_expense": 0.0,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": 0,
+     "status_value": 0.0,
      "interest_accrued": 0.0
     }
    }

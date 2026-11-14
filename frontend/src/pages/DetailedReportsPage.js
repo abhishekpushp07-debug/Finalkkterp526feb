@@ -92,7 +92,7 @@ const TRANSFER_STATUSES = [
   { value:'completed',  label:'Received'    },
   { value:'cancelled',  label:'Cancelled'   },
 ];
-const P2_STATUSES      = [{ value:'OPEN',label:'Open' },{ value:'CLOSED',label:'Closed' },{ value:'PARTIAL',label:'Partial' }];
+const P2_STATUSES      = [{ value:'OPEN',label:'Open' },{ value:'CLOSED',label:'Closed' },{ value:'CANCELLED',label:'Cancelled' }];
 const P2_TXN_TYPES     = [{ value:'deals',label:'Deals' },{ value:'receipts',label:'Receipts (Money In)' },{ value:'expenses',label:'Expenses (Money Out)' }];
 const LOAN_TXN_TYPES   = [{ value:'loans',label:'Loan Master' },{ value:'disbursements',label:'Disbursements' },{ value:'payments',label:'Repayments' },{ value:'schedule',label:'Interest Schedule' }];
 const LOAN_STATUSES    = [{ value:'active',label:'Active' },{ value:'closed',label:'Closed' }];
@@ -120,8 +120,8 @@ const INV_TXN_TYPES    = [
 ];
 
 /* ─────────── Skip fields when rendering card detail ─────────── */
-const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id']);
-const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system']);
+const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of']);
+const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system','declared_commission','over_received_amount','amount_received']);
 
 /* ─────────── Transaction card ─────────── */
 const TxnCard = ({ card, reportId }) => {
@@ -135,7 +135,7 @@ const TxnCard = ({ card, reportId }) => {
 
   const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||(card.id||'').slice(0,8)||'';
   const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
-  const amount  = card.grand_total||card.total_amount||card.amount||card.net_amount||card.bill_amount||card.interest_due_final||0;
+  const amount  = card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
   const party   = card.party_name||card.staff_name||card.counterparty_name||'';
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||'';
   const module  = (card.expense_module||'').replace(/_/g,' ');

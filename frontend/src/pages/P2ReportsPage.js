@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { formatCurrency } from '../services/api';
-import { FileText, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet } from 'lucide-react';
+import { FileText, Loader2, FileSpreadsheet } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
@@ -15,22 +14,6 @@ const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 const PAL = PALETTE[4]; // rose for P2
-
-const Tile = ({ label, value, isCurrency = true }) => (
-  <FloatCard bg={PAL.bg} accent={PAL.accent} shadow={PAL.shadow}>
-    <div style={{ padding: '10px 12px' }}><p style={{ fontSize: 9, color: PAL.accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>{label}</p><p style={{ fontSize: 15, fontWeight: 900, color: '#0f172a', margin: 0 }}>{isCurrency ? formatCurrency(value || 0) : String(value ?? 0)}</p></div>
-  </FloatCard>
-);
-const DataTable = ({ data }) => {
-  if (!data?.length) return <p className="text-sm text-slate-400 py-4">No data</p>;
-  const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'id');
-  return (<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b">{keys.map(k => <th key={k} className="text-left py-2 px-3 text-xs font-semibold text-slate-500 uppercase whitespace-nowrap">{k.replace(/_/g, ' ')}</th>)}</tr></thead><tbody>{data.slice(0, 50).map((row, i) => (<tr key={i} className="border-b border-slate-100 hover:bg-slate-50">{keys.map(k => <td key={k} className="py-2 px-3 text-slate-700 whitespace-nowrap">{typeof row[k] === 'number' ? (k.includes('amount') || k.includes('commission') || k.includes('bill') || k.includes('receivable') || k.includes('received') || k.includes('pending') || k.includes('receipt') || k.includes('net') || k.includes('running') || k.includes('cost') || k.includes('total') ? formatCurrency(row[k]) : row[k].toLocaleString('en-IN')) : String(row[k] ?? '')}</td>)}</tr>))}</tbody></table></div>);
-};
-const Section = ({ title, data }) => {
-  const [open, setOpen] = useState(true);
-  if (!data || (Array.isArray(data) && !data.length)) return null;
-  return (<div className="mb-4"><button onClick={() => setOpen(!open)} className="flex items-center gap-2 w-full text-left py-2 px-1 hover:bg-slate-50 rounded">{open ? <ChevronDown className="w-4 h-4 text-slate-400" /> : <ChevronRight className="w-4 h-4 text-slate-400" />}<span className="text-sm font-semibold text-slate-700 uppercase tracking-wide">{title.replace(/_/g, ' ')}</span></button>{open && <div className="mt-1 pl-1">{Array.isArray(data) ? <DataTable data={data} /> : typeof data === 'object' ? <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">{Object.entries(data).map(([k, v]) => <Tile key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && !k.includes('rate') && !k.includes('pct')} />)}</div> : <p>{String(data)}</p>}</div>}</div>);
-};
 
 const P2ReportsPage = () => {
   const [catalog, setCatalog] = useState(null);
@@ -63,22 +46,12 @@ const P2ReportsPage = () => {
 
   if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
   if (active) return (
-    <ReportShell inset title="P2 Reports" palette={PALETTE[4]} breadcrumbs={['Reports', 'P2 Reports']} testId="p2-report-detail" icon={FileText}>
-      <FloatCard bg="linear-gradient(145deg,#fff1f2,#ffe4e6)" accent={PAL.accent} shadow={PAL.shadow}>
-        <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button data-testid="p2-report-back" aria-label="Back to P2 reports" onClick={() => { setActive(null); setData(null); }} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><FileText style={{ width: 18, height: 18, color: '#fff' }} /></div>
-            <div><h1 style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{active.name}</h1><p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{active.description}</p></div>
-          </div>
-          {data && (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button data-testid="p2-report-export-excel" onClick={() => handleExport('excel')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
-              <button data-testid="p2-report-export-pdf" onClick={() => handleExport('pdf')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#be123c', borderRadius: 10, cursor: 'pointer', background: '#fff1f2', border: '1px solid #fecdd3' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
-            </div>
-          )}
-        </div>
-      </FloatCard>
+    <ReportShell inset title={active.name} subtitle={active.description} palette={PALETTE[4]} breadcrumbs={['Reports', 'P2 Reports']} testId="p2-report-detail" icon={FileText}
+      onBack={() => { setActive(null); setData(null); }}
+      actions={data && <>
+        <button data-testid="p2-report-export-excel" onClick={() => handleExport('excel')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
+        <button data-testid="p2-report-export-pdf" onClick={() => handleExport('pdf')} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#be123c', borderRadius: 10, cursor: 'pointer', background: '#fff1f2', border: '1px solid #fecdd3' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
+      </>}>
       {/* ReportFilterPanel — Party + Date (P2 = commission deals, party is key filter; no site needed) */}
       <ReportFilterPanel
         sites={[]}

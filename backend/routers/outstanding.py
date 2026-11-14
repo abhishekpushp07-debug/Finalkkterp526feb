@@ -211,15 +211,21 @@ async def outstanding_receivables(
     if date_from: req["due_date"] = {"$gte": date_from}
     if date_to: req.setdefault("due_date", {})["$lte"] = date_to
 
-    p2q = {"company_id": cid, "status": {"$ne": "CANCELLED"}}
-    if date_from: p2q["deal_date"] = {"$gte": date_from}
-    if date_to: p2q.setdefault("deal_date", {})["$lte"] = date_to
 
     # Fetch all in parallel
     async def _empty(): return []
     govt_t = db.govt_receipts.find(gq, {"_id": 0}).to_list(None) if (not type_filter or "government" in type_filter) else _empty()
     recv_t = db.receivable_entries.find(req, {"_id": 0}).to_list(None) if (not type_filter or any(t != "government" for t in type_filter)) else _empty()
-    p2_t = db.p2_deals.find(p2q, {"_id": 0}).to_list(None) if (not type_filter or "p2" in type_filter or not type_filter) else _empty()
+    async def _p2():
+        # Scoped Office deals, outstanding position today; never a site-limited user's hidden Office receivable.
+        from p2_reporting import sources, deal_row, inside
+        today = datetime.now(timezone.utc).date().isoformat()
+        rows = []
+        for d in (await sources(user, None, today))[0]:
+            if inside(d.get("deal_date"), date_from, date_to or today) and (not sites or (d.get("office_site_id") or d.get("site_id")) in sites):
+                rows.append({**d, **{k: v for k, v in deal_row(d, today).items() if k in ("received", "pending", "net_receivable")}})
+        return rows
+    p2_t = _p2() if (not type_filter or "p2" in type_filter) else _empty()
 
     sm, pm, receipts, recv_entries, p2_deals = await _aio.gather(sm_t, pm_t, govt_t, recv_t, p2_t)
     results = []
@@ -280,7 +286,7 @@ async def outstanding_receivables(
 
     # C) P2 Receivables
     for d in p2_deals:
-        pending = d.get("pending_amount", 0)
+        pending = d["pending"] or 0
         if pending <= 0:
             continue
         age = 0
@@ -291,8 +297,8 @@ async def outstanding_receivables(
             "source": d.get("counterparty_name", "Unknown"),
             "type": "P2",
             "site": sm.get(d.get("office_site_id"), "Office"),
-            "expected": d.get("net_receivable_amount", 0),
-            "received": d.get("received_total", 0),
+            "expected": d["net_receivable"],
+            "received": d["received"],
             "pending": pending,
             "deal_no": d.get("deal_no", ""),
             "age_days": age,

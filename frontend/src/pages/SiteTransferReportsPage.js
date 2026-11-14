@@ -113,7 +113,7 @@ const SiteTransferReportsPage = () => {
   const handleExport = async (format) => {
     if (!reportData || !activeReport) return;
     try {
-      const res = await api.post('/api/export/report', { report_name: activeReport.name, data: reportData, format }, { responseType: 'blob' });
+      const res = await api.post('/api/export/report', { report_name: activeReport.name, data: reportData, format, readable: true }, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a'); a.href = url;
       a.download = `${activeReport.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;

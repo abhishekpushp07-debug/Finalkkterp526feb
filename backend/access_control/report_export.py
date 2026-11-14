@@ -2,6 +2,7 @@
 import csv
 import io
 import json
+import re
 from html import escape
 from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
@@ -26,13 +27,82 @@ def report_tables(payload, prefix="Report"):
 
 
 def cell(value):
+    if isinstance(value, Money):
+        return inr(value)
     if isinstance(value, (dict, list)):
         return json.dumps(value, ensure_ascii=False, default=str)
     return "" if value is None else value
 
 
-def export_payload(payload, filename, format="excel"):
-    tables = report_tables(payload)
+class Money(float):
+    """Rupee amount in a readable export: Excel number format, 'Rs' text in PDF/CSV."""
+
+
+def inr(value):
+    sign, whole, paise = "-" if value < 0 else "", *f"{abs(value):.2f}".split(".")
+    head, tail = whole[:-3], whole[-3:]
+    groups = [head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1]
+    return f"{sign}Rs {','.join(groups + [tail]) if head else tail}.{paise}"
+
+
+READABLE_HIDDEN = re.compile(r"(^|_)ids?$|^(source_type|original_source_type|line_index)$")
+READABLE_MONEY = re.compile(r"(value|impact|amount)$|^period_(dispatched|received|returned)$")
+READABLE_UNIT_MONEY = {"opening", "opening_introduced", "increases", "decreases", "closing", "calculated_closing", "difference"}
+READABLE_TEXT = re.compile(r"(^|_)(status|kind|type)$")
+READABLE_LABELS = {"transfer_no": "Transfer No", "from": "From Site", "to": "To Site", "site": "Site", "source_count": "Entries",
+                   "count": "Transfers", "route": "Route (From → To)", "missing_history_count": "Missing History"}
+READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements"}
+READABLE_FIRST = {"sources": ["date", "transfer_no", "site", "kind", "item", "unit", "quantity", "value"]}
+
+
+def export_label(key):
+    return READABLE_LABELS.get(key) or key.replace("_", " ").strip().title()
+
+
+def readable_value(key, value, row=None):
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    if isinstance(value, (int, float)) and (READABLE_MONEY.search(key) or (row and row.get("unit") == "INR" and key in READABLE_UNIT_MONEY)):
+        return Money(round(value, 2))
+    if isinstance(value, list) and all(not isinstance(v, (dict, list)) for v in value):
+        return ", ".join(str(v) for v in value)
+    if isinstance(value, str) and READABLE_TEXT.search(key):
+        return value.replace("_", " ").capitalize()
+    return value
+
+
+def readable_tables(payload):
+    """Human headings, rupees with paise, no raw ID columns; skips the duplicate tiles/data copies."""
+    sections = payload.get("sections") or {}
+    rows_all = [r for v in sections.values() if isinstance(v, list) for r in v if isinstance(r, dict)]
+    sites, numbers = {}, {}
+    for r in rows_all:
+        sites.setdefault(r.get("source_site_id"), r.get("from"))
+        sites.setdefault(r.get("destination_site_id"), r.get("to"))
+        if r.get("transfer_no"):
+            numbers.setdefault(r.get("source_id"), r["transfer_no"])
+    period = payload.get("period") or {}
+    head = [["Report", payload.get("report_name")], ["Period", f"{period.get('from', '')} to {period.get('to', '')}"], ["Basis", payload.get("basis")]]
+    tables = [("Report", ["Field", "Value"], [r for r in head if r[1]])]
+    for key, value in sections.items():
+        title = READABLE_TITLES.get(key) or export_label(key)
+        if isinstance(value, dict):
+            rows = [[export_label(k), readable_value(k, v)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
+            tables.append((title, ["Field", "Value"], rows))
+        elif value and all(isinstance(r, dict) for r in value):
+            value = [{**r, "transfer_no": r.get("transfer_no") or numbers.get(r.get("transfer_id")), "site": r.get("site") or sites.get(r.get("site_id"))}
+                     if "transfer_id" in r or "site_id" in r else r for r in value]
+            keys = list(dict.fromkeys(k for r in value for k in r if not READABLE_HIDDEN.search(k)))
+            first = [k for k in READABLE_FIRST.get(key, []) if k in keys]
+            keys = first + [k for k in keys if k not in first]
+            tables.append((title, [export_label(k) for k in keys], [[readable_value(k, r.get(k), r) for k in keys] for r in value]))
+        elif value:
+            tables.append((title, ["Value"], [[v] for v in value]))
+    return tables
+
+
+def export_payload(payload, filename, format="excel", readable=False):
+    tables = readable_tables(payload) if readable else report_tables(payload)
     if sum(len(rows) for _, _, rows in tables) > 10000:
         raise HTTPException(409, "Narrow report filters before exporting over10000 rows")
     output = io.BytesIO()
@@ -41,12 +111,17 @@ def export_payload(payload, filename, format="excel"):
         book = xlsxwriter.Workbook(output, {"in_memory": True, "strings_to_formulas": False, "strings_to_urls": False})
         sheet = book.add_worksheet("Report")
         heading = book.add_format({"bold": True, "bg_color": "#E6F4EF", "border": 1})
+        money = book.add_format({"num_format": '"₹"#,##0.00'})
         row_no = 0
         for name, columns, rows in tables:
             sheet.write(row_no, 0, name, heading)
             sheet.write_row(row_no + 1, 0, columns, heading)
             for offset, row in enumerate(rows, row_no + 2):
-                sheet.write_row(offset, 0, [cell(value) for value in row])
+                for col, value in enumerate(row):
+                    if isinstance(value, Money):
+                        sheet.write_number(offset, col, value, money)
+                    else:
+                        sheet.write(offset, col, cell(value))
             row_no += len(rows) + 4
         sheet.set_column(0, 30, 22)
         book.close()

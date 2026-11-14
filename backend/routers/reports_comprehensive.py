@@ -286,10 +286,9 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
     roz_all = [r for r in roz_all if sd_str <= (r.get("entry_date") or r.get("expense_date","")) <= ed_str]
     roz_total = sum(r.get("amount", 0) for r in roz_all)
 
-    p2q = {"company_id": cid, **_date_filter("deal_date", sd, ed)}
-    if site_id: p2q["site_id"] = site_id
-    p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(None)
-    p2_total = sum(d.get("commission_amount", 0) for d in p2_docs)
+    from p2_reporting import commission_postings
+    p2_docs = await commission_postings(user, sd_str, ed_str, [site_id] if site_id else current_report_sites() or None)
+    p2_total = round(sum(r["commission_amount"] for r in p2_docs), 2)
 
     bgq = {"company_id": cid, **_date_filter("expense_date", sd, ed)}
     if site_id: bgq["site_id"] = site_id
@@ -304,7 +303,7 @@ async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: 
     by_cat = _group_by(dk_exp, "category", "amount")
     if sal_total > 0:       by_cat["Salary (Module)"]          = {"count": len(sal_docs), "amount": sal_total}
     if roz_total > 0:       by_cat["Roznamcha / Wallet"]        = {"count": len(roz_all),  "amount": roz_total}
-    if p2_total > 0:        by_cat["P2 Commission"]             = {"count": len(p2_docs),  "amount": p2_total}
+    if p2_total:            by_cat["P2 Commission"]             = {"count": len(p2_docs),  "amount": p2_total}
     if bg_total > 0:        by_cat["BG Charges"]                = {"count": len(bg_docs),  "amount": bg_total}
     if interest_total > 0:  by_cat["Loan Interest (Accrued)"]   = {"count": 1,             "amount": interest_total}
 

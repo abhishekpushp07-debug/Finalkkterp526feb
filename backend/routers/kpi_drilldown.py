@@ -323,24 +323,36 @@ async def _drilldown_cost_salary(cid, df, dt, s_filter, site_map, site_list, *_a
         "groups": groups,
     }
 
+async def _p2_period(cid, df, dt, s_filter, site_list):
+    """Deals with dated commission postings (incl. contras) in the period and positions at the cutoff."""
+    from status_commission import commission_components
+    from p2_reporting import complete, deal_row
+    _, posts = await commission_components(cid, df, dt, s_filter or [s["id"] for s in site_list])
+    ids = sorted({p["deal_id"] for p in posts})
+    deals = await complete("p2_deals", {"company_id": cid, "id": {"$in": ids}}) if ids else []
+    receipts = await complete("p2_receipts", {"company_id": cid, "p2_deal_id": {"$in": ids}, "receipt_date": {"$lte": dt}}) if ids else []
+    expenses = await complete("p2_expenses", {"company_id": cid, "p2_deal_id": {"$in": ids}}) if ids else []
+    rows = []
+    for d in deals:
+        d = {**d, "_receipts": [r for r in receipts if r["p2_deal_id"] == d["id"]], "_expenses": [e for e in expenses if e["p2_deal_id"] == d["id"]]}
+        rows.append((d, deal_row(d, dt), round(sum(p["commission_amount"] for p in posts if p["deal_id"] == d["id"]), 2)))
+    return rows, round(sum(p["commission_amount"] for p in posts), 2)
+
+
 async def _drilldown_cost_p2(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    q = {"company_id": cid}
-    if s_filter: q["site_id"] = {"$in": s_filter}
-    docs = await db.p2_deals.find(q, {"_id": 0}).to_list(None)
-    total_comm = sum(d.get("commission_amount", 0) for d in docs)
+    deals, total_comm = await _p2_period(cid, df, dt, s_filter, site_list)
+    docs = [d for d, _, _ in deals]
     groups = []
-    for d in sorted(docs, key=lambda x: -x.get("commission_amount", 0)):
-        comm = d.get("commission_amount", 0)
-        recv = d.get("received_amount", 0)
-        pending = round(comm - recv, 2)
-        sl = "RECEIVED" if pending <= 0 else ("PARTIAL" if recv > 0 else "PENDING")
+    for d, pos, comm in sorted(deals, key=lambda x: -x[2]):
+        pending = pos["pending"] or 0
+        sl = pos["status"] if pos["status"] == "CANCELLED" else "RECEIVED" if pending <= 0 else ("PARTIAL" if pos["received"] > 0 else "PENDING")
         sc = "settled" if pending <= 0 else "due"
         groups.append({
-            "key": d.get("id", ""), "label": d.get("deal_name", d.get("party_name", "Deal")),
+            "key": d["id"], "label": f"{d.get('deal_no', '')} — {d.get('counterparty_name', 'Deal')}",
             "subtotals": {"commission": _fmt(comm), "pending": _fmt(pending)},
             "status": sc, "status_label": sl,
-            "rows": [{"site": site_map.get(d.get("site_id",""), ""), "bill_amount": _fmt(d.get("bill_amount",0)),
-                       "commission": _fmt(comm), "received": _fmt(recv), "pending": _fmt(pending)}],
+            "rows": [{"site": d.get("office_site_name") or site_map.get(d.get("office_site_id", ""), ""), "bill_amount": _fmt(d.get("bill_amount", 0)),
+                       "commission": _fmt(comm), "received": _fmt(pos["received"]), "pending": _fmt(pending)}],
         })
     return {
         "config": {"title": "P2 Commission & Receivable Report", "gradient": ["#ca8a04", "#a16207"], "search_placeholder": "Search deal..."},
@@ -358,8 +370,6 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
     spq = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
     wq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: wq["site_id"] = {"$in": s_filter}
-    p2q = {"company_id": cid}
-    if s_filter: p2q["site_id"] = {"$in": s_filter}
     bgq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
     if s_filter: bgq["site_id"] = {"$in": s_filter}
     rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
@@ -367,11 +377,11 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
 
     # Run ALL 6 aggregations in parallel instead of sequential
     sum_pipe = lambda q, field: [{"$match": q}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": [f"${field}", 0]}}}}]
-    dk_agg, sal_agg, wal_agg, p2_agg, bg_agg, ge_agg = await asyncio.gather(
+    _, p2_total = await _p2_period(cid, df, dt, s_filter, site_list)
+    dk_agg, sal_agg, wal_agg, bg_agg, ge_agg = await asyncio.gather(
         db.expenses.aggregate(sum_pipe(dkq, "amount")).to_list(1),
         db.salary_payments.aggregate(sum_pipe(spq, "amount")).to_list(1),
         db.roznamcha_expenses.aggregate(sum_pipe(wq, "amount")).to_list(1),
-        db.p2_deals.aggregate(sum_pipe(p2q, "commission_amount")).to_list(1),
         db.bg_expenses.aggregate(sum_pipe(bgq, "amount")).to_list(1),
         db.govt_receipts.aggregate([
             {"$match": rq},
@@ -385,7 +395,6 @@ async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a,
     dk_total = dk_agg[0]["total"] if dk_agg else 0
     sal_total = sal_agg[0]["total"] if sal_agg else 0
     wal_total = wal_agg[0]["total"] if wal_agg else 0
-    p2_total = p2_agg[0]["total"] if p2_agg else 0
     bg_total = bg_agg[0]["total"] if bg_agg else 0
     ge_total = ge_agg[0]["total"] if ge_agg else 0
 

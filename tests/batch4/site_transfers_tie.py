@@ -22,6 +22,8 @@ from auth_session_helper import login_session, BASE_URL  # noqa: E402
 from dbq import db  # noqa: E402
 from site_tie import A, B, OFFICE, close  # noqa: E402
 from exports_tie import tables  # noqa: E402
+sys.path.insert(0, '/app/backend')
+from access_control.report_export import export_label, READABLE_HIDDEN  # noqa: E402
 
 CID = "ba520f66-00a8-4cb7-be9f-2a16f3841947"
 F_OFFICE = "043c81f8-38ac-4a8a-b99a-c4312b2f4244"
@@ -284,24 +286,27 @@ def tie_aliases(run, register, start, end, tag):
 
 
 def tie_export(run, name, payload, tag):
-    r = run.s.post(f"{BASE_URL}/api/export/report", json={"report_name": name, "data": payload, "format": "excel"}, timeout=180)
-    pdf = run.s.post(f"{BASE_URL}/api/export/report", json={"report_name": name, "data": payload, "format": "pdf"}, timeout=180)
+    r = run.s.post(f"{BASE_URL}/api/export/report", json={"report_name": name, "data": payload, "format": "excel", "readable": True}, timeout=180)
+    pdf = run.s.post(f"{BASE_URL}/api/export/report", json={"report_name": name, "data": payload, "format": "pdf", "readable": True}, timeout=180)
     run.true(f"{tag} {name} PDF opens", pdf.status_code == 200 and pdf.content.startswith(b"%PDF"), str(pdf.status_code))
     if r.status_code != 200:
         run.true(f"{tag} {name} excel", False, f"HTTP {r.status_code} {r.text[:120]}")
         return
     sheet = tables(openpyxl.load_workbook(io.BytesIO(r.content)))
-    summary = {row.get("field"): row.get("value") for row in sheet.get("Summary", [])}
+    # Readable export: human headings, no raw ID columns, values still numeric with paise.
+    summary = {row.get("Field"): row.get("Value") for row in sheet.get("Summary", [])}
     for k, v in payload["sections"]["summary"].items():
         if isinstance(v, (int, float)) and not isinstance(v, bool):
-            run.eq(f"{tag} {name} export summary {k}", v, float(summary.get(k) if summary.get(k) is not None else -999999))
-    for section, title in (("positions", "Positions"), ("breakdown", "Breakdown"), ("item_lines", "Item Lines")):
+            run.eq(f"{tag} {name} export summary {k}", v, float(summary.get(export_label(k)) if summary.get(export_label(k)) is not None else -999999))
+    for section, title in (("positions", "Transfers"), ("breakdown", "Breakdown"), ("item_lines", "Item Lines"), ("sources", "Stock Movements")):
         want, got = payload["sections"].get(section) or [], sheet.get(title, [])
         run.true(f"{tag} {name} export {section} row count", len(want) == len(got), f"{len(got)} vs {len(want)}")
+        if got:
+            run.true(f"{tag} {name} export {section} has no raw ID column", not any(h.endswith((" Id", " Ids")) or h == "Id" for h in got[0]), str(list(got[0])))
         for w, g in zip(want, got):
             for col, value in w.items():
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    run.eq(f"{tag} {name} export {section} {w.get('transfer_no') or w.get('site') or w.get('route') or w.get('item')} {col}", value, float(g.get(col) or 0), 0.005)
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and not READABLE_HIDDEN.search(col):
+                    run.eq(f"{tag} {name} export {section} {w.get('transfer_no') or w.get('site') or w.get('route') or w.get('item')} {col}", value, float(g.get(export_label(col)) or 0), 0.005)
 
 
 def main():

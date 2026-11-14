@@ -286,16 +286,11 @@ async def detailed_total_expense(
 
     # P2 Commission
     if "p2_commission" in e_types:
-        p2q = {"company_id": cid}
-        if s_ids: p2q["site_id"] = {"$in": s_ids}
-        date_q(p2q, "deal_date", date_from, date_to)
-        docs = await db.p2_deals.find(p2q, {"_id": 0}).to_list(None)
-        for d in docs:
-            d["expense_module"] = "P2 Commission"
-            d["amount"] = d.get("commission_amount", 0)
-            d["expense_date"] = d.get("deal_date","")
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
-            all_rows.append(d)
+        from p2_reporting import commission_postings
+        for d in await commission_postings(user, date_from, date_to, s_ids or None):
+            all_rows.append({"id": d["id"], "deal_no": d["deal_ref"], "counterparty_name": d["party"], "expense_module": "P2 Commission",
+                             "description": d["event"], "amount": d["commission_amount"], "expense_date": d["date"],
+                             "site_id": d["site_id"], "site_name": site_map.get(d["site_id"], "—")})
 
     # Loan Interest (company-level, accrued from schedule)
     if "loan_interest" in e_types:
@@ -472,7 +467,7 @@ async def detailed_site_transfers(
 
 
 # ── 10. P2 DEALS (maps to P2 module) ─────────────────────────────────────────
-# Canonical: p2_deals.deal_date, bill_amount, commission_amount, pending_amount
+# Same scoped read model as P01–P05: Office-owned deals, positions as of date_to, dated commission postings.
 @router.get("/p2-deals")
 async def detailed_p2_deals(
     sites:     Optional[str] = None,
@@ -485,65 +480,50 @@ async def detailed_p2_deals(
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    """P2 module — deals, receipts, and expenses with sub-type filter."""
-    cid = user["company_id"]
-    site_map = await build_site_map(cid)
-    s_ids = pm(sites)
-
-    # Sub-type: deals / receipts / expenses
+    """P2 module — deals, receipts and commission postings for the user's accessible Office deals."""
+    from p2_reporting import sources, period, inside, deal_row
+    from supplier_settlement import money
+    start, end = period(date_from, date_to)
+    deals, _ = await sources(user, pm(party_ids) or None, end)
+    if pm(sites):
+        deals = [d for d in deals if (d.get("office_site_id") or d.get("site_id")) in pm(sites)]
+    kw = (keyword or "").strip().lower()
+    hit = lambda *values: not kw or any(kw in (v or "").lower() for v in values)
+    common = lambda d: {"deal_no": d.get("deal_no"), "counterparty_name": d.get("counterparty_name"),
+                        "site_name": d.get("office_site_name") or "—"}
     sub = (txn_type or "deals").strip().lower()
-
     if sub == "receipts":
-        q = {"company_id": cid}
-        if s_ids: q["site_id"] = {"$in": s_ids}
-        if pm(party_ids): q["party_id"] = {"$in": pm(party_ids)}
-        date_q(q, "receipt_date", date_from, date_to)
-        if keyword: q["$or"] = [{"receipt_no": {"$regex": keyword, "$options": "i"}}]
-        total = await db.p2_receipts.count_documents(q)
-        docs  = await db.p2_receipts.find(q, {"_id": 0}).sort("receipt_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-        for d in docs:
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
-            d["txn_type_display"] = "P2 Receipt"
-        grand = await _summary_amount(q, db.p2_receipts, "amount_received")
-        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-                "summary": {"total_amount": grand, "count": total, "sub_type": "receipts"}}
-
+        rows = [{**r, **common(d), "txn_type_display": "P2 Receipt"} for d in deals for r in d["_receipts"]
+                if inside(r.get("receipt_date"), start, end) and hit(r.get("receipt_no"), r.get("reference_no"), d.get("deal_no"), d.get("counterparty_name"))]
+        rows.sort(key=lambda r: (r["receipt_date"], r["id"]), reverse=True)
+        summary = {"total_amount": money(sum(r["amount_received"] for r in rows)), "count": len(rows), "sub_type": "receipts"}
     elif sub == "expenses":
-        q = {"company_id": cid}
-        if s_ids: q["site_id"] = {"$in": s_ids}
-        date_q(q, "expense_date", date_from, date_to)
-        if keyword: q["$or"] = [{"description": {"$regex": keyword, "$options": "i"}}]
-        total = await db.p2_expenses.count_documents(q)
-        docs  = await db.p2_expenses.find(q, {"_id": 0}).sort("expense_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-        for d in docs:
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
-            d["txn_type_display"] = "P2 Expense"
-        grand = await _summary_amount(q, db.p2_expenses, "amount")
-        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-                "summary": {"total_amount": grand, "count": total, "sub_type": "expenses"}}
-
-    else:  # default: deals
-        q = {"company_id": cid}
-        if s_ids: q["site_id"] = {"$in": s_ids}
-        if pm(party_ids): q["party_id"] = {"$in": pm(party_ids)}
-        if pm(statuses):  q["status"]   = {"$in": pm(statuses)}
-        date_q(q, "deal_date", date_from, date_to)
-        if keyword: q["$or"] = [{"deal_no": {"$regex": keyword, "$options": "i"}},
-                                  {"party_name": {"$regex": keyword, "$options": "i"}}]
-        total = await db.p2_deals.count_documents(q)
-        docs  = await db.p2_deals.find(q, {"_id": 0}).sort("deal_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-        for d in docs:
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
-        agg = await db.p2_deals.aggregate([
-            {"$match": q},
-            {"$group": {"_id": None, "tb": {"$sum": "$bill_amount"}, "tc": {"$sum": "$commission_amount"},
-                        "tp": {"$sum": "$pending_amount"}, "tr": {"$sum": "$received_total"}}}
-        ]).to_list(1)
-        sm = agg[0] if agg else {}
-        return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-                "summary": {"total_amount": round(sm.get("tb",0),2), "total_commission": round(sm.get("tc",0),2),
-                             "total_pending": round(sm.get("tp",0),2), "total_received": round(sm.get("tr",0),2),
-                             "count": total, "sub_type": "deals"}}
+        rows = [{**e, **common(d), "txn_type_display": "P2 Commission contra" if e.get("reversal_of") else "P2 Commission"}
+                for d in deals for e in d["_expenses"]
+                if inside(e.get("expense_date"), start, end) and hit(e.get("purpose"), d.get("deal_no"), d.get("counterparty_name"))]
+        rows.sort(key=lambda r: (r["expense_date"], r["id"]), reverse=True)
+        summary = {"total_amount": money(sum(r["amount"] for r in rows)), "count": len(rows), "sub_type": "expenses"}
+    else:
+        wanted = {v.upper() for v in pm(statuses)}
+        rows = []
+        for d in deals:
+            if not inside(d.get("deal_date"), start, end) or not hit(d.get("deal_no"), d.get("counterparty_name")):
+                continue
+            pos = deal_row(d, end)
+            if wanted and pos["status"] not in wanted:
+                continue
+            card = {k: v for k, v in d.items() if not k.startswith("_")}
+            rows.append({**card, **common(d), "declared_commission": d.get("commission_amount", 0), "commission_amount": pos["commission"],
+                         "net_receivable_amount": pos["net_receivable"], "received_total": pos["received"],
+                         "pending_amount": pos["pending"], "over_received_amount": pos["excess_collection"],
+                         "status": pos["status"], "position_as_of": end})
+        rows.sort(key=lambda r: (r["deal_date"], r["id"]), reverse=True)
+        summary = {"total_amount": money(sum(r["bill_amount"] for r in rows)), "total_commission": money(sum(r["commission_amount"] for r in rows)),
+                   "total_pending": money(sum(r["pending_amount"] or 0 for r in rows)), "total_received": money(sum(r["received_total"] for r in rows)),
+                   "count": len(rows), "sub_type": "deals"}
+    total = len(rows)
+    return {"cards": rows[(page - 1) * limit: page * limit], "total": total, "page": page,
+            "pages": max(1, (total + limit - 1) // limit), "summary": summary}
 
 
 # ── LOANS (sidebar Loans module — loans_v2 system) ────────────────────────────

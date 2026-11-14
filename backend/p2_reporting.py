@@ -75,11 +75,23 @@ def position(deal, cutoff, *, before=False):
 
 def deal_row(deal, end):
     pos = position(deal, end)
+    # Commission cost through the cutoff: dated Office postings incl. cancellation contras (legacy: declared amount).
+    posted = deal["_expenses"]
+    commission = money(sum(r.get("amount", 0) for r in posted if inside(r.get("expense_date"), None, end))) if posted else money(deal.get("commission_amount", 0))
     return {"id": deal["id"], "deal_no": deal.get("deal_no", ""), "deal_date": deal.get("deal_date", ""),
         "party": deal.get("counterparty_name", ""), "bill_amount": money(deal.get("bill_amount", 0)),
-        "commission": money(deal.get("commission_amount", 0)), "net_receivable": pos["entitlement"],
+        "commission": commission, "net_receivable": pos["entitlement"],
         "received": pos["received"], "pending": pos["pending"], "excess_collection": pos["excess"],
         "status": pos["status"], "evidence_status": "Supporting evidence pending"}
+
+
+async def commission_postings(user, start=None, end=None, site_ids=None):
+    """Dated Office commission postings (incl. cancellation contras) visible to the user; optional Office-site filter."""
+    start, end = period(start, end)
+    deals, _ = await sources(user, None, end)
+    if site_ids:
+        deals = [d for d in deals if (d.get("office_site_id") or d.get("site_id")) in site_ids]
+    return commission_rows(deals, start, end)
 
 
 def commission_rows(deals, start, end):

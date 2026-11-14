@@ -19,7 +19,7 @@ from auth_session_helper import login_session, BASE_URL  # noqa: E402
 from dbq import db  # noqa: E402
 from staff_ledger import entitlement  # noqa: E402
 
-OWNERS = {"FU1750": "9017532522", "JO2026": "9000000201", "GC0001": "9000000001", "XX0000": "1"}
+OWNERS = {"FU1750": "9017532522", "JO2026": "9000000201"}  # GC0001/XX0000 deleted 2026-11-14 (user-approved cleanup)
 TRADE = {"supplier", "labour", "labour_contractor", "subcontractor"}
 TODAY = date.today().isoformat()
 

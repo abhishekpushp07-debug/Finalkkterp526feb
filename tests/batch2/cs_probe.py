@@ -4,7 +4,7 @@ sys.path.insert(0, '/app/backend/tests')
 from auth_session_helper import login_session, BASE_URL
 
 ALL = {"date_from": "2000-01-01", "date_to": "2099-12-31"}
-OWNERS = {"FU1750": "9017532522", "JO2026": "9000000201", "GC0001": "9000000001", "XX0000": "1"}
+OWNERS = {"FU1750": "9017532522", "JO2026": "9000000201"}  # GC0001/XX0000 deleted 2026-11-14 (user-approved cleanup)
 
 
 def probe(code):

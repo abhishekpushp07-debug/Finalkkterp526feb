@@ -15,6 +15,7 @@ class ExportRequest(BaseModel):
     report_name: str
     data: Any
     format: str = "excel"
+    readable: bool = False
 
 
 @router.post("/report")
@@ -27,4 +28,4 @@ async def export_report(request: ExportRequest, user: dict = Depends(get_current
     if not isinstance(request.data, dict):
         raise HTTPException(400, "Data must be a JSON object")
     filename = re.sub(r"[^A-Za-z0-9_-]+", "_", request.report_name).strip("_")[:100] or "Report"
-    return export_payload(request.data, filename, request.format)
+    return export_payload(request.data, filename, request.format, request.readable)

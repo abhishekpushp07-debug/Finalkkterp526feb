@@ -11,7 +11,7 @@
    "supplier-aggregate": 0.1,
    "party-individual-aggregate": 0.14,
    "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.16
+   "concurrent-parties": 0.15
   },
   "failures": [],
   "data_errors": []
@@ -25,10 +25,10 @@
   "site_ids": "all",
   "checked": 15,
   "timings": {
-   "supplier-aggregate": 0.1,
+   "supplier-aggregate": 0.09,
    "party-individual-aggregate": 0.13,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.13
+   "concurrent-suppliers": 0.09,
+   "concurrent-parties": 0.11
   },
   "failures": [],
   "data_errors": []
@@ -42,8 +42,8 @@
   "site_ids": "all",
   "checked": 20,
   "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.12,
+   "supplier-aggregate": 0.09,
+   "party-individual-aggregate": 0.11,
    "concurrent-suppliers": 0.1,
    "concurrent-parties": 0.13
   },
@@ -60,9 +60,9 @@
   "checked": 32,
   "timings": {
    "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.16,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.13
+   "party-individual-aggregate": 0.11,
+   "concurrent-suppliers": 0.09,
+   "concurrent-parties": 0.12
   },
   "failures": [],
   "data_errors": []
@@ -77,9 +77,9 @@
   "checked": 20,
   "timings": {
    "supplier-aggregate": 0.09,
-   "party-individual-aggregate": 0.12,
-   "concurrent-suppliers": 0.09,
-   "concurrent-parties": 0.13
+   "party-individual-aggregate": 0.11,
+   "concurrent-suppliers": 0.1,
+   "concurrent-parties": 0.12
   },
   "failures": [],
   "data_errors": []
@@ -94,138 +94,9 @@
   "checked": 32,
   "timings": {
    "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.13,
-   "concurrent-suppliers": 0.09,
-   "concurrent-parties": 0.12
-  },
-  "failures": [],
-  "data_errors": []
- },
- {
-  "company": "GC0001",
-  "window": [
-   "2000-01-01",
-   "2099-12-31"
-  ],
-  "site_ids": "all",
-  "checked": 47,
-  "timings": {
-   "supplier-aggregate": 0.11,
-   "party-individual-aggregate": 0.21,
+   "party-individual-aggregate": 0.11,
    "concurrent-suppliers": 0.11,
-   "concurrent-parties": 0.22
-  },
-  "failures": [],
-  "data_errors": [
-   [
-    "31f3b845-c525-499b-b5af-08a239129b8c",
-    "Salary month must be YYYY-MM"
-   ],
-   [
-    "5887447f-4a7b-45d9-bb81-87947634e470",
-    "Salary month must be YYYY-MM"
-   ]
-  ]
- },
- {
-  "company": "GC0001",
-  "window": [
-   "2026-04-01",
-   "2026-06-30"
-  ],
-  "site_ids": "all",
-  "checked": 41,
-  "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.21,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.22
-  },
-  "failures": [],
-  "data_errors": [
-   [
-    "31f3b845-c525-499b-b5af-08a239129b8c",
-    "Salary month must be YYYY-MM"
-   ],
-   [
-    "5887447f-4a7b-45d9-bb81-87947634e470",
-    "Salary month must be YYYY-MM"
-   ]
-  ]
- },
- {
-  "company": "GC0001",
-  "window": [
-   "2025-04-01",
-   "2026-03-31"
-  ],
-  "site_ids": "all",
-  "checked": 41,
-  "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.21,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.23
-  },
-  "failures": [],
-  "data_errors": [
-   [
-    "31f3b845-c525-499b-b5af-08a239129b8c",
-    "Salary month must be YYYY-MM"
-   ],
-   [
-    "5887447f-4a7b-45d9-bb81-87947634e470",
-    "Salary month must be YYYY-MM"
-   ]
-  ]
- },
- {
-  "company": "XX0000",
-  "window": [
-   "2000-01-01",
-   "2099-12-31"
-  ],
-  "site_ids": "all",
-  "checked": 105,
-  "timings": {
-   "supplier-aggregate": 0.11,
-   "party-individual-aggregate": 0.55,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.56
-  },
-  "failures": [],
-  "data_errors": []
- },
- {
-  "company": "XX0000",
-  "window": [
-   "2026-04-01",
-   "2026-06-30"
-  ],
-  "site_ids": "all",
-  "checked": 62,
-  "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.48,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.5
-  },
-  "failures": [],
-  "data_errors": []
- },
- {
-  "company": "XX0000",
-  "window": [
-   "2025-04-01",
-   "2026-03-31"
-  ],
-  "site_ids": "all",
-  "checked": 68,
-  "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.48,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.49
+   "concurrent-parties": 0.12
   },
   "failures": [],
   "data_errors": []

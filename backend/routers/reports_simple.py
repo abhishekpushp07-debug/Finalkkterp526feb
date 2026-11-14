@@ -521,7 +521,7 @@ async def d3_net_profit(
                 "Source: expenses WHERE expense_type != salary (Daily Kharch)",
                 "Source: bg_expenses (BG charges)",
                 "Source: roznamcha_expenses (Wallet)",
-                "Source: p2_deals.commission_amount (P2, FROZEN)",
+                "Source: P2 commission postings incl. cancellation contras (Office)",
             ],
             "filters_applied": {
                 "company_id": cid,
@@ -637,13 +637,12 @@ async def d4_where_money_went(
         costs["Roznamcha / Wallet"]["sites"].update({r.get("site_id") for r in roz_docs})
 
     # P2 Commission
-    p2q: dict = {"company_id": cid}
-    if s_filter: p2q["site_id"] = {"$in": s_filter}
-    apply_date_range(p2q, "deal_date", date_from, date_to)
-    p2_docs = await db.p2_deals.find(p2q, {"_id": 0, "commission_amount": 1}).to_list(None)
-    p2_total = sum(d.get("commission_amount", 0) for d in p2_docs)
-    if p2_total > 0:
+    from p2_reporting import commission_postings
+    p2_rows = await commission_postings(user, date_from, date_to, s_filter)
+    p2_total = round(sum(r["commission_amount"] for r in p2_rows), 2)
+    if p2_total:
         costs["P2 Commission"]["amount"] += p2_total
+        costs["P2 Commission"]["sites"].update(r["site_id"] for r in p2_rows)
 
     # BG Charges
     bgq: dict = {"company_id": cid}
@@ -935,7 +934,7 @@ async def company_detailed_analysis(
     _payable_types = await get_payable_party_types(cid)
 
     # ── CACHING: 3 minute TTL for repeated requests ────────────────────
-    ck = cache_key("company:detailed", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
+    ck = cache_key("company:detailed-v2", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -1110,10 +1109,9 @@ async def company_detailed_analysis(
         salary_by_site[k] = round(salary_by_site[k], 2)
     salary_company_level = round(salary_company_level, 2)
 
-    p2_q = {"company_id": cid}
-    if active_site_ids:
-        p2_q["site_id"] = {"$in": active_site_ids}
-    p2_deals_all = await db.p2_deals.find(p2_q, {"_id": 0, "commission_amount": 1, "site_id": 1}).to_list(None)
+    # P2 commission = dated Office postings incl. cancellation contras, in the period (same source as Current Status).
+    from status_commission import commission_components
+    p2_by_site, _p2_rows = await commission_components(cid, df, dt, active_site_ids)
 
     # Site transfers for Part-B
     tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
@@ -1170,8 +1168,8 @@ async def company_detailed_analysis(
         other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
 
     # P2 Commission (site-tagged)
-    for d in p2_deals_all:
-        other_expense_by_site[d.get("site_id", "")] += d.get("commission_amount", 0)
+    for sid_, v in p2_by_site.items():
+        other_expense_by_site[sid_] += v["total"]
 
     # BG Charges (site-tagged — from FD/BG module, filtered by expense_date in period)
     bg_q_site = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
@@ -1315,7 +1313,7 @@ async def company_detailed_analysis(
     # company-level: Loan Interest Accrued + salary_company_level (staff with no site allocation)
     # NOTE: BG is now site-tagged → already inside part_b_other_cost, NOT added here separately
     # NOTE: Govt Expense (Rule 3) is now site-tagged → already inside part_b_other_cost
-    total_p2_commission = round(sum(d.get("commission_amount", 0) for d in p2_deals_all), 2)
+    total_p2_commission = round(sum(v["total"] for v in p2_by_site.values()), 2)
     company_other_cost = round(part_b_other_cost + total_interest_cost + salary_company_level, 2)
 
     # ── 9. Profit calculations ─────────────────────────────────────────────────────────────
@@ -1505,15 +1503,14 @@ async def company_detailed_analysis(
 
     # NEW KPI #13 — Total P2 Commission (company-level, not site-specific)
     p2_site_bd = []
-    for sid_key in set(d.get("site_id","") for d in p2_deals_all):
-        sname = next((r["site_name"] for r in site_rows if r["site_id"]==sid_key), sid_key)
-        val   = round(sum(d.get("commission_amount",0) for d in p2_deals_all if d.get("site_id")==sid_key), 2)
-        if val: p2_site_bd.append({"site": sname, "value": val})
+    for sid_key, v in p2_by_site.items():
+        sname = next((s["name"] for s in all_sites if s["id"] == sid_key), sid_key)
+        if v["total"]: p2_site_bd.append({"site": sname, "value": v["total"]})
     kpis.append({"no": n, "group": "Cost", "label": "Total P2 Commission", "value": total_p2_commission, "type": "currency", "drilldown_type": "cost_p2",
-        "details": detail("SUM(commission_amount) from P2 Deals (all sites)",
-            "P2 Module (p2_deals)", "Total commission earned/incurred across all P2 deals for the company. This is a company-level expense, not distributed to individual site cards.",
+        "details": detail("Dated P2 commission postings in the period, minus cancellation contras",
+            "P2 Module (commission postings)", "Commission withheld on P2 deals is a non-cash Office cost on the deal date; a cancelled uncollected deal reverses it on the cancellation date.",
             sorted(p2_site_bd, key=lambda x: -x["value"]),
-            [{"title": "Note", "rows": [{"label": "P2 Commission is company-level", "value": "Not included in site card Other Cost"}]}])}); n += 1
+            [{"title": "Note", "rows": [{"label": "P2 Commission is an Office cost", "value": "Included in the OFFICE card Other Cost only"}]}])}); n += 1
 
     # KPI #14 — Other Cost to Company (site-level + P2 commission + interest paid)
     other_cost_bd = [{"site": r["site_name"], "value": r["other_cost"]} for r in sorted(site_rows, key=lambda x: -x["other_cost"])]
@@ -1872,9 +1869,8 @@ async def company_detailed_analysis(
 
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
-    p2_deals_all_rec = await db.p2_deals.find(
-        {"company_id": cid}, {"_id": 0, "pending_amount": 1}).to_list(None)
-    p2_receivables = round(sum(d.get("pending_amount", 0) for d in p2_deals_all_rec), 2)
+    from p2_reporting import sources as p2_sources, position as p2_position
+    p2_receivables = round(sum(p2_position(d, dt)["pending"] or 0 for d in (await p2_sources(user, None, dt))[0]), 2)
 
     grand = {
         "total_bill_value":      sum(r["total_bill_value"]   for r in site_rows),
@@ -2136,10 +2132,8 @@ async def partb_drilldown(
                if df <= (r.get("entry_date") or r.get("expense_date") or "") <= dt]
 
         # P2 Commission
-        p2_comm = await db.p2_deals.find(
-            {"company_id": cid, "site_id": {"$in": target_sites}},
-            {"_id": 0, "commission_amount": 1, "site_id": 1, "party_name": 1}
-        ).to_list(1000)
+        from status_commission import commission_components
+        p2_comm = (await commission_components(cid, df, dt, target_sites))[1]
 
         # Aggregate by category/source
         cat_agg: dict = {}
@@ -2164,8 +2158,8 @@ async def partb_drilldown(
                     r.get("amount", 0), r.get("site_id", ""))
 
         for p in p2_comm:
-            add_cat("P2 Commission", f"Deal to {p.get('party_name','?')}",
-                    p.get("commission_amount", 0), p.get("site_id", ""))
+            add_cat("P2 Commission", f"{p['event']} — {p.get('party') or '?'}",
+                    p["commission_amount"], p.get("site_id", ""))
 
         rows = sorted([{
             "source": v["source"],
@@ -2285,26 +2279,18 @@ async def partb_drilldown(
 
     elif field == "p2_receivables":
         # P2 pending receivables
-        p2_deals = await db.p2_deals.find(
-            {"company_id": cid},
-            {"_id": 0, "deal_no": 1, "deal_date": 1, "party_name": 1, "bill_amount": 1,
-             "commission_amount": 1, "net_receivable_amount": 1, "received_total": 1,
-             "pending_amount": 1, "status": 1, "site_id": 1}
-        ).sort("deal_date", -1).to_list(1000)
-        site_map2 = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
+        from p2_reporting import sources as p2_sources, deal_row
+        p2_deals = sorted((await p2_sources(user, None, dt))[0], key=lambda d: d["deal_date"], reverse=True)
         rows = [{
             "ref": d.get("deal_no", "—"), "date": d.get("deal_date", "—"),
-            "party": d.get("party_name", "—"),
-            "site": site_map2.get(d.get("site_id", ""), "—"),
-            "bill": d.get("bill_amount", 0),
-            "commission": d.get("commission_amount", 0),
-            "net_receivable": d.get("net_receivable_amount", 0),
-            "received": d.get("received_total", 0),
-            "pending": d.get("pending_amount", 0),
-            "status": d.get("status", "—"),
-        } for d in p2_deals]
+            "party": d.get("counterparty_name", "—"),
+            "site": d.get("office_site_name") or "—",
+            "bill": r["bill_amount"], "commission": r["commission"],
+            "net_receivable": r["net_receivable"], "received": r["received"],
+            "pending": r["pending"], "status": r["status"],
+        } for d in p2_deals for r in [deal_row(d, dt)]]
         meta["label"] = "P2 Receivables — Pending Amount from P2 Deals"
-        meta["formula"] = "SUM(p2_deals.pending_amount) = net_receivable − received_total"
+        meta["formula"] = "Net entitlement − collections through the cutoff (0 once cancelled)"
         meta["total"] = round(sum(r["pending"] for r in rows), 2)
         meta["columns"] = ["ref", "date", "party", "site", "bill", "commission", "net_receivable", "received", "pending", "status"]
 

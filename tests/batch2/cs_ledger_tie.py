@@ -10,7 +10,7 @@ import time
 sys.path.insert(0, '/app/backend/tests')
 from auth_session_helper import login_session, BASE_URL  # noqa: E402
 
-OWNERS = {"FU1750": "9017532522", "JO2026": "9000000201", "GC0001": "9000000001", "XX0000": "1"}
+OWNERS = {"FU1750": "9017532522", "JO2026": "9000000201"}  # GC0001/XX0000 deleted 2026-11-14 (user-approved cleanup)
 WINDOWS = [("2000-01-01", "2099-12-31"), ("2026-04-01", "2026-06-30"), ("2025-04-01", "2026-03-31")]
 ENDPOINTS = ("supplier-aggregate", "party-individual-aggregate", "concurrent-suppliers", "concurrent-parties")
 
