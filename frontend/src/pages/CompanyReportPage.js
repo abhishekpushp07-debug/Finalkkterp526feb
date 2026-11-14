@@ -1474,6 +1474,14 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
   const MONEY_KEYS = new Set(['amount','gross','net','tds','gst','retention','sent','received',
     'total_value','total_paid','total_amount','interest','paid','bill','commission',
     'net_receivable','pending','received_total']);
+  // Raw IDs stay in exports and source links, not in the reading view.
+  const columns = (meta.columns || []).filter(c => !/^(id|.+_id)$/.test(c));
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
 
   return (
     <div style={{ position:'fixed',inset:0,zIndex:10001,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
@@ -1542,10 +1550,10 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
               {search ? `No entries matching "${search}"` : 'No transactions found for this period'}
             </div>
           ) : (
-            <table style={{ width:'100%',minWidth:Math.max(360,(meta.columns||[]).length*96),borderCollapse:'collapse',fontSize:11 }} data-testid="partb-drill-table">
+            <table style={{ width:'100%',minWidth:Math.max(360,columns.length*96),borderCollapse:'collapse',fontSize:11 }} data-testid="partb-drill-table">
               <thead>
                 <tr style={{ background:`rgba(${fc.shadow},0.06)`,position:'sticky',top:0 }}>
-                  {(meta.columns||[]).map((col,i)=>(
+                  {columns.map((col,i)=>(
                     <th key={i} style={{
                       padding:'8px 12px',fontSize:8,fontWeight:800,color:fc.accent,
                       textTransform:'uppercase',letterSpacing:'0.12em',
@@ -1564,7 +1572,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                     style={{ background: ri%2===0?'#fff':`rgba(${fc.shadow},0.015)`, borderBottom:`1px solid rgba(${fc.shadow},0.05)` }}
                     onMouseEnter={e=>e.currentTarget.style.background=`rgba(${fc.shadow},0.04)`}
                     onMouseLeave={e=>e.currentTarget.style.background=ri%2===0?'#fff':`rgba(${fc.shadow},0.015)`}>
-                    {(meta.columns||[]).map((col,ci)=>{
+                    {columns.map((col,ci)=>{
                       const val = row[col];
                       const isMoney = MONEY_KEYS.has(col);
                       const isStatus = col === 'status';
@@ -1589,10 +1597,10 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
               {meta.total !== null && meta.total !== undefined && (
                 <tfoot>
                   <tr style={{ background:'linear-gradient(135deg,#1e1b4b,#312e81)',borderTop:'2px solid rgba(255,255,255,0.1)' }}>
-                    {(meta.columns||[]).map((col,i)=>{
+                    {columns.map((col,i)=>{
                       const isMoney = MONEY_KEYS.has(col);
                       // Find the primary money column to show the grand total
-                      const primaryMoneyCol = (meta.columns||[]).find(c => MONEY_KEYS.has(c));
+                      const primaryMoneyCol = columns.find(c => MONEY_KEYS.has(c));
                       if (i === 0) return <td key={i} style={{ padding:'9px 12px',fontWeight:900,color:'rgba(255,255,255,0.6)',fontSize:9,letterSpacing:'0.08em' }}>GRAND TOTAL</td>;
                       if (isMoney && col === primaryMoneyCol) return <td key={i} style={{ padding:'9px 12px',textAlign:'right',fontWeight:900,color:'#fff',fontSize:13,fontFamily:'monospace' }}>{formatCurrency(meta.total)}</td>;
                       return <td key={i} style={{ padding:'9px 12px' }}></td>;

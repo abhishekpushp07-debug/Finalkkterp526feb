@@ -5,7 +5,8 @@
  */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, formatDate, partyTypeAPI } from '../services/api';
+import { formatDate, partyTypeAPI } from '../services/api';
+import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import { usePartyTypes, useBillTypes, usePaymentTypes } from '../hooks/useMasterTypes';
 import {
   FileText, Receipt, CreditCard, Wallet, TrendingUp, Package,
@@ -765,26 +766,9 @@ const DetailedReportsPage = () => {
     const Icon = meta.icon;
 
     return (
-      <ReportShell inset title="Detailed Reports" palette={PALETTE[5]} breadcrumbs={['Reports', 'Detailed Reports']} icon={FileText}>
-        {/* Header */}
-        <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
-          <div style={{ padding:'16px 20px',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
-            <div style={{ display:'flex',alignItems:'center',gap:12 }}>
-              <button onClick={()=>{setActiveRpt(null);setCards([]);setSummary(null);}}
-                style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.6)',border:'none',cursor:'pointer' }}>
-                <ArrowLeft style={{ width:15,height:15,color:'#64748b' }}/>
-              </button>
-              <div style={{ width:38,height:38,borderRadius:12,background:`linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`,display:'flex',alignItems:'center',justifyContent:'center',boxShadow:`0 4px 12px rgba(${pal.shadow},0.3)` }}>
-                <Icon style={{ width:18,height:18,color:'#fff' }}/>
-              </div>
-              <div>
-                <h1 style={{ fontSize:17,fontWeight:900,color:'#0f172a',margin:0 }}>{activeRpt.name}</h1>
-                <p style={{ fontSize:9,color:'#94a3b8',margin:'2px 0 0' }}>{activeRpt.description}</p>
-              </div>
-            </div>
-            {summary && !sourceReport && (
-              <div style={{ display:'flex',gap:10,flexWrap:'wrap' }}>
-                {[
+      <ReportShell inset title={activeRpt.name} subtitle={activeRpt.description} palette={pal} breadcrumbs={['Reports', 'Detailed Reports']} icon={Icon}
+        onBack={()=>{setActiveRpt(null);setCards([]);setSummary(null);}}
+        actions={summary && !sourceReport && [
                   { label:'Count',          val: summary.count?.toLocaleString('en-IN'), show:true },
                   { label:'Total Amount',   val: formatCurrency(summary.total_amount||0), show:(summary.total_amount||0)>0 },
                   { label:'Net',            val: formatCurrency(summary.total_net||0),    show:(summary.total_net||0)>0 },
@@ -792,22 +776,18 @@ const DetailedReportsPage = () => {
                   { label:'Pending',        val: formatCurrency(summary.total_pending||0),    show:(summary.total_pending||0)>0 },
                   { label:'Unchecked',      val: summary.unchecked_count, show: summary.unchecked_count > 0 },
                 ].filter(x=>x.show).map((x,i)=>(
-                  <div key={i} style={{ padding:'6px 12px',background:'rgba(255,255,255,0.6)',borderRadius:10,border:`1px solid rgba(${pal.shadow},0.15)` }}>
+                  <div key={i} style={{ padding:'6px 12px',background:'rgba(255,255,255,0.6)',borderRadius:10,border:`1px solid rgba(${pal.shadow},0.15)` }} data-testid={`detailed-summary-${x.label.toLowerCase().replace(/\s+/g,'-')}`}>
                     <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 1px',fontWeight:700 }}>{x.label}</p>
                     <p style={{ fontSize:14,fontWeight:900,color:pal.accent,margin:0 }}>{x.val}</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </FloatCard>
+                ))}>
 
-        {/* ReportFilterPanel — Primary: Site + Party + Date (wired to same filters state) */}
-        <ReportFilterPanel
+        {/* ReportFilterPanel — Site + Party + Date; Site Transfers use their own From/To/Any-site panel below */}
+        {activeRpt.id !== 'site-transfers' && <ReportFilterPanel
           sites={sites || []}
           selectedSites={filters.site_ids || []}
           onSitesChange={v => setFilters(f => ({...f, site_ids: v}))}
-          showParty={true}
+          showParty={['bills','challans','payments','p2-deals'].includes(activeRpt.id)}
           selectedParty={(filters.party_ids && filters.party_ids.length === 1) ? filters.party_ids[0] : ''}
           onPartyChange={v => setFilters(f => ({...f, party_ids: v ? [v] : []}))}
           partyLabel="Party / Supplier"
@@ -819,7 +799,7 @@ const DetailedReportsPage = () => {
           onApply={handleApply}
           palette={pal}
           testId="detailed-report-filter-panel"
-        />
+        />}
 
         {/* Advanced filter panel — report-specific options */}
         <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>

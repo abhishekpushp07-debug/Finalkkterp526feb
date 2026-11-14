@@ -89,7 +89,7 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     Flags: LEGACY_SITE_PROFIT_CANONICAL_V2
     """
     company_id = user["company_id"]
-    ck = cache_key("rpt:site-profit-v4", company_id, fd=from_date, td=to_date)
+    ck = cache_key("rpt:site-profit-v5", company_id, fd=from_date, td=to_date)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -99,7 +99,9 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     from access_control.report_reader import scoped_profit_by_site as calculate_profit_by_site
     site_data = await calculate_profit_by_site(company_id, date_from=from_date, date_to=to_date)
 
-    projects = {p["id"]: p["name"] for p in await db.projects.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(500)}
+    # Name-only label for the projects of the in-scope sites; project budgets stay behind the scoped reader.
+    project_ids = list({s.get("project_id") for s in site_data if s.get("project_id")})
+    projects = {p["id"]: p["name"] for p in await raw_db.projects.find({"company_id": company_id, "id": {"$in": project_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)}
     results = []
     for s in site_data:
         if s["total_revenue"] or s["total_expense"]:

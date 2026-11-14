@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, partyTypeAPI } from '../services/api';
+import { partyTypeAPI } from '../services/api';
 import {
   Truck, Building2, Users, CreditCard, TrendingUp,
   ChevronRight, Loader2, Filter, FileSpreadsheet, FileText
@@ -284,7 +284,7 @@ const SimpleReportsPage = () => {
                       {(showAllKpis ? reportData.kpis : reportData.kpis.slice(0, 8)).map((k, ki) => {
                         const kPal = PALETTE[ki % PALETTE.length];
                         const valColor = k.type === 'currency' && k.value < 0 ? '#dc2626' : kPal.accent;
-                        const displayVal = k.type === 'currency' ? `₹${Math.abs(k.value||0).toLocaleString('en-IN',{maximumFractionDigits:0})}${k.value<0?' (-)':''}` : k.type === 'percent' ? `${k.value}%` : String(k.value);
+                        const displayVal = k.type === 'currency' ? `${formatReportMoney(Math.abs(k.value||0))}${k.value<0?' (-)':''}` : k.type === 'percent' ? `${k.value}%` : String(k.value);
                         return (
                           <div key={k.no} style={{ background: kPal.bg, borderRadius: 12, padding: '10px 12px', border: `1px solid rgba(${kPal.shadow},0.15)` }} data-testid={`kpi-${k.no}`}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 6 }}>
@@ -329,16 +329,16 @@ const SimpleReportsPage = () => {
                             <tr key={s.site_id} style={{ background: s.is_office ? 'rgba(217,119,6,0.04)' : i % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)', borderBottom: '1px solid rgba(13,148,136,0.06)' }}>
                               <td style={{ padding: '8px 10px', color: '#94a3b8', fontWeight: 600 }}>{s.sl_no}</td>
                               <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0f172a' }}>{s.site_name}{s.is_office && <span style={{ marginLeft: 4, fontSize: 8, padding: '1px 5px', background: 'rgba(217,119,6,0.15)', color: '#d97706', borderRadius: 4 }}>Office</span>}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.total_bill_value)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.non_supplier_cost)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#d97706' }}>{formatCurrency(s.other_cost)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700, color: tn > 0 ? '#059669' : tn < 0 ? '#dc2626' : '#94a3b8' }}>{formatCurrency(tn)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }}>{formatCurrency(totalCost)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.gross_received)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#059669' }}>{formatCurrency(s.income_from_source)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.cheque_received)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatCurrency(s.retention_money||0)}</td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: status >= 0 ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', color: status >= 0 ? '#059669' : '#dc2626' }}>{formatCurrency(status)}</span></td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.total_bill_value)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.non_supplier_cost)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#d97706' }}>{formatReportMoney(s.other_cost)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700, color: tn > 0 ? '#059669' : tn < 0 ? '#dc2626' : '#94a3b8' }}>{formatReportMoney(tn)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }}>{formatReportMoney(totalCost)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.gross_received)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#059669' }}>{formatReportMoney(s.income_from_source)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.cheque_received)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.retention_money||0)}</td>
+                              <td style={{ padding: '8px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: status >= 0 ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', color: status >= 0 ? '#059669' : '#dc2626' }}>{formatReportMoney(status)}</span></td>
                             </tr>
                           );
                         })}
@@ -352,9 +352,9 @@ const SimpleReportsPage = () => {
                             <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
                               <td style={{ padding: '9px 10px', color: 'rgba(255,255,255,0.5)', fontWeight: 900, fontSize: 8 }} colSpan="2">GRAND TOTAL</td>
                               {[g.total_bill_value,g.non_supplier_cost,g.other_cost,gtn,gTotalCost,g.gross_received,g.income_from_source,g.cheque_received,g.retention_money||0].map((v,i) => (
-                                <td key={i} style={{ padding: '9px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 11, color: i===3?(v>0?'#6ee7b7':v<0?'#fca5a5':'rgba(255,255,255,0.6)'):'#fff' }}>{formatCurrency(v)}</td>
+                                <td key={i} style={{ padding: '9px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 11, color: i===3?(v>0?'#6ee7b7':v<0?'#fca5a5':'rgba(255,255,255,0.6)'):'#fff' }}>{formatReportMoney(v)}</td>
                               ))}
-                              <td style={{ padding: '9px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 900, padding: '2px 8px', borderRadius: 20, background: gStatus >= 0 ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)', color: gStatus >= 0 ? '#6ee7b7' : '#fca5a5' }}>{formatCurrency(gStatus)}</span></td>
+                              <td style={{ padding: '9px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 900, padding: '2px 8px', borderRadius: 20, background: gStatus >= 0 ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)', color: gStatus >= 0 ? '#6ee7b7' : '#fca5a5' }}>{formatReportMoney(gStatus)}</span></td>
                             </tr>
                           );
                         })()}
@@ -375,7 +375,7 @@ const SimpleReportsPage = () => {
                         <FloatCard key={k} bg={tPal.bg} accent={tPal.accent} shadow={tPal.shadow} data-testid={`tile-${k}`}>
                           <div style={{ padding: '12px 14px' }}>
                             <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px' }}>{k.replace(/_/g, ' ')}</p>
-                            <p style={{ fontSize: 15, fontWeight: 900, color: tPal.accent, margin: 0, letterSpacing: '-0.02em' }}>{isCur ? formatCurrency(v||0) : (typeof v === 'number' ? v.toLocaleString('en-IN') : v)}</p>
+                            <p style={{ fontSize: 15, fontWeight: 900, color: tPal.accent, margin: 0, letterSpacing: '-0.02em' }}>{isCur ? formatReportMoney(v||0) : (typeof v === 'number' ? v.toLocaleString('en-IN') : v)}</p>
                           </div>
                         </FloatCard>
                       );

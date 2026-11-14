@@ -65,8 +65,15 @@ async def transfer_exceptions(query=Depends(filters), user=Depends(get_current_u
 
 @router.get("/catalog")
 async def catalog(user=Depends(get_current_user)):
-    names = [("summary", "Transfer Summary"), ("in-transit", "In Transit"), ("by-source", "By Source Site"),
-        ("by-destination", "By Destination Site"), ("by-item", "Item-wise Transfers"), ("register", "Transfer Register"),
-        ("value-impact", "Value Impact"), ("warehouse-movement", "Warehouse Movement"), ("delayed-receipts", "Delayed Receipts"), ("exceptions", "Exceptions")]
+    names = [("summary", "Transfer Summary", "Sent, received, returned and still on the road"),
+        ("in-transit", "In Transit", "Goods dispatched but not yet received"),
+        ("by-source", "By Source Site", "What each site sent out"),
+        ("by-destination", "By Destination Site", "What each site received"),
+        ("by-item", "Item-wise Transfers", "Quantity and value per item and unit"),
+        ("register", "Transfer Register", "Every transfer with its dated movements"),
+        ("value-impact", "Value Impact", "Stock value each site gained or lost; company total stays zero"),
+        ("warehouse-movement", "Warehouse Movement", "Totals per From → To route"),
+        ("delayed-receipts", "Delayed Receipts", "On the road for 3 days or more"),
+        ("exceptions", "Exceptions", "Over-receipts and transfers with missing history")]
     return {"total_reports": len(names), "section_name": "Site to Site", "reports": [
-        {"id": i + 1, "name": name, "endpoint": "/" + key, "description": "Dated cargo and carrying-value position"} for i, (key, name) in enumerate(names)]}
+        {"id": i + 1, "name": name, "endpoint": "/" + key, "description": desc} for i, (key, name, desc) in enumerate(names)]}

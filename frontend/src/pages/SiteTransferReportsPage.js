@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency } from '../services/api';
+import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import {
-  ArrowLeftRight, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText
+  ArrowLeftRight, ChevronRight, ChevronDown, Loader2, FileSpreadsheet, FileText
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
@@ -18,6 +18,12 @@ const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 const PAL = PALETTE[0]; // teal for site transfers
+const TRANSFER_STATUSES = [
+  { value: 'pending', label: 'Requested / Approved' },
+  { value: 'in_transit', label: 'In Transit' },
+  { value: 'received', label: 'Received' },
+  { value: 'cancelled', label: 'Cancelled' },
+];
 
 const Tile = ({ label, value, isCurrency = true }) => (
   <FloatCard bg={PAL.bg} accent={PAL.accent} shadow={PAL.shadow}>
@@ -80,7 +86,7 @@ const SiteTransferReportsPage = () => {
   const [activeReport, setActiveReport] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [] });
+  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [], checked_status: '', keyword: '' });
 
   useEffect(() => {
     api.get('/api/site-transfer-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load catalog'));
@@ -93,6 +99,8 @@ const SiteTransferReportsPage = () => {
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
       if (filters.site_ids_arr.length) params.site_ids = filters.site_ids_arr.join(',');
+      if (filters.checked_status && filters.checked_status !== 'all') params.checked_status = filters.checked_status;
+      if (filters.keyword?.trim()) params.keyword = filters.keyword.trim();
       const res = await api.get(`/api/site-transfer-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch { toast.error('Failed to load report'); }
@@ -118,22 +126,11 @@ const SiteTransferReportsPage = () => {
 
   if (activeReport) {
     return (
-      <ReportShell inset title={activeReport.name} palette={PALETTE[0]} breadcrumbs={['Reports', 'Site Transfer Reports']} testId="site-transfer-report-detail" icon={ArrowLeftRight}>
-        <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent={PAL.accent} shadow={PAL.shadow}>
-          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <button onClick={goBack} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="report-back-btn"><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
-              <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ArrowLeftRight style={{ width: 18, height: 18, color: '#fff' }} /></div>
-              <div><h2 data-testid="transfer-report-subheading" style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h2><p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{activeReport.description}</p></div>
-            </div>
-            {reportData && (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
-                <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
-              </div>
-            )}
-          </div>
-        </FloatCard>
+      <ReportShell inset title={activeReport.name} subtitle={activeReport.description} palette={PALETTE[0]} breadcrumbs={['Reports', 'Site Transfer Reports']} testId="site-transfer-report-detail" icon={ArrowLeftRight} onBack={goBack}
+        actions={reportData && <>
+          <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
+          <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
+        </>}>
         {/* ReportFilterPanel — Site + Date only (site transfers are internal, no party) */}
         <ReportFilterPanel
           sites={(sites || [])}
@@ -150,7 +147,7 @@ const SiteTransferReportsPage = () => {
           testId="st-report-filter-panel"
         />
         <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
-          config={[{key:'checked_status',label:'Status',type:'select',options:[{value:'pending',label:'Pending'},{value:'dispatched',label:'Dispatched'},{value:'received',label:'Received'},{value:'closed',label:'Closed'}]},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search transfer...'}]} />
+          config={[{key:'checked_status',label:'Status',type:'select',options:TRANSFER_STATUSES},{key:'keyword',label:'Keyword',type:'text',placeholder:'Transfer no or site...'}]} />
         {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
           : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>

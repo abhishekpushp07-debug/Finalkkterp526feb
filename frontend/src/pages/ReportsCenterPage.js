@@ -102,7 +102,7 @@ const DataTable = ({ data, maxRows = 20 }) => {
                   {typeof row[k] === 'number'
                     ? isTableMoneyKey(k)
                       ? formatReportMoney(row[k] || 0)
-                      : row[k].toLocaleString('en-IN')
+                      : /pct|percent|margin/.test(k) ? `${row[k].toLocaleString('en-IN')}%` : row[k].toLocaleString('en-IN')
                     : String(row[k] ?? '')}
                 </td>
               ))}
@@ -323,9 +323,10 @@ const ReportsCenterPage = () => {
           extraFilters={
             <div>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>{filters.from_date || filters.to_date ? 'Period (dates set)' : 'Period'}</label>
-              <Select value={filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))} disabled={Boolean(filters.from_date || filters.to_date)}>
+              <Select value={filters.from_date || filters.to_date ? 'custom' : filters.period} onValueChange={v => setFilters(f => ({ ...f, period: v }))} disabled={Boolean(filters.from_date || filters.to_date)}>
                 <SelectTrigger className="w-[160px] h-9" data-testid="reports-center-period"><SelectValue /></SelectTrigger>
                 <SelectContent>
+                  {(filters.from_date || filters.to_date) && <SelectItem value="custom">Custom dates</SelectItem>}
                   <SelectItem value="fy">Financial Year</SelectItem>
                   <SelectItem value="year">Calendar Year</SelectItem>
                   <SelectItem value="quarter">Quarter</SelectItem>
