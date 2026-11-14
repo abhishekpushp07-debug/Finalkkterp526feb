@@ -190,7 +190,7 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     # Independent master lookups: one concurrent round trip; errors are still raised in the original order.
     pt_valid, party_check, site = await asyncio.gather(
         db.party_types.find_one({"company_id": user["company_id"], "code": request.party_type, "is_active": True}, {"_id": 0, "id": 1}) if check_types else _none(),
-        db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1}) if check_types and request.party_id else _none(),
+        db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1}) if request.party_id else _none(),
         db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0}))
     if check_types:
         if not pt_valid:
@@ -200,6 +200,8 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
                 raise HTTPException(400, f"Party type mismatch: party is '{party_check['party_type']}', request says '{request.party_type}'")
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
+    if request.party_id and not party_check:
+        raise HTTPException(status_code=404, detail="Party not found")
     if not user.get("is_admin") and not user.get("is_owner"):
         if user.get("assigned_site_ids") and request.site_id not in user["assigned_site_ids"]:
             raise HTTPException(status_code=403, detail="You don't have access to this site")

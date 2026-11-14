@@ -92,16 +92,8 @@ def command_handler(fn, raw_db):
         payload = jsonable_encoder({k: v for k, v in kwargs.items() if k != "user" and not isinstance(v, (Request, UploadFile))})
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         journal = Journal(raw_db, command_id)
-        # Replay lookup and lock claim are independent single-document reads/writes: one round trip.
-        prior, claimed = await asyncio.gather(
-            journal.commands.find_one({"_id": command_id}),
-            raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
-                                              "creator_id": user["id"], "acquired_at": now()}),
-            return_exceptions=True)
-        if (isinstance(prior, BaseException) or prior) and not isinstance(claimed, BaseException):
-            await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
-        if isinstance(prior, BaseException):
-            raise prior
+        # Replay lookup BEFORE claiming: a replay must never hold the company lock, even briefly.
+        prior = await journal.commands.find_one({"_id": command_id})
         if prior:
             if prior["payload_hash"] != digest:
                 raise HTTPException(409, "This save key was already used for different values")
@@ -112,11 +104,16 @@ def command_handler(fn, raw_db):
                 context["command_state"] = "rolled_back"
                 raise HTTPException(prior.get("error_status", 409), prior.get("error_message", "Save was rolled back; start a new save"))
             raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate")
-        if isinstance(claimed, DuplicateKeyError):
+        try:
+            await raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
+                                                     "creator_id": user["id"], "acquired_at": now()})
+        except DuplicateKeyError:
+            holder = await raw_db.business_locks.find_one({"_id": cid}, {"_id": 0, "command_id": 1})
+            if (holder or {}).get("command_id") == command_id:
+                raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate",
+                                    headers={"Retry-After": "2"}) from None
             raise HTTPException(423, "Another company save is in progress. Retry this same save shortly.",
                                 headers={"Retry-After": "2"}) from None
-        if isinstance(claimed, BaseException):
-            raise claimed
         # Revision bump starts right after the lock (as before) and overlaps the durable command insert.
         bump = asyncio.ensure_future(raw_db.business_read_versions.update_one(
             {"_id": cid}, {"$inc": {"revision": 1}}, upsert=True))

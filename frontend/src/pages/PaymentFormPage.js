@@ -86,6 +86,8 @@ const PaymentFormPage = () => {
   // FIX D020: Use dynamic payment type to party type mapping from hook
   const { getPartyType: hookGetPartyType } = usePaymentTypes();
   const handleTypeChange = (type) => {
+    // Radix's hidden native select can report '' while its options are still mounting; never clear the chosen type.
+    if (!type) return;
     if (type === '__new__') {
       setNewTypeDialogOpen(true);
       return;

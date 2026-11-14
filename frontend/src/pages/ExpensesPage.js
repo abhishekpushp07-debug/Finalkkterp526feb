@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
@@ -82,7 +83,7 @@ const ExpensesPage = () => {
 
   const columns = [
     { key: 'expense_no', label: 'Expense No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.expense_no}</span> },
-    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-slate-900">{formatCurrency(r.amount)}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-slate-900">{formatReportMoney(r.amount)}</span> },
     { key: 'expense_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.expense_date)}</span> },
     { key: 'category', label: 'Category', priority: 2, render: r => <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">{r.category}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.site_name || '-'}</span> },

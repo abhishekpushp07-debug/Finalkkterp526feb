@@ -39,7 +39,7 @@ async def inventory_view(view, user, filters):
     proof_ids = {"|".join(str(v or "") for v in key) for key in selected_keys}
     source["proofs"] = [p for p in source["proofs"] if p["entity_id"] in proof_ids]
     period = [r for r in source["movements"] if inside(r["date"], source["start"], source["end"])]
-    data, sources = positions, source["movements"]
+    data, sources, transit = positions, source["movements"], []
     groups = defaultdict(list)
     summary = {"total_positions": len(positions), "known_value": money(sum(r["known_value"] for r in positions)),
         "total_value": None if source["missing"] else money(sum(r["known_value"] for r in positions)),
@@ -62,13 +62,33 @@ async def inventory_view(view, user, filters):
         summary.update(low_stock=len(low), zero_stock=len(zero), negative_stock=len(negative),
                        normal=len(positions) - len(zero) - len(low) - len(negative))
     elif view in ("by-item", "by-site"):
+        from material_site_report import transit_lines
+        wanted = set(ids(filters.get("items")))
+        transit = [t for t in await transit_lines(user, filters.get("sites") or filters.get("site_ids"), source["end"])
+                   if t["in_transit_qty"] and (not wanted or t["item_id"] in wanted)]
         for p in positions:
             groups[(p["item_id"], p["unit"]) if view == "by-item" else p["site_id"]].append(p)
-        data = [{"item": rows[0]["item"] if view == "by-item" else None, "site": rows[0]["site"] if view == "by-site" else None,
-            "identity": key, "unit": rows[0]["unit"] if view == "by-item" else None,
-            "quantity": round(sum(p["quantity"] for p in rows), 4) if view == "by-item" else None,
-            "position_count": len(rows), "known_value": money(sum(p["known_value"] for p in rows)),
-            "value": None if any(p["value"] is None for p in rows) else money(sum(p["value"] for p in rows))} for key, rows in groups.items()]
+        data = []
+        for key, rows in groups.items():
+            value = None if any(p["value"] is None for p in rows) else money(sum(p["value"] for p in rows))
+            row = {"item": rows[0]["item"] if view == "by-item" else None, "site": rows[0]["site"] if view == "by-site" else None,
+                "identity": key, "unit": rows[0]["unit"] if view == "by-item" else None,
+                "quantity": round(sum(p["quantity"] for p in rows), 4) if view == "by-item" else None,
+                "position_count": len(rows), "known_value": money(sum(p["known_value"] for p in rows)), "value": value}
+            if view == "by-item":
+                moving = [t for t in transit if (t["item_id"], t["unit"]) == key]
+                row.update(weighted_rate=round(value / row["quantity"], 4) if value is not None and row["quantity"] else None,
+                    in_transit_qty=round(sum(t["in_transit_qty"] for t in moving), 4),
+                    in_transit_value=money(sum(t["in_transit_value"] for t in moving)))
+                row.update(company_qty=round(row["quantity"] + row["in_transit_qty"], 4),
+                    company_value=None if value is None else money(value + row["in_transit_value"]))
+            else:
+                row.update(distinct_items=len({p["item_id"] for p in rows if p["quantity"] or p["known_value"]}),
+                    in_transit_out_value=money(sum(t["in_transit_value"] for t in transit if t["source_site_id"] == key)),
+                    in_transit_in_value=money(sum(t["in_transit_value"] for t in transit if t["destination_site_id"] == key)))
+            data.append(row)
+        summary.update(in_transit_value=money(sum(t["in_transit_value"] for t in transit)),
+            distinct_items=len({p["item_id"] for p in positions if p["quantity"] or p["known_value"]}))
     elif view in ("rate-history", "supplier-purchase"):
         sources = await purchase_rows(user, source, filters)
         for r in sources:
@@ -94,7 +114,7 @@ async def inventory_view(view, user, filters):
     elif view == "consumption":
         sources = [r for r in period if r["txn_type"] in ("consumption", "issue")]
         for r in sources:
-            groups[(r["site_id"], r["item_id"], r["unit"], r["wp_stage_id"])].append(r)
+            groups[(r["site_id"], r["item_id"], r["unit"], r["use_stage_id"])].append(r)
         data = [{"site": rows[0]["site"], "item": rows[0]["item"], "item_id": key[1], "unit": key[2], "wp_stage_id": key[3],
             "quantity": round(sum(r["quantity"] for r in rows), 4), "carrying_value": money(sum(r["value"] or 0 for r in rows))} for key, rows in groups.items()]
         summary.update(total_transactions=len({r["source_id"] for r in sources}), consumed_value=money(sum(r["value"] or 0 for r in sources)))
@@ -112,5 +132,6 @@ async def inventory_view(view, user, filters):
         closing=summary["total_value"], missing=source["missing"], source_ids=[source_id for p in value_proofs for source_id in p["source_ids"]])
     result = report("Inventory " + view.replace("-", " ").title(), source["start"], source["end"], summary,
         basis="Posted stock movements at carrying value, including bill receipts, openings and source returns. Quantity proof is separate for each site/item/unit/stage. Purchase views show external received stock, not duplicate invoice expense. No cached future balance or silent row truncation.",
-        breakdown=data, sources=sources, reconciliation=[total_proof, *source["proofs"]], missing_history=source["missing"])
+        breakdown=data, sources=sources, reconciliation=[total_proof, *source["proofs"]], missing_history=source["missing"],
+        **({"in_transit": transit} if transit else {}))
     return {**result, "summary": summary, "data": data, "total_value": summary["total_value"], "total_items": len(positions)}

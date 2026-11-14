@@ -149,62 +149,12 @@ async def b1_site_money_snapshot(
     site_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """B1: Site Money Snapshot"""
-    from report_shadow import shadow_run_nonblocking, get_rpt_mode
-    from report_pipelines import pipeline_site_money_snapshot
-
-    cid = user["company_id"]
-    sites_filter = parse_multi(site_ids)
-    mode = get_rpt_mode("RPT_SITE_MONEY_SNAPSHOT_MODE")
-
-    # If mode=on, use new pipeline directly
-    if mode == "on":
-        return await pipeline_site_money_snapshot(cid, sites_filter, date_from, date_to)
-
-    sm = await site_name_map(cid)
-    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-
-    total_received = 0; total_paid = 0; total_due = 0
-    rows = []
-    for site in all_sites:
-        if sites_filter and site["id"] not in sites_filter:
-            continue
-        rq = {"company_id": cid, "site_id": site["id"]}
-        bq = {"company_id": cid, "site_id": site["id"]}
-        pq = {"company_id": cid, "site_id": site["id"]}
-        apply_date_range(rq, "receipt_date", date_from, date_to)
-        apply_date_range(bq, "bill_date", date_from, date_to)
-        apply_date_range(pq, "payment_date", date_from, date_to)
-
-        receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(None)
-        # CANONICAL FIX: exclude site_transfer_bill (internal, not external P&L)
-        # Flag: B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2
-        if flag_enabled("B1_SITE_SNAPSHOT_EXCLUDE_TRANSFERS_V2"):
-            bq["bill_type"] = {"$ne": "site_transfer_bill"}
-        bills = await db.bills.find(bq, {"_id": 0, "total_amount": 1, "grand_total": 1, "checked_status": 1}).to_list(None)
-        payments = await db.payments.find(pq, {"_id": 0, "amount": 1}).to_list(None)
-
-        received = sum(r.get("net_amount", 0) for r in receipts)
-        billed = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-        paid = sum(p.get("amount", 0) for p in payments)
-        due = billed - paid
-        unchecked = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("checked_status") != "checked")
-
-        if received > 0 or billed > 0 or paid > 0:
-            rows.append({"site": site["name"], "received": received, "paid": paid, "due": due, "net": received - paid, "unchecked": unchecked})
-            total_received += received; total_paid += paid; total_due += due
-
-    result = {
-        "tiles": {"received": total_received, "paid": total_paid, "due": total_due, "net": total_received - total_paid},
-        "table": sorted(rows, key=lambda x: x["net"], reverse=True)
-    }
-
-    # Shadow mode
-    if mode == "shadow":
-        shadow_run_nonblocking("RPT-B1", result,
-            pipeline_site_money_snapshot(cid, sites_filter, date_from, date_to))
-
-    return result
+    """Q06: recognised cost, site money movements and cutoff balances, side by side."""
+    from site_money_report import site_money_report
+    if checked and checked.lower() not in ("all", ""):
+        from fastapi import HTTPException
+        raise HTTPException(400, "Money snapshot needs every source; use Site Unchecked Control for checking status")
+    return await site_money_report(user, site_ids, date_from, date_to)
 
 
 @router.get("/sites/cost-split")
@@ -213,80 +163,20 @@ async def b2_site_cost_split(
     site_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """B2: Site Cost Split - Material/Labour/Subcontract/Other"""
-    from report_shadow import shadow_run_nonblocking, get_rpt_mode
-    from report_pipelines import pipeline_site_cost_split
-
-    cid = user["company_id"]
-    sites_filter = parse_multi(site_ids)
-    mode = get_rpt_mode("RPT_SITE_COST_SPLIT_MODE")
-
-    # If mode=on, use new pipeline directly
-    if mode == "on":
-        return await pipeline_site_cost_split(cid, sites_filter, date_from, date_to)
-
-    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    t_mat = 0; t_lab = 0; t_sub = 0; t_other = 0
-    rows = []
-    for site in all_sites:
-        if sites_filter and site["id"] not in sites_filter: continue
-        bq = {"company_id": cid, "site_id": site["id"]}
-        apply_date_range(bq, "bill_date", date_from, date_to)
-        bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1, "total_amount": 1, "transport_charge": 1, "labour_charge": 1, "other_charge": 1}).to_list(None)
-        eq = {"company_id": cid, "site_id": site["id"], "expense_type": {"$ne": "salary"}}  # CANONICAL: exclude salary (salary_payments is canonical source)
-        apply_date_range(eq, "expense_date", date_from, date_to)
-        expenses = await db.expenses.find(eq, {"_id": 0, "amount": 1, "category": 1}).to_list(None)
-
-        mat = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "supplier_bill")
-        lab = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "labour_bill")
-        sub = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "subcontractor_bill")
-        # Exclude site_transfer_bill from other — internal transfers are not site costs
-        other_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") not in ("supplier_bill", "labour_bill", "subcontractor_bill", "site_transfer_bill"))
-        exp_total = sum(e.get("amount", 0) for e in expenses)
-        other = other_bills + exp_total
-
-        if mat or lab or sub or other:
-            rows.append({"site": site["name"], "material": mat, "labour": lab, "subcontract": sub, "other": other, "total": mat + lab + sub + other})
-            t_mat += mat; t_lab += lab; t_sub += sub; t_other += other
-
-    result = {
-        "tiles": {"material": t_mat, "labour": t_lab, "subcontract": t_sub, "other": t_other},
-        "table": sorted(rows, key=lambda x: x["total"], reverse=True)
-    }
-
-    # Shadow mode
-    if mode == "shadow":
-        shadow_run_nonblocking("RPT-B2", result,
-            pipeline_site_cost_split(cid, sites_filter, date_from, date_to))
-
-    return result
+    """Q07: recognised site cost (Q06/E02 population) split by kind; columns add to total."""
+    from site_cost_split_report import site_cost_split_report
+    return await site_cost_split_report(user, site_ids, date_from, date_to)
 
 
 @router.get("/sites/material-summary")
 async def b3_site_material_summary(
     site_ids: Optional[str] = None, item_ids: Optional[str] = None,
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """B3: Site Material Summary"""
-    cid = user["company_id"]
-    sites_filter = parse_multi(site_ids)
-    items_filter = parse_multi(item_ids)
-    sm = await site_name_map(cid)
-
-    sq = {"company_id": cid}
-    if sites_filter: sq["site_id"] = {"$in": sites_filter}
-    if items_filter: sq["item_id"] = {"$in": items_filter}
-    stocks = await db.inventory_stock.find(sq, {"_id": 0}).to_list(None)
-
-    total_in = 0; total_out = 0
-    rows = []
-    for s in stocks:
-        rows.append({"site": sm.get(s.get("site_id"), ""), "item": s.get("item_name", ""), "in_stock": s.get("quantity", 0), "avg_rate": s.get("avg_rate", 0), "value": s.get("value", 0)})
-
-    return {
-        "tiles": {"total_items": len(rows), "total_value": sum(r["value"] for r in rows), "low_stock": len([r for r in rows if r["in_stock"] <= 0])},
-        "table": sorted(rows, key=lambda x: x["value"], reverse=True)
-    }
+    """Q08: dated opening → movements → closing per site/item/unit; transit separate."""
+    from material_site_report import material_summary_report
+    return await material_summary_report(user, site_ids, item_ids, date_from, date_to)
 
 
 @router.get("/sites/due-snapshot")
@@ -337,25 +227,33 @@ async def _retired_site_due_payment_type_join(site_ids, user):
 @router.get("/sites/unchecked-control")
 async def b5_site_unchecked_control(
     site_ids: Optional[str] = None,
+    date_from: Optional[str] = None, date_to: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """B5: Site Unchecked Control"""
+    """Q10: count of not-yet-checked records per register and site, within the user's site scope."""
+    from financial_report_common import scoped
     cid = user["company_id"]
-    sites_filter = parse_multi(site_ids)
-    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+    scope = scoped(user, site_ids)
+    site_q = {"company_id": cid, "status": "active", **({"id": scope["site_id"]} if "site_id" in scope else {})}
+    all_sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    registers = (("challans", "challan_date"), ("bills", "bill_date"), ("payments", "payment_date"), ("stock_transactions", "txn_date"))
 
+    async def counts(coll, field):
+        q = {"company_id": cid, "site_id": {"$in": [s["id"] for s in all_sites]}, "checked_status": {"$ne": "checked"}}
+        apply_date_range(q, field, date_from, date_to)
+        return {r["_id"]: r["n"] for r in await db[coll].aggregate([{"$match": q}, {"$group": {"_id": "$site_id", "n": {"$sum": 1}}}]).to_list(None)}
+
+    found = dict(zip((c for c, _ in registers), await asyncio.gather(*(counts(c, f) for c, f in registers))))
     rows = []
     for site in all_sites:
-        if sites_filter and site["id"] not in sites_filter: continue
         sid = site["id"]
-        uc = lambda coll: db[coll].count_documents({"company_id": cid, "site_id": sid, "checked_status": {"$ne": "checked"}})
-        ch_c = await uc("challans")
-        bi_c = await uc("bills")
-        pa_c = await uc("payments")
-        st_c = await uc("stock_transactions")
-        rows.append({"site": site["name"], "challans": ch_c, "bills": bi_c, "payments": pa_c, "inventory": st_c, "total": ch_c + bi_c + pa_c + st_c})
-
-    return {"table": sorted(rows, key=lambda x: x["total"], reverse=True)}
+        row = {"site": site["name"], "challans": found["challans"].get(sid, 0), "bills": found["bills"].get(sid, 0),
+               "payments": found["payments"].get(sid, 0), "inventory": found["stock_transactions"].get(sid, 0)}
+        row["total"] = row["challans"] + row["bills"] + row["payments"] + row["inventory"]
+        rows.append(row)
+    rows.sort(key=lambda x: (-x["total"], x["site"]))
+    return {"table": rows, "tiles": {f"unchecked_{k}_count": sum(r[k] for r in rows) for k in ("challans", "bills", "payments", "inventory", "total")},
+            "period": {"from": date_from, "to": date_to}}
 
 
 # ══════════════════════════════════════════════════════════════
@@ -1020,6 +918,10 @@ async def company_detailed_analysis(
     user: dict = Depends(get_current_user),
 ):
     """Company Analysis: Redesigned KPIs + 9-Column Site Summary."""
+    from fastapi import HTTPException
+    if user.get("assigned_site_ids") and not (user.get("is_owner") or user.get("is_admin")):
+        # Most of the 40 points are company-wide (loans, dues, payroll); a site-limited user must use site reports.
+        raise HTTPException(403, "Company detailed analysis needs company-wide access; use the site reports for your sites")
     cid = user["company_id"]
     now = datetime.now(timezone.utc)
     fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
@@ -2077,14 +1979,17 @@ async def partb_drilldown(
     if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source"}:
         from status_drilldown import source_cost_detail
         return await source_cost_detail(user, field, df, dt, site_id)
+    from transaction_queries import site_scope
+    permitted = site_scope(user, site_id).get("site_id", {}).get("$in")
     if site_id:
         target_sites = [site_id]
         site_doc = await db.sites.find_one({"company_id": cid, "id": site_id}, {"_id": 0, "name": 1, "is_office": 1})
         site_name = site_doc["name"] if site_doc else site_id
     else:
-        site_docs = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
+        site_docs = await db.sites.find({"company_id": cid, "status": "active", **({"id": {"$in": permitted}} if permitted else {})},
+                                        {"_id": 0, "id": 1, "name": 1}).to_list(500)
         target_sites = [s["id"] for s in site_docs]
-        site_name = "All Sites"
+        site_name = "All Sites" if not permitted else "All permitted sites"
 
     # Party name map
     all_party_ids_q = set()
@@ -2123,7 +2028,7 @@ async def partb_drilldown(
         supplier_agg: dict = {}   # party_id → {name, total, count, sites, last_bill}
         for b in bills:
             pid = b.get("party_id", "")
-            amt = b.get("grand_total") or b.get("total_amount", 0)
+            amt = b["grand_total"] if b.get("grand_total") is not None else b.get("total_amount", 0)
             sname = site_map.get(b.get("site_id", ""), "—")
             if pid not in supplier_agg:
                 supplier_agg[pid] = {
@@ -2343,26 +2248,21 @@ async def partb_drilldown(
         meta["columns"] = ["date", "source", "desc", "site", "amount"]
 
     elif field == "transfer_net":
-        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-        transfers = await db.site_transfers_v2.find(
-            {"company_id": cid,
-             "$or": [{"source_site_id": {"$in": target_sites}}, {"destination_site_id": {"$in": target_sites}}],
-             "transfer_date": {"$gte": df, "$lte": dt}},
-            {"_id": 0, "transfer_no": 1, "transfer_date": 1, "source_site_id": 1,
-             "destination_site_id": 1, "total_amount": 1, "status": 1}
-        ).sort("transfer_date", -1).to_list(1000)
+        from status_transfers import transfer_components
+        site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500)}
+        _, moves = await transfer_components(cid, df, dt, target_sites)
         rows = [{
-            "ref": t.get("transfer_no", "—"),
-            "date": t["transfer_date"],
-            "from": site_map.get(t.get("source_site_id", ""), "—"),
-            "to": site_map.get(t.get("destination_site_id", ""), "—"),
-            "amount": t.get("total_amount", 0),
-            "status": t.get("status", "—").title(),
-        } for t in transfers]
+            "ref": m["ref"] or "—", "date": m["date"],
+            "from": site_map.get(m["from_site_id"], "—"), "to": site_map.get(m["to_site_id"], "—"),
+            "site": site_map.get(m["site_id"], "—"),
+            "side": "Sent (credit)" if m["side"] == "sent" else "Received (debit)",
+            "amount": m["amount"], "source_id": m["source_id"], "transfer_id": m["transfer_id"],
+        } for m in reversed(moves)]
         meta["label"] = "Site Transfer Net — Materials sent/received between sites"
-        meta["formula"] = "SUM(sent) − SUM(received) per site. Positive = net income (more received), Negative = net expense (more sent)"
-        meta["total"] = None
-        meta["columns"] = ["ref", "date", "from", "to", "amount", "status"]
+        meta["formula"] = ("Value received at the destination on its receipt date. Sending site +value, receiving site −value. "
+                           "Positive = more sent than received. Goods still in transit or returned are not counted; company total stays zero.")
+        meta["total"] = round(sum(r["amount"] for r in rows), 2)
+        meta["columns"] = ["ref", "date", "from", "to", "site", "side", "amount"]
 
     elif field == "retention_money":
         site_map = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
@@ -2377,7 +2277,7 @@ async def partb_drilldown(
             "site": site_map.get(r.get("site_id", ""), "—"),
             "gross": r.get("gross_amount", 0),
             "retention": r.get("retention_deduction", 0),
-        } for r in recs if (r.get("retention_deduction") or 0) > 0]
+        } for r in recs if (r.get("retention_deduction") or 0) != 0]
         meta["label"] = "Retention Money — Amount withheld by client in receipts"
         meta["formula"] = "SUM(govt_receipts.retention_deduction) WHERE site IN target"
         meta["total"] = round(sum(r["retention"] for r in rows), 2)
@@ -2636,16 +2536,16 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
                 {"id": "unchecked", "name": "Supplier Unchecked List", "endpoint": "/suppliers/unchecked"},
             ]},
             {"id": "sites", "name": "Sites / Projects", "icon": "building", "reports": [
-                {"id": "money-snapshot", "name": "Site Money Snapshot", "endpoint": "/sites/money-snapshot"},
+                {"id": "money-snapshot", "name": "Site Money Snapshot", "endpoint": "/sites/money-snapshot", "hidden_filters": ["items", "checked"]},
                 {"id": "cost-split", "name": "Site Cost Split", "endpoint": "/sites/cost-split"},
-                {"id": "material-summary", "name": "Site Material Summary", "endpoint": "/sites/material-summary"},
+                {"id": "material-summary", "name": "Site Material Summary", "endpoint": "/sites/material-summary", "hidden_filters": ["checked"]},
                 {"id": "due-snapshot", "name": "Site Due Snapshot", "endpoint": "/sites/due-snapshot"},
                 {"id": "unchecked-control", "name": "Site Unchecked Control", "endpoint": "/sites/unchecked-control"},
             ]},
             {"id": "people", "name": "People / Individuals", "icon": "users", "reports": [
                 {"id": "party-summary", "name": "Party Summary", "endpoint": "/people/party-summary", "hidden_filters": ["checked"]},
                 {"id": "transactions", "name": "Party Transactions", "endpoint": "/people/transactions", "hidden_filters": ["checked"]},
-                {"id": "staff-advance", "name": "Staff Salary & Advance", "endpoint": "/people/staff-advance"},
+                {"id": "staff-advance", "name": "Staff Salary & Advance", "endpoint": "/people/staff-advance", "hidden_filters": ["checked", "party_type"]},
                 {"id": "labour-subcontract", "name": "Labour / Subcontract Summary", "endpoint": "/people/labour-subcontract"},
                 {"id": "lender-interest", "name": "Lender & Interest", "endpoint": "/people/lender-interest"},
             ]},

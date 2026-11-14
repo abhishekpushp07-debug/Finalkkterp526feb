@@ -58,8 +58,9 @@ def reference_totals(rows):
 
 async def reference_drilldown(user, field, start, end, site_ids=None):
     rows = (await reference_sources(user, start, end, site_ids))[field]
-    return {"rows": rows, "count": len(rows), "total": known_sum(rows, "amount"),
-        "meta": {"field": field, "label": field.replace("_", " ").title(), "period": {"from": start, "to": end},
-            "columns": ["reference", "amount", "status", "source"],
+    total = known_sum(rows, "amount")
+    return {"rows": rows, "count": len(rows), "total": total,
+        "meta": {"field": field, "label": field.replace("_", " ").title(), "period": {"from": start, "to": end}, "total": total,
+            "columns": ["reference", "amount", "status", "source_type"],
             "formula": "Dated original-source positions; interest is earned within the selected period. Reference only, not added to Current Status.",
             "missing_history_count": sum(r["amount"] is None for r in rows)}}

@@ -1,0 +1,296 @@
+{
+ "probes": [
+  {
+   "role": "site_a_viewer",
+   "report": "staff-advance",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "party-summary",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "lender-interest",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "staff-advance",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "party-summary",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "lender-interest",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "staff-advance",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "party-summary",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "lender-interest",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "staff-advance",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "party-summary",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "lender-interest",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "staff-advance",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "party-summary",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "lender-interest",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "staff-advance",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "party-summary",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "lender-interest",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "staff-advance",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "party-summary",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "lender-interest",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "staff-advance",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "party-summary",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "lender-interest",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "staff-advance",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "party-summary",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "lender-interest",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "staff-advance",
+   "foreign": "784c",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "party-summary",
+   "foreign": "784c",
+   "http": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "report": "lender-interest",
+   "foreign": "784c",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "staff-advance",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "party-summary",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "lender-interest",
+   "window": "None..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "staff-advance",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "party-summary",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "lender-interest",
+   "window": "2026-07-01..2026-07-31",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "staff-advance",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "party-summary",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "lender-interest",
+   "window": "2026-09-01..2026-11-14",
+   "http": 200
+  },
+  {
+   "role": "read_only",
+   "report": "staff-advance",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "party-summary",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "lender-interest",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "staff-advance",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "party-summary",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "lender-interest",
+   "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "other_company_owner",
+   "report": "staff-advance",
+   "foreign": "784c",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "report": "party-summary",
+   "foreign": "784c",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "report": "lender-interest",
+   "foreign": "784c",
+   "http": 200,
+   "rows": 0
+  }
+ ],
+ "failures": []
+}

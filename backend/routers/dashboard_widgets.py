@@ -11,8 +11,10 @@ from typing import Optional
 from collections import defaultdict
 from ledger_periods import validate_period
 from transaction_queries import site_scope
+from payment_mirrors import CASH_MIRROR_MODULES
 from status_salary import salary_components
 from status_commission import commission_components
+from status_transfers import transfer_components
 from status_references import reference_sources, reference_totals
 import asyncio
 import time
@@ -98,7 +100,7 @@ async def compute_partb_site_table(
         "company_id": company_id,
         "party_type": {"$nin": payable_types},
         "payment_date": {"$gte": df, "$lte": dt},
-        "source_module": {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]},
+        "source_module": {"$nin": CASH_MIRROR_MODULES},
         "cost_basis": {"$ne": "liability_settlement"},
         "source_expense_id": {"$in": [None, ""]},
     })
@@ -106,15 +108,11 @@ async def compute_partb_site_table(
     dk_match = scoped({"company_id": company_id, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}})
     roz_match = scoped({"company_id": company_id})
     bg_match = scoped({"company_id": company_id, "expense_date": {"$gte": df, "$lte": dt}})
-    # ── Data #4: Transfer net — only completed (no draft/cancelled) ──────
-    tr_match = {"company_id": company_id, "transfer_date": {"$gte": df, "$lte": dt}, "status": "completed"}
-    if active_site_ids:
-        tr_match["$or"] = [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]
     # ── Data #6 & #7: Govt Receipts ── Data #8: Other Income ─────────────
     rec_match = scoped({"company_id": company_id, "receipt_date": {"$gte": df, "$lte": dt}})
     oi_match = scoped({"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}})
 
-    (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, all_transfers,
+    (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, _),
      rec_agg, oi_agg, fd_income, reference_rows) = await asyncio.gather(
         db.bills.aggregate([
             {"$match": bill_match},
@@ -136,7 +134,8 @@ async def compute_partb_site_table(
             {"$match": bg_match},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         ]).to_list(500),
-        db.site_transfers_v2.find(tr_match, {"_id": 0, "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None),
+        # Data #4: transfer value once the destination receives it (same value both sides).
+        transfer_components(company_id, df, dt, active_site_ids),
         db.govt_receipts.aggregate([
             {"$match": rec_match},
             {"$group": {
@@ -183,19 +182,9 @@ async def compute_partb_site_table(
         roz_count_by_site[sid_] += 1
 
     bg_by_site = {r["_id"]: r for r in bg_agg}
-    transfer_sent = defaultdict(float)
-    transfer_recv = defaultdict(float)
-    transfer_count = defaultdict(int)
-    for t in all_transfers:
-        val = t.get("total_amount", 0)
-        src = t.get("source_site_id", "")
-        dst = t.get("destination_site_id", "")
-        if not active_site_ids or src in active_site_ids:
-            transfer_sent[src] += val
-            transfer_count[src] += 1
-        if not active_site_ids or dst in active_site_ids:
-            transfer_recv[dst] += val
-            transfer_count[dst] += 1
+    transfer_sent = {sid: v["sent"] for sid, v in transfers_by_site.items()}
+    transfer_recv = {sid: v["received"] for sid, v in transfers_by_site.items()}
+    transfer_count = {sid: v["count"] for sid, v in transfers_by_site.items()}
 
     rec_by_site = {r["_id"]: r for r in rec_agg}
     oi_by_site = {r["_id"]: r for r in oi_agg}

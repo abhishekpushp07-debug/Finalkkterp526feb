@@ -44,7 +44,9 @@ async def material_sources(user, filters):
                 "date": doc["txn_date"], "txn_type": kind, "txn_no": doc.get("txn_no"),
                 "site_id": doc.get("site_id"), "site": site_map.get(doc.get("site_id"), "Unallocated"),
                 "item_id": iid, "item": line.get("item_name", ""), "unit": line.get("unit", ""),
-                "wp_stage_id": line.get("wp_stage_id"), "quantity": line.get("quantity", 0),
+                # Stock leaves/returns to its stock stage; a consumption's work stage is only where it was used.
+                "wp_stage_id": line.get("stock_wp_stage_id", line.get("wp_stage_id")), "use_stage_id": line.get("wp_stage_id"),
+                "quantity": line.get("quantity", 0),
                 "value": money(value) if value is not None else None, "direction": direction,
                 "is_opening": kind == "opening_stock", "transfer_id": doc.get("transfer_id"),
                 "source_bill_id": doc.get("source_bill_id"), "source_challan_id": doc.get("source_challan_id"),

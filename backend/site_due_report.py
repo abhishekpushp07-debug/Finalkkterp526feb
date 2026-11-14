@@ -10,7 +10,7 @@ async def site_due_report(user, site_ids=None, date_from=None, date_to=None):
     groups = defaultdict(lambda: {"suppliers_due": 0, "labour_due": 0, "subcontract_due": 0,
                                   "other_due": 0, "payable_now": 0, "held_retention": 0,
                                   "withholding_due": 0, "unapplied_advance": 0})
-    types = {"supplier": "suppliers_due", "labour": "labour_due", "subcontractor": "subcontract_due"}
+    types = {"supplier": "suppliers_due", "labour": "labour_due", "labour_contractor": "labour_due", "subcontractor": "subcontract_due"}
     names = {}
     for position in source["table"]:
         sid = position["site_id"]

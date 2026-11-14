@@ -8,6 +8,7 @@
 import axios from 'axios';
 import { managedRequest, getQueueStats, getLogRing } from './requestManager';
 import { BACKEND_URL } from './backendUrl';
+import { installBusyReadRetry } from './busyReadRetry';
 
 // Shared auth interceptor — mirrors AuthContext token injection
 const rawAxios = axios.create({ baseURL: BACKEND_URL });
@@ -16,6 +17,7 @@ rawAxios.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+installBusyReadRetry(rawAxios);
 rawAxios.interceptors.response.use(r => r, error => {
   if (error.response?.status === 403) window.dispatchEvent(new Event('access-permissions-changed'));
   return Promise.reject(error);

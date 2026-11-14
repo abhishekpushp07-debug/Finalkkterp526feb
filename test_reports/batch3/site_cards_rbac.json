@@ -1,0 +1,1807 @@
+{
+ "probes": [
+  {
+   "role": "site_a_viewer",
+   "check": "card default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "own card vs owner (non-payroll)",
+   "equal": true
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bill_value company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill non_supplier_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill other_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_expense company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill transfer_net company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill gross_received company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill cheque_received company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill income_from_source company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_money company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill interest_accrued company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bg_amount company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill p2_receivables company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_outstanding company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "card foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bill_value foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill non_supplier_cost foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill other_cost foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_cost foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_expense foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill transfer_net foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill gross_received foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill cheque_received foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill income_from_source foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_money foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill interest_accrued foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bg_amount foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill p2_receivables foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_outstanding foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "R03 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q07 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q09 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q10 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J26 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J27 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "L02 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J25 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "card foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bill_value foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill non_supplier_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill other_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_expense foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill transfer_net foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill gross_received foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill cheque_received foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill income_from_source foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_money foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill interest_accrued foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bg_amount foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill p2_receivables foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_outstanding foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "R03 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q07 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q09 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q10 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J26 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J27 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "L02 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J25 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "card foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bill_value foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill non_supplier_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill other_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill total_expense foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill transfer_net foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill gross_received foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill cheque_received foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill income_from_source foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_money foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill interest_accrued foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill bg_amount foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill p2_receivables foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "drill retention_outstanding foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "R03 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q07 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q09 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q10 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J26 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J27 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "L02 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J25 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "card two sites incl foreign",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "R03 own",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "R03 site options",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q07 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q09 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "Q10 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J26 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J27 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "L02 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "J25 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "card default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "own card vs owner (non-payroll)",
+   "equal": true
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bill_value company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill non_supplier_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill other_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_expense company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill transfer_net company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill gross_received company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill cheque_received company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill income_from_source company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_money company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill interest_accrued company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bg_amount company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill p2_receivables company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_outstanding company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "card foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bill_value foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill non_supplier_cost foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill other_cost foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_cost foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_expense foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill transfer_net foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill gross_received foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill cheque_received foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill income_from_source foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_money foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill interest_accrued foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bg_amount foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill p2_receivables foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_outstanding foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "R03 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q07 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q09 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q10 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J26 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J27 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "L02 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J25 foreign 784c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "card foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bill_value foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill non_supplier_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill other_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_expense foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill transfer_net foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill gross_received foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill cheque_received foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill income_from_source foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_money foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill interest_accrued foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bg_amount foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill p2_receivables foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_outstanding foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "R03 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q07 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q09 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q10 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J26 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J27 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "L02 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J25 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "card foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bill_value foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill non_supplier_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill other_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill total_expense foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill transfer_net foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill gross_received foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill cheque_received foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill income_from_source foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_money foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill interest_accrued foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill bg_amount foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill p2_receivables foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "drill retention_outstanding foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "R03 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q07 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q09 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q10 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J26 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J27 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "L02 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J25 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "card two sites incl foreign",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "R03 own",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "R03 site options",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q07 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q09 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "Q10 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J26 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J27 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "L02 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "J25 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "card default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "own card vs owner (non-payroll)",
+   "equal": true
+  },
+  {
+   "role": "read_only",
+   "check": "drill bill_value company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill non_supplier_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill other_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_cost company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_expense company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill transfer_net company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill gross_received company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill cheque_received company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill income_from_source company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_money company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill interest_accrued company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill bg_amount company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill p2_receivables company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_outstanding company-level",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "card foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill bill_value foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill non_supplier_cost foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill other_cost foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_cost foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_expense foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill transfer_net foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill gross_received foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill cheque_received foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill income_from_source foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_money foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill interest_accrued foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill bg_amount foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill p2_receivables foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_outstanding foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "R03 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q07 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q09 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q10 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J26 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J27 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "L02 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J25 foreign 773b",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "card foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill bill_value foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill non_supplier_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill other_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_cost foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_expense foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill transfer_net foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill gross_received foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill cheque_received foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill income_from_source foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_money foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill interest_accrued foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill bg_amount foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill p2_receivables foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_outstanding foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "R03 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q07 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q09 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q10 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J26 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J27 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "L02 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J25 foreign 6d72",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "card foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill bill_value foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill non_supplier_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill other_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_cost foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill total_expense foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill transfer_net foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill gross_received foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill cheque_received foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill income_from_source foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_money foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill interest_accrued foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill bg_amount foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill p2_receivables foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "drill retention_outstanding foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "R03 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q07 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q09 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "Q10 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J26 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J27 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "L02 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "J25 foreign 043c",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "card two sites incl foreign",
+   "http": 403,
+   "expected": 403
+  },
+  {
+   "role": "read_only",
+   "check": "R03 own",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "R03 site options",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "Q07 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "Q09 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "Q10 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "J26 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "J27 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "L02 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "J25 default",
+   "http": 200,
+   "expected": 200
+  },
+  {
+   "role": "other_company_owner",
+   "check": "card FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill bill_value FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill non_supplier_cost FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill other_cost FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill total_cost FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill total_expense FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill transfer_net FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill gross_received FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill cheque_received FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill income_from_source FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill retention_money FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill interest_accrued FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill bg_amount FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill p2_receivables FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "drill retention_outstanding FU1750 site",
+   "http": 200,
+   "rows": 0
+  },
+  {
+   "role": "other_company_owner",
+   "check": "R03 FU1750 site",
+   "http": 404
+  }
+ ],
+ "failures": []
+}

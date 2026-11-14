@@ -1,0 +1,1048 @@
+{
+  "operations": {
+    "unit_b2kg": {
+      "path": "/api/masters/units",
+      "request": {
+        "name": "B2Mat Kilogram",
+        "symbol": "b2kg",
+        "unit_type": "weight"
+      },
+      "started_at": "2026-11-14T11:00:26.418309+00:00",
+      "status": 200,
+      "response": {
+        "message": "Unit created",
+        "unit": {
+          "id": "9f2ee6d9-ab06-4ab3-9c7b-8e7d786ff05a",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "B2Mat Kilogram",
+          "symbol": "b2kg",
+          "unit_type": "weight",
+          "conversion_factor": 1.0,
+          "base_unit_id": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:26.472323+00:00",
+          "updated_at": "2026-11-14T11:00:26.472332+00:00"
+        }
+      },
+      "seconds": 0.119
+    },
+    "unit_b2cft": {
+      "path": "/api/masters/units",
+      "request": {
+        "name": "B2Mat Cubic Foot",
+        "symbol": "b2cft",
+        "unit_type": "volume"
+      },
+      "started_at": "2026-11-14T11:00:26.538111+00:00",
+      "status": 200,
+      "response": {
+        "message": "Unit created",
+        "unit": {
+          "id": "cb304a20-2ef8-4372-97c6-b0c518d0479b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "B2Mat Cubic Foot",
+          "symbol": "b2cft",
+          "unit_type": "volume",
+          "conversion_factor": 1.0,
+          "base_unit_id": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:26.596981+00:00",
+          "updated_at": "2026-11-14T11:00:26.596987+00:00"
+        }
+      },
+      "seconds": 0.114
+    },
+    "item_steel": {
+      "path": "/api/items",
+      "request": {
+        "name": "B2Mat Steel",
+        "unit": "b2kg",
+        "code": "B2MAT-STEEL"
+      },
+      "started_at": "2026-11-14T11:00:26.653455+00:00",
+      "status": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "B2Mat Steel",
+          "name_lower": "b2mat steel",
+          "code": "B2MAT-STEEL",
+          "unit": "b2kg",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:26.707777+00:00",
+          "updated_at": "2026-11-14T11:00:26.707785+00:00"
+        }
+      },
+      "seconds": 0.125
+    },
+    "item_sand": {
+      "path": "/api/items",
+      "request": {
+        "name": "B2Mat Sand",
+        "unit": "b2cft",
+        "code": "B2MAT-SAND"
+      },
+      "started_at": "2026-11-14T11:00:26.780512+00:00",
+      "status": 200,
+      "response": {
+        "message": "Item created",
+        "item": {
+          "id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "name": "B2Mat Sand",
+          "name_lower": "b2mat sand",
+          "code": "B2MAT-SAND",
+          "unit": "b2cft",
+          "hsn_code": null,
+          "category": null,
+          "description": null,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:26.836244+00:00",
+          "updated_at": "2026-11-14T11:00:26.836254+00:00"
+        }
+      },
+      "seconds": 0.11
+    },
+    "opening_steel_A": {
+      "path": "/api/opening-balances",
+      "request": {
+        "kind": "stock",
+        "entity_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "effective_date": "2026-06-30",
+        "amount": 60000,
+        "quantity": 1000,
+        "reference": "B2Mat opening steel A"
+      },
+      "started_at": "2026-11-14T11:00:26.891703+00:00",
+      "status": 200,
+      "response": {
+        "entry": {
+          "kind": "stock",
+          "entity_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "effective_date": "2026-06-30",
+          "amount": 60000.0,
+          "direction": "credit",
+          "quantity": 1000.0,
+          "wp_stage_id": null,
+          "component": "other",
+          "retention_basis": "earned",
+          "reference": "B2Mat opening steel A",
+          "notes": "",
+          "id": "70860bc6-1cf3-4e5e-b8bf-bd409f25209e",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "party_type": null,
+          "staff_party_id": null,
+          "entity_name": "B2Mat Steel",
+          "status": "draft",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:26.955718+00:00"
+        }
+      },
+      "seconds": 0.125
+    },
+    "opening_steel_A_post": {
+      "path": "/api/opening-balances/70860bc6-1cf3-4e5e-b8bf-bd409f25209e/post",
+      "request": {
+        "confirmed": true
+      },
+      "started_at": "2026-11-14T11:00:27.018650+00:00",
+      "status": 200,
+      "response": {
+        "entry": {
+          "kind": "stock",
+          "entity_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "effective_date": "2026-06-30",
+          "amount": 60000.0,
+          "direction": "credit",
+          "quantity": 1000.0,
+          "wp_stage_id": null,
+          "component": "other",
+          "retention_basis": "earned",
+          "reference": "B2Mat opening steel A",
+          "notes": "",
+          "id": "70860bc6-1cf3-4e5e-b8bf-bd409f25209e",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "party_type": null,
+          "staff_party_id": null,
+          "entity_name": "B2Mat Steel",
+          "status": "posted",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:26.955718+00:00",
+          "posted_at": "2026-11-14T11:00:27.088483+00:00",
+          "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "native_source_id": "90caf5ad-d1f8-4a26-8836-bca651001918"
+        }
+      },
+      "seconds": 0.127
+    },
+    "grn_steel_A": {
+      "path": "/api/inventory/grn",
+      "request": {
+        "grn_date": "2026-07-05",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "remarks": "B2Mat steel purchase",
+        "items": [
+          {
+            "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+            "item_name": "B2Mat Steel",
+            "unit": "b2kg",
+            "quantity": 500,
+            "rate": 62
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:27.148323+00:00",
+      "status": 200,
+      "response": {
+        "message": "GRN created",
+        "grn": {
+          "id": "d5778b75-cee2-446a-97f6-e3261d37d60b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "GRN00001/2026-27",
+          "txn_type": "grn_receive",
+          "txn_date": "2026-07-05",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": null,
+          "source_challan_id": null,
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 500.0,
+              "rate": 62.0,
+              "amount": 31000.0
+            }
+          ],
+          "total_amount": 31000.0,
+          "vehicle_no": null,
+          "remarks": "B2Mat steel purchase",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:27.203499+00:00",
+          "updated_at": "2026-11-14T11:00:27.203507+00:00"
+        }
+      },
+      "seconds": 0.115
+    },
+    "grn_sand_B": {
+      "path": "/api/inventory/grn",
+      "request": {
+        "grn_date": "2026-07-06",
+        "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "remarks": "B2Mat sand purchase",
+        "items": [
+          {
+            "item_id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+            "item_name": "B2Mat Sand",
+            "unit": "b2cft",
+            "quantity": 200,
+            "rate": 40
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:27.265762+00:00",
+      "status": 200,
+      "response": {
+        "message": "GRN created",
+        "grn": {
+          "id": "0e81f447-2b75-4930-b8e4-de0f637727ba",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "GRN00002/2026-27",
+          "txn_type": "grn_receive",
+          "txn_date": "2026-07-06",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": null,
+          "source_challan_id": null,
+          "items": [
+            {
+              "item_id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+              "item_name": "B2Mat Sand",
+              "unit": "b2cft",
+              "quantity": 200.0,
+              "rate": 40.0,
+              "amount": 8000.0
+            }
+          ],
+          "total_amount": 8000.0,
+          "vehicle_no": null,
+          "remarks": "B2Mat sand purchase",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:27.327029+00:00",
+          "updated_at": "2026-11-14T11:00:27.327037+00:00"
+        }
+      },
+      "seconds": 0.124
+    },
+    "consume_steel_A": {
+      "path": "/api/inventory/consumption",
+      "request": {
+        "consumption_date": "2026-07-10",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "work_description": "B2Mat slab",
+        "items": [
+          {
+            "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+            "item_name": "B2Mat Steel",
+            "unit": "b2kg",
+            "quantity": 300
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:27.392467+00:00",
+      "status": 200,
+      "response": {
+        "message": "Consumption posted at actual issue cost",
+        "consumption": {
+          "id": "d7d6d219-7a73-4bbc-ba66-2ea23aa3ddd6",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00003/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "consumption",
+          "txn_date": "2026-07-10",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 300.0,
+              "source_wp_stage_id": null,
+              "rate": 60.666666666666664,
+              "amount": 18200.0,
+              "wp_stage_id": null,
+              "stock_wp_stage_id": null
+            }
+          ],
+          "total_amount": 18200.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:27.452552+00:00",
+          "updated_at": "2026-11-14T11:00:27.452552+00:00",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "issued_to": null,
+          "work_description": "B2Mat slab",
+          "remarks": null
+        }
+      },
+      "seconds": 0.174
+    },
+    "return_steel_A": {
+      "path": "/api/inventory/consumptions/d7d6d219-7a73-4bbc-ba66-2ea23aa3ddd6/return",
+      "request": {
+        "return_date": "2026-07-12",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 20
+          }
+        ],
+        "reason": "B2Mat unused bars returned"
+      },
+      "started_at": "2026-11-14T11:00:27.569153+00:00",
+      "status": 200,
+      "response": {
+        "message": "Unused material returned at original issue cost",
+        "return": {
+          "id": "eb61f8ed-e7cb-40fc-a79f-bb363fee4c4c",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00003/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "return_in",
+          "txn_date": "2026-07-12",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 20.0,
+              "source_wp_stage_id": null,
+              "rate": 60.6665,
+              "amount": 1213.33,
+              "wp_stage_id": null,
+              "stock_wp_stage_id": null,
+              "source_line_index": 0
+            }
+          ],
+          "total_amount": 1213.33,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:27.631325+00:00",
+          "updated_at": "2026-11-14T11:00:27.631325+00:00",
+          "source_consumption_id": "d7d6d219-7a73-4bbc-ba66-2ea23aa3ddd6",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "remarks": "B2Mat unused bars returned"
+        }
+      },
+      "seconds": 0.136
+    },
+    "adjust_minus_steel_A": {
+      "path": "/api/inventory/adjustment",
+      "request": {
+        "adjustment_date": "2026-07-15",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "adjustment_type": "decrease",
+        "items": [
+          {
+            "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+            "item_name": "B2Mat Steel",
+            "unit": "b2kg",
+            "quantity": 5
+          }
+        ],
+        "remarks": "B2Mat rust damage"
+      },
+      "started_at": "2026-11-14T11:00:27.707965+00:00",
+      "status": 200,
+      "response": {
+        "message": "Stock variance recorded with reason",
+        "adjustment": {
+          "id": "1d1679f9-4df8-413f-a485-3b7a0aebe5c9",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00001/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "adjustment_minus",
+          "txn_date": "2026-07-15",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 5.0,
+              "rate": 60.666,
+              "amount": 303.33,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 303.33,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:27.784596+00:00",
+          "updated_at": "2026-11-14T11:00:27.784596+00:00",
+          "remarks": "B2Mat rust damage",
+          "valuation_source": "reviewed_stock_adjustment"
+        }
+      },
+      "seconds": 0.139
+    },
+    "adjust_plus_sand_B": {
+      "path": "/api/inventory/adjustment",
+      "request": {
+        "adjustment_date": "2026-07-16",
+        "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "adjustment_type": "increase",
+        "items": [
+          {
+            "item_id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+            "item_name": "B2Mat Sand",
+            "unit": "b2cft",
+            "quantity": 3,
+            "rate": 40
+          }
+        ],
+        "remarks": "B2Mat count surplus"
+      },
+      "started_at": "2026-11-14T11:00:27.849577+00:00",
+      "status": 200,
+      "response": {
+        "message": "Stock variance recorded with reason",
+        "adjustment": {
+          "id": "2c05f9ff-6d66-42a3-a457-942bc843853f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00001/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "txn_type": "adjustment_plus",
+          "txn_date": "2026-07-16",
+          "items": [
+            {
+              "item_id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+              "item_name": "B2Mat Sand",
+              "unit": "b2cft",
+              "quantity": 3.0,
+              "rate": 40.0,
+              "amount": 120.0
+            }
+          ],
+          "total_amount": 120.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:27.910576+00:00",
+          "updated_at": "2026-11-14T11:00:27.910576+00:00",
+          "remarks": "B2Mat count surplus",
+          "valuation_source": "reviewed_stock_adjustment"
+        }
+      },
+      "seconds": 0.121
+    },
+    "t1_create": {
+      "path": "/api/site-transfers",
+      "request": {
+        "transfer_date": "2026-07-20",
+        "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "remarks": "B2Mat T1",
+        "line_items": [
+          {
+            "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+            "item_name": "B2Mat Steel",
+            "unit": "b2kg",
+            "quantity": 100
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:27.973487+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer requested; no stock moved yet",
+        "transfer": {
+          "id": "5d6c79be-e876-4266-b6a9-345de0f85037",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "transfer_no": "ST00002/2026-27",
+          "transfer_date": "2026-07-20",
+          "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "line_items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 100.0,
+              "base_rate": 0,
+              "final_rate": 0,
+              "rate": 0,
+              "amount": 0,
+              "adjustment_type": "none",
+              "adjustment_pct": 0,
+              "source_wp_stage_id": null,
+              "wp_stage_id": null,
+              "base_rate_source": null,
+              "final_rate_source": "auto_adjusted"
+            }
+          ],
+          "remarks": "B2Mat T1",
+          "vehicle_no": null,
+          "source_site_name": "Full175 Site A",
+          "destination_site_name": "Full175 Site B",
+          "document_type": "site_to_site",
+          "status": "requested",
+          "checked_status": "unchecked",
+          "total_amount": 0,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:28.041312+00:00",
+          "updated_at": "2026-11-14T11:00:28.041321+00:00",
+          "financial_effect": "none",
+          "receipts": [],
+          "returns": []
+        }
+      },
+      "seconds": 0.128
+    },
+    "t1_approve": {
+      "path": "/api/site-transfers/5d6c79be-e876-4266-b6a9-345de0f85037/approve",
+      "request": {},
+      "started_at": "2026-11-14T11:00:28.103886+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer approved"
+      },
+      "seconds": 0.11
+    },
+    "t1_dispatch": {
+      "path": "/api/site-transfers/5d6c79be-e876-4266-b6a9-345de0f85037/dispatch",
+      "request": {},
+      "started_at": "2026-11-14T11:00:28.216492+00:00",
+      "status": 200,
+      "response": {
+        "message": "Dispatched at carrying value; goods are in transit",
+        "challan_no": "CH00003/2026-27"
+      },
+      "seconds": 0.147
+    },
+    "t1_receive_60": {
+      "path": "/api/site-transfers/5d6c79be-e876-4266-b6a9-345de0f85037/receive",
+      "request": {
+        "receipt_date": "2026-07-22",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 60
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:28.366269+00:00",
+      "status": 200,
+      "response": {
+        "message": "Cargo movement recorded; no supplier bill or company income created",
+        "movement": {
+          "id": "c56bb332-c2f3-45c0-98a7-7d8fe5f2fdb0",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00002/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "txn_type": "transfer_in",
+          "txn_date": "2026-07-22",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 60.0,
+              "rate": 60.666666666666664,
+              "amount": 3640.0,
+              "transfer_line_index": 0,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 3640.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:28.433361+00:00",
+          "updated_at": "2026-11-14T11:00:28.433361+00:00",
+          "transfer_id": "5d6c79be-e876-4266-b6a9-345de0f85037",
+          "movement_kind": "transfer_receipt",
+          "remarks": null
+        },
+        "pending_quantity": 40.0
+      },
+      "seconds": 0.149
+    },
+    "t1_receive_30": {
+      "path": "/api/site-transfers/5d6c79be-e876-4266-b6a9-345de0f85037/receive",
+      "request": {
+        "receipt_date": "2026-08-02",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 30
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:28.518296+00:00",
+      "status": 200,
+      "response": {
+        "message": "Cargo movement recorded; no supplier bill or company income created",
+        "movement": {
+          "id": "c3326e18-84c3-4ec4-bb4f-4115f035d8ba",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00003/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "txn_type": "transfer_in",
+          "txn_date": "2026-08-02",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 30.0,
+              "rate": 60.666666666666664,
+              "amount": 1820.0,
+              "transfer_line_index": 0,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 1820.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:28.572042+00:00",
+          "updated_at": "2026-11-14T11:00:28.572042+00:00",
+          "transfer_id": "5d6c79be-e876-4266-b6a9-345de0f85037",
+          "movement_kind": "transfer_receipt",
+          "remarks": null
+        },
+        "pending_quantity": 10.0
+      },
+      "seconds": 0.131
+    },
+    "t1_return_10": {
+      "path": "/api/site-transfers/5d6c79be-e876-4266-b6a9-345de0f85037/return",
+      "request": {
+        "receipt_date": "2026-08-03",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 10
+          }
+        ],
+        "reason": "B2Mat excess dispatch back to A"
+      },
+      "started_at": "2026-11-14T11:00:28.652260+00:00",
+      "status": 200,
+      "response": {
+        "message": "Cargo movement recorded; no supplier bill or company income created",
+        "movement": {
+          "id": "8257f816-9cb4-41c3-ac37-48984d084fd6",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00004/2026-27",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "txn_type": "return_in",
+          "txn_date": "2026-08-03",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 10.0,
+              "rate": 60.666999999999994,
+              "amount": 606.67,
+              "transfer_line_index": 0,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 606.67,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:28.705681+00:00",
+          "updated_at": "2026-11-14T11:00:28.705681+00:00",
+          "transfer_id": "5d6c79be-e876-4266-b6a9-345de0f85037",
+          "movement_kind": "in_transit_return",
+          "remarks": "B2Mat excess dispatch back to A"
+        },
+        "pending_quantity": 0.0
+      },
+      "seconds": 0.137
+    },
+    "t1_close": {
+      "path": "/api/site-transfers/5d6c79be-e876-4266-b6a9-345de0f85037/close",
+      "request": {},
+      "started_at": "2026-11-14T11:00:28.792289+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer closed; company quantity/value conserved"
+      },
+      "seconds": 0.106
+    },
+    "t2_create": {
+      "path": "/api/site-transfers",
+      "request": {
+        "transfer_date": "2026-08-05",
+        "source_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "destination_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "remarks": "B2Mat T2 open",
+        "line_items": [
+          {
+            "item_id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+            "item_name": "B2Mat Sand",
+            "unit": "b2cft",
+            "quantity": 50
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:28.901302+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer requested; no stock moved yet",
+        "transfer": {
+          "id": "5ca06582-79ba-48b1-b2ee-0d7d2d7f0f55",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "transfer_no": "ST00003/2026-27",
+          "transfer_date": "2026-08-05",
+          "source_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "destination_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "line_items": [
+            {
+              "item_id": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+              "item_name": "B2Mat Sand",
+              "unit": "b2cft",
+              "quantity": 50.0,
+              "base_rate": 0,
+              "final_rate": 0,
+              "rate": 0,
+              "amount": 0,
+              "adjustment_type": "none",
+              "adjustment_pct": 0,
+              "source_wp_stage_id": null,
+              "wp_stage_id": null,
+              "base_rate_source": null,
+              "final_rate_source": "auto_adjusted"
+            }
+          ],
+          "remarks": "B2Mat T2 open",
+          "vehicle_no": null,
+          "source_site_name": "Full175 Site B",
+          "destination_site_name": "Full175 Site A",
+          "document_type": "site_to_site",
+          "status": "requested",
+          "checked_status": "unchecked",
+          "total_amount": 0,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:28.966398+00:00",
+          "updated_at": "2026-11-14T11:00:28.966407+00:00",
+          "financial_effect": "none",
+          "receipts": [],
+          "returns": []
+        }
+      },
+      "seconds": 0.121
+    },
+    "t2_approve": {
+      "path": "/api/site-transfers/5ca06582-79ba-48b1-b2ee-0d7d2d7f0f55/approve",
+      "request": {},
+      "started_at": "2026-11-14T11:00:29.025171+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer approved"
+      },
+      "seconds": 0.105
+    },
+    "t2_dispatch": {
+      "path": "/api/site-transfers/5ca06582-79ba-48b1-b2ee-0d7d2d7f0f55/dispatch",
+      "request": {},
+      "started_at": "2026-11-14T11:00:29.133346+00:00",
+      "status": 200,
+      "response": {
+        "message": "Dispatched at carrying value; goods are in transit",
+        "challan_no": "CH00004/2026-27"
+      },
+      "seconds": 0.133
+    },
+    "consume_steel_B": {
+      "path": "/api/inventory/consumption",
+      "request": {
+        "consumption_date": "2026-08-10",
+        "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "work_description": "B2Mat columns",
+        "items": [
+          {
+            "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+            "item_name": "B2Mat Steel",
+            "unit": "b2kg",
+            "quantity": 25
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:29.268874+00:00",
+      "status": 200,
+      "response": {
+        "message": "Consumption posted at actual issue cost",
+        "consumption": {
+          "id": "60446b90-0806-43da-af27-0c915a053d8d",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00004/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "txn_type": "consumption",
+          "txn_date": "2026-08-10",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 25.0,
+              "source_wp_stage_id": null,
+              "rate": 60.6668,
+              "amount": 1516.67,
+              "wp_stage_id": null,
+              "stock_wp_stage_id": null
+            }
+          ],
+          "total_amount": 1516.67,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:29.326292+00:00",
+          "updated_at": "2026-11-14T11:00:29.326292+00:00",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "issued_to": null,
+          "work_description": "B2Mat columns",
+          "remarks": null
+        }
+      },
+      "seconds": 0.134
+    },
+    "t3_create": {
+      "path": "/api/site-transfers",
+      "request": {
+        "transfer_date": "2026-08-12",
+        "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+        "remarks": "B2Mat T3 disputed",
+        "line_items": [
+          {
+            "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+            "item_name": "B2Mat Steel",
+            "unit": "b2kg",
+            "quantity": 10
+          }
+        ]
+      },
+      "started_at": "2026-11-14T11:00:29.406522+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer requested; no stock moved yet",
+        "transfer": {
+          "id": "b13facea-b0fd-4786-ba96-52285d9fad1e",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "transfer_no": "ST00004/2026-27",
+          "transfer_date": "2026-08-12",
+          "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "line_items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 10.0,
+              "base_rate": 0,
+              "final_rate": 0,
+              "rate": 0,
+              "amount": 0,
+              "adjustment_type": "none",
+              "adjustment_pct": 0,
+              "source_wp_stage_id": null,
+              "wp_stage_id": null,
+              "base_rate_source": null,
+              "final_rate_source": "auto_adjusted"
+            }
+          ],
+          "remarks": "B2Mat T3 disputed",
+          "vehicle_no": null,
+          "source_site_name": "Full175 Site A",
+          "destination_site_name": "Full175 Site B",
+          "document_type": "site_to_site",
+          "status": "requested",
+          "checked_status": "unchecked",
+          "total_amount": 0,
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:29.459537+00:00",
+          "updated_at": "2026-11-14T11:00:29.459545+00:00",
+          "financial_effect": "none",
+          "receipts": [],
+          "returns": []
+        }
+      },
+      "seconds": 0.109
+    },
+    "t3_approve": {
+      "path": "/api/site-transfers/b13facea-b0fd-4786-ba96-52285d9fad1e/approve",
+      "request": {},
+      "started_at": "2026-11-14T11:00:29.518896+00:00",
+      "status": 200,
+      "response": {
+        "message": "Transfer approved"
+      },
+      "seconds": 0.111
+    },
+    "t3_dispatch": {
+      "path": "/api/site-transfers/b13facea-b0fd-4786-ba96-52285d9fad1e/dispatch",
+      "request": {},
+      "started_at": "2026-11-14T11:00:29.632964+00:00",
+      "status": 200,
+      "response": {
+        "message": "Dispatched at carrying value; goods are in transit",
+        "challan_no": "CH00005/2026-27"
+      },
+      "seconds": 0.136
+    },
+    "t3_receive_8_dispute_2": {
+      "path": "/api/site-transfers/b13facea-b0fd-4786-ba96-52285d9fad1e/receive",
+      "request": {
+        "receipt_date": "2026-08-14",
+        "items": [
+          {
+            "line_index": 0,
+            "quantity": 8,
+            "disputed_quantity": 2
+          }
+        ],
+        "reason": "B2Mat 2 kg short, under review"
+      },
+      "started_at": "2026-11-14T11:00:29.771594+00:00",
+      "status": 200,
+      "response": {
+        "message": "Cargo movement recorded; no supplier bill or company income created",
+        "movement": {
+          "id": "ac770cc8-58c7-4300-b657-138cd0994567",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "txn_no": "STK00004/2026-27",
+          "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+          "txn_type": "transfer_in",
+          "txn_date": "2026-08-14",
+          "items": [
+            {
+              "item_id": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+              "item_name": "B2Mat Steel",
+              "unit": "b2kg",
+              "quantity": 8.0,
+              "rate": 60.6675,
+              "amount": 485.34,
+              "transfer_line_index": 0,
+              "wp_stage_id": null
+            }
+          ],
+          "total_amount": 485.34,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-14T11:00:29.827434+00:00",
+          "updated_at": "2026-11-14T11:00:29.827434+00:00",
+          "transfer_id": "b13facea-b0fd-4786-ba96-52285d9fad1e",
+          "movement_kind": "transfer_receipt",
+          "remarks": "B2Mat 2 kg short, under review"
+        },
+        "pending_quantity": 2.0
+      },
+      "seconds": 0.133
+    }
+  },
+  "requests": [],
+  "ids": {
+    "steel": "1e8e5620-e9d5-4efd-820c-d078756d501e",
+    "sand": "ae739abc-b03d-4af0-80df-b0e2296bfb5e",
+    "units": {
+      "b2kg": "9f2ee6d9-ab06-4ab3-9c7b-8e7d786ff05a",
+      "b2cft": "cb304a20-2ef8-4372-97c6-b0c518d0479b"
+    },
+    "t1": "5d6c79be-e876-4266-b6a9-345de0f85037",
+    "t2": "5ca06582-79ba-48b1-b2ee-0d7d2d7f0f55",
+    "t3": "b13facea-b0fd-4786-ba96-52285d9fad1e",
+    "consumption": "d7d6d219-7a73-4bbc-ba66-2ea23aa3ddd6",
+    "opening": "70860bc6-1cf3-4e5e-b8bf-bd409f25209e"
+  },
+  "expected_today": {
+    "steel_A": {
+      "qty": 1115,
+      "value": 67643.33
+    },
+    "steel_B": {
+      "qty": 73,
+      "value": 4428.67
+    },
+    "sand_B": {
+      "qty": 153,
+      "value": 6120.0
+    },
+    "transit": {
+      "t2_sand": {
+        "qty": 50,
+        "value": 2000.0
+      },
+      "t3_steel_pending": {
+        "qty": 2,
+        "value": 121.33,
+        "disputed": 2
+      }
+    },
+    "steel_company_qty": 1190,
+    "steel_company_value": 72193.33,
+    "sand_company_qty": 203,
+    "sand_company_value": 8120.0,
+    "transit_2026_07_31": {
+      "t1_steel": {
+        "qty": 40,
+        "value": 2426.67
+      }
+    }
+  }
+}

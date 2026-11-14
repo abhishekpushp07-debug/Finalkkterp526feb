@@ -4,6 +4,11 @@ import "@/index.css";
 import App from "@/App";
 import { enforceStrictBackendMatch } from "./guards/backendMatchGuard";
 import { toast } from "sonner";
+import axios from "axios";
+import { installBusyReadRetry } from "./services/busyReadRetry";
+
+// Direct axios users (e.g. Company Insights) also retry reads that overlapped a save.
+installBusyReadRetry(axios);
 
 // API validation errors arrive as arrays/objects; React cannot render them as a toast child (crash #31).
 const toastText = m => (typeof m === "string" || React.isValidElement(m) || m == null ? m

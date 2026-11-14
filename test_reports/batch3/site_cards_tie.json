@@ -1,0 +1,912 @@
+{
+ "company": "FU1750",
+ "windows": [
+  [
+   "2000-01-01",
+   "2026-11-14"
+  ],
+  [
+   "2026-04-01",
+   "2026-11-14"
+  ],
+  [
+   "2026-01-01",
+   "2026-01-31"
+  ],
+  [
+   "2026-03-06",
+   "2026-03-17"
+  ],
+  [
+   "2026-04-11",
+   "2026-04-17"
+  ],
+  [
+   "2026-07-01",
+   "2026-09-30"
+  ],
+  [
+   "2026-09-01",
+   "2026-09-07"
+  ],
+  [
+   "2025-04-01",
+   "2026-03-31"
+  ],
+  [
+   "2026-03-16",
+   "2026-03-16"
+  ],
+  [
+   "2026-07-21",
+   "2026-08-01"
+  ],
+  [
+   "2026-08-03",
+   "2026-08-13"
+  ],
+  [
+   "2026-08-14",
+   "2026-08-14"
+  ]
+ ],
+ "scopes": [
+  null,
+  "784cea58-f95f-4a1a-9ecb-b02c01269803",
+  "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+  "784cea58-f95f-4a1a-9ecb-b02c01269803,773bec4c-ef2f-417a-a70d-353efdfb07d7",
+  "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+  "043c81f8-38ac-4a8a-b99a-c4312b2f4244"
+ ],
+ "cutoffs": [
+  "2026-01-31",
+  "2026-03-31",
+  "2026-04-17",
+  "2026-08-31",
+  "2026-11-14"
+ ],
+ "checks": 8666,
+ "failures": [],
+ "proof_owner_all_sites": {
+  "2000-01-01..2026-11-14": {
+   "company": {
+    "total_bill_value": 3064.7,
+    "other_cost": 17530.19,
+    "transfer_net_effect": 0.0,
+    "total_expense": 20594.89,
+    "effective_revenue": 1000.0,
+    "income_from_source": 152.0,
+    "status_value": -19442.89,
+    "interest_accrued": 3607.91
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 2904.7,
+     "non_supplier_cost": 0,
+     "other_cost": 1500.1,
+     "transfer_net_effect": 6095.34,
+     "total_cost": 1500.1,
+     "total_expense": 4404.8,
+     "gross_received": 1000.0,
+     "cheque_received": 970.0,
+     "effective_revenue": 1000.0,
+     "income_from_source": 152.0,
+     "status_value": 2842.54,
+     "interest_accrued": 2594.47
+    },
+    "Full175 Site B": {
+     "total_bill_value": 160.0,
+     "non_supplier_cost": 0,
+     "other_cost": 1030.09,
+     "transfer_net_effect": -6095.34,
+     "total_cost": 1030.09,
+     "total_expense": 1190.09,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -7285.43,
+     "interest_accrued": 1013.44
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 15000.0,
+     "transfer_net_effect": 0,
+     "total_cost": 15000.0,
+     "total_expense": 15000.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -15000.0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-04-01..2026-11-14": {
+   "company": {
+    "total_bill_value": 94.7,
+    "other_cost": 17530.19,
+    "transfer_net_effect": 0.0,
+    "total_expense": 17624.89,
+    "effective_revenue": 1000.0,
+    "income_from_source": 150.0,
+    "status_value": -16474.89,
+    "interest_accrued": 3529.26
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 94.7,
+     "non_supplier_cost": 0,
+     "other_cost": 1500.1,
+     "transfer_net_effect": 5945.34,
+     "total_cost": 1500.1,
+     "total_expense": 1594.8,
+     "gross_received": 1000.0,
+     "cheque_received": 970.0,
+     "effective_revenue": 1000.0,
+     "income_from_source": 150.0,
+     "status_value": 5500.54,
+     "interest_accrued": 2515.82
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 1030.09,
+     "transfer_net_effect": -5945.34,
+     "total_cost": 1030.09,
+     "total_expense": 1030.09,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -6975.43,
+     "interest_accrued": 1013.44
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 15000.0,
+     "transfer_net_effect": 0,
+     "total_cost": 15000.0,
+     "total_expense": 15000.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -15000.0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-01-01..2026-01-31": {
+   "company": {
+    "total_bill_value": 250.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 250.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 2.0,
+    "status_value": -248.0,
+    "interest_accrued": 31.0
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 200.0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 200.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 2.0,
+     "status_value": -198.0,
+     "interest_accrued": 31.0
+    },
+    "Full175 Site B": {
+     "total_bill_value": 50.0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 50.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -50.0,
+     "interest_accrued": 0.0
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-03-06..2026-03-17": {
+   "company": {
+    "total_bill_value": 650.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 650.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": -650.0,
+    "interest_accrued": 9.6
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 540.0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 150.0,
+     "total_cost": 0,
+     "total_expense": 540.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -390.0,
+     "interest_accrued": 9.6
+    },
+    "Full175 Site B": {
+     "total_bill_value": 110.0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": -150.0,
+     "total_cost": 0,
+     "total_expense": 110.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -260.0,
+     "interest_accrued": 0.0
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-04-11..2026-04-17": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 10.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 10.0,
+    "effective_revenue": 1000.0,
+    "income_from_source": 0.0,
+    "status_value": 990.0,
+    "interest_accrued": 5.6
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 10.0,
+     "transfer_net_effect": 0,
+     "total_cost": 10.0,
+     "total_expense": 10.0,
+     "gross_received": 1000.0,
+     "cheque_received": 970.0,
+     "effective_revenue": 1000.0,
+     "income_from_source": 0,
+     "status_value": 990.0,
+     "interest_accrued": 5.6
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-07-01..2026-09-30": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 2400.18,
+    "transfer_net_effect": 0.0,
+    "total_expense": 2400.18,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": -2400.18,
+    "interest_accrued": 2532.79
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 1420.1,
+     "transfer_net_effect": 5945.34,
+     "total_cost": 1420.1,
+     "total_expense": 1420.1,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 4525.24,
+     "interest_accrued": 1852.23
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 980.08,
+     "transfer_net_effect": -5945.34,
+     "total_cost": 980.08,
+     "total_expense": 980.08,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -6925.42,
+     "interest_accrued": 680.56
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-09-01..2026-09-07": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 0.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": 0.0,
+    "interest_accrued": 191.63
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0.0,
+     "transfer_net_effect": 0,
+     "total_cost": 0.0,
+     "total_expense": 0.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0.0,
+     "interest_accrued": 139.85
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0.0,
+     "transfer_net_effect": 0,
+     "total_cost": 0.0,
+     "total_expense": 0.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0.0,
+     "interest_accrued": 51.78
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2025-04-01..2026-03-31": {
+   "company": {
+    "total_bill_value": 2970.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 2970.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 2.0,
+    "status_value": -2968.0,
+    "interest_accrued": 78.65
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 2810.0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 150.0,
+     "total_cost": 0,
+     "total_expense": 2810.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 2.0,
+     "status_value": -2658.0,
+     "interest_accrued": 78.65
+    },
+    "Full175 Site B": {
+     "total_bill_value": 160.0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": -150.0,
+     "total_cost": 0,
+     "total_expense": 160.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -310.0,
+     "interest_accrued": 0.0
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-03-16..2026-03-16": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 0.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": 0.0,
+    "interest_accrued": 0.8
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 150.0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 150.0,
+     "interest_accrued": 0.8
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": -150.0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -150.0,
+     "interest_accrued": 0.0
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-07-21..2026-08-01": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 1200.09,
+    "transfer_net_effect": 0.0,
+    "total_expense": 1200.09,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": -1200.09,
+    "interest_accrued": 374.53
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 710.05,
+     "transfer_net_effect": 3640.0,
+     "total_cost": 710.05,
+     "total_expense": 710.05,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 2929.95,
+     "interest_accrued": 285.76
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 490.04,
+     "transfer_net_effect": -3640.0,
+     "total_cost": 490.04,
+     "total_expense": 490.04,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -4130.04,
+     "interest_accrued": 88.77
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-08-03..2026-08-13": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 0.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": 0.0,
+    "interest_accrued": 343.32
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0.0,
+     "transfer_net_effect": 0,
+     "total_cost": 0.0,
+     "total_expense": 0.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0.0,
+     "interest_accrued": 261.95
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0.0,
+     "transfer_net_effect": 0,
+     "total_cost": 0.0,
+     "total_expense": 0.0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0.0,
+     "interest_accrued": 81.37
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  },
+  "2026-08-14..2026-08-14": {
+   "company": {
+    "total_bill_value": 0.0,
+    "other_cost": 0.0,
+    "transfer_net_effect": 0.0,
+    "total_expense": 0.0,
+    "effective_revenue": 0.0,
+    "income_from_source": 0.0,
+    "status_value": 0.0,
+    "interest_accrued": 31.21
+   },
+   "sites": {
+    "Full175 Office": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    },
+    "Full175 Site A": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 485.34,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 485.34,
+     "interest_accrued": 23.81
+    },
+    "Full175 Site B": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": -485.34,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": -485.34,
+     "interest_accrued": 7.4
+    },
+    "OFFICE": {
+     "total_bill_value": 0,
+     "non_supplier_cost": 0,
+     "other_cost": 0,
+     "transfer_net_effect": 0,
+     "total_cost": 0,
+     "total_expense": 0,
+     "gross_received": 0,
+     "cheque_received": 0,
+     "effective_revenue": 0,
+     "income_from_source": 0,
+     "status_value": 0,
+     "interest_accrued": 0.0
+    }
+   }
+  }
+ }
+}

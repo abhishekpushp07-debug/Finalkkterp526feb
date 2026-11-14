@@ -1,6 +1,7 @@
 """Source rows for the same Current Status components; no separate balancing logic."""
 from deps import db, get_payable_party_types
 from supplier_settlement import money
+from payment_mirrors import CASH_MIRROR_MODULES
 from status_salary import salary_components, bounded
 from status_commission import commission_components
 
@@ -29,12 +30,12 @@ async def source_cost_detail(user, field, start, end, site_id=None):
                 "site": names.get(doc.get("site_id"), "Unallocated"), "entry_count": 1, "total_amount": money(amount or 0)})
 
     if field == "income_from_source":
-        await add("other_income", "income_date", "amount", "Recognised other income", {"auto_source": {"$ne": "fd_interest"}})
+        await add("other_income", "income_date", "total_amount", "Recognised other income", {"auto_source": {"$ne": "fd_interest"}})
         await add("fd_income", "income_date", "amount", "Actual FD interest income")
     if field in {"non_supplier_cost", "total_cost", "total_expense"}:
         await add("payments", "payment_date", "amount", "Independent non-supplier cost", {
             "party_type": {"$nin": await get_payable_party_types(user["company_id"])},
-            "source_module": {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]},
+            "source_module": {"$nin": CASH_MIRROR_MODULES},
             "source_expense_id": {"$in": [None, ""]}, "cost_basis": {"$ne": "liability_settlement"}})
     if field == "total_expense":
         await add("bills", "bill_date", "grand_total", "External invoice cost", {"bill_type": {"$ne": "site_transfer_bill"}})

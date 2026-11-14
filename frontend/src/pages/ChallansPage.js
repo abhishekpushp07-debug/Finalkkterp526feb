@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
@@ -113,7 +114,7 @@ const ChallansPage = () => {
 
   const columns = [
     { key: 'challan_no', label: 'Challan No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.challan_no}</span> },
-    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`challan-amount-${r.id}`} className="font-semibold text-slate-900">{formatCurrency(r.grand_total ?? r.total_amount ?? 0)}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`challan-amount-${r.id}`} className="font-semibold text-slate-900">{formatReportMoney(r.grand_total ?? r.total_amount ?? 0)}</span> },
     { key: 'challan_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.challan_date)}</span> },
     { key: 'status', label: 'Status', priority: 1, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },

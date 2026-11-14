@@ -802,28 +802,12 @@ async def supplier_purchase(period: str = "fy", from_date: str = None, to_date: 
 
 
 @router.get("/inventory/site-wise-stock")
-async def site_wise_stock(user: dict = Depends(get_current_user)):
-    """Report 23: Site-wise Stock"""
-    cid = user["company_id"]
-    stock = await db.inventory_stock.find({"company_id": cid}, {"_id": 0}).to_list(None)
-    sm = await _site_map(cid)
-
-    by_site = defaultdict(lambda: {"name": "", "items": 0, "total_qty": 0, "total_value": 0})
-    for s in stock:
-        sid = s.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["items"] += 1
-        by_site[sid]["total_qty"] += s.get("quantity", 0)
-        by_site[sid]["total_value"] += s.get("value", s.get("quantity", 0) * s.get("avg_rate", 0))
-
-    return {
-        "report_name": "Site-wise Stock Report",
-        "sections": {
-            "summary": {"total_sites": len(by_site), "total_value": sum(v["total_value"] for v in by_site.values())},
-            "by_site": sorted([{"site_id": k, **v} for k, v in by_site.items()], key=lambda x: x["total_value"], reverse=True),
-            "insights": [f"Stock across {len(by_site)} sites worth ₹{sum(v['total_value'] for v in by_site.values()):,.0f}"]
-        }
-    }
+async def site_wise_stock(period: str = "fy", from_date: Optional[str] = None, to_date: Optional[str] = None,
+                          site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """I23: dated site stock positions, distinct items once, transit separate."""
+    from material_site_report import site_stock_report
+    sd, ed = get_date_range(period, from_date, to_date)
+    return await site_stock_report(user, site_id, sd.date().isoformat(), ed.date().isoformat())
 
 
 @router.get("/inventory/expiry-tracking")
@@ -848,28 +832,33 @@ async def expiry_tracking(user: dict = Depends(get_current_user)):
 
 @router.get("/projects/overview")
 async def project_overview(user: dict = Depends(get_current_user)):
-    """Report 25: Project Overview Dashboard"""
+    """Report 25: projects with their sites' recognised cost and client money (same sources as Q06), within site scope."""
+    from site_money_report import site_money_report
+    from financial_report_common import scoped
     cid = user["company_id"]
-    projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "project_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
-    receipts = await db.govt_receipts.find({"company_id": cid}, {"_id": 0}).to_list(None)
-
+    scope = scoped(user)
+    site_q = {"company_id": cid, "status": "active", **({"id": scope["site_id"]} if "site_id" in scope else {})}
+    sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "project_id": 1}).to_list(500)
+    snapshot = {r["site_id"]: r for r in (await site_money_report(user))["sections"]["sites"]}
+    visible = {s.get("project_id") for s in sites}
+    projects = [p for p in await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100) if "site_id" not in scope or p["id"] in visible]
     proj_data = []
     for p in projects:
-        pid = p["id"]
-        # CANONICAL: grand_total, exclude site_transfer_bill
-        p_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("project_id") == pid)
-        p_receipts = sum(r.get("net_amount", 0) for r in receipts if r.get("project_id") == pid)
-        p_sites = [s for s in sites if s.get("project_id") == pid]
-        proj_data.append({"id": pid, "name": p["name"], "client": p.get("client_name", ""), "work_order": p.get("work_order_value", 0), "spent": p_bills, "received": p_receipts, "sites": len(p_sites), "status": p.get("status", "active")})
-
+        p_sites = [s["id"] for s in sites if s.get("project_id") == p["id"]]
+        pick = lambda col: round(sum(snapshot.get(sid, {}).get(col, 0) for sid in p_sites), 2)
+        proj_data.append({"id": p["id"], "name": p["name"], "client": p.get("client_name", ""), "work_order": p.get("work_order_value") or 0,
+                          "spent": pick("total_cost"), "bill_cost": pick("bill_cost"), "salary_cost": pick("salary_cost"),
+                          "interest_cost": pick("interest_cost"), "other_cost": pick("other_cost"), "received": pick("client_received"),
+                          "sites": len(p_sites), "status": p.get("status", "active")})
+    wo = sum(p["work_order"] for p in proj_data)
     return {
         "report_name": "Project Overview Dashboard",
+        "basis": "Spent = recognised cost of the project's sites to date (bills, salary earned, loan interest, other cost; same as Site Money Snapshot). Received = client money received at those sites.",
         "sections": {
-            "summary": {"total_projects": len(projects), "active_sites": len(sites), "total_work_orders": sum(p.get("work_order_value", 0) or 0 for p in projects)},
+            "summary": {"total_projects": len(proj_data), "active_sites": len(sites), "total_work_orders": wo,
+                        "total_spent": round(sum(p["spent"] for p in proj_data), 2), "total_received": round(sum(p["received"] for p in proj_data), 2)},
             "projects": proj_data,
-            "insights": [f"{len(projects)} projects across {len(sites)} active sites", f"Total WO value: ₹{sum(p.get('work_order_value', 0) or 0 for p in projects):,.0f}"]
+            "insights": [f"{len(proj_data)} projects across {len(sites)} active sites", f"Total WO value: ₹{wo:,.2f}"]
         }
     }
 
@@ -880,7 +869,10 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
     site_data = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
-    perf = [{"name": s["site_name"], "revenue": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_expense": s["total_expense"], "gross_profit": s["gross_profit"], "net_profit": s["net_profit"], "margin": s["net_margin_pct"]} for s in site_data]
+    keys = ("recognized_revenue", "other_income", "total_revenue", "supplier_bills", "non_supplier_payments", "daily_kharch", "salary", "roznamcha",
+            "p2_commission", "bg_charges", "govt_expense", "fd_principal_loss", "interest", "total_expense", "gross_profit", "net_profit")
+    perf = [{"name": s["site_name"], "site_id": s["site_id"], "revenue": s["recognized_revenue"], "net_receipts": s["revenue"],
+             **{k: s[k] for k in keys}, "margin": s["net_margin_pct"]} for s in site_data]
 
     return {
         "report_name": "Site Performance Report (Corrected)",
@@ -888,7 +880,7 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
         "sections": {
             "summary": {"total_sites": len(perf), "best_site": max(perf, key=lambda x: x["net_profit"])["name"] if perf else "N/A"},
             "by_site": sorted(perf, key=lambda x: x["net_profit"], reverse=True),
-            "note": "Profit = Revenue - (Supplier Bills + Non-supplier Payments + Daily Kharch). Challans excluded.",
+            "note": "Revenue = recognised client revenue (gross receipts − retention held). Total revenue = revenue + other income. Total expense = bills + non-supplier payments + daily kharch + salary earned + wallet + P2 commission + BG charges + govt receipt deductions + FD principal loss + loan interest. Gross profit = revenue − total expense before loan interest; net profit = total revenue − total expense. Net receipts (cash) shown separately. Internal site transfers excluded. Challans are not cost.",
             "insights": [f"{len(perf)} sites analyzed with corrected profit calculation"]
         }
     }
@@ -896,33 +888,35 @@ async def site_performance(period: str = "fy", from_date: str = None, to_date: s
 
 @router.get("/projects/cost-analysis")
 async def project_cost(project_id: str = None, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 27: Project Cost Analysis"""
-    cid = user["company_id"]
+    """Report 27: recognised cost (Q06/E02 population) by bill type, cost kind, daily kharch category and site."""
+    from site_cost_split_report import cost_split, OTHER_LABELS
     sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}
-    if project_id: q["project_id"] = project_id
-    bills = await db.bills.find(q, {"_id": 0}).to_list(None)
-    eq = {"company_id": cid, "expense_type": {"$ne": "salary"}, **_date_filter("expense_date", sd, ed)}
-    if project_id: eq["project_id"] = project_id
-    expenses = await db.expenses.find(eq, {"_id": 0}).to_list(None)
-
-    by_type = defaultdict(lambda: {"count": 0, "amount": 0})
-    for b in bills:
-        k = b.get("bill_type", "other")
-        by_type[k]["count"] += 1
-        by_type[k]["amount"] += b.get("grand_total", b.get("total_amount", 0))
-    by_category = _group_by(expenses, "category", "amount")
-
-    total_bills = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-    total_expenses = sum(e.get("amount", 0) for e in expenses)
+    start, end = sd.isoformat()[:10], ed.isoformat()[:10]
+    src, table, summary, other = await cost_split(user, None, start, end, project_id)
+    rows = [r for r in src["rows"] if not project_id or r.get("site_id") in {t["site_id"] for t in table}]
+    by_type = defaultdict(lambda: {"count": 0, "amount": 0.0})
+    by_category = defaultdict(lambda: {"count": 0, "amount": 0.0})
+    for r in rows:
+        if r["family"] == "supplier_bills":
+            by_type[r["cost_kind"]]["count"] += 1
+            by_type[r["cost_kind"]]["amount"] += r["amount"]
+        if r["family"] == "daily_kharch":
+            by_category[r.get("category") or "Other"]["count"] += 1
+            by_category[r.get("category") or "Other"]["amount"] += r["amount"]
+    bills = round(sum(summary[k] for k in ("material", "labour", "subcontract", "other_bills")), 2)
+    kinds = [{"kind": "Salary earned", "amount": summary["salary"]}, {"kind": "Loan interest", "amount": summary["interest"]},
+             *[{"kind": k, "amount": v} for k, v in other.items()]]
     return {
         "report_name": "Project Cost Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
+        "period": {"from": start, "to": end},
         "sections": {
-            "summary": {"total_bills": round(total_bills, 2), "total_expenses": round(total_expenses, 2), "total_cost": round(total_bills + total_expenses, 2)},
-            "by_bill_type": [{"type": k, **v} for k, v in by_type.items()],
-            "by_expense_category": [{"category": k, **v} for k, v in by_category.items()],
-            "insights": [f"Total cost: ₹{total_bills + total_expenses:,.0f} (site_transfer_bills excluded, salary from Salary Module)"]
+            "summary": {"total_bills": bills, "total_expenses": round(summary["total"] - bills, 2), "total_cost": summary["total"],
+                        "salary": summary["salary"], "interest": summary["interest"], "other_cost": summary["other"]},
+            "by_bill_type": [{"type": k, "count": v["count"], "amount": round(v["amount"], 2)} for k, v in by_type.items()],
+            "by_cost_kind": kinds,
+            "by_expense_category": [{"category": k, "count": v["count"], "amount": round(v["amount"], 2)} for k, v in by_category.items()],
+            "by_site": table,
+            "insights": [f"Total recognised cost: ₹{summary['total']:,.2f} = bills ₹{bills:,.2f} + salary ₹{summary['salary']:,.2f} + interest ₹{summary['interest']:,.2f} + other ₹{summary['other']:,.2f} (site transfers excluded; supplier payments are settlements, not extra cost)"]
         }
     }
 

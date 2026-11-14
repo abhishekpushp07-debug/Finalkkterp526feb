@@ -89,7 +89,7 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     Flags: LEGACY_SITE_PROFIT_CANONICAL_V2
     """
     company_id = user["company_id"]
-    ck = cache_key("rpt:site-profit-v2", company_id, fd=from_date, td=to_date)
+    ck = cache_key("rpt:site-profit-v4", company_id, fd=from_date, td=to_date)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -99,23 +99,37 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     from access_control.report_reader import scoped_profit_by_site as calculate_profit_by_site
     site_data = await calculate_profit_by_site(company_id, date_from=from_date, date_to=to_date)
 
+    projects = {p["id"]: p["name"] for p in await db.projects.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(500)}
     results = []
     for s in site_data:
-        if s["revenue"] > 0 or s["total_expense"] > 0:
+        if s["total_revenue"] or s["total_expense"]:
             results.append({
                 "site_id":        s["site_id"],
                 "site_name":      s["site_name"],
                 "project_id":     s.get("project_id"),
+                "project_name":   projects.get(s.get("project_id")),
                 "total_bills":    s["supplier_bills"],
                 "total_expenses": s["daily_kharch"],
+                "other_cost":     round(s["total_expense"] - s["supplier_bills"], 2),
                 "total_cost":     s["total_expense"],
-                "gross_receipts": s["revenue"],
+                "gross_receipts": s["gross_receipts"],
                 "net_receipts":   s["revenue"],
+                "recognized_revenue": s["recognized_revenue"],
+                "other_income":   s["other_income"],
+                "total_revenue":  s["total_revenue"],
+                "non_supplier_payments": s["non_supplier_payments"],
+                "salary":         s["salary"],
+                "interest":       s["interest"],
+                "other_expense":  s["other_expense"],
                 "profit":         s["net_profit"],
                 "margin":         s["net_margin_pct"],
             })
     results.sort(key=lambda x: x["profit"], reverse=True)
-    result = {"sites": results, "total_cost": sum(r["total_cost"] for r in results), "total_receipts": sum(r["net_receipts"] for r in results), "total_profit": sum(r["profit"] for r in results)}
+    result = {"sites": results, "total_cost": round(sum(r["total_cost"] for r in results), 2),
+              "total_receipts": round(sum(r["net_receipts"] for r in results), 2),
+              "total_revenue": round(sum(r["total_revenue"] for r in results), 2),
+              "total_profit": round(sum(r["profit"] for r in results), 2),
+              "basis": "Per site: revenue = recognised client revenue + other income; cost = bills + salary earned + interest + other recognised cost; profit = revenue − cost. Internal transfers excluded."}
     await report_cache.set(ck, result, ttl=120)
     return result
 

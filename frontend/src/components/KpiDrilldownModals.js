@@ -13,13 +13,14 @@ const API = '';
 const authAxios = () => {
   const a = axios.create({ baseURL: API });
   a.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
-  return a;
+  return installBusyReadRetry(a);
 };
 
 
 // ═══ EXPORT UTILITIES ═══════════════════════════════════════════════════════
 import { saveAs } from 'file-saver';
 import { loadXlsx, loadPdf } from '../utils/exportLibs';
+import { installBusyReadRetry } from '../services/busyReadRetry';
 
 const fmtPlain = v => {
   if (v === null || v === undefined || v === 0) return '0';

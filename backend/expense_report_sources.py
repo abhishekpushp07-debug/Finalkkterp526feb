@@ -5,8 +5,7 @@ from status_commission import commission_components
 from supplier_settlement import money
 from deps import get_payable_party_types
 from expense_interest_rows import interest_rows
-
-PAYMENT_MIRRORS = ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]
+from payment_mirrors import CASH_MIRROR_MODULES as PAYMENT_MIRRORS
 
 
 async def expense_sources(user, start=None, end=None, sites=None, daily=False):

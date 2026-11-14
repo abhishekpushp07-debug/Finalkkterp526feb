@@ -18,6 +18,8 @@ OWNER_PHONE = "9017532522"
 COMPANY_ID = "ba520f66-00a8-4cb7-be9f-2a16f3841947"
 SITE_A = "784cea58-f95f-4a1a-9ecb-b02c01269803"
 SITE_B = "773bec4c-ef2f-417a-a70d-353efdfb07d7"
+# Pinned to the iteration185 payroll fixture; Batch1 later added another staff to FU1750.
+F175_STAFF_ID, F175_STAFF_PARTY = "6301ac72-6b1e-48a2-9a74-8c16d2c8c7b1", "1f8508c7-c67a-4d05-901f-0e7920e48956"
 
 
 def m2(n: float) -> float:
@@ -65,6 +67,7 @@ def independent_staff_math(db, cutoff: str):
             {
                 "company_id": COMPANY_ID,
                 "financial_contract_version": 2,
+                "staff_id": F175_STAFF_ID,
                 "salary_date": {"$lte": cutoff},
             },
             {"_id": 0},
@@ -96,6 +99,7 @@ def independent_staff_math(db, cutoff: str):
             {
                 "company_id": COMPANY_ID,
                 "financial_contract_version": 2,
+                "staff_party_id": F175_STAFF_PARTY,
                 "advance_date": {"$lte": cutoff},
             },
             {"_id": 0},
@@ -236,6 +240,7 @@ def test_q13_full_year_totals_and_site_conservation(owner_session, mongo_db):
             "date_from": "2026-01-01",
             "date_to": "2026-12-31",
             "site_ids": f"{SITE_A},{SITE_B}",
+            "party_ids": F175_STAFF_PARTY,
         },
         timeout=120,
     )
@@ -290,7 +295,7 @@ def test_q13_cutoff_dates_no_500_and_recovery_reversal_behavior(owner_session):
     for cutoff, expected in checkpoints:
         resp = owner_session.get(
             f"{BASE_URL}/api/simple-reports/people/staff-advance",
-            params={"date_to": cutoff, "site_ids": f"{SITE_A},{SITE_B}"},
+            params={"date_to": cutoff, "site_ids": f"{SITE_A},{SITE_B}", "party_ids": F175_STAFF_PARTY},
             timeout=120,
         )
         assert resp.status_code == 200, f"{cutoff}: {resp.status_code} {resp.text[:300]}"

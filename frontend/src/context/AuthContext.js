@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
+import { installBusyReadRetry } from '../services/busyReadRetry';
 import { BACKEND_URL } from '../services/backendUrl';
 const API = `${BACKEND_URL}/api`;
 // Auth requests must not be cancelled/deduplicated with page/report navigation.
-const authClient = axios.create();
+const authClient = installBusyReadRetry(axios.create());
 
 const AuthContext = createContext(null);
 

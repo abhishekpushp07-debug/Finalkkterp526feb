@@ -38,6 +38,7 @@ BUSINESS RULES (User-defined):
 """
 from typing import Optional, List, Tuple
 from collections import defaultdict
+from payment_mirrors import CASH_MIRROR_MODULES
 from deps import db
 
 CANONICAL_VERSION = "2.0.0"
@@ -260,7 +261,7 @@ async def canonical_payments(
     elif party_type_filter == "non_supplier":
         q["party_type"] = {"$ne": "supplier"}
     # Exclude dual-write payments (already counted in overhead/interest)
-    q["source_module"] = {"$nin": ["salary", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"]}
+    q["source_module"] = {"$nin": CASH_MIRROR_MODULES}
     if cost_only:
         q["cost_basis"] = {"$ne": "liability_settlement"}
 

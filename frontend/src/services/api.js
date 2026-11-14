@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { managedRequest, createCancelGroup, cancelGroup, debounce, getQueueStats } from './requestManager';
 import { BACKEND_URL } from './backendUrl';
+import { installBusyReadRetry } from './busyReadRetry';
 const API = `${BACKEND_URL}/api`;
 
 // ── Managed axios instance (TASK A: max 4 concurrent, queue, priority) ──
@@ -24,6 +25,7 @@ function _clearAuth() {
   localStorage.removeItem('token');
 }
 
+installBusyReadRetry(rawAxios);
 rawAxios.interceptors.response.use(
   (res) => res,
   async (error) => {

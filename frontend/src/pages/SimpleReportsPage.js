@@ -18,6 +18,7 @@ import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
+import { StaffSalaryAdvanceResult } from '../components/reports/StaffSalaryAdvanceResult';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -181,8 +182,8 @@ const SimpleReportsPage = () => {
       </div>
     );
     if (sid === 'suppliers') return <><MSD label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} testId="filter-suppliers" placeholder="Suppliers" />{!hidden.has('items') && <MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items" placeholder="Items" />}{checkedFilter}</>;
-    if (sid === 'sites') return <><MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items-sites" placeholder="Items" />{checkedFilter}</>;
-    if (sid === 'people') return <><MSD label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-type" placeholder="Party Types" /><MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties" placeholder="Parties" />{checkedFilter}</>;
+    if (sid === 'sites') return <>{!hidden.has('items') && <MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items-sites" placeholder="Items" />}{checkedFilter}</>;
+    if (sid === 'people') return <>{!hidden.has('party_type') && <MSD label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-type" placeholder="Party Types" />}<MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties" placeholder="Parties" />{checkedFilter}</>;
     if (sid === 'company') return <>{checkedFilter}</>;
     if (sid === 'payments') return <>
       <MSD label="Payment Types" options={ptOptions} value={filters.payment_types} onChange={v => setFilters(f => ({...f, payment_types: v}))} testId="filter-payment-types" placeholder="Payment Types" />
@@ -266,7 +267,7 @@ const SimpleReportsPage = () => {
         ) : reportData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* 40-Point Analysis + Site Table (special layout) */}
-            {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
+            {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.report_name === 'Staff Salary & Advance' ? <StaffSalaryAdvanceResult key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
               <>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Period: {reportData.period?.from} → {reportData.period?.to}</span>
