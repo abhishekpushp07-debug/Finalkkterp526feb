@@ -39,25 +39,25 @@
   {
    "role": "site_a_viewer",
    "report": "money-snapshot",
-   "foreign": "6d72",
+   "foreign": "773b",
    "http": 403
   },
   {
    "role": "site_a_viewer",
    "report": "by-site",
-   "foreign": "6d72",
+   "foreign": "773b",
    "http": 403
   },
   {
    "role": "site_a_viewer",
    "report": "money-snapshot",
-   "foreign": "773b",
+   "foreign": "6d72",
    "http": 403
   },
   {
    "role": "site_a_viewer",
    "report": "by-site",
-   "foreign": "773b",
+   "foreign": "6d72",
    "http": 403
   },
   {
@@ -159,25 +159,25 @@
   {
    "role": "read_only",
    "report": "money-snapshot",
-   "foreign": "6d72",
+   "foreign": "773b",
    "http": 403
   },
   {
    "role": "read_only",
    "report": "by-site",
-   "foreign": "6d72",
+   "foreign": "773b",
    "http": 403
   },
   {
    "role": "read_only",
    "report": "money-snapshot",
-   "foreign": "773b",
+   "foreign": "6d72",
    "http": 403
   },
   {
    "role": "read_only",
    "report": "by-site",
-   "foreign": "773b",
+   "foreign": "6d72",
    "http": 403
   },
   {

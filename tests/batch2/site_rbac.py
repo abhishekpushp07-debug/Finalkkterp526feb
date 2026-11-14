@@ -8,8 +8,9 @@ from auth_session_helper import login_session, BASE_URL  # noqa: E402
 from site_tie import A, B, OFFICE, TODAY  # noqa: E402
 
 VIEWERS = {"site_a_viewer": ("9017532602", A), "site_b_viewer": ("9017532603", B), "read_only": ("9017532604", A)}
-# Payroll split across sites is hidden from single-site actors by design (salary scope), so payroll columns may differ.
-PAYROLL = {"salary_cost", "total_cost", "salary_paid", "money_paid", "net_money_movement", "salary_payable", "total_payables"}
+# Owner decision 2026-11-14: a single-site actor sees its own site's full payroll COST and PAID share, so those must match.
+# Staff salary payable is a person-level balance from whole payroll records (Batch 7 Salary scope) and may still differ.
+PAYROLL = {"salary_payable", "total_payables"}
 Q06, E02 = "/api/simple-reports/sites/money-snapshot", "/api/expense-reports/by-site"
 
 

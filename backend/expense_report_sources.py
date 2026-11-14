@@ -3,7 +3,7 @@ from financial_report_common import complete, scoped, period_bounds
 from status_salary import salary_components
 from status_commission import commission_components
 from supplier_settlement import money
-from deps import get_payable_party_types
+from deps import db, get_payable_party_types
 from expense_interest_rows import interest_rows
 from payment_mirrors import CASH_MIRROR_MODULES as PAYMENT_MIRRORS
 
@@ -49,8 +49,10 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         if not any(p.get("source_expense_id") == e["id"] for p in payments):
             cash.append(r)
     salary = await salary_components(user["company_id"], start or "0001-01-01", end, list(names), user)
-    salary_docs = {s["id"]: s for s in await complete("salary_slips", {"company_id": user["company_id"],
-        "id": {"$in": [s["id"] for s in salary["rows"] if s["source"] == "Salary earned"]}})}
+    # Only party/checked fields of slips whose permitted share is already in salary rows.
+    salary_docs = {s["id"]: s for s in await db.salary_slips.find({"company_id": user["company_id"],
+        "id": {"$in": [s["id"] for s in salary["rows"] if s["source"] == "Salary earned"]}},
+        {"_id": 0, "id": 1, "party_id": 1, "checked_status": 1}).to_list(None)}
     for s in salary["rows"]:
         rows.append({**s, "source_id": s["id"], "source_type": "salary_slip" if s["source"] == "Salary earned" else "salary_payment",
             "family": "salary", "ref": s["category"], "party_id": salary_docs.get(s["id"], {}).get("party_id"),

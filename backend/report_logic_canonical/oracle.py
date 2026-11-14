@@ -353,7 +353,7 @@ async def canonical_salary(
 ) -> Tuple[float, dict]:
     """V2 accrued gross payroll cost; explicitly preserved legacy cash basis."""
     from staff_financials import salary_cost_total
-    total, definition = await salary_cost_total(company_id, date_from, date_to, site_ids)
+    total, definition = await salary_cost_total(company_id, date_from, date_to, site_ids, share=True)
     return total, {"function": "canonical_salary", **definition}
 
 

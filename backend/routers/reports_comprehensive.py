@@ -643,23 +643,13 @@ async def consumption_analysis(period: str = "month", from_date: str = None, to_
 
 
 @router.get("/inventory/transfer-register")
-async def transfer_register(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 17: Stock Transfer Register"""
-    cid = user["company_id"]
+async def transfer_register(period: str = "month", from_date: str = None, to_date: str = None, site_id: str = None,
+                            user: dict = Depends(get_current_user)):
+    """Report 17: native site-to-site transfer register (same dated source positions as Site Transfer T06)."""
+    from transfer_report_views import transfer_view
     sd, ed = get_date_range(period, from_date, to_date)
-    transfers = await db.stock_transfers.find({"company_id": cid, **_date_filter("transfer_date", sd, ed)}, {"_id": 0}).to_list(None)
-    sm = await _site_map(cid)
-
-    total = sum(t.get("total_amount", 0) for t in transfers)
-    return {
-        "report_name": "Stock Transfer Register",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_transfers": len(transfers), "total_amount": total},
-            "register": [{"date": t.get("transfer_date"), "from_site": sm.get(t.get("from_site_id"), {}).get("name", ""), "to_site": sm.get(t.get("to_site_id"), {}).get("name", ""), "amount": t.get("total_amount", 0), "items": len(t.get("items", []))} for t in transfers],
-            "insights": [f"{len(transfers)} transfers worth ₹{total:,.0f}"]
-        }
-    }
+    return await transfer_view("register", user, {"date_from": sd.isoformat()[:10], "date_to": ed.isoformat()[:10],
+                                                  "site_ids": site_id, "days_threshold": 3})
 
 
 @router.get("/inventory/reorder-analysis")

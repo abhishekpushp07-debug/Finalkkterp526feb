@@ -1,0 +1,44 @@
+{
+  "summary": "Batch 3 FRONTEND-ONLY read-only UI check on FU1750 (no data written). Ran Playwright at 1920x800 and 390x844 as owner 9017532522 and site_a_viewer 9017532602. ALL expected numbers match: site cards (Site A / Site B / OFFICE / grand total -₹19,442.89), drills (Transfer Net ₹6,095.34 with 4 ST rows, Income from Source ₹152.00 including 'Recognised other income' ₹150.00, Bill Value ₹2,904.70), L02 (no longer blank), J25/J26/J27, Q07/Q09 (labour due ₹70)/Q10, R03 Site A/B, and viewer scope (only Site A card, only Site A rows in the drill). No console errors and no blank pages. The J26 Excel export downloaded projects_site-performance_2026-11-14.xlsx. Found 1 functional mobile bug (the Amount column in the drill modal is clipped and can't be scrolled to at 390px) and several display/format bugs (counts shown as ₹, paise lost in L02/Q09, mixed ₹ formatting).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CompanyReportPage PartBDrillModal (mobile 390px)", "issue": "Drill table AMOUNT column is cut off and can't be reached. The AMOUNT th right edge is at 440px but the table is 390px wide, and its overflow-x:auto wrapper has scrollWidth == clientWidth (390), so horizontal scroll does nothing. The amount values (₹485.34 etc.) and the grand total amount can't be read on mobile. Only the header total (₹6,095.34) is visible.", "selector": "PartBDrillModal <table style={{width:'100%'}}> (CompanyReportPage.js ~line 1530)", "priority": "HIGH"},
+      {"component": "SimpleReports Q10 Site Unchecked Control", "issue": "Count columns are shown as money: Bills '₹7' and Total '₹85' for Site A, '₹3'/'₹19' for Site B. Root cause: ReportTable moneyKeys (SimpleReportsPage.js line 56) includes 'bills' and 'total', which are counts in this report. Challans/Payments/Inventory show correctly as plain numbers.", "selector": "[data-testid=report-table]", "priority": "MEDIUM"},
+      {"component": "ReportsCenter J26 Site Performance / J25 Project Overview summary tiles", "issue": "Counts are shown as currency: J26 'TOTAL SITES ₹4.00' and J25 'TOTAL PROJECTS ₹2.00'. J27 'SALARY 2,500.19' and 'INTEREST 3,607.91' tiles have no ₹ sign, while the other tiles do.", "selector": "[data-testid^=summary-card-]", "priority": "MEDIUM"},
+      {"component": "L02 Site-wise P&L (/reports/old) and Q09 Site Due Snapshot", "issue": "Paise are rounded off. The global formatCurrency in services/api.js uses maximumFractionDigits:0, so L02 shows ₹1,152 / ₹24,204 / -₹23,052 instead of ₹1,152.00 / ₹24,203.80 / -₹23,051.80 (rows also show ₹2,905 and ₹7,000, which should be ₹2,904.70 and ₹7,000.27). The underlying values are correct; only the display rounds. Q09 has the same issue and also shows mixed formats: suppliers/labour/subcontract/total have ₹ while other_due, payable_now (260), held_retention (120) and unapplied_advance (260) are plain numbers because they are missing from moneyKeys.", "selector": "[data-testid=site-profit-total-cost], [data-testid=report-table]", "priority": "MEDIUM"},
+      {"component": "SourcePositionReport (Q07 Other Cost Breakdown)", "issue": "All 4 accordion summaries are labelled just 'Source'. The summary label fallback chain doesn't use row.kind (e.g. 'FD principal loss', 'P2 commission'), so you have to open each one to see what it is.", "selector": "[data-testid=source-other-cost-breakdown-section] summary", "priority": "LOW"},
+      {"component": "L02 export", "issue": "Site-wise P&L has no Excel/PDF export button. canExport in ReportsPage.js line 375 excludes 'site-profit'. This may be by design, but the review asked for export parity.", "selector": "[data-testid=export-excel-btn]", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Site viewer (9017532602) /company-report", "issue": "Needs a check, may be intended: salary earned shows ₹0.00 (hidden, as documented), but 'Salary paid ₹120.00' and 'Salary basis difference -₹120.00' still appear (the owner sees ₹968.04 paid for Site A). Partial salary data is visible to the single-site viewer. Please confirm this is intended or hide it the same way.", "affected_selectors": ["[data-testid=current-status-modal]"]}
+    ],
+    "design_issues": [
+      {"screen": "Current Status modal", "issues": ["The 'All Sites' placeholder in the Site Filter is very low contrast (pale text on a teal input).", "At 390px, Net Status '-₹19,442.89' wraps with the minus sign alone on its own line.", "At 390px, the sticky filter header takes about 40% of the modal height, so little room is left for scrolling the cards."]},
+      {"screen": "PartBDrillModal", "issues": ["The search input placeholder on the orange/green header is barely visible.", "The Income from Source drill 'SOURCE' column is empty for all rows."]},
+      {"screen": "J26/J27/Q09 tables", "issues": ["Raw site UUID 'SITE ID' columns take up a lot of width.", "Table numbers mix formats (2,904.7 without the trailing zero, 1,470.1, plain numbers next to ₹ values)."]},
+      {"screen": "Simple Reports section view", "issues": ["Two stacked back-arrow buttons (shell header and section header)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "HIGH: Fix PartBDrillModal table overflow on mobile so the AMOUNT column can be scrolled to or read at 390px (e.g. give the table minWidth:'max-content' or a fixed min-width inside its overflow-x:auto wrapper, or stack the columns).",
+    "Q10 Site Unchecked Control: don't format the count columns 'bills' and 'total' as currency (use per-report money column metadata instead of the global moneyKeys set).",
+    "J25/J26 summary cards: show counts (total_sites, total_projects) as plain numbers. Add ₹ to the J27 salary/interest tiles.",
+    "Show paise on L02 and Q09 as the review requires (use a 2-decimal currency formatter for these reports), and format all Q09 money columns consistently.",
+    "SourcePositionReport: use row.kind in the summary label for Other Cost Breakdown.",
+    "Confirm whether single-site viewers should see Salary paid ₹120 when salary earned is hidden."
+  ],
+  "critical_code_review_comments": [
+    "services/api.js formatCurrency is hard-coded to 0 decimals and is used by ReportsPage and SimpleReportsPage, which conflicts with the 'amounts show paise' requirement.",
+    "SimpleReportsPage ReportTable decides money columns from a global key set (moneyKeys), so it formats 'bills'/'total' wrongly for count-type reports. Prefer column-type metadata from the backend.",
+    "CompanyReportPage.js is >2600 lines and should be split (PartBDrillModal, MetricGrid, print template). PartBDrillModal has no data-testids or role=dialog, which makes it hard to test (I used text selectors).",
+    "A CompanyReportPage.js.bak file is left in src/pages."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "Numbers: 100% of expected values matched (about 70 values checked). Screens: 9/9 rendered with 0 console errors. Mobile: 1 HIGH layout bug in the drill modal."},
+  "seed_data_creation": "None. Read-only on the FU1750 fixture.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "FU1750 owner 9017532522 and site_a_viewer 9017532602 (login rate limit ~9s). Site A id 784cea58-f95f-4a1a-9ecb-b02c01269803, Site B 773bec4c-..., OFFICE 6d725437-..., Full175 Office 043c81f8-... (all-zero 4th card). Site card selectors: [data-testid=company-site-<id>-<field>] and -value. Drill modal has no testids; close it with Escape. Simple reports: section-sites -> report-cost-split / report-due-snapshot / report-unchecked-control. Q07 uses SourcePositionReport <details> under [data-testid=source-sites-section]. Advanced: section-card-projects -> report-card-25/26/27, dates via report-filter-from-date/to-date and report-filter-apply. R03: source-report-selection-trigger, then the dropdown, source-report-from/to/apply, values in source-report-purchase_cost/closing_stock_value/fuel_allocation. Retest: mobile drill AMOUNT column, Q10 count formatting, J25/J26 count tiles, L02/Q09 paise."
+}

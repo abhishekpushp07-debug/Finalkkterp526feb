@@ -1,4 +1,4 @@
-"""Batch3 · J25/J26/J27 Excel exports carry exactly the on-screen JSON rows and totals (FU1750 owner, GET-only)."""
+"""Batch3 · J25/J26/J27 + L02 Excel/PDF exports carry exactly the on-screen JSON rows and totals (FU1750 owner, GET-only)."""
 import io
 import json
 import sys
@@ -60,6 +60,40 @@ def main():
                 got = next((row.get("value") for row in summary if row.get("field") == col), None)
                 if got is None or abs(value - float(got)) > 0.005:
                     failures.append(f"{slug} {params} summary {col}: screen {value} export {got}")
+    # L02 Site-wise P&L: new Excel/PDF export = the exact on-screen payload, for owner and a single-site viewer.
+    for actor, phone in (("owner", "9017532522"), ("site_a_viewer", "9017532602")):
+        sess = s if actor == "owner" else login_session("FU1750", phone)
+        for params in ({"from_date": "2000-01-01", "to_date": TODAY}, {"from_date": "2026-07-01", "to_date": "2026-09-30"}):
+            js = sess.get(f"{BASE_URL}/api/reports/site-profit", params=params, timeout=180).json()
+            r = sess.get(f"{BASE_URL}/api/reports/export/excel", params={"report_type": "site-profit", **params}, timeout=180)
+            pdf = sess.get(f"{BASE_URL}/api/reports/export/pdf", params={"report_type": "site-profit", **params}, timeout=180)
+            checks += 2
+            if actor != "owner":
+                # Viewers have no reports.export permission (same as every other report export) -> refused, no file.
+                if r.status_code != 403 or pdf.status_code != 403:
+                    failures.append(f"L02 {actor} export expected 403, got excel {r.status_code} pdf {pdf.status_code}")
+                continue
+            if pdf.status_code != 200 or not pdf.content.startswith(b"%PDF"):
+                failures.append(f"L02 {actor} {params} PDF HTTP {pdf.status_code}")
+            if r.status_code != 200:
+                failures.append(f"L02 {actor} {params} excel HTTP {r.status_code}")
+                continue
+            sheet = tables(openpyxl.load_workbook(io.BytesIO(r.content)))
+            rows = sheet.get("Sites", [])
+            if [x.get("site_id") for x in rows] != [x["site_id"] for x in js["sites"]]:
+                failures.append(f"L02 {actor} {params}: exported sites {[x.get('site_name') for x in rows]} vs screen {[x['site_name'] for x in js['sites']]}")
+                continue
+            for exp, got in zip(js["sites"], rows):
+                for col, value in exp.items():
+                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                        checks += 1
+                        if abs(value - float(got.get(col) or 0)) > 0.005:
+                            failures.append(f"L02 {actor} {params} {exp['site_name']} {col}: screen {value} export {got.get(col)}")
+            head = {row.get("field"): row.get("value") for row in sheet.get("Report", [])}
+            for col in ("total_cost", "total_receipts", "total_revenue", "total_profit"):
+                checks += 1
+                if head.get(col) is None or abs(js[col] - float(head[col])) > 0.005:
+                    failures.append(f"L02 {actor} {params} {col}: screen {js[col]} export {head.get(col)}")
     json.dump({"checks": checks, "failures": failures}, open('/app/test_reports/batch3/exports_tie.json', 'w'), indent=1)
     print("checks", checks, "failures", len(failures))
     for f in failures:

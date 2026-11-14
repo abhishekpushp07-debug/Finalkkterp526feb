@@ -5,6 +5,7 @@ from financial_report_common import complete, scoped, period_bounds, inside
 from material_report_sources import ids
 from supplier_settlement import money
 from reconciliation_proof import balance_proof
+from transaction_queries import site_scope
 
 
 async def transfer_sources(user, filters):
@@ -12,6 +13,7 @@ async def transfer_sources(user, filters):
     end, _ = period_bounds(start, filters.get("date_to"))
     scope = scoped(user, filters.get("site_ids") or filters.get("sites"))
     selected = scope.get("site_id", {}).get("$in", [])
+    allowed = site_scope(user).get("site_id", {}).get("$in")
     query = {"company_id": user["company_id"], "transfer_date": {"$lte": end}}
     if selected:
         query["$or"] = [{"source_site_id": {"$in": selected}}, {"destination_site_id": {"$in": selected}}]
@@ -75,8 +77,9 @@ async def transfer_sources(user, filters):
         has_settlement = any(r["kind"] != "transfer_out" and r["quantity"] > 0 for r in ledger)
         age = (date.fromisoformat(end) - date.fromisoformat(min(r["date"] for r in outgoing))).days if outgoing else None
         status = "history_unavailable" if gaps else "partially_received" if has_pending and has_settlement else "dispatched" if has_pending else "received" if outgoing else doc.get("status", "requested")
-        source_name = doc.get("source_site_name", "Source site") if not selected or doc.get("source_site_id") in selected else "Restricted site"
-        dest_name = doc.get("destination_site_name", "Destination site") if not selected or doc.get("destination_site_id") in selected else "Restricted site"
+        # A site filter narrows rows; only sites outside the actor's own access are masked.
+        source_name = doc.get("source_site_name", "Source site") if allowed is None or doc.get("source_site_id") in allowed else "Restricted site"
+        dest_name = doc.get("destination_site_name", "Destination site") if allowed is None or doc.get("destination_site_id") in allowed else "Restricted site"
         row = {"source_id": doc["id"], "source_type": "transfer", "transfer_no": doc.get("transfer_no", ""),
             "date": doc["transfer_date"], "from": source_name, "to": dest_name,
             "source_site_id": doc.get("source_site_id"), "destination_site_id": doc.get("destination_site_id"),

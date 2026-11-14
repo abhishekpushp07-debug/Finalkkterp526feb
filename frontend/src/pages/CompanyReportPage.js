@@ -1523,15 +1523,16 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
           <div style={{ position:'relative',marginTop:10 }}>
             <Search style={{ position:'absolute',left:10,top:'50%',transform:'translateY(-50%)',width:13,height:13,color:'rgba(255,255,255,0.5)' }}/>
             <input value={search} onChange={e=>setSearch(e.target.value)}
-              placeholder="Search entries..."
-              style={{ width:'100%',height:34,paddingLeft:30,paddingRight:12,fontSize:12,background:'rgba(255,255,255,0.12)',border:'1px solid rgba(255,255,255,0.2)',borderRadius:8,color:'#fff',outline:'none',boxSizing:'border-box' }}
+              placeholder="Search entries..." data-testid="partb-drill-search"
+              className="placeholder:text-white/80"
+              style={{ width:'100%',height:34,paddingLeft:30,paddingRight:12,fontSize:12,background:'rgba(15,23,42,0.18)',border:'1px solid rgba(255,255,255,0.35)',borderRadius:8,color:'#fff',outline:'none',boxSizing:'border-box' }}
             />
           </div>
           <div style={{ width:36,height:4,borderRadius:2,background:'rgba(255,255,255,0.25)',margin:'12px auto 0' }}/>
         </div>
 
         {/* Table */}
-        <div style={{ flex:1,overflowY:'auto' }}>
+        <div style={{ flex:1,minHeight:0,minWidth:0,overflow:'auto',WebkitOverflowScrolling:'touch' }} data-testid="partb-drill-scroll">
           {loading ? (
             <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
               <Loader2 style={{ width:28,height:28,color:fc.accent,animation:'spin 1s linear infinite' }}/>
@@ -1541,7 +1542,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
               {search ? `No entries matching "${search}"` : 'No transactions found for this period'}
             </div>
           ) : (
-            <table style={{ width:'100%',borderCollapse:'collapse',fontSize:11 }}>
+            <table style={{ width:'100%',minWidth:Math.max(360,(meta.columns||[]).length*96),borderCollapse:'collapse',fontSize:11 }} data-testid="partb-drill-table">
               <thead>
                 <tr style={{ background:`rgba(${fc.shadow},0.06)`,position:'sticky',top:0 }}>
                   {(meta.columns||[]).map((col,i)=>(
@@ -1569,7 +1570,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                       const isStatus = col === 'status';
                       return (
                         <td key={ci} style={{ padding:'9px 12px', textAlign:isMoney?'right':'left', whiteSpace: isMoney?'nowrap':'normal' }}>
-                          {col === 'source' ? <SourceRecordLink type={row.source_type} id={row.source_id} testId={`reference-source-${field}-${ri}`} /> : isMoney ? (
+                          {col === 'source' && row.source_type ? <SourceRecordLink type={row.source_type} id={row.source_id} testId={`reference-source-${field}-${ri}`} /> : isMoney ? (
                             <span data-testid={`reference-amount-${field}-${ri}`} style={{ fontWeight:700,color: val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{val == null ? 'Not available' : formatCurrency(val)}</span>
                           ) : isStatus ? (
                             <span style={{ fontSize:8,fontWeight:800,padding:'2px 8px',borderRadius:20,
@@ -2460,9 +2461,13 @@ const CompanyReportPage = () => {
                     </button>
                   </div>
                   
-                  {/* Advanced Filters inside modal header - Same as main page */}
+                </div>
+
+                {/* Modal Content - Scrollable */}
+                <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', WebkitOverflowScrolling: 'touch' }}>
+                  <div data-testid="company-modal-filters" style={{ background: 'linear-gradient(135deg, #0d9488 0%, #0891b2 100%)', borderRadius: 14, padding: 2, marginBottom: 16 }}>
+                  {/* Filters scroll with the cards so small screens keep room for them */}
                   <div style={{ 
-                    marginTop: 16, 
                     display: 'flex', 
                     flexWrap: 'wrap', 
                     gap: 10,
@@ -2480,6 +2485,8 @@ const CompanyReportPage = () => {
                         onChange={setFilterSites} 
                         placeholder="All Sites" 
                         allLabel="All Sites"
+                        className="bg-white rounded-md"
+                        data-testid="company-modal-site-select"
                       />
                     </div>
                     
@@ -2532,10 +2539,7 @@ const CompanyReportPage = () => {
                       Reset
                     </button>
                   </div>
-                </div>
-
-                {/* Modal Content - Scrollable */}
-                <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', WebkitOverflowScrolling: 'touch' }}>
+                  </div>
                   
                   {/* Grand Total Card */}
                   <FloatCard
@@ -2546,7 +2550,7 @@ const CompanyReportPage = () => {
                     <div style={{ padding: '20px' }}>
                       <div style={{ position: 'absolute', left: 0, top: 20, bottom: 20, width: 4, borderRadius: '0 4px 4px 0', background: 'linear-gradient(180deg,#14b8a6,#0891b2)' }} />
                       
-                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 18, paddingLeft: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18, paddingLeft: 10 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                           <div style={{
                             width: 42, height: 42, borderRadius: 11, flexShrink: 0,
@@ -2569,9 +2573,9 @@ const CompanyReportPage = () => {
                             background: gSt2>=0 ? '#f0fdf4' : '#fff1f2',
                             border: `1px solid ${gSt2>=0 ? '#bbf7d0' : '#fecdd3'}`,
                             boxShadow: `0 2px 8px rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.12)`,
-                            fontSize: 14, fontWeight: 900,
+                            fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap',
                             color: gSt2>=0 ? '#059669' : '#dc2626',
-                          }}>{formatCurrency(gSt2)}</div>
+                          }} data-testid="company-grand-net-status">{formatCurrency(gSt2)}</div>
                         </div>
                       </div>
 

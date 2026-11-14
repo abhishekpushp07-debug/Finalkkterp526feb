@@ -3,6 +3,7 @@ import { SourcePositionReport, downloadSourceReport } from '../components/report
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { useSite } from '../context/SiteContext';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
+import { formatReportMoney } from '../services/reportMoney';
 import { usePartyTypes } from '../hooks/useMasterTypes';
 import { 
   BarChart3, TrendingUp, TrendingDown, DollarSign, FileText, 
@@ -132,16 +133,16 @@ const ReportsPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="glass-card p-4 text-center bg-gradient-to-r from-sky-50 to-blue-50">
             <p className="text-xs text-slate-500 uppercase">Total Revenue</p>
-            <p className="text-xl font-bold text-sky-700" data-testid="site-profit-total-revenue">{formatCurrency(data.total_revenue)}</p>
+            <p className="text-xl font-bold text-sky-700" data-testid="site-profit-total-revenue">{formatReportMoney(data.total_revenue)}</p>
           </div>
           <div className="glass-card p-4 text-center bg-gradient-to-r from-red-50 to-pink-50">
             <p className="text-xs text-slate-500 uppercase">Total Cost</p>
-            <p className="text-xl font-bold text-red-700" data-testid="site-profit-total-cost">{formatCurrency(data.total_cost)}</p>
+            <p className="text-xl font-bold text-red-700" data-testid="site-profit-total-cost">{formatReportMoney(data.total_cost)}</p>
           </div>
           <div className="glass-card p-4 text-center bg-gradient-to-r from-emerald-50 to-green-50">
             <p className="text-xs text-slate-500 uppercase">Net Profit</p>
             <p data-testid="site-profit-total-profit" className={`text-xl font-bold ${data.total_profit >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
-              {formatCurrency(data.total_profit)}
+              {formatReportMoney(data.total_profit)}
             </p>
           </div>
         </div>
@@ -155,11 +156,11 @@ const ReportsPage = () => {
                   <tr key={s.site_id} data-testid={`site-profit-row-${s.site_id}`} className={s.profit < 0 ? 'bg-red-50/50' : ''}>
                     <td className="font-medium text-slate-800">{s.site_name}</td>
                     <td className="text-sm text-slate-600">{s.project_name || '-'}</td>
-                    <td className="text-right">{formatCurrency(s.total_bills)}</td>
-                    <td className="text-right">{formatCurrency(s.other_cost)}</td>
-                    <td className="text-right font-medium text-red-600">{formatCurrency(s.total_cost)}</td>
-                    <td className="text-right font-medium text-sky-600">{formatCurrency(s.total_revenue)}</td>
-                    <td className={`text-right font-bold ${s.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{formatCurrency(s.profit)}</td>
+                    <td className="text-right">{formatReportMoney(s.total_bills)}</td>
+                    <td className="text-right">{formatReportMoney(s.other_cost)}</td>
+                    <td className="text-right font-medium text-red-600">{formatReportMoney(s.total_cost)}</td>
+                    <td className="text-right font-medium text-sky-600">{formatReportMoney(s.total_revenue)}</td>
+                    <td className={`text-right font-bold ${s.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{formatReportMoney(s.profit)}</td>
                     <td className="text-right">{s.margin}%</td>
                   </tr>
                 ))}
@@ -372,7 +373,7 @@ const ReportsPage = () => {
   const needsDateFilter = !['checking-summary'].includes(activeReport);
   const needsSiteFilter = !['checking-summary', 'bank-book', 'party-outstanding'].includes(activeReport);
   const needsPartyTypeFilter = ['dues-summary', 'party-outstanding'].includes(activeReport);
-  const canExport = ['bill-register', 'payment-register', 'dues-summary', 'party-outstanding'].includes(activeReport);
+  const canExport = ['bill-register', 'payment-register', 'dues-summary', 'party-outstanding', 'site-profit'].includes(activeReport);
 
   const handleExport = async () => {
     try {

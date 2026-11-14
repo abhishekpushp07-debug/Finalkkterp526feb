@@ -17,6 +17,16 @@ def salary_scope(user, requested=None, field="site_costs"):
     return {"$and": clauses} if clauses else {}
 
 
+def restricted_salary_sites(user):
+    return user.get("assigned_site_ids") if user and not (user.get("is_owner") or user.get("is_admin")) else None
+
+
+def salary_share_scope(user, field="site_costs"):
+    """Site aggregates may count a mixed-site slip, but only its permitted sites' shares."""
+    allowed = restricted_salary_sites(user)
+    return {f"{field}.site_id": {"$in": allowed}} if allowed else {}
+
+
 def assert_salary_record(user, slip, field="site_costs"):
     allowed = user.get("assigned_site_ids") if not (user.get("is_owner") or user.get("is_admin")) else None
     if allowed:
@@ -43,9 +53,9 @@ async def validate_staff_allocations(user, allocations):
         raise HTTPException(400, "Allocation site not found in this company")
 
 
-def salary_payment_pipeline(user, query, requested=None):
+def salary_payment_pipeline(user, query, requested=None, share=False):
     """Visibility follows the real parent slip, not a copied primary site."""
-    scope = salary_scope(user, requested)
+    scope = salary_share_scope(user) if share else salary_scope(user, requested)
     if not scope:
         return [{"$match": {**query, "company_id": user["company_id"]}}]
     return [

@@ -448,13 +448,13 @@ async def detailed_other_income(
 
 
 # ── 9. SITE TRANSFERS (maps to Site Transfers sidebar module) ─────────────────
-# Canonical: site_transfers_v2.transfer_date, total_amount; from/to site
+# Native dated transfer positions (same source as Site Transfer T06), scoped to the actor's sites.
 @router.get("/site-transfers")
 async def detailed_site_transfers(
     source_sites: Optional[str] = None,       # from-site filter
     dest_sites:   Optional[str] = None,        # to-site filter
     any_sites:    Optional[str] = None,        # any site (from or to)
-    statuses:     Optional[str] = None,        # pending,approved,completed,rejected
+    statuses:     Optional[str] = None,        # pending,in_transit,completed,cancelled
     date_from:    Optional[str] = None,
     date_to:      Optional[str] = None,
     amount_min:   Optional[float] = None,
@@ -463,28 +463,12 @@ async def detailed_site_transfers(
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    if pm(source_sites): q["source_site_id"]      = {"$in": pm(source_sites)}
-    if pm(dest_sites):   q["destination_site_id"] = {"$in": pm(dest_sites)}
-    if pm(any_sites) and not pm(source_sites) and not pm(dest_sites):
-        q["$or"] = [{"source_site_id": {"$in": pm(any_sites)}},
-                    {"destination_site_id": {"$in": pm(any_sites)}}]
-    if pm(statuses):     q["status"] = {"$in": pm(statuses)}
-    date_q(q, "transfer_date", date_from, date_to)
-    if amount_min is not None: q.setdefault("total_amount", {})["$gte"] = amount_min
-    if amount_max is not None: q.setdefault("total_amount", {})["$lte"] = amount_max
-    if keyword: q["$or"] = [{"transfer_no": {"$regex": keyword, "$options": "i"}}]
-
-    site_map = await build_site_map(cid)
-    total = await db.site_transfers_v2.count_documents(q)
-    docs  = await db.site_transfers_v2.find(q, {"_id": 0}).sort("transfer_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    for d in docs:
-        d["source_site_name"]      = site_map.get(d.get("source_site_id",""), "—")
-        d["destination_site_name"] = site_map.get(d.get("destination_site_id",""), "—")
-    grand = await _summary_amount(q, db.site_transfers_v2, "total_amount")
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": grand, "count": total}}
+    from transfer_report_views import transfer_view
+    from financial_report_common import detailed
+    payload = await transfer_view("register", user, {"source_sites": source_sites, "dest_sites": dest_sites,
+        "site_ids": any_sites, "statuses": statuses, "date_from": date_from, "date_to": date_to, "amount_min": amount_min,
+        "amount_max": amount_max, "keyword": keyword, "days_threshold": 3})
+    return detailed(payload, page, limit)
 
 
 # ── 10. P2 DEALS (maps to P2 module) ─────────────────────────────────────────

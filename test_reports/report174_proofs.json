@@ -2,176 +2,176 @@
   "timings_25": {
     "N01": {
       "path": "/api/inventory-reports/valuation",
-      "p50_ms": 74.44,
-      "p95_ms": 77.01,
-      "payload_bytes": 7009,
+      "p50_ms": 104.61,
+      "p95_ms": 108.62,
+      "payload_bytes": 7109,
       "proof_source_ids_count": 5
     },
     "N02": {
       "path": "/api/inventory-reports/movement",
-      "p50_ms": 127.13,
-      "p95_ms": 131.26,
-      "payload_bytes": 439428,
+      "p50_ms": 163.02,
+      "p95_ms": 163.1,
+      "payload_bytes": 446028,
       "proof_source_ids_count": 330
     },
     "N03": {
       "path": "/api/inventory-reports/low-stock",
-      "p50_ms": 94.72,
-      "p95_ms": 108.17,
-      "payload_bytes": 147440,
+      "p50_ms": 108.74,
+      "p95_ms": 113.55,
+      "payload_bytes": 150660,
       "proof_source_ids_count": 161
     },
     "N04": {
       "path": "/api/inventory-reports/by-item",
-      "p50_ms": 86.56,
-      "p95_ms": 91.2,
-      "payload_bytes": 149542,
+      "p50_ms": 121.45,
+      "p95_ms": 124.41,
+      "payload_bytes": 155461,
       "proof_source_ids_count": 161
     },
     "N05": {
       "path": "/api/inventory-reports/by-site",
-      "p50_ms": 65.85,
-      "p95_ms": 75.01,
-      "payload_bytes": 13869,
+      "p50_ms": 103.73,
+      "p95_ms": 108.45,
+      "payload_bytes": 15161,
       "proof_source_ids_count": 12
     },
     "N06": {
       "path": "/api/inventory-reports/rate-history",
-      "p50_ms": 90.12,
-      "p95_ms": 102.53,
-      "payload_bytes": 123642,
+      "p50_ms": 133.31,
+      "p95_ms": 164.45,
+      "payload_bytes": 125262,
       "proof_source_ids_count": 330
     },
     "N07": {
       "path": "/api/inventory-reports/supplier-purchase",
-      "p50_ms": 95.55,
-      "p95_ms": 97.4,
-      "payload_bytes": 120735,
+      "p50_ms": 110.5,
+      "p95_ms": 110.79,
+      "payload_bytes": 122355,
       "proof_source_ids_count": 330
     },
     "N08": {
       "path": "/api/inventory-reports/consumption",
-      "p50_ms": 75.67,
-      "p95_ms": 75.75,
-      "payload_bytes": 79704,
+      "p50_ms": 105.29,
+      "p95_ms": 121.23,
+      "payload_bytes": 80564,
       "proof_source_ids_count": 330
     },
     "N09": {
       "path": "/api/inventory-reports/dead-stock",
-      "p50_ms": 97.58,
-      "p95_ms": 110.96,
-      "payload_bytes": 290859,
+      "p50_ms": 131.85,
+      "p95_ms": 260.02,
+      "payload_bytes": 297279,
       "proof_source_ids_count": 321
     },
     "N10": {
       "path": "/api/inventory-reports/transfers",
-      "p50_ms": 87.5,
-      "p95_ms": 87.9,
-      "payload_bytes": 211011,
+      "p50_ms": 148.12,
+      "p95_ms": 185.15,
+      "payload_bytes": 211079,
       "proof_source_ids_count": 161
     },
     "T01": {
       "path": "/api/site-transfer-reports/summary",
-      "p50_ms": 99.77,
-      "p95_ms": 104.88,
-      "payload_bytes": 211010,
+      "p50_ms": 118.57,
+      "p95_ms": 136.08,
+      "payload_bytes": 211078,
       "proof_source_ids_count": 161
     },
     "T02": {
       "path": "/api/site-transfer-reports/in-transit",
-      "p50_ms": 76.3,
-      "p95_ms": 87.36,
-      "payload_bytes": 10037,
+      "p50_ms": 99.21,
+      "p95_ms": 100.24,
+      "payload_bytes": 10101,
       "proof_source_ids_count": 5
     },
     "T03": {
       "path": "/api/site-transfer-reports/by-source",
-      "p50_ms": 96.21,
-      "p95_ms": 97.74,
-      "payload_bytes": 160104,
+      "p50_ms": 111.98,
+      "p95_ms": 115.04,
+      "payload_bytes": 160346,
       "proof_source_ids_count": 161
     },
     "T04": {
       "path": "/api/site-transfer-reports/by-destination",
-      "p50_ms": 84.71,
-      "p95_ms": 86.48,
-      "payload_bytes": 160109,
+      "p50_ms": 108.87,
+      "p95_ms": 111.33,
+      "payload_bytes": 160363,
       "proof_source_ids_count": 161
     },
     "T05": {
       "path": "/api/site-transfer-reports/by-item",
-      "p50_ms": 91.15,
-      "p95_ms": 99.89,
-      "payload_bytes": 161058,
+      "p50_ms": 115.28,
+      "p95_ms": 127.47,
+      "payload_bytes": 161126,
       "proof_source_ids_count": 161
     },
     "T06": {
       "path": "/api/site-transfer-reports/register",
-      "p50_ms": 92.54,
-      "p95_ms": 93.4,
-      "payload_bytes": 211011,
+      "p50_ms": 120.3,
+      "p95_ms": 129.13,
+      "payload_bytes": 211079,
       "proof_source_ids_count": 161
     },
     "T07": {
       "path": "/api/site-transfer-reports/value-impact",
-      "p50_ms": 83.57,
-      "p95_ms": 87.7,
-      "payload_bytes": 160363,
+      "p50_ms": 116.46,
+      "p95_ms": 142.82,
+      "payload_bytes": 160729,
       "proof_source_ids_count": 161
     },
     "T08": {
       "path": "/api/site-transfer-reports/warehouse-movement",
-      "p50_ms": 80.55,
-      "p95_ms": 88.88,
-      "payload_bytes": 160113,
+      "p50_ms": 111.96,
+      "p95_ms": 129.11,
+      "payload_bytes": 160243,
       "proof_source_ids_count": 161
     },
     "T09": {
       "path": "/api/site-transfer-reports/delayed-receipts",
-      "p50_ms": 70.09,
-      "p95_ms": 70.65,
-      "payload_bytes": 10047,
+      "p50_ms": 99.89,
+      "p95_ms": 101.79,
+      "payload_bytes": 10111,
       "proof_source_ids_count": 5
     },
     "T10": {
       "path": "/api/site-transfer-reports/exceptions",
-      "p50_ms": 92.39,
-      "p95_ms": 97.92,
-      "payload_bytes": 159767,
+      "p50_ms": 126.43,
+      "p95_ms": 169.57,
+      "payload_bytes": 159835,
       "proof_source_ids_count": 161
     },
     "Z01": {
       "path": "/api/roznamcha-reports/wallet-balances",
-      "p50_ms": 65.12,
-      "p95_ms": 71.68,
+      "p50_ms": 92.85,
+      "p95_ms": 94.97,
       "payload_bytes": 13868,
       "proof_source_ids_count": 24
     },
     "Z02": {
       "path": "/api/roznamcha-reports/transfers-summary",
-      "p50_ms": 69.05,
-      "p95_ms": 69.16,
+      "p50_ms": 90.39,
+      "p95_ms": 106.0,
       "payload_bytes": 11108,
       "proof_source_ids_count": 24
     },
     "Z03": {
       "path": "/api/roznamcha-reports/site-expenses",
-      "p50_ms": 65.78,
-      "p95_ms": 69.99,
+      "p50_ms": 95.03,
+      "p95_ms": 95.72,
       "payload_bytes": 6621,
       "proof_source_ids_count": 24
     },
     "Z04": {
       "path": "/api/roznamcha-reports/staff-expenses",
-      "p50_ms": 65.18,
-      "p95_ms": 66.24,
+      "p50_ms": 89.74,
+      "p95_ms": 90.43,
       "payload_bytes": 5634,
       "proof_source_ids_count": 24
     },
     "Z05": {
       "path": "/api/roznamcha-reports/pending-expenses",
-      "p50_ms": 68.92,
-      "p95_ms": 83.72,
+      "p50_ms": 91.2,
+      "p95_ms": 92.9,
       "payload_bytes": 6624,
       "proof_source_ids_count": 24
     }

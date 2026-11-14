@@ -180,6 +180,9 @@ async def report_challan_register(site_id: Optional[str] = None, from_date: Opti
 
 @router.get("/reports/export/excel")
 async def export_report_excel(report_type: str = Query(...), site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    if report_type == "site-profit":
+        from access_control.report_export import export_payload
+        return export_payload(await report_site_profit(from_date=from_date, to_date=to_date, user=user), report_type, "excel")
     if report_type in ("dues-summary", "party-outstanding"):
         from access_control.report_export import export_payload
         handler = report_dues_summary if report_type == "dues-summary" else report_party_outstanding
@@ -235,6 +238,9 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
 
 @router.get("/reports/export/pdf")
 async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    if report_type == "site-profit":
+        from access_control.report_export import export_payload
+        return export_payload(await report_site_profit(from_date=from_date, to_date=to_date, user=user), report_type, "pdf")
     if report_type in ("dues-summary", "party-outstanding"):
         from access_control.report_export import export_payload
         handler = report_dues_summary if report_type == "dues-summary" else report_party_outstanding

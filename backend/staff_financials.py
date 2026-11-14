@@ -2,16 +2,19 @@
 
 from deps import db
 from supplier_settlement import money
-from access_control.salary_scope import salary_scope
+from access_control.salary_scope import salary_scope, salary_share_scope, restricted_salary_sites
 
 
-async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None, user=None):
-    # Whole-record visibility must match payroll lists, including mixed-site slips.
-    # Attribution filters alone do not authorize a restricted source.
+async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None, user=None, share=False):
+    # Payroll lists need whole-record visibility; site aggregates (share=True) count
+    # only the permitted sites' shares of a mixed-site slip.
     from access_control.report_reader import report_context
     context = report_context.get()
     user = user or ((context or {}).get("user"))
-    visibility = salary_scope(user) if user else {}
+    visibility = (salary_share_scope(user) if share else salary_scope(user)) if user else {}
+    allowed = restricted_salary_sites(user) if share else None
+    if allowed:
+        site_ids = [s for s in (site_ids or allowed) if s in allowed] or ["__no_permitted_site__"]
     match = {"company_id": company_id, "financial_contract_version": 2, **visibility}
     if staff_id:
         match["staff_id"] = staff_id

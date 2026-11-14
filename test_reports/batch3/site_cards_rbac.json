@@ -8,8 +8,10 @@
   },
   {
    "role": "site_a_viewer",
-   "check": "own card vs owner (non-payroll)",
-   "equal": true
+   "check": "own card vs owner (all fields incl. salary)",
+   "equal": true,
+   "salary_earned": 1470.1,
+   "salary_paid": 968.04
   },
   {
    "role": "site_a_viewer",
@@ -535,6 +537,11 @@
   },
   {
    "role": "site_a_viewer",
+   "check": "Q07 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "site_a_viewer",
    "check": "Q09 default",
    "http": 200,
    "expected": 200
@@ -553,15 +560,30 @@
   },
   {
    "role": "site_a_viewer",
+   "check": "J26 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "site_a_viewer",
    "check": "J27 default",
    "http": 200,
    "expected": 200
   },
   {
    "role": "site_a_viewer",
+   "check": "J27 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "site_a_viewer",
    "check": "L02 default",
    "http": 200,
    "expected": 200
+  },
+  {
+   "role": "site_a_viewer",
+   "check": "L02 own-site row vs owner (incl. salary)",
+   "equal": true
   },
   {
    "role": "site_a_viewer",
@@ -577,8 +599,10 @@
   },
   {
    "role": "site_b_viewer",
-   "check": "own card vs owner (non-payroll)",
-   "equal": true
+   "check": "own card vs owner (all fields incl. salary)",
+   "equal": true,
+   "salary_earned": 1030.09,
+   "salary_paid": 582.04
   },
   {
    "role": "site_b_viewer",
@@ -1104,6 +1128,11 @@
   },
   {
    "role": "site_b_viewer",
+   "check": "Q07 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "site_b_viewer",
    "check": "Q09 default",
    "http": 200,
    "expected": 200
@@ -1122,15 +1151,30 @@
   },
   {
    "role": "site_b_viewer",
+   "check": "J26 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "site_b_viewer",
    "check": "J27 default",
    "http": 200,
    "expected": 200
   },
   {
    "role": "site_b_viewer",
+   "check": "J27 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "site_b_viewer",
    "check": "L02 default",
    "http": 200,
    "expected": 200
+  },
+  {
+   "role": "site_b_viewer",
+   "check": "L02 own-site row vs owner (incl. salary)",
+   "equal": true
   },
   {
    "role": "site_b_viewer",
@@ -1146,8 +1190,10 @@
   },
   {
    "role": "read_only",
-   "check": "own card vs owner (non-payroll)",
-   "equal": true
+   "check": "own card vs owner (all fields incl. salary)",
+   "equal": true,
+   "salary_earned": 1470.1,
+   "salary_paid": 968.04
   },
   {
    "role": "read_only",
@@ -1673,6 +1719,11 @@
   },
   {
    "role": "read_only",
+   "check": "Q07 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "read_only",
    "check": "Q09 default",
    "http": 200,
    "expected": 200
@@ -1691,15 +1742,30 @@
   },
   {
    "role": "read_only",
+   "check": "J26 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "read_only",
    "check": "J27 default",
    "http": 200,
    "expected": 200
   },
   {
    "role": "read_only",
+   "check": "J27 own-site row vs owner (incl. salary)",
+   "equal": true
+  },
+  {
+   "role": "read_only",
    "check": "L02 default",
    "http": 200,
    "expected": 200
+  },
+  {
+   "role": "read_only",
+   "check": "L02 own-site row vs owner (incl. salary)",
+   "equal": true
   },
   {
    "role": "read_only",

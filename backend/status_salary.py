@@ -2,7 +2,7 @@
 from collections import defaultdict
 from fastapi import HTTPException
 from deps import db
-from access_control.salary_scope import salary_scope, salary_payment_pipeline
+from access_control.salary_scope import salary_share_scope, salary_payment_pipeline, restricted_salary_sites
 from payment_sources import allocate_salary_cost
 from supplier_settlement import money
 
@@ -16,14 +16,16 @@ async def bounded(cursor):
 
 async def salary_components(company_id, start, end, site_ids, user=None):
     actor = user or {"company_id": company_id, "is_owner": True}
-    selected = set(site_ids)
+    # Single-site actors get their own site's share of mixed-site payroll, never other sites' shares.
+    allowed = restricted_salary_sites(actor)
+    selected = set(site_ids) & set(allowed) if allowed else set(site_ids)
     slips = await bounded(db.salary_slips.find({"company_id": company_id, "financial_contract_version": 2,
-        "salary_date": {"$gte": start, "$lte": end}, **salary_scope(actor)}, {"_id": 0}))
+        "salary_date": {"$gte": start, "$lte": end}, **salary_share_scope(actor)}, {"_id": 0}))
     payments = await bounded(db.salary_payments.aggregate(salary_payment_pipeline(actor,
-        {"payment_date": {"$gte": start, "$lte": end}}) + [{"$project": {"_id": 0}}]))
+        {"payment_date": {"$gte": start, "$lte": end}}, share=True) + [{"$project": {"_id": 0}}]))
     parent_ids = list({row.get("slip_id") for row in payments if row.get("slip_id")})
     parents = await bounded(db.salary_slips.find({"company_id": company_id, "id": {"$in": parent_ids},
-        **salary_scope(actor)}, {"_id": 0})) if parent_ids else []
+        **salary_share_scope(actor)}, {"_id": 0})) if parent_ids else []
     parents = {row["id"]: row for row in parents}
     by_site = defaultdict(lambda: {"earned": 0, "cash": 0, "legacy_cash": 0, "count": 0})
     rows, cash_rows, unresolved = [], [], 0

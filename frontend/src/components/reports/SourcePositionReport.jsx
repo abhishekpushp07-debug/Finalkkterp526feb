@@ -56,7 +56,7 @@ const SourceSection = ({ name, rows, id }) => {
       if (typeof row !== 'object' || !row) return <p key={key} data-testid={key}>{String(row)}</p>;
       return <details key={key} className="border border-slate-200 rounded-lg p-4 min-w-0" data-testid={`${key}-details`}>
         <summary className="text-sm font-semibold cursor-pointer [overflow-wrap:anywhere] capitalize" data-testid={`${key}-open`}>
-          {[row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || label(row.family || row.type || row.source_type || 'Source'), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ')}
+          {[row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || row.kind || label(row.family || row.type || row.source_type || 'Source'), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ')}
         </summary>
         <div className="flex flex-wrap gap-4 my-4">
           <SourceRecordLink type={row.original_source_type || row.source_type} id={row.original_source_id || row.source_id} testId={`${key}-source-link`} />

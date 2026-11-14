@@ -13,9 +13,16 @@ from auth_session_helper import login_session, BASE_URL  # noqa: E402
 from site_cards_tie import A, B, OFFICE, F_OFFICE, TODAY, DRILL  # noqa: E402
 
 VIEWERS = {"site_a_viewer": ("9017532602", A), "site_b_viewer": ("9017532603", B), "read_only": ("9017532604", A)}
-# Payroll split across sites is hidden from single-site actors by design (salary scope).
-PAYROLL = {"other_cost", "total_cost", "total_expense", "status_value", "salary_earned", "salary_paid", "salary_basis_difference",
-           "cash_salary_status_value", "salary_legacy_cash", "cost_components"}
+# Owner decision 2026-11-14: a single-site actor sees its own site's FULL share of mixed-site payroll (earned + paid),
+# so every own-site number, payroll included, must equal the owner's number for that site.
+PAYROLL = set()
+SITE_ROWS = {"Q07": lambda d: {r["site_id"]: r for r in d["table"]}, "J26": lambda d: {r["site_id"]: r for r in d["sections"]["by_site"]},
+             "J27": lambda d: {r["site_id"]: r for r in d["sections"]["by_site"]}, "L02": lambda d: {r["site_id"]: r for r in d["sites"]}}
+
+
+def numeric_diff(mine, theirs):
+    return {k: (v, theirs.get(k)) for k, v in mine.items() if isinstance(v, (int, float)) and not isinstance(v, bool)
+            and abs(v - (theirs.get(k) or 0)) > 0.011}
 CS = "/api/dashboard/company-report/current_status_v1"
 DRILL_PATH = "/api/simple-reports/company/partb-drilldown"
 REPORTS = [("Q07", "/api/simple-reports/sites/cost-split", "site_ids", {"date_from": "2000-01-01", "date_to": TODAY}, lambda d: [r["site_id"] for r in d["table"]]),
@@ -50,11 +57,12 @@ def main():
             if [r["site_id"] for r in rows] != [own]:
                 failures.append(f"{role} card default shows {[r['site_name'] for r in rows]}")
             for r in rows:
-                diff = {k: (v, full[own].get(k)) for k, v in r.items() if k not in PAYROLL and isinstance(v, (int, float)) and not isinstance(v, bool)
-                        and abs(v - (full[own].get(k) or 0)) > 0.011}
+                diff = {**numeric_diff(r, full[own]), **{f"cost_components.{k}": v for k, v in
+                        numeric_diff(r.get("cost_components") or {}, full[own].get("cost_components") or {}).items()}}
                 if diff:
-                    failures.append(f"{role} own card non-payroll differs from owner: {diff}")
-                probes.append({"role": role, "check": "own card vs owner (non-payroll)", "equal": not diff})
+                    failures.append(f"{role} own card differs from owner (incl. payroll): {diff}")
+                probes.append({"role": role, "check": "own card vs owner (all fields incl. salary)", "equal": not diff,
+                               "salary_earned": r.get("salary_earned"), "salary_paid": r.get("salary_paid")})
             for field, (card_key, _) in DRILL.items():
                 d = probe(s, role, f"drill {field} company-level", DRILL_PATH, {"field": field, "date_from": "2000-01-01", "date_to": TODAY})
                 if d is None:
@@ -84,6 +92,12 @@ def main():
             if d is None:
                 continue
             got = ids(d)
+            if rid in SITE_ROWS:
+                theirs = SITE_ROWS[rid](owner.get(f"{BASE_URL}{path}", params={**params, key: own}, timeout=180).json()).get(own, {})
+                diff = numeric_diff(SITE_ROWS[rid](d).get(own, {}), theirs)
+                probes.append({"role": role, "check": f"{rid} own-site row vs owner (incl. salary)", "equal": not diff})
+                if diff:
+                    failures.append(f"{role} {rid} own-site row differs from owner: {diff}")
             allowed = {own, NAMES.get(own)} if rid != "J25" else set()
             if rid == "J25":
                 if got:

@@ -86,10 +86,10 @@ const PAYMENT_MODES = [
   { value:'rtgs',  label:'RTGS'  },
 ];
 const TRANSFER_STATUSES = [
-  { value:'pending',   label:'Pending'   },
-  { value:'approved',  label:'Approved'  },
-  { value:'completed', label:'Completed' },
-  { value:'rejected',  label:'Rejected'  },
+  { value:'pending',    label:'Requested / Approved' },
+  { value:'in_transit', label:'In Transit'  },
+  { value:'completed',  label:'Received'    },
+  { value:'cancelled',  label:'Cancelled'   },
 ];
 const P2_STATUSES      = [{ value:'OPEN',label:'Open' },{ value:'CLOSED',label:'Closed' },{ value:'PARTIAL',label:'Partial' }];
 const P2_TXN_TYPES     = [{ value:'deals',label:'Deals' },{ value:'receipts',label:'Receipts (Money In)' },{ value:'expenses',label:'Expenses (Money Out)' }];

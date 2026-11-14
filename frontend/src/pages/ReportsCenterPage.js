@@ -61,6 +61,12 @@ api.interceptors.request.use(config => {
 });
 
 // ── Summary Card ─────────────────────────────
+const COUNT_KEY = /(count|_sites$|_projects$|_parties$|_suppliers$|_items$|_staff$|_loans$|_entries$|_transactions$|_days$|_months$|pct|percent|margin)/;
+const MONEY_KEY = /(amount|value|cost|paid|billed|outstanding|income|expense|profit|balance|flow|debit|credit|tax|retention|budget|actual|variance|revenue|receipt|total_|gross|salary|interest|spent|received|bills|work_order)/;
+const isMoneyKey = k => !COUNT_KEY.test(k) && MONEY_KEY.test(k);
+const TABLE_COUNT_KEY = /(count|qty|quantity|_no$|number|days|months|pct|percent|margin|gst_rate|tax_rate|sites$|projects$|items$|entries$|rank|year)/;
+const TABLE_MONEY_KEY = /(amount|value|cost|paid|billed|outstanding|income|expense|profit|balance|debit|credit|rate|budget|actual|revenue|receipt|bills|payments|kharch|roznamcha|commission|charges|loss|salary|interest|material|labour|subcontract|other|total|spent|received|due|advance|work_order|retention|tax|gross|net)/;
+const isTableMoneyKey = k => !TABLE_COUNT_KEY.test(k) && TABLE_MONEY_KEY.test(k);
 const SummaryCard = ({ label, value, prefix = '₹', isCurrency = true }) => (
   <div className="bg-white border border-slate-200 rounded-lg p-4" data-testid={`summary-card-${label.toLowerCase().replace(/\s+/g, '-')}`}>
     <p className="text-xs text-slate-500 uppercase tracking-wide font-medium">{label}</p>
@@ -73,7 +79,7 @@ const SummaryCard = ({ label, value, prefix = '₹', isCurrency = true }) => (
 // ── Data Table ───────────────────────────────
 const DataTable = ({ data, maxRows = 20 }) => {
   if (!data || !Array.isArray(data) || data.length === 0) return <p className="text-sm text-slate-400 py-4">No data available</p>;
-  const keys = Object.keys(data[0]).filter(k => !k.startsWith('_'));
+  const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'id' && !k.endsWith('_id'));
   const display = data.slice(0, maxRows);
 
   return (
@@ -94,7 +100,7 @@ const DataTable = ({ data, maxRows = 20 }) => {
               {keys.map(k => (
                 <td key={k} className="py-2 px-3 text-slate-700 whitespace-nowrap">
                   {typeof row[k] === 'number'
-                    ? (k.includes('amount') || k.includes('value') || k.includes('cost') || k.includes('paid') || k.includes('billed') || k.includes('outstanding') || k.includes('income') || k.includes('expense') || k.includes('profit') || k.includes('balance') || k.includes('debit') || k.includes('credit') || k.includes('rate') || k.includes('budget') || k.includes('actual'))
+                    ? isTableMoneyKey(k)
                       ? formatReportMoney(row[k] || 0)
                       : row[k].toLocaleString('en-IN')
                     : String(row[k] ?? '')}
@@ -147,7 +153,7 @@ const ReportSection = ({ title, data }) => {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {Object.entries(data).map(([k, v]) => (
-                  <SummaryCard key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && (k.includes('amount') || k.includes('value') || k.includes('cost') || k.includes('paid') || k.includes('billed') || k.includes('outstanding') || k.includes('income') || k.includes('expense') || k.includes('profit') || k.includes('balance') || k.includes('flow') || k.includes('debit') || k.includes('credit') || k.includes('tax') || k.includes('retention') || k.includes('budget') || k.includes('actual') || k.includes('variance') || k.includes('revenue') || k.includes('receipt') || k.includes('total_') || k.includes('gross'))} />
+                  <SummaryCard key={k} label={k.replace(/_/g, ' ')} value={v} isCurrency={typeof v === 'number' && isMoneyKey(k)} />
                 ))}
               </div>
             )

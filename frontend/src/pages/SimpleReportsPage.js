@@ -1,3 +1,4 @@
+import { formatReportMoney } from '../services/reportMoney';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { useSite } from '../context/SiteContext';
 import { formatCurrency, partyTypeAPI } from '../services/api';
 import {
   Truck, Building2, Users, CreditCard, TrendingUp,
-  ArrowLeft, ChevronRight, Loader2, Filter, FileSpreadsheet, FileText
+  ChevronRight, Loader2, Filter, FileSpreadsheet, FileText
 , BarChart3 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -45,15 +46,15 @@ const MSD = ({ label, options, value, onChange, testId, placeholder = "All" }) =
 const Tile = ({ label, value, isCurrency = true }) => (
   <div style={{ background: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)', borderRadius: 12, padding: '12px 14px', border: '1px solid rgba(13,148,136,0.15)' }} data-testid={`tile-${label}`}>
     <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{label}</p>
-    <p style={{ fontSize: 15, fontWeight: 900, color: '#0d9488', margin: 0, letterSpacing: '-0.02em' }}>{isCurrency ? formatCurrency(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
+    <p style={{ fontSize: 15, fontWeight: 900, color: '#0d9488', margin: 0, letterSpacing: '-0.02em' }}>{isCurrency ? formatReportMoney(value || 0) : (typeof value === 'number' ? value.toLocaleString('en-IN') : value)}</p>
   </div>
 );
 
 // ── Report Table (unchecked = RED) ──
-const ReportTable = ({ data, maxRows = 200 }) => {
+const ReportTable = ({ data, maxRows = 200, countsOnly = false }) => {
   if (!data?.length) return <p className="text-sm text-slate-400 py-4 text-center">No data</p>;
-  const keys = Object.keys(data[0]).filter(k => !k.startsWith('_'));
-  const moneyKeys = new Set(['bills','paid','due','amount','received','net','unchecked','material','labour','subcontract','other','total','revenue','direct_cost','gross_profit','salary_paid','advance_given','advance_pending','bill','payment','due_after','principal','interest_due','remaining','bank_paid','cash_paid','total_paid','unchecked_paid','total_due','paid_period','remaining_due','largest','value','avg_rate','money_in','money_out','net_cash','office_expense','interest','net_profit','gp_pct','avg_payment','suppliers_due','labour_due','subcontract_due','total_due']);
+  const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'id' && !k.endsWith('_id'));
+  const moneyKeys = new Set(['bills','paid','due','amount','received','net','unchecked','material','labour','subcontract','other','total','revenue','direct_cost','gross_profit','salary_paid','advance_given','advance_pending','bill','payment','due_after','principal','interest_due','remaining','bank_paid','cash_paid','total_paid','unchecked_paid','total_due','paid_period','remaining_due','largest','value','avg_rate','money_in','money_out','net_cash','office_expense','interest','net_profit','gp_pct','avg_payment','suppliers_due','labour_due','subcontract_due','total_due','other_due','payable_now','held_retention','withholding_due','unapplied_advance']);
 
   return (
     <div className="overflow-x-auto">
@@ -68,7 +69,7 @@ const ReportTable = ({ data, maxRows = 200 }) => {
               <tr key={i} className={`border-b border-slate-100 ${isUnchecked ? 'bg-red-50 text-red-800' : 'hover:bg-slate-50'}`}>
                 {keys.map(k => (
                   <td key={k} className={`py-2 px-3 whitespace-nowrap ${k === 'status' || k === 'checked' ? (row[k] === 'unchecked' ? 'font-bold text-red-600' : 'text-green-700') : ''}`}>
-                    {typeof row[k] === 'number' ? (moneyKeys.has(k) ? formatCurrency(row[k]) : row[k].toLocaleString('en-IN')) : String(row[k] ?? '')}
+                    {typeof row[k] === 'number' ? (moneyKeys.has(k) && !countsOnly ? formatReportMoney(row[k]) : row[k].toLocaleString('en-IN')) : String(row[k] ?? '')}
                   </td>
                 ))}
               </tr>
@@ -209,12 +210,11 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-report-detail">
+      <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports', section.name]} icon={BarChart3} onBack={() => { setReport(null); setReportData(null); }} data-testid="simple-report-detail">
         {/* Header */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <button onClick={() => { setReport(null); setReportData(null); }} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="back-btn"><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
               <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${pal.shadow},0.3)` }}>
                 <Icon style={{ width: 18, height: 18, color: '#fff' }} />
               </div>
@@ -384,7 +384,7 @@ const SimpleReportsPage = () => {
                 )}
                 {reportData.table && (
                   <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
-                    <div style={{ overflowX: 'auto' }}><ReportTable data={reportData.table} /></div>
+                    <div style={{ overflowX: 'auto' }}><ReportTable data={reportData.table} countsOnly={report?.id === 'unchecked-control'} /></div>
                   </FloatCard>
                 )}
               </>
@@ -400,19 +400,7 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-section-detail">
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
-          <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button onClick={() => setSection(null)} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }}><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 4px 14px rgba(${pal.shadow},0.3)` }}>
-              <Icon style={{ width: 18, height: 18, color: '#fff' }} />
-            </div>
-            <div>
-              <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{section.name}</h1>
-              <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{section.reports.length} reports available</p>
-            </div>
-          </div>
-        </FloatCard>
+      <ReportShell inset title={section.name} subtitle={`${section.reports.length} reports available`} palette={pal} breadcrumbs={['Reports', 'Simple Reports', section.name]} icon={Icon} onBack={() => setSection(null)} data-testid="simple-section-detail">
         <SectionLabel text="Available Reports" />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
           {section.reports.map((r, ri) => {
