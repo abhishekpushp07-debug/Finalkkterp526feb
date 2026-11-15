@@ -78,7 +78,14 @@ def transaction_index_specs():
     specs["roznamcha_entries"] = [
         IndexModel([("company_id", 1), ("wallet_id", 1), ("entry_date", 1)], name="wallet_dated_cash"),
         IndexModel([("company_id", 1), ("transfer_id", 1), ("entry_type", 1)], name="wallet_transfer_sides"),
+        IndexModel([("company_id", 1), ("source_payment_id", 1), ("sub_type", 1)], name="wallet_one_leg_per_payment",
+                   unique=True, partialFilterExpression={"source_payment_id": {"$type": "string"}}),
+        IndexModel([("company_id", 1), ("source_expense_id", 1), ("sub_type", 1)], name="wallet_one_leg_per_expense",
+                   unique=True, partialFilterExpression={"source_expense_id": {"$type": "string"}}),
     ]
+    specs["roznamcha_wallets"] = specs.get("roznamcha_wallets", []) + [
+        IndexModel([("company_id", 1)], name="one_factory_cash_wallet", unique=True,
+                   partialFilterExpression={"is_factory_cash": True})]
     for collection, date, amount in [("payments", "payment_date", "amount"), ("govt_receipts", "receipt_date", "net_amount"), ("expenses", "expense_date", "amount")]:
         specs[collection].append(IndexModel([("company_id", 1), ("bank_account_id", 1), (date, 1), (amount, 1), ("is_cash", 1), ("is_deleted", 1)], name=f"{collection}_bank_book_cover"))
     specs.setdefault("govt_receipts", []).append(IndexModel([("company_id", 1), ("bank_account_id", 1), ("cheque_no", 1)], name="receipt_source_reference"))

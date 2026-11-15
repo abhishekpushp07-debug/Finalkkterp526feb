@@ -59,11 +59,14 @@ async def reverse_salary_payout(payment_id, req, user):
         source_salary_payment_id=salary_id, source_payment_id=main["id"], reversal_of=main["id"],
         remarks=salary_row["remarks"], allocations=[], bill_references=[], attachments=[],
         created_by=user["id"], created_at=now, updated_at=now)
+    from factory_cash import prepare_cash, commit_cash
+    cash_leg = await prepare_cash(user, cash_row)
     try:
         await db.salary_payments.insert_one(dict(salary_row))
     except DuplicateKeyError:
         raise HTTPException(409, "Salary payout already reversed") from None
     await db.payments.insert_one(dict(cash_row))
+    await commit_cash(user, cash_leg)
     await db.salary_payments.update_one({"company_id": cid, "id": payment_id}, {"$set": {"status": "reversed", "reversal_id": salary_id, "updated_at": now}})
     await db.payments.update_one({"company_id": cid, "id": main["id"]}, {"$set": {"status": "reversed", "reversal_id": cash_id, "updated_at": now}})
     paid = await db.salary_payments.aggregate([{"$match": {"company_id": cid, "slip_id": slip["id"]}},

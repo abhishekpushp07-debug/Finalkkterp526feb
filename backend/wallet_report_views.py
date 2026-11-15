@@ -88,7 +88,7 @@ async def wallet_view(view, user, filters):
             credit = money(sum(e["amount"] for e in legs if e.get("entry_type") == "CREDIT"))
             counterpart = visible.get(first.get("counterparty_wallet_id"))
             data.append({"transfer_id": tid, "date": first["entry_date"], "source_id": first["wallet_id"], "source_type": "wallet",
-                "wallet": first.get("wallet_name"), "counterparty": counterpart.get("name") if counterpart else "Outside report scope",
+                "wallet": chosen[first["wallet_id"]]["name"], "counterparty": counterpart.get("name") if counterpart else "Outside report scope",
                 "transfer_amount": money(first["amount"]), "scoped_debit": debit, "scoped_credit": credit,
                 "scoped_cash_change": money(credit - debit), "company_expense": 0})
         data = [r for r in data if matches(r, filters, "transfer_amount", ("wallet", "counterparty"))]

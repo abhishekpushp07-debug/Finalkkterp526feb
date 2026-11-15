@@ -73,6 +73,8 @@ async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_per
     period_end(req.salary_month)
     validate_period(None, req.payment_date)
     req.bank_account_id = await payment_bank(user, req.is_cash, req.bank_account_id)
+    from factory_cash import cash_precheck, prepare_cash, commit_cash
+    await cash_precheck(user, req.is_cash, req.amount, req.payment_date)
 
     # Duplicate check for same staff + month
     existing = await db.salary_entries.find_one({
@@ -128,7 +130,9 @@ async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_per
         "created_by": user["id"],
         "created_at": now, "updated_at": now,
     }
+    cash_leg = await prepare_cash(user, payment)
     await db.payments.insert_one(payment)
+    await commit_cash(user, cash_leg)
 
     await create_audit_log(cid, "salary", entry["id"], "create", user["id"], user["name"],
                            after_data={"staff": party["name"], "month": req.salary_month, "amount": req.amount, "site": site_name, "resolution": source})

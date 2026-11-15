@@ -50,8 +50,11 @@ async def create_advance(request, user):
         "source_staff_advance_id": advance_id, "financial_contract_version": 2,
         "remarks": request.remarks or request.purpose, "allocations": [], "bill_references": [], "attachments": [],
         "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
+    from factory_cash import prepare_cash, commit_cash
+    cash_leg = await prepare_cash(user, payment)
     await db.staff_advances.insert_one(dict(advance))
     await db.payments.insert_one(dict(payment))
+    await commit_cash(user, cash_leg)
     await on_source_change(cid, "payments", None, payment)
     for module, doc in [("staff_advance", advance), ("payment", payment)]:
         await create_audit_log(cid, module, doc["id"], "create", user["id"], user["name"], after_data=doc)
@@ -112,7 +115,7 @@ async def settle_advance(request, advance_id, user):
         "source_payment_id": source["id"], "source_advance_settlement_id": settlement["id"],
         "remarks": request.remarks, "attachments": [], "checked_status": "unchecked",
         "created_by": user["id"], "created_at": now, "updated_at": now}
-    for key in ("checked_by", "checked_at", "first_opened_at", "opened_by", "status", "reversal_id"):
+    for key in ("checked_by", "checked_at", "first_opened_at", "opened_by", "status", "reversal_id", "cash_wallet_id", "cash_wallet_entry_id"):
         payment.pop(key, None)
     await db.payments.insert_one(dict(payment))
     await on_source_change(user["company_id"], "payments", None, payment)

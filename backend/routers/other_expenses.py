@@ -12,6 +12,17 @@ from deps import db, get_current_user
 router = APIRouter(prefix="/api/other-expenses", tags=["Other Expenses"])
 
 
+def salary_site_shares(amount, allocs):
+    """Paise shares of one payment by staff allocation; the last site takes the rounding remainder (shares sum to the payment)."""
+    whole = sum(a.get("allocation_pct", 0) for a in allocs) or 100
+    shares, left = {}, round(amount, 2)
+    for i, a in enumerate(allocs):
+        part = left if i == len(allocs) - 1 else round(amount * a.get("allocation_pct", 0) / whole, 2)
+        shares[a.get("site_id", "")] = round(shares.get(a.get("site_id", ""), 0) + part, 2)
+        left = round(left - part, 2)
+    return shares
+
+
 @router.get("/summary")
 async def other_expenses_summary(
     site_id: Optional[str] = None,
@@ -106,7 +117,7 @@ async def other_expenses_summary(
     # NOT from expenses WHERE type='salary' (legacy source)
     if not type_filter or "salary" in type_filter:
         sal_pmt_q: dict = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-        sal_pmts = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q) + [
+        sal_pmts = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q, share=True) + [
             {"$project": {"_id": 0, "amount": 1, "staff_id": 1, "payment_date": 1}}]).to_list(None)
 
         # Build staff → site allocation map
@@ -125,19 +136,15 @@ async def other_expenses_summary(
             amt = pmt.get("amount", 0) or 0
             staff = staff_alloc.get(pmt.get("staff_id", ""))
             allocs = staff.get("site_allocations", []) if staff else []
-
-            # Filter by selected site(s) if requested
+            # A site's share is measured against the whole allocation, so a site filter never inflates it.
+            shares = salary_site_shares(amt, allocs) if allocs else {}
             if s_ids and allocs:
-                allocs = [a for a in allocs if a.get("site_id") in s_ids]
-                if not allocs:
+                shares = {k: v for k, v in shares.items() if k in s_ids}
+                if not shares:
                     continue   # staff not in selected sites
 
-            if allocs:
-                total_pct = sum(a.get("allocation_pct", 0) for a in allocs) or 100
-                for alloc in allocs:
-                    sid_ = alloc.get("site_id", "")
-                    pct  = alloc.get("allocation_pct", 0) / total_pct
-                    portion = amt * pct
+            if shares:
+                for sid_, portion in shares.items():
                     sal_by_site[site_map.get(sid_, "?")] += portion
                     sal_total += portion
             else:

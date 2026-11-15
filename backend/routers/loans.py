@@ -485,6 +485,8 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
         from loan_commands import pay_loan
         return await pay_loan(loan, req, user)
     await _event_allowed(loan, req.date, req.bank_account_id)
+    from factory_cash import cash_precheck, prepare_cash, commit_cash
+    await cash_precheck(user, not req.bank_account_id, req.amount_total, req.date)
     payment_site = await loan_site(user, loan)
     await ensure_schedule(loan_id, cid)
     alloc_int  = req.allocation_interest  if req.allocation_interest  is not None else req.amount_total
@@ -550,7 +552,9 @@ async def add_payment(loan_id: str, req: PayReq, user: dict = Depends(require_pe
             "created_by": user["id"],
             "created_at": now_ts, "updated_at": now_ts,
         }
+        cash_leg = await prepare_cash(user, main_payment)
         await db.payments.insert_one(main_payment)
+        await commit_cash(user, cash_leg)
         await db.loan_payments_v2.update_one({"id": pay["id"], "company_id": cid},
             {"$set": {"source_payment_id": main_payment["id"]}})
         await create_audit_log(cid, "payment", main_payment["id"], "create", user["id"], user["name"], after_data=main_payment)

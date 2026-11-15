@@ -655,6 +655,9 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
             {"id": payment["bank_account_id"], "company_id": user["company_id"]},
             {"_id": 0, "bank_name": 1, "name": 1})
         payment["bank_name"] = (bank.get("bank_name") or bank.get("name")) if bank else None
+    if payment.get("cash_wallet_id"):
+        wallet = await db.roznamcha_wallets.find_one({"id": payment["cash_wallet_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
+        payment["cash_wallet_name"] = wallet["name"] if wallet else None
     return {"payment": payment}
 
 @router.post("/payments")
@@ -718,7 +721,10 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
     if request.party_type in ("supplier", "labour", "labour_contractor", "subcontractor"):
         payment["cost_basis"] = "liability_settlement"
+    from factory_cash import prepare_cash, commit_cash
+    cash_leg = await prepare_cash(user, payment)
     await db.payments.insert_one(payment)
+    await commit_cash(user, cash_leg)
 
     await create_audit_log(user["company_id"], "payment", payment["id"], "create", user["id"], user["name"], after_data=payment)
     await on_payment_create(user["company_id"], payment["site_id"], payment["payment_date"], payment.get("amount",0))
@@ -753,6 +759,8 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     update_data["allocations"] = await resolve_allocations(user, update_data, wanted, request.bill_references, payment_id)
     update_data["bill_references"] = [a["bill_id"] for a in update_data["allocations"]]
     update_data["correction_reason"] = reason
+    from factory_cash import resync_cash
+    update_data.update(await resync_cash(user, before, {**before, **update_data}))
     await db.payments.update_one({"id": payment_id}, {"$set": update_data})
     # Edit resets checking — operator must re-verify the corrected payment
     await db.payments.update_one({"id": payment_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
@@ -813,7 +821,10 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
     expense_no = await get_next_number(user["company_id"], "expense", "EXP")
     expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     expense.update(equipment_fields)
+    from factory_cash import prepare_cash, commit_cash
+    cash_leg = await prepare_cash(user, expense, "expenses")
     await db.expenses.insert_one(expense)
+    await commit_cash(user, cash_leg)
     await create_audit_log(user["company_id"], "expense", expense["id"], "create", user["id"], user["name"], after_data=expense)
     await on_expense_create(user["company_id"], expense["site_id"], expense["expense_date"], expense.get("amount",0))
     return {"message": "Expense created", "expense": serialize_doc(expense)}
@@ -825,6 +836,9 @@ async def get_expense(expense_id: str, user: dict = Depends(require_permission("
     assert_site_access(user, expense["site_id"])
     site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
     expense["site_name"] = site["name"] if site else None
+    if expense.get("cash_wallet_id"):
+        wallet = await db.roznamcha_wallets.find_one({"id": expense["cash_wallet_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
+        expense["cash_wallet_name"] = wallet["name"] if wallet else None
     return {"expense": expense}
 
 @router.put("/expenses/{expense_id}")
@@ -843,6 +857,8 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
     update_data = {"expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     update_data.update(equipment_fields)
     update_data["checked_status"] = "unchecked"
+    from factory_cash import resync_cash
+    update_data.update(await resync_cash(user, before, {**before, **update_data}, "expenses"))
     await db.expenses.update_one({"id": expense_id, "company_id": user["company_id"]}, recheck_update(update_data))
     await on_source_change(user["company_id"], "expenses", before, {**before, **update_data})
     await create_audit_log(user["company_id"], "expense", expense_id, "update", user["id"], user["name"], before, {**before, **update_data})

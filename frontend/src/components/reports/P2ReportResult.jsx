@@ -3,11 +3,16 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { Button } from '../ui/button';
 import { formatReportMoney as formatCurrency } from '../../services/reportMoney';
+import { formatDate } from '../../services/api';
 
-const label = value => value.replace(/_/g, ' ');
+const label = value => value.replace(/_/g, ' ').replace(/\b(ytd|upi|gst|tds|fy)\b/gi, m => m.toUpperCase()).replace(/\bpct\b/gi, '%');
+const MODES = { upi: 'UPI', bank: 'Bank', cash: 'Cash', neft: 'NEFT', rtgs: 'RTGS', imps: 'IMPS', cheque: 'Cheque' };
+const NOWRAP = /(^|_)(date|ref|deal_ref|deal_no|receipt_no)$/;
 const format = (key, value) => {
   if (value === undefined || value === '') return '—';
   if (value === null) return /mode|last4|reference|account/.test(key) ? '—' : 'Unavailable';
+  if (/(^|_)mode$/.test(key) && typeof value === 'string') return MODES[value.toLowerCase()] || value;
+  if ((/(^|_)date$/.test(key) || key === 'date') && /^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(value);
   if (typeof value !== 'number') return String(value);
   if (/count|deals|days/.test(key)) return value.toLocaleString('en-IN');
   if (/pct|rate/.test(key)) return `${value}%`;
@@ -43,7 +48,7 @@ export const P2ReportResult = ({ result }) => {
     <p className="text-xs text-slate-500 mb-2" data-testid="p2-report-row-count">{rows.length} records · totals and exports cover the full filtered result</p>
     {!rows.length ? <p className="py-5 text-sm text-slate-500" data-testid="p2-report-empty">No matching activity or positions.</p> : <>
       <div className="hidden md:block max-w-full overflow-x-auto" data-testid="p2-report-table-container"><table className="w-full text-xs"><thead><tr>{keys.map(key => <th key={key} className="text-left p-2 border-b capitalize">{label(key)}</th>)}<th className="p-2">Source</th></tr></thead><tbody>
-        {shown.map((row, index) => <tr className="border-b" key={row.id || index}>{keys.map(key => <td className="p-2 max-w-56 break-words" key={key} data-testid={`p2-report-cell-${(current - 1) * size + index}-${key.replace(/_/g, '-')}`}>{format(key, row[key])}</td>)}<td className="p-2">{sourceLink(row) && <Link data-testid={`p2-report-source-${(current - 1) * size + index}`} to={`/p2/${sourceLink(row)}`} aria-label="Open source deal" className="text-rose-700"><ExternalLink size={16} /></Link>}</td></tr>)}
+        {shown.map((row, index) => <tr className="border-b" key={row.id || index}>{keys.map(key => <td className={`p-2 ${NOWRAP.test(key) ? 'whitespace-nowrap' : 'max-w-56 break-words'}`} key={key} data-testid={`p2-report-cell-${(current - 1) * size + index}-${key.replace(/_/g, '-')}`}>{format(key, row[key])}</td>)}<td className="p-2">{sourceLink(row) && <Link data-testid={`p2-report-source-${(current - 1) * size + index}`} to={`/p2/${sourceLink(row)}`} aria-label="Open source deal" className="text-rose-700"><ExternalLink size={16} /></Link>}</td></tr>)}
       </tbody></table></div>
       <div className="md:hidden space-y-3">{shown.map((row, index) => <article key={row.id || index} className="border border-slate-200 rounded-lg p-3 bg-white"><dl className="grid grid-cols-2 gap-3">{keys.map(key => <div key={key} className="min-w-0"><dt className="text-xs text-slate-500 capitalize">{label(key)}</dt><dd className="text-sm break-words" data-testid={`p2-mobile-cell-${(current - 1) * size + index}-${key.replace(/_/g, '-')}`}>{format(key, row[key])}</dd></div>)}</dl>{sourceLink(row) && <Link to={`/p2/${sourceLink(row)}`} data-testid={`p2-mobile-source-${(current - 1) * size + index}`} className="inline-flex items-center gap-2 text-sm text-rose-700 mt-3">Source deal <ExternalLink size={14} /></Link>}</article>)}</div>
     </>}

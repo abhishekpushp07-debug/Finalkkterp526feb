@@ -113,7 +113,7 @@ const PaymentsPage = () => {
   };
 
   const columns = [
-    { key: 'payment_no', label: 'Payment No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.payment_no}</span> },
+    { key: 'payment_no', label: 'Payment No', priority: 1, render: r => <div className="flex flex-col gap-0.5"><span className="font-medium text-slate-800 font-mono text-xs">{r.payment_no}</span>{r.status === 'reversed' && <span className="text-[9px] font-bold text-red-600" data-testid={`payment-cancelled-chip-${r.id}`}>Cancelled</span>}</div> },
     { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-emerald-700">{formatReportMoney(r.amount)}</span> },
     { key: 'payment_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.payment_date)}</span> },
     { key: 'payment_type', label: 'Type', priority: 2, render: r => (

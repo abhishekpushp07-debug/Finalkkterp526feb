@@ -454,6 +454,8 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
     if slip.get("financial_contract_version") == 2 and req.payment_date < slip["salary_date"]:
         raise HTTPException(400, "Salary payout cannot predate its payroll period; use a linked staff advance instead")
     req.bank_account_id = await payment_bank(user, req.payment_mode == "cash", req.bank_account_id)
+    from factory_cash import cash_precheck, prepare_cash, commit_cash
+    await cash_precheck(user, req.payment_mode == "cash", req.amount, req.payment_date)
     if round(req.amount, 2) != req.amount:
         raise HTTPException(400, "Salary payment must use at most two decimal places")
     if req.amount > slip["balance"]:
@@ -525,7 +527,9 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         if slip.get("source_opening_balance_id"):
             main_payment["source_opening_balance_id"] = slip["source_opening_balance_id"]
             main_payment["cost_basis"] = "opening_liability_settlement"
+        cash_leg = await prepare_cash(user, main_payment)
         await db.payments.insert_one(main_payment)
+        await commit_cash(user, cash_leg)
         await db.salary_payments.update_one({"id": payment["id"], "company_id": cid},
             {"$set": {"source_payment_id": main_payment["id"]}})
         payment["source_payment_id"] = main_payment["id"]

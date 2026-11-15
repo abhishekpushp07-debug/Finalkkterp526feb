@@ -21,6 +21,7 @@ from ledger_periods import validate_period
 from supplier_settlement import money
 from transaction_queries import site_scope, assert_site_access
 from wallet_ledger import read_wallet_ledger
+from factory_cash import factory_wallet, can_see, unlinked_cash, link_existing
 
 router = APIRouter(prefix="/api/roznamcha", tags=["Roznamcha"])
 
@@ -153,6 +154,47 @@ async def toggle_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
     new_active = not w.get("active", True)
     await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {"active": new_active, "updated_at": datetime.now(timezone.utc).isoformat()}})
     return {"message": f"Wallet {'activated' if new_active else 'deactivated'}"}
+
+
+@router.put("/wallets/{wallet_id}/factory-cash")
+async def set_factory_cash(wallet_id: str, user: dict = Depends(get_current_user)):
+    cid = user["company_id"]
+    if not user.get("is_admin"):
+        raise HTTPException(403, "Only admin can choose the Factory Cash Wallet")
+    w = await get_wallet_source(user, wallet_id)
+    if w["wallet_type"] != "OFFICE":
+        raise HTTPException(409, "Only an office cash wallet can be the Factory Cash Wallet")
+    previous = await factory_wallet(cid)
+    now = datetime.now(timezone.utc).isoformat()
+    await db.roznamcha_wallets.update_many({"company_id": cid, "is_factory_cash": True, "id": {"$ne": wallet_id}},
+                                           {"$set": {"is_factory_cash": False, "updated_at": now}})
+    await db.roznamcha_wallets.update_one({"company_id": cid, "id": wallet_id}, {"$set": {"is_factory_cash": True, "updated_at": now}})
+    await create_audit_log(cid, "roznamcha_wallet", wallet_id, "set_factory_cash", user["id"], user["name"],
+                           before_data={"factory_wallet_id": (previous or {}).get("id")}, after_data={"factory_wallet_id": wallet_id})
+    return {"message": f"{w['name']} now pays every cash payment"}
+
+
+@router.get("/factory-cash")
+async def factory_cash_status(user: dict = Depends(get_current_user)):
+    w = await factory_wallet(user["company_id"])
+    body = {"wallet": None, "balance": None, "unlinked": []}
+    if w:
+        body["wallet"] = {k: w.get(k) for k in ("id", "name", "active", "opening_date", "wallet_type")}
+        if can_see(user, w):
+            body["balance"] = await balance_of(w, user["company_id"])
+    if user.get("is_admin"):
+        body["unlinked"] = [{k: v for k, v in r.items() if k != "doc"} for r in await unlinked_cash(user["company_id"])]
+    return body
+
+
+@router.post("/factory-cash/link-existing")
+async def link_existing_cash(user: dict = Depends(get_current_user)):
+    if not user.get("is_admin"):
+        raise HTTPException(403, "Only admin can link earlier cash payments")
+    if not await factory_wallet(user["company_id"]):
+        raise HTTPException(409, "Set a Factory Cash Wallet in Wallet Setup before linking cash payments")
+    linked = await link_existing(user)
+    return {"message": f"{len(linked)} earlier cash entries linked", "linked": linked}
 
 
 # ═══════════════════════════════════════

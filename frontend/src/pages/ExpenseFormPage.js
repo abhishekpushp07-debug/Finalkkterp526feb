@@ -12,6 +12,7 @@ import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 
 const CATEGORIES = [
   'Fuel & Transport', 'Site Consumables', 'Office Supplies', 'Repairs & Maintenance',
@@ -101,6 +102,7 @@ const ExpenseFormPage = () => {
             <div className="flex items-center gap-3"><Banknote className={`w-5 h-5 ${formData.is_cash ? 'text-emerald-600' : 'text-slate-400'}`} /><div><p className="font-medium text-slate-800">Cash Payment</p><p className="text-sm text-slate-500">Mark if paid in cash</p></div></div>
             <Switch checked={formData.is_cash} onCheckedChange={(v) => setFormData({ ...formData, is_cash: v, bank_account_id: v ? '' : formData.bank_account_id })} data-testid="is-cash-switch" />
           </div>
+          {formData.is_cash && <FactoryCashHint amount={formData.amount} testId="expense-factory-cash" />}
           {!formData.is_cash && (
             <div className="space-y-2"><Label>Bank Account</Label>
               <Select value={formData.bank_account_id} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}><SelectTrigger data-testid="expense-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>

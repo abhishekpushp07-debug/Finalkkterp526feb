@@ -61,8 +61,11 @@ async def post_payment(loan, user, pay):
         "event_type": pay["event_type"], "reverses_payment_id": pay.get("reverses_payment_id"),
         "remarks": pay.get("remarks", ""), "checked_status": "unchecked", "reference_no": loan["loan_no"],
         "created_by": user["id"], "created_at": pay["created_at"], "updated_at": pay["created_at"]}
+    from factory_cash import prepare_cash, commit_cash
+    cash_leg = await prepare_cash(user, main)
     await db.loan_payments_v2.insert_one(dict(pay))
     await db.payments.insert_one(dict(main))
+    await commit_cash(user, cash_leg)
     await on_source_change(loan["company_id"], "payments", None, main)
     await touch(loan, user, pay["event_type"], pay)
     return {"message": "Loan cash event recorded", "payment": pay}

@@ -1,4 +1,7 @@
 {
+  "GET /api/roznamcha/factory-cash": {"kind":"business","permission":"finance.roznamcha.view","legacy_permissions":[],"endpoint":"routers.roznamcha.factory_cash_status"},
+  "POST /api/roznamcha/factory-cash/link-existing": {"kind":"business","permission":"finance.roznamcha.edit","legacy_permissions":[],"endpoint":"routers.roznamcha.link_existing_cash"},
+  "PUT /api/roznamcha/wallets/{wallet_id}/factory-cash": {"kind":"business","permission":"finance.roznamcha.edit","legacy_permissions":[],"endpoint":"routers.roznamcha.set_factory_cash"},
   "GET /api/opening-balances/{entry_id}/position": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.opening_position"},
   "POST /api/opening-balances/{entry_id}/settlements": {"kind":"business","permission":"masters.opening_balance.edit","legacy_permissions":[],"endpoint":"routers.opening_balances.settle_opening"},
   "GET /api/opening-balances/existing": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.legacy_openings"},

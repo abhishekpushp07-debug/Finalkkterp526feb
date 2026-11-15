@@ -1,0 +1,8 @@
+sync15/cross_sync.py exit=0 secs=33 checks 574 failures 0
+batch5/p2_tie.py exit=0 secs=81 checks 3337 failures 0
+batch5/p2_cross_tie.py exit=0 secs=27 checks 238 failures 0
+batch4/site_transfers_tie.py exit=0 secs=117 checks 30364 failures 0
+batch3/exports_tie.py exit=0 secs=24 checks 328 failures 0
+batch3/site_cards_tie.py exit=0 secs=84 checks 8693 failures 0
+iter204 pytest exit=4 
+DONE

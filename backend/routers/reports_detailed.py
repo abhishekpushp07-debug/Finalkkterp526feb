@@ -252,7 +252,7 @@ async def detailed_total_expense(
     if "salary" in e_types:
         sal_pmt_q2: dict = {"company_id": cid}
         date_q(sal_pmt_q2, "payment_date", date_from, date_to)
-        sal_pmts2 = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q2) + [{"$project": {
+        sal_pmts2 = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q2, share=True) + [{"$project": {
             "_id": 0, "id": 1, "pay_no": 1, "staff_id": 1, "staff_name": 1,
             "amount": 1, "payment_date": 1, "month": 1, "payment_mode": 1}}]).to_list(None)
         # Build staff site allocation map
@@ -266,15 +266,19 @@ async def detailed_total_expense(
             staff_alloc2 = {s["id"]: s.get("site_allocations", []) for s in sd}
         for pmt in sal_pmts2:
             allocs = staff_alloc2.get(pmt.get("staff_id",""), [])
-            # Apply site filter if requested
+            amount = pmt.get("amount", 0)
+            # Apply site filter if requested: the selected sites' share, never the whole multi-site payment
             if s_ids and allocs:
+                from routers.other_expenses import salary_site_shares
+                shares = salary_site_shares(amount, allocs)
                 allocs = [a for a in allocs if a.get("site_id") in s_ids]
                 if not allocs:
                     continue
+                amount = round(sum(v for k, v in shares.items() if k in s_ids), 2)
             # Determine primary site
             primary_site = allocs[0].get("site_id","") if allocs else ""
             d = {**pmt, "expense_module": "Salary", "expense_date": pmt.get("payment_date",""),
-                 "site_name": site_map.get(primary_site, "Company Level"), "amount": pmt.get("amount",0)}
+                 "site_name": site_map.get(primary_site, "Company Level"), "amount": amount}
             all_rows.append(d)
 
     # Roznamcha/Wallet
@@ -498,8 +502,8 @@ async def detailed_p2_deals(
     from supplier_settlement import money
     start, end = period(date_from, date_to)
     deals, _ = await sources(user, pm(party_ids) or None, end)
-    if pm(sites):
-        deals = [d for d in deals if (d.get("office_site_id") or d.get("site_id")) in pm(sites)]
+    if scoped_sites(user, sites):
+        deals = [d for d in deals if (d.get("office_site_id") or d.get("site_id")) in scoped_sites(user, sites)]
     kw = (keyword or "").strip().lower()
     hit = lambda *values: not kw or any(kw in (v or "").lower() for v in values)
     common = lambda d: {"deal_no": d.get("deal_no"), "counterparty_name": d.get("counterparty_name"),

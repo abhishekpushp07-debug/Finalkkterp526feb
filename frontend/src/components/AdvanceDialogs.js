@@ -6,6 +6,7 @@ import { Switch } from './ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { ServerSelect } from './ServerSelect';
 import { Loader2, Save } from 'lucide-react';
+import { FactoryCashHint } from './wallet/FactoryCashHint';
 
 const BankField = ({ value, onChange, banks, prefix }) => (
   <div className="space-y-2"><Label htmlFor={`${prefix}-bank`}>Bank account</Label>
@@ -41,6 +42,7 @@ export const AdvanceDialogs = ({ mode, onClose, form, setForm, advance, sites, b
           <div className="space-y-2"><Label htmlFor="advance-amount">Amount</Label><Input id="advance-amount" data-testid="advance-amount" required type="number" min="0.01" step="0.01" max={create ? undefined : advance?.remaining_amount} value={form.amount} onChange={e => set('amount', e.target.value)} /></div>
         </div>
         {create && <div className="flex gap-3 items-center"><Switch id="advance-cash" data-testid="advance-cash" checked={form.is_cash} onCheckedChange={v => setForm(f => ({ ...f, is_cash: v, bank_account_id: '' }))} /><Label htmlFor="advance-cash">Cash payment</Label></div>}
+        {create && form.is_cash && <FactoryCashHint amount={form.amount} testId="advance-factory-cash" />}
         {(create ? !form.is_cash : form.settlement_type === 'bank_refund') && <BankField prefix="advance" banks={banks} value={form.bank_account_id} onChange={v => set('bank_account_id', v)} />}
         <div className="space-y-2"><Label htmlFor="advance-remarks">{create ? 'Purpose / reference' : 'Settlement reason'}</Label><Input id="advance-remarks" data-testid="advance-remarks" required minLength={3} maxLength={500} value={form.remarks || ''} onChange={e => set('remarks', e.target.value)} /></div>
         {error && <p role="alert" data-testid="advance-action-error" className="text-sm text-red-700 break-words">{error}</p>}

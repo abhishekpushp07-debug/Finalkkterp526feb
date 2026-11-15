@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { partyAPI, siteAPI, formatCurrency } from '../services/api';
+import { partyAPI, siteAPI } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import {
   Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign
 } from 'lucide-react';
@@ -11,6 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FactoryCashPanel } from '../components/wallet/FactoryCashPanel';
+import { RenameWalletDialog } from '../components/wallet/RenameWalletDialog';
+import { errorText } from '../components/wallet/factoryCashApi';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -27,6 +31,8 @@ const WalletSetupPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [parties, setParties] = useState([]);
   const [form, setForm] = useState({ wallet_type: 'STAFF', owner_id: '', name: '', opening_balance: '0' });
+  const [renaming, setRenaming] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const load = async () => {
     setLoading(true);
@@ -34,7 +40,7 @@ const WalletSetupPage = () => {
       const res = await api.get('/api/roznamcha/wallets', { params: { include_inactive: true } });
       setWallets(res.data.wallets || []);
     } catch { toast.error('Failed to load wallets'); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setRefreshKey(k => k + 1); }
   };
 
   useEffect(() => {
@@ -59,7 +65,15 @@ const WalletSetupPage = () => {
       await api.put(`/api/roznamcha/wallets/${id}/toggle`);
       toast.success('Wallet toggled');
       load();
-    } catch { toast.error('Failed to toggle wallet'); }
+    } catch (err) { toast.error(errorText(err, 'Failed to toggle wallet')); }
+  };
+
+  const chooseForCash = async (id) => {
+    try {
+      const res = await api.put(`/api/roznamcha/wallets/${id}/factory-cash`);
+      toast.success(res.data.message);
+      load();
+    } catch (err) { toast.error(errorText(err, 'Could not set the Factory Cash Wallet')); }
   };
 
   const ownerOptions = () => {
@@ -86,8 +100,10 @@ const WalletSetupPage = () => {
         </Button>
       </div>
 
+      <FactoryCashPanel refreshKey={refreshKey} onChanged={load} />
+
       {/* Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
         {['STAFF', 'SITE', 'OFFICE'].map(type => {
           const tw = wallets.filter(w => w.wallet_type === type && w.active);
           const Icon = typeIcons[type];
@@ -114,19 +130,25 @@ const WalletSetupPage = () => {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
           {wallets.map(w => {
             const Icon = typeIcons[w.wallet_type] || Wallet;
             return (
-              <div key={w.id} className={`bg-white border rounded-xl p-5 hover:shadow-md transition-shadow ${!w.active ? 'opacity-50' : ''}`} data-testid={`wallet-card-${w.id}`}>
+              <div key={w.id} className={`bg-white border rounded-xl p-5 hover:shadow-md transition-shadow ${!w.active ? 'opacity-50' : ''} ${w.is_factory_cash ? 'ring-2 ring-amber-400' : ''}`} data-testid={`wallet-card-${w.id}`}>
                 <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)}>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <div className={`p-1.5 rounded-lg ${typeColors[w.wallet_type]?.split(' ')[0] || 'bg-slate-100'}`}><Icon className="w-4 h-4" /></div>
                     <span className="text-xs font-medium uppercase text-slate-400">{w.wallet_type}</span>
+                    {w.is_factory_cash && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" data-testid={`factory-cash-badge-${w.id}`}>FACTORY CASH</span>}
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
-                    {w.active ? <ToggleRight className="w-6 h-6 text-emerald-500" /> : <ToggleLeft className="w-6 h-6" />}
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button onClick={(e) => { e.stopPropagation(); setRenaming(w); }} data-access-permission="finance.roznamcha.edit" className="p-1 text-slate-400 hover:text-slate-600" aria-label="Rename wallet" data-testid={`rename-wallet-${w.id}`}>
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
+                      {w.active ? <ToggleRight className="w-6 h-6 text-emerald-500" /> : <ToggleLeft className="w-6 h-6" />}
+                    </button>
+                  </div>
                 </div>
                 <div className="cursor-pointer" onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)}>
                   <h3 className="font-semibold text-slate-800 text-lg break-words">{w.name}</h3>
@@ -152,6 +174,12 @@ const WalletSetupPage = () => {
                       <DollarSign className="w-3.5 h-3.5 mr-1" />Spend
                     </Button>
                   </div>
+                )}
+                {w.active && w.wallet_type === 'OFFICE' && !w.is_factory_cash && (
+                  <Button size="sm" variant="outline" className="mt-2 w-full h-8 text-xs border-amber-300 text-amber-800 hover:bg-amber-50"
+                    data-access-permission="finance.roznamcha.edit" onClick={() => chooseForCash(w.id)} data-testid={`use-for-cash-${w.id}`}>
+                    Use for cash payments
+                  </Button>
                 )}
               </div>
             );
@@ -201,6 +229,7 @@ const WalletSetupPage = () => {
           </div>
         </div>
       )}
+      <RenameWalletDialog wallet={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); load(); }} />
       </div>
     </div>
   );

@@ -26,6 +26,7 @@ import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
 const formatCurrency = value => formatLedgerMoney(value ?? 0);
 import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
+import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -428,6 +429,7 @@ const SalarySlipsPage = () => {
                 </Select></div>
             </div>
             <SalaryBankField mode={payForm.payment_mode} value={payForm.bank_account_id} onChange={v => setPayForm(f => ({ ...f, bank_account_id: v }))} testId="slip-payment-bank" />
+            {payForm.payment_mode === 'cash' && <FactoryCashHint amount={payForm.amount} testId="slip-payment-factory-cash" />}
             <div><label className="text-xs text-slate-500">Remarks</label><Input data-testid="slip-payment-remarks" value={payForm.remarks} onChange={e => setPayForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
           </div>
           <DialogFooter>

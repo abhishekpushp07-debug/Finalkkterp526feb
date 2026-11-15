@@ -5,6 +5,7 @@
  */
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSite } from '../context/SiteContext';
+import { useAuth } from '../context/AuthContext';
 import { formatDate, partyTypeAPI } from '../services/api';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import { usePartyTypes, useBillTypes, usePaymentTypes } from '../hooks/useMasterTypes';
@@ -119,8 +120,17 @@ const INV_TXN_TYPES    = [
 ];
 
 /* ─────────── Skip fields when rendering card detail ─────────── */
-const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of']);
+const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of','office_site_name']);
 const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system','declared_commission','over_received_amount','amount_received']);
+
+const fieldValue = (k, v, card) => {
+  if (typeof v === 'number' && MONEY_KEYS.has(k)) return formatCurrency(v);
+  if (k === 'commission_rate_or_amount' && typeof v === 'number') return card.commission_type === 'PERCENT' ? `${v}%` : formatCurrency(v);
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (/_at$/.test(k) && typeof v === 'string' && v.length > 10) return new Date(v).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if ((/_date$/.test(k) || k === 'position_as_of') && /^\d{4}-\d{2}-\d{2}$/.test(v)) return formatDate(v);
+  return String(v);
+};
 
 /* ─────────── Transaction card ─────────── */
 const TxnCard = ({ card, reportId }) => {
@@ -179,7 +189,7 @@ const TxnCard = ({ card, reportId }) => {
               <div key={k} style={{ padding:'4px 0' }}>
                 <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 2px',fontWeight:700 }}>{k.replace(/_/g,' ')}</p>
                 <p style={{ fontSize:12,fontWeight:MONEY_KEYS.has(k)?800:600,color:MONEY_KEYS.has(k)?pal.accent:'#1e293b',margin:0 }}>
-                  {typeof v==='number'&&MONEY_KEYS.has(k)?formatCurrency(v):typeof v==='boolean'?(v?'Yes':'No'):/_at$/.test(k)&&typeof v==='string'&&v.length>10?new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):String(v)}
+                  {fieldValue(k, v, card)}
                 </p>
               </div>
             ))}
@@ -301,7 +311,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
         {/* Row 1: Period Dropdown */}
         <div style={{ display:'flex',alignItems:'center',gap:10,flexWrap:'wrap' }}>
           <label style={{ fontSize:9,color:'#94a3b8',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',flexShrink:0 }}>Period</label>
-          <div style={{ minWidth:220 }}>
+          <div style={{ minWidth:220 }} data-testid="detailed-filter-period">
             <PeriodDropdown
               value={filters.periodObj || { key: filters.datePreset, label: 'This FY', from: filters.date_from, to: filters.date_to }}
               onChange={(r) => setFilters(f => ({ ...f, date_from: r.from||'', date_to: r.to||'', datePreset: r.key, periodObj: r }))}
@@ -328,6 +338,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
               options={siteOptions} selected={filters.site_ids||[]}
               onChange={v=>setF('site_ids',v)}
               placeholder="All Sites" allLabel="All Sites"
+              data-testid="detailed-filter-site"
             />
           </div>
 
@@ -353,6 +364,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
                 options={partyOptions} selected={filters.party_ids||[]}
                 onChange={v=>setF('party_ids',v)}
                 placeholder="All Parties" allLabel="All Parties"
+                data-testid="detailed-filter-party"
               />
             </div>
           )}
@@ -486,20 +498,21 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>P2 View</label>
               <div style={{ display:'flex',gap:5,flexWrap:'wrap' }}>
                 {P2_TXN_TYPES.map(v=>(
-                  <button key={v.value} onClick={()=>setF('p2_txn_type',v.value)} style={{ ...accentBtn(filters.p2_txn_type===v.value), fontSize:10 }}>{v.label}</button>
+                  <button key={v.value} data-testid={`detailed-p2-view-${v.value}`} onClick={()=>setF('p2_txn_type',v.value)} style={{ ...accentBtn(filters.p2_txn_type===v.value), fontSize:10 }}>{v.label}</button>
                 ))}
               </div>
             </div>
           )}
 
           {/* P2 Status (only for deals sub-type) */}
-          {reportId === 'p2-deals' && filters.p2_txn_type !== 'expenses' && (
+          {reportId === 'p2-deals' && !['receipts','expenses'].includes(filters.p2_txn_type) && (
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>P2 Status</label>
               <MultiSelectDropdown
                 options={P2_STATUSES} selected={filters.statuses||[]}
                 onChange={v=>setF('statuses',v)}
                 placeholder="All" allLabel="All"
+                data-testid="detailed-filter-p2-status"
               />
             </div>
           )}
@@ -613,20 +626,14 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
 
         {/* Apply + Reset */}
         <div style={{ display:'flex',gap:8 }}>
-          <button onClick={onApply}
+          <button onClick={onApply} data-testid="detailed-filter-apply"
             style={{ display:'flex',alignItems:'center',gap:5,height:34,padding:'0 18px',fontSize:11,fontWeight:700,color:'#fff',borderRadius:8,cursor:'pointer',background:`linear-gradient(135deg,${pal.accent},rgba(${pal.shadow},0.8))`,border:'none',boxShadow:`0 3px 8px rgba(${pal.shadow},0.25)` }}>
             <Filter style={{ width:12,height:12 }}/>Apply Filters
           </button>
-          <button onClick={()=>{ setFilters(defaultFilters()); setTimeout(onApply,50); }}
+          <button onClick={()=>{ setFilters(defaultFilters()); setTimeout(onApply,50); }} data-testid="detailed-filter-reset"
             style={{ display:'flex',alignItems:'center',gap:5,height:34,padding:'0 14px',fontSize:11,fontWeight:700,color:'#64748b',borderRadius:8,cursor:'pointer',background:'#f1f5f9',border:'none' }}>
             <X style={{ width:12,height:12 }}/>Reset
           </button>
-          {/* Active filter summary */}
-          {filters.date_from && (
-            <span style={{ fontSize:9,fontWeight:700,color:pal.accent,padding:'4px 10px',borderRadius:20,background:`rgba(${pal.shadow},0.08)`,alignSelf:'center' }}>
-              📅 {filters.date_from} → {filters.date_to||'Today'}
-            </span>
-          )}
         </div>
       </div>
     </FloatCard>
@@ -703,7 +710,9 @@ const buildParams = (reportId, filters, page) => {
 
 /* ─────────── MAIN PAGE ─────────── */
 const DetailedReportsPage = () => {
-  const { sites } = useSite();
+  const { sites: allSites } = useSite();
+  const { canAccessSite } = useAuth();
+  const sites = (allSites || []).filter(s => canAccessSite(s.id));
   const [catalog, setCatalog]       = useState(null);
   const [activeRpt, setActiveRpt]   = useState(null);
   const [cards, setCards]           = useState([]);
@@ -729,7 +738,10 @@ const DetailedReportsPage = () => {
       setSourceReport(res.data.report_contract === 'source-positions-v165' ? res.data : null);
       setSummary(res.data.summary || null);
       setPagination({ page: res.data.page||1, total: res.data.total||0, pages: res.data.pages||1 });
-    } catch (error) { toast.error(error.response?.data?.detail || 'Failed to load report'); }
+    } catch (error) {
+      setCards([]); setSummary(null); setSourceReport(null); setPagination({ page: 1, total: 0, pages: 0 });
+      toast.error(error.response?.data?.detail || 'Failed to load report');
+    }
     finally { setLoading(false); }
   }, [filters]);
 
@@ -788,7 +800,7 @@ const DetailedReportsPage = () => {
         <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>
 
         {/* Cards */}
-        <SectionLabel text={`${activeRpt.name}${activeRpt.id === 'p2-deals' ? ` · ${P2_TXN_TYPES.find(v => v.value === loadedView)?.label || 'Deals'}` : ''} — ${pagination.total} Records`}/>
+        <SectionLabel text={`${activeRpt.name}${activeRpt.id === 'p2-deals' ? ` · ${P2_TXN_TYPES.find(v => v.value === loadedView)?.label || 'Deals'}` : ''} — ${pagination.total} ${pagination.total === 1 ? 'Record' : 'Records'}`}/>
         {loading ? (
           <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
             <Loader2 style={{ width:28,height:28,color:pal.accent,animation:'spin 1s linear infinite' }}/>

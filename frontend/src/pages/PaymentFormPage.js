@@ -18,6 +18,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { LoanPaymentSplit } from '../components/LoanPaymentSplit';
 import { tradePaymentType } from '../components/ledger/tradePaymentType';
+import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -290,6 +291,7 @@ const PaymentFormPage = () => {
             <span className="font-medium">{formData.is_cash ? 'Non-Audit Payment' : 'Audit Payment'}</span>
             <span className="text-xs opacity-75">({formData.is_cash ? 'Cash = Non-Audit' : 'Account = Audit'})</span>
           </div>
+          {formData.is_cash && !isEdit && <FactoryCashHint amount={formData.amount} testId="payment-factory-cash" />}
           {!formData.is_cash && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2"><Label>Bank Account *</Label>

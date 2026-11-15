@@ -51,25 +51,43 @@ READABLE_MONEY = re.compile(r"(value|impact|amount|commission|receivable|receive
 READABLE_COUNT = re.compile(r"count|days|deals$|_pct$|rate|_index$|quantity|qty")
 READABLE_UNIT_MONEY = {"opening", "opening_introduced", "increases", "decreases", "closing", "calculated_closing", "difference"}
 READABLE_TEXT = re.compile(r"(^|_)(status|kind|type)$")
-READABLE_LABELS = {"transfer_no": "Transfer No", "from": "From Site", "to": "To Site", "site": "Site", "source_count": "Entries",
-                   "count": "Transfers", "route": "Route (From → To)", "missing_history_count": "Missing History"}
+READABLE_LABELS = {"transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History"}
+TRANSFER_LABELS = {"from": "From Site", "to": "To Site", "count": "Transfers", "route": "Route (From → To)"}
+ACRONYMS = {"Upi": "UPI", "Ytd": "YTD", "Gst": "GST", "Tds": "TDS", "Fy": "FY", "Neft": "NEFT", "Rtgs": "RTGS", "Pct": "%"}
+MODES = {"upi": "UPI", "bank": "Bank", "cash": "Cash", "neft": "NEFT", "rtgs": "RTGS", "imps": "IMPS", "cheque": "Cheque"}
+READABLE_DASH = re.compile(r"(^|_)(mode|last4|reference|reference_no)$")
 READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements", "tiles": "Summary", "data": "Details"}
 READABLE_FIRST = {"sources": ["date", "transfer_no", "site", "kind", "item", "unit", "quantity", "value"]}
+WALLET_LABELS = {"wallet_name": "Wallet", "wallet_type": "Wallet Type", "opening_balance": "Opening", "opening_introduced": "Opening Cash Added",
+                 "credits": "Cash In", "debits": "Cash Out", "current_balance": "Closing", "known_recorded_balance": "Recorded Closing",
+                 "transfer_amount": "Amount", "counterparty": "Other Wallet", "scoped_debit": "Paid Out (In Scope)",
+                 "scoped_credit": "Received (In Scope)", "scoped_cash_change": "Net Change (In Scope)", "kind": "Entry Type",
+                 "total_balance": "Total Closing", "total_transferred": "Total Transferred", "transfer_count": "Transfers"}
+WALLET_MONEY = {"opening_balance", "opening_introduced", "credits", "debits", "current_balance", "known_recorded_balance", "scoped_debit",
+                "scoped_credit", "scoped_cash_change", "company_expense", "total_balance", "total_transferred", "total_spent"}
+WALLET_TITLES = {"sources": "Wallet Entries", "tiles": "Summary", "data": "Details"}
 
 
-def export_label(key):
-    return READABLE_LABELS.get(key) or key.replace("_", " ").strip().title()
+def export_label(key, transfer=True, wallet=False):
+    named = READABLE_LABELS.get(key) or (TRANSFER_LABELS.get(key) if transfer else None) or (WALLET_LABELS.get(key) if wallet else None)
+    return named or " ".join(ACRONYMS.get(w, w) for w in key.replace("_", " ").strip().title().split())
 
 
 def readable_value(key, value, row=None):
     if isinstance(value, bool):
         return "Yes" if value else "No"
+    if isinstance(value, (int, float)) and row and row.get("source_type") == "wallet" and key in WALLET_MONEY:
+        return Money(round(value, 2))
     if isinstance(value, (int, float)) and not READABLE_COUNT.search(key) and (READABLE_MONEY.search(key) or (row and row.get("unit") == "INR" and key in READABLE_UNIT_MONEY)):
         return Money(round(value, 2))
     if isinstance(value, list) and all(not isinstance(v, (dict, list)) for v in value):
         return ", ".join(str(v) for v in value)
     if isinstance(value, str) and READABLE_TEXT.search(key):
         return value.replace("_", " ").capitalize()
+    if READABLE_DASH.search(key) and value in (None, ""):
+        return "—"
+    if isinstance(value, str) and re.search(r"(^|_)mode$", key):
+        return MODES.get(value.lower(), value)
     return value
 
 
@@ -79,6 +97,13 @@ def readable_tables(payload):
     if sections is None:  # flat report payloads (e.g. P2): tiles + bridge + rows
         sections = {k: payload[k] for k in ("tiles", "period_bridge", "financial_year", "data") if payload.get(k)}
     rows_all = [r for v in sections.values() if isinstance(v, list) for r in v if isinstance(r, dict)]
+    # Cash wallet custody rows are never site/stock transfers.
+    wallet = any(r.get("source_type") == "wallet" for r in rows_all)
+    # Transfer-only labels/columns (From/To Site, Transfer No) never leak into other reports.
+    transfer = not wallet and any(r.get("source_type") == "transfer" or "transfer_no" in r or "transfer_id" in r for r in rows_all)
+    titles = {**READABLE_TITLES, **(WALLET_TITLES if wallet else {})}
+    if wallet:
+        titles["breakdown"] = "Transfers" if any("transfer_amount" in r for r in sections.get("breakdown") or []) else "Wallets"
     sites, numbers = {}, {}
     for r in rows_all:
         sites.setdefault(r.get("source_site_id"), r.get("from"))
@@ -92,17 +117,18 @@ def readable_tables(payload):
     for key, value in sections.items():
         if key == "breakdown" and value == sections.get("positions"):
             continue  # same rows as Transfers; never print them twice
-        title = READABLE_TITLES.get(key) or export_label(key)
+        title = titles.get(key) or export_label(key)
         if isinstance(value, dict):
-            rows = [[export_label(k), readable_value(k, v)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
+            context = {"source_type": "wallet"} if wallet else None
+            rows = [[export_label(k, transfer, wallet), readable_value(k, v, context)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
             tables.append((title, ["Field", "Value"], rows))
         elif value and all(isinstance(r, dict) for r in value):
             value = [{**r, "transfer_no": r.get("transfer_no") or numbers.get(r.get("transfer_id")), "site": r.get("site") or sites.get(r.get("site_id"))}
-                     if "transfer_id" in r or "site_id" in r else r for r in value]
+                     if transfer and ("transfer_id" in r or "site_id" in r) else r for r in value]
             keys = list(dict.fromkeys(k for r in value for k in r if not READABLE_HIDDEN.search(k)))
-            first = [k for k in READABLE_FIRST.get(key, []) if k in keys]
+            first = [k for k in READABLE_FIRST.get(key, []) if k in keys] if not wallet else []
             keys = first + [k for k in keys if k not in first]
-            tables.append((title, [export_label(k) for k in keys], [[readable_value(k, r.get(k), r) for k in keys] for r in value]))
+            tables.append((title, [export_label(k, transfer, wallet) for k in keys], [[readable_value(k, r.get(k), r) for k in keys] for r in value]))
         elif value:
             tables.append((title, ["Value"], [[v] for v in value]))
     return tables

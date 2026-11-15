@@ -62,6 +62,8 @@ async def reverse_payment(payment_id, request, user):
     reversal["bill_references"] = []
     for field in ("first_opened_at", "opened_by", "checked_by", "checked_at", "status", "reversal_id"):
         reversal.pop(field, None)
+    from factory_cash import prepare_cash, commit_cash
+    cash_leg = await prepare_cash(user, reversal)
     try:
         await db.payments.insert_one(dict(reversal))
     except DuplicateKeyError:
@@ -70,5 +72,6 @@ async def reverse_payment(payment_id, request, user):
             raise
         existing = await finalize_reversal(original, existing, user, request.reason)
         return {"message": "Payment already reversed", "reversal": existing}
+    await commit_cash(user, cash_leg)
     reversal = await finalize_reversal(original, reversal, user, request.reason)
     return {"message": "Payment reversed with an auditable contra entry", "reversal": reversal}

@@ -1,0 +1,11 @@
+{
+ "checks": 2178,
+ "failures": [],
+ "notes": [
+  "Wallet Balances None..2026-11-15 excel Breakdown columns: ['source_id', 'source_type', 'wallet_name', 'wallet_type', 'active', 'opening_balance', 'opening_introduced', 'credits', 'debits', 'current_balance', 'known_recorded_balance']",
+  "Transfers Summary None..2026-11-15 excel Breakdown columns: ['transfer_id', 'date', 'source_id', 'source_type', 'wallet', 'counterparty', 'transfer_amount', 'scoped_debit', 'scoped_credit', 'scoped_cash_change', 'company_expense']",
+  "Wallet Balances 2026-09-01..2026-09-30 excel Breakdown columns: ['source_id', 'source_type', 'wallet_name', 'wallet_type', 'active', 'opening_balance', 'opening_introduced', 'credits', 'debits', 'current_balance', 'known_recorded_balance']",
+  "Transfers Summary 2026-09-01..2026-09-30 excel Breakdown columns: ['transfer_id', 'date', 'source_id', 'source_type', 'wallet', 'counterparty', 'transfer_amount', 'scoped_debit', 'scoped_credit', 'scoped_cash_change', 'company_expense']"
+ ],
+ "today": "2026-11-15"
+}

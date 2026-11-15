@@ -121,7 +121,7 @@ const P2DealDetailPage = () => {
       <UnresolvedP2Source />
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" data-testid="deal-amounts">
         <div className="bg-white border border-slate-200 rounded-lg p-4"><p className="text-xs text-slate-500">Bill Amount</p><p className="text-xl font-bold text-slate-900">{formatCurrency(deal.bill_amount)}</p></div>
-        <div className="bg-white border border-rose-200 rounded-lg p-4"><p className="text-xs text-rose-500">{deal.status === 'CANCELLED' ? 'Declared commission' : 'Commission'} ({deal.commission_type === 'PERCENT' ? `${deal.commission_rate_or_amount}%` : 'Flat'})</p><p className="text-xl font-bold text-rose-700">{formatCurrency(deal.commission_amount)}</p>{deal.status === 'CANCELLED' && <p className="text-xs text-slate-500 mt-1" data-testid="p2-commission-reversed">Reversed on {deal.cancellation_date}; cost now ₹0</p>}</div>
+        <div className="bg-white border border-rose-200 rounded-lg p-4"><p className="text-xs text-rose-500">{deal.status === 'CANCELLED' ? 'Declared commission' : 'Commission'} ({deal.commission_type === 'PERCENT' ? `${deal.commission_rate_or_amount}%` : 'Flat'})</p><p className="text-xl font-bold text-rose-700">{formatCurrency(deal.commission_amount)}</p>{deal.status === 'CANCELLED' && <p className="text-xs text-slate-500 mt-1" data-testid="p2-commission-reversed">Reversed on {formatDate(deal.cancellation_date)}; cost now ₹0</p>}</div>
         <div className="bg-white border border-emerald-200 rounded-lg p-4"><p className="text-xs text-emerald-500">Received</p><p className="text-xl font-bold text-emerald-700">{formatCurrency(deal.received_total)}</p></div>
         <div className="bg-white border border-amber-200 rounded-lg p-4"><p className="text-xs text-amber-500">Pending</p><p className="text-xl font-bold text-amber-700">{formatCurrency(deal.pending_amount)}</p></div>
       </div>
@@ -134,7 +134,7 @@ const P2DealDetailPage = () => {
           <span className="font-semibold text-slate-900">{progressPct}%</span>
         </div>
         <div className="w-full bg-slate-100 rounded-full h-3"><div className="bg-emerald-500 h-3 rounded-full transition-all" style={{ width: `${progressPct}%` }} /></div>
-        <p className="text-xs text-slate-400 mt-2" data-testid="p2-net-receivable">{deal.status === 'CANCELLED' ? `Declared net receivable: ${formatCurrency(deal.net_receivable_amount)} · cancelled on ${deal.cancellation_date}, nothing receivable` : `Net Receivable: ${formatCurrency(deal.net_receivable_amount)}`} | Site: {deal.office_site_name}</p>
+        <p className="text-xs text-slate-400 mt-2" data-testid="p2-net-receivable">{deal.status === 'CANCELLED' ? `Declared net receivable: ${formatCurrency(deal.net_receivable_amount)} · cancelled on ${formatDate(deal.cancellation_date)}, nothing receivable` : `Net Receivable: ${formatCurrency(deal.net_receivable_amount)}`} | Site: {deal.office_site_name}</p>
       </div>
 
       {/* Receipts */}

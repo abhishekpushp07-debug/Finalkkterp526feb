@@ -63,7 +63,7 @@ async def reverse_settlement(advance, request, user):
             "payment_date": when, "amount": amount, "source_module": "staff_advance_refund_reversal",
             "source_advance_settlement_id": sid, "reverses_payment_id": source["id"], "remarks": request.reason,
             "checked_status": "unchecked", "created_at": now, "created_by": user["id"], "updated_at": now}
-        for key in ("checked_at", "checked_by", "opened_by", "first_opened_at"):
+        for key in ("checked_at", "checked_by", "opened_by", "first_opened_at", "cash_wallet_id", "cash_wallet_entry_id"):
             pay.pop(key, None)
         row["source_payment_id"] = pay["id"]
         await db.payments.insert_one(dict(pay))

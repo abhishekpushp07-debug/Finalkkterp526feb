@@ -13,6 +13,10 @@ import AttachmentManager from '../components/AttachmentManager';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { CashWalletCard } from '../components/wallet/CashWalletCard';
+import { CancelPaymentDialog } from '../components/wallet/CancelPaymentDialog';
+import { PaymentCancelState } from '../components/wallet/PaymentCancelState';
+import { Undo2 } from 'lucide-react';
 
 const PaymentDetailPage = () => {
   const { id } = useParams();
@@ -20,6 +24,7 @@ const PaymentDetailPage = () => {
   const { hasPermission } = useAuth();
   const [payment, setPayment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadPayment(); }, [id]);
@@ -60,6 +65,8 @@ const PaymentDetailPage = () => {
   if (!payment) return null;
 
   const typeBadge = getPaymentTypeBadge(payment.payment_type);
+  const locked = payment.reversal_id || payment.source_module === 'payment_reversal';
+  const canCancel = hasPermission('payment_edit') && !locked && !payment.source_module && !payment.salary_slip_id && Number(payment.amount) > 0;
 
   return (
     <div className="min-h-screen min-w-0 w-full" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#dcfce7 50%,#f8fafc 100%)' }}>
@@ -86,13 +93,20 @@ const PaymentDetailPage = () => {
         </div>
         <div className="flex items-center gap-2">
           <AttachmentHeartBadge entityType="payment" entityId={id} count={(payment.attachments || []).length} size="md" />
-          {hasPermission('payment_edit') && (
+          {hasPermission('payment_edit') && !locked && (
             <Button variant="outline" onClick={() => navigate(`/payments/${id}/edit`)} data-testid="edit-payment-btn">
               <Edit className="w-4 h-4 mr-2" />Edit
             </Button>
           )}
+          {canCancel && (
+            <Button variant="outline" className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => setCancelOpen(true)} data-testid="cancel-payment-btn">
+              <Undo2 className="w-4 h-4 mr-2" />Cancel
+            </Button>
+          )}
         </div>
       </div>
+      <PaymentCancelState payment={payment} />
+      <CancelPaymentDialog payment={payment} open={cancelOpen} onClose={() => setCancelOpen(false)} onDone={() => { setCancelOpen(false); loadPayment(); }} />
 
       {/* Amount Hero */}
       <div className="glass-card p-6 bg-gradient-to-r from-emerald-50 to-teal-50">
@@ -139,6 +153,7 @@ const PaymentDetailPage = () => {
           </div>
           <p data-testid="payment-party-name" className="font-semibold text-slate-800 break-words">{payment.party_name || '-'}</p>
         </div>
+        {payment.is_cash && <CashWalletCard source={payment} testId="payment-cash-wallet" />}
         {!payment.is_cash && (
           <div className="glass-card p-4">
             <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">

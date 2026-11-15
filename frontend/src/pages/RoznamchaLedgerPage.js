@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
-import { formatCurrency, formatDate } from '../services/api';
+import { formatDate } from '../services/api';
+import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import {
   ArrowLeft, Loader2, ArrowDownLeft, ArrowUpRight, Send, DollarSign,
   ChevronLeft, ChevronRight, Filter, Wallet
@@ -25,6 +26,13 @@ const EXPENSE_CATEGORIES = [
   "Rent", "Equipment Hire", "Vehicle Hire", "Insurance",
   "Govt Fee", "Miscellaneous", "Other"
 ];
+
+const TYPE_LABELS = { CASH_PAYMENT: 'Cash payment', CASH_PAYMENT_REVERSAL: 'Cash payment cancelled', WALLET_TRANSFER: 'Transfer out',
+  P2_COLLECTION: 'P2 cash collection', EXPENSE_REVERSAL: 'Expense reversed' };
+const TYPE_STYLES = { EXPENSE: 'bg-red-100 text-red-700', ADJUSTMENT: 'bg-amber-100 text-amber-700', CASH_PAYMENT: 'bg-orange-100 text-orange-800',
+  CASH_PAYMENT_REVERSAL: 'bg-teal-100 text-teal-800' };
+const typeLabel = t => TYPE_LABELS[t] || (t || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase());
+const sourceLink = e => e.source_payment_id ? `/payments/${e.source_payment_id}` : e.source_expense_id ? `/expenses/${e.source_expense_id}` : null;
 
 const RoznamchaLedgerPage = () => {
   const { walletId } = useParams();
@@ -197,12 +205,12 @@ const RoznamchaLedgerPage = () => {
                   <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.entry_date)}</td>
                   <td className="py-2.5 px-3 font-mono text-xs text-slate-500">{e.entry_no}</td>
                   <td className="py-2.5 px-3 text-slate-700 max-w-[280px] truncate">
-                    {e.narration}
+                    {sourceLink(e) ? <button type="button" onClick={() => navigate(sourceLink(e))} className="text-teal-700 underline hover:text-teal-900" data-testid={`ledger-source-link-${i}`}>{e.narration}</button> : e.narration}
                     {e.is_expense && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}
                   </td>
                   <td className="py-2.5 px-3">
-                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${e.sub_type === 'EXPENSE' ? 'bg-red-100 text-red-700' : e.sub_type === 'WALLET_TRANSFER' ? 'bg-slate-100 text-slate-600' : e.sub_type === 'ADJUSTMENT' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
-                      {(e.sub_type || '').replace(/_/g, ' ')}
+                    <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TYPE_STYLES[e.sub_type] || 'bg-slate-100 text-slate-600'}`} data-testid={`ledger-type-${i}`}>
+                      {typeLabel(e.sub_type)}
                     </span>
                   </td>
                   <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">{e.entry_type === 'CREDIT' ? formatCurrency(e.amount) : ''}</td>

@@ -11902,5 +11902,90 @@
     "owner": "ConcurrentPartyModal",
     "line": 957,
     "code": "onChange={e=>setDateTo(e.target.value)}"
+  },
+  "pages/WalletSetupPage.js:WalletSetupPage:button:3cc2892ff3a0": {
+    "action": "explicit",
+    "file": "pages/WalletSetupPage.js",
+    "owner": "WalletSetupPage",
+    "line": 144,
+    "code": "onClick={(e) => { e.stopPropagation(); setRenaming(w); }}"
+  },
+  "pages/WalletSetupPage.js:WalletSetupPage:Button:800f90a4cabc": {
+    "action": "explicit",
+    "file": "pages/WalletSetupPage.js",
+    "owner": "WalletSetupPage",
+    "line": 178,
+    "code": "onClick={() => chooseForCash(w.id)}"
+  },
+  "pages/RoznamchaLedgerPage.js:RoznamchaLedgerPage:button:61d9d18dc4a7": {
+    "action": "navigate",
+    "destination": "/payments/:id | /expenses/:id",
+    "file": "pages/RoznamchaLedgerPage.js",
+    "owner": "RoznamchaLedgerPage",
+    "line": 207,
+    "code": "onClick={() => navigate(sourceLink(e))}"
+  },
+  "components/wallet/FactoryCashPanel.jsx:FactoryCashPanel:Button:c19c275412c8": {
+    "action": "explicit",
+    "file": "components/wallet/FactoryCashPanel.jsx",
+    "owner": "FactoryCashPanel",
+    "line": 54,
+    "code": "onClick={linkAll}"
+  },
+  "components/wallet/RenameWalletDialog.jsx:RenameWalletDialog:Input:41fa9a6b9dd8": {
+    "action": "local",
+    "file": "components/wallet/RenameWalletDialog.jsx",
+    "owner": "RenameWalletDialog",
+    "line": 30,
+    "code": "onChange={e => setName(e.target.value)}"
+  },
+  "components/wallet/RenameWalletDialog.jsx:RenameWalletDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/wallet/RenameWalletDialog.jsx",
+    "owner": "RenameWalletDialog",
+    "line": 33,
+    "code": "onClick={onClose}"
+  },
+  "components/wallet/RenameWalletDialog.jsx:RenameWalletDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/wallet/RenameWalletDialog.jsx",
+    "owner": "RenameWalletDialog",
+    "line": 34,
+    "code": "onClick={save}"
+  },
+  "pages/PaymentDetailPage.js:PaymentDetailPage:Button:255f17259675": {
+    "action": "local",
+    "file": "pages/PaymentDetailPage.js",
+    "owner": "PaymentDetailPage",
+    "line": 102,
+    "code": "onClick={() => setCancelOpen(true)}"
+  },
+  "components/wallet/CancelPaymentDialog.jsx:CancelPaymentDialog:Input:f1ea260a066c": {
+    "action": "local",
+    "file": "components/wallet/CancelPaymentDialog.jsx",
+    "owner": "CancelPaymentDialog",
+    "line": 41,
+    "code": "onChange={e => setForm(f => ({ ...f, reversal_date: e.target.value }))}"
+  },
+  "components/wallet/CancelPaymentDialog.jsx:CancelPaymentDialog:Input:137118eb2c96": {
+    "action": "local",
+    "file": "components/wallet/CancelPaymentDialog.jsx",
+    "owner": "CancelPaymentDialog",
+    "line": 44,
+    "code": "onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"
+  },
+  "components/wallet/CancelPaymentDialog.jsx:CancelPaymentDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/wallet/CancelPaymentDialog.jsx",
+    "owner": "CancelPaymentDialog",
+    "line": 49,
+    "code": "onClick={onClose}"
+  },
+  "components/wallet/CancelPaymentDialog.jsx:CancelPaymentDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/wallet/CancelPaymentDialog.jsx",
+    "owner": "CancelPaymentDialog",
+    "line": 50,
+    "code": "onClick={save}"
   }
 }

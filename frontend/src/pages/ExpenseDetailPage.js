@@ -7,6 +7,7 @@ import {
   Landmark, Banknote, Loader2, Tag
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { toast } from 'sonner';
 import AttachmentManager from '../components/AttachmentManager';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
@@ -152,6 +153,7 @@ const ExpenseDetailPage = () => {
       </div>
 
       {/* Bank Details */}
+      {expense.is_cash && <CashWalletCard source={expense} testId="expense-cash-wallet" />}
       {!expense.is_cash && expense.bank_name && (
         <div className="glass-card p-4">
           <div className="flex items-center gap-2 mb-2">
