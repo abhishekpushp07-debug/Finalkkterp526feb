@@ -71,7 +71,7 @@ Planning validation:15 batches,175 assigned IDs,175 unique IDs, exact match with
 - Wrong/clutter features list: `/app/plan/wrong_features_list.md` (nothing removed without user approval).
 
 ## Future — after Batch15 (user parked these; do not suggest earlier)
-1. Government and bank party-type ledgers on `/ledgers` (configured types; generic path, unverified).
+1. ~~Government and bank party-type ledgers on `/ledgers`~~ — **DONE 2026-11-15** (user pulled it forward; supplier-like rule; `tests/govtbank/govt_bank_tie.py` 5175/0).
 2. Attachment uploads (bill photos/proofs) with secure upload + download (storage currently inactive).
 3. Site card totals traced to source entries (note: site cards are also Batch3 acceptance surface — verify numbers there; this future item is only the extra traced-source view).
 4. One-click monthly lender interest statement per loan (new feature).

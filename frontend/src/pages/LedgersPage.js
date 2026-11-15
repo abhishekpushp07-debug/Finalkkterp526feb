@@ -52,6 +52,8 @@ const DATE_PRESETS = [
   { key: 'custom',    label: 'Custom Range', get: () => null },
 ];
 
+const balanceSide = value => Math.abs(Number(value) || 0) < 0.005 ? 'Settled' : value > 0 ? 'Dr — We Owe' : 'Cr — They Owe';
+
 const PARTY_TYPES_FALLBACK = [
   { value:'', label:'All Types' }, { value:'supplier', label:'Suppliers' },
   { value:'subcontractor', label:'Subcontractors' }, { value:'labour_contractor', label:'Labour' },
@@ -602,7 +604,7 @@ const LedgersPage = () => {
             <SectionLabel text="Account Summary" />
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:10 }}>
               <SummaryCard testId="ledger-opening-balance" label="Opening Balance" value={summary.opening_balance}
-                sub={summary.opening_balance >= 0 ? 'Dr — We Owe' : 'Cr — They Owe'} pal={PALETTE[6]} />
+                sub={balanceSide(summary.opening_balance)} pal={PALETTE[6]} />
               <SummaryCard testId="ledger-total-debit" label="Debits (Dr)" value={summary.total_debit} sub="Liability increases / contras" pal={PALETTE[4]} />
               <SummaryCard testId="ledger-total-credit" label="Credits (Cr)" value={summary.total_credit} sub="Payments / noncash reductions" pal={PALETTE[3]} />
               {summary.cash_paid_net != null && <SummaryCard testId="ledger-cash-paid" label="Net cash paid" value={summary.cash_paid_net} sub="Payments minus refunds" pal={PALETTE[3]} />}
@@ -613,9 +615,9 @@ const LedgersPage = () => {
               <FloatCard bg={closingPos?'linear-gradient(145deg,#fff1f2,#ffe4e6)':'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
                 accent={closingPos?'#e11d48':'#059669'} shadow={closingPos?'225,29,72':'5,150,105'}>
                 <div style={{padding:'12px 14px'}} data-testid="closing-balance">
-                  <p style={{fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 3px',fontWeight:700}}>Closing Balance</p>
+                  <p style={{fontSize:10,color:'#64748b',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 3px',fontWeight:700}}>Closing Balance</p>
                   <p style={{fontSize:16,fontWeight:900,color:closingPos?'#e11d48':'#059669',margin:0,letterSpacing:'-0.02em'}}>{formatCurrency(Math.abs(closing))}</p>
-                  <p style={{fontSize:8,color:'#94a3b8',margin:'2px 0 0',fontWeight:600}}>{closing>=0?'Dr — We Owe':'Cr — They Owe'}</p>
+                  <p style={{fontSize:10,color:'#64748b',margin:'2px 0 0',fontWeight:600}} data-testid="closing-balance-side">{balanceSide(closing)}</p>
                 </div>
               </FloatCard>
             </div>

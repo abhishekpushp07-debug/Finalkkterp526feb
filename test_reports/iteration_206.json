@@ -1,0 +1,45 @@
+{
+  "summary": "READ-ONLY frontend check of the Government/Bank 'treat like supplier' change on FU1750, using the owner, site_a_viewer and site_b_viewer accounts on the preview URL. Every requested check passed with the exact expected numbers. No Save, Submit, Confirm or Verify button was pressed. Network capture showed zero POST/PUT/PATCH/DELETE calls apart from login. 7 browser sessions were used, each about 9s or more apart. No API call returned 4xx or 5xx.",
+  "verified": {
+    "govt_ledger_all": "B7 Govt Mining Office (Party Type=Government): 12 rows dated 14-25 Sept 2026, in order: opening 200 (Site A), PAY00072 200, BILL00014 1,000 (A), BILL00015 300.50 (B), PAY00073 700, PAY00074 150.25 (B), PAY00075 50, REV00076 reversal 50, PAY00077 300, PAY00078 150.25 (B), PAY00079 25 (B), BILL00016 25 (B). Closing ₹0.00, badge 'Settled ₹0.00', proof line '₹0.00 + ₹1,575.50 − ₹1,575.50 = ₹0.00 · matched'. scrollWidth 1920 = viewport, so no horizontal overflow.",
+    "govt_to_0919": "With To=2026-09-19 and no From: 6 rows, closing ₹450.25. Applied line reads 'All dates → 2026-09-19'.",
+    "govt_siteA_to_0919": "Site A only with To=2026-09-19: 4 rows, closing ₹300.00.",
+    "govt_siteB_all": "Site B only, All Time: 5 rows (all Site B), closing ₹0.00.",
+    "bank_ledger": "B7 Bank Charges Desk: 7 rows (opening 40, BILL00017 118, PAY00080 158, BILL00018 59 (Site A), PAY00081 59, PAY00082 10, REV00083 10). Closing ₹0.00, proof '0 + 227 − 227 = 0 matched'.",
+    "exports": "Excel and PDF both downloaded for both parties: Ledger_B7_Govt_Mining_Office.xlsx/.pdf and Ledger_B7_Bank_Charges_Desk.xlsx/.pdf.",
+    "bill_details": "BILL00014 (Government Bill, checked, 1,000) and BILL00017 (Bank Charges Bill, unchecked, 118): bill-liability-panel is visible and shows 'Fully settled' (bill-settlement-closed). Allocated amount equals the invoice and outstanding is 0. The supplier-settlement-panel is visible on both.",
+    "payment_PAY00077": "Settlement panel visible. The Cancel and Edit buttons are visible. The cancel dialog opened with the text 'A dated contra entry of -₹300.00 is added' and closed with 'Keep payment'. Confirm was never pressed.",
+    "payment_PAY00075_REV00076": "PAY00075 shows payment-cancelled-banner with no Cancel/Edit button. REV00076 shows payment-contra-banner with no Cancel/Edit button.",
+    "payment_PAY00074_cash": "Shows the 'Paid from | Factory Cash Wallet' card and the settlement panel. /roznamcha/wallets shows the Factory Cash Wallet balance as ₹786.75.",
+    "bill_form": "Bill Type lists the 5 built-in types plus Government Bill (bill-type-option-government_bill) and Bank Charges Bill (bill-type-option-bank_charges_bill). Interest Accrual is NOT listed. Government Bill sets Party Type to Government and the picker offers only B7 Govt Mining Office. Bank Charges Bill sets Party Type to Bank and the picker offers only B7 Bank Charges Desk. Switching back to Supplier Bill resets to Supplier. Nothing was saved.",
+    "payment_form": "Government Fee sets Party Type to Government. With site Full175 Site A and party B7 Govt Mining Office selected, no 'Pending Bills for this Party' section appears (all bills are settled). No error shown. Nothing was saved.",
+    "scope": "site_a_viewer 9017532602: exactly 7 Site A rows (opening, 200, 1,000, 700, 50, 50 reversal, 300), closing ₹0.00. site_b_viewer 9017532603: sees only the 5 Site B rows, closing ₹0.00 (not denied). Neither viewer sees the export buttons.",
+    "mobile_390": "/ledgers with the Government party shows 12 mobile cards with scrollWidth 390 = viewport. The bill detail page has scrollWidth 390, and no element extends past the viewport."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Payment detail header (PAY00077)", "issues": ["The subtitle under the payment number shows the raw code 'govt_fee' instead of the label 'Government Fee'."]},
+      {"screen": "Ledgers Closing Balance card", "issues": ["At ₹0.00 the card still says 'Dr — We Owe'; it should be neutral (e.g. 'Settled').", "The closing card label and sub-text are tiny (8px) and faded/low contrast compared with the other KPI cards."]},
+      {"screen": "Party settlement panel on govt bill/payment", "issues": ["It shows 'Unallocated ₹200.00' next to 'Net due ₹0.00'. That ₹200 is the payment that cleared the opening balance, so 'Unallocated' can read as an open advance. Consider labelling it 'Applied to opening'."]},
+      {"screen": "Bill detail 'As of' / ledger custom dates / cancel dialog date", "issues": ["These use the browser's native date picker instead of the shadcn calendar (cosmetic)."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional polish: show the payment type label instead of the raw code (govt_fee) on the payment detail header.",
+    "Optional polish: make the Closing Balance card neutral at zero and raise its text contrast."
+  ],
+  "critical_code_review_comments": [
+    "BillFormPage getPartyTypeForBillType depends on the useBillTypes cache mapping party_type_code to party_type. It works now, but a bill type saved without party_type_code silently falls back to 'supplier'. Consider requiring party_type_code on create.",
+    "The Bill Type dropdown has a scroll area: Bank Charges Bill sits below the fold and needs a scroll to reach (UX only)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend-only request)", "frontend": "100% of requested checks (11/11 groups)"},
+  "seed_data_creation": "None. Read-only run; no entries created, edited or cancelled.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "FU1750 Govt/Bank journey verified in the UI (iteration_206). Factory Cash Wallet balance is ₹786.75. Ledger selectors: ledger-advanced-toggle, ledger-party-type (values 'government'/'bank'), ledger-party-select-trigger/-search/-option-<id>, ledger-sites button, ledger-date-btn then ledger-date-preset-all/custom, ledger-date-from/-to, ledger-apply-btn. Rows: desktop [data-testid^=ledger-row-], mobile [data-testid^=ledger-mobile-row-]. The bill form party picker is SmartPartySelector: click [data-testid=bill-party] then fill bill-party-search. Options inside a Radix Select that sit below the fold need scroll_into_view before clicking; force-clicking an off-screen option misses it."
+}

@@ -18,6 +18,7 @@ import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { CancelPaymentDialog } from '../components/wallet/CancelPaymentDialog';
 import { PaymentCancelState } from '../components/wallet/PaymentCancelState';
 import { Undo2 } from 'lucide-react';
+import { usePaymentTypes } from '../hooks/useMasterTypes';
 
 const PaymentDetailPage = () => {
   const { id } = useParams();
@@ -41,6 +42,7 @@ const PaymentDetailPage = () => {
     finally { setLoading(false); }
   };
 
+  const { getLabel: paymentTypeLabel } = usePaymentTypes();
   const getPaymentTypeBadge = (type) => {
     const labels = {
       supplier_payment: { label: 'Supplier Payment', color: 'bg-blue-100 text-blue-700' },
@@ -52,7 +54,7 @@ const PaymentDetailPage = () => {
       interest_payment: { label: 'Interest Payment', color: 'bg-red-100 text-red-700' },
       loan_repayment: { label: 'Loan Repayment', color: 'bg-slate-100 text-slate-700' }
     };
-    return labels[type] || { label: type, color: 'bg-slate-100 text-slate-700' };
+    return labels[type] || { label: paymentTypeLabel(type), color: 'bg-slate-100 text-slate-700' };
   };
 
   if (loading) {

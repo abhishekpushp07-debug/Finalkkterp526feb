@@ -50,7 +50,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
       <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => load()} data-testid="settlement-refresh"><RefreshCw className="mr-2 h-4 w-4" />Refresh</Button></div>
     {error && <p role="alert" data-testid="settlement-error" className="mb-4 text-sm text-red-700">{error}</p>}
     {data && <dl className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-      {[["Opening", data.summary.opening], ["Invoiced", data.summary.invoiced], ["Withheld", data.summary.withheld], ["Cash paid", data.summary.paid], ["Unallocated", data.summary.unallocated], ["Net due", data.summary.net_due]].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words font-semibold" data-testid={`settlement-${label.toLowerCase().replace(' ', '-')}`}>{formatCurrency(value)}</dd></div>)}
+      {[["Opening", data.summary.opening, "opening"], ["Invoiced", data.summary.invoiced, "invoiced"], ["Withheld", data.summary.withheld, "withheld"], ["Cash paid", data.summary.paid, "cash-paid"], ["Not linked to a bill", data.summary.unallocated, "unallocated"], ["Net due", data.summary.net_due, "net-due"]].map(([label, value, key]) => <div key={key} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="break-words font-semibold" data-testid={`settlement-${key}`}>{formatCurrency(value)}</dd></div>)}
     </dl>}
     <div className="space-y-4" data-testid="settlement-read-rows">
       <div className="divide-y divide-slate-200">
