@@ -18,6 +18,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { LoanPaymentSplit } from '../components/LoanPaymentSplit';
 import { tradePaymentType } from '../components/ledger/tradePaymentType';
+import { isSettlementParty } from '../components/ledger/settlementParty';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -123,7 +124,7 @@ const PaymentFormPage = () => {
       bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' }));
     setLinkedLoans([]); setLinkedSlips([]);
     try {
-      if (partyId && ['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type)) {
+      if (partyId && isSettlementParty(formData.party_type)) {
         const r = await axios.get(`${API}/api/supplier-settlements/${partyId}`, { params: { site_id: formData.site_id || undefined, limit: 100 } });
         setPendingBills((r.data.bills || []).filter(b => b.payable_now > 0).map(b => ({ ...b, total_amount: b.payable_now })));
       } else setPendingBills([]);

@@ -1,5 +1,5 @@
 {
- "checks": 2178,
+ "checks": 2215,
  "failures": [],
  "notes": [
   "Wallet Balances None..2026-11-15 excel Breakdown columns: ['source_id', 'source_type', 'wallet_name', 'wallet_type', 'active', 'opening_balance', 'opening_introduced', 'credits', 'debits', 'current_balance', 'known_recorded_balance']",

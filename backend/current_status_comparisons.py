@@ -14,7 +14,7 @@ from ledger_periods import validate_period
 from supplier_settlement import money
 from transaction_queries import site_scope
 
-TRADE = {"supplier", "labour", "labour_contractor", "subcontractor"}
+OWN_ENGINE = {"staff", "lender"}  # every other party is a dated bills-and-payments (trade) statement
 BILL_SIDE = {"bill": "bills", "opening_supplier": "opening", "opening_salary_arrears": "opening",
              "salary_due": "salary", "loan_drawdown": "loan", "loan_drawdown_reversal": "loan",
              "opening_loan_principal": "loan", "loan_received": "loan",
@@ -167,8 +167,8 @@ async def comparison(user, date_from=None, date_to=None, site_ids=None, include=
                     raise
                 failed[party["id"]] = str(error.detail)
 
-    await trade_cells(user, [p for p in parties if p.get("party_type") in TRADE], cells, start, end, requested, warnings)
-    await asyncio.gather(*(one(p) for p in parties if p.get("party_type") not in TRADE))
+    await trade_cells(user, [p for p in parties if p.get("party_type") not in OWN_ENGINE], cells, start, end, requested, warnings)
+    await asyncio.gather(*(one(p) for p in parties if p.get("party_type") in OWN_ENGINE))
     by_party = defaultdict(list)
     for (pid, sid), cell in cells.items():
         if pid not in failed and not empty(cell):

@@ -19,7 +19,7 @@ from auth_session_helper import login_session, BASE_URL  # noqa: E402
 from dbq import db  # noqa: E402
 
 TODAY = date.today().isoformat()
-TRADE = ("supplier", "labour_contractor", "subcontractor")
+TRADE = ("supplier", "labour_contractor", "subcontractor", "government", "bank")  # govt/bank settle like suppliers (user rule 2026-11-15)
 WINDOWS = [("2000-01-01", TODAY), ("2026-04-01", TODAY), ("2026-01-01", "2026-01-31"), ("2026-03-06", "2026-03-17"),
            ("2026-01-26", "2026-01-27"), ("2026-04-11", "2026-04-13"), ("2026-07-01", "2026-09-30"), ("2025-04-01", "2026-03-31")]
 POS = ("payable_now", "held_retention", "supplier_liability", "tax_due", "unapplied_advance", "net_position")

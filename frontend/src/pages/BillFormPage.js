@@ -21,6 +21,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = `/api/masters`;
+const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
 const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -308,6 +309,7 @@ const BillFormPage = () => {
                   <SelectItem value="labour_bill">Labour Bill</SelectItem>
                   <SelectItem value="staff_claim">Staff Claim</SelectItem>
                   <SelectItem value="office_expense">Office Expense</SelectItem>
+                  {dynBillTypes.filter(bt => bt.is_active && bt.party_type !== 'lender' && !BUILT_IN_BILL_TYPES.includes(bt.code)).map(bt => <SelectItem key={bt.code} value={bt.code} data-testid={`bill-type-option-${bt.code}`}>{bt.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

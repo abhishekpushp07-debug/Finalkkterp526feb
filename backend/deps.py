@@ -303,8 +303,8 @@ async def get_payable_party_types(company_id: str) -> list:
     from feature_flags import flag_enabled
     if flag_enabled("FF_DYNAMIC_PARTY_TYPES_V1"):
         all_codes = await get_party_type_codes(company_id)
-        # Exclude staff, lender, bank, government from payable types by default
-        non_payable = {"staff", "lender", "bank", "government"}
+        # Staff and lenders have their own engines; government/bank parties settle bills like suppliers
+        non_payable = {"staff", "lender"}
         return [c for c in all_codes if c not in non_payable]
     return PAYABLE_TYPES_DEFAULT
 

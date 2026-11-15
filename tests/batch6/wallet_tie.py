@@ -31,7 +31,7 @@ WINDOWS = [(None, TODAY), ('2026-05-01', '2026-05-31'), ('2026-06-01', '2026-06-
            ('2026-09-02', '2026-09-09'), ('2026-09-10', '2026-09-13'), (None, '2026-06-30'), (None, '2026-09-08'),
            ('2026-06-15', '2026-09-05'), ('2026-09-12', '2026-09-12'), ('2026-06-30', '2026-06-30')]
 ACTORS = {'owner': '9017532522', 'site_a_viewer': '9017532602', 'site_b_viewer': '9017532603', 'read_only': '9017532604'}
-EXPECTED = {'Factory Cash Wallet': 996.0, 'F175 SiteA Wallet': 20.0, 'F175 SiteB Wallet': 5.25, 'F175 Staff Wallet': 55.0, 'F175 Staff2 Wallet': 0.0}
+EXPECTED = {'Factory Cash Wallet': 786.75, 'F175 SiteA Wallet': 20.0, 'F175 SiteB Wallet': 5.25, 'F175 Staff Wallet': 55.0, 'F175 Staff2 Wallet': 0.0}  # Factory 996.00 after Batch6, then B7 govt cess 150.25 + bank charges 59.00 paid in cash
 OUTSIDE = {'staff_advance_refund', 'staff_advance_refund_reversal'}
 
 

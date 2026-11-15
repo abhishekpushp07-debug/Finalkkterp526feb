@@ -85,7 +85,7 @@ export function useBillTypes() {
       .then(r => {
         const types = (r.data?.bill_types || []).map(bt => ({
           code: bt.code, label: bt.label || bt.name || bt.code,
-          party_type: bt.party_type, is_active: bt.is_active !== false, ...bt
+          ...bt, party_type: bt.party_type || bt.party_type_code, is_active: bt.is_active !== false
         }));
         if (types.length > 0) {
           _billTypesCache = types;

@@ -1,23 +1,23 @@
 [
  {
   "company": "FU1750",
-  "checked": 99,
+  "checked": 126,
   "failures": [],
   "grand_total": {
-   "bill_total": 91145.72,
-   "pay_total": 14158.78,
+   "bill_total": 92900.72,
+   "pay_total": 15913.78,
    "status": -76986.94,
    "remarks": "DUE",
    "bill_parts": {
-    "opening": 754.0,
-    "bills": 3064.7,
+    "opening": 994.0,
+    "bills": 4579.7,
     "loan": 81000.0,
     "interest": 4078.44,
     "salary": 2248.58
    },
    "pay_parts": {
     "tds": 69.0,
-    "cash": 13709.78,
+    "cash": 15464.78,
     "opening_advance": 100.0,
     "advance": 230.0,
     "recovery": 50.0

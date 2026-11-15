@@ -25,7 +25,7 @@ async def party_source_report(user, party_id, start=None, end=None, site_ids=Non
         raise HTTPException(404, "Party not found in scope")
     fields, count = {}, 0
     bills = await reader(user, site_ids).bills.find_one({"company_id": user["company_id"], "party_id": party_id}, {"_id": 0, "id": 1})
-    if party.get("party_type") in ("supplier", "labour", "labour_contractor", "subcontractor"):
+    if party.get("party_type") not in ("staff", "lender"):
         from trade_ledger import trade_ledger
         payload = await trade_ledger(user, party, start, end, site_ids, limit=10000)
         fields.update(ledger_summary=payload["summary"], ledger=statement(payload["entries"]))

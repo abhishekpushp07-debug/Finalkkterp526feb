@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { paymentAPI, formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
+import { isSettlementParty } from '../components/ledger/settlementParty';
 import { 
   ArrowLeft, CreditCard, Edit, MapPin, User, Calendar, 
   Landmark, Banknote, Loader2, FileText
@@ -199,7 +200,7 @@ const PaymentDetailPage = () => {
       )}
 
       {/* Attachments */}
-      {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(payment.party_type) && <SupplierSettlementPanel partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
+      {isSettlementParty(payment.party_type) && <SupplierSettlementPanel key={payment.reversal_id || 'live'} partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
       <AttachmentManager 
         module="payments" 
         entityId={id} 

@@ -22,7 +22,7 @@ A, B, OFFICE = "784cea58-f95f-4a1a-9ecb-b02c01269803", "773bec4c-ef2f-417a-a70d-
 WINDOWS = [("2000-01-01", TODAY), ("2026-04-01", TODAY), ("2026-01-01", "2026-01-31"), ("2026-03-06", "2026-03-17"),
            ("2026-04-11", "2026-04-17"), ("2026-07-01", "2026-09-30"), ("2026-09-01", "2026-09-07"), ("2025-04-01", "2026-03-31")]
 SCOPES = [None, A, B, f"{A},{B}", OFFICE]
-PAYABLE_TYPES = {"supplier", "labour_contractor", "subcontractor"}
+PAYABLE_TYPES = {"supplier", "labour_contractor", "subcontractor", "government", "bank"}  # govt/bank settle bills like suppliers (user rule 2026-11-15)
 MIRRORS = {"salary", "salary_payout_reversal", "loan", "staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"}
 PAYABLE = {"supplier_current": "trade_payable", "supplier_retention": "trade_payable", "supplier_withholding": "tax_withheld_payable",
            "salary_payable": "salary_payable", "loan_principal": "loan_payable", "loan_interest_due": "loan_payable",
@@ -73,6 +73,8 @@ def expected(src, start, end):
     for e in src["expenses"]:
         if inside(e["expense_date"], start, end) and e.get("expense_type") != "salary":
             cost[e["site_id"]]["other_cost"] += e["amount"]
+        if inside(e["expense_date"], start, end):
+            money[e["site_id"]]["site_expenses_paid"] += e["amount"]
     for b in src["bg_expenses"]:
         if inside(b["expense_date"], start, end):
             cost[b["site_id"]]["other_cost"] += b["amount"]

@@ -166,11 +166,11 @@ const WalletSetupPage = () => {
                 {w.active && (
                   <div className="mt-3 pt-3 border-t border-slate-100 flex gap-2">
                     <Button size="sm" variant="outline" className="flex-1 h-8 text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50"
-                      onClick={() => navigate(`/roznamcha/ledger/${w.id}?action=transfer`)} data-testid={`quick-transfer-${w.id}`}>
+                      data-access-permission="finance.roznamcha.create" onClick={() => navigate(`/roznamcha/ledger/${w.id}?action=transfer`)} data-testid={`quick-transfer-${w.id}`}>
                       <Send className="w-3.5 h-3.5 mr-1" />Transfer
                     </Button>
                     <Button size="sm" className="flex-1 h-8 text-xs bg-red-600 hover:bg-red-700"
-                      onClick={() => navigate(`/roznamcha/ledger/${w.id}?action=expense`)} data-testid={`quick-expense-${w.id}`}>
+                      data-access-permission="finance.roznamcha.create" onClick={() => navigate(`/roznamcha/ledger/${w.id}?action=expense`)} data-testid={`quick-expense-${w.id}`}>
                       <DollarSign className="w-3.5 h-3.5 mr-1" />Spend
                     </Button>
                   </div>

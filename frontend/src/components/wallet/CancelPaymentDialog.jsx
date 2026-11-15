@@ -7,13 +7,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
 import { walletApi, errorText } from './factoryCashApi';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 
 export const CancelPaymentDialog = ({ payment, open, onClose, onDone }) => {
-  const [form, setForm] = useState({ reversal_date: today(), reason: '' });
+  const [form, setForm] = useState({ reversal_date: '', reason: '' });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => { if (open) { setForm({ reversal_date: today(), reason: '' }); setError(''); } }, [open]);
+  useEffect(() => {
+    if (open) { const t = localToday(); setForm({ reversal_date: t < payment.payment_date ? payment.payment_date : t, reason: '' }); setError(''); }
+  }, [open, payment.payment_date]);
 
   const save = async () => {
     if (form.reason.trim().length < 5) { setError('Write a reason of at least 5 letters'); return; }

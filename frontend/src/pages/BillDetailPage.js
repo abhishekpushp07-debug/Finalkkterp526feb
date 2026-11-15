@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { billAPI, formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
+import { isSettlementParty } from '../components/ledger/settlementParty';
 import { useBillTypes } from '../hooks/useMasterTypes';
 import { 
   ArrowLeft, Edit, Calendar, MapPin, User, FileText, Link2
@@ -130,7 +131,7 @@ const BillDetailPage = () => {
         <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700 break-all" data-testid="bill-remarks">{bill.remarks}</p></div>
       )}
       <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
-      {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(bill.party_type) && <>
+      {isSettlementParty(bill.party_type) && <>
         <BillLiabilityPanel bill={bill} onUpdated={loadBill} />
         <SupplierSettlementPanel partyId={bill.party_id} siteId={bill.site_id} />
       </>}

@@ -1,0 +1,46 @@
+{
+  "summary": "Batch 6 Factory Cash Wallet UI journey on FU1750 (owner + read-only sessions). Did exactly ONE full 0→end journey: created cash payment PAY00070/2026-27 (id 1590c813-3450-46c0-9c21-27efef211047, ₹3.75, B6 Cash Vendor, Full175 Site B, 2026-11-15, remarks 'B6 UI journey cash payment') and cancelled it via UI → contra REV00071/2026-27 (id a6796aca-eb5a-4c1b-b2c9-03501286079d, reason 'UI journey: entered by mistake'). Wallet went 996.00 → 992.25 → 996.00 exactly. Every requested check passed: baseline, rename dialog (opened and cancelled, not saved), refusal when cash is short, create, cancel incl. short-reason check, restore, a second reverse call does nothing, existing records, expense hint, read-only actor, tie script, responsive layout. No extra payments created (payments total 69 → 70 after create → 71 after the cancel's contra entry). Two minor UX findings.",
+  "journey_records_created": {"payment": "PAY00070/2026-27 (1590c813-3450-46c0-9c21-27efef211047)", "contra": "REV00071/2026-27 (a6796aca-eb5a-4c1b-b2c9-03501286079d)", "wallet_ledger_rows": ["RZ00030/2026-27 debit ₹3.75 'Cash payment PAY00070/2026-27' bal 992.25", "RZ00031/2026-27 credit ₹3.75 'Cancelled PAY00070/2026-27: cash restored' bal 996.00"]},
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PaymentDetailPage party settlement after cancel", "issue": "Right after cancel-payment-confirm, the reloaded original payment page still showed old Party settlement numbers (Cash paid ₹16.25, Unallocated ₹3.75, Net due -₹3.75). On a fresh page load it shows the right values (Cash paid ₹12.50, Unallocated ₹0, Net due ₹0). The settlement panel is not refetched in onDone after the reversal.", "selector": "Party settlement panel on /payments/:id", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Create payment", "issue": "After a successful save, the app goes to the /payments list and not to the new payment's detail page that the review request expected. No success toast was captured. Only the expected flow differs; data was saved correctly.", "affected_selectors": ["submit-payment-btn"]}
+    ],
+    "design_issues": [
+      {"screen": "/roznamcha/wallets (read-only actor 9017532604)", "issues": ["The quick-transfer-<id> / quick-expense-<id> (Transfer/Spend) buttons show for the read-only actor on F175 SiteA Wallet. They have no data-access-permission gating (WalletSetupPage.js lines 168-175). They only navigate to the ledger; I did not click them, so no write was attempted. This existed before this batch."]}
+    ]
+  },
+  "verified": [
+    "Baseline: panel 'Factory Cash Wallet pays every cash payment in the app · balance ₹996.00'; factory-cash-badge on c2db6549; 0 factory-cash-link-btn; SiteA ₹20.00, SiteB ₹5.25 (opening ₹25.50), Staff ₹55.00, Staff2 ₹0.00 inactive; paise shown",
+    "Rename dialog opens prefilled 'Factory Cash Wallet'; cancel closes it; not saved",
+    "Amount 5000: payment-factory-cash-short shown; save refused with toast + payment-save-error 'Factory Cash Wallet: Insufficient dated cash after existing commitments. Available: 996.00'; payments total stayed 69; wallet stayed 996",
+    "Detail PAY00070: ₹3.75, Cash Payment, 'Paid from' Factory Cash Wallet link to /roznamcha/ledger/c2db6549...; wallet ₹992.25; ledger debit narration navigates to the payment",
+    "Cancel dialog: text says the cash goes back to Factory Cash Wallet; date 2026-11-15, min=2026-11-15; 'abc' shows cancel-payment-error and nothing is saved; valid reason shows toast 'Payment cancelled; cash returned to the wallet'; cancelled banner + link to REV00071 shown; Edit and Cancel buttons hidden",
+    "Contra REV00071: -₹3.75, payment-contra-banner linking to the original, 'Cash returned to Factory Cash Wallet', no Edit/Cancel buttons; payments list shows payment-cancelled-chip-1590c813... 'Cancelled'",
+    "Restore: wallet ₹996.00; ledger running balance ends 996.00; POST reverse again → 200 'Payment already reversed' (same reversal id), balance still 996.0",
+    "Expense form: expense-factory-cash hint 'Cash is paid from Factory Cash Wallet · balance ₹996.00' (no save)",
+    "PAY00068 shows cancelled banner; REV00069 shows contra banner + 'Cash returned to Factory Cash Wallet'; PAY00066 (salary) and PAY00062 (loan) have no cancel-payment-btn; PAY00067 (manual cash) has it",
+    "Read-only: wallets page loads (SiteA only); 0 link/use-for-cash/rename buttons; Site B payments not visible to this actor ('Failed to load payment' redirect); no writes done",
+    "wallet_tie.py: 2197 checks, failures []",
+    "No horizontal overflow at 1920x800 or 390x844 on wallets, payment detail and the open cancel dialog"
+  ],
+  "test_report_links": ["/app/tests/batch6/wallet_tie.py", "/app/test_reports/batch6/wallet_tie.json"],
+  "action_items": [
+    "LOW: refetch the party settlement panel (or the whole page data) after the cancel's onDone so the numbers match the new reversal right away",
+    "LOW (optional): after a successful create, go to the new payment's detail page (or show a success toast with the payment number)",
+    "LOW: hide or gate the quick Transfer/Spend buttons on WalletSetupPage for actors without roznamcha edit"
+  ],
+  "critical_code_review_comments": [
+    "CancelPaymentDialog today() uses new Date().toISOString() (UTC date). For IST users between 00:00 and 05:30 the default is yesterday, which can fall below min=payment_date. Use the local date or the server's business date.",
+    "Quick Transfer/Spend buttons lack data-access-permission, unlike the rename/toggle/use-for-cash buttons"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100% of requested checks (2 minor UX findings)"},
+  "seed_data_creation": "None. Only the one requested journey: PAY00070/2026-27 created through the UI, then cancelled through the UI → REV00071/2026-27. One idempotent re-reverse API call (no new data).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "FU1750 Factory Cash Wallet c2db6549 balance is 996.00 after the PAY00070/REV00071 journey. Do NOT create more cash payments unless a full journey is required. The new-payment form defaults to type Supplier Payment and party type Supplier; the party picker is ServerSelect (payment-party-trigger / -search / -option-<id>). Read-only 9017532604 only sees Site A."
+}

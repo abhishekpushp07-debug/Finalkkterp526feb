@@ -65,18 +65,18 @@
   "2026-08-31",
   "2026-11-15"
  ],
- "checks": 8693,
+ "checks": 8707,
  "failures": [],
  "proof_owner_all_sites": {
   "2000-01-01..2026-11-15": {
    "company": {
-    "total_bill_value": 3064.7,
-    "other_cost": 17838.83,
+    "total_bill_value": 4579.7,
+    "other_cost": 17886.08,
     "transfer_net_effect": 0.0,
-    "total_expense": 20903.53,
+    "total_expense": 22465.78,
     "effective_revenue": 1000.0,
     "income_from_source": 152.0,
-    "status_value": -19751.53,
+    "status_value": -21313.78,
     "interest_accrued": 3628.44
    },
    "sites": {
@@ -95,31 +95,31 @@
      "interest_accrued": 0.0
     },
     "Full175 Site A": {
-     "total_bill_value": 2904.7,
+     "total_bill_value": 3963.7,
      "non_supplier_cost": 0,
      "other_cost": 1500.1,
      "transfer_net_effect": 6095.34,
      "total_cost": 1500.1,
-     "total_expense": 4404.8,
+     "total_expense": 5463.8,
      "gross_received": 1000.0,
      "cheque_received": 970.0,
      "effective_revenue": 1000.0,
      "income_from_source": 152.0,
-     "status_value": 2842.54,
+     "status_value": 1783.54,
      "interest_accrued": 2607.6
     },
     "Full175 Site B": {
-     "total_bill_value": 160.0,
+     "total_bill_value": 616.0,
      "non_supplier_cost": 0,
-     "other_cost": 1030.09,
+     "other_cost": 1077.34,
      "transfer_net_effect": -6095.34,
-     "total_cost": 1030.09,
-     "total_expense": 1190.09,
+     "total_cost": 1077.34,
+     "total_expense": 1693.34,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": -7285.43,
+     "status_value": -7788.68,
      "interest_accrued": 1020.84
     },
     "OFFICE": {
@@ -140,13 +140,13 @@
   },
   "2026-04-01..2026-11-15": {
    "company": {
-    "total_bill_value": 94.7,
-    "other_cost": 17838.83,
+    "total_bill_value": 1609.7,
+    "other_cost": 17886.08,
     "transfer_net_effect": 0.0,
-    "total_expense": 17933.53,
+    "total_expense": 19495.78,
     "effective_revenue": 1000.0,
     "income_from_source": 150.0,
-    "status_value": -16783.53,
+    "status_value": -18345.78,
     "interest_accrued": 3549.79
    },
    "sites": {
@@ -165,31 +165,31 @@
      "interest_accrued": 0.0
     },
     "Full175 Site A": {
-     "total_bill_value": 94.7,
+     "total_bill_value": 1153.7,
      "non_supplier_cost": 0,
      "other_cost": 1500.1,
      "transfer_net_effect": 5945.34,
      "total_cost": 1500.1,
-     "total_expense": 1594.8,
+     "total_expense": 2653.8,
      "gross_received": 1000.0,
      "cheque_received": 970.0,
      "effective_revenue": 1000.0,
      "income_from_source": 150.0,
-     "status_value": 5500.54,
+     "status_value": 4441.54,
      "interest_accrued": 2528.95
     },
     "Full175 Site B": {
-     "total_bill_value": 0,
+     "total_bill_value": 456.0,
      "non_supplier_cost": 0,
-     "other_cost": 1030.09,
+     "other_cost": 1077.34,
      "transfer_net_effect": -5945.34,
-     "total_cost": 1030.09,
-     "total_expense": 1030.09,
+     "total_cost": 1077.34,
+     "total_expense": 1533.34,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": -6975.43,
+     "status_value": -7478.68,
      "interest_accrued": 1020.84
     },
     "OFFICE": {
@@ -420,13 +420,13 @@
   },
   "2026-07-01..2026-09-30": {
    "company": {
-    "total_bill_value": 0.0,
-    "other_cost": 2708.82,
+    "total_bill_value": 1515.0,
+    "other_cost": 2756.07,
     "transfer_net_effect": 0.0,
-    "total_expense": 2708.82,
+    "total_expense": 4271.07,
     "effective_revenue": 0.0,
     "income_from_source": 0.0,
-    "status_value": -2708.82,
+    "status_value": -4271.07,
     "interest_accrued": 2532.79
    },
    "sites": {
@@ -445,31 +445,31 @@
      "interest_accrued": 0.0
     },
     "Full175 Site A": {
-     "total_bill_value": 0,
+     "total_bill_value": 1059.0,
      "non_supplier_cost": 0,
      "other_cost": 1420.1,
      "transfer_net_effect": 5945.34,
      "total_cost": 1420.1,
-     "total_expense": 1420.1,
+     "total_expense": 2479.1,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": 4525.24,
+     "status_value": 3466.24,
      "interest_accrued": 1852.23
     },
     "Full175 Site B": {
-     "total_bill_value": 0,
+     "total_bill_value": 456.0,
      "non_supplier_cost": 0,
-     "other_cost": 980.08,
+     "other_cost": 1027.33,
      "transfer_net_effect": -5945.34,
-     "total_cost": 980.08,
-     "total_expense": 980.08,
+     "total_cost": 1027.33,
+     "total_expense": 1483.33,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": -6925.42,
+     "status_value": -7428.67,
      "interest_accrued": 680.56
     },
     "OFFICE": {
@@ -491,12 +491,12 @@
   "2026-09-01..2026-09-07": {
    "company": {
     "total_bill_value": 0.0,
-    "other_cost": 0.0,
+    "other_cost": 40.25,
     "transfer_net_effect": 0.0,
-    "total_expense": 0.0,
+    "total_expense": 40.25,
     "effective_revenue": 0.0,
     "income_from_source": 0.0,
-    "status_value": 0.0,
+    "status_value": -40.25,
     "interest_accrued": 191.63
    },
    "sites": {
@@ -531,15 +531,15 @@
     "Full175 Site B": {
      "total_bill_value": 0,
      "non_supplier_cost": 0,
-     "other_cost": 0.0,
+     "other_cost": 40.25,
      "transfer_net_effect": 0,
-     "total_cost": 0.0,
-     "total_expense": 0.0,
+     "total_cost": 40.25,
+     "total_expense": 40.25,
      "gross_received": 0,
      "cheque_received": 0,
      "effective_revenue": 0,
      "income_from_source": 0,
-     "status_value": 0.0,
+     "status_value": -40.25,
      "interest_accrued": 51.78
     },
     "OFFICE": {

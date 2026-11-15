@@ -6,12 +6,12 @@
    "2099-12-31"
   ],
   "site_ids": "all",
-  "checked": 29,
+  "checked": 38,
   "timings": {
-   "supplier-aggregate": 0.09,
-   "party-individual-aggregate": 0.15,
-   "concurrent-suppliers": 0.08,
-   "concurrent-parties": 0.15
+   "supplier-aggregate": 0.17,
+   "party-individual-aggregate": 0.17,
+   "concurrent-suppliers": 0.11,
+   "concurrent-parties": 0.23
   },
   "failures": [],
   "data_errors": []
@@ -25,9 +25,9 @@
   "site_ids": "all",
   "checked": 15,
   "timings": {
-   "supplier-aggregate": 0.08,
-   "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.08,
+   "supplier-aggregate": 0.11,
+   "party-individual-aggregate": 0.18,
+   "concurrent-suppliers": 0.1,
    "concurrent-parties": 0.11
   },
   "failures": [],
@@ -42,10 +42,10 @@
   "site_ids": "all",
   "checked": 20,
   "timings": {
-   "supplier-aggregate": 0.08,
-   "party-individual-aggregate": 0.1,
-   "concurrent-suppliers": 0.08,
-   "concurrent-parties": 0.11
+   "supplier-aggregate": 0.11,
+   "party-individual-aggregate": 0.12,
+   "concurrent-suppliers": 0.09,
+   "concurrent-parties": 0.12
   },
   "failures": [],
   "data_errors": []
@@ -57,12 +57,12 @@
    "2099-12-31"
   ],
   "site_ids": "all",
-  "checked": 32,
+  "checked": 31,
   "timings": {
-   "supplier-aggregate": 0.09,
-   "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.08,
-   "concurrent-parties": 0.1
+   "supplier-aggregate": 0.1,
+   "party-individual-aggregate": 0.12,
+   "concurrent-suppliers": 0.1,
+   "concurrent-parties": 0.15
   },
   "failures": [],
   "data_errors": []
@@ -74,12 +74,12 @@
    "2026-06-30"
   ],
   "site_ids": "all",
-  "checked": 20,
+  "checked": 19,
   "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.1,
-   "concurrent-suppliers": 0.08,
-   "concurrent-parties": 0.1
+   "supplier-aggregate": 0.12,
+   "party-individual-aggregate": 0.14,
+   "concurrent-suppliers": 0.09,
+   "concurrent-parties": 0.12
   },
   "failures": [],
   "data_errors": []
@@ -91,12 +91,12 @@
    "2026-03-31"
   ],
   "site_ids": "all",
-  "checked": 32,
+  "checked": 31,
   "timings": {
-   "supplier-aggregate": 0.08,
+   "supplier-aggregate": 0.11,
    "party-individual-aggregate": 0.1,
-   "concurrent-suppliers": 0.08,
-   "concurrent-parties": 0.11
+   "concurrent-suppliers": 0.09,
+   "concurrent-parties": 0.15
   },
   "failures": [],
   "data_errors": []
