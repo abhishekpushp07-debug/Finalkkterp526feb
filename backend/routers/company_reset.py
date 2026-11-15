@@ -5,6 +5,7 @@ templates, the OFFICE site with its project, and support/platform records. Every
 company's id — in any collection, including ones added later — is deleted. Runs inside the business command
 lock so no save can interleave; deletes use the raw database because the owner chose no recovery copy.
 """
+import asyncio
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -48,21 +49,25 @@ async def plan(cid):
             query["id"] = {"$nin": keep_sites}
         elif name == "projects":
             query["id"] = {"$nin": keep_projects}
+        elif name == "wp_stage":
+            query["$nor"] = [{"site_id": {"$in": keep_sites}, "is_system": True}]  # the OFFICE site's own default stage
         elif name == "audit_logs":
             query["action"] = {"$ne": "company_data_reset"}  # keep the trail of resets themselves
         queries[name] = query
     return queries, keep_sites
 
 
+async def each(queries, run):
+    gate = asyncio.Semaphore(12)
+
+    async def one(name, query):
+        async with gate:
+            return name, await run(raw_db[name], query)
+    return {name: n for name, n in await asyncio.gather(*(one(k, q) for k, q in queries.items())) if n}
+
+
 async def counts(queries):
-    found = {}
-    for name, query in queries.items():
-        if name in INTERNAL:
-            continue
-        n = await raw_db[name].count_documents(query)
-        if n:
-            found[name] = n
-    return found
+    return await each({k: q for k, q in queries.items() if k not in INTERNAL}, lambda c, q: c.count_documents(q))
 
 
 @router.get("/preview")
@@ -87,13 +92,12 @@ async def reset_company(req: ResetRequest, user: dict = Depends(get_current_user
     from business_commands.context import request_context
     command_id = (request_context.get() or {}).get("command_id")
     queries, keep_sites = await plan(cid)
-    deleted = {}
-    for name, query in queries.items():
-        if name == "business_commands" and command_id:
-            query = {**query, "_id": {"$ne": command_id}}
-        result = await raw_db[name].delete_many(query)
-        if result.deleted_count:
-            deleted[name] = result.deleted_count
+    if command_id and "business_commands" in queries:
+        queries["business_commands"]["_id"] = {"$ne": command_id}
+
+    async def wipe(collection, query):
+        return (await collection.delete_many(query)).deleted_count
+    deleted = await each(queries, wipe)
     async for member in raw_db.users.find({"company_id": cid, "is_owner": {"$ne": True}}, {"_id": 0, "id": 1, "assigned_site_ids": 1}):
         sites = [s for s in member.get("assigned_site_ids") or [] if s in keep_sites]
         if sites != (member.get("assigned_site_ids") or []):

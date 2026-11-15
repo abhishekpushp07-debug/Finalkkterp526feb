@@ -1,0 +1,33 @@
+{
+  "summary": "I tested the owner-only Reset Company Data page in the UI on RE9911, plus non-owner blocking on FU1750 and RE9911. I did NOT click the reset button: the testing data rules forbid running reset or bulk-delete features, even on a throwaway company. Step 3 (the reset itself) and Step 4 (features after reset) still need a manual check. Everything else passed. Step 1: the sidebar link shows for the owner and the page loads. The total showed 112, not 111. The extra record is the audit log from my login (103 audit logs). The other counts matched: bank accounts 1, bills 1, number series 2, parties 1, payments 1, projects 1, sites 1, wp stage 1. The Stays line also showed. Step 2: the button stays disabled for code FU1750, RE991, an empty code or empty text, and for 'delete' or 'Delete'. It turns on for 're9911'+'DELETE', as intended (code is case-insensitive). Step 5: FU1750 read-only user 9017532604 and RE9911 employee 9099000012 both see no sidebar link. Opening /admin/company-reset directly shows 'Access not assigned' with no reset form. Step 6: at 390px there is no horizontal overflow (scrollWidth 390) and the inputs and button work. No data was changed anywhere.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CompanyResetPage confirm input", "issue": "Spaces around the typed text are trimmed (in the frontend and in the backend), so ' DELETE ' and ' RE9911 ' turn the button on. The spec says DELETE must be typed exactly. Low risk.", "selector": "[data-testid=reset-confirm-text]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/admin/company-reset mobile 390x844", "issues": ["The floating chat button covers the right side of the company-code and confirm inputs on mobile."]},
+      {"screen": "RE9911 employee 9099000012 sidebar", "issues": ["The sidebar is completely empty for this site-assigned employee (no menu items at all). This may be because the user has no permissions, but please confirm it is intended."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Run Step 3 by hand on RE9911 (enter RE9911 + DELETE, click once). Check the 'Deleted N records' toast, the reset-result banner and the reset-empty message. Then run Step 4: Go to dashboard; Sites shows only OFFICE; Parties, Bills, Payments and Bank Accounts are empty; create 'After Reset Site' and 'After Reset Supplier'. The testing agent is not allowed to run reset/bulk-delete features.",
+    "Optional: decide whether ' DELETE ' with spaces should be accepted.",
+    "Optional: add bottom padding on mobile so the chat button does not cover the inputs."
+  ],
+  "critical_code_review_comments": [
+    "company_reset.py builds its delete list from every collection except KEEP, so any new collection added later is deleted by default. That matches the stated design, but check KEEP again whenever you add a company-scoped config collection (for example, the number series are deleted now, so bill numbering restarts).",
+    "The reset loops over about 117 collections one after another, all inside one request. On a big live company this may hit the ingress/request timeout while the delete keeps running on the server. Consider running it in the background and showing progress, or at least test the timing on a large dataset.",
+    "The page policy uses 'admin.access_control' + 'delete' while the backend checks is_owner. A non-owner who has that permission would see the page, then get a 403 error on preview. That is safe, but the frontend and backend use different checks.",
+    "The audit logs counted in the preview include login logs. A login or dashboard visit made after the reset will create new rows, so the 'Nothing left to delete' message may not stay true."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "100% of the steps I ran (1, 2, 5, 6); steps 3 and 4 not run"},
+  "test_credentials": "RE9911 owner 9099000011, RE9911 employee 9099000012, FU1750 read-only 9017532604",
+  "seed_data_creation": "None. No records were created or deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "RE9911 was not reset, so its data is still there (112 records in the preview, most of them audit logs). Steps 3 and 4 need a manual or main-agent run. Only RE9911 owner and employee and FU1750 read-only were logged in, with about 9s between logins."
+}

@@ -42,7 +42,7 @@ export default function CompanyResetPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6" data-testid="company-reset-page">
+    <div className="max-w-4xl mx-auto px-4 pt-8 pb-28 sm:pb-8 space-y-6" data-testid="company-reset-page">
       <div>
         <h1 className="text-3xl font-bold text-slate-900">Reset Company Data</h1>
         <p className="text-slate-500 mt-1">Owner only. Clears every entry and master of this company so you can start fresh.</p>
