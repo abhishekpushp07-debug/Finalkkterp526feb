@@ -25,7 +25,7 @@ const specs = [
   ['inventory|inventory/stock|inventory/ledger|inventory/ledger/:itemId|inventory/reports|inventory/vehicle-fuel', 'operations.inventory'],
   ['inventory/grn/new|inventory/consumption/new|inventory/transfer/new|inventory/adjustment/new|inventory/consumptions/:id/return', 'operations.inventory', 'create'],
   ['inventory/stock-count', 'operations.stock_count'],
-  ['admin/access-control', 'admin.access_control'], ['admin/audit-logs', 'admin.audit'],
+  ['admin/access-control', 'admin.access_control'], ['admin/audit-logs', 'admin.audit'], ['admin/company-reset', 'admin.access_control', 'delete'],
   ['settings/opening-balances', 'masters.opening_balance'],
   ['settings/projects', 'masters.project'], ['settings/sites', 'masters.site'], ['settings/parties', 'masters.party'],
   ['settings/items', 'masters.item'], ['settings/banks', 'masters.bank'], ['settings/users', 'admin.user'],

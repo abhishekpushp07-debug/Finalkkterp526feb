@@ -12,7 +12,7 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -239,6 +239,7 @@ const Layout = () => {
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null },
     { path: '/settings/seed-center', label: 'Seed Center', icon: Database, permission: null },
     { path: '/settings/ci-pipeline', label: 'CI Pipeline', icon: Activity, permission: null },
+    { path: '/admin/company-reset', label: 'Reset Company Data', icon: Trash2, permission: null, ownerOnly: true },
   ];
 
   const wpNavItems = [
@@ -271,7 +272,7 @@ const Layout = () => {
   );
 
   const filteredSettingsItems = settingsItems.filter(
-    item => canVisitPage(user, item.path)
+    item => (!item.ownerOnly || user?.is_owner) && canVisitPage(user, item.path)
   );
 
   const isActive = (path) => {

@@ -33,6 +33,7 @@ const ReceiptFormPage        = React.lazy(() => import('./pages/ReceiptFormPage'
 const ReceiptDetailPage      = React.lazy(() => import('./pages/ReceiptDetailPage'));
 const AccessControlPage      = React.lazy(() => import('./pages/AccessControlPage'));
 const GlobalAuditPage        = React.lazy(() => import('./pages/GlobalAuditPage'));
+const CompanyResetPage       = React.lazy(() => import('./pages/CompanyResetPage'));
 const SourceReportsPage      = React.lazy(() => import('./pages/SourceReportsPage'));
 const VehicleFuelPage        = React.lazy(() => import('./pages/VehicleFuelPage'));
 const CheckingPage           = React.lazy(() => import('./pages/CheckingPage'));
@@ -372,6 +373,7 @@ function AppRoutes() {
         {/* Settings */}
         <Route path="admin/access-control" element={<AccessControlPage />} />
         <Route path="admin/audit-logs" element={<GlobalAuditPage />} />
+        <Route path="admin/company-reset" element={<CompanyResetPage />} />
         <Route path="settings/projects" element={<PermissionGate permission="master_project"><ProjectsSitesPage /></PermissionGate>} />
         <Route path="settings/sites" element={<PermissionGate permission="master_site"><ProjectsSitesPage /></PermissionGate>} />
         <Route path="settings/parties" element={<PermissionGate permission="master_party"><PartiesPage /></PermissionGate>} />

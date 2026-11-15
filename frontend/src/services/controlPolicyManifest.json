@@ -11987,5 +11987,33 @@
     "owner": "CancelPaymentDialog",
     "line": 50,
     "code": "onClick={save}"
+  },
+  "pages/CompanyResetPage.js:CompanyResetPage:Button:e9ddcac5e409": {
+    "action": "navigate",
+    "file": "pages/CompanyResetPage.js",
+    "owner": "CompanyResetPage",
+    "line": 54,
+    "code": "onClick={() => window.location.assign('/dashboard')}"
+  },
+  "pages/CompanyResetPage.js:CompanyResetPage:Input:cb543e98c24e": {
+    "action": "local",
+    "file": "pages/CompanyResetPage.js",
+    "owner": "CompanyResetPage",
+    "line": 70,
+    "code": "onChange={e => setForm(f => ({ ...f, company_code: e.target.value }))}"
+  },
+  "pages/CompanyResetPage.js:CompanyResetPage:Input:be11bc62ad39": {
+    "action": "local",
+    "file": "pages/CompanyResetPage.js",
+    "owner": "CompanyResetPage",
+    "line": 73,
+    "code": "onChange={e => setForm(f => ({ ...f, confirm_text: e.target.value }))}"
+  },
+  "pages/CompanyResetPage.js:CompanyResetPage:Button:183ea9d4c27e": {
+    "action": "explicit",
+    "file": "pages/CompanyResetPage.js",
+    "owner": "CompanyResetPage",
+    "line": 76,
+    "code": "onClick={reset}"
   }
 }

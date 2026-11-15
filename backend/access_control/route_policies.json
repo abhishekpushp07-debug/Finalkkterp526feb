@@ -1,34 +1,4 @@
 {
-  "GET /api/roznamcha/factory-cash": {"kind":"business","permission":"finance.roznamcha.view","legacy_permissions":[],"endpoint":"routers.roznamcha.factory_cash_status"},
-  "POST /api/roznamcha/factory-cash/link-existing": {"kind":"business","permission":"finance.roznamcha.edit","legacy_permissions":[],"endpoint":"routers.roznamcha.link_existing_cash"},
-  "PUT /api/roznamcha/wallets/{wallet_id}/factory-cash": {"kind":"business","permission":"finance.roznamcha.edit","legacy_permissions":[],"endpoint":"routers.roznamcha.set_factory_cash"},
-  "GET /api/opening-balances/{entry_id}/position": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.opening_position"},
-  "POST /api/opening-balances/{entry_id}/settlements": {"kind":"business","permission":"masters.opening_balance.edit","legacy_permissions":[],"endpoint":"routers.opening_balances.settle_opening"},
-  "GET /api/opening-balances/existing": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.legacy_openings"},
-  "GET /api/opening-balances/export": {"kind":"business","permission":"masters.opening_balance.export","legacy_permissions":[],"endpoint":"routers.opening_balances.export_openings"},
-  "GET /api/opening-balances/catalog": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.catalog"},
-  "GET /api/opening-balances/sources": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.source_options"},
-  "GET /api/opening-balances": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.list_openings"},
-  "GET /api/opening-balances/{entry_id}": {"kind":"business","permission":"masters.opening_balance.view","legacy_permissions":[],"legacy_auto_view":false,"endpoint":"routers.opening_balances.opening_detail"},
-  "POST /api/opening-balances": {"kind":"business","permission":"masters.opening_balance.create","legacy_permissions":[],"endpoint":"routers.opening_balances.create_opening"},
-  "POST /api/opening-balances/{entry_id}/post": {"kind":"business","permission":"masters.opening_balance.edit","legacy_permissions":[],"endpoint":"routers.opening_balances.post_opening"},
-  "POST /api/opening-balances/{entry_id}/verify": {"kind":"business","permission":"masters.opening_balance.approve","legacy_permissions":[],"endpoint":"routers.opening_balances.verify_opening"},
-  "DELETE /api/opening-balances/{entry_id}": {"kind":"business","permission":"masters.opening_balance.delete","legacy_permissions":[],"endpoint":"routers.opening_balances.cancel_draft"},
-  "POST /api/source-actions/{module}/{record_id}": {
-    "kind": "business", "permission": "audit.history.view", "legacy_permissions": [],
-    "module": "audit", "feature": "history", "action": "view",
-    "endpoint": "routers.source_actions.correct_source",
-    "note": "History access is only entry gate. Handler explicitly requires exact source.view + source.edit + all source sites and additional salary.edit for recovery; journal-protected command root."
-  },
-  "GET /api/global-audit/effects": {
-    "kind": "business",
-    "permission": "audit.history.view",
-    "legacy_permissions": [],
-    "module": "audit",
-    "feature": "history",
-    "action": "view",
-    "endpoint": "routers.global_audit.record_effects"
-  },
   "DELETE /api/access-control/roles/{role_id}": {
     "kind": "business",
     "permission": "admin.access_control.delete",
@@ -74,6 +44,12 @@
     "feature": "unit",
     "action": "delete",
     "endpoint": "routers.masters.delete_unit"
+  },
+  "DELETE /api/opening-balances/{entry_id}": {
+    "kind": "business",
+    "permission": "masters.opening_balance.delete",
+    "legacy_permissions": [],
+    "endpoint": "routers.opening_balances.cancel_draft"
   },
   "DELETE /api/other-income/entries/{entry_id}": {
     "kind": "business",
@@ -197,6 +173,15 @@
     "feature": "admin",
     "action": "view",
     "endpoint": "routers.backup.backup_history"
+  },
+  "GET /api/admin/company-reset/preview": {
+    "kind": "business",
+    "permission": "admin.access_control.view",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "access_control",
+    "action": "view",
+    "endpoint": "routers.company_reset.reset_preview"
   },
   "GET /api/admin/factory-reset/preview": {
     "kind": "business",
@@ -1177,6 +1162,15 @@
     "action": "view",
     "endpoint": "routers.global_audit.history"
   },
+  "GET /api/global-audit/effects": {
+    "kind": "business",
+    "permission": "audit.history.view",
+    "legacy_permissions": [],
+    "module": "audit",
+    "feature": "history",
+    "action": "view",
+    "endpoint": "routers.global_audit.record_effects"
+  },
   "GET /api/global-audit/record": {
     "kind": "business",
     "permission": "audit.history.view",
@@ -1882,6 +1876,54 @@
     "action": "view",
     "endpoint": "server.metrics_dump"
   },
+  "GET /api/opening-balances": {
+    "kind": "business",
+    "permission": "masters.opening_balance.view",
+    "legacy_permissions": [],
+    "legacy_auto_view": false,
+    "endpoint": "routers.opening_balances.list_openings"
+  },
+  "GET /api/opening-balances/catalog": {
+    "kind": "business",
+    "permission": "masters.opening_balance.view",
+    "legacy_permissions": [],
+    "legacy_auto_view": false,
+    "endpoint": "routers.opening_balances.catalog"
+  },
+  "GET /api/opening-balances/existing": {
+    "kind": "business",
+    "permission": "masters.opening_balance.view",
+    "legacy_permissions": [],
+    "legacy_auto_view": false,
+    "endpoint": "routers.opening_balances.legacy_openings"
+  },
+  "GET /api/opening-balances/export": {
+    "kind": "business",
+    "permission": "masters.opening_balance.export",
+    "legacy_permissions": [],
+    "endpoint": "routers.opening_balances.export_openings"
+  },
+  "GET /api/opening-balances/sources": {
+    "kind": "business",
+    "permission": "masters.opening_balance.view",
+    "legacy_permissions": [],
+    "legacy_auto_view": false,
+    "endpoint": "routers.opening_balances.source_options"
+  },
+  "GET /api/opening-balances/{entry_id}": {
+    "kind": "business",
+    "permission": "masters.opening_balance.view",
+    "legacy_permissions": [],
+    "legacy_auto_view": false,
+    "endpoint": "routers.opening_balances.opening_detail"
+  },
+  "GET /api/opening-balances/{entry_id}/position": {
+    "kind": "business",
+    "permission": "masters.opening_balance.view",
+    "legacy_permissions": [],
+    "legacy_auto_view": false,
+    "endpoint": "routers.opening_balances.opening_position"
+  },
   "GET /api/other-expenses/summary": {
     "kind": "business",
     "permission": "operations.other_expenses.view",
@@ -2041,7 +2083,9 @@
   "GET /api/p2/collection-options": {
     "kind": "business",
     "permission": "finance.p2.view",
-    "legacy_permissions": ["p2_view"],
+    "legacy_permissions": [
+      "p2_view"
+    ],
     "module": "finance",
     "feature": "p2",
     "action": "view",
@@ -3074,6 +3118,12 @@
     "action": "view",
     "endpoint": "routers.roznamcha.list_expenses"
   },
+  "GET /api/roznamcha/factory-cash": {
+    "kind": "business",
+    "permission": "finance.roznamcha.view",
+    "legacy_permissions": [],
+    "endpoint": "routers.roznamcha.factory_cash_status"
+  },
   "GET /api/roznamcha/ledger/{wallet_id}": {
     "kind": "business",
     "permission": "finance.roznamcha.view",
@@ -3210,17 +3260,6 @@
     "feature": "salary",
     "action": "view",
     "endpoint": "routers.salary_v2.staff_salary_ledger"
-  },
-  "POST /api/salary-v2/payments/{payment_id}/reverse": {
-    "kind": "business",
-    "permission": "finance.salary.edit",
-    "legacy_permissions": [
-      "salary_edit"
-    ],
-    "module": "finance",
-    "feature": "salary",
-    "action": "edit",
-    "endpoint": "routers.salary_v2.reverse_salary_payment"
   },
   "GET /api/salary-v2/payments": {
     "kind": "business",
@@ -4861,6 +4900,15 @@
     "action": "create",
     "endpoint": "routers.backup.disabled_recovery"
   },
+  "POST /api/admin/company-reset": {
+    "kind": "business",
+    "permission": "admin.access_control.delete",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "access_control",
+    "action": "delete",
+    "endpoint": "routers.company_reset.reset_company"
+  },
   "POST /api/admin/factory-reset": {
     "kind": "business",
     "permission": "operations.admin.create",
@@ -5559,6 +5607,30 @@
     "action": "create",
     "endpoint": "routers.masters.create_vehicle"
   },
+  "POST /api/opening-balances": {
+    "kind": "business",
+    "permission": "masters.opening_balance.create",
+    "legacy_permissions": [],
+    "endpoint": "routers.opening_balances.create_opening"
+  },
+  "POST /api/opening-balances/{entry_id}/post": {
+    "kind": "business",
+    "permission": "masters.opening_balance.edit",
+    "legacy_permissions": [],
+    "endpoint": "routers.opening_balances.post_opening"
+  },
+  "POST /api/opening-balances/{entry_id}/settlements": {
+    "kind": "business",
+    "permission": "masters.opening_balance.edit",
+    "legacy_permissions": [],
+    "endpoint": "routers.opening_balances.settle_opening"
+  },
+  "POST /api/opening-balances/{entry_id}/verify": {
+    "kind": "business",
+    "permission": "masters.opening_balance.approve",
+    "legacy_permissions": [],
+    "endpoint": "routers.opening_balances.verify_opening"
+  },
   "POST /api/other-income/entries": {
     "kind": "business",
     "permission": "operations.other_income.create",
@@ -5725,6 +5797,12 @@
     "action": "create",
     "endpoint": "routers.roznamcha.check_expense"
   },
+  "POST /api/roznamcha/factory-cash/link-existing": {
+    "kind": "business",
+    "permission": "finance.roznamcha.edit",
+    "legacy_permissions": [],
+    "endpoint": "routers.roznamcha.link_existing_cash"
+  },
   "POST /api/roznamcha/transfer": {
     "kind": "business",
     "permission": "finance.roznamcha.create",
@@ -5753,6 +5831,17 @@
     "feature": "salary",
     "action": "create",
     "endpoint": "routers.salary_v2.create_salary_payment"
+  },
+  "POST /api/salary-v2/payments/{payment_id}/reverse": {
+    "kind": "business",
+    "permission": "finance.salary.edit",
+    "legacy_permissions": [
+      "salary_edit"
+    ],
+    "module": "finance",
+    "feature": "salary",
+    "action": "edit",
+    "endpoint": "routers.salary_v2.reverse_salary_payment"
   },
   "POST /api/salary-v2/payroll/run": {
     "kind": "business",
@@ -5923,6 +6012,16 @@
     "feature": "site",
     "action": "create",
     "endpoint": "routers.settings.create_site"
+  },
+  "POST /api/source-actions/{module}/{record_id}": {
+    "kind": "business",
+    "permission": "audit.history.view",
+    "legacy_permissions": [],
+    "module": "audit",
+    "feature": "history",
+    "action": "view",
+    "endpoint": "routers.source_actions.correct_source",
+    "note": "History access is only entry gate. Handler explicitly requires exact source.view + source.edit + all source sites and additional salary.edit for recovery; journal-protected command root."
   },
   "POST /api/staff-advances": {
     "kind": "business",
@@ -6457,6 +6556,12 @@
     "feature": "roznamcha",
     "action": "edit",
     "endpoint": "routers.roznamcha.update_wallet"
+  },
+  "PUT /api/roznamcha/wallets/{wallet_id}/factory-cash": {
+    "kind": "business",
+    "permission": "finance.roznamcha.edit",
+    "legacy_permissions": [],
+    "endpoint": "routers.roznamcha.set_factory_cash"
   },
   "PUT /api/roznamcha/wallets/{wallet_id}/toggle": {
     "kind": "business",

@@ -771,6 +771,8 @@ app.include_router(source_reports_router)
 from access_control.catalog import build_catalog, register_catalog
 from routers.opening_balances import router as opening_balances_router
 app.include_router(opening_balances_router)
+from routers.company_reset import router as company_reset_router
+app.include_router(company_reset_router)
 from access_control.guard import install_access_guards
 build_catalog(app)
 install_command_routes(app, raw_db)
