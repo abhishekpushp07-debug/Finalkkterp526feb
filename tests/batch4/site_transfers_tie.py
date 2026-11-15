@@ -300,6 +300,8 @@ def tie_export(run, name, payload, tag):
             run.eq(f"{tag} {name} export summary {k}", v, float(summary.get(export_label(k)) if summary.get(export_label(k)) is not None else -999999))
     for section, title in (("positions", "Transfers"), ("breakdown", "Breakdown"), ("item_lines", "Item Lines"), ("sources", "Stock Movements")):
         want, got = payload["sections"].get(section) or [], sheet.get(title, [])
+        if section == "breakdown" and want == payload["sections"].get("positions"):
+            want = []  # readable export prints identical Breakdown rows once, under Transfers
         run.true(f"{tag} {name} export {section} row count", len(want) == len(got), f"{len(got)} vs {len(want)}")
         if got:
             run.true(f"{tag} {name} export {section} has no raw ID column", not any(h.endswith((" Id", " Ids")) or h == "Id" for h in got[0]), str(list(got[0])))

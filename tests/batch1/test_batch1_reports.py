@@ -207,7 +207,7 @@ def test_s03_month_cutoff_and_period(owner):
 
 
 # ── Access, exports ──
-ACTORS = [('FU1750', '9017532602', A, B), ('FU1750', '9017532603', B, A), ('FU1750', '9017532604', A, B), ('XX0000', '9000000126', None, None)]
+ACTORS = [('FU1750', '9017532602', A, B), ('FU1750', '9017532603', B, A), ('FU1750', '9017532604', A, B), ('JO2026', '9000000209', None, None)]
 
 
 @pytest.mark.parametrize('actor', ACTORS, ids=['siteA', 'siteB', 'readonlyA', 'nogrant'])
@@ -235,7 +235,7 @@ def test_scoped_actors(actor):
 
 
 def test_cross_company_cannot_open_party():
-    s = login_session('XX0000', '1')
+    s = login_session('JO2026', '9000000201')
     assert s.get(BASE_URL + f"/api/reports/parties/ledger/{PEOPLE['staff']}", timeout=60).status_code == 404
     d = get(s, '/api/simple-reports/people/transactions')['sections']
     assert not {r['party_id'] for r in d['parties']} & set(PEOPLE.values())

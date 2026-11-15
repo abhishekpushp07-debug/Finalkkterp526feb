@@ -67,7 +67,7 @@ def main():
                 if r.status_code != 403:
                     failures.append(f"{role} {path} foreign site {foreign[:4]} returned {r.status_code}")
         print(role, "done", flush=True)
-    other = login_session("XX0000", "1")
+    other = login_session("JO2026", "9000000201")
     for path in (Q13, Q11, C5):
         r = other.get(f"{BASE_URL}{path}", params={"site_ids": A}, timeout=120)
         rows = rows_of(path, r.json()) if r.status_code == 200 else []

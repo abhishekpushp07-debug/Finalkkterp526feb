@@ -97,7 +97,7 @@ def ctx():
     mongo = MongoClient(MONGO_URL)
     db = mongo[DB_NAME]
 
-    owner_xx = login_session("XX0000", "1")
+    owner_xx = login_session("JO2026", "9000000201")
     owner_it = login_session("IT5105", "9348751676")
 
     xx_me = _req(owner_xx, "/api/auth/me").json()

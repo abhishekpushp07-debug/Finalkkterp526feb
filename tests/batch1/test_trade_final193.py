@@ -102,7 +102,7 @@ def test_active_actor_native_opening_scope_permissions(owner,kind):
         for fmt in ['excel','pdf']:
             status,data=t.req(actor,'GET',f'/api/ledgers/{t.J["parties"][kind]}/export/{fmt}',params={'site_ids':t.A})
             assert status==(200 if 'operations.ledgers.export' in me['permission_keys'] else 403)
-    for code,phone,expected in [('FU1750','9017532603',403),('XX0000','1',404)]:
+    for code,phone,expected in [('FU1750','9017532603',403),('JO2026','9000000201',404)]:
         actor=t.session(phone) if code=='FU1750' else t.login_session(code,phone)
         for source in ['/api/bills/'+bid(kind),'/api/opening-balances/'+oid(kind,'supplier_retention')]:
             # Native opening visibility deliberately returns404 outside site scope;

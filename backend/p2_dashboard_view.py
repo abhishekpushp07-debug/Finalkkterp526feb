@@ -1,5 +1,5 @@
 """Operational P2 summaries retain a declared origin cohort and closing cutoff."""
-from p2_reporting import sources, period, inside, position
+from p2_reporting import sources, period, inside, deal_row
 from supplier_settlement import money
 
 
@@ -10,22 +10,22 @@ async def dashboard_view(user, date_from=None, date_to=None, party_id=None):
     for source in sources_:
         if not inside(source.get("deal_date"), start, end):
             continue
-        closing = position(source, end)
-        if closing["status"] == "CANCELLED":
-            continue
+        # Same position as P01: cancelled deals stay listed with their reversed commission and zero entitlement.
+        closing = deal_row(source, end)
         unresolved += closing["pending"] is None
         row = {"id": source["id"], "deal_no": source.get("deal_no"), "deal_date": source["deal_date"],
             "party": source.get("counterparty_name", ""), "party_id": source.get("counterparty_party_id"),
-            "bill_amount": source.get("bill_amount", 0), "commission": source.get("commission_amount", 0),
-            "net_receivable": closing["entitlement"], "received": closing["received"],
+            "bill_amount": closing["bill_amount"], "commission": closing["commission"],
+            "net_receivable": closing["net_receivable"], "received": closing["received"],
             "pending": closing["pending"], "status": closing["status"]}
         deals.append(row)
         party = parties.setdefault(row["party_id"], {"party_id": row["party_id"], "party": row["party"],
             "deals": 0, "bill_amount": 0, "commission": 0, "received": 0, "pending": 0,
-            "net_receivable": 0, "open_deals": 0, "closed_deals": 0, "last_deal_date": ""})
+            "net_receivable": 0, "open_deals": 0, "closed_deals": 0, "cancelled_deals": 0, "last_deal_date": ""})
         party["deals"] += 1
         party["open_deals"] += closing["status"] == "OPEN"
         party["closed_deals"] += closing["status"] == "CLOSED"
+        party["cancelled_deals"] += closing["status"] == "CANCELLED"
         party["last_deal_date"] = max(party["last_deal_date"], row["deal_date"])
         for key in ("bill_amount", "commission", "received", "pending", "net_receivable"):
             party[key] = money(party[key] + (row[key] or 0))
@@ -34,7 +34,7 @@ async def dashboard_view(user, date_from=None, date_to=None, party_id=None):
             ("net_receivable", "net_receivable"), ("received", "received"), ("pending", "pending")]}},
         "by_party": sorted(parties.values(), key=lambda row: (-row["pending"], row["party_id"] or "")),
         "deals": sorted(deals, key=lambda row: (row["deal_date"], row["id"]), reverse=True),
-        "basis": "Origin cohort; financial position at closing cutoff. Cancelled-at-cutoff entitlements excluded; party IDs, not names, define groups.",
+        "basis": "Origin cohort; financial position at closing cutoff. Cancelled deals stay listed with reversed commission and zero entitlement; party IDs, not names, define groups.",
         "period": {"from": start, "to": end}, "incomplete_position_count": unresolved}
 
 
@@ -44,7 +44,7 @@ async def supplier_view(user, date_from=None, date_to=None):
         "total_bill_amount": row["bill_amount"], "total_commission": row["commission"],
         "total_net_receivable": row["net_receivable"], "total_received": row["received"],
         "total_pending": row["pending"], "open_deal_count": row["open_deals"],
-        "closed_deal_count": row["closed_deals"], "total_deals": row["deals"], "last_deal_date": row["last_deal_date"]}
+        "closed_deal_count": row["closed_deals"], "cancelled_deals": row["cancelled_deals"], "total_deals": row["deals"], "last_deal_date": row["last_deal_date"]}
         for row in data["by_party"]]
     for row in rows:
         row["open_deals"] = row["open_deal_count"]

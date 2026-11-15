@@ -105,7 +105,7 @@ def main():
             elif set(got) - allowed:
                 failures.append(f"{role} {rid} default leaks {set(got) - allowed}")
         print(role, "done", flush=True)
-    other = login_session("XX0000", "1")
+    other = login_session("JO2026", "9000000201")
     r = other.get(f"{BASE_URL}{CS}", params={"site_id": A}, timeout=120)
     rows = r.json().get("site_table", []) if r.status_code == 200 else []
     probes.append({"role": "other_company_owner", "check": "card FU1750 site", "http": r.status_code, "rows": len(rows)})

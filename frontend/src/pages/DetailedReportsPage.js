@@ -18,7 +18,6 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE, PageWrapperWide } from '../components/Theme.jsx';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
-import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import PeriodDropdown from '../components/PeriodDropdown';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
@@ -138,7 +137,7 @@ const TxnCard = ({ card, reportId }) => {
   const amount  = card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
   const party   = card.party_name||card.staff_name||card.counterparty_name||'';
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||'';
-  const module  = (card.expense_module||'').replace(/_/g,' ');
+  const module  = (card.expense_module||card.txn_type_display||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
 
   return (
@@ -180,7 +179,7 @@ const TxnCard = ({ card, reportId }) => {
               <div key={k} style={{ padding:'4px 0' }}>
                 <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 2px',fontWeight:700 }}>{k.replace(/_/g,' ')}</p>
                 <p style={{ fontSize:12,fontWeight:MONEY_KEYS.has(k)?800:600,color:MONEY_KEYS.has(k)?pal.accent:'#1e293b',margin:0 }}>
-                  {typeof v==='number'&&MONEY_KEYS.has(k)?formatCurrency(v):typeof v==='boolean'?(v?'Yes':'No'):String(v)}
+                  {typeof v==='number'&&MONEY_KEYS.has(k)?formatCurrency(v):typeof v==='boolean'?(v?'Yes':'No'):/_at$/.test(k)&&typeof v==='string'&&v.length>10?new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):String(v)}
                 </p>
               </div>
             ))}
@@ -713,6 +712,7 @@ const DetailedReportsPage = () => {
   const [loading, setLoading]       = useState(false);
   const [pagination, setPagination] = useState({ page:1, total:0, pages:0 });
   const [filters, setFilters]       = useState(defaultFilters);
+  const [loadedView, setLoadedView] = useState('deals');
 
   useEffect(() => {
     api.get('/api/detailed-reports/catalog').then(r=>setCatalog(r.data)).catch(()=>toast.error('Failed to load'));
@@ -725,6 +725,7 @@ const DetailedReportsPage = () => {
       const params = buildParams(rpt.id, flt||filters, page);
       const res = await api.get(`/api/detailed-reports${rpt.endpoint}`, { params });
       setCards(res.data.cards || []);
+      setLoadedView(params.txn_type || 'deals');
       setSourceReport(res.data.report_contract === 'source-positions-v165' ? res.data : null);
       setSummary(res.data.summary || null);
       setPagination({ page: res.data.page||1, total: res.data.total||0, pages: res.data.pages||1 });
@@ -739,6 +740,7 @@ const DetailedReportsPage = () => {
     setCards([]);
     setSummary(null);
     setSourceReport(null);
+    setLoadedView('deals');
     // auto-load after state settles
     setTimeout(() => {
       const params = buildParams(rpt.id, f, 1);
@@ -782,30 +784,11 @@ const DetailedReportsPage = () => {
                   </div>
                 ))}>
 
-        {/* ReportFilterPanel — Site + Party + Date; Site Transfers use their own From/To/Any-site panel below */}
-        {activeRpt.id !== 'site-transfers' && <ReportFilterPanel
-          sites={sites || []}
-          selectedSites={filters.site_ids || []}
-          onSitesChange={v => setFilters(f => ({...f, site_ids: v}))}
-          showParty={['bills','challans','payments','p2-deals'].includes(activeRpt.id)}
-          selectedParty={(filters.party_ids && filters.party_ids.length === 1) ? filters.party_ids[0] : ''}
-          onPartyChange={v => setFilters(f => ({...f, party_ids: v ? [v] : []}))}
-          partyLabel="Party / Supplier"
-          showDate={true}
-          dateFrom={filters.date_from || ''}
-          dateTo={filters.date_to || ''}
-          onDateFromChange={v => setFilters(f => ({...f, date_from: v}))}
-          onDateToChange={v => setFilters(f => ({...f, date_to: v}))}
-          onApply={handleApply}
-          palette={pal}
-          testId="detailed-report-filter-panel"
-        />}
-
-        {/* Advanced filter panel — report-specific options */}
+        {/* One filter panel: Period, Site, Party and report-specific options */}
         <FilterPanel reportId={activeRpt.id} sites={sites} filters={filters} setFilters={setFilters} onApply={handleApply} pal={pal}/>
 
         {/* Cards */}
-        <SectionLabel text={`${activeRpt.name} — ${pagination.total} Records`}/>
+        <SectionLabel text={`${activeRpt.name}${activeRpt.id === 'p2-deals' ? ` · ${P2_TXN_TYPES.find(v => v.value === loadedView)?.label || 'Deals'}` : ''} — ${pagination.total} Records`}/>
         {loading ? (
           <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
             <Loader2 style={{ width:28,height:28,color:pal.accent,animation:'spin 1s linear infinite' }}/>

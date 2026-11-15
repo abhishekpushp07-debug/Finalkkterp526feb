@@ -296,8 +296,8 @@ def permissions():
     # Actual grants from auth/me; no role-name inference or grant changes.
     for code, phone, label, allowed_site, denied_site in [
         ('FU1750', '9017532602', 'siteA', A, B), ('FU1750', '9017532603', 'siteB', B, A),
-        ('FU1750', '9017532604', 'readonlyA', A, B), ('XX0000', '9000000126', 'nogrant', None, None),
-        ('XX0000', '1', 'crosscompany', None, None)]:
+        ('FU1750', '9017532604', 'readonlyA', A, B), ('JO2026', '9000000209', 'nogrant', None, None),
+        ('JO2026', '9000000201', 'crosscompany', None, None)]:
         s = login_session(code, phone)
         me = read(s, '/api/auth/me')['user']
         J.setdefault('actors', {})[label] = {k: me.get(k) for k in ('id', 'permission_keys', 'permissions', 'roles', 'direct_permission_keys', 'assigned_site_ids')}
@@ -318,7 +318,7 @@ def permissions():
         for bid, site in [(ba, A), (bb, B)]:
             status, data = request(s, 'GET', '/api/bills/' + bid)
             # ReadonlyA has actual bill view grants; opposing source must never leak.
-            if code == 'XX0000' or site == denied_site:
+            if code == 'JO2026' or site == denied_site:
                 check(label + ' source ' + site + ' denied', status in (403, 404), True, 'permissions')
             J.setdefault('source_access', []).append({'actor': label, 'bill_id': bid, 'status': status})
     save()

@@ -8,9 +8,9 @@
   "site_ids": "all",
   "checked": 29,
   "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.14,
-   "concurrent-suppliers": 0.1,
+   "supplier-aggregate": 0.09,
+   "party-individual-aggregate": 0.15,
+   "concurrent-suppliers": 0.08,
    "concurrent-parties": 0.15
   },
   "failures": [],
@@ -25,9 +25,9 @@
   "site_ids": "all",
   "checked": 15,
   "timings": {
-   "supplier-aggregate": 0.09,
-   "party-individual-aggregate": 0.13,
-   "concurrent-suppliers": 0.09,
+   "supplier-aggregate": 0.08,
+   "party-individual-aggregate": 0.11,
+   "concurrent-suppliers": 0.08,
    "concurrent-parties": 0.11
   },
   "failures": [],
@@ -42,10 +42,10 @@
   "site_ids": "all",
   "checked": 20,
   "timings": {
-   "supplier-aggregate": 0.09,
-   "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.13
+   "supplier-aggregate": 0.08,
+   "party-individual-aggregate": 0.1,
+   "concurrent-suppliers": 0.08,
+   "concurrent-parties": 0.11
   },
   "failures": [],
   "data_errors": []
@@ -59,10 +59,10 @@
   "site_ids": "all",
   "checked": 32,
   "timings": {
-   "supplier-aggregate": 0.1,
+   "supplier-aggregate": 0.09,
    "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.09,
-   "concurrent-parties": 0.12
+   "concurrent-suppliers": 0.08,
+   "concurrent-parties": 0.1
   },
   "failures": [],
   "data_errors": []
@@ -76,10 +76,10 @@
   "site_ids": "all",
   "checked": 20,
   "timings": {
-   "supplier-aggregate": 0.09,
-   "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.1,
-   "concurrent-parties": 0.12
+   "supplier-aggregate": 0.1,
+   "party-individual-aggregate": 0.1,
+   "concurrent-suppliers": 0.08,
+   "concurrent-parties": 0.1
   },
   "failures": [],
   "data_errors": []
@@ -93,10 +93,10 @@
   "site_ids": "all",
   "checked": 32,
   "timings": {
-   "supplier-aggregate": 0.1,
-   "party-individual-aggregate": 0.11,
-   "concurrent-suppliers": 0.11,
-   "concurrent-parties": 0.12
+   "supplier-aggregate": 0.08,
+   "party-individual-aggregate": 0.1,
+   "concurrent-suppliers": 0.08,
+   "concurrent-parties": 0.11
   },
   "failures": [],
   "data_errors": []

@@ -4,15 +4,15 @@
   "checked": 99,
   "failures": [],
   "grand_total": {
-   "bill_total": 91125.19,
+   "bill_total": 91145.72,
    "pay_total": 14158.78,
-   "status": -76966.41,
+   "status": -76986.94,
    "remarks": "DUE",
    "bill_parts": {
     "opening": 754.0,
     "bills": 3064.7,
     "loan": 81000.0,
-    "interest": 4057.91,
+    "interest": 4078.44,
     "salary": 2248.58
    },
    "pay_parts": {
@@ -23,7 +23,7 @@
     "recovery": 50.0
    },
    "before_balance": 0.0,
-   "balance": -76966.41,
+   "balance": -76986.94,
    "balance_remarks": "DUE"
   },
   "incomplete": []

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { UnresolvedP2Source } from '../components/access/SourceFields';
 import { useNavigate } from 'react-router-dom';
-import { formatCurrency, formatDate } from '../services/api';
+import { formatDate } from '../services/api';
+import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import {
   Plus, Loader2, FileText, Eye, Filter, Search,
   ChevronLeft, ChevronRight, DollarSign, TrendingDown, TrendingUp, Clock, Download
@@ -148,7 +149,7 @@ const P2DashboardPage = () => {
           columns={[
             { key: 'supplier_name', label: 'Supplier', priority: 1, render: s => <span className="font-medium text-slate-800">{s.supplier_name}</span> },
             { key: 'total_pending', label: 'Pending', priority: 1, align: 'right', render: s => <span className="font-bold text-amber-700">{formatCurrency(s.total_pending)}</span> },
-            { key: 'total_deals', label: 'Deals', priority: 2, render: s => <span className="text-slate-600">{s.total_deals} ({s.open_deals} open)</span> },
+            { key: 'total_deals', label: 'Deals', priority: 2, render: s => <span className="text-slate-600">{s.total_deals} ({s.open_deals} open{s.cancelled_deals ? `, ${s.cancelled_deals} cancelled` : ''})</span> },
             { key: 'total_bill_amount', label: 'Bill Amount', priority: 2, align: 'right', render: s => <span className="text-slate-700">{formatCurrency(s.total_bill_amount)}</span> },
             { key: 'total_commission', label: 'Commission', priority: 2, align: 'right', render: s => <span className="text-rose-600">{formatCurrency(s.total_commission)}</span> },
             { key: 'total_received', label: 'Received', priority: 3, align: 'right', render: s => <span className="text-emerald-700">{formatCurrency(s.total_received)}</span> },

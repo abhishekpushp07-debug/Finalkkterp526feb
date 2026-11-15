@@ -3,19 +3,19 @@
   {
    "role": "site_a_viewer",
    "report": "staff-advance",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "party-summary",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "lender-interest",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
@@ -39,38 +39,20 @@
   {
    "role": "site_a_viewer",
    "report": "staff-advance",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "party-summary",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "lender-interest",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
-  },
-  {
-   "role": "site_a_viewer",
-   "report": "staff-advance",
-   "foreign": "773b",
-   "http": 403
-  },
-  {
-   "role": "site_a_viewer",
-   "report": "party-summary",
-   "foreign": "773b",
-   "http": 403
-  },
-  {
-   "role": "site_a_viewer",
-   "report": "lender-interest",
-   "foreign": "773b",
-   "http": 403
   },
   {
    "role": "site_a_viewer",
@@ -91,21 +73,39 @@
    "http": 403
   },
   {
+   "role": "site_a_viewer",
+   "report": "staff-advance",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "party-summary",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "site_a_viewer",
+   "report": "lender-interest",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
    "role": "site_b_viewer",
    "report": "staff-advance",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "party-summary",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "lender-interest",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
@@ -129,19 +129,19 @@
   {
    "role": "site_b_viewer",
    "report": "staff-advance",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "party-summary",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "lender-interest",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
@@ -183,19 +183,19 @@
   {
    "role": "read_only",
    "report": "staff-advance",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "party-summary",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "lender-interest",
-   "window": "None..2026-11-14",
+   "window": "None..2026-11-15",
    "http": 200
   },
   {
@@ -219,38 +219,20 @@
   {
    "role": "read_only",
    "report": "staff-advance",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "party-summary",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "lender-interest",
-   "window": "2026-09-01..2026-11-14",
+   "window": "2026-09-01..2026-11-15",
    "http": 200
-  },
-  {
-   "role": "read_only",
-   "report": "staff-advance",
-   "foreign": "773b",
-   "http": 403
-  },
-  {
-   "role": "read_only",
-   "report": "party-summary",
-   "foreign": "773b",
-   "http": 403
-  },
-  {
-   "role": "read_only",
-   "report": "lender-interest",
-   "foreign": "773b",
-   "http": 403
   },
   {
    "role": "read_only",
@@ -268,6 +250,24 @@
    "role": "read_only",
    "report": "lender-interest",
    "foreign": "6d72",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "staff-advance",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "party-summary",
+   "foreign": "773b",
+   "http": 403
+  },
+  {
+   "role": "read_only",
+   "report": "lender-interest",
+   "foreign": "773b",
    "http": 403
   },
   {

@@ -281,9 +281,9 @@ def tie_core(run, o, s, e, party, tag, export):
     d = run.get("/api/detailed-reports/p2-deals", {**pp, "party_ids": party, "txn_type": "expenses", "limit": 200})
     if d:
         run.eq(f"{tag} D10 expenses net = P04", t04["commission_period"], d["summary"]["total_amount"])
-    # P2 module dashboard / supplier summary (cancelled-at-cutoff excluded by contract)
+    # P2 module dashboard / supplier summary = P01 rows (cancelled deals listed with reversed commission, zero entitlement)
     rows01, _ = o.p01(s, e, party)
-    live = [(x, p) for x, p in rows01 if p["status"] != "CANCELLED"]
+    live = rows01
     d = run.get("/api/p2/dashboard", {**pp, "party_id": party})
     if d:
         run.eq(f"{tag} dashboard deals", len(live), d["tiles"]["total_deals"])
@@ -326,7 +326,8 @@ def tie_filters(run, o):
         run.eq("P2 receipts list", len(o.receipts), d["total"])
     d = run.get("/api/p2/supplier-summary")
     if d:
-        live = [x for x in o.deals if o.pos(x, TODAY)["status"] != "CANCELLED"]
+        live = o.deals
+        run.eq("supplier summary cancelled deals", sum(o.pos(x, TODAY)["status"] == "CANCELLED" for x in live), sum(r.get("cancelled_deals", 0) for r in d["suppliers"]))
         run.eq("supplier summary pending", r2(sum(o.pos(x, TODAY)["pending"] for x in live)), d["summary"]["total_pending"])
         run.eq("supplier summary received", r2(sum(o.pos(x, TODAY)["recv"] for x in live)), d["summary"]["total_received"])
 

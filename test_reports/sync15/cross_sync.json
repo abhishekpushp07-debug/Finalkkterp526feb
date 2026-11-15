@@ -1,0 +1,24 @@
+{
+ "checks": 574,
+ "failures": [],
+ "bank_closing": {
+  "Full175 Bank": 40.0,
+  "Full175 Treasury Bank": 66327.52,
+  "B1TradeJourney Bank": 1140.0,
+  "B1TradeUi Bank": 311.3,
+  "B1StaffLender Bank": 339799.93
+ },
+ "viewers": [
+  {
+   "role": "site_a_viewer",
+   "checks": 66,
+   "failures": []
+  },
+  {
+   "role": "site_b_viewer",
+   "checks": 66,
+   "failures": []
+  }
+ ],
+ "generated": "2026-11-15"
+}

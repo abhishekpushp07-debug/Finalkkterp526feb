@@ -128,7 +128,7 @@ def test_bad_allocations_no_financial_mutations(owner,kind):
 
 @pytest.mark.parametrize('kind',KINDS)
 def test_existing_actor_scope_source_and_export_access(owner,kind):
-    for code,phone,allowed,denied in [('FU1750','9017532602',A,B),('FU1750','9017532604',A,B),('XX0000','1',None,None)]:
+    for code,phone,allowed,denied in [('FU1750','9017532602',A,B),('FU1750','9017532604',A,B),('JO2026','9000000201',None,None)]:
         actor=login_session(code,phone); me=read(actor,'/api/auth/me')['user']
         J.setdefault('actor_grants',{})[phone]={k:me.get(k) for k in ['permission_keys','assigned_site_ids','id']};save()
         pid=J['parties'][kind]

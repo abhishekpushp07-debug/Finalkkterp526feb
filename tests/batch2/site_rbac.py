@@ -44,7 +44,7 @@ def main():
                 if r.status_code != 403:
                     failures.append(f"{role} {path} foreign site {foreign[:4]} returned {r.status_code}")
         print(role, "done", flush=True)
-    other = login_session("XX0000", "1")
+    other = login_session("JO2026", "9000000201")
     r = other.get(f"{BASE_URL}{Q06}", params={"site_ids": A}, timeout=120)
     rows = r.json().get("sections", {}).get("sites", []) if r.status_code == 200 else []
     probes.append({"role": "other_company_owner", "report": "Q06", "foreign": A[:4], "http": r.status_code, "rows": len(rows)})

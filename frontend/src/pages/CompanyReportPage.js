@@ -1579,7 +1579,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                       return (
                         <td key={ci} style={{ padding:'9px 12px', textAlign:isMoney?'right':'left', whiteSpace: isMoney?'nowrap':'normal' }}>
                           {col === 'source' && row.source_type ? <SourceRecordLink type={row.source_type} id={row.source_id} testId={`reference-source-${field}-${ri}`} /> : isMoney ? (
-                            <span data-testid={`reference-amount-${field}-${ri}`} style={{ fontWeight:700,color: val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{val == null ? 'Not available' : formatCurrency(val)}</span>
+                            <span data-testid={`reference-amount-${field}-${ri}`} style={{ fontWeight:700,color: val<0?'#b91c1c':val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{val == null ? 'Not available' : formatCurrency(val)}</span>
                           ) : isStatus ? (
                             <span style={{ fontSize:8,fontWeight:800,padding:'2px 8px',borderRadius:20,
                               background: val==='checked'?'rgba(5,150,105,0.1)':'rgba(245,158,11,0.1)',

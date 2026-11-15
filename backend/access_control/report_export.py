@@ -46,12 +46,14 @@ def inr(value):
 
 
 READABLE_HIDDEN = re.compile(r"(^|_)ids?$|^(source_type|original_source_type|line_index)$")
-READABLE_MONEY = re.compile(r"(value|impact|amount)$|^period_(dispatched|received|returned)$")
+READABLE_MONEY = re.compile(r"(value|impact|amount|commission|receivable|received|pending|excess_collection|receipt|entitlement|adjustments|collections|position|cash_effect|bill)$"
+                            r"|^period_(dispatched|received|returned)$|^commission_(period|ytd)$")
+READABLE_COUNT = re.compile(r"count|days|deals$|_pct$|rate|_index$|quantity|qty")
 READABLE_UNIT_MONEY = {"opening", "opening_introduced", "increases", "decreases", "closing", "calculated_closing", "difference"}
 READABLE_TEXT = re.compile(r"(^|_)(status|kind|type)$")
 READABLE_LABELS = {"transfer_no": "Transfer No", "from": "From Site", "to": "To Site", "site": "Site", "source_count": "Entries",
                    "count": "Transfers", "route": "Route (From → To)", "missing_history_count": "Missing History"}
-READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements"}
+READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements", "tiles": "Summary", "data": "Details"}
 READABLE_FIRST = {"sources": ["date", "transfer_no", "site", "kind", "item", "unit", "quantity", "value"]}
 
 
@@ -62,7 +64,7 @@ def export_label(key):
 def readable_value(key, value, row=None):
     if isinstance(value, bool):
         return "Yes" if value else "No"
-    if isinstance(value, (int, float)) and (READABLE_MONEY.search(key) or (row and row.get("unit") == "INR" and key in READABLE_UNIT_MONEY)):
+    if isinstance(value, (int, float)) and not READABLE_COUNT.search(key) and (READABLE_MONEY.search(key) or (row and row.get("unit") == "INR" and key in READABLE_UNIT_MONEY)):
         return Money(round(value, 2))
     if isinstance(value, list) and all(not isinstance(v, (dict, list)) for v in value):
         return ", ".join(str(v) for v in value)
@@ -73,7 +75,9 @@ def readable_value(key, value, row=None):
 
 def readable_tables(payload):
     """Human headings, rupees with paise, no raw ID columns; skips the duplicate tiles/data copies."""
-    sections = payload.get("sections") or {}
+    sections = payload.get("sections")
+    if sections is None:  # flat report payloads (e.g. P2): tiles + bridge + rows
+        sections = {k: payload[k] for k in ("tiles", "period_bridge", "financial_year", "data") if payload.get(k)}
     rows_all = [r for v in sections.values() if isinstance(v, list) for r in v if isinstance(r, dict)]
     sites, numbers = {}, {}
     for r in rows_all:
@@ -82,9 +86,12 @@ def readable_tables(payload):
         if r.get("transfer_no"):
             numbers.setdefault(r.get("source_id"), r["transfer_no"])
     period = payload.get("period") or {}
-    head = [["Report", payload.get("report_name")], ["Period", f"{period.get('from', '')} to {period.get('to', '')}"], ["Basis", payload.get("basis")]]
+    head = [["Report", payload.get("report_name")], ["Period", f"{period.get('from') or 'All history'} to {period.get('to', '')}"],
+            ["Basis", payload.get("basis")], ["Evidence", payload.get("evidence_status")]]
     tables = [("Report", ["Field", "Value"], [r for r in head if r[1]])]
     for key, value in sections.items():
+        if key == "breakdown" and value == sections.get("positions"):
+            continue  # same rows as Transfers; never print them twice
         title = READABLE_TITLES.get(key) or export_label(key)
         if isinstance(value, dict):
             rows = [[export_label(k), readable_value(k, v)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]

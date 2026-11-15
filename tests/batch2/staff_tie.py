@@ -158,7 +158,8 @@ def raw_p2(src, cut, ids):
         if d["deal_date"] > cut or (ids and site not in ids):
             continue
         got = sum(r["amount_received"] for r in src["p2_receipts"] if r["p2_deal_id"] == d["id"] and r["receipt_date"] <= cut)
-        cancelled = d.get("cancelled_date") and d["cancelled_date"] <= cut
+        cancel = d.get("cancellation_date") or d.get("cancelled_date")
+        cancelled = cancel and cancel <= cut
         signed = (0 if cancelled else d["net_receivable_amount"]) - got
         out[d["id"]] = {"pending": max(0, signed), "excess": max(0, -signed)}
     return out

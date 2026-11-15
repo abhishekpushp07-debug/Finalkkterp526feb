@@ -3,25 +3,25 @@
   {
    "role": "site_a_viewer",
    "report": "material-summary",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "site-wise-stock",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "by-site",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "by-item",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
@@ -51,25 +51,25 @@
   {
    "role": "site_a_viewer",
    "report": "material-summary",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "site-wise-stock",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "by-site",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "by-item",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
@@ -123,25 +123,25 @@
   {
    "role": "site_b_viewer",
    "report": "material-summary",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "site-wise-stock",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "by-site",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "by-item",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
@@ -171,25 +171,25 @@
   {
    "role": "site_b_viewer",
    "report": "material-summary",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "site-wise-stock",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "by-site",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "by-item",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
@@ -243,25 +243,25 @@
   {
    "role": "read_only",
    "report": "material-summary",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "site-wise-stock",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "by-site",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "by-item",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
@@ -291,25 +291,25 @@
   {
    "role": "read_only",
    "report": "material-summary",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "site-wise-stock",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "by-site",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "by-item",
-   "window": "2026-08-01..2026-11-14",
+   "window": "2026-08-01..2026-11-15",
    "http": 200
   },
   {

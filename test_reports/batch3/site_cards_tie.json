@@ -3,11 +3,11 @@
  "windows": [
   [
    "2000-01-01",
-   "2026-11-14"
+   "2026-11-15"
   ],
   [
    "2026-04-01",
-   "2026-11-14"
+   "2026-11-15"
   ],
   [
    "2026-01-01",
@@ -63,12 +63,12 @@
   "2026-03-31",
   "2026-04-17",
   "2026-08-31",
-  "2026-11-14"
+  "2026-11-15"
  ],
  "checks": 8693,
  "failures": [],
  "proof_owner_all_sites": {
-  "2000-01-01..2026-11-14": {
+  "2000-01-01..2026-11-15": {
    "company": {
     "total_bill_value": 3064.7,
     "other_cost": 17838.83,
@@ -77,7 +77,7 @@
     "effective_revenue": 1000.0,
     "income_from_source": 152.0,
     "status_value": -19751.53,
-    "interest_accrued": 3607.91
+    "interest_accrued": 3628.44
    },
    "sites": {
     "Full175 Office": {
@@ -106,7 +106,7 @@
      "effective_revenue": 1000.0,
      "income_from_source": 152.0,
      "status_value": 2842.54,
-     "interest_accrued": 2594.47
+     "interest_accrued": 2607.6
     },
     "Full175 Site B": {
      "total_bill_value": 160.0,
@@ -120,7 +120,7 @@
      "effective_revenue": 0,
      "income_from_source": 0,
      "status_value": -7285.43,
-     "interest_accrued": 1013.44
+     "interest_accrued": 1020.84
     },
     "OFFICE": {
      "total_bill_value": 0,
@@ -138,7 +138,7 @@
     }
    }
   },
-  "2026-04-01..2026-11-14": {
+  "2026-04-01..2026-11-15": {
    "company": {
     "total_bill_value": 94.7,
     "other_cost": 17838.83,
@@ -147,7 +147,7 @@
     "effective_revenue": 1000.0,
     "income_from_source": 150.0,
     "status_value": -16783.53,
-    "interest_accrued": 3529.26
+    "interest_accrued": 3549.79
    },
    "sites": {
     "Full175 Office": {
@@ -176,7 +176,7 @@
      "effective_revenue": 1000.0,
      "income_from_source": 150.0,
      "status_value": 5500.54,
-     "interest_accrued": 2515.82
+     "interest_accrued": 2528.95
     },
     "Full175 Site B": {
      "total_bill_value": 0,
@@ -190,7 +190,7 @@
      "effective_revenue": 0,
      "income_from_source": 0,
      "status_value": -6975.43,
-     "interest_accrued": 1013.44
+     "interest_accrued": 1020.84
     },
     "OFFICE": {
      "total_bill_value": 0,

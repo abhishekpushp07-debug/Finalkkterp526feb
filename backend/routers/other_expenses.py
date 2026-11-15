@@ -25,7 +25,11 @@ async def other_expenses_summary(
     df = date_from or f"{now.year - 1}-{now.month:02d}-{now.day:02d}"
     dt = date_to or now.strftime("%Y-%m-%d")
 
-    s_ids = [s.strip() for s in site_id.split(",") if s.strip()] if site_id else []
+    from transaction_queries import site_scope
+    from access_control.salary_scope import restricted_salary_sites, salary_payment_pipeline
+    # Site-only actors see only their own sites (403 for any other); owners keep the full company view.
+    s_ids = site_scope(user, ",".join(x.strip() for x in (site_id or "").split(",") if x.strip()) or None).get("site_id", {}).get("$in", [])
+    restricted = bool(restricted_salary_sites(user))
     type_filter = [t.strip() for t in expense_types.split(",") if t.strip()] if expense_types else []
 
     sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
@@ -58,7 +62,7 @@ async def other_expenses_summary(
     # 2. LOAN INTEREST — source: sidebar Loans module (loans_v2 + loan_schedule_v2)
     if not type_filter or "loan_interest" in type_filter:
         loan_ids_v2 = [l["id"] for l in await db.loans_v2.find(
-            {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}
+            {"company_id": cid, "status": "active", **({"site_id": {"$in": s_ids}} if restricted else {})}, {"_id": 0, "id": 1}
         ).to_list(500)]
 
         by_lender = defaultdict(float)
@@ -102,9 +106,8 @@ async def other_expenses_summary(
     # NOT from expenses WHERE type='salary' (legacy source)
     if not type_filter or "salary" in type_filter:
         sal_pmt_q: dict = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-        sal_pmts = await db.salary_payments.find(
-            sal_pmt_q, {"_id": 0, "amount": 1, "staff_id": 1, "payment_date": 1}
-        ).to_list(None)
+        sal_pmts = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q) + [
+            {"$project": {"_id": 0, "amount": 1, "staff_id": 1, "payment_date": 1}}]).to_list(None)
 
         # Build staff → site allocation map
         s_ids_in_pmts = {p["staff_id"] for p in sal_pmts if p.get("staff_id")}

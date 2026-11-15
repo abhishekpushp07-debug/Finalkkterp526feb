@@ -219,7 +219,7 @@ def test_source_details_open(owner):
 
 
 ACTORS = [('FU1750', '9017532602', A, B), ('FU1750', '9017532603', B, A), ('FU1750', '9017532604', A, B),
-          ('XX0000', '9000000126', None, None), ('XX0000', '1', None, None)]
+          ('JO2026', '9000000209', None, None), ('JO2026', '9000000201', None, None)]
 
 
 @pytest.mark.parametrize('actor', ACTORS, ids=['siteA', 'siteB', 'readonlyA', 'nogrant', 'crosscompany'])

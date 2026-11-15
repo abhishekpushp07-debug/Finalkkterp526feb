@@ -1,0 +1,18 @@
+batch2/sup_tie.py exit=0 secs=42
+batch2/cs_ledger_tie.py exit=0 secs=23
+batch2/cs_source_tie.py exit=0 secs=19
+batch2/site_tie.py exit=0 secs=26
+batch2/mat_tie.py exit=0 secs=18
+batch2/staff_tie.py exit=0 secs=35
+batch3/site_cards_tie.py exit=0 secs=78
+batch3/exports_tie.py exit=0 secs=19
+batch4/site_transfers_tie.py exit=0 secs=114
+batch5/p2_tie.py exit=0 secs=82
+batch5/p2_cross_tie.py exit=0 secs=27
+batch2/sup_rbac.py exit=0 secs=32
+batch2/site_rbac.py exit=1 secs=46
+batch2/mat_rbac.py exit=1 secs=46
+batch2/staff_rbac.py exit=1 secs=47
+batch3/site_cards_rbac.py exit=1 secs=46
+batch1 pytest exit=1
+DONE

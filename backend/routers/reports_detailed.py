@@ -18,6 +18,12 @@ def pm(val):
     return [v.strip() for v in val.split(",") if v.strip()]
 
 
+def scoped_sites(user, sites):
+    """Requested sites within the actor's own sites (403 outside them); site-only actors default to their sites."""
+    from transaction_queries import site_scope
+    return site_scope(user, ",".join(pm(sites)) or None).get("site_id", {}).get("$in", [])
+
+
 def date_q(q, field, df, dt):
     if df or dt:
         q[field] = {}
@@ -79,7 +85,7 @@ async def detailed_bills(
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
-    if pm(sites):     q["site_id"]   = {"$in": pm(sites)}
+    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(party_ids): q["party_id"]  = {"$in": pm(party_ids)}
     if pm(bill_types):q["bill_type"] = {"$in": pm(bill_types)}
     if checked and checked != "all": q["checked_status"] = checked
@@ -123,7 +129,7 @@ async def detailed_payments(
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
-    if pm(sites):        q["site_id"]      = {"$in": pm(sites)}
+    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(party_ids):    q["party_id"]     = {"$in": pm(party_ids)}
     if pm(party_types):  q["party_type"]   = {"$in": pm(party_types)}
     if pm(payment_modes):q["payment_mode"] = {"$in": pm(payment_modes)}
@@ -185,7 +191,7 @@ async def detailed_challans(
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
-    if pm(sites):           q["site_id"]      = {"$in": pm(sites)}
+    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(party_ids):       q["party_id"]     = {"$in": pm(party_ids)}
     if pm(challan_types):   q["challan_type"] = {"$in": pm(challan_types)}
     if pm(challan_status):  q["status"]       = {"$in": pm(challan_status)}
@@ -223,7 +229,9 @@ async def detailed_total_expense(
     """Aggregates ALL expense types — matches sidebar Other Expenses module exactly."""
     cid = user["company_id"]
     site_map = await build_site_map(cid)
-    s_ids = pm(sites)
+    s_ids = scoped_sites(user, sites)
+    from access_control.salary_scope import restricted_salary_sites, salary_payment_pipeline
+    restricted = bool(restricted_salary_sites(user))
     e_types = pm(expense_types) or ["daily_kharch","salary","roznamcha","p2_commission","loan_interest","bg_charges"]
 
     all_rows = []
@@ -244,10 +252,9 @@ async def detailed_total_expense(
     if "salary" in e_types:
         sal_pmt_q2: dict = {"company_id": cid}
         date_q(sal_pmt_q2, "payment_date", date_from, date_to)
-        sal_pmts2 = await db.salary_payments.find(
-            sal_pmt_q2, {"_id": 0, "id": 1, "pay_no": 1, "staff_id": 1, "staff_name": 1,
-                         "amount": 1, "payment_date": 1, "month": 1, "payment_mode": 1}
-        ).to_list(None)
+        sal_pmts2 = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q2) + [{"$project": {
+            "_id": 0, "id": 1, "pay_no": 1, "staff_id": 1, "staff_name": 1,
+            "amount": 1, "payment_date": 1, "month": 1, "payment_mode": 1}}]).to_list(None)
         # Build staff site allocation map
         staff_ids2 = {p["staff_id"] for p in sal_pmts2 if p.get("staff_id")}
         staff_alloc2: dict = {}
@@ -294,7 +301,8 @@ async def detailed_total_expense(
 
     # Loan Interest (company-level, accrued from schedule)
     if "loan_interest" in e_types:
-        loan_ids = [l["id"] for l in await db.loans_v2.find({"company_id": cid, "status":"active"}, {"_id":0,"id":1}).to_list(500)]
+        loan_q = {"company_id": cid, "status": "active", **({"site_id": {"$in": s_ids}} if restricted else {})}
+        loan_ids = [l["id"] for l in await db.loans_v2.find(loan_q, {"_id":0,"id":1}).to_list(500)]
         if loan_ids:
             schq = {"loan_id": {"$in": loan_ids}}
             date_q(schq, "period_end_date", date_from, date_to)
@@ -308,7 +316,7 @@ async def detailed_total_expense(
 
     # BG Charges
     if "bg_charges" in e_types:
-        bgq = {"company_id": cid}
+        bgq = {"company_id": cid, **({"site_id": {"$in": s_ids}} if restricted else {})}
         date_q(bgq, "charge_date", date_from, date_to)
         docs = await db.bg_expenses.find(bgq, {"_id": 0}).to_list(None)
         for d in docs:
@@ -347,7 +355,7 @@ async def detailed_roznamcha(
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
-    if pm(sites):      q["site_id"]  = {"$in": pm(sites)}
+    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(categories): q["category"] = {"$in": pm(categories)}
     all_docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
     # Date filter on entry_date or expense_date
@@ -390,8 +398,12 @@ async def detailed_salary_payments(
     date_q(q, "payment_date", date_from, date_to)
     if keyword: q["$or"] = [{"payment_no": {"$regex": keyword, "$options": "i"}}]
 
-    total = await db.salary_payments.count_documents(q)
-    docs  = await db.salary_payments.find(q, {"_id": 0}).sort("payment_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+    from access_control.salary_scope import salary_payment_pipeline
+    visible = salary_payment_pipeline(user, q)
+    counted = await db.salary_payments.aggregate(visible + [{"$count": "n"}]).to_list(1)
+    total = counted[0]["n"] if counted else 0
+    docs  = await db.salary_payments.aggregate(visible + [{"$sort": {"payment_date": -1, "id": -1}}, {"$skip": (page-1)*limit},
+                                                         {"$limit": limit}, {"$project": {"_id": 0}}]).to_list(limit)
     # Enrich staff names
     staff_ids_in = {d.get("staff_id") for d in docs if d.get("staff_id")}
     staff_map = {}
@@ -403,7 +415,8 @@ async def detailed_salary_payments(
         if sf:
             d["staff_name"]   = sf.get("name","")
             d["designation"]  = sf.get("designation","")
-    grand = await _summary_amount(q, db.salary_payments, "amount")
+    summed = await db.salary_payments.aggregate(visible + [{"$group": {"_id": None, "t": {"$sum": "$amount"}}}]).to_list(1)
+    grand = round(summed[0]["t"] if summed else 0, 2)
     return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
             "summary": {"total_amount": grand, "count": total}}
 
@@ -424,7 +437,7 @@ async def detailed_other_income(
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
-    if pm(sites):          q["site_id"]      = {"$in": pm(sites)}
+    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(income_sources): q["income_source"]= {"$in": pm(income_sources)}
     date_q(q, "income_date", date_from, date_to)
     if amount_min is not None: q.setdefault("total_amount", {})["$gte"] = amount_min
@@ -595,7 +608,7 @@ async def detailed_inventory_transactions(
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
-    if pm(sites):     q["site_id"]     = {"$in": pm(sites)}
+    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
     if pm(item_ids):  q["item_id"]     = {"$in": pm(item_ids)}
     if pm(txn_types): q["txn_type"]    = {"$in": pm(txn_types)}
     date_q(q, "txn_date", date_from, date_to)

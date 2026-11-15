@@ -1,0 +1,10 @@
+sync15/cross_sync.py exit=0 secs=30
+batch5/p2_tie.py exit=0 secs=79
+batch2/staff_tie.py exit=0 secs=38
+batch4/site_transfers_tie.py exit=0 secs=124
+batch2/site_rbac.py exit=0 secs=47
+batch2/mat_rbac.py exit=0 secs=48
+batch2/staff_rbac.py exit=0 secs=47
+batch3/site_cards_rbac.py exit=0 secs=48
+batch1 pytest exit=0
+DONE

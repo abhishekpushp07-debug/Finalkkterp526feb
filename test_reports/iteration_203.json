@@ -1,0 +1,48 @@
+{
+  "summary": "Read-only frontend test of Batch 5 P2, readable transfer exports, the deleted-company logins, site-scoped P2 access and 390px layout. No data was created, edited or cancelled. Every requested numeric expectation matched: P01 all-time and the 08-05..08-06 window, P02 cutoff 08-06 = 9,536.53 and all-dates 0, P03 5 receipts 17,037.03 with the cash/UPI/bank split, P04 4 postings incl. the -500 contra (Aug window 0.00 net), P05 running pending ending at 0 and no rows for Full175 Supplier. Also matched: D10 Deals 3 / 35,345.67 / 15,308.64, OFFICE site, Open/Closed/Cancelled options, Cancelled gives 1 card, Receipts 5 / 17,037.03, Expenses 4 / 15,308.64, Full175 Supplier gives 0 in all 3 views, and no raw id fields. /p2/P200002 shows 3 receipts and pending 0. P200003 shows CANCELLED with no receipts. Current Status OFFICE Other Cost is 15,308.64; its drill shows the 4 P2 commission rows incl. the -500 contra, and P2 Receivables is 0. The Transfer Register xlsx is readable (section headings, Title Case columns, no Id columns, money in \"₹\"#,##0.00 format, Stock Movements show Transfer No + Site). The PDF has 7 pages with Rs amounts and paise. GC0001 and LO2600 get 401 Invalid credentials. JO2026 and FU1750 log in. site_a_viewer sees 0 P2 data in /reports/p2 (all 5 reports), D10, Current Status and /p2. No horizontal overflow at 390px. Found 1 medium issue (P2 report exports and the P04 table are not readable) and several minor consistency items.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/export/report (P2 reports)", "issue": "P2 Reports Excel/PDF exports are raw. They have snake_case headings (report_name, total_bill, deal_no, bill_amount), a raw 'id' UUID column in Data and a 'deal_id' column in P04. Money cells use General format (3000, not 3,000.00) and the PDF shows plain numbers with no Rs or paise. P2ReportsPage.handleExport does not send readable:true, unlike SiteTransferReportsPage."},
+      {"endpoint": "/api/p2/dashboard (p2_dashboard_view.py)", "issue": "Cancelled deals are excluded, so the /p2 dashboard shows Deals 2 and Bill ₹32,346, while P2 Reports P01 and D10 show 3 deals and ₹35,345.67. P200003 is missing from the dashboard list with no cancelled filter or label to explain it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "P2ReportResult (P04 Commission Cost)", "issue": "The table shows a raw 'Deal Id' UUID column (bc03f7d5-...). The key filter only excludes 'id' and 'site_id'. Hide deal_id and any *_id keys.", "selector": "[data-testid^=p2-report-cell-0-deal-id]", "priority": "MEDIUM"},
+      {"component": "P2DashboardPage", "issue": "Money is rounded to whole rupees (₹12,346, ₹309, ₹32,346) because formatCurrency from services/api drops paise. The user asked for paise everywhere.", "selector": "[data-testid=p2-dashboard-page]", "priority": "MEDIUM"},
+      {"component": "P2 deal detail /p2/<P200003>", "issue": "The cancelled deal still shows 'Commission (Flat) ₹500.00' and 'Net Receivable: ₹2,500.00'. P01, D10 and Current Status show commission 0 and net 0 for it. Label these as declared or original, or show the post-cancellation effect.", "selector": "/p2/a8c2c93c-c4c2-4336-a6b1-0f6c24ae3d57", "priority": "LOW"},
+      {"component": "DetailedReportsPage TxnCard (P2)", "issue": "The expanded deal card shows raw ISO CREATED AT/UPDATED AT timestamps and an unformatted 'COMMISSION RATE OR AMOUNT 500'. The section label says 'P2 DEALS — 5 RECORDS' even in the Receipts and Expenses views. The -₹500 expense card does not say 'Cancellation contra'.", "selector": "detailed-card-p2-deals", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/reports/p2 P05 Party Statement", "issues": ["The Mode column shows 'Unavailable' on entitlement and cancellation events; '—' fits better."]},
+      {"screen": "/reports/p2 P03 Receipts", "issues": ["Account Last4 is blank on the cash row, while other empty cells show '—'."]},
+      {"screen": "Current Status OFFICE Other Cost drill", "issues": ["The -₹500.00 contra amount is in very light grey, which is low contrast against the white row."]},
+      {"screen": "D10 P2 Deals", "issues": ["There are 2 overlapping filter panels: a top Party/Supplier + Date panel and an inner Period + Party panel. They stay in sync, but this is redundant and confusing."]},
+      {"screen": "P2/Report filter panels", "issues": ["They use the browser's native date input (type=date) instead of the shadcn calendar."]},
+      {"screen": "Transfer Register xlsx", "issues": ["The 'Breakdown' and 'Transfers' sections are identical and repeat the same 4 rows."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/batch5/inspect_transfer_export.py"],
+  "action_items": [
+    "P2ReportsPage.handleExport: send readable:true (and make sure readable_tables handles the P2 tiles/period_bridge/data shape). The P2 xlsx/pdf must have Title Case headings, no id/deal_id columns and money in 2-decimal/Rs format.",
+    "P2ReportResult: exclude deal_id (and generally keys ending in _id) from the table and mobile cards. It is visible in P04 now.",
+    "P2DashboardPage: use the paise formatter (formatReportMoney) for tiles and table cells.",
+    "/p2 dashboard: show cancelled deals with a CANCELLED badge, or label the tiles as 'active deals', so the totals reconcile with P01 and D10.",
+    "P200003 detail: show the cancelled-effect commission and net, or label the ₹500 and ₹2,500 as declared or original.",
+    "Minor polish: D10 timestamp formatting, the section label per P2 view, the contra label on expense cards, P05 Mode '—', drill negative contrast."
+  ],
+  "critical_code_review_comments": [
+    "P2ReportResult.jsx key filter is ['id','site_id'] only. Any new *_id field leaks into the UI.",
+    "P2ReportsPage.js imports Button, AdvancedFilters, ServerSelect, FloatCard, PageWrapperWide, ReportDetailHeader, ReportLoadingState and ReportExportBtn but does not use them (dead imports).",
+    "DetailedReportsPage.js is 893 lines, over the 700-line guideline; FilterPanel and TxnCard could be split out.",
+    "P2DashboardPage uses formatCurrency from services/api (whole rupees), while report pages use reportMoney (paise). There are 2 money formatters with inconsistent precision."
+  ],
+  "updated_files": ["/app/tests/batch5/inspect_transfer_export.py (new read-only export inspector; no app code changed)"],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "~92% of requested checks passed; only the P2 export readability and /p2 dashboard paise/cancelled consistency deviate"},
+  "seed_data_creation": "None. Strictly read-only; no create/edit/cancel actions were performed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login at /login with login-company-code / login-phone / login-submit and wait ~10s between logins. /reports/p2: cards p2-report-card-1..5. In detail view: report-back-btn (1), p2-report-export-excel/pdf in report-shell-header, report-filter-date-toggle -> report-filter-from-date/to-date -> report-filter-apply, party via report-filter-party-trigger + report-filter-party-option-<id>. Party options: B1LedgerSupplier, B1LedgerSupplierRetention, Full175 P2 Supplier, Full175 Supplier. D10: detailed-card-p2-deals, Period button 'This FY' -> 'All Time', P2 View buttons 'Deals'/'Receipts (Money In)'/'Expenses (Money Out)', P2 Status multiselect via div:has(> label:text-is('P2 Status')) button then 'Cancelled' + 'Done' + 'Apply Filters'. Summary chips: detailed-summary-count/total-amount/commission. Deal ids: P200001 bc03f7d5-cc4b-4d4f-bb7f-ca5fbd1a35fc, P200002 d7f33ef8-7dc0-4036-b397-6b12e99ff121, P200003 a8c2c93c-c4c2-4336-a6b1-0f6c24ae3d57. OFFICE site id 6d725437-a17e-4b13-b815-eecf8ae6efb2 (Current Status drill company-site-<id>-other_cost -> partb-drill-table). Transfer exports: /reports/site-transfers > st-report-card-6 > export-excel-btn/export-pdf-btn; inspect with tests/batch5/inspect_transfer_export.py <xlsx> <pdf>."
+}

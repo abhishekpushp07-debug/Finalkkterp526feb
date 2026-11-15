@@ -29,6 +29,9 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 | Mohan Storekeeper | JO2026 | 9000000206 | storekeeper |
 | Kavita Cashier | JO2026 | 9000000207 | cashier |
 | Dev Auditor | JO2026 | 9000000208 | auditor |
+| Neha No-Access Employee | JO2026 | 9000000209 | approved employee with NO roles/grants (replaces deleted XX0000/9000000126 "nogrant" actor; every report path → 403). Created 2026-11-15 via normal signup + owner approve |
+
+- Cross-company actor for FU1750 tests = JO2026 owner 9000000201 (replaces deleted XX0000/1).
 
 ## LIVE test accounts (production, untouched by preview cleanup)
 

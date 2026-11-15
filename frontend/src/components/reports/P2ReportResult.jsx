@@ -6,7 +6,8 @@ import { formatReportMoney as formatCurrency } from '../../services/reportMoney'
 
 const label = value => value.replace(/_/g, ' ');
 const format = (key, value) => {
-  if (value === null || value === undefined) return 'Unavailable';
+  if (value === undefined || value === '') return '—';
+  if (value === null) return /mode|last4|reference|account/.test(key) ? '—' : 'Unavailable';
   if (typeof value !== 'number') return String(value);
   if (/count|deals|days/.test(key)) return value.toLocaleString('en-IN');
   if (/pct|rate/.test(key)) return `${value}%`;
@@ -19,7 +20,7 @@ export const P2ReportResult = ({ result }) => {
   const size = 25;
   const pages = Math.max(1, Math.ceil(rows.length / size));
   const current = Math.min(page, pages);
-  const keys = [...new Set(rows.flatMap(Object.keys))].filter(k => !k.startsWith('_') && !['id', 'site_id'].includes(k));
+  const keys = [...new Set(rows.flatMap(Object.keys))].filter(k => !k.startsWith('_') && !/(^|_)id$/.test(k));
   const shown = rows.slice((current - 1) * size, current * size);
   const sourceLink = row => row._deal_id || (row.deal_no ? row.id : null);
   const unresolved = (result.incomplete_position_count || 0) + (result.unresolved_posting_count || 0) + (result.unresolved_custody_count || 0);

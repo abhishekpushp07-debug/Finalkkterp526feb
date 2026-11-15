@@ -3,25 +3,25 @@
   {
    "role": "site_a_viewer",
    "report": "Q06 default",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "E02 default",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "Q06 default",
-   "window": "2026-04-01..2026-11-14",
+   "window": "2026-04-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_a_viewer",
    "report": "E02 default",
-   "window": "2026-04-01..2026-11-14",
+   "window": "2026-04-01..2026-11-15",
    "http": 200
   },
   {
@@ -63,25 +63,25 @@
   {
    "role": "site_b_viewer",
    "report": "Q06 default",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "E02 default",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "Q06 default",
-   "window": "2026-04-01..2026-11-14",
+   "window": "2026-04-01..2026-11-15",
    "http": 200
   },
   {
    "role": "site_b_viewer",
    "report": "E02 default",
-   "window": "2026-04-01..2026-11-14",
+   "window": "2026-04-01..2026-11-15",
    "http": 200
   },
   {
@@ -123,25 +123,25 @@
   {
    "role": "read_only",
    "report": "Q06 default",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "E02 default",
-   "window": "2000-01-01..2026-11-14",
+   "window": "2000-01-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "Q06 default",
-   "window": "2026-04-01..2026-11-14",
+   "window": "2026-04-01..2026-11-15",
    "http": 200
   },
   {
    "role": "read_only",
    "report": "E02 default",
-   "window": "2026-04-01..2026-11-14",
+   "window": "2026-04-01..2026-11-15",
    "http": 200
   },
   {
