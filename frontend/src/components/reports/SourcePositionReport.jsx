@@ -5,9 +5,9 @@ import { ScopedControl } from '../access/ScopedControl';
 import axios from '../../services/managedAxios';
 import { toast } from 'sonner';
 
-export const downloadSourceReport = async (data, format) => {
+export const downloadSourceReport = async (data, format, readable = false) => {
   const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/export/report`,
-    { data, report_name: data.report_name, format },
+    { data, report_name: data.report_name, format, readable },
     { responseType: 'blob', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
   const url = URL.createObjectURL(response.data);
   const link = document.createElement('a');
@@ -46,7 +46,7 @@ const Fields = ({ row, id }) => <dl className="grid grid-cols-1 sm:grid-cols-2 x
   </div>)}
 </dl>;
 
-const SourceSection = ({ name, rows, id }) => {
+export const SourceSection = ({ name, rows, id }) => {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rows.length / 20));
   const current = Math.min(page, pages - 1);

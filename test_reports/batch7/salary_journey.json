@@ -1,0 +1,1710 @@
+{
+  "operations": {
+    "staff-create": {
+      "path": "/api/salary-v2/staff",
+      "request": {
+        "name": "B7TEST Payroll Staff",
+        "phone": "9017599701",
+        "designation": "B7TEST Supervisor",
+        "joining_date": "2026-09-01",
+        "base_salary": 12000.4,
+        "pf_enabled": true,
+        "esi_enabled": true,
+        "site_allocations": [
+          {
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "allocation_pct": 70,
+            "effective_from": "2026-09-01"
+          },
+          {
+            "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+            "allocation_pct": 30,
+            "effective_from": "2026-09-01"
+          }
+        ]
+      },
+      "started_at": "2026-11-16T07:51:51.299740+00:00",
+      "status": 200,
+      "response": {
+        "message": "Staff created",
+        "staff": {
+          "id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "record_type": "staff_master",
+          "masters_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "name": "B7TEST Payroll Staff",
+          "phone": "9017599701",
+          "designation": "B7TEST Supervisor",
+          "joining_date": "2026-09-01",
+          "salary_type": "monthly",
+          "base_salary": 12000.4,
+          "site_allocations": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "allocation_pct": 70,
+              "effective_from": "2026-09-01"
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "allocation_pct": 30,
+              "effective_from": "2026-09-01"
+            }
+          ],
+          "bank_details": null,
+          "pf_enabled": true,
+          "esi_enabled": true,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.381942+00:00",
+          "updated_at": "2026-11-16T07:51:51.381948+00:00"
+        }
+      }
+    },
+    "advance-1500": {
+      "path": "/api/staff-advances",
+      "request": {
+        "advance_date": "2026-09-10",
+        "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "amount": 1500,
+        "is_cash": false,
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "purpose": "B7TEST advance",
+        "remarks": "B7TEST bank advance 1500"
+      },
+      "started_at": "2026-11-16T07:51:51.425956+00:00",
+      "status": 200,
+      "response": {
+        "advance": {
+          "advance_date": "2026-09-10",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 1500.0,
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "is_cash": false,
+          "purpose": "B7TEST advance",
+          "remarks": "B7TEST bank advance 1500",
+          "id": "7bf152ba-0cb2-4346-8ef9-b60d62563431",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_name": "Full175 Site A",
+          "advance_no": "ADV00003/2026-27",
+          "staff_name": "B7TEST Payroll Staff",
+          "financial_contract_version": 2,
+          "source_payment_id": "d4b4d23c-764a-4332-84d6-4d3aedc8410b",
+          "status": "outstanding",
+          "settled_amount": 0,
+          "remaining_amount": 1500.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.488997+00:00",
+          "updated_at": "2026-11-16T07:51:51.488997+00:00"
+        },
+        "payment": {
+          "id": "d4b4d23c-764a-4332-84d6-4d3aedc8410b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00084/2026-27",
+          "payment_date": "2026-09-10",
+          "payment_type": "staff_advance",
+          "party_type": "staff",
+          "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 1500.0,
+          "reference_no": "ADV00003/2026-27",
+          "source_module": "staff_advance",
+          "source_staff_advance_id": "7bf152ba-0cb2-4346-8ef9-b60d62563431",
+          "financial_contract_version": 2,
+          "remarks": "B7TEST bank advance 1500",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.488997+00:00",
+          "updated_at": "2026-11-16T07:51:51.488997+00:00"
+        },
+        "message": "Advance and payment recorded"
+      }
+    },
+    "payroll-2026-09": {
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-09",
+        "staff_ids": [
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b"
+        ],
+        "override_components": {
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b": {
+            "bonus": 500.25,
+            "penalty": 100.1,
+            "advance_recovery": 1000
+          }
+        }
+      },
+      "started_at": "2026-11-16T07:51:51.557035+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+            "staff_name": "B7TEST Payroll Staff",
+            "designation": "B7TEST Supervisor",
+            "month": "2026-09",
+            "salary_type": "monthly",
+            "salary_date": "2026-09-30",
+            "financial_contract_version": 2,
+            "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 13700.69,
+            "salary_entitlement": 12070.54,
+            "advance_recovery_amount": 1000.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 12000.4,
+            "employer_contributions": {
+              "pf": 1440.05,
+              "esi": 390.01,
+              "base": 12000.4,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 12000.4,
+                "amount": 12000.4
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 1200.04
+              },
+              {
+                "name": "Bonus",
+                "type": "fixed",
+                "value": 500.25,
+                "amount": 500.25
+              }
+            ],
+            "deductions": [
+              {
+                "name": "PF",
+                "type": "pct_of_basic",
+                "value": 12,
+                "amount": 1440.05
+              },
+              {
+                "name": "ESI",
+                "type": "pct_of_basic",
+                "value": 0.75,
+                "amount": 90.0
+              },
+              {
+                "name": "Penalty",
+                "type": "fixed",
+                "value": 100.1,
+                "amount": 100.1
+              },
+              {
+                "name": "Advance Recovery",
+                "code": "advance_recovery",
+                "type": "fixed",
+                "value": 1000,
+                "amount": 1000
+              }
+            ],
+            "gross": 13700.69,
+            "total_deductions": 2630.15,
+            "net_salary": 11070.54,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 70,
+                "cost": 9590.48
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 30,
+                "cost": 4110.21
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 11070.54,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-11-16T07:51:51.609658+00:00",
+            "updated_at": "2026-11-16T07:51:51.609664+00:00"
+          }
+        ]
+      }
+    },
+    "pay-sep-6000": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 6000,
+        "payment_date": "2026-10-03",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-sep-6000"
+      },
+      "started_at": "2026-11-16T07:51:51.778193+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "153aeabc-13eb-46d8-9770-9e7dedb6a86f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00011/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 6000.0,
+          "payment_date": "2026-10-03",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-sep-6000",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.841696+00:00",
+          "updated_at": "2026-11-16T07:51:51.841696+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "e9124b41-47da-458b-8fde-459b18e7ccb6"
+        },
+        "new_balance": 5070.54,
+        "status": "partial"
+      }
+    },
+    "pay-sep-cash-50.25": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 50.25,
+        "payment_date": "2026-10-05",
+        "payment_mode": "cash",
+        "bank_account_id": null,
+        "remarks": "B7TEST pay-sep-cash-50.25"
+      },
+      "started_at": "2026-11-16T07:51:51.900907+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "dd27cbb6-d664-46f0-96a7-470f61eecd0d",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00012/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 50.25,
+          "payment_date": "2026-10-05",
+          "payment_mode": "cash",
+          "bank_account_id": null,
+          "remarks": "B7TEST pay-sep-cash-50.25",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.049965+00:00",
+          "updated_at": "2026-11-16T07:51:52.049965+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "6e7f721c-05b7-41e3-9d5b-1da632705548"
+        },
+        "new_balance": 5020.29,
+        "status": "partial"
+      }
+    },
+    "pay-sep-5020.29": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 5020.29,
+        "payment_date": "2026-10-07",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-sep-5020.29"
+      },
+      "started_at": "2026-11-16T07:51:52.131305+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "f3309ac3-b75f-449c-a05c-274030c501de",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00013/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 5020.29,
+          "payment_date": "2026-10-07",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-sep-5020.29",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.179716+00:00",
+          "updated_at": "2026-11-16T07:51:52.179716+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "287b1e6c-ad24-443d-9ae1-d47315765548"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      }
+    },
+    "pay-sep-5020.29-reverse": {
+      "path": "/api/salary-v2/payments/f3309ac3-b75f-449c-a05c-274030c501de/reverse",
+      "request": {
+        "reversal_date": "2026-10-09",
+        "reason": "B7TEST duplicate payout"
+      },
+      "started_at": "2026-11-16T07:51:52.233136+00:00",
+      "status": 200,
+      "response": {
+        "message": "Salary payout reversed with dated contra entries; payable restored",
+        "reversal": {
+          "id": "a89d7ebe-803b-4c6e-afb4-88e0cd2099ca",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00014/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": -5020.29,
+          "payment_date": "2026-10-09",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "Reversal of SPAY00013/2026-27: B7TEST duplicate payout",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.520539+00:00",
+          "updated_at": "2026-11-16T07:51:52.520539+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "ba40efe5-a37d-499a-b616-ea1291d07089",
+          "reverses_salary_payment_id": "f3309ac3-b75f-449c-a05c-274030c501de",
+          "checked_status": "unchecked"
+        },
+        "payment": {
+          "id": "ba40efe5-a37d-499a-b616-ea1291d07089",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "REV00088/2026-27",
+          "payment_date": "2026-10-09",
+          "payment_type": "staff_salary",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "party_type": "staff",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": -5020.29,
+          "reference_no": "SPAY00013/2026-27",
+          "remarks": "Reversal of SPAY00013/2026-27: B7TEST duplicate payout",
+          "source_module": "salary_payout_reversal",
+          "source_salary_slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "source_salary_payment_id": "a89d7ebe-803b-4c6e-afb4-88e0cd2099ca",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.520539+00:00",
+          "updated_at": "2026-11-16T07:51:52.520539+00:00",
+          "source_payment_id": "287b1e6c-ad24-443d-9ae1-d47315765548",
+          "reversal_of": "287b1e6c-ad24-443d-9ae1-d47315765548",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": []
+        }
+      }
+    },
+    "pay-sep-5020.29-again": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 5020.29,
+        "payment_date": "2026-10-10",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-sep-5020.29-again"
+      },
+      "started_at": "2026-11-16T07:51:52.699321+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "47cff52f-153a-411d-bed4-f601d13eeb0f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00015/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 5020.29,
+          "payment_date": "2026-10-10",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-sep-5020.29-again",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.751246+00:00",
+          "updated_at": "2026-11-16T07:51:52.751246+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "d75a8cca-4450-4ecc-b9d5-d20d32d3b51a"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      }
+    },
+    "payroll-2026-10": {
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-10",
+        "staff_ids": [
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b"
+        ],
+        "override_components": {
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b": {
+            "advance_recovery": 500
+          }
+        }
+      },
+      "started_at": "2026-11-16T07:51:52.903779+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+            "staff_name": "B7TEST Payroll Staff",
+            "designation": "B7TEST Supervisor",
+            "month": "2026-10",
+            "salary_type": "monthly",
+            "salary_date": "2026-10-31",
+            "financial_contract_version": 2,
+            "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 13200.44,
+            "salary_entitlement": 11670.39,
+            "advance_recovery_amount": 500.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 12000.4,
+            "employer_contributions": {
+              "pf": 1440.05,
+              "esi": 390.01,
+              "base": 12000.4,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 12000.4,
+                "amount": 12000.4
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 1200.04
+              }
+            ],
+            "deductions": [
+              {
+                "name": "PF",
+                "type": "pct_of_basic",
+                "value": 12,
+                "amount": 1440.05
+              },
+              {
+                "name": "ESI",
+                "type": "pct_of_basic",
+                "value": 0.75,
+                "amount": 90.0
+              },
+              {
+                "name": "Advance Recovery",
+                "code": "advance_recovery",
+                "type": "fixed",
+                "value": 500,
+                "amount": 500
+              }
+            ],
+            "gross": 13200.44,
+            "total_deductions": 2030.05,
+            "net_salary": 11170.39,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 70,
+                "cost": 9240.31
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 30,
+                "cost": 3960.13
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 11170.39,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-11-16T07:51:52.957343+00:00",
+            "updated_at": "2026-11-16T07:51:52.957349+00:00"
+          }
+        ]
+      }
+    },
+    "pay-oct-10000": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+        "amount": 10000,
+        "payment_date": "2026-11-05",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-oct-10000"
+      },
+      "started_at": "2026-11-16T07:51:53.007848+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "360bdf74-d06f-4b0e-bf2e-3c6e5a21c986",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00016/2026-27",
+          "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-10",
+          "amount": 10000.0,
+          "payment_date": "2026-11-05",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-oct-10000",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:53.083532+00:00",
+          "updated_at": "2026-11-16T07:51:53.083532+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9240.31
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 3960.13
+            }
+          ],
+          "source_payment_id": "4b512a78-6a2a-4850-b222-839a25bd955d"
+        },
+        "new_balance": 1170.39,
+        "status": "partial"
+      }
+    },
+    "pay-oct-1170.39": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+        "amount": 1170.39,
+        "payment_date": "2026-11-12",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-oct-1170.39"
+      },
+      "started_at": "2026-11-16T07:51:53.229948+00:00",
+      "status": 200,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "17be74e3-d746-45b3-9380-e087770e4cff",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00017/2026-27",
+          "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-10",
+          "amount": 1170.39,
+          "payment_date": "2026-11-12",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-oct-1170.39",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:53.279215+00:00",
+          "updated_at": "2026-11-16T07:51:53.279215+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9240.31
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 3960.13
+            }
+          ],
+          "source_payment_id": "1f983f8a-bf76-4a57-b3a4-c680498bfd1a"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      }
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/staff",
+      "request": {
+        "name": "B7TEST Payroll Staff",
+        "phone": "9017599701",
+        "designation": "B7TEST Supervisor",
+        "joining_date": "2026-09-01",
+        "base_salary": 12000.4,
+        "pf_enabled": true,
+        "esi_enabled": true,
+        "site_allocations": [
+          {
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "allocation_pct": 70,
+            "effective_from": "2026-09-01"
+          },
+          {
+            "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+            "allocation_pct": 30,
+            "effective_from": "2026-09-01"
+          }
+        ]
+      },
+      "status": 200,
+      "seconds": 0.125,
+      "response": {
+        "message": "Staff created",
+        "staff": {
+          "id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "record_type": "staff_master",
+          "masters_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "name": "B7TEST Payroll Staff",
+          "phone": "9017599701",
+          "designation": "B7TEST Supervisor",
+          "joining_date": "2026-09-01",
+          "salary_type": "monthly",
+          "base_salary": 12000.4,
+          "site_allocations": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "allocation_pct": 70,
+              "effective_from": "2026-09-01"
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "allocation_pct": 30,
+              "effective_from": "2026-09-01"
+            }
+          ],
+          "bank_details": null,
+          "pf_enabled": true,
+          "esi_enabled": true,
+          "status": "active",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.381942+00:00",
+          "updated_at": "2026-11-16T07:51:51.381948+00:00"
+        }
+      },
+      "at": "2026-11-16T07:51:51.424758+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/staff-advances",
+      "request": {
+        "advance_date": "2026-09-10",
+        "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+        "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+        "amount": 1500,
+        "is_cash": false,
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "purpose": "B7TEST advance",
+        "remarks": "B7TEST bank advance 1500"
+      },
+      "status": 200,
+      "seconds": 0.129,
+      "response": {
+        "advance": {
+          "advance_date": "2026-09-10",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "amount": 1500.0,
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "is_cash": false,
+          "purpose": "B7TEST advance",
+          "remarks": "B7TEST bank advance 1500",
+          "id": "7bf152ba-0cb2-4346-8ef9-b60d62563431",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "site_name": "Full175 Site A",
+          "advance_no": "ADV00003/2026-27",
+          "staff_name": "B7TEST Payroll Staff",
+          "financial_contract_version": 2,
+          "source_payment_id": "d4b4d23c-764a-4332-84d6-4d3aedc8410b",
+          "status": "outstanding",
+          "settled_amount": 0,
+          "remaining_amount": 1500.0,
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.488997+00:00",
+          "updated_at": "2026-11-16T07:51:51.488997+00:00"
+        },
+        "payment": {
+          "id": "d4b4d23c-764a-4332-84d6-4d3aedc8410b",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "PAY00084/2026-27",
+          "payment_date": "2026-09-10",
+          "payment_type": "staff_advance",
+          "party_type": "staff",
+          "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": 1500.0,
+          "reference_no": "ADV00003/2026-27",
+          "source_module": "staff_advance",
+          "source_staff_advance_id": "7bf152ba-0cb2-4346-8ef9-b60d62563431",
+          "financial_contract_version": 2,
+          "remarks": "B7TEST bank advance 1500",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": [],
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.488997+00:00",
+          "updated_at": "2026-11-16T07:51:51.488997+00:00"
+        },
+        "message": "Advance and payment recorded"
+      },
+      "at": "2026-11-16T07:51:51.555744+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-09",
+        "staff_ids": [
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b"
+        ],
+        "override_components": {
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b": {
+            "bonus": 500.25,
+            "penalty": 100.1,
+            "advance_recovery": 1000
+          }
+        }
+      },
+      "status": 200,
+      "seconds": 0.104,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+            "staff_name": "B7TEST Payroll Staff",
+            "designation": "B7TEST Supervisor",
+            "month": "2026-09",
+            "salary_type": "monthly",
+            "salary_date": "2026-09-30",
+            "financial_contract_version": 2,
+            "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 13700.69,
+            "salary_entitlement": 12070.54,
+            "advance_recovery_amount": 1000.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 12000.4,
+            "employer_contributions": {
+              "pf": 1440.05,
+              "esi": 390.01,
+              "base": 12000.4,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 12000.4,
+                "amount": 12000.4
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 1200.04
+              },
+              {
+                "name": "Bonus",
+                "type": "fixed",
+                "value": 500.25,
+                "amount": 500.25
+              }
+            ],
+            "deductions": [
+              {
+                "name": "PF",
+                "type": "pct_of_basic",
+                "value": 12,
+                "amount": 1440.05
+              },
+              {
+                "name": "ESI",
+                "type": "pct_of_basic",
+                "value": 0.75,
+                "amount": 90.0
+              },
+              {
+                "name": "Penalty",
+                "type": "fixed",
+                "value": 100.1,
+                "amount": 100.1
+              },
+              {
+                "name": "Advance Recovery",
+                "code": "advance_recovery",
+                "type": "fixed",
+                "value": 1000,
+                "amount": 1000
+              }
+            ],
+            "gross": 13700.69,
+            "total_deductions": 2630.15,
+            "net_salary": 11070.54,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 70,
+                "cost": 9590.48
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 30,
+                "cost": 4110.21
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 11070.54,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-11-16T07:51:51.609658+00:00",
+            "updated_at": "2026-11-16T07:51:51.609664+00:00"
+          }
+        ]
+      },
+      "at": "2026-11-16T07:51:51.661621+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 100,
+        "payment_date": "2026-09-29",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST predated payout"
+      },
+      "status": 400,
+      "seconds": 0.113,
+      "response": {
+        "detail": "Salary payout cannot predate its payroll period; use a linked staff advance instead"
+      },
+      "at": "2026-11-16T07:51:51.776647+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 6000,
+        "payment_date": "2026-10-03",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-sep-6000"
+      },
+      "status": 200,
+      "seconds": 0.12,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "153aeabc-13eb-46d8-9770-9e7dedb6a86f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00011/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 6000.0,
+          "payment_date": "2026-10-03",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-sep-6000",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:51.841696+00:00",
+          "updated_at": "2026-11-16T07:51:51.841696+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "e9124b41-47da-458b-8fde-459b18e7ccb6"
+        },
+        "new_balance": 5070.54,
+        "status": "partial"
+      },
+      "at": "2026-11-16T07:51:51.898946+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 50.25,
+        "payment_date": "2026-10-05",
+        "payment_mode": "cash",
+        "bank_account_id": null,
+        "remarks": "B7TEST pay-sep-cash-50.25"
+      },
+      "status": 200,
+      "seconds": 0.228,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "dd27cbb6-d664-46f0-96a7-470f61eecd0d",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00012/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 50.25,
+          "payment_date": "2026-10-05",
+          "payment_mode": "cash",
+          "bank_account_id": null,
+          "remarks": "B7TEST pay-sep-cash-50.25",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.049965+00:00",
+          "updated_at": "2026-11-16T07:51:52.049965+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "6e7f721c-05b7-41e3-9d5b-1da632705548"
+        },
+        "new_balance": 5020.29,
+        "status": "partial"
+      },
+      "at": "2026-11-16T07:51:52.129446+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 5020.29,
+        "payment_date": "2026-10-07",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-sep-5020.29"
+      },
+      "status": 200,
+      "seconds": 0.099,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "f3309ac3-b75f-449c-a05c-274030c501de",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00013/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 5020.29,
+          "payment_date": "2026-10-07",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-sep-5020.29",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.179716+00:00",
+          "updated_at": "2026-11-16T07:51:52.179716+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "287b1e6c-ad24-443d-9ae1-d47315765548"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      },
+      "at": "2026-11-16T07:51:52.231304+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments/f3309ac3-b75f-449c-a05c-274030c501de/reverse",
+      "request": {
+        "reversal_date": "2026-10-09",
+        "reason": "B7TEST duplicate payout"
+      },
+      "status": 200,
+      "seconds": 0.357,
+      "response": {
+        "message": "Salary payout reversed with dated contra entries; payable restored",
+        "reversal": {
+          "id": "a89d7ebe-803b-4c6e-afb4-88e0cd2099ca",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00014/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": -5020.29,
+          "payment_date": "2026-10-09",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "Reversal of SPAY00013/2026-27: B7TEST duplicate payout",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.520539+00:00",
+          "updated_at": "2026-11-16T07:51:52.520539+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "ba40efe5-a37d-499a-b616-ea1291d07089",
+          "reverses_salary_payment_id": "f3309ac3-b75f-449c-a05c-274030c501de",
+          "checked_status": "unchecked"
+        },
+        "payment": {
+          "id": "ba40efe5-a37d-499a-b616-ea1291d07089",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "payment_no": "REV00088/2026-27",
+          "payment_date": "2026-10-09",
+          "payment_type": "staff_salary",
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+          "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "party_type": "staff",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "is_cash": false,
+          "is_audit": true,
+          "amount": -5020.29,
+          "reference_no": "SPAY00013/2026-27",
+          "remarks": "Reversal of SPAY00013/2026-27: B7TEST duplicate payout",
+          "source_module": "salary_payout_reversal",
+          "source_salary_slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "source_salary_payment_id": "a89d7ebe-803b-4c6e-afb4-88e0cd2099ca",
+          "checked_status": "unchecked",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.520539+00:00",
+          "updated_at": "2026-11-16T07:51:52.520539+00:00",
+          "source_payment_id": "287b1e6c-ad24-443d-9ae1-d47315765548",
+          "reversal_of": "287b1e6c-ad24-443d-9ae1-d47315765548",
+          "allocations": [],
+          "bill_references": [],
+          "attachments": []
+        }
+      },
+      "at": "2026-11-16T07:51:52.591163+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 5020.3,
+        "payment_date": "2026-10-09",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST overpay"
+      },
+      "status": 400,
+      "seconds": 0.103,
+      "response": {
+        "detail": "Amount 5020.3 exceeds balance 5020.29"
+      },
+      "at": "2026-11-16T07:51:52.696866+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 5020.29,
+        "payment_date": "2026-10-10",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-sep-5020.29-again"
+      },
+      "status": 200,
+      "seconds": 0.102,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "47cff52f-153a-411d-bed4-f601d13eeb0f",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00015/2026-27",
+          "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-09",
+          "amount": 5020.29,
+          "payment_date": "2026-10-10",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-sep-5020.29-again",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:52.751246+00:00",
+          "updated_at": "2026-11-16T07:51:52.751246+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9590.48
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 4110.21
+            }
+          ],
+          "source_payment_id": "d75a8cca-4450-4ecc-b9d5-d20d32d3b51a"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      },
+      "at": "2026-11-16T07:51:52.802696+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-10",
+        "staff_ids": [
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b"
+        ],
+        "override_components": {
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b": {
+            "advance_recovery": 600
+          }
+        }
+      },
+      "status": 409,
+      "seconds": 0.097,
+      "response": {
+        "detail": "Advance recovery exceeds source-linked outstanding advances for this salary period"
+      },
+      "at": "2026-11-16T07:51:52.901545+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-10",
+        "staff_ids": [
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b"
+        ],
+        "override_components": {
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b": {
+            "advance_recovery": 500
+          }
+        }
+      },
+      "status": 200,
+      "seconds": 0.099,
+      "response": {
+        "message": "Payroll run complete: 1 slips generated, 0 skipped (already exist)",
+        "created": 1,
+        "skipped": 0,
+        "slips": [
+          {
+            "id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+            "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+            "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+            "staff_name": "B7TEST Payroll Staff",
+            "designation": "B7TEST Supervisor",
+            "month": "2026-10",
+            "salary_type": "monthly",
+            "salary_date": "2026-10-31",
+            "financial_contract_version": 2,
+            "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+            "party_type": "staff",
+            "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+            "salary_cost": 13200.44,
+            "salary_entitlement": 11670.39,
+            "advance_recovery_amount": 500.0,
+            "revision": 1,
+            "checked_status": "unchecked",
+            "base_salary": 12000.4,
+            "employer_contributions": {
+              "pf": 1440.05,
+              "esi": 390.01,
+              "base": 12000.4,
+              "pf_rate": 12,
+              "esi_rate": 3.25,
+              "basis": "Payroll-time configured employer contribution"
+            },
+            "earnings": [
+              {
+                "name": "Basic",
+                "type": "fixed",
+                "value": 12000.4,
+                "amount": 12000.4
+              },
+              {
+                "name": "HRA",
+                "type": "pct_of_basic",
+                "value": 10,
+                "amount": 1200.04
+              }
+            ],
+            "deductions": [
+              {
+                "name": "PF",
+                "type": "pct_of_basic",
+                "value": 12,
+                "amount": 1440.05
+              },
+              {
+                "name": "ESI",
+                "type": "pct_of_basic",
+                "value": 0.75,
+                "amount": 90.0
+              },
+              {
+                "name": "Advance Recovery",
+                "code": "advance_recovery",
+                "type": "fixed",
+                "value": 500,
+                "amount": 500
+              }
+            ],
+            "gross": 13200.44,
+            "total_deductions": 2030.05,
+            "net_salary": 11170.39,
+            "site_costs": [
+              {
+                "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+                "site_name": "Full175 Site A",
+                "allocation_pct": 70,
+                "cost": 9240.31
+              },
+              {
+                "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+                "site_name": "Full175 Site B",
+                "allocation_pct": 30,
+                "cost": 3960.13
+              }
+            ],
+            "paid_amount": 0,
+            "balance": 11170.39,
+            "payment_status": "unpaid",
+            "is_locked": false,
+            "remarks": "",
+            "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+            "created_at": "2026-11-16T07:51:52.957343+00:00",
+            "updated_at": "2026-11-16T07:51:52.957349+00:00"
+          }
+        ]
+      },
+      "at": "2026-11-16T07:51:53.004018+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+        "amount": 10000,
+        "payment_date": "2026-11-05",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-oct-10000"
+      },
+      "status": 200,
+      "seconds": 0.125,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "360bdf74-d06f-4b0e-bf2e-3c6e5a21c986",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00016/2026-27",
+          "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-10",
+          "amount": 10000.0,
+          "payment_date": "2026-11-05",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-oct-10000",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:53.083532+00:00",
+          "updated_at": "2026-11-16T07:51:53.083532+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9240.31
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 3960.13
+            }
+          ],
+          "source_payment_id": "4b512a78-6a2a-4850-b222-839a25bd955d"
+        },
+        "new_balance": 1170.39,
+        "status": "partial"
+      },
+      "at": "2026-11-16T07:51:53.134903+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+        "amount": 1170.39,
+        "payment_date": "2026-11-12",
+        "payment_mode": "cash",
+        "bank_account_id": null,
+        "remarks": "B7TEST cash beyond factory"
+      },
+      "status": 409,
+      "seconds": 0.089,
+      "response": {
+        "detail": "Factory Cash Wallet: Insufficient dated cash after existing commitments. Available: 736.50"
+      },
+      "at": "2026-11-16T07:51:53.227183+00:00"
+    },
+    {
+      "method": "POST",
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+        "amount": 1170.39,
+        "payment_date": "2026-11-12",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST pay-oct-1170.39"
+      },
+      "status": 200,
+      "seconds": 0.103,
+      "response": {
+        "message": "Payment recorded",
+        "payment": {
+          "id": "17be74e3-d746-45b3-9380-e087770e4cff",
+          "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+          "pay_no": "SPAY00017/2026-27",
+          "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+          "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+          "staff_name": "B7TEST Payroll Staff",
+          "month": "2026-10",
+          "amount": 1170.39,
+          "payment_date": "2026-11-12",
+          "payment_mode": "bank",
+          "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+          "remarks": "B7TEST pay-oct-1170.39",
+          "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+          "created_at": "2026-11-16T07:51:53.279215+00:00",
+          "updated_at": "2026-11-16T07:51:53.279215+00:00",
+          "financial_contract_version": 2,
+          "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+          "staff_party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+          "site_costs": [
+            {
+              "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+              "site_name": "Full175 Site A",
+              "allocation_pct": 70,
+              "cost": 9240.31
+            },
+            {
+              "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+              "site_name": "Full175 Site B",
+              "allocation_pct": 30,
+              "cost": 3960.13
+            }
+          ],
+          "source_payment_id": "1f983f8a-bf76-4a57-b3a4-c680498bfd1a"
+        },
+        "new_balance": 0,
+        "status": "paid"
+      },
+      "at": "2026-11-16T07:51:53.334630+00:00"
+    }
+  ],
+  "ids": {
+    "staff_id": "436118b8-08e7-4d02-a9fb-64a6d464fc5b",
+    "party_id": "b4357b4a-d474-41c5-9b8a-b2896550e326",
+    "advance_id": "7bf152ba-0cb2-4346-8ef9-b60d62563431",
+    "advance_payment_id": "d4b4d23c-764a-4332-84d6-4d3aedc8410b",
+    "sep_slip": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+    "pay_sep_6000": "153aeabc-13eb-46d8-9770-9e7dedb6a86f",
+    "pay_sep_cash": "dd27cbb6-d664-46f0-96a7-470f61eecd0d",
+    "pay_sep_5020": "f3309ac3-b75f-449c-a05c-274030c501de",
+    "pay_sep_reversal": "a89d7ebe-803b-4c6e-afb4-88e0cd2099ca",
+    "pay_sep_reversal_cash": "ba40efe5-a37d-499a-b616-ea1291d07089",
+    "pay_sep_5020_again": "47cff52f-153a-411d-bed4-f601d13eeb0f",
+    "oct_slip": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+    "pay_oct_10000": "360bdf74-d06f-4b0e-bf2e-3c6e5a21c986",
+    "pay_oct_rest": "17be74e3-d746-45b3-9380-e087770e4cff"
+  },
+  "rejections": {
+    "pay-before-slip-date": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 100,
+        "payment_date": "2026-09-29",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST predated payout"
+      },
+      "status": 400,
+      "response": {
+        "detail": "Salary payout cannot predate its payroll period; use a linked staff advance instead"
+      },
+      "expected": 400
+    },
+    "overpay-sep": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "7efeddc5-cad0-4689-81fa-a29f5968ed16",
+        "amount": 5020.3,
+        "payment_date": "2026-10-09",
+        "payment_mode": "bank",
+        "bank_account_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+        "remarks": "B7TEST overpay"
+      },
+      "status": 400,
+      "response": {
+        "detail": "Amount 5020.3 exceeds balance 5020.29"
+      },
+      "expected": 400
+    },
+    "recovery-beyond-advance": {
+      "path": "/api/salary-v2/payroll/run",
+      "request": {
+        "month": "2026-10",
+        "staff_ids": [
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b"
+        ],
+        "override_components": {
+          "436118b8-08e7-4d02-a9fb-64a6d464fc5b": {
+            "advance_recovery": 600
+          }
+        }
+      },
+      "status": 409,
+      "response": {
+        "detail": "Advance recovery exceeds source-linked outstanding advances for this salary period"
+      },
+      "expected": 409
+    },
+    "cash-beyond-factory": {
+      "path": "/api/salary-v2/payments",
+      "request": {
+        "slip_id": "5b315085-0a0a-4017-a797-3b15b342f5e7",
+        "amount": 1170.39,
+        "payment_date": "2026-11-12",
+        "payment_mode": "cash",
+        "bank_account_id": null,
+        "remarks": "B7TEST cash beyond factory"
+      },
+      "status": 409,
+      "response": {
+        "detail": "Factory Cash Wallet: Insufficient dated cash after existing commitments. Available: 736.50"
+      },
+      "expected": 409
+    }
+  }
+}

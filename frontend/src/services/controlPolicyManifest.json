@@ -12015,5 +12015,47 @@
     "owner": "CompanyResetPage",
     "line": 76,
     "code": "onClick={reset}"
+  },
+  "pages/CompanyResetPage.js:CompanyResetPage:Input:9312c413f380": {
+    "action": "local",
+    "file": "pages/CompanyResetPage.js",
+    "owner": "CompanyResetPage",
+    "line": 76,
+    "code": "onChange={e => setForm(f => ({ ...f, pin: e.target.value }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryReportsPage:Input:510a9f446f07": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryReportsPage",
+    "line": 610,
+    "code": "onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryReportsPage:Input:7be226f96484": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryReportsPage",
+    "line": 611,
+    "code": "onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryReportsPage:MultiSelectDropdown:9b02b920a53f": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryReportsPage",
+    "line": 613,
+    "code": "onChange={v => setFilters(f => ({ ...f, staff_ids: v }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryReportsPage:Input:eaad6d3e9bf5": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryReportsPage",
+    "line": 614,
+    "code": "onChange={e => setFilters(f => ({ ...f, search: e.target.value }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryReportsPage:Button:efe1d1b6d829": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryReportsPage",
+    "line": 622,
+    "code": "onClick={resetFilters}"
   }
 }

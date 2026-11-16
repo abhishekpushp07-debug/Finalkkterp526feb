@@ -22,22 +22,22 @@ const CountList = ({ rows }) => (
 export default function CompanyResetPage() {
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ company_code: '', confirm_text: '' });
+  const [form, setForm] = useState({ company_code: '', confirm_text: '', pin: '' });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
 
   const load = () => api.get('/api/admin/company-reset/preview').then(r => setPreview(r.data)).catch(err => setError(errorText(err, 'Could not load the reset summary')));
   useEffect(() => { load(); }, []);
 
-  const ready = preview && form.company_code.trim().toUpperCase() === preview.company.code.toUpperCase() && form.confirm_text.trim() === preview.confirm_word;
+  const ready = preview && form.company_code.trim().toUpperCase() === preview.company.code.toUpperCase() && form.confirm_text.trim() === preview.confirm_word && form.pin.trim().length >= 4 && preview.pin_ready;
   const reset = async () => {
     setBusy(true); setError('');
     try {
       const r = await api.post('/api/admin/company-reset', form);
-      setResult(r.data); setForm({ company_code: '', confirm_text: '' });
+      setResult(r.data); setForm({ company_code: '', confirm_text: '', pin: '' });
       toast.success(`Deleted ${r.data.deleted_total} records`);
       load();
-    } catch (err) { setError(errorText(err, 'Reset failed; nothing was confirmed')); }
+    } catch (err) { setError(errorText(err, 'Reset failed; nothing was confirmed')); setForm(f => ({ ...f, pin: '' })); }
     finally { setBusy(false); }
   };
 
@@ -71,6 +71,10 @@ export default function CompanyResetPage() {
               </div>
               <div className="space-y-1"><Label>Type {preview.confirm_word} to confirm</Label>
                 <Input value={form.confirm_text} autoComplete="off" onChange={e => setForm(f => ({ ...f, confirm_text: e.target.value }))} data-testid="reset-confirm-text" />
+              </div>
+              <div className="space-y-1"><Label>Reset PIN</Label>
+                <Input type="password" inputMode="numeric" value={form.pin} autoComplete="off" onChange={e => setForm(f => ({ ...f, pin: e.target.value }))} data-testid="reset-pin" />
+                {!preview.pin_ready && <p className="text-xs text-red-700" data-testid="reset-pin-missing">Reset is locked until the reset PIN is set up.</p>}
               </div>
               <div className="sm:col-span-2">
                 <Button onClick={reset} data-access-permission="admin.access_control.delete" disabled={!ready || busy} className="bg-red-600 hover:bg-red-700 w-full sm:w-auto" data-testid="reset-submit">

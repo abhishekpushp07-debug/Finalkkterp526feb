@@ -51,6 +51,9 @@ READABLE_MONEY = re.compile(r"(value|impact|amount|commission|receivable|receive
 READABLE_COUNT = re.compile(r"count|days|deals$|_pct$|rate|_index$|quantity|qty")
 READABLE_UNIT_MONEY = {"opening", "opening_introduced", "increases", "decreases", "closing", "calculated_closing", "difference"}
 READABLE_TEXT = re.compile(r"(^|_)(status|kind|type)$")
+# Salary/CTC payloads (report name contains "Salary"): every amount column carries paise in rupees.
+SALARY_MONEY = re.compile(r"(gross|deductions|recovered|payable|paid|cutoff|due|_pf|_esi|ctc|balance|salary|advance|cost|"
+                          r"overpayment|earned|issued|outstanding|change|earnings|introduced|by_component)$")
 READABLE_LABELS = {"transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History"}
 TRANSFER_LABELS = {"from": "From Site", "to": "To Site", "count": "Transfers", "route": "Route (From → To)"}
 ACRONYMS = {"Upi": "UPI", "Ytd": "YTD", "Gst": "GST", "Tds": "TDS", "Fy": "FY", "Neft": "NEFT", "Rtgs": "RTGS", "Pct": "%"}
@@ -73,9 +76,15 @@ def export_label(key, transfer=True, wallet=False):
     return named or " ".join(ACRONYMS.get(w, w) for w in key.replace("_", " ").strip().title().split())
 
 
-def readable_value(key, value, row=None):
+def readable_value(key, value, row=None, salary=False):
     if isinstance(value, bool):
         return "Yes" if value else "No"
+    if salary and isinstance(value, (int, float)) and not READABLE_COUNT.search(key) and SALARY_MONEY.search(key):
+        return Money(round(value, 2))
+    if salary and isinstance(value, dict) and value and all(isinstance(v, (int, float)) for v in value.values()):
+        return " · ".join(f"{name} {inr(amount)[3:]}" for name, amount in value.items())
+    if salary and isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
+        return f"{len(value)} source entries"
     if isinstance(value, (int, float)) and row and row.get("source_type") == "wallet" and key in WALLET_MONEY:
         return Money(round(value, 2))
     if isinstance(value, (int, float)) and not READABLE_COUNT.search(key) and (READABLE_MONEY.search(key) or (row and row.get("unit") == "INR" and key in READABLE_UNIT_MONEY)):
@@ -110,6 +119,7 @@ def readable_tables(payload):
         sites.setdefault(r.get("destination_site_id"), r.get("to"))
         if r.get("transfer_no"):
             numbers.setdefault(r.get("source_id"), r["transfer_no"])
+    salary = "Salary" in str(payload.get("report_name") or "")
     period = payload.get("period") or {}
     head = [["Report", payload.get("report_name")], ["Period", f"{period.get('from') or 'All history'} to {period.get('to', '')}"],
             ["Basis", payload.get("basis")], ["Evidence", payload.get("evidence_status")]]
@@ -120,7 +130,7 @@ def readable_tables(payload):
         title = titles.get(key) or export_label(key)
         if isinstance(value, dict):
             context = {"source_type": "wallet"} if wallet else None
-            rows = [[export_label(k, transfer, wallet), readable_value(k, v, context)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
+            rows = [[export_label(k, transfer, wallet), readable_value(k, v, context, salary)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
             tables.append((title, ["Field", "Value"], rows))
         elif value and all(isinstance(r, dict) for r in value):
             value = [{**r, "transfer_no": r.get("transfer_no") or numbers.get(r.get("transfer_id")), "site": r.get("site") or sites.get(r.get("site_id"))}
@@ -128,7 +138,7 @@ def readable_tables(payload):
             keys = list(dict.fromkeys(k for r in value for k in r if not READABLE_HIDDEN.search(k)))
             first = [k for k in READABLE_FIRST.get(key, []) if k in keys] if not wallet else []
             keys = first + [k for k in keys if k not in first]
-            tables.append((title, [export_label(k, transfer, wallet) for k in keys], [[readable_value(k, r.get(k), r) for k in keys] for r in value]))
+            tables.append((title, [export_label(k, transfer, wallet) for k in keys], [[readable_value(k, r.get(k), r, salary) for k in keys] for r in value]))
         elif value:
             tables.append((title, ["Value"], [[v] for v in value]))
     return tables

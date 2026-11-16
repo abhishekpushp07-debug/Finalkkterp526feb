@@ -4,7 +4,7 @@ from fastapi import HTTPException
 
 from financial_report_common import complete, scoped, requested_sites, group
 from access_control.salary_scope import salary_scope
-from payment_sources import allocate_salary_cost
+from payment_sources import allocate_salary_cost, running_payout_split
 from supplier_settlement import money
 
 
@@ -36,9 +36,9 @@ async def staff_positions(user, end, site_ids=None):
             entitled = dict((share["site_id"], amount) for share, amount in
                             allocate_salary_cost(money(slip["salary_entitlement"]), shares))
             paid = defaultdict(float)
-            for payment in pays[slip["id"]]:
-                for share, amount in allocate_salary_cost(money(payment["amount"]), payment.get("site_costs") or shares):
-                    paid[share["site_id"]] += amount
+            for parts in running_payout_split(pays[slip["id"]], shares).values():
+                for site, amount in parts:
+                    paid[site] += amount
         except HTTPException as error:
             missing.append({"source_id": slip["id"], "status": str(error.detail)})
             continue

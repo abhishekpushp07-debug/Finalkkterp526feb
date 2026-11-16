@@ -15,6 +15,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { toast } from 'sonner';
 import { SalaryBankField } from '../components/SalaryBankField';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
+import { SalaryReportView } from '../components/salary/SalaryReportView';
+import { SALARY_REPORT_VIEWS, filterLabels } from '../components/salary/salaryReportConfig';
 import axios from '../services/managedAxios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
@@ -63,7 +65,7 @@ const SalaryHomePage = () => {
     { path: '/salary/slips', icon: FileText, label: 'Salary Slips', desc: 'View, edit & manage salary slips', color: 'bg-amber-600' },
     { path: '/salary/payments', icon: CreditCard, label: 'Payments', desc: 'Record salary payments (partial allowed)', color: 'bg-purple-600' },
     { path: '/salary/ledger', icon: DollarSign, label: 'Staff Ledger', desc: 'Staff-wise salary dues & payments', color: 'bg-teal-600' },
-    { path: '/salary/reports', icon: BarChart3, label: 'Reports', desc: '7 reports with advanced filters', color: 'bg-red-600' },
+    { path: '/salary/reports', icon: BarChart3, label: 'Reports', desc: '10 reports incl. CTC', color: 'bg-red-600' },
   ];
 
   return (
@@ -502,7 +504,9 @@ const SalaryReportsPage = () => {
   const [activeReport, setActiveReport] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ month: '', site_id: '', designation: '', payment_status: '', search: '' });
+  const blankFilters = { month: '', date_from: '', date_to: '', site_id: '', designation: '', payment_status: '', search: '', staff_ids: [] };
+  const [filters, setFilters] = useState(blankFilters);
+  const [staffOptions, setStaffOptions] = useState([]);
   // Total Report specific state
   const [trSiteIds, setTrSiteIds] = useState([]);
   const [trStaffIds, setTrStaffIds] = useState([]);
@@ -511,6 +515,7 @@ const SalaryReportsPage = () => {
   const [trStaffOptions, setTrStaffOptions] = useState([]);
 
   useEffect(() => { api.get('/api/salary-v2/reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);
+  useEffect(() => { api.get('/api/salary-v2/dropdown/staff').then(r => setStaffOptions(r.data?.staff || [])).catch(() => setStaffOptions([])); }, []);
 
   // When Total Report site filter changes, reload staff dropdown
   useEffect(() => {
@@ -533,15 +538,17 @@ const SalaryReportsPage = () => {
         if (trDateFrom) params.date_from = trDateFrom;
         if (trDateTo) params.date_to = trDateTo;
       } else {
-        Object.entries(filters).forEach(([k, v]) => { if (v && (!rpt.filters || rpt.filters.includes(k))) params[k] = v; });
+        Object.entries(filters).forEach(([k, v]) => { if (k !== 'staff_ids' && v && (!rpt.filters || rpt.filters.includes(k))) params[k] = v; });
+        if (filters.staff_ids.length && rpt.filters?.includes('staff_id')) params.staff_id = filters.staff_ids.join(',');
       }
-      const res = await api.get(`/api/salary-v2/reports${rpt.endpoint}`, { params });
+      const res = await api.get(rpt.api_path || `/api/salary-v2/reports${rpt.endpoint}`, { params });
       setReportData(res.data);
-    } catch { toast.error('Failed'); }
+    } catch (e) { toast.error(typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : 'Report could not be loaded'); }
     finally { setLoading(false); }
   }, [filters, trSiteIds, trStaffIds, trDateFrom, trDateTo]);
 
   const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
+  const resetFilters = () => { setFilters(blankFilters); setReportData(null); };
 
   const formatVal = (key, val) => {
     if (val === null || val === undefined) return '-';
@@ -557,12 +564,13 @@ const SalaryReportsPage = () => {
   if (activeReport) {
     const isTotalReport = activeReport.endpoint === '/total-report';
     const shows = key => !activeReport.filters || activeReport.filters.includes(key);
+    const labels = filterLabels(activeReport.code || '');
     return (
-      <div className="space-y-4" data-testid="salary-report-detail">
+      <div className="space-y-4 min-w-0" data-testid="salary-report-detail">
         <div className="flex items-center gap-3">
-          <button onClick={() => { setActiveReport(null); setReportData(null); }} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
+          <button data-testid="salary-report-back" onClick={() => { setActiveReport(null); setReportData(null); }} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
-          <div><h1 className="text-lg font-bold text-slate-900">{activeReport.name}</h1><p className="text-xs text-slate-500">{activeReport.description}</p></div>
+          <div className="min-w-0"><h1 className="text-lg font-bold text-slate-900" data-testid="salary-report-title">{activeReport.code && <span className="text-slate-400 font-mono text-sm mr-2">{activeReport.code}</span>}{activeReport.name}</h1><p className="text-xs text-slate-500">{activeReport.description}</p></div>
         </div>
 
         {/* Total Report filters */}
@@ -592,24 +600,30 @@ const SalaryReportsPage = () => {
         ) : (
           /* Standard filters for other reports */
           <div className="bg-white border border-slate-200 rounded-xl p-3">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {shows('month') && <div><label className="text-[10px] text-slate-500">{activeReport.endpoint === '/staff-ledger-summary' ? 'Position at end of month' : 'Month'}</label><Input data-testid="salary-report-month" type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              {shows('month') && <div><label className="text-[10px] text-slate-500">{labels.month}</label><Input data-testid="salary-report-month" type="month" className="h-8 text-xs" value={filters.month} onChange={e => setFilters(f => ({ ...f, month: e.target.value }))} /></div>}
               {shows('site_id') && <div><label className="text-[10px] text-slate-500">Site</label>
                 <Select value={filters.site_id || 'all'} onValueChange={v => setFilters(f => ({ ...f, site_id: v === 'all' ? '' : v }))}>
                   <SelectTrigger className="h-8 text-xs" data-testid="salary-report-site"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent><SelectItem value="all">All Sites</SelectItem>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
                 </Select></div>}
+              {shows('date_from') && <div><label className="text-[10px] text-slate-500">{labels.date_from}</label><Input data-testid="salary-report-date-from" type="date" className="h-8 text-xs" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} /></div>}
+              {shows('date_to') && <div><label className="text-[10px] text-slate-500">{labels.date_to}</label><Input data-testid="salary-report-date-to" type="date" className="h-8 text-xs" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} /></div>}
+              {shows('staff_id') && <div className="min-w-0"><label className="text-[10px] text-slate-500">Staff</label>
+                <MultiSelectDropdown options={staffOptions.map(o => ({ value: o.id, label: `${o.name}${o.designation ? ` (${o.designation})` : ''}` }))} selected={filters.staff_ids} onChange={v => setFilters(f => ({ ...f, staff_ids: v }))} placeholder="All Staff" allLabel="All Staff" data-testid="salary-report-staff" /></div>}
+              {shows('search') && <div><label className="text-[10px] text-slate-500">Staff name</label><Input data-testid="salary-report-search" className="h-8 text-xs" value={filters.search} onChange={e => setFilters(f => ({ ...f, search: e.target.value }))} placeholder="Search" /></div>}
             {shows('designation') && <div><label className="text-[10px] text-slate-500">Designation</label><Input data-testid="salary-report-designation" className="h-8 text-xs" value={filters.designation} onChange={e => setFilters(f => ({ ...f, designation: e.target.value }))} placeholder="All" /></div>}
             {shows('payment_status') && <div><label className="text-[10px] text-slate-500">Payment Status</label>
               <Select value={filters.payment_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, payment_status: v === 'all' ? '' : v }))}>
                 <SelectTrigger className="h-8 text-xs" data-testid="salary-report-payment-status"><SelectValue placeholder="All" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">All</SelectItem><SelectItem value="paid">Paid</SelectItem><SelectItem value="partial">Partial</SelectItem><SelectItem value="unpaid">Unpaid</SelectItem></SelectContent>
               </Select></div>}
-            <div className="flex items-end"><Button data-testid="salary-report-standard-apply" size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button></div>
+            <div className="flex items-end gap-2"><Button data-testid="salary-report-standard-apply" size="sm" className="h-8 text-xs" onClick={() => loadReport(activeReport)}>Apply</Button>
+              <Button data-testid="salary-report-reset" size="sm" variant="outline" className="h-8 text-xs" onClick={resetFilters}>Reset</Button></div>
           </div>
         </div>
         )}
-        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData?.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} showExport /> : reportData && (
+        {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : reportData?.sections && SALARY_REPORT_VIEWS[activeReport.code] ? <SalaryReportView key={JSON.stringify(reportData.period) + activeReport.id} code={activeReport.code} data={reportData} /> : reportData?.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} showExport /> : reportData && (
           <div className="space-y-4">
             {reportData.tiles && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -657,13 +671,13 @@ const SalaryReportsPage = () => {
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/salary')} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
         <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
-        <div><h1 className="text-xl font-bold text-slate-900">Salary Reports</h1><p className="text-xs text-slate-500">7 reports with advanced filters</p></div>
+        <div><h1 className="text-xl font-bold text-slate-900">Salary Reports</h1><p className="text-xs text-slate-500">{catalog.reports.length} payroll and CTC reports · every amount ties to slips, payouts and ledgers</p></div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {catalog.reports.map(r => (
           <button key={r.id} onClick={() => selectReport(r)} className="text-left p-4 rounded-xl border bg-white hover:shadow-lg transition-all group" data-testid={`salary-report-${r.id}`}>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-mono text-slate-400">#{r.id}</span>
+              <span className="text-xs font-mono text-slate-400">{r.code || `#${r.id}`}</span>
               <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
             </div>
             <h3 className="font-semibold text-sm text-slate-800">{r.name}</h3>

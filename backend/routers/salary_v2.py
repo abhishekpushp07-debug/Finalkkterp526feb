@@ -13,7 +13,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from typing import Optional, List, Literal
 from datetime import datetime, timezone
-from collections import defaultdict
 import uuid
 import re
 
@@ -26,7 +25,7 @@ from payroll_recoveries import period_end, component_total, recovery_total, prep
 from supplier_settlement import money
 from salary_payout_reversals import SalaryPayoutReversal, reverse_salary_payout
 from corrections import correction_reason
-from transaction_queries import assert_site_access, site_scope
+from transaction_queries import assert_site_access
 from access_control.salary_scope import (salary_scope, assert_salary_record,
     validate_staff_allocations, salary_payment_pipeline, bounded_salary_rows)
 
@@ -720,150 +719,73 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
 @router.get("/reports/salary-register")
 async def report_salary_register(month: Optional[str] = None, site_id: Optional[str] = None,
                                   designation: Optional[str] = None, payment_status: Optional[str] = None,
-                                  search: Optional[str] = None,
-                                  user: dict = Depends(get_current_user)):
-    """Report 1: Salary Register — all slips for a month with gross/net/status."""
-    cid = user["company_id"]
-    q = {"company_id": cid, **salary_scope(user, site_id)}
-    if month:
-        q["month"] = month
-    if payment_status:
-        q["payment_status"] = payment_status
-    if designation:
-        q["designation"] = designation
-    if search:
-        q["staff_name"] = {"$regex": re.escape(search), "$options": "i"}
-    slips = await bounded_salary_rows(db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]))
-    data = []
-    for s in slips:
-        data.append({
-            "month": s["month"], "staff_name": s["staff_name"], "designation": s.get("designation", ""),
-            "base_salary": s.get("base_salary", 0), "gross": s["gross"],
-            "deductions": s["total_deductions"], "net_salary": s["net_salary"],
-            "paid": s.get("paid_amount", 0), "balance": s.get("balance", 0),
-            "status": s["payment_status"], "slip_id": s["id"],
-        })
-    total_gross = sum(d["gross"] for d in data)
-    total_net = sum(d["net_salary"] for d in data)
-    total_paid = sum(d["paid"] for d in data)
-    return {
-        "report_name": "Salary Register",
-        "tiles": {"total_staff": len(data), "total_gross": round(total_gross, 2), "total_net": round(total_net, 2), "total_paid": round(total_paid, 2), "total_balance": round(total_net - total_paid, 2)},
-        "data": data,
-    }
+                                  search: Optional[str] = None, date_from: Optional[str] = None, date_to: Optional[str] = None,
+                                  staff_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """S01 Salary Register — payslip facts with dated recovery and cash through the cutoff."""
+    validate_period(date_from, date_to)
+    from salary_register_reports import register_report
+    return await register_report(user, month, site_id, designation, payment_status, search, date_from, date_to, staff_id)
 
 
 @router.get("/reports/site-cost-summary")
 async def report_site_cost_summary(month: Optional[str] = None, site_id: Optional[str] = None,
                                     date_from: Optional[str] = None, date_to: Optional[str] = None,
-                                    user: dict = Depends(get_current_user)):
-    """Report 2: Site-wise Salary Cost Summary."""
-    cid = user["company_id"]
+                                    staff_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """S02 Site-wise Salary Cost — stored site split of gross, CTC, entitlement and dated cash."""
     validate_period(date_from, date_to)
-    q = {"company_id": cid, **salary_scope(user, site_id)}
-    if month:
-        q["month"] = month
-    if date_from:
-        q.setdefault("month", {})
-        if not month:
-            q["month"]["$gte"] = date_from[:7]
-    if date_to and not month:
-        q.setdefault("month", {})["$lte"] = date_to[:7]
-    slips = await bounded_salary_rows(db.salary_slips.find(q, {"_id": 0}))
-    selected = site_scope(user, site_id).get("site_id", {}).get("$in", [])
-    site_costs = defaultdict(lambda: {"staff_count": 0, "total_cost": 0, "paid": 0})
-    for s in slips:
-        for sc in s.get("site_costs", []):
-            if selected and sc["site_id"] not in selected:
-                continue
-            key = sc["site_id"]
-            site_costs[key]["name"] = sc.get("site_name", key)
-            site_costs[key]["staff_count"] += 1
-            site_costs[key]["total_cost"] += sc.get("cost", 0)
-        for sc, paid in allocate_salary_cost(s.get("paid_amount", 0), s.get("site_costs", [])):
-            if sc["site_id"] in site_costs and (not selected or sc["site_id"] in selected):
-                site_costs[sc["site_id"]]["paid"] += paid
-    data = [{"site_id": k, "site": v["name"], "staff_count": v["staff_count"], "total_cost": round(v["total_cost"], 2), "paid": round(v["paid"], 2), "pending": round(v["total_cost"] - v["paid"], 2)} for k, v in site_costs.items()]
-    data.sort(key=lambda x: x["total_cost"], reverse=True)
-    return {"report_name": "Site-wise Salary Cost Summary", "tiles": {"total_sites": len(data), "total_cost": round(sum(d["total_cost"] for d in data), 2)}, "data": data}
+    from salary_register_reports import site_cost_report
+    return await site_cost_report(user, month, site_id, date_from, date_to, staff_id)
 
 
 @router.get("/reports/staff-ledger-summary")
 async def report_staff_ledger_summary(site_id: Optional[str] = None, designation: Optional[str] = None,
                                        search: Optional[str] = None,
                                        date_from: Optional[str] = None, date_to: Optional[str] = None,
-                                       month: Optional[str] = None,
+                                       month: Optional[str] = None, staff_id: Optional[str] = None,
                                        user: dict = Depends(get_current_user)):
-    """Report 3: Staff Salary Ledger Summary — dues/advance per staff."""
+    """S03 Staff Salary Ledger Summary — opening, period change, payouts and closing due/advance per staff."""
     from salary_report_balances import salary_balance_report
     from salary_report_ctc import month_cutoff
-    return await salary_balance_report(user, site_id=site_id, date_from=date_from, date_to=month_cutoff(month, date_to),
-                                       designation=designation, search=search)
+    return await salary_balance_report(user, site_id=site_id, staff_id=staff_id, date_from=date_from,
+                                       date_to=month_cutoff(month, date_to), designation=designation, search=search)
 
 
 @router.get("/reports/payment-status")
 async def report_payment_status(month: Optional[str] = None, site_id: Optional[str] = None,
                                  payment_status: Optional[str] = None,
-                                 date_to: Optional[str] = None,
+                                 date_to: Optional[str] = None, staff_id: Optional[str] = None,
                                  user: dict = Depends(get_current_user)):
-    """Report 4: Salary Payment Status — paid/partial/unpaid."""
+    """S04 Salary Payment Status — paid/partial/unpaid as at the cutoff."""
     from salary_report_status import salary_status_report
-    return await salary_status_report(user, month, site_id, payment_status, date_to)
+    return await salary_status_report(user, month, site_id, payment_status, date_to, staff_id)
 
 
 @router.get("/reports/components-breakdown")
 async def report_components_breakdown(month: Optional[str] = None, site_id: Optional[str] = None,
                                        designation: Optional[str] = None,
-                                       user: dict = Depends(get_current_user)):
-    """Report 5: Bonus/Allowances/Deductions Breakdown."""
-    cid = user["company_id"]
-    q = {"company_id": cid, **salary_scope(user, site_id)}
-    if month:
-        q["month"] = month
-    if designation:
-        q["designation"] = designation
-    slips = await bounded_salary_rows(db.salary_slips.find(q, {"_id": 0}))
-    earnings_agg = defaultdict(float)
-    deductions_agg = defaultdict(float)
-    for s in slips:
-        for e in s.get("earnings", []):
-            earnings_agg[e["name"]] += e.get("amount", 0)
-        for d in s.get("deductions", []):
-            deductions_agg[d["name"]] += d.get("amount", 0)
-    earn_data = sorted([{"component": k, "type": "Earning", "total_amount": round(v, 2)} for k, v in earnings_agg.items()], key=lambda x: x["total_amount"], reverse=True)
-    ded_data = sorted([{"component": k, "type": "Deduction", "total_amount": round(v, 2)} for k, v in deductions_agg.items()], key=lambda x: x["total_amount"], reverse=True)
-    return {
-        "report_name": "Salary Components Breakdown",
-        "tiles": {"total_earnings": round(sum(earnings_agg.values()), 2), "total_deductions": round(sum(deductions_agg.values()), 2)},
-        "earnings": earn_data, "deductions": ded_data,
-    }
+                                       date_from: Optional[str] = None, date_to: Optional[str] = None,
+                                       staff_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """S05 Components — earnings, employee deductions, recovery and employer contributions kept apart."""
+    validate_period(date_from, date_to)
+    from salary_register_reports import components_report
+    return await components_report(user, month, site_id, designation, date_from, date_to, staff_id)
 
 
 @router.get("/reports/designation-summary")
 async def report_designation_summary(month: Optional[str] = None, site_id: Optional[str] = None,
-                                      user: dict = Depends(get_current_user)):
-    """Report 6: Designation-wise Salary Summary."""
-    cid = user["company_id"]
-    q = {"company_id": cid, **salary_scope(user, site_id)}
-    if month:
-        q["month"] = month
-    slips = await bounded_salary_rows(db.salary_slips.find(q, {"_id": 0}))
-    by_desig = defaultdict(lambda: {"count": 0, "total_gross": 0, "total_net": 0, "total_paid": 0})
-    for s in slips:
-        d = s.get("designation", "Unassigned")
-        by_desig[d]["count"] += 1
-        by_desig[d]["total_gross"] += s.get("gross", 0)
-        by_desig[d]["total_net"] += s.get("net_salary", 0)
-        by_desig[d]["total_paid"] += s.get("paid_amount", 0)
-    data = [{"designation": k, **{kk: round(vv, 2) if isinstance(vv, float) else vv for kk, vv in v.items()}} for k, v in sorted(by_desig.items())]
-    return {"report_name": "Designation-wise Salary Summary", "tiles": {"total_designations": len(data)}, "data": data}
+                                      date_from: Optional[str] = None, date_to: Optional[str] = None,
+                                      staff_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """S06 Designation Summary — slip-recorded designation, unique headcount, earned vs cash."""
+    validate_period(date_from, date_to)
+    from salary_register_reports import designation_report
+    return await designation_report(user, month, site_id, date_from, date_to, staff_id)
 
 
 @router.get("/reports/total-report")
 async def report_total(site_id: Optional[str] = None, staff_id: Optional[str] = None,
                         date_from: Optional[str] = None, date_to: Optional[str] = None,
                         user: dict = Depends(get_current_user)):
-    """Report 7: Total Report — Staff-wise salary due, payments, status, CTC."""
+    """S07 Total Salary Report — staff-wise salary due, payments, advance, combined and CTC."""
     from salary_report_balances import salary_balance_report
     return await salary_balance_report(user, site_id, staff_id, date_from, date_to)
 
@@ -874,18 +796,21 @@ async def report_total(site_id: Optional[str] = None, staff_id: Optional[str] = 
 
 @router.get("/reports/catalog")
 async def reports_catalog(user: dict = Depends(get_current_user)):
-    return {
-        "total": 7,
-        "reports": [
-            {"id": 1, "name": "Salary Register", "endpoint": "/salary-register", "filters": ["month", "site_id", "designation", "payment_status"], "description": "Month-wise salary slips with gross/net/status"},
-            {"id": 2, "name": "Site-wise Salary Cost", "endpoint": "/site-cost-summary", "filters": ["month", "site_id"], "description": "Salary cost allocated per site"},
-            {"id": 3, "name": "Staff Salary Ledger", "endpoint": "/staff-ledger-summary", "filters": ["month", "site_id", "designation"], "description": "Staff-wise dues and payments summary"},
-            {"id": 4, "name": "Payment Status", "endpoint": "/payment-status", "filters": ["month", "site_id", "payment_status"], "description": "Paid/partial/unpaid salary breakdown"},
-            {"id": 5, "name": "Components Breakdown", "endpoint": "/components-breakdown", "filters": ["month", "site_id", "designation"], "description": "Earnings vs deductions breakdown"},
-            {"id": 6, "name": "Designation Summary", "endpoint": "/designation-summary", "filters": ["month", "site_id"], "description": "Salary grouped by designation"},
-            {"id": 7, "name": "Total Report", "endpoint": "/total-report", "description": "Staff-wise salary due, payments, status, CTC for site"},
-        ],
-    }
+    ctc = "/api/salary-v2/ctc-reports/"
+    common = ["month", "date_from", "date_to", "site_id", "staff_id"]
+    reports = [
+        {"id": 1, "code": "S01", "name": "Salary Register", "endpoint": "/salary-register", "filters": common + ["designation", "payment_status", "search"], "description": "Every payslip: earned, deductions, recovery, net payable, cash paid and due"},
+        {"id": 2, "code": "S02", "name": "Site-wise Salary Cost", "endpoint": "/site-cost-summary", "filters": common, "description": "Salary cost, CTC, paid and due per site from each slip's own split"},
+        {"id": 3, "code": "S03", "name": "Staff Salary Ledger", "endpoint": "/staff-ledger-summary", "filters": common + ["designation"], "description": "Opening, earned, paid and closing due with advance per staff"},
+        {"id": 4, "code": "S04", "name": "Payment Status", "endpoint": "/payment-status", "filters": ["month", "date_to", "site_id", "staff_id", "payment_status"], "description": "Paid/partial/unpaid as at the end of the month"},
+        {"id": 5, "code": "S05", "name": "Components Breakdown", "endpoint": "/components-breakdown", "filters": common + ["designation"], "description": "Earnings, employee deductions, recovery and employer contributions"},
+        {"id": 6, "code": "S06", "name": "Designation Summary", "endpoint": "/designation-summary", "filters": common, "description": "Salary grouped by the designation on each slip"},
+        {"id": 7, "code": "S07", "name": "Total Report", "endpoint": "/total-report", "description": "Staff-wise salary due, payments, advance, combined balance and CTC"},
+        {"id": 8, "code": "CTC01", "name": "Site-wise CTC", "endpoint": "/ctc-site-wise", "api_path": ctc + "site-wise", "filters": common + ["designation"], "description": "Gross + employer PF/ESI per site from each slip's own split"},
+        {"id": 9, "code": "CTC02", "name": "Month-wise CTC", "endpoint": "/ctc-month-wise", "api_path": ctc + "month-wise", "filters": common + ["designation"], "description": "Employer cost by earning month (not payout month)"},
+        {"id": 10, "code": "CTC03", "name": "Period-wise CTC", "endpoint": "/ctc-period-wise", "api_path": ctc + "period-wise", "filters": common + ["designation"], "description": "Employer cost per staff for the chosen period"},
+    ]
+    return {"total": len(reports), "reports": reports}
 
 
 # ═══════════════════════════════════════════

@@ -6,7 +6,7 @@ from ledger_periods import validate_period
 from financial_report_common import complete
 from transaction_queries import site_scope
 from access_control.salary_scope import salary_scope
-from payment_sources import allocate_salary_cost
+from payment_sources import allocate_salary_cost, running_payout_split
 from payroll_recoveries import period_end, recovery_total
 from opening_adapters import salary_document
 from supplier_settlement import money
@@ -77,8 +77,27 @@ def slip_rows(slips, selected, end, warnings):
     return rows
 
 
+def payout_parts(payments, payouts, visible, warnings):
+    """Site shares of every salary payout, split on the slip's running paid total (no stray paisa once settled)."""
+    by_slip = {}
+    for p in payments:
+        slip = visible.get(p.get("source_salary_slip_id")) if p.get("payment_type") == "staff_salary" else None
+        if slip:
+            costs = (payouts.get(p.get("source_salary_payment_id")) or {}).get("site_costs") or slip.get("site_costs")
+            by_slip.setdefault(slip["id"], []).append({**p, "amount": money(p["amount"]), "site_costs": costs})
+    parts = {}
+    for slip_id, rows in by_slip.items():
+        try:
+            parts.update(running_payout_split(rows))
+        except HTTPException as error:
+            warnings.append({"source_id": slip_id, "reason": f"Salary source {slip_id}: {error.detail}; shown at its recorded site"})
+            parts.update({r["id"]: [(r.get("site_id"), r["amount"])] for r in rows})
+    return parts
+
+
 def payment_rows(payments, payouts, visible, advances, selected, warnings):
     rows = []
+    shares = payout_parts(payments, payouts, visible, warnings)
     for p in payments:
         amount, module = money(p["amount"]), p.get("source_module")
         common = dict(remarks=p.get("remarks", ""), recorded_at=p.get("created_at"))
@@ -88,8 +107,7 @@ def payment_rows(payments, payouts, visible, advances, selected, warnings):
             slip = visible.get(p["source_salary_slip_id"])
             if not slip:
                 continue
-            costs = (payouts.get(p.get("source_salary_payment_id")) or {}).get("site_costs") or slip.get("site_costs")
-            parts = split(abs(amount), costs, p.get("site_id"), warnings, p["id"])
+            parts = [(site, abs(value)) for site, value in shares[p["id"]]]
             reversal = amount < 0
             rows += shared_rows(p["id"], "payment", "salary_payment_reversal" if reversal else "salary_payment",
                                 p["payment_date"], p.get("payment_no"), parts, 1 if reversal else -1,

@@ -6,7 +6,9 @@ company's id — in any collection, including ones added later — is deleted. R
 lock so no save can interleave; deletes use the raw database because the owner chose no recovery copy.
 """
 import asyncio
-from datetime import datetime, timezone
+import hmac
+import os
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
@@ -19,9 +21,10 @@ KEEP = {
     "companies", "users", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions",
     "permissions", "designations", "user_settings", "profit_settings", "party_types", "payment_types", "bill_types",
     "salary_templates", "wp_templates", "business_locks", "business_read_versions", "report_versions",
-    "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs", "backup_logs", "ci_runs",
+    "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs", "backup_logs", "ci_runs", "company_reset_attempts",
 }
 CONFIRM_WORD = "DELETE"
+MAX_PIN_FAILURES, PIN_LOCK_MINUTES = 5, 30
 INTERNAL = {"business_commands", "daily_summary"}  # save journal and dashboard cache: deleted, not listed
 
 
@@ -29,11 +32,32 @@ class ResetRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     company_code: str
     confirm_text: str
+    pin: str
 
 
 def require_owner(user):
     if not user.get("is_owner"):
         raise HTTPException(403, "Only the company owner can reset company data")
+
+
+async def check_pin(cid, pin):
+    expected = os.environ.get("COMPANY_RESET_PIN")
+    if not expected:
+        raise HTTPException(503, "Reset is locked: the reset PIN is not set up")
+    now = datetime.now(timezone.utc)
+    state = await raw_db.company_reset_attempts.find_one({"_id": cid}) or {}
+    if state.get("locked_until") and state["locked_until"] > now.isoformat():
+        raise HTTPException(429, "Too many wrong PINs; reset is locked for a while")
+    if hmac.compare_digest(pin.strip().encode(), expected.strip().encode()):
+        await raw_db.company_reset_attempts.delete_one({"_id": cid})
+        return
+    failures = state.get("failures", 0) + 1
+    locked = (now + timedelta(minutes=PIN_LOCK_MINUTES)).isoformat() if failures >= MAX_PIN_FAILURES else None
+    await raw_db.company_reset_attempts.update_one({"_id": cid}, {"$set": {"failures": 0 if locked else failures, "locked_until": locked,
+                                                                             "last_failed_at": now.isoformat()}}, upsert=True)
+    if locked:
+        raise HTTPException(429, f"Too many wrong PINs; reset is locked for {PIN_LOCK_MINUTES} minutes")
+    raise HTTPException(403, f"Wrong PIN; {MAX_PIN_FAILURES - failures} tries left")
 
 
 async def plan(cid):
@@ -77,6 +101,7 @@ async def reset_preview(user: dict = Depends(get_current_user)):
     queries, _ = await plan(user["company_id"])
     found = await counts(queries)
     return {"company": company, "to_delete": found, "total": sum(found.values()), "confirm_word": CONFIRM_WORD,
+            "pin_ready": bool(os.environ.get("COMPANY_RESET_PIN")),
             "kept": ["company", "logins and roles", "settings", "party/payment/bill types", "templates", "OFFICE site"]}
 
 
@@ -89,6 +114,7 @@ async def reset_company(req: ResetRequest, user: dict = Depends(get_current_user
         raise HTTPException(400, "Company code does not match")
     if req.confirm_text.strip() != CONFIRM_WORD:
         raise HTTPException(400, f"Type {CONFIRM_WORD} to confirm")
+    await check_pin(cid, req.pin)
     from business_commands.context import request_context
     command_id = (request_context.get() or {}).get("command_id")
     queries, keep_sites = await plan(cid)

@@ -27,6 +27,26 @@ def allocate_salary_cost(amount, site_costs):
     return [(row, cents / 100) for row, cents in zip(site_costs, floors)]
 
 
+def running_payout_split(payouts, fallback=None):
+    """payout id -> [(site_id, share)] for payouts on ONE payroll source. In date order each site's running paid
+    total is the exact paise split of the running total, so a fully paid slip leaves no stray paisa at any site."""
+    groups = {}
+    for p in sorted(payouts, key=lambda p: (p.get("payment_date") or "", str(p.get("created_at") or ""), p.get("id") or "")):
+        costs = p.get("site_costs") or fallback
+        if not costs:
+            raise HTTPException(409, "Salary slip needs site cost allocations before payment")
+        groups.setdefault(tuple((c["site_id"], str(c.get("allocation_pct"))) for c in costs), []).append((p, costs))
+    out = {}
+    for rows in groups.values():
+        total, before = Decimal(0), {}
+        for p, costs in rows:
+            total += Decimal(str(p["amount"]))
+            after = {c["site_id"]: value for c, value in allocate_salary_cost(float(total), costs)}
+            out[p["id"]] = [(c["site_id"], money(after[c["site_id"]] - before.get(c["site_id"], 0))) for c in costs]
+            before = after
+    return out
+
+
 async def payment_bank(user, is_cash, bank_id):
     if is_cash:
         return None

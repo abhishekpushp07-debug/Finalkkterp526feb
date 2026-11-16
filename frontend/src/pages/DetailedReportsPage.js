@@ -121,7 +121,7 @@ const INV_TXN_TYPES    = [
 
 /* ─────────── Skip fields when rendering card detail ─────────── */
 const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of','office_site_name']);
-const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system','declared_commission','over_received_amount','amount_received']);
+const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system','declared_commission','over_received_amount','amount_received','advance_recovered_on_slip','selected_site_share']);
 
 const fieldValue = (k, v, card) => {
   if (typeof v === 'number' && MONEY_KEYS.has(k)) return formatCurrency(v);
@@ -146,8 +146,8 @@ const TxnCard = ({ card, reportId }) => {
   const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
   const amount  = card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
   const party   = card.party_name||card.staff_name||card.counterparty_name||'';
-  const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||'';
-  const module  = (card.expense_module||card.txn_type_display||'').replace(/_/g,' ');
+  const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
+  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
 
   return (
@@ -789,6 +789,9 @@ const DetailedReportsPage = () => {
                   { label:'Commission',     val: formatCurrency(summary.total_commission||0), show:(summary.total_commission||0)>0 },
                   { label:'Pending',        val: formatCurrency(summary.total_pending||0),    show:(summary.total_pending||0)>0 },
                   { label:'Unchecked',      val: summary.unchecked_count, show: summary.unchecked_count > 0 },
+                  { label:'Payouts',        val: formatCurrency(summary.gross_payouts||0), show: activeRpt.id === 'salary-payments' && (summary.reversals||0) !== 0 },
+                  { label:'Reversals',      val: formatCurrency(summary.reversals||0), show: activeRpt.id === 'salary-payments' && (summary.reversals||0) !== 0 },
+                  { label:'Site Share',     val: formatCurrency(summary.selected_site_share||0), show: summary.selected_site_share != null },
                 ].filter(x=>x.show).map((x,i)=>(
                   <div key={i} style={{ padding:'6px 12px',background:'rgba(255,255,255,0.6)',borderRadius:10,border:`1px solid rgba(${pal.shadow},0.15)` }} data-testid={`detailed-summary-${x.label.toLowerCase().replace(/\s+/g,'-')}`}>
                     <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 1px',fontWeight:700 }}>{x.label}</p>

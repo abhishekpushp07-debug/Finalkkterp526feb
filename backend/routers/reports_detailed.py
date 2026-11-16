@@ -3,7 +3,8 @@ Detailed Reports Router — Full transaction views for every ERP module.
 Canonical logic reference: /app/memory/canonical_logic.md
 Each endpoint maps exactly to its ERP module (sidebar) with proper filters.
 """
-from fastapi import APIRouter, Depends
+import re
+from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional
 from deps import db, get_current_user
 
@@ -390,20 +391,40 @@ async def detailed_salary_payments(
     date_from:    Optional[str] = None,
     date_to:      Optional[str] = None,
     keyword:      Optional[str] = None,
+    site_ids:     Optional[str] = None,
+    sites:        Optional[str] = None,
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
     cid = user["company_id"]
     q = {"company_id": cid}
+    requested = pm(site_ids or sites)
     if pm(staff_ids):     q["staff_id"]     = {"$in": pm(staff_ids)}
     if pm(payment_modes): q["payment_mode"] = {"$in": pm(payment_modes)}
     if month:
-        q["salary_month"] = {"$regex": f"^{month}", "$options": "i"}
+        # The earning month lives on the payslip (or the arrears opening), never on the payout row.
+        if not re.fullmatch(r"\d{4}-\d{2}", month):
+            raise HTTPException(422, "Month must be YYYY-MM")
+        slip_ids = await db.salary_slips.distinct("id", {"company_id": cid, "month": month})
+        opening_ids = await db.opening_balances.distinct("id", {"company_id": cid, "kind": "salary_arrears", "effective_date": {"$regex": f"^{month}"}})
+        q["slip_id"] = {"$in": slip_ids + opening_ids}
     date_q(q, "payment_date", date_from, date_to)
-    if keyword: q["$or"] = [{"payment_no": {"$regex": keyword, "$options": "i"}}]
+    if keyword: q["$or"] = [{"payment_no": {"$regex": re.escape(keyword), "$options": "i"}}]
 
     from access_control.salary_scope import salary_payment_pipeline
-    visible = salary_payment_pipeline(user, q)
+    from payment_sources import running_payout_split
+    visible = salary_payment_pipeline(user, q, requested=",".join(requested) if requested else None)
+
+    async def site_shares(rows):
+        """Selected sites' paise of each payout on its slip's running paid total (as the salary ledgers/reports)."""
+        slip_ids = list({r.get("slip_id") for r in rows})
+        every = await db.salary_payments.find({"company_id": cid, "slip_id": {"$in": slip_ids}},
+            {"_id": 0, "id": 1, "slip_id": 1, "amount": 1, "payment_date": 1, "created_at": 1, "site_costs": 1, "site_id": 1}).to_list(50000)
+        parts = {}
+        for slip_id in slip_ids:
+            mine = [{**r, "site_costs": r.get("site_costs") or [{"site_id": r.get("site_id"), "allocation_pct": 100}]} for r in every if r.get("slip_id") == slip_id]
+            parts.update(running_payout_split(mine))
+        return {r["id"]: round(sum(v for site, v in parts.get(r["id"], []) if site in requested), 2) for r in rows}
     counted = await db.salary_payments.aggregate(visible + [{"$count": "n"}]).to_list(1)
     total = counted[0]["n"] if counted else 0
     docs  = await db.salary_payments.aggregate(visible + [{"$sort": {"payment_date": -1, "id": -1}}, {"$skip": (page-1)*limit},
@@ -414,15 +435,39 @@ async def detailed_salary_payments(
     if staff_ids_in:
         stf = await db.salary_staff.find({"id": {"$in": list(staff_ids_in)}}, {"_id": 0, "id": 1, "name": 1, "designation": 1}).to_list(500)
         staff_map = {s["id"]: s for s in stf}
+    slips = {sl["id"]: sl for sl in await db.salary_slips.find({"company_id": cid, "id": {"$in": [d.get("slip_id") for d in docs]}},
+        {"_id": 0, "id": 1, "month": 1, "designation": 1, "staff_name": 1}).to_list(limit)}
+    openings = {o["id"]: o for o in await db.opening_balances.find({"company_id": cid, "id": {"$in": [d.get("slip_id") for d in docs]}},
+        {"_id": 0, "id": 1, "effective_date": 1}).to_list(limit)}
+    recovered = {r["_id"]: r["t"] for r in await db.staff_advance_settlements.aggregate([
+        {"$match": {"company_id": cid, "salary_slip_id": {"$in": list(slips)}, "settlement_type": {"$regex": "^salary_recovery"}}},
+        {"$group": {"_id": "$salary_slip_id", "t": {"$sum": "$amount"}}}]).to_list(limit)}
     for d in docs:
         sf = staff_map.get(d.get("staff_id",""))
+        slip = slips.get(d.get("slip_id")) or {}
         if sf:
             d["staff_name"]   = sf.get("name","")
-            d["designation"]  = sf.get("designation","")
-    summed = await db.salary_payments.aggregate(visible + [{"$group": {"_id": None, "t": {"$sum": "$amount"}}}]).to_list(1)
+        # Earning month and designation as recorded on the payslip, not today's staff master.
+        d["salary_month"] = slip.get("month") or (openings.get(d.get("slip_id"), {}).get("effective_date", "")[:7] + " arrears opening" if d.get("slip_id") in openings else None)
+        d["designation"] = slip.get("designation") or (sf or {}).get("designation", "")
+        d["entry"] = "Payout reversal" if d.get("amount", 0) < 0 else "Payout (later reversed)" if d.get("status") == "reversed" else "Payout"
+        d["site_split"] = ", ".join(f"{c.get('site_name') or c.get('site_id')} {c.get('allocation_pct')}%" for c in d.get("site_costs") or [])
+        d["advance_recovered_on_slip"] = round(recovered.get(d.get("slip_id"), 0), 2)
+    shares = None
+    if requested:
+        rows = await db.salary_payments.aggregate(visible + [{"$project": {"_id": 0, "id": 1, "slip_id": 1}}]).to_list(20000)
+        by_id = await site_shares(rows)
+        shares = round(sum(by_id.values()), 2)
+        for d in docs:
+            d["selected_site_share"] = by_id.get(d["id"], 0)
+    summed = await db.salary_payments.aggregate(visible + [{"$group": {"_id": None, "t": {"$sum": "$amount"},
+        "paid": {"$sum": {"$cond": [{"$gt": ["$amount", 0]}, "$amount", 0]}},
+        "reversed": {"$sum": {"$cond": [{"$lt": ["$amount", 0]}, "$amount", 0]}}}}]).to_list(1)
     grand = round(summed[0]["t"] if summed else 0, 2)
     return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": grand, "count": total}}
+            "summary": {"total_amount": grand, "count": total, "gross_payouts": round(summed[0]["paid"] if summed else 0, 2),
+                        "reversals": round(summed[0]["reversed"] if summed else 0, 2),
+                        **({"selected_site_share": shares} if shares is not None else {})}}
 
 
 # ── 8. OTHER INCOME (maps to Income from Other Source sidebar) ───────────────

@@ -7,14 +7,14 @@ from staff_report_positions import staff_positions
 from supplier_settlement import money
 
 
-async def salary_status_report(user, month=None, site_id=None, payment_status=None, date_to=None):
+async def salary_status_report(user, month=None, site_id=None, payment_status=None, date_to=None, staff_id=None):
     end, _ = period_bounds(None, month_cutoff(month, date_to))
     positions = await staff_positions(user, end, site_id)
     grouped = defaultdict(list)
     for row in positions["salary"]:
         grouped[row["source_id"]].append(row)
     slips = await complete("salary_slips", {"company_id": user["company_id"], **salary_scope(user, site_id),
-        **({"month": month} if month else {}), "$or": [
+        **({"month": month} if month else {}), **({"staff_id": {"$in": staff_id.split(",")}} if staff_id else {}), "$or": [
             {"financial_contract_version": 2, "salary_date": {"$lte": end}},
             {"financial_contract_version": {"$ne": 2}, "month": {"$lte": end[:7]}}]})
 
@@ -28,7 +28,8 @@ async def salary_status_report(user, month=None, site_id=None, payment_status=No
 
     data = [item(s["id"], grouped[s["id"]], s.get("staff_name", ""), s["month"], "salary_slip") for s in slips]
     arrears = [item(key, values, values[0]["staff"], values[0]["date"][:7], "opening")
-               for key, values in grouped.items() if values[0]["source_type"] == "opening"]
+               for key, values in grouped.items() if values[0]["source_type"] == "opening"
+               and (not staff_id or values[0]["staff_id"] in staff_id.split(","))]
     if payment_status:
         data = [r for r in data if r["status"] == payment_status]
         arrears = [r for r in arrears if r["status"] == payment_status]
