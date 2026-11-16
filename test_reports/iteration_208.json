@@ -1,0 +1,33 @@
+{
+  "summary": "Batch 7 Salary Reports (S01-S07, CTC01-03, D07) tested read-only. Backend oracle salary_tie.py run once: 'CHECKS 6539 FAILURES 0' (/app/test_reports/batch7/salary_tie.json), covering all 10 reports + D07 across 8 windows x 4 site scopes, cross-report equalities, site additivity, staff filter, ledgers, bank, export and access. Frontend (owner FU1750): all 10 cards with codes; every expected B7TEST figure matched exactly in the UI. S01 Sep: Gross 13,700.69, Ded 1,630.15, Ent 12,070.54, Rec 1,000, Net 11,070.54, Paid 11,070.54, Due 0, Paid chip, PF 1,440.05, ESI 390.01, CTC 15,530.75, source link opens the slip. Site A share 9,590.48/7,749.38/CTC 10,871.52 and Site B 4,110.21/3,321.16/CTC 4,659.23 add up to All Sites. Up-to 2026-10-09: Paid 6,050.25, Due 5,020.29, Partial. Staff filter and Reset work. S07: all-time B7 22,240.93/22,240.93/0/0 Settled, totals 948.50/230.00; To 10-09: 5,020.29/500/4,520.29 Dues; source toggle shows links. S05 bridge and 3 component tables are correct. S03, S04 (with opening_arrears), S06 (B7TEST Supervisor: 1 staff, 2 slips), CTC01/02 (Sep 15,530.75, Oct 15,030.50) and CTC03 are correct. Excel/PDF download from S01/S07 with readable headings and no UUIDs. D07 Salary Month 2026-09 shows 5 B7TEST payouts with entry labels; Site A filter adds the Site Share chip (7,749.38). Mobile 390: all 10 reports render as cards with no overflow. Desktop 1920x800: no page overflow. Site A viewer: all 10 reports load with no B7TEST and no Site B. Only minor UI and polish issues found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CTC03 Period-wise CTC table", "issue": "Two columns are both headed 'Staff' (staff name and staff count) because ctcColumns(text('staff','Staff')) adds count('staff_count','Staff'). Rename the first to 'Staff name' or the count to 'Headcount'.", "selector": "[data-testid=salary-table-breakdown] thead", "priority": "LOW"},
+      {"component": "S01 tiles", "issue": "Two tiles are both labelled 'PAID' (amount ₹ and paid_count). Rename the count to 'Paid slips' (also 'Partial'/'Unpaid' -> '... slips').", "selector": "[data-testid=salary-tile-paid_count]", "priority": "LOW"},
+      {"component": "D07 Salary Month input", "issue": "<input type=month> in DetailedReportsPage.js (~line 448) has no data-testid.", "selector": "input[type=month]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Salary report filters", "issues": ["Reset clears the filters and also hides the whole report until Apply is clicked, leaving a blank page with no hint. Either reload with blank filters or show an empty-state prompt.", "Date and month filters use native browser pickers (mm/dd/yyyy, '--------- ----') rather than the shadcn calendar used elsewhere.", "Mobile: floating chat FAB overlaps the bottom filter controls and cards."]},
+      {"screen": "Exports", "issues": ["Excel headings use title-case of the keys: 'Employer Pf', 'Employer Esi', 'Ctc', 'Paid Through Cutoff', 'Residual Due'. The UI labels are better ('Employer PF', 'CTC', 'Paid', 'Due').", "S07 export filename/title is 'Salary_Liability_and_Cost' while the UI calls the report 'S07 Total Report'.", "Older slips show split as '50.0%' while new ones show '70%' (inconsistent percent formatting)."]},
+      {"screen": "Salary Slips page vs S01", "issues": ["The Slips list 'Deductions' ₹2,630.15 includes the 1,000 advance recovery, while S01 'Employee deductions' is ₹1,630.15. The numbers are consistent, but labelling the Slips column 'Deductions + recovery' would avoid confusion."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/batch7/salary_tie.py", "/app/test_reports/batch7/salary_tie.json"],
+  "action_items": [
+    "Rename duplicate 'Staff' header in CTC03 and duplicate 'Paid' tile in S01/S04",
+    "Add data-testid to D07 Salary Month input",
+    "Optional: Reset should reload report (or show prompt); humanise export headings (PF/ESI/CTC); align S07 export name with 'Total Report'"
+  ],
+  "critical_code_review_comments": [
+    "salaryReportConfig.js ctcColumns(first) always appends count('staff_count','Staff'), which clashes when first column is staff.",
+    "SalaryReportsPage resetFilters sets reportData null without reloading; S07 panel has no Reset button (inconsistent with standard panel)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (6539/6539 oracle checks)", "frontend": "100% functional; 3 minor UI label issues"},
+  "seed_data_creation": "None. Strictly read-only; no entries created/edited/deleted; salary_journey.py not re-run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "B7TEST journey data still in FU1750 (main agent will delete). Sep slip id 7efeddc5-cad0-4689-81fa-a29f5968ed16. MultiSelectDropdown options: click trigger '[data-testid=X] button >> nth=0', then click the row containing the label, then 'Done'. Site select on standard panel is shadcn: get_by_role('option', name=...). Source links open in a new tab (target=_blank)."
+}

@@ -10,7 +10,7 @@ const slipMoney = [
   money('residual_due', 'Due'),
 ];
 const employer = [money('employer_pf', 'Employer PF'), money('employer_esi', 'Employer ESI'), money('ctc', 'CTC')];
-const ctcColumns = first => [first, count('staff_count', 'Staff', null), money('gross', 'Gross', 'total_gross'),
+const ctcColumns = first => [first, count('staff_count', 'Headcount', null), money('gross', 'Gross', 'total_gross'),
   money('employer_pf', 'Employer PF', 'total_employer_pf'), money('employer_esi', 'Employer ESI', 'total_employer_esi'),
   money('ctc', 'CTC', 'total_ctc'), count('missing_history_count', 'Missing history', 'missing_history_count')];
 const ctcTiles = [['total_gross', 'Gross salary'], ['total_employer_pf', 'Employer PF'], ['total_employer_esi', 'Employer ESI'],
@@ -31,7 +31,7 @@ export const SALARY_REPORT_VIEWS = {
       { key: 'earnings', label: 'Earnings', components: true }, ...slipMoney, status, ...employer],
     tiles: [['total_slips', 'Payslips', 'count'], ['staff_count', 'Staff', 'count'], ['gross', 'Gross'], ['employee_deductions', 'Employee deductions'],
       ['advance_recovered', 'Advance recovered'], ['net_payable', 'Net payable'], ['paid_through_cutoff', 'Paid'], ['residual_due', 'Due'],
-      ['ctc', 'CTC'], ['paid_count', 'Paid', 'count'], ['partial_count', 'Partial', 'count'], ['unpaid_count', 'Unpaid', 'count']],
+      ['ctc', 'CTC'], ['paid_count', 'Paid slips', 'count'], ['partial_count', 'Partial slips', 'count'], ['unpaid_count', 'Unpaid slips', 'count']],
   },
   S02: {
     tables: ['sites'],
@@ -46,7 +46,7 @@ export const SALARY_REPORT_VIEWS = {
     tables: ['salary_slips', 'opening_arrears'], link: true,
     columns: [text('month', 'Month'), text('staff_name', 'Staff'), money('net_salary', 'Net payable', 'sum'), money('paid', 'Paid', 'sum'),
       money('balance', 'Due', 'sum'), status],
-    tiles: [['total_slips', 'Payslips', 'count'], ['paid_count', 'Paid', 'count'], ['partial_count', 'Partial', 'count'], ['unpaid_count', 'Unpaid', 'count'],
+    tiles: [['total_slips', 'Payslips', 'count'], ['paid_count', 'Paid slips', 'count'], ['partial_count', 'Partial slips', 'count'], ['unpaid_count', 'Unpaid slips', 'count'],
       ['opening_arrears_count', 'Arrears openings', 'count'], ['opening_arrears_due', 'Arrears due']],
     sources: ['missing_history'],
   },

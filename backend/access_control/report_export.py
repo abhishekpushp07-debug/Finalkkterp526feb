@@ -56,7 +56,12 @@ SALARY_MONEY = re.compile(r"(gross|deductions|recovered|payable|paid|cutoff|due|
                           r"overpayment|earned|issued|outstanding|change|earnings|introduced|by_component)$")
 READABLE_LABELS = {"transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History"}
 TRANSFER_LABELS = {"from": "From Site", "to": "To Site", "count": "Transfers", "route": "Route (From → To)"}
-ACRONYMS = {"Upi": "UPI", "Ytd": "YTD", "Gst": "GST", "Tds": "TDS", "Fy": "FY", "Neft": "NEFT", "Rtgs": "RTGS", "Pct": "%"}
+ACRONYMS = {"Upi": "UPI", "Ytd": "YTD", "Gst": "GST", "Tds": "TDS", "Fy": "FY", "Neft": "NEFT", "Rtgs": "RTGS", "Pct": "%",
+            "Pf": "PF", "Esi": "ESI", "Ctc": "CTC"}
+SALARY_LABELS = {"paid_through_cutoff": "Paid", "residual_due": "Due", "entitlement_before_recovery": "Entitlement",
+                 "net_salary": "Net Payable", "balance": "Due", "staff_name": "Staff", "slip_part": "Amount Basis",
+                 "gross_salary_cost": "Gross Cost", "salary_due": "Due", "period_salary_entitlement_change": "Net Earned",
+                 "opening_salary_balance": "Opening Due", "combined_balance": "Net (Due − Advance)", "total_balance": "Closing Due"}
 MODES = {"upi": "UPI", "bank": "Bank", "cash": "Cash", "neft": "NEFT", "rtgs": "RTGS", "imps": "IMPS", "cheque": "Cheque"}
 READABLE_DASH = re.compile(r"(^|_)(mode|last4|reference|reference_no)$")
 READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements", "tiles": "Summary", "data": "Details"}
@@ -71,8 +76,9 @@ WALLET_MONEY = {"opening_balance", "opening_introduced", "credits", "debits", "c
 WALLET_TITLES = {"sources": "Wallet Entries", "tiles": "Summary", "data": "Details"}
 
 
-def export_label(key, transfer=True, wallet=False):
-    named = READABLE_LABELS.get(key) or (TRANSFER_LABELS.get(key) if transfer else None) or (WALLET_LABELS.get(key) if wallet else None)
+def export_label(key, transfer=True, wallet=False, salary=False):
+    named = READABLE_LABELS.get(key) or (TRANSFER_LABELS.get(key) if transfer else None) or (WALLET_LABELS.get(key) if wallet else None) \
+        or (SALARY_LABELS.get(key) if salary else None)
     return named or " ".join(ACRONYMS.get(w, w) for w in key.replace("_", " ").strip().title().split())
 
 
@@ -119,7 +125,7 @@ def readable_tables(payload):
         sites.setdefault(r.get("destination_site_id"), r.get("to"))
         if r.get("transfer_no"):
             numbers.setdefault(r.get("source_id"), r["transfer_no"])
-    salary = "Salary" in str(payload.get("report_name") or "")
+    salary = bool(re.search(r"Salary|CTC", str(payload.get("report_name") or "")))
     period = payload.get("period") or {}
     head = [["Report", payload.get("report_name")], ["Period", f"{period.get('from') or 'All history'} to {period.get('to', '')}"],
             ["Basis", payload.get("basis")], ["Evidence", payload.get("evidence_status")]]
@@ -130,7 +136,7 @@ def readable_tables(payload):
         title = titles.get(key) or export_label(key)
         if isinstance(value, dict):
             context = {"source_type": "wallet"} if wallet else None
-            rows = [[export_label(k, transfer, wallet), readable_value(k, v, context, salary)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
+            rows = [[export_label(k, transfer, wallet, salary), readable_value(k, v, context, salary)] for k, v in value.items() if not READABLE_HIDDEN.search(k) and not isinstance(v, (dict, list))]
             tables.append((title, ["Field", "Value"], rows))
         elif value and all(isinstance(r, dict) for r in value):
             value = [{**r, "transfer_no": r.get("transfer_no") or numbers.get(r.get("transfer_id")), "site": r.get("site") or sites.get(r.get("site_id"))}
@@ -138,7 +144,7 @@ def readable_tables(payload):
             keys = list(dict.fromkeys(k for r in value for k in r if not READABLE_HIDDEN.search(k)))
             first = [k for k in READABLE_FIRST.get(key, []) if k in keys] if not wallet else []
             keys = first + [k for k in keys if k not in first]
-            tables.append((title, [export_label(k, transfer, wallet) for k in keys], [[readable_value(k, r.get(k), r, salary) for k in keys] for r in value]))
+            tables.append((title, [export_label(k, transfer, wallet, salary) for k in keys], [[readable_value(k, r.get(k), r, salary) for k in keys] for r in value]))
         elif value:
             tables.append((title, ["Value"], [[v] for v in value]))
     return tables

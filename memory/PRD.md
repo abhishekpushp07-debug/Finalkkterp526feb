@@ -659,3 +659,10 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - Frontend `pages/CompanyResetPage.js` at `/admin/company-reset` (sidebar Settings → "Reset Company Data", ownerOnly), counts list, button enabled only for exact company code + DELETE.
 - Verified: curl negatives (wrong code 400, wrong word 400, extra 422, non-owner 403); UI iteration207 (non-owner blocked, disabled states, mobile); main agent ran a real UI reset on throwaway preview company RE9911 (129 deleted; OFFICE + types + logins kept; employee sites cleared; new site/party/bank/bill BILL00001 created fine; dashboard OK); FU1750/JO2026 counts unchanged (only login audit rows). RE9911 then removed from preview.
 - User must redeploy, then on LIVE: login as owner → Settings → Reset Company Data → type company code + DELETE.
+
+## Batch 7 — Salary, payroll & CTC reports S01–S07 + CTC01–03 (2026-11-16) — DONE
+- Backend `routers/salary_v2.py`: `/api/salary-v2/reports/{salary-register,site-cost-summary,staff-ledger-summary,payment-status,components-breakdown,designation-summary,total-report}` + `/api/salary-v2/ctc-reports/{site-wise,month-wise,period-wise}`; filters month / date_from / date_to / site_id (multi). Frontend `/salary/reports` (`components/salary/SalaryReportConfig.js`, `SalaryReportView.jsx`).
+- Journey `tests/batch7/salary_journey.py` (B7TEST staff → advance 1500 → Sep/Oct slips → bank+cash payouts, 1 reversal, 4 rejected probes) → oracle `salary_tie.py` **6539 checks / 0 failures**; UI iteration_208 passed.
+- Cleanup (user: "Test ke baad hata do", "Sirf test wali entries delete karo"): `tests/batch7/cleanup.py` removed only B7TEST docs (110 docs incl. 56 journey audit rows), restored number series + Factory Cash 786.75; 0 references left anywhere; DB vs pre_journey = only login audit rows; `report_matrix.py` + `compare_matrix.py`: **357/357 surfaces numerically identical to before** (`test_reports/batch7/cleanup_result.json`). Backup `/app/.cleanup-snapshots/batch7/pre_cleanup.json.gz`.
+- Dashboard "Fresh Start Guide/Checklist" dropped by user — do NOT build.
+- Next: Batch 8 per `/app/plan/report_15_batches.md`.

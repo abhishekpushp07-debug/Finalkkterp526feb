@@ -445,7 +445,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
           {reportId === 'salary-payments' && (
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Salary Month</label>
-              <input type="month" value={filters.month||''} onChange={e=>setF('month',e.target.value)}
+              <input type="month" data-testid="detailed-salary-month" value={filters.month||''} onChange={e=>setF('month',e.target.value)}
                 style={{ height:38,padding:'0 10px',fontSize:12,border:'1.5px solid #e2e8f0',borderRadius:8,outline:'none',width:'100%',boxSizing:'border-box' }}/>
             </div>
           )}

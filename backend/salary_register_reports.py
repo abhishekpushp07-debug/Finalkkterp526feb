@@ -100,7 +100,7 @@ def slip_facts(slip, site_rows, unknown, selected=None):
     return {"source_id": slip["id"], "source_type": "salary_slip", "month": slip["month"], "staff_id": slip["staff_id"],
         "staff_name": slip.get("staff_name", ""), "designation": slip.get("designation") or "Unassigned",
         "slip_part": "Whole slip" if part is None else "Site share",
-        "sites": ", ".join(f"{s.get('site_name') or s['site_id']} {s.get('allocation_pct')}%" for s in shown),
+        "sites": ", ".join(f"{s.get('site_name') or s['site_id']} {float(s.get('allocation_pct') or 0):g}%" for s in shown),
         "earnings": earnings, "employee_deduction_components": deductions,
         "gross": gross, "employee_deductions": money(sum(deductions.values())),
         "entitlement_before_recovery": entitlement, "advance_recovered": recovered, "net_payable": net,

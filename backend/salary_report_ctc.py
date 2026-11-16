@@ -95,7 +95,7 @@ async def ctc_report(view, user, site_id=None, staff_id=None, month=None, date_f
     summary = {"total_gross": total["gross"], "known_gross": total["known_gross"], "total_ctc": total["ctc"], "known_ctc": total["known_ctc"],
         "total_employer_pf": total["employer_pf"], "total_employer_esi": total["employer_esi"],
         "missing_history_count": total["missing_history_count"], "staff_count": total["staff_count"]}
-    result = report("Salary CTC · " + view, date_from, end, summary,
+    result = report(view.capitalize() + " CTC", date_from, end, summary,
         basis="Gross and employer contributions allocated with original payroll shares and exact paise. No arrears opening or salary payout adds CTC. Missing historical employer contributions remain unavailable, never inferred from current staff settings.",
         breakdown=data, sources=rows)
     return {**result, "data": data, "tiles": summary}

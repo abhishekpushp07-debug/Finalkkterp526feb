@@ -8,7 +8,7 @@ from salary_report_ctc import slip_cost_shares, ctc_totals
 
 
 async def salary_balance_report(user, site_id=None, staff_id=None, date_from=None, date_to=None,
-                                designation=None, search=None):
+                                designation=None, search=None, name="Total Salary Report"):
     end, previous = period_bounds(date_from, date_to)
     scope = scoped(user, site_id)
     selected = set(scope.get("site_id", {}).get("$in", []))
@@ -80,7 +80,7 @@ async def salary_balance_report(user, site_id=None, staff_id=None, date_from=Non
         for key in ("total_salary_due", "total_balance", "total_outstanding"):
             summary["known_" + key] = summary[key]
             summary[key] = None
-    result = report("Salary Liability and Cost", date_from, end, summary,
+    result = report(name, date_from, end, summary,
         basis="Closing salary = cumulative entitlement after dated recoveries + arrears opening − salary cash through cutoff. Advance assets remain separate. Period earned salary excludes openings and payouts; historical site allocations retained. Unknown history is not zero.",
         staff=[{k: v for k, v in r.items() if k not in ("total_paid", "outstanding")} for r in data], salary_sources=[s for s in current["salary"] if s["staff_id"] in allowed_ids],
         advance_sources=[a for a in current["advances"] if a["staff_party_id"] in {p.get("masters_party_id") for p in profiles}],

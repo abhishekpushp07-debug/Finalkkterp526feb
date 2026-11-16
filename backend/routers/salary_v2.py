@@ -747,7 +747,8 @@ async def report_staff_ledger_summary(site_id: Optional[str] = None, designation
     from salary_report_balances import salary_balance_report
     from salary_report_ctc import month_cutoff
     return await salary_balance_report(user, site_id=site_id, staff_id=staff_id, date_from=date_from,
-                                       date_to=month_cutoff(month, date_to), designation=designation, search=search)
+                                       date_to=month_cutoff(month, date_to), designation=designation, search=search,
+                                       name="Staff Salary Ledger")
 
 
 @router.get("/reports/payment-status")

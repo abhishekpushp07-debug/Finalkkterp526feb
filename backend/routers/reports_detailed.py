@@ -451,7 +451,7 @@ async def detailed_salary_payments(
         d["salary_month"] = slip.get("month") or (openings.get(d.get("slip_id"), {}).get("effective_date", "")[:7] + " arrears opening" if d.get("slip_id") in openings else None)
         d["designation"] = slip.get("designation") or (sf or {}).get("designation", "")
         d["entry"] = "Payout reversal" if d.get("amount", 0) < 0 else "Payout (later reversed)" if d.get("status") == "reversed" else "Payout"
-        d["site_split"] = ", ".join(f"{c.get('site_name') or c.get('site_id')} {c.get('allocation_pct')}%" for c in d.get("site_costs") or [])
+        d["site_split"] = ", ".join(f"{c.get('site_name') or c.get('site_id')} {float(c.get('allocation_pct') or 0):g}%" for c in d.get("site_costs") or [])
         d["advance_recovered_on_slip"] = round(recovered.get(d.get("slip_id"), 0), 2)
     shares = None
     if requested:

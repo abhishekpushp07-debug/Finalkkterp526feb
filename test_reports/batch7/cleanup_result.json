@@ -1,0 +1,30 @@
+{
+ "action": "Batch7 B7TEST salary journey removed (user: \"Sirf test wali entries delete karo\")",
+ "deleted": {
+  "salary_staff": 1,
+  "parties": 1,
+  "salary_slips": 2,
+  "salary_payments": 7,
+  "staff_advances": 1,
+  "staff_advance_settlements": 2,
+  "payments": 8,
+  "roznamcha_entries": 1,
+  "daily_summary": 16,
+  "business_commands": 15,
+  "audit_logs(journey rows)": 56
+ },
+ "restored_to_pre_journey": {
+  "number_series": "PAY 91->83, SPAY 17->10, ADV 3->2, RZ 34->33",
+  "factory_cash_wallet": "736.50->786.75"
+ },
+ "kept": "39 login audit rows (real test-account logins, not entries)",
+ "unplanned_references_anywhere": 0,
+ "db_diff_vs_pre_journey": "only +login audit rows",
+ "report_matrix_vs_before": {
+  "compared": 357,
+  "identical": 357,
+  "mismatched": 0
+ },
+ "note": "display labels (report_name, 50.0%->50%) changed in code after baseline and are ignored; every number identical",
+ "backup": "/app/.cleanup-snapshots/batch7/pre_cleanup.json.gz"
+}

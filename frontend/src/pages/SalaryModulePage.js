@@ -386,7 +386,7 @@ const SalarySlipsPage = () => {
           </div>
           <table className="hidden md:table w-full text-sm" data-testid="slips-table">
             <thead className="bg-slate-800 text-white text-xs">
-              <tr><th className="p-3 text-left">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Gross</th><th className="p-3 text-right">Deductions</th><th className="p-3 text-right">Net</th><th className="p-3 text-right">Paid</th><th className="p-3 text-right">Balance</th><th className="p-3">Status</th><th className="p-3"></th></tr>
+              <tr><th className="p-3 text-left">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Gross</th><th className="p-3 text-right">Deductions (incl. advance recovery)</th><th className="p-3 text-right">Net</th><th className="p-3 text-right">Paid</th><th className="p-3 text-right">Balance</th><th className="p-3">Status</th><th className="p-3"></th></tr>
             </thead>
             <tbody>
               {slips.map(s => (
@@ -527,19 +527,21 @@ const SalaryReportsPage = () => {
     }).catch(() => setTrStaffOptions([]));
   }, [trSiteIds]);
 
-  const loadReport = useCallback(async (rpt) => {
+  const loadReport = useCallback(async (rpt, override) => {
     if (!rpt) return;
+    const f = override?.filters || filters;
+    const tr = override?.tr || { sites: trSiteIds, staff: trStaffIds, from: trDateFrom, to: trDateTo };
     setLoading(true); setReportData(null);
     try {
       const params = {};
       if (rpt.endpoint === '/total-report') {
-        if (trSiteIds.length) params.site_id = trSiteIds.join(',');
-        if (trStaffIds.length) params.staff_id = trStaffIds.join(',');
-        if (trDateFrom) params.date_from = trDateFrom;
-        if (trDateTo) params.date_to = trDateTo;
+        if (tr.sites.length) params.site_id = tr.sites.join(',');
+        if (tr.staff.length) params.staff_id = tr.staff.join(',');
+        if (tr.from) params.date_from = tr.from;
+        if (tr.to) params.date_to = tr.to;
       } else {
-        Object.entries(filters).forEach(([k, v]) => { if (k !== 'staff_ids' && v && (!rpt.filters || rpt.filters.includes(k))) params[k] = v; });
-        if (filters.staff_ids.length && rpt.filters?.includes('staff_id')) params.staff_id = filters.staff_ids.join(',');
+        Object.entries(f).forEach(([k, v]) => { if (k !== 'staff_ids' && v && (!rpt.filters || rpt.filters.includes(k))) params[k] = v; });
+        if (f.staff_ids.length && rpt.filters?.includes('staff_id')) params.staff_id = f.staff_ids.join(',');
       }
       const res = await api.get(rpt.api_path || `/api/salary-v2/reports${rpt.endpoint}`, { params });
       setReportData(res.data);
@@ -548,7 +550,10 @@ const SalaryReportsPage = () => {
   }, [filters, trSiteIds, trStaffIds, trDateFrom, trDateTo]);
 
   const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
-  const resetFilters = () => { setFilters(blankFilters); setReportData(null); };
+  const resetFilters = () => {
+    setFilters(blankFilters); setTrSiteIds([]); setTrStaffIds([]); setTrDateFrom(''); setTrDateTo('');
+    loadReport(activeReport, { filters: blankFilters, tr: { sites: [], staff: [], from: '', to: '' } });
+  };
 
   const formatVal = (key, val) => {
     if (val === null || val === undefined) return '-';
@@ -566,7 +571,7 @@ const SalaryReportsPage = () => {
     const shows = key => !activeReport.filters || activeReport.filters.includes(key);
     const labels = filterLabels(activeReport.code || '');
     return (
-      <div className="space-y-4 min-w-0" data-testid="salary-report-detail">
+      <div className="space-y-4 min-w-0 pb-24 md:pb-0" data-testid="salary-report-detail">
         <div className="flex items-center gap-3">
           <button data-testid="salary-report-back" onClick={() => { setActiveReport(null); setReportData(null); }} className="p-2 hover:bg-slate-100 rounded-lg"><ArrowLeft className="w-5 h-5 text-slate-600" /></button>
           <div className="p-2 rounded-lg bg-red-600"><BarChart3 className="w-5 h-5 text-white" /></div>
@@ -594,7 +599,8 @@ const SalaryReportsPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div><label className="text-[10px] text-slate-500">From</label><Input data-testid="salary-report-date-from" type="date" className="h-8 text-xs" value={trDateFrom} onChange={e => setTrDateFrom(e.target.value)} /></div>
               <div><label className="text-[10px] text-slate-500">To</label><Input data-testid="salary-report-date-to" type="date" className="h-8 text-xs" value={trDateTo} onChange={e => setTrDateTo(e.target.value)} /></div>
-              <div className="flex items-end"><Button data-testid="salary-report-apply" size="sm" className="h-8 text-xs bg-teal-600" onClick={() => loadReport(activeReport)}>Apply Filters</Button></div>
+              <div className="flex items-end gap-2"><Button data-testid="salary-report-apply" size="sm" className="h-8 text-xs bg-teal-600" onClick={() => loadReport(activeReport)}>Apply Filters</Button>
+                <Button data-testid="salary-report-total-reset" size="sm" variant="outline" className="h-8 text-xs" onClick={resetFilters}>Reset</Button></div>
             </div>
           </div>
         ) : (
