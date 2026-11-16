@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import axios from 'axios';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { PAGE_BG } from '../components/Theme.jsx';
+import { FONT_SANS, HOME_TOKENS } from '../components/home/homeTheme';
+import { DotPill, Eyebrow, HomeStyles, ModeToggle } from '../components/home/HomeKit';
+import { EliteMetalCard, InsightSkeleton, SlateInsightCard } from '../components/insights/InsightCards';
 import {
   SupplierAggModal,
   PartyAggModal,
@@ -20,46 +22,6 @@ const API = '';
 // Company Insights — Real Part A KPIs from detailed-analysis endpoint
 // Same metallic/abstract design language, real formulas + data
 // ══════════════════════════════════════════════════════════════════════════════
-
-// ── METALLIC PALETTES (locked) ──
-const METAL = {
-  gold:        { stops: ['#4b3700','#7a5c00','#d6b35a','#fff2c6','#d6b35a','#c89a2b','#4b3700'], rim: '#c89a2b', spec: 'rgba(255,242,198,0.22)' },
-  silver:      { stops: ['#2b2b2b','#3c3c3c','#bfc6cf','#ffffff','#bfc6cf','#9aa3ad','#2b2b2b'], rim: '#9aa3ad', spec: 'rgba(255,255,255,0.25)' },
-  rose:        { stops: ['#3a171b','#5a2b2f','#d7a0a6','#fff1f2','#d7a0a6','#b97b83','#3a171b'], rim: '#b97b83', spec: 'rgba(255,241,242,0.22)' },
-  steel:       { stops: ['#0f141a','#1f2a33','#7f93a3','#f5fbff','#7f93a3','#556a79','#0f141a'], rim: '#556a79', spec: 'rgba(245,251,255,0.22)' },
-  chrome_blue: { stops: ['#050a14','#0b1a3d','#3c7bd9','#e9f2ff','#3c7bd9','#1f4ea3','#050a14'], rim: '#1f4ea3', spec: 'rgba(233,242,255,0.22)' },
-  emerald:     { stops: ['#02140c','#05311f','#2bbf87','#eafff6','#2bbf87','#159a68','#02140c'], rim: '#159a68', spec: 'rgba(234,255,246,0.22)' },
-};
-const MetallicDefs = ({ id, palette }) => (
-  <defs>
-    <linearGradient id={`mg-${id}`} x1="0" y1="0" x2="1" y2="1">
-      {palette.stops.map((s, i) => <stop key={i} offset={`${(i / (palette.stops.length - 1)) * 100}%`} stopColor={s} />)}
-    </linearGradient>
-    <linearGradient id={`ms-${id}`} x1="0.2" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stopColor="#fff" stopOpacity="0.30" />
-      <stop offset="40%" stopColor="#fff" stopOpacity="0.08" />
-      <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-    </linearGradient>
-  </defs>
-);
-
-const IconATM = ({ metal, size = 36 }) => {
-  const p = METAL[metal] || METAL.gold;
-  const uid = `atm-${metal}`;
-  return (
-    <svg width={size} height={size} viewBox="0 0 36 36" fill="none">
-      <MetallicDefs id={uid} palette={p} />
-      <rect x="4" y="3" width="28" height="30" rx="4" fill={`url(#mg-${uid})`} stroke={p.rim} strokeWidth="0.8" />
-      <rect x="4" y="3" width="28" height="30" rx="4" fill={`url(#ms-${uid})`} />
-      <rect x="9" y="7" width="18" height="8" rx="2" fill={p.spec} stroke={p.rim} strokeWidth="0.5" />
-      <rect x="10" y="18" width="16" height="1.2" rx="0.6" fill={p.rim} opacity="0.5" />
-      {[[11,22],[17,22],[23,22],[11,26],[17,26],[23,26]].map(([cx,cy],i) =>
-        <circle key={i} cx={cx} cy={cy} r="1.8" fill={p.rim} opacity="0.45" />
-      )}
-      <circle cx="27" cy="8" r="1.2" fill="#fff" opacity="0.18" />
-    </svg>
-  );
-};
 
 // ── ABSTRACT ICONS ──
 const AbsSolidRing = ({ color, size = 32 }) => (
@@ -133,90 +95,6 @@ const GROUP_THEMES = {
 };
 const DEFAULT_THEME = { bg: 'linear-gradient(145deg,#f8fafc,#f1f5f9,#e2e8f0)', accent: '#64748B', shadow: '100,116,139', badge: '#475569', cat: 'KPI' };
 
-// Metallic card metals per group (for summary sections)
-const GROUP_METALS = {
-  Revenue: 'gold', Bills: 'chrome_blue', Payments: 'silver',
-  Cost: 'rose_gold', Profit: 'gold', Dues: 'rose_gold',
-  Salary: 'lavender', Analysis: 'emerald', Finance: 'chrome_blue',
-  Income: 'emerald', Materials: 'silver', Suppliers: 'rose_gold',
-  Parties: 'lavender', Expense: 'champagne', Loans: 'lavender',
-};
-
-// Credit card surface metals (same as original)
-const CARD_METAL = {
-  gold: {
-    base: '#c5a028',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.18) 0%, transparent 35%, rgba(255,255,255,0.06) 50%, transparent 65%, rgba(255,255,255,0.12) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.08) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #e8c84a 0%, #d4a821 25%, #a37b10 50%, #d4a821 75%, #f0d860 100%)`,
-    text: '#fff9e0', textShadow: '0 1px 2px rgba(120,80,0,0.6)', badgeBg: 'rgba(255,249,224,0.18)', badgeText: '#fff9e0',
-    chipBg: 'linear-gradient(135deg, #d4a821 0%, #f0d860 40%, #d4a821 70%, #a37b10 100%)',
-    chipRim: 'rgba(120,80,0,0.4)', shadow: '160,120,20', border: '1px solid rgba(255,249,224,0.25)',
-  },
-  rose_gold: {
-    base: '#b07060',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.15) 0%, transparent 30%, rgba(255,255,255,0.05) 50%, transparent 70%, rgba(255,255,255,0.10) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #e8b4a0 0%, #c07860 25%, #8b4835 50%, #c07860 75%, #e8c0b0 100%)`,
-    text: '#fff1ee', textShadow: '0 1px 2px rgba(80,30,20,0.5)', badgeBg: 'rgba(255,241,238,0.18)', badgeText: '#fff1ee',
-    chipBg: 'linear-gradient(135deg, #c07860, #e8b4a0 40%, #c07860 70%, #8b4835)',
-    chipRim: 'rgba(80,30,20,0.4)', shadow: '180,100,80', border: '1px solid rgba(255,241,238,0.25)',
-  },
-  champagne: {
-    base: '#d4b896',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.28) 0%, transparent 30%, rgba(255,255,255,0.10) 50%, transparent 70%, rgba(255,255,255,0.20) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.09) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #f0dcc0 0%, #d4b896 25%, #b89870 50%, #d4b896 75%, #f0e4d0 100%)`,
-    text: '#3a2800', textShadow: '0 1px 1px rgba(255,220,170,0.4)', badgeBg: 'rgba(60,40,0,0.12)', badgeText: '#5a3800',
-    chipBg: 'linear-gradient(135deg, #d4b896, #f0dcc0 40%, #d4b896 70%, #b89870)',
-    chipRim: 'rgba(120,80,40,0.25)', shadow: '180,150,110', border: '1px solid rgba(255,255,255,0.35)',
-  },
-  lavender: {
-    base: '#a090c0',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.22) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.16) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.07) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #c8b8e0 0%, #a090c0 25%, #7868a0 50%, #a090c0 75%, #d8c8f0 100%)`,
-    text: '#1a1030', textShadow: '0 1px 1px rgba(200,180,230,0.4)', badgeBg: 'rgba(30,20,50,0.12)', badgeText: '#3a2860',
-    chipBg: 'linear-gradient(135deg, #a090c0, #c8b8e0 40%, #a090c0 70%, #7868a0)',
-    chipRim: 'rgba(60,40,80,0.25)', shadow: '140,120,180', border: '1px solid rgba(255,255,255,0.35)',
-  },
-  silver: {
-    base: '#a0a8b0',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.25) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.15) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.07) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #d8dde3 0%, #b8c0c8 25%, #8a9098 50%, #b8c0c8 75%, #e0e5ea 100%)`,
-    text: '#ffffff', textShadow: '0 1px 2px rgba(50,55,60,0.5)', badgeBg: 'rgba(255,255,255,0.20)', badgeText: '#ffffff',
-    chipBg: 'linear-gradient(135deg, #b8c0c8, #e0e5ea 40%, #b8c0c8 70%, #8a9098)',
-    chipRim: 'rgba(50,55,60,0.3)', shadow: '120,128,136', border: '1px solid rgba(255,255,255,0.30)',
-  },
-  peach: {
-    base: '#d8a090',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.25) 0%, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%, rgba(255,255,255,0.18) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.08) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #f0c8b8 0%, #d8a090 25%, #b87868 50%, #d8a090 75%, #f0d8c8 100%)`,
-    text: '#301810', textShadow: '0 1px 1px rgba(240,190,170,0.4)', badgeBg: 'rgba(48,24,16,0.12)', badgeText: '#5a2818',
-    chipBg: 'linear-gradient(135deg, #d8a090, #f0c8b8 40%, #d8a090 70%, #b87868)',
-    chipRim: 'rgba(100,50,30,0.25)', shadow: '200,140,120', border: '1px solid rgba(255,255,255,0.35)',
-  },
-  chrome_blue: {
-    base: '#1a3060',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.12) 0%, transparent 30%, rgba(255,255,255,0.04) 50%, transparent 70%, rgba(255,255,255,0.08) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #4a80c0 0%, #2a5090 25%, #142850 50%, #2a5090 75%, #6090d0 100%)`,
-    text: '#e0ecff', textShadow: '0 1px 2px rgba(10,20,40,0.6)', badgeBg: 'rgba(224,236,255,0.15)', badgeText: '#e0ecff',
-    chipBg: 'linear-gradient(135deg, #2a5090, #4a80c0 40%, #2a5090 70%, #142850)',
-    chipRim: 'rgba(10,20,40,0.4)', shadow: '40,70,120', border: '1px solid rgba(224,236,255,0.20)',
-  },
-  emerald: {
-    base: '#1a5040',
-    bg: `linear-gradient(175deg, rgba(255,255,255,0.12) 0%, transparent 30%, rgba(255,255,255,0.04) 50%, transparent 70%, rgba(255,255,255,0.08) 100%),
-      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.05) 2px, rgba(255,255,255,0) 4px),
-      linear-gradient(160deg, #40b088 0%, #208060 25%, #104030 50%, #208060 75%, #50c098 100%)`,
-    text: '#e0fff4', textShadow: '0 1px 2px rgba(10,40,30,0.6)', badgeBg: 'rgba(224,255,244,0.15)', badgeText: '#e0fff4',
-    chipBg: 'linear-gradient(135deg, #208060, #40b088 40%, #208060 70%, #104030)',
-    chipRim: 'rgba(10,40,30,0.4)', shadow: '30,100,80', border: '1px solid rgba(224,255,244,0.20)',
-  },
-};
 
 // ══════════════════════════════════════════════════════════════════════════════
 // TAB STRUCTURE — Maps Part A groups into 3 tabs
@@ -236,145 +114,36 @@ const TAB_GROUPS = {
 const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance']);
 
 // Metal offset per tab for different color cycles
-const TAB_METAL_OFFSET = { revenue_cost: 0, profit_dues: 2, finance_reports: 4 };
-
-// Abstract card accent palette — rainbow per KPI
-const ABS_ACCENTS = ['#10B981','#0EA5E9','#6366F1','#F59E0B','#EF4444','#8B5CF6','#14B8A6','#F43F5E','#D946EF','#F97316','#3B82F6','#059669','#EC4899','#64748B'];
 
 const formatValue = (value, type) => {
   if (value === null || value === undefined) return '--';
-  if (type === 'currency') return `₹${Number(value).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  if (type === 'currency') return `${Number(value) < 0 ? '−' : ''}₹${Math.abs(Number(value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
   if (type === 'percent') return `${Number(value).toFixed(1)}%`;
   if (type === 'number' || type === 'count') return Number(value).toLocaleString('en-IN');
   return String(value);
 };
 
-const SkeletonCard = ({ isMetal }) => (
-  <div style={{
-    background: isMetal ? 'linear-gradient(160deg,#e2e8f0,#cbd5e1,#e2e8f0)' : 'linear-gradient(145deg,#f8fafc,#f1f5f9,#e2e8f0)',
-    borderRadius: isMetal ? 16 : 20, padding: isMetal ? '18px 16px 14px' : 16, minHeight: 130,
-  }}>
-    <div style={{ width: 32, height: 24, borderRadius: 4, background: 'rgba(148,163,184,0.2)', marginBottom: 14 }} />
-    <div style={{ width: '55%', height: 22, borderRadius: 6, background: 'rgba(148,163,184,0.15)', marginBottom: 8 }} />
-    <div style={{ width: '70%', height: 10, borderRadius: 4, background: 'rgba(148,163,184,0.12)' }} />
-    <style>{`@keyframes shimmer { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }`}</style>
-    <div style={{ animation: 'shimmer 1.5s ease-in-out infinite' }} />
-  </div>
-);
-
-// Rainbow metals for metallic cards — light aesthetic only
-const RAINBOW_METALS = ['gold', 'rose_gold', 'champagne', 'lavender', 'peach', 'silver'];
-
-// ── METALLIC KPI CARD (credit card style) ──
-const MetallicKpiCard = React.memo(({ kpi, theme, onCardClick, cardIndex, tabOffset }) => {
-  const [hov, setHov] = useState(false);
-  const metalKey = RAINBOW_METALS[(cardIndex + (tabOffset || 0)) % RAINBOW_METALS.length];
-  const m = CARD_METAL[metalKey] || CARD_METAL.gold;
-  const displayValue = formatValue(kpi.value, kpi.type);
-
-  return (
-    <div
-      data-testid={`insight-card-${kpi.no}`}
-      onClick={() => onCardClick?.(kpi)}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
-      style={{
-        background: m.bg, borderRadius: 16, border: m.border,
-        boxShadow: hov
-          ? `0 8px 20px rgba(${m.shadow},0.35), 0 20px 50px rgba(${m.shadow},0.25), inset 0 1px 0 rgba(255,255,255,0.15)`
-          : `0 4px 12px rgba(${m.shadow},0.25), 0 10px 30px rgba(${m.shadow},0.15), inset 0 1px 0 rgba(255,255,255,0.12)`,
-        transform: hov ? 'translateY(-3px) scale(1.01)' : 'none',
-        transition: 'transform 0.25s cubic-bezier(.4,0,.2,1), box-shadow 0.25s',
-        padding: '18px 16px 14px', position: 'relative', overflow: 'hidden', cursor: 'pointer', minHeight: 130,
-      }}
-    >
-      <div style={{ position: 'absolute', top: '-20%', left: '-10%', width: '60%', height: '140%', background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.08) 55%, transparent 60%)', pointerEvents: 'none', transform: hov ? 'translateX(120%)' : 'translateX(0)', transition: 'transform 0.6s ease' }} />
-      <div style={{
-        width: 32, height: 24, borderRadius: 4, marginBottom: 14,
-        background: m.chipBg, border: `1px solid ${m.chipRim}`,
-        boxShadow: `inset 0 1px 2px rgba(255,255,255,0.20), inset 0 -1px 1px rgba(0,0,0,0.15), 0 1px 3px rgba(0,0,0,0.15)`,
-        position: 'relative',
-      }}>
-        <div style={{ position: 'absolute', top: 5, left: 5, width: 10, height: 14, borderRadius: 2, border: `0.5px solid ${m.chipRim}`, opacity: 0.5 }} />
-        <div style={{ position: 'absolute', top: 10, left: 0, width: 32, height: '0.5px', background: m.chipRim, opacity: 0.4 }} />
-      </div>
-      <div style={{ position: 'absolute', top: 14, right: 14 }}>
-        <span style={{ fontSize: 7, fontWeight: 800, padding: '2px 8px', borderRadius: 10, background: m.badgeBg, color: m.badgeText, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{theme.cat}</span>
-      </div>
-      <p style={{ fontSize: 22, fontWeight: 900, color: m.text, margin: '0 0 4px', letterSpacing: '-0.02em', lineHeight: 1, textShadow: m.textShadow, fontVariantNumeric: 'tabular-nums' }}>{displayValue}</p>
-      <p style={{ fontSize: 10, color: m.text, fontWeight: 600, margin: '0 0 6px', opacity: 0.75, textShadow: m.textShadow }}>{kpi.label}</p>
-      <p style={{ fontSize: 7, color: m.text, fontWeight: 600, margin: 0, opacity: 0.45, letterSpacing: '0.05em' }}>#{kpi.no} · TAP FOR DETAILS</p>
-    </div>
-  );
-});
-
-// ── ABSTRACT KPI CARD ──
-const InsightCard = React.memo(({ kpi, theme, onCardClick, cardIndex }) => {
-  const [hov, setHov] = useState(false);
-  // Rainbow accent per KPI
-  const accent = ABS_ACCENTS[(cardIndex || 0) % ABS_ACCENTS.length];
-  const t = theme;
-  const displayValue = formatValue(kpi.value, kpi.type);
-  const AbsComp = ABS_ICONS[(kpi.no - 1) % ABS_ICONS.length];
-  // Derive shadow from accent
-  const hexToRgb = (hex) => { const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16); return `${r},${g},${b}`; };
-  const kpiShadow = hexToRgb(accent);
-
-  return (
-    <div
-      data-testid={`insight-card-${kpi.no}`}
-      onClick={() => onCardClick?.(kpi)}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}
-      style={{
-        background: t.bg, borderRadius: 20,
-        borderTop: '1.5px solid rgba(255,255,255,0.9)',
-        borderLeft: '1px solid rgba(255,255,255,0.7)',
-        borderRight: '1px solid rgba(255,255,255,0.3)',
-        borderBottom: `3px solid rgba(${kpiShadow},0.25)`,
-        boxShadow: hov
-          ? `0 6px 12px rgba(${kpiShadow},0.18), 0 18px 40px rgba(${kpiShadow},0.24)`
-          : `0 2px 4px rgba(${kpiShadow},0.10), 0 8px 20px rgba(${kpiShadow},0.14), 0 1px 0 rgba(255,255,255,0.9) inset`,
-        transform: hov ? 'translateY(-3px)' : 'none',
-        transition: 'transform 0.22s cubic-bezier(.4,0,.2,1), box-shadow 0.22s',
-        padding: 16, position: 'relative', overflow: 'hidden', cursor: 'pointer',
-      }}
-    >
-      <div style={{ position: 'absolute', top: 0, right: 0, width: 80, height: 80, borderRadius: '50%', background: `radial-gradient(circle at top right, rgba(${kpiShadow},0.10), transparent 70%)`, pointerEvents: 'none' }} />
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
-        <AbsComp color={accent} size={32} />
-        <span style={{ fontSize: 8, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: `rgba(${kpiShadow},0.12)`, color: accent, letterSpacing: '0.04em' }}>{t.cat}</span>
-      </div>
-      <p style={{ fontSize: 22, fontWeight: 900, color: '#0f172a', margin: '0 0 4px', letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{displayValue}</p>
-      <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: '0 0 8px' }}>{kpi.label}</p>
-      <p style={{ fontSize: 8, color: '#94a3b8', fontWeight: 600, margin: 0, fontStyle: 'italic' }}>#{kpi.no} · Tap for details</p>
-    </div>
-  );
-});
-
 // ── SECTION BLOCK ──
-const SectionBlock = React.memo(({ groupName, kpis, isSummary, loading, onCardClick, tabOffset }) => {
+const SectionBlock = React.memo(({ groupName, kpis, isSummary, loading, onCardClick, tk }) => {
   const theme = GROUP_THEMES[groupName] || DEFAULT_THEME;
-  const cols = isSummary ? 'repeat(auto-fill, minmax(200px, 1fr))' : 'repeat(auto-fill, minmax(170px, 1fr))';
-
+  const cols = isSummary ? 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' : 'repeat(auto-fill, minmax(min(100%, 210px), 1fr))';
   return (
-    <div style={{ marginBottom: 24 }} data-testid={`insight-section-${groupName}`}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-        <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>{groupName}</p>
-        <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(5,150,105,0.1)', color: '#059669' }}>LIVE</span>
-        <span style={{ fontSize: 8, fontWeight: 700, padding: '2px 8px', borderRadius: 10, background: 'rgba(100,116,139,0.08)', color: '#94a3b8' }}>{kpis.length}</span>
+    <section style={{ marginBottom: 34 }} data-testid={`insight-section-${groupName}`}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+        <p style={{ fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, color: tk.muted, letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{groupName}</p>
+        <DotPill color="#2BC48A" tk={tk}>Live</DotPill>
+        <span style={{ fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, color: tk.faint }}>{kpis.length}</span>
+        <span style={{ flex: 1, minWidth: 40, height: 1, background: `linear-gradient(90deg, ${tk.border}, transparent)` }} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: cols, gap: 16 }}>
         {loading
-          ? Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} isMetal={isSummary} />)
-          : kpis.map((kpi, idx) =>
-              isSummary
-                ? <MetallicKpiCard key={kpi.no} kpi={kpi} theme={theme} onCardClick={onCardClick} cardIndex={idx} tabOffset={tabOffset || 0} />
-                : <InsightCard key={kpi.no} kpi={kpi} theme={theme} onCardClick={onCardClick} cardIndex={idx} />
-            )
-        }
+          ? Array.from({ length: 3 }).map((_, i) => <InsightSkeleton key={i} metal={isSummary} tk={tk} />)
+          : kpis.map((kpi, idx) => isSummary
+            ? <EliteMetalCard key={kpi.no} kpi={kpi} theme={theme} value={formatValue(kpi.value, kpi.type)} onCardClick={onCardClick} delay={idx * 60} />
+            : <SlateInsightCard key={kpi.no} kpi={kpi} theme={theme} value={formatValue(kpi.value, kpi.type)} tk={tk}
+                Icon={ABS_ICONS[(kpi.no - 1) % ABS_ICONS.length]} onCardClick={onCardClick} delay={idx * 50} />)}
       </div>
-    </div>
+    </section>
   );
 });
 
@@ -582,7 +351,8 @@ const ModalStyles = () => null;
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════════════════════════════
 
-const CompanyInsightsShell = ({ onClose }) => {
+const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
+  const tk = HOME_TOKENS[mode] || HOME_TOKENS.dark;
   const [activeTab, setActiveTab] = useState('revenue_cost');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -641,47 +411,47 @@ const CompanyInsightsShell = ({ onClose }) => {
   });
 
   return (
-    <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: PAGE_BG }} data-testid="company-insights-shell">
-      <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div className="sp-home sp-bleed min-h-screen" style={{ background: tk.canvas, colorScheme: tk.colorScheme, fontFamily: FONT_SANS }} data-testid="company-insights-shell" data-mode={mode}>
+      <HomeStyles />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
         {/* HEADER */}
-        <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 18, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <header className="sp-rise" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 18 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, minWidth: 0 }}>
             {onClose && (
-              <button onClick={onClose} data-testid="insights-close-btn" style={{ width: 36, height: 36, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.2)', cursor: 'pointer' }}>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke="#0d9488" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <button onClick={onClose} data-testid="insights-close-btn" aria-label="Back to home" className="sp-press" style={{ width: 42, height: 42, flexShrink: 0, marginTop: 4, borderRadius: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: tk.inset, border: `1px solid ${tk.border}`, cursor: 'pointer' }}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8L10 12" stroke={tk.text} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </button>
             )}
-            <IconATM metal="emerald" size={44} />
-            <div>
-              <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }} data-testid="insights-title">Company Insights</h1>
-              <p style={{ fontSize: 10, color: '#94a3b8', margin: '3px 0 0' }}>
+            <div style={{ minWidth: 0 }}>
+              <Eyebrow color={tk.muted}>Part A · Live KPIs</Eyebrow>
+              <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 50px)', fontWeight: 800, color: tk.text, margin: '10px 0 0', letterSpacing: '-0.045em', lineHeight: 1.02 }} data-testid="insights-title">Company Insights</h1>
+              <p style={{ fontSize: 14, color: tk.muted, margin: '10px 0 0' }} data-testid="insights-subtitle">
                 {kpis.length} KPIs · 3 Tabs · {kpis.length > 0 ? 'Live Data' : 'Loading...'}
-                {period && <span style={{ color: '#059669', fontWeight: 700 }}> · {period.from} to {period.to}</span>}
+                {period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
               </p>
             </div>
           </div>
-          {error && <span data-testid="insights-error-badge" style={{ fontSize: 9, fontWeight: 700, padding: '3px 10px', borderRadius: 10, background: 'rgba(245,158,11,0.1)', color: '#D97706' }}>{error}</span>}
-        </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {error && <span data-testid="insights-error-badge" style={{ fontSize: 11, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: 'rgba(242,169,59,0.12)', border: '1px solid rgba(242,169,59,0.35)', color: '#F2A93B' }}>{error}</span>}
+            {onToggleMode && <ModeToggle mode={mode} onToggle={onToggleMode} tk={tk} />}
+          </div>
+        </header>
 
         {/* TABS */}
-        <div style={{ display: 'flex', gap: 6, background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 14, padding: 6, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }} data-testid="insights-tabs">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} data-testid="insights-tabs">
           {TABS.map(tab => {
             const active = activeTab === tab.key;
             return (
-              <button key={tab.key} onClick={() => setActiveTab(tab.key)} data-testid={`tab-${tab.key}`}
+              <button key={tab.key} onClick={() => setActiveTab(tab.key)} data-testid={`tab-${tab.key}`} className="sp-press"
                 style={{
-                  flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                  padding: '10px 14px', borderRadius: 10, border: 'none', cursor: 'pointer',
-                  background: active ? `linear-gradient(135deg,${tab.color},${tab.color}dd)` : 'transparent',
-                  color: active ? '#fff' : '#64748b', fontWeight: 700, fontSize: 12,
-                  transition: 'all 0.2s ease',
-                  boxShadow: active ? `0 4px 12px ${tab.color}40` : 'none',
+                  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 999, cursor: 'pointer',
+                  border: `1px solid ${active ? tk.chipActiveBg : tk.border}`, background: active ? tk.chipActiveBg : tk.chipBg,
+                  color: active ? tk.chipActiveText : tk.textSoft, fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13,
+                  transition: 'background-color .25s ease, color .25s ease, border-color .25s ease',
                 }}>
-                <tab.Icon />
+                <span style={{ color: active ? tk.chipActiveText : tab.color, display: 'inline-flex' }}><tab.Icon /></span>
                 {tab.label}
-                <span style={{ fontSize: 9, fontWeight: 800, padding: '1px 6px', borderRadius: 8, background: active ? 'rgba(255,255,255,0.25)' : 'rgba(100,116,139,0.1)', color: active ? '#fff' : '#94a3b8' }}>
-                  {tabCounts[tab.key] || 0}
-                </span>
+                <span style={{ fontSize: 12, fontWeight: 600, opacity: active ? 0.55 : 0.6 }}>{tabCounts[tab.key] || 0}</span>
               </button>
             );
           })}
@@ -711,14 +481,14 @@ const CompanyInsightsShell = ({ onClose }) => {
                   setSelectedKpi(kpi);
                 }
               }}
-              tabOffset={TAB_METAL_OFFSET[activeTab] || 0}
+              tk={tk}
             />
           );
         })}
 
         {/* FOOTER */}
         <div style={{ textAlign: 'center', padding: '8px 0' }}>
-          <p style={{ fontSize: 9, color: '#cbd5e1', fontWeight: 600 }}>
+          <p style={{ fontSize: 10, color: tk.faint, fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase' }}>
             {kpis.length > 0 ? `Part A · ${kpis.length} KPIs · Live` : 'Loading...'}
             {period && ` · ${period.from} → ${period.to}`}
           </p>

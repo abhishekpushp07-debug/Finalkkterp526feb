@@ -1524,13 +1524,6 @@
     "line": 628,
     "code": "onClick={() => setActiveEntry(entry)}"
   },
-  "pages/CompanyInsightsPage.js::div:8c9e346b2dc5": {
-    "action": "local",
-    "file": "pages/CompanyInsightsPage.js",
-    "owner": "",
-    "line": 323,
-    "code": "onClick={() => onCardClick?.(kpi)}"
-  },
   "pages/CompanyInsightsPage.js:CompanyInsightsShell:button:5acf0fe438e1": {
     "action": "local",
     "file": "pages/CompanyInsightsPage.js",
@@ -2213,184 +2206,6 @@
     "owner": "ConsumptionFormPage",
     "line": 277,
     "code": "SUBMIT"
-  },
-  "pages/DashboardPage.js::div:84ae9fbe9dae": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "",
-    "line": 68,
-    "code": "onClick={onClick}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:c089bc4c1171": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 278,
-    "code": "onClick={() => setWidgetSettingsOpen(!widgetSettingsOpen)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:eea002ecd4e9": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 282,
-    "code": "onClick={() => setFiltersOpen(!filtersOpen)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:input:b88b8f90e94a": {
-    "permission": "operations.user.edit",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 308,
-    "code": "onChange={() => toggleWidget(w.key)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:df645971dc1d": {
-    "action": "navigate",
-    "destination": "/challans",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 322,
-    "code": "onClick={() => navigate('/challans')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:39bba8bc5cd2": {
-    "action": "navigate",
-    "destination": "/bills",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 325,
-    "code": "onClick={() => navigate('/bills')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:a16697d60080": {
-    "action": "navigate",
-    "destination": "/payments",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 328,
-    "code": "onClick={() => navigate('/payments')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:451202956d8c": {
-    "action": "navigate",
-    "destination": "/other-expenses",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 330,
-    "code": "onClick={() => navigate('/other-expenses')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:75f9f491f3bb": {
-    "action": "navigate",
-    "destination": "/receipts",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 332,
-    "code": "onClick={() => navigate('/receipts')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:3f1563719a48": {
-    "action": "navigate",
-    "destination": "/company-report",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 334,
-    "code": "onClick={() => navigate('/company-report')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:KpiCard:84cc19f88be1": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 336,
-    "code": "onClick={() => setSearchParams({ insights: '1' })}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:332d368f41ae": {
-    "action": "navigate",
-    "destination": "/checking",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 404,
-    "code": "onClick={() => navigate('/checking')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:d90ff6f8a620": {
-    "action": "navigate",
-    "destination": "/bills/new",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 380,
-    "code": "onClick={() => navigate('/bills/new')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:709fba14934f": {
-    "action": "navigate",
-    "destination": "/payments/new",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 388,
-    "code": "onClick={() => navigate('/payments/new')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:c85cad04a7ff": {
-    "action": "navigate",
-    "destination": "/expenses/new",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 396,
-    "code": "onClick={() => navigate('/expenses/new')}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:66bec9a55989": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 455,
-    "code": "onClick={() => setFiltersOpen(false)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:a4863c771fb7": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 466,
-    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd }))}"
-  },
-  "pages/DashboardPage.js:DashboardPage:Input:a1070adb9ebd": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 474,
-    "code": "onChange={e => setFilters(f => ({ ...f, from_date: e.target.value }))}"
-  },
-  "pages/DashboardPage.js:DashboardPage:Input:70ca839c2dbc": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 475,
-    "code": "onChange={e => setFilters(f => ({ ...f, to_date: e.target.value }))}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:ad62c4b6a243": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 482,
-    "code": "onClick={selectAllSites}"
-  },
-  "pages/DashboardPage.js:DashboardPage:input:291165753bde": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 488,
-    "code": "onChange={() => toggleSite(s.id)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:input:0464ef996d1c": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 499,
-    "code": "onChange={() => togglePartyType(pt.value)}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:0bf1cc9c3bc3": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 510,
-    "code": "onClick={() => setFilters(f => ({ ...f, checked_status: s }))}"
-  },
-  "pages/DashboardPage.js:DashboardPage:button:fd8ef49c0f20": {
-    "action": "local",
-    "file": "pages/DashboardPage.js",
-    "owner": "DashboardPage",
-    "line": 518,
-    "code": "onClick={() => setFilters({ site_ids: [], from_date: new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10), to_date: new Date().toISOString().slice(0, 10), party_types: [], bill_types: [], checked_status: 'all' })}"
   },
   "pages/DesignationsPage.js:DesignationsPage:Button:9979f300d3ff": {
     "action": "create",
@@ -12057,5 +11872,176 @@
     "owner": "SalaryReportsPage",
     "line": 622,
     "code": "onClick={resetFilters}"
+  },
+  "components/home/HomeKit.jsx:ModeToggle:button:38b31dcb1bae": {
+    "action": "local",
+    "file": "components/home/HomeKit.jsx",
+    "owner": "ModeToggle",
+    "line": 71,
+    "code": "onClick={onToggle}"
+  },
+  "components/home/HomeKpiCard.jsx:HomeKpiCard:article:c7878684fcd7": {
+    "action": "local",
+    "file": "components/home/HomeKpiCard.jsx",
+    "owner": "HomeKpiCard",
+    "line": 13,
+    "code": "onClick={onClick}|onKeyDown={e => e.key === 'Enter' && onClick()}"
+  },
+  "components/home/HomeKpiCard.jsx:HomeKpiCard:button:a1cb74a403ea": {
+    "action": "local",
+    "file": "components/home/HomeKpiCard.jsx",
+    "owner": "HomeKpiCard",
+    "line": 39,
+    "code": "onClick={e => { e.stopPropagation(); chip.onClick?.(); }}"
+  },
+  "components/home/HomePanels.jsx:AlertBar:GhostButton:332d368f41ae": {
+    "action": "navigate",
+    "destination": "/checking",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "AlertBar",
+    "line": 38,
+    "code": "onClick={() => navigate('/checking')}"
+  },
+  "components/home/HomePanels.jsx:Check:input:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "Check",
+    "line": 78,
+    "code": "onChange={onChange}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Check:8bf3d7ef18ec": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 103,
+    "code": "onChange={() => onToggleSite(s.id)}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Check:b8d14de52365": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 107,
+    "code": "onChange={() => onToggleParty(pt.value)}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Choice:0bf1cc9c3bc3": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 111,
+    "code": "onClick={() => setFilters(f => ({ ...f, checked_status: s }))}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Choice:a4863c771fb7": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 93,
+    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd }))}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Choice:aa64d53dae7b": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 102,
+    "code": "onClick={onAllSites}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:Input:d00be0e8b001": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 97,
+    "code": "onChange={e => setFilters(f => ({ ...f, [key]: e.target.value }))}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 87,
+    "code": "onClick={onClose}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:button:b9a57b1d5b2e": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 113,
+    "code": "onClick={onReset}"
+  },
+  "components/home/HomePanels.jsx:QuickActions:button:19d7990333e2": {
+    "action": "navigate",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "QuickActions",
+    "line": 45,
+    "code": "onClick={() => navigate(path)}"
+  },
+  "components/home/HomePanels.jsx:WidgetSettings:input:fcecb6dd0d8b": {
+    "permission": "operations.user.edit",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "WidgetSettings",
+    "line": 21,
+    "code": "onChange={() => onToggle(key)}"
+  },
+  "components/home/MetalGatewayCard.jsx:MetalGatewayCard:article:c7878684fcd7": {
+    "action": "local",
+    "file": "components/home/MetalGatewayCard.jsx",
+    "owner": "MetalGatewayCard",
+    "line": 10,
+    "code": "onClick={onClick}|onKeyDown={e => e.key === 'Enter' && onClick()}"
+  },
+  "components/insights/InsightCards.jsx::article:ff37852c45f1": {
+    "action": "local",
+    "file": "components/insights/InsightCards.jsx",
+    "owner": "",
+    "line": 47,
+    "code": "onClick={() => onCardClick?.(kpi)}|onKeyDown={e => e.key === 'Enter' && onCardClick?.(kpi)}"
+  },
+  "pages/DashboardPage.js:DashboardPage:GhostButton:5607b0e01853": {
+    "action": "local",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 195,
+    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: new Date().toISOString().slice(0, 10) }))}"
+  },
+  "pages/DashboardPage.js:DashboardPage:GhostButton:c089bc4c1171": {
+    "action": "local",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 188,
+    "code": "onClick={() => setWidgetSettingsOpen(!widgetSettingsOpen)}"
+  },
+  "pages/DashboardPage.js:DashboardPage:GhostButton:eea002ecd4e9": {
+    "action": "local",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 190,
+    "code": "onClick={() => setFiltersOpen(!filtersOpen)}"
+  },
+  "pages/DashboardPage.js:DashboardPage:HomeKpiCard:75f9f491f3bb": {
+    "action": "navigate",
+    "destination": "/receipts",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 216,
+    "code": "onClick={() => navigate('/receipts')}"
+  },
+  "pages/DashboardPage.js:DashboardPage:HomeKpiCard:c214c3924ac3": {
+    "action": "navigate",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 211,
+    "code": "onClick={() => navigate(m.path)}"
+  },
+  "pages/DashboardPage.js:DashboardPage:MetalGatewayCard:3f1563719a48": {
+    "action": "navigate",
+    "destination": "/company-report",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 220,
+    "code": "onClick={() => navigate('/company-report')}"
+  },
+  "pages/DashboardPage.js:DashboardPage:MetalGatewayCard:84cc19f88be1": {
+    "action": "local",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 222,
+    "code": "onClick={() => setSearchParams({ insights: '1' })}"
   }
 }

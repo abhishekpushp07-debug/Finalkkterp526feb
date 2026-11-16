@@ -1,97 +1,158 @@
 {
-  "design_system": {
-    "philosophy": {
-      "name": "Spectacular Glassmorphism",
-      "core_concept": "Ethereal, prismatic cards floating on a light background with physical depth created purely by borders and perspective.",
-      "critical_constraints": [
-        "NO box-shadow allowed anywhere.",
-        "NO drop-shadow filter allowed.",
-        "Background must be FULLY TRANSPARENT (no solid color).",
-        "Cards must appear to pop out of the screen using only borders and negative space.",
-        "Diamond corners must point OUTWARD (protrude), not inward."
-      ]
-    },
-    "typography": {
-      "font_family": "Inter, sans-serif",
-      "headings": "Manrope, sans-serif",
-      "mono": "JetBrains Mono, monospace",
-      "scale": {
-        "kpi_value": "text-4xl font-bold tracking-tight text-slate-900",
-        "kpi_label": "text-xs font-semibold uppercase tracking-widest text-slate-500",
-        "card_title": "text-lg font-semibold text-slate-800 tracking-tight"
-      }
-    },
-    "colors": {
-      "rainbow_gradient_stops": [
-        "rgba(255,0,128,0.18)",
-        "rgba(255,128,0,0.18)",
-        "rgba(255,255,0,0.15)",
-        "rgba(0,255,128,0.18)",
-        "rgba(0,128,255,0.18)",
-        "rgba(128,0,255,0.18)",
-        "rgba(255,0,255,0.18)"
-      ],
-      "glass_base": "rgba(255,255,255,0.10)",
-      "borders": {
-        "top": "1px solid rgba(255,255,255,0.6)",
-        "bottom": "3px solid rgba(0,0,0,0.08)",
-        "sides": "1px solid rgba(255,255,255,0.2)"
-      }
-    },
-    "effects": {
-      "glass_blur": "backdrop-filter: blur(16px);",
-      "hover_lift": "transform: translateY(-4px); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);"
+  "project_info": {
+    "app_name": "SitePe ERP",
+    "pages_in_scope": [
+      "/dashboard (Home Page)",
+      "/dashboard?insights=1 (Company Insights Page)"
+    ],
+    "scope_rule": "Apply dark/light scoped styling strictly to Home and Company Insights pages. The rest of the ERP layout, sidebar, top header, drilldown modals, and other routes remain completely intact to avoid breaking ERP functionality.",
+    "theme_mode": "Dark mode by default on Home & Company Insights, with a dedicated toggle button scoped only to these two pages."
+  },
+  "persona_and_philosophy": {
+    "designer": "E1 - Anti-AI Designer",
+    "aesthetic_direction": "Elite Dark Brushed Metal x Architectural Precision",
+    "inspiration_fusion": [
+      "Tactical dark 'customers.' layout (near-black navy background, large bold lowercase headers with trailing period, pill filter chips, top-left group pill with live dot, top-right № index, 3-cell stat strip, progress ring, solid CTA button)",
+      "Elite brushed-metal membership card (fine horizontal hairline texture, subtle diagonal sheen sweep on hover/touch, silver chrome gradient headings, deep royal blue accent line + widely letter-spaced caps)",
+      "Jeelive app card structure (accent eyebrows, progress rings, clean stat breakdown)"
+    ],
+    "core_principles": [
+      "Contrast & Depth over Flat Monotony",
+      "Brushed Metal Micro-Texture with Fluid Micro-Sheen Interactions",
+      "Preserve 100% Feature Logic and data-testid attributes",
+      "Mobile-First Optical Alignment"
+    ]
+  },
+  "typography": {
+    "font_family_heading": "Plus Jakarta Sans, sans-serif",
+    "font_family_display_metal": "Barlow Condensed, sans-serif",
+    "font_family_serif_numerals": "Cormorant Garamond, serif",
+    "font_family_mono": "JetBrains Mono, monospace",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "hierarchy": {
+      "page_title": "text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight",
+      "section_title": "text-xl sm:text-2xl font-bold tracking-tight",
+      "card_title": "text-lg sm:text-xl font-bold tracking-tight",
+      "kpi_value": "text-2xl sm:text-3xl font-black tracking-tight",
+      "eyebrow_label": "text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]",
+      "mono_index": "text-[11px] font-mono tracking-widest uppercase",
+      "body": "text-xs sm:text-sm font-normal leading-relaxed"
     }
   },
-  "components": {
-    "RainbowGlassCard": {
-      "usage": "Used for both KPI cards (Part A) and Site cards (Part B).",
-      "structure": {
-        "wrapper": "relative overflow-visible rounded-xl transition-transform duration-300 hover:-translate-y-1",
-        "background_layer": "absolute inset-0 rounded-xl z-0",
-        "content_layer": "relative z-20 p-6 flex flex-col justify-between h-full"
-      },
-      "styling_logic": {
-        "background": "linear-gradient(${angle}deg, rgba(255,0,128,0.18), rgba(255,128,0,0.18), rgba(255,255,0,0.15), rgba(0,255,128,0.18), rgba(0,128,255,0.18), rgba(128,0,255,0.18), rgba(255,0,255,0.18)), rgba(255,255,255,0.10)",
-        "borders": "border-t border-white/60 border-b-[3px] border-black/5 border-x border-white/20",
-        "rotation_formula": "angle = index * 45"
-      },
-      "diamond_corners": {
-        "description": "Four small diamond shapes protruding from the corners of the card.",
-        "css_classes": "absolute w-4 h-4 rotate-45 z-10",
-        "positions": {
-          "top_left": "-top-2 -left-2",
-          "top_right": "-top-2 -right-2",
-          "bottom_left": "-bottom-2 -left-2",
-          "bottom_right": "-bottom-2 -right-2"
+  "colors": {
+    "dark_theme": {
+      "bg_canvas": "#07090E",
+      "bg_surface": "#0E131F",
+      "bg_card_base": "#121826",
+      "bg_card_metal": "linear-gradient(135deg, #181F30 0%, #0F1420 50%, #0A0D15 100%)",
+      "border_default": "rgba(255, 255, 255, 0.08)",
+      "border_highlight": "rgba(255, 255, 255, 0.18)",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#94A3B8",
+      "text_muted": "#64748B",
+      "accents": {
+        "ember_red": {
+          "primary": "#EF4444",
+          "gradient": "from-red-500/20 via-red-900/10 to-transparent",
+          "border": "rgba(239, 68, 68, 0.3)",
+          "badge_bg": "rgba(239, 68, 68, 0.12)"
         },
-        "styling": "Must use the EXACT same background gradient as the parent card to blend seamlessly."
+        "royal_blue": {
+          "primary": "#3B82F6",
+          "gradient": "from-blue-500/20 via-blue-900/10 to-transparent",
+          "border": "rgba(59, 130, 246, 0.3)",
+          "badge_bg": "rgba(59, 130, 246, 0.12)"
+        },
+        "emerald_green": {
+          "primary": "#10B981",
+          "gradient": "from-emerald-500/20 via-emerald-900/10 to-transparent",
+          "border": "rgba(16, 185, 129, 0.3)",
+          "badge_bg": "rgba(16, 185, 129, 0.12)"
+        },
+        "amber_gold": {
+          "primary": "#F59E0B",
+          "gradient": "from-amber-500/20 via-amber-900/10 to-transparent",
+          "border": "rgba(245, 158, 11, 0.3)",
+          "badge_bg": "rgba(245, 158, 11, 0.12)"
+        },
+        "purple_violet": {
+          "primary": "#8B5CF6",
+          "gradient": "from-purple-500/20 via-purple-900/10 to-transparent",
+          "border": "rgba(139, 92, 246, 0.3)",
+          "badge_bg": "rgba(139, 92, 246, 0.12)"
+        },
+        "teal_cyan": {
+          "primary": "#14B8A6",
+          "gradient": "from-teal-500/20 via-teal-900/10 to-transparent",
+          "border": "rgba(20, 184, 166, 0.3)",
+          "badge_bg": "rgba(20, 184, 166, 0.12)"
+        }
       }
     },
-    "GrandTotalCard": {
-      "description": "The premium summary card.",
-      "overrides": {
-        "background": "rgba(255,255,255,0.85)",
-        "border_top": "A rainbow gradient strip at the top (h-1 w-full absolute top-0 left-0 rounded-t-xl)",
-        "glass": "backdrop-blur-xl"
-      }
+    "light_theme": {
+      "bg_canvas": "#F1F5F9",
+      "bg_surface": "#FFFFFF",
+      "bg_card_base": "#F8FAFC",
+      "border_default": "#E2E8F0",
+      "text_primary": "#0F172A",
+      "text_secondary": "#475569",
+      "text_muted": "#94A3B8"
     }
   },
-  "layout_instructions": {
-    "container": "w-full max-w-7xl mx-auto p-4 md:p-8 space-y-12",
-    "grid_system": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12",
-    "mobile_adjustments": "On mobile, ensure cards stack with sufficient vertical spacing (gap-8) to allow for the protruding corners."
+  "metallic_css_texture": {
+    "brushed_metal_bg": "repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px), linear-gradient(145deg, #182032 0%, #0D121D 60%, #080B12 100%)",
+    "hover_sheen_overlay": "linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.08) 55%, transparent 80%)",
+    "silver_chrome_text": "linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 60%, #94A3B8 100%)",
+    "gold_metal_text": "linear-gradient(180deg, #FDE68A 0%, #F59E0B 60%, #B45309 100%)"
   },
-  "data_attributes": {
-    "test_id_rule": "All interactive elements and cards must have data-testid attributes (e.g., 'kpi-card-0', 'site-card-1')."
+  "card_anatomy": {
+    "home_kpi_card": {
+      "border_radius": "rounded-3xl (24px)",
+      "top_header": {
+        "left_pill": "Pill with colored status dot, e.g. '● SITEPE · OVERVIEW'",
+        "right_index": "Spaced monospace label e.g. '№ 01 / 05'"
+      },
+      "eyebrow": "Spaced uppercase accent text (e.g. 'TOTAL CHALLANS BILLEDS')",
+      "main_title_and_value": "Big bold white title and numerical value",
+      "ring_progress": "Circular SVG progress indicator showing verified/checked percentage",
+      "stat_strip": "3-cell bordered box containing key breakdown stats (e.g. Total | Entries | Unchecked)",
+      "divider": "Subtle 1px border line",
+      "footnote": "Footnote label on left + outlined chip button on right ('VERIFY NOW')",
+      "cta_button": "Full-width solid accent button with subtle shine and right arrow ('Explore Details ›')"
+    },
+    "elite_metallic_insights_card": {
+      "border_radius": "rounded-3xl (24px)",
+      "texture": "Dark brushed metal with fine hairline horizontal rules and soft ambient diagonal glow",
+      "top_header": {
+        "left_group_pill": "Dark glass pill with dot '● REVENUE GROUP'",
+        "right_index": "Mono serif index '№ 01 / 38'"
+      },
+      "branding": "Silver chrome serif 'ELITE KPI' badge + widely letter-spaced blue accent line",
+      "value_display": "Large high-contrast numerical figure",
+      "stat_strip": "High density 3-column metric breakdown with subtle borders",
+      "micro_interaction": "Hover/touch triggers a subtle diagonal sheen sweep across the metal surface"
+    }
   },
-  "implementation_steps": [
-    "1. Create a new component 'RainbowGlassCard.jsx'.",
-    "2. Implement the 'DiamondCorner' logic inside it, using absolute positioning and negative margins.",
-    "3. Create the main 'CompanyReport' page layout.",
-    "4. Map through 40 KPI items for Part A, applying the rotation formula (index * 45).",
-    "5. Create the Grand Total card section with the white background variant.",
-    "6. Ensure the global page background is transparent so the glass effect works against the app's existing background.",
-    "7. VERIFY: No box-shadows are used. The 3D effect comes from the thick bottom border."
+  "charts_and_widgets": {
+    "recharts_theme": {
+      "dark_grid": "rgba(255, 255, 255, 0.05)",
+      "dark_axis_text": "#94A3B8",
+      "dark_tooltip_bg": "#121826",
+      "dark_tooltip_border": "rgba(255, 255, 255, 0.12)"
+    },
+    "alert_bar": "Near-black surface with warning amber accent glow and interactive action link",
+    "filter_drawer": "Dark glass drawer overlay with clean segmented controls and dark input fields"
+  },
+  "layout_and_responsive": {
+    "desktop": "12-column grid layout with ample horizontal padding and clean vertical rhythm",
+    "mobile": "Single column fluid layout (390px support) with touch-friendly 44px tap targets",
+    "theme_toggle": "Pill toggle positioned conveniently at top header of Home and Company Insights"
+  },
+  "instructions_to_main_agent": [
+    "Redesign Home (/dashboard) and Company Insights (/dashboard?insights=1) according to the specs in this guideline file.",
+    "Do NOT modify any backend routes, state management logic, or existing data-testid attributes.",
+    "Ensure dark mode is applied by default on both scope pages, with the scoped Light/Dark toggle working smoothly.",
+    "Verify all 38 Company Insights cards render with the Elite brushed metal aesthetic and sheen hover effects.",
+    "Ensure responsiveness on mobile viewport (390px) and full HD desktop (1920px)."
   ]
 }
