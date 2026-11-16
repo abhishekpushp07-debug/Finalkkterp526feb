@@ -24,7 +24,7 @@ const display = (key, value, unit = null) => {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
   if (typeof value !== 'number') return typeof value === 'object' ? JSON.stringify(value) : /(^|_)(status|kind|family|type)$/.test(key) ? String(value).replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase()) : String(value);
   if (/quantity|qty/.test(key) || (unit && unit !== 'INR' && ['opening', 'opening_introduced', 'increases', 'decreases', 'closing', 'calculated_closing', 'difference'].includes(key))) return `${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
-  if (/count|days|index|periods|order|transfers$/.test(key) || ['total_staff', 'total_slips', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
+  if (/count|days|index|periods|order|transfers$/.test(key) || ['total_staff', 'total_slips', 'total_wallets', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
   if (/pct|percent|interest_rate/.test(key)) return `${value.toLocaleString('en-IN')}%`;
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 };

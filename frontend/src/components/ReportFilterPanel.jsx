@@ -76,6 +76,7 @@ export const ReportFilterPanel = ({
   selectedParty = '',
   onPartyChange,
   partyLabel = 'Party',
+  partyPlaceholder = 'All Parties',
   // Date
   showDate = true,
   dateFrom = '',
@@ -135,7 +136,7 @@ export const ReportFilterPanel = ({
                 responseKey="parties"
                 value={selectedParty}
                 onValueChange={v => onPartyChange?.(v)}
-                placeholder="All Parties"
+                placeholder={partyPlaceholder}
                 testId="report-filter-party"
               />
             </div>

@@ -1,0 +1,53 @@
+{
+  "summary": "Batch 8 Roznamcha cash reports (Z03 Site Cash Spent, Z04 Staff Cash Spent, Z05 Pending Unchecked, D06 Roznamcha/Wallet detailed) frontend test. READ-ONLY: only opened pages, applied filters, expanded cards and exported; no entry was created, checked, reversed, edited or deleted. Ran 7 Playwright sessions on the static build covering owner FU1750/9017532522, site_b_viewer 9017532603, site_a_viewer 9017532602, read_only 9017532604, desktop 1920 and mobile 390. Every expected figure from the review request matched exactly. No page errors and no error toasts. Only minor design and polish issues were found.",
+  "verified": [
+    "Home grid: rz-report-code-1..5 = Z01..Z05, each with its own description (the generic text is gone).",
+    "Z03 all-time: cash-tile-site_count shows 2 and Entries shows 20, both as plain numbers. Spent ₹546.45, Reversed -₹325.25, Net ₹221.20, Checked ₹161.10, Pending -₹15.15, Rejected ₹75.25. cash-total-sites-net_spent = ₹221.20, same as the tile. Expense columns are Date, Entry no., Site, Wallet, Category, Paid to, Purpose, Type, Reverses, Amount, Checking, Source. The source link goes to /roznamcha/ledger/<wallet>. All B8 rows are present with the right amount, site, status and Reverses number (RZ00037 / RZ00038 / RZ00041).",
+    "Z03 date filter 2026-10-01..2026-10-31: 15 rows, no B8 Mistri rows, period label updates. Site B filter: 4 rows (B6 Tempo Driver 40.25, B8 Dhaba 75.25 rejected, B8 Paise Test 0.35, Dhaba reversal -75.25). Keyword 'B8 Diesel': exactly 2 rows (150 / -150), net 0. Amount min 100: 2 rows (120.50, 150.00).",
+    "Z03 cash-export-excel downloads Site_Cash_Spent.xlsx and cash-export-pdf downloads Site_Cash_Spent.pdf, both with a 'Report exported' toast. The old export-excel-btn does not show on Z03/Z04/Z05 and does show on Z01/Z02.",
+    "Z04: the Staff filter (report-filter-party) is present. The staff table shows B8 Cash Staff / B8 Staff Wallet with 6 entries, ₹256.10 spent, -₹135.25 reversed, ₹120.85 net. Filtering by staff B8 Cash Staff + Apply leaves only his 6 rows. No F175 SiteA Wallet rows (B8 Diesel / B8 Hardware) appear.",
+    "Z05: only unchecked rows (14 entries). B8 rows are the Dhaba reversal -75.25, Hardware 40.10, Mistri 60 and Mistri reversal -60. Tiles: Pending entries 14, Spent (pending) ₹160.10, Reversed (pending) -₹175.25, Net pending -₹15.15, Sites 2, Oldest pending 2026-06-07 (shown as a date).",
+    "Z01: B8 Staff Wallet is inactive with current balance ₹0.00. Factory Cash Wallet current balance is ₹625.80. Z02 renders 12 transfers.",
+    "D06 (/reports/detailed, Roznamcha/Wallet, This FY): COUNT 20, TOTAL AMOUNT ₹221.20, same as Z03. Card titles are RZ entry numbers (RZ00036/2026-27 = B8 Tempo Wala). The subtitle shows date · site · paid-to. Reversal cards show the 'reversal' badge with negative amounts.",
+    "Wallet ledgers: B8 Staff Wallet has 8 rows, Expenses ₹120.85, Balance ₹0.00. F175 Staff Wallet has Expenses ₹20.00.",
+    "site_b_viewer Z03: only Site B rows (4 entries, net ₹40.60). Wallet shows 'Outside custody scope' for the 3 B8 Staff Wallet rows, and those rows have no source link. Export buttons are hidden because the user has no export permission. site_a_viewer and read_only see only Site A on Z03/Z04/Z05 (16 / 13 / 13 entries). Their B8 Staff Wallet name is visible, which fits that wallet's custody being Site A.",
+    "Mobile 390: Z03/Z04/Z05 show as cards (cash-mobile-sites|staff, cash-mobile-expenses, cash-mcard-*), the desktop table is hidden, and the page does not scroll sideways (scrollWidth 390).",
+    "Batch 7 salary regression: S01 has salary-report-view, salary-report-tiles, 1 salary-table and salary-export-excel. S05 has its tiles, 3 tables, salary-bridge and Excel."
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DetailedReportsPage TxnCard (D06)", "issue": "The 'rejected' checked_status chip is green, the same as 'checked', because isUnchk only tests for === 'unchecked'. Rejected should be red/rose.", "selector": "TxnCard checked_status span", "priority": "LOW"},
+      {"component": "DetailedReportsPage TxnCard expanded (D06)", "issue": "The expanded roznamcha card shows raw UUIDs (ROZNAMCHA ENTRY ID, WALLET ID). Add roznamcha_entry_id and wallet_id to SKIP_KEYS.", "selector": "TxnCard expanded fields", "priority": "LOW"},
+      {"component": "Z01/Z02 old SourcePositionReport summary", "issue": "'Total Wallets' is formatted as currency (₹6.00) instead of the count 6. This is the old view and existed before this batch.", "selector": "source-position-report summary", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Z03/Z04/Z05 desktop 1920", "issues": ["The report shell is only about 810px wide, so the expenses table needs a sideways scroll. Amount, Checking and Source are off-screen at first view (the table is cut after the Reverses column). Consider a wider shell for these reports or a sticky Amount column."]},
+      {"screen": "Roznamcha report detail header", "issues": ["The report name and a back button appear twice: once in the ReportShell header and again in the inner violet FloatCard. One of them is redundant."]},
+      {"screen": "Roznamcha home grid", "issues": ["The Z01..Z05 code labels are 9px #94a3b8 monospace on pastel cards. Contrast is very low and they are hard to read."]},
+      {"screen": "Z04 filter panel", "issues": ["The Staff dropdown placeholder says 'All Parties'; it should say 'All Staff'."]},
+      {"screen": "Report filter panels / wallet ledger", "issues": ["They use the browser's native date picker (input type=date) instead of the shadcn calendar. This existed before this batch."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW: TxnCard should show a red/rose chip for checked_status 'rejected'.",
+    "LOW: hide roznamcha_entry_id and wallet_id UUIDs in the expanded D06 card (SKIP_KEYS).",
+    "LOW: widen the report shell for Z03–Z05 or make the Amount column visible without a sideways scroll on desktop.",
+    "LOW: remove the duplicate title / back button on the Roznamcha report detail page.",
+    "LOW: change the Z04 staff placeholder from 'All Parties' to 'All Staff', and show the Z01/Z02 'Total Wallets' as a count, not currency."
+  ],
+  "critical_code_review_comments": [
+    "RoznamchaReportsPage keeps filters (dates, sites, keyword, amount) when switching between Z reports. That is acceptable, but staff_id stays set after leaving Z04. It is only sent for Z04, so it is harmless.",
+    "SectionReportView passes summary only to the first table. The expenses footer uses 'sum' of the rows, which matched the tile values in every test.",
+    "The SectionReportView refactor is clean, and SalaryReportView reuses it without regressions."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only per request)", "frontend": "100% of requested flows (12/12); only minor polish issues"},
+  "test_credentials": "From /app/memory/test_credentials.md: FU1750 owner 9017532522, site_a_viewer 9017532602, site_b_viewer 9017532603, read_only 9017532604 (no password).",
+  "seed_data_creation": "None. Read-only test; FU1750 data untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Batch 8 UI is verified. Report detail Back: use '[data-testid=report-back-btn]' with .last (there are 2). Site MultiSelect: click '[data-testid=report-filter-site] button' first, click the label text, then 'Done'. Staff ServerSelect: '[data-testid=report-filter-party-trigger]', then '[data-testid^=report-filter-party-option-]'. Advanced filters: 'advanced-filters-toggle', placeholders 'Min'/'Max'/'Search...', and its own 'Apply' button. The D06 card is detailed-card-roznamcha (default This FY covers all FU1750 roznamcha data)."
+}

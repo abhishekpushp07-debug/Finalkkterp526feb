@@ -120,7 +120,7 @@ const INV_TXN_TYPES    = [
 ];
 
 /* ─────────── Skip fields when rendering card detail ─────────── */
-const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of','office_site_name']);
+const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of','office_site_name','roznamcha_entry_id','wallet_id','reverses_expense_id','reversal_id','reverses_entry_id']);
 const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system','declared_commission','over_received_amount','amount_received','advance_recovered_on_slip','selected_site_share']);
 
 const fieldValue = (k, v, card) => {
@@ -149,6 +149,7 @@ const TxnCard = ({ card, reportId }) => {
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
   const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
+  const isRejected = card.checked_status === 'rejected';
 
   return (
     <div style={{ borderRadius:14, background:'#fff', borderLeft:`4px solid ${pal.accent}`, border:`1px solid rgba(${pal.shadow},0.12)`, borderLeft:`4px solid ${pal.accent}`, boxShadow:`0 2px 8px rgba(${pal.shadow},0.07)`, overflow:'hidden', transition:'box-shadow 0.15s' }}
@@ -175,7 +176,7 @@ const TxnCard = ({ card, reportId }) => {
           <div style={{ textAlign:'right' }}>
             <p style={{ fontSize:14,fontWeight:900,color:pal.accent,margin:0 }}>{typeof amount==='number'?formatCurrency(amount):amount||'—'}</p>
             {card.checked_status && (
-              <span style={{ fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:20,background:isUnchk?'rgba(217,119,6,0.1)':'rgba(5,150,105,0.1)',color:isUnchk?'#d97706':'#059669' }}>{card.checked_status}</span>
+              <span style={{ fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:20,background:isRejected?'rgba(225,29,72,0.1)':isUnchk?'rgba(217,119,6,0.1)':'rgba(5,150,105,0.1)',color:isRejected?'#e11d48':isUnchk?'#d97706':'#059669' }}>{card.checked_status}</span>
             )}
           </div>
           {exp ? <ChevronUp style={{ width:13,height:13,color:'#94a3b8' }}/> : <ChevronRight style={{ width:13,height:13,color:'#94a3b8' }}/>}

@@ -5,7 +5,7 @@ import { CASH_REPORT_VIEWS } from '../components/wallet/cashReportConfig';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
-  BookOpen, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText
+  BookOpen, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
@@ -123,25 +123,12 @@ const RoznamchaReportsPage = () => {
 
   if (activeReport) {
     return (
-      <ReportShell inset title={activeReport.name} palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-report-detail" icon={BookOpen}>
-        <FloatCard bg="linear-gradient(145deg,#f5f3ff,#ede9fe)" accent={PAL.accent} shadow={PAL.shadow}>
-          <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <button onClick={goBack} style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', cursor: 'pointer' }} data-testid="report-back-btn"><ArrowLeft style={{ width: 15, height: 15, color: '#64748b' }} /></button>
-              <div style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg,${PAL.accent},rgba(${PAL.shadow},0.7))`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><BookOpen style={{ width: 18, height: 18, color: '#fff' }} /></div>
-              <div>
-                <h2 data-testid="cash-report-subheading" style={{ fontSize: 16, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeReport.name}</h2>
-                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{activeReport.description}</p>
-              </div>
-            </div>
-            {reportData && !cashView && (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
-                <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
-              </div>
-            )}
-          </div>
-        </FloatCard>
+      <ReportShell inset wide={!!cashView} title={<span data-testid="cash-report-subheading">{activeReport.name}</span>} subtitle={activeReport.description}
+        onBack={goBack} palette={PALETTE[1]} breadcrumbs={['Reports', 'Roznamcha Reports']} testId="roznamcha-report-detail" icon={BookOpen}
+        actions={reportData && !cashView && <>
+          <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
+          <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
+        </>}>
         {/* ReportFilterPanel — Site + Date only (Roznamcha = internal cash, no party) */}
         <ReportFilterPanel
           sites={(sites || [])}
@@ -150,6 +137,7 @@ const RoznamchaReportsPage = () => {
           showParty={activeReport.code === 'Z04'}
           partyParams={{ limit: 80, party_type: 'staff' }}
           partyLabel="Staff"
+          partyPlaceholder="All Staff"
           selectedParty={filters.staff_id}
           onPartyChange={v => setFilters(f => ({...f, staff_id: v || ''}))}
           showDate={true}
