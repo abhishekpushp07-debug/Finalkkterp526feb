@@ -10,6 +10,9 @@ from report_row_filters import matches
 
 
 async def wallet_view(view, user, filters):
+    if view in ("site-expenses", "staff-expenses", "pending-expenses"):
+        from cash_spent_views import cash_spent_view
+        return await cash_spent_view(view, user, filters)
     start = filters.get("date_from")
     end, previous = period_bounds(start, filters.get("date_to"))
     scope = scoped(user, filters.get("site_ids"))
@@ -94,28 +97,6 @@ async def wallet_view(view, user, filters):
         data = [r for r in data if matches(r, filters, "transfer_amount", ("wallet", "counterparty"))]
         summary.update(transfer_count=len(data), total_transferred=money(sum(r["transfer_amount"] for r in data)),
             scoped_cash_change=money(sum(r["scoped_cash_change"] for r in data)))
-    elif view in ("site-expenses", "staff-expenses", "pending-expenses"):
-        q = {**scope, "$expr": {"$and": [
-            {"$lte": [{"$ifNull": ["$entry_date", "$expense_date"]}, end]},
-            {"$gte": [{"$ifNull": ["$entry_date", "$expense_date"]}, start or "0001-01-01"]}]}}
-        if view == "pending-expenses":
-            q["checked_status"] = "unchecked"
-        if filters.get("categories"):
-            q["category"] = {"$in": ids(filters["categories"])}
-        if staff or filters.get("wallet_type"):
-            q["wallet_id"] = {"$in": list(chosen)}
-        expenses = await complete("roznamcha_expenses", q)
-        expense_wallets = {w["id"]: w for w in await complete("roznamcha_wallets", {"company_id": user["company_id"],
-            "id": {"$in": list({e["wallet_id"] for e in expenses})}})} if expenses else {}
-        if view == "staff-expenses":
-            expenses = [e for e in expenses if expense_wallets.get(e["wallet_id"], {}).get("wallet_type") == "STAFF"]
-        sources = [{"source_id": e["wallet_id"] if e["wallet_id"] in visible else None, "source_type": "wallet", "expense_id": e["id"],
-            "date": e.get("entry_date") or e.get("expense_date"), "wallet": visible.get(e["wallet_id"], {}).get("name", "Outside custody scope"),
-            "site_id": e.get("site_id"), "site": e.get("site_name", "Unallocated"), "category": e.get("category"),
-            "amount": e["amount"], "checked_status": e.get("checked_status")} for e in expenses]
-        sources = [r for r in sources if matches(r, filters, "amount", ("wallet", "site", "category"))]
-        data = sources
-        summary.update(total_expenses=len(sources), total_spent=money(sum(e["amount"] for e in sources)))
     result = report("Cash " + view.replace("-", " ").title(), start, end, summary,
         basis="Dated opening + credits − debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.",
         breakdown=data, sources=sources, reconciliation=proofs, missing_history=missing)

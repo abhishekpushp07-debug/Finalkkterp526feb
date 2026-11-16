@@ -371,12 +371,17 @@ async def detailed_roznamcha(
         all_docs = [d for d in all_docs if dr(d)]
     if amount_min is not None: all_docs = [d for d in all_docs if (d.get("amount",0) or 0) >= amount_min]
     if amount_max is not None: all_docs = [d for d in all_docs if (d.get("amount",0) or 0) <= amount_max]
-    if keyword: all_docs = [d for d in all_docs if keyword.lower() in str(d.get("paid_to","")).lower() or keyword.lower() in str(d.get("category","")).lower()]
+    if keyword: all_docs = [d for d in all_docs if keyword.lower() in " ".join(str(d.get(k) or "") for k in ("paid_to", "category", "purpose")).lower()]
     all_docs.sort(key=lambda d: d.get("entry_date") or d.get("expense_date",""), reverse=True)
     total = len(all_docs)
     site_map = await build_site_map(cid)
     docs = all_docs[(page-1)*limit : page*limit]
-    for d in docs: d["site_name"] = site_map.get(d.get("site_id",""), "—")
+    entry_nos = {e["id"]: e.get("entry_no") for e in await db.roznamcha_entries.find(
+        {"company_id": cid, "id": {"$in": [d.get("roznamcha_entry_id") for d in docs]}}, {"_id": 0, "id": 1, "entry_no": 1}).to_list(None)}
+    for d in docs:
+        d["site_name"] = site_map.get(d.get("site_id",""), "—")
+        d["entry_no"] = entry_nos.get(d.get("roznamcha_entry_id"))
+        d["kind"] = "reversal" if d.get("reverses_expense_id") else "expense"
     return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
             "summary": {"total_amount": round(sum(d.get("amount",0) for d in all_docs),2), "count": total}}
 

@@ -103,7 +103,7 @@ export const ReportHomeGrid = ({ reports = [], onSelect, testIdPrefix = 'report'
           onClick={() => onSelect(rpt)} data-testid={`${testIdPrefix}-card-${rpt.id}`}>
           <div style={{ padding: '14px 16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 9, fontFamily: 'monospace', color: '#94a3b8' }}>#{rpt.id}</span>
+              <span style={{ fontSize: 9, fontFamily: 'monospace', color: '#94a3b8' }} data-testid={`${testIdPrefix}-code-${rpt.id}`}>{rpt.code || `#${rpt.id}`}</span>
               <ChevronRight style={{ width: 14, height: 14, color: pal.accent }} />
             </div>
             <h3 style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: '0 0 4px' }}>{rpt.name}</h3>

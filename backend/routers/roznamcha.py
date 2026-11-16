@@ -509,6 +509,8 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
     )
     if r.matched_count == 0:
         raise HTTPException(status_code=404, detail="Expense not found")
+    await create_audit_log(cid, "roznamcha_expense", expense_id, status, user["id"], user["name"],
+                           before_data={"checked_status": entry.get("checked_status")}, after_data={"checked_status": status})
     return {"message": f"Expense {status}"}
 
 

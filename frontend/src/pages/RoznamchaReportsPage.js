@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { CASH_REPORT_VIEWS } from '../components/wallet/cashReportConfig';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
 import {
@@ -79,7 +81,8 @@ const RoznamchaReportsPage = () => {
   const [activeReport, setActiveReport] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [] });
+  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [], staff_id: '', amount_min: '', amount_max: '', keyword: '' });
+  const cashView = activeReport && CASH_REPORT_VIEWS[activeReport.code];
 
   useEffect(() => {
     api.get('/api/roznamcha-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load catalog'));
@@ -93,6 +96,8 @@ const RoznamchaReportsPage = () => {
       if (filters.date_from) params.date_from = filters.date_from;
       if (filters.date_to) params.date_to = filters.date_to;
       if (filters.site_ids_arr.length) params.site_ids = filters.site_ids_arr.join(',');
+      if (rpt.code === 'Z04' && filters.staff_id) params.staff_ids = filters.staff_id;
+      ['amount_min', 'amount_max', 'keyword'].forEach(k => { if (filters[k] !== '') params[k] = filters[k]; });
       const res = await api.get(`/api/roznamcha-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch { toast.error('Failed to load report'); }
@@ -129,7 +134,7 @@ const RoznamchaReportsPage = () => {
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{activeReport.description}</p>
               </div>
             </div>
-            {reportData && (
+            {reportData && !cashView && (
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}><FileSpreadsheet style={{ width: 13, height: 13 }} />Excel</button>
                 <button onClick={() => handleExport('pdf')} data-testid="export-pdf-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.25)' }}><FileText style={{ width: 13, height: 13 }} />PDF</button>
@@ -142,7 +147,11 @@ const RoznamchaReportsPage = () => {
           sites={(sites || [])}
           selectedSites={filters.site_ids_arr}
           onSitesChange={v => setFilters(f => ({...f, site_ids_arr: v}))}
-          showParty={false}
+          showParty={activeReport.code === 'Z04'}
+          partyParams={{ limit: 80, party_type: 'staff' }}
+          partyLabel="Staff"
+          selectedParty={filters.staff_id}
+          onPartyChange={v => setFilters(f => ({...f, staff_id: v || ''}))}
           showDate={true}
           dateFrom={filters.date_from}
           dateTo={filters.date_to}
@@ -158,7 +167,7 @@ const RoznamchaReportsPage = () => {
           : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
             <div style={{ padding: '16px' }} data-testid="report-content">
-              {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+              {cashView && reportData.sections ? <SectionReportView key={JSON.stringify(reportData.period) + activeReport.id} view={cashView} data={reportData} prefix="cash" /> : reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
             </div>
           </FloatCard>
         ) : null}

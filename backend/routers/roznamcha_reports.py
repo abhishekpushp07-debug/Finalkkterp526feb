@@ -39,7 +39,10 @@ async def pending_expenses(query=Depends(filters), user=Depends(get_current_user
 
 @router.get("/catalog")
 async def catalog(user=Depends(get_current_user)):
-    names = [("wallet-balances", "Wallet Balances"), ("transfers-summary", "Transfers Summary"),
-        ("site-expenses", "Site Cash Spent"), ("staff-expenses", "Staff Cash Spent"), ("pending-expenses", "Pending Unchecked")]
+    names = [("wallet-balances", "Z01", "Wallet Balances", "Dated opening, cash in, cash out and closing of every wallet"),
+        ("transfers-summary", "Z02", "Transfers Summary", "Cash moved between wallets — custody only, never an expense"),
+        ("site-expenses", "Z03", "Site Cash Spent", "Wallet cash spent on each site, with reversals and checking status"),
+        ("staff-expenses", "Z04", "Staff Cash Spent", "Cash each staff member spent from their own wallet"),
+        ("pending-expenses", "Z05", "Pending Unchecked", "Wallet expenses still waiting to be checked")]
     return {"total_reports": len(names), "section_name": "Roznamcha", "reports": [
-        {"id": i + 1, "endpoint": "/" + key, "name": name, "description": "Dated cash and source reconciliation"} for i, (key, name) in enumerate(names)]}
+        {"id": i + 1, "code": code, "endpoint": "/" + key, "name": name, "description": text} for i, (key, code, name, text) in enumerate(names)]}

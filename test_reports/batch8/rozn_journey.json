@@ -1,0 +1,1075 @@
+{
+ "company": "FU1750",
+ "started_at": "2026-11-16T21:10:33.638513+00:00",
+ "ids": {
+  "party": "cac498ac-09f5-4e43-a297-3c630a3f5903",
+  "staff_wallet": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+  "e1": "4825cd0f-f25e-48ca-81e7-adec3819e9c0",
+  "e2": "41b15d7f-91e7-45fa-b992-d855fba39440",
+  "e3": "b0173e42-e4b9-42e9-aa2e-5d631c6bebf8",
+  "e6": "feac4277-9abc-4b39-b259-eb62a932764e",
+  "e4": "e3116620-dc93-4dd3-9511-0c49a448cd3a",
+  "e5": "871b7a31-bf39-4bf9-935f-f9f28f29de4e",
+  "r3": "4cc0c16a-7d66-5518-b10f-e237d5a6cd92",
+  "r2": "365cc61d-3389-5e1c-a589-ce2bc8020e16",
+  "r5": "3c6307e3-829c-50b5-a2f3-8598bb8fbeee"
+ },
+ "operations": {
+  "staff_party": {
+   "op_key": "staff_party",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "staff",
+    "name": "B8 Cash Staff",
+    "code": "B8CASH",
+    "phone": "9017599801",
+    "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "a6af14231a32b75af11b446ad0bbd628db87038180b5b51051fde3780b652b88",
+   "idempotency_key": "acf0bcb296ac5b2e313158930fa32110f2170d4d61b91af01fec7a7bb1655abb",
+   "attempts": [
+    "2026-11-16T21:10:43.173739+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "cac498ac-09f5-4e43-a297-3c630a3f5903",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "staff",
+     "name": "B8 Cash Staff",
+     "name_lower": "b8 cash staff",
+     "code": "B8CASH",
+     "phone": "9017599801",
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-16T21:10:43.281729+00:00",
+     "updated_at": "2026-11-16T21:10:43.281737+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:43.325129+00:00"
+  },
+  "staff_wallet": {
+   "op_key": "staff_wallet",
+   "method": "POST",
+   "path": "/api/roznamcha/wallets",
+   "request": {
+    "wallet_type": "STAFF",
+    "owner_id": "cac498ac-09f5-4e43-a297-3c630a3f5903",
+    "name": "B8 Staff Wallet",
+    "opening_balance": 0,
+    "opening_date": "2026-10-01"
+   },
+   "payload_hash": "0cfb584145cd84f2c1c7fce185afb3ef04b5dfc7abc7a4ec6108981e039018a4",
+   "idempotency_key": "c3754400a4df07c4581cc1b2471ac04c672cd08f27336b2bc9e8b4ea043f644b",
+   "attempts": [
+    "2026-11-16T21:10:43.325456+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Wallet created",
+    "wallet": {
+     "id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "wallet_type": "STAFF",
+     "owner_id": "cac498ac-09f5-4e43-a297-3c630a3f5903",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "opening_date": "2026-10-01",
+     "name": "B8 Staff Wallet",
+     "owner_name": "B8 Cash Staff",
+     "currency": "INR",
+     "opening_balance": 0.0,
+     "current_balance": 0.0,
+     "active": true,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-16T21:10:43.373211+00:00",
+     "updated_at": "2026-11-16T21:10:43.373215+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:43.421805+00:00"
+  },
+  "t1_factory_to_staff": {
+   "op_key": "t1_factory_to_staff",
+   "method": "POST",
+   "path": "/api/roznamcha/transfer",
+   "request": {
+    "from_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+    "to_wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "amount": 300,
+    "entry_date": "2026-10-02",
+    "narration": "B8 imprest to staff"
+   },
+   "payload_hash": "7d25231ab4f46769296b171f857a5eb96f3d5b523209dce1c98e625705629387",
+   "idempotency_key": "83a79ea029fb046a6eeb9982b96237288889bfc4784cc7fa8b6ddd046451b80e",
+   "attempts": [
+    "2026-11-16T21:10:43.422137+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer successful",
+    "transfer_id": "10c1501a-9ace-4c70-bc84-1ffb36150094",
+    "source_balance": 486.75,
+    "destination_balance": 300.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:43.691833+00:00"
+  },
+  "t2_factory_to_site_a": {
+   "op_key": "t2_factory_to_site_a",
+   "method": "POST",
+   "path": "/api/roznamcha/transfer",
+   "request": {
+    "from_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+    "to_wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 200,
+    "entry_date": "2026-10-02",
+    "narration": "B8 imprest to Site A"
+   },
+   "payload_hash": "dec249192f961eee90c936951fa948de439578e2b14c92167686795e81115cf6",
+   "idempotency_key": "33e185625c151fe7436c70f5d9190b2260a6b165d1eecc6e7e49a075cae5ac74",
+   "attempts": [
+    "2026-11-16T21:10:43.692164+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer successful",
+    "transfer_id": "14df2261-dc76-4614-8886-426af01198a0",
+    "source_balance": 286.75,
+    "destination_balance": 220.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:43.809240+00:00"
+  },
+  "e1_staff_transport_a": {
+   "op_key": "e1_staff_transport_a",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "amount": 120.5,
+    "entry_date": "2026-10-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "B8 Tempo Wala",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Transport",
+    "purpose": "Shuttering shifting",
+    "payment_mode": "cash",
+    "remarks": "B8 Shuttering shifting",
+    "bill_ref": "B8-T1",
+    "challan_ref": ""
+   },
+   "payload_hash": "ed985ee105d2b0b280b42c2156e54d0f37be377c10ad06e098b5cc65a7357926",
+   "idempotency_key": "23ecdd1697f3d4f43bd4f80ac332d306631a6e8daa9017e40e75df88b3f1fe1d",
+   "attempts": [
+    "2026-11-16T21:10:43.809608+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense recorded",
+    "expense_id": "4825cd0f-f25e-48ca-81e7-adec3819e9c0",
+    "wallet_balance": 179.5
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:43.914400+00:00"
+  },
+  "e2_staff_food_b": {
+   "op_key": "e2_staff_food_b",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "amount": 75.25,
+    "entry_date": "2026-10-04",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "paid_to_name": "B8 Dhaba",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Food",
+    "purpose": "Labour lunch",
+    "payment_mode": "cash",
+    "remarks": "B8 Labour lunch",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "78304840b1b07484ae063ea2a7ed80ce6426a75e26c83a239171840dd324db99",
+   "idempotency_key": "224fe8cbe99cb811d750853a32eb464050a087c6b751593979c1bc2e03a8eada",
+   "attempts": [
+    "2026-11-16T21:10:43.914820+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense recorded",
+    "expense_id": "41b15d7f-91e7-45fa-b992-d855fba39440",
+    "wallet_balance": 104.25
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.043135+00:00"
+  },
+  "e3_site_a_fuel": {
+   "op_key": "e3_site_a_fuel",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 150,
+    "entry_date": "2026-10-05",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "B8 Diesel Pump",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Fuel",
+    "purpose": "Mixer diesel",
+    "payment_mode": "cash",
+    "remarks": "B8 Mixer diesel",
+    "bill_ref": "B8-D1",
+    "challan_ref": ""
+   },
+   "payload_hash": "1c31fdf0d7cc9dcfa432f46dcee64e68656f7d744c44496ccc805b701a9607a2",
+   "idempotency_key": "1985963159004b7853d6bfe11c4ff19cd48a8b54a38df81438ca18c7e822db48",
+   "attempts": [
+    "2026-11-16T21:10:44.043542+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense recorded",
+    "expense_id": "b0173e42-e4b9-42e9-aa2e-5d631c6bebf8",
+    "wallet_balance": 70.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.160640+00:00"
+  },
+  "e6_staff_paise_b": {
+   "op_key": "e6_staff_paise_b",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "amount": 0.35,
+    "entry_date": "2026-10-15",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "paid_to_name": "B8 Paise Test",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Miscellaneous",
+    "purpose": "Paise check",
+    "payment_mode": "cash",
+    "remarks": "B8 Paise check",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "821b87626c6f4f8695b34b76a8de0554303c7dc72feb504f4097fba81f65f058",
+   "idempotency_key": "ce4c13485ad02d1813b73dd4fb2ae2179a0022fd74c780941cfb8e3d326ee7f5",
+   "attempts": [
+    "2026-11-16T21:10:44.161080+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense recorded",
+    "expense_id": "feac4277-9abc-4b39-b259-eb62a932764e",
+    "wallet_balance": 103.9
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.379438+00:00"
+  },
+  "e4_site_a_tools_month_end": {
+   "op_key": "e4_site_a_tools_month_end",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 40.1,
+    "entry_date": "2026-10-31",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "B8 Hardware",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Tools",
+    "purpose": "Binding wire",
+    "payment_mode": "cash",
+    "remarks": "B8 Binding wire",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "764d2698bfcc667018bb8a9bf5f9673521a283feb2baed794930847ad16ae60d",
+   "idempotency_key": "46b92aa73d797c7850d485dcf632cbe85562c077ff68675ac71cfcf02266da08",
+   "attempts": [
+    "2026-11-16T21:10:44.379912+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense recorded",
+    "expense_id": "e3116620-dc93-4dd3-9511-0c49a448cd3a",
+    "wallet_balance": 29.9
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.476063+00:00"
+  },
+  "e5_staff_repair_next_month": {
+   "op_key": "e5_staff_repair_next_month",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "amount": 60,
+    "entry_date": "2026-11-01",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "B8 Mistri",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Repair",
+    "purpose": "Pump repair",
+    "payment_mode": "cash",
+    "remarks": "B8 Pump repair",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "2c82a2834506c38934d522b532d305eec19df258567a8d9dc5796e0fc4c8a74e",
+   "idempotency_key": "9c3ae7f6990c899d6f1cf5a0d5fea1e5d9e98fdd75d66f1f2b53fdd1877f0cae",
+   "attempts": [
+    "2026-11-16T21:10:44.476533+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense recorded",
+    "expense_id": "871b7a31-bf39-4bf9-935f-f9f28f29de4e",
+    "wallet_balance": 43.9
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.582308+00:00"
+  },
+  "c_e1_checked": {
+   "op_key": "c_e1_checked",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/4825cd0f-f25e-48ca-81e7-adec3819e9c0/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "712ce4cec320b9116fa4ea5713d67bee95aaa080314cdcd4eb0331e66ae74ad0",
+   "attempts": [
+    "2026-11-16T21:10:44.582831+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense checked"
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.673877+00:00"
+  },
+  "c_e2_rejected": {
+   "op_key": "c_e2_rejected",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/41b15d7f-91e7-45fa-b992-d855fba39440/check?status=rejected",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "db3cbaf679a6b71283996613bde9db65931b0b9d5354088ac449963b4b84c244",
+   "attempts": [
+    "2026-11-16T21:10:44.674350+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense rejected"
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.762138+00:00"
+  },
+  "c_e3_checked": {
+   "op_key": "c_e3_checked",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/b0173e42-e4b9-42e9-aa2e-5d631c6bebf8/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "24561c192ef11ee760bda4a928371461bba2f679e17e20967e6147e3b522b0a7",
+   "attempts": [
+    "2026-11-16T21:10:44.762650+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense checked"
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.868564+00:00"
+  },
+  "c_e6_checked": {
+   "op_key": "c_e6_checked",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/feac4277-9abc-4b39-b259-eb62a932764e/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "ebd7cb1f03fa57e07a6b098e0f9c1e117cae2908fba4fb609f3d5f62304c3e61",
+   "attempts": [
+    "2026-11-16T21:10:44.869096+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense checked"
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:44.965679+00:00"
+  },
+  "r3_reverse_checked_fuel": {
+   "op_key": "r3_reverse_checked_fuel",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/b0173e42-e4b9-42e9-aa2e-5d631c6bebf8",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-10-06",
+    "reason": "B8 diesel bill entered twice"
+   },
+   "payload_hash": "31c99e3f7ff8ec57b41655b779655e7f7fcd9b3a0bbb225699c31cac7f7b0b5c",
+   "idempotency_key": "b585d77f587fde4ef22475aa23a45537020d268395604b1e5d327f5aeeb31268",
+   "attempts": [
+    "2026-11-16T21:10:44.966202+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Cash expense reversed with linked cash and cost contra entries; original retained",
+    "result": {
+     "message": "Cash expense reversed with linked cash and cost contra entries; original retained",
+     "reversal": {
+      "id": "4cc0c16a-7d66-5518-b10f-e237d5a6cd92",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "source": "roznamcha",
+      "roznamcha_entry_id": "5d30b2ce-7321-5105-b067-d6f02cc51a17",
+      "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+      "wallet_name": "F175 SiteA Wallet",
+      "expense_date": "2026-10-06",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "site_name": "Full175 Site A",
+      "amount": -150.0,
+      "paid_to": "B8 Diesel Pump",
+      "party_id": null,
+      "party_type": "other",
+      "category": "Fuel",
+      "purpose": "Mixer diesel",
+      "payment_mode": "cash",
+      "bill_ref": "B8-D1",
+      "challan_ref": "",
+      "remarks": "B8 diesel bill entered twice",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_by_name": "Full175 Owner",
+      "created_at": "2026-11-16T21:10:45.020239+00:00",
+      "updated_at": "2026-11-16T21:10:45.020239+00:00",
+      "entry_date": "2026-10-06",
+      "reverses_expense_id": "b0173e42-e4b9-42e9-aa2e-5d631c6bebf8"
+     },
+     "cash_entry_id": "5d30b2ce-7321-5105-b067-d6f02cc51a17",
+     "wallet_balance": 179.9
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.087815+00:00"
+  },
+  "c_r3_checked": {
+   "op_key": "c_r3_checked",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/4cc0c16a-7d66-5518-b10f-e237d5a6cd92/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "82af1bce231245d04eecfe5ee19d73420eb49d3b36d0486f716c69ef0ff5f75f",
+   "attempts": [
+    "2026-11-16T21:10:45.088393+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Expense checked"
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.176532+00:00"
+  },
+  "r2_reverse_rejected_food": {
+   "op_key": "r2_reverse_rejected_food",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/41b15d7f-91e7-45fa-b992-d855fba39440",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-10-20",
+    "reason": "B8 rejected lunch bill refunded by dhaba"
+   },
+   "payload_hash": "5c48dcf66424b90931c8ceaeb5a4b9c265e79e831db07f70c0b0b8f775951985",
+   "idempotency_key": "db4175f46ffc840b6810c999b781d50795f5e93eb289f64dca867c9414684307",
+   "attempts": [
+    "2026-11-16T21:10:45.177143+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Cash expense reversed with linked cash and cost contra entries; original retained",
+    "result": {
+     "message": "Cash expense reversed with linked cash and cost contra entries; original retained",
+     "reversal": {
+      "id": "365cc61d-3389-5e1c-a589-ce2bc8020e16",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "source": "roznamcha",
+      "roznamcha_entry_id": "787a2ec7-262b-57cc-964c-552e965d5c07",
+      "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+      "wallet_name": "B8 Staff Wallet",
+      "expense_date": "2026-10-20",
+      "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+      "site_name": "Full175 Site B",
+      "amount": -75.25,
+      "paid_to": "B8 Dhaba",
+      "party_id": null,
+      "party_type": "other",
+      "category": "Food",
+      "purpose": "Labour lunch",
+      "payment_mode": "cash",
+      "bill_ref": "",
+      "challan_ref": "",
+      "remarks": "B8 rejected lunch bill refunded by dhaba",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_by_name": "Full175 Owner",
+      "created_at": "2026-11-16T21:10:45.247651+00:00",
+      "updated_at": "2026-11-16T21:10:45.247651+00:00",
+      "entry_date": "2026-10-20",
+      "reverses_expense_id": "41b15d7f-91e7-45fa-b992-d855fba39440"
+     },
+     "cash_entry_id": "787a2ec7-262b-57cc-964c-552e965d5c07",
+     "wallet_balance": 119.15
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.313763+00:00"
+  },
+  "r5_reverse_unchecked_repair": {
+   "op_key": "r5_reverse_unchecked_repair",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/871b7a31-bf39-4bf9-935f-f9f28f29de4e",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-11-02",
+    "reason": "B8 pump repair done under warranty"
+   },
+   "payload_hash": "5c4b86cab4d570414fbe660b935444beb3f630b3a9e4d203d17a463982dce302",
+   "idempotency_key": "35237ad5363799a4af01f83a62f555ad9d91ce5cb1698ba531d43c9eb204b152",
+   "attempts": [
+    "2026-11-16T21:10:45.314355+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Cash expense reversed with linked cash and cost contra entries; original retained",
+    "result": {
+     "message": "Cash expense reversed with linked cash and cost contra entries; original retained",
+     "reversal": {
+      "id": "3c6307e3-829c-50b5-a2f3-8598bb8fbeee",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "source": "roznamcha",
+      "roznamcha_entry_id": "8bd424a5-b1a5-5a4b-b6ea-fe39b6672a16",
+      "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+      "wallet_name": "B8 Staff Wallet",
+      "expense_date": "2026-11-02",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "site_name": "Full175 Site A",
+      "amount": -60.0,
+      "paid_to": "B8 Mistri",
+      "party_id": null,
+      "party_type": "other",
+      "category": "Repair",
+      "purpose": "Pump repair",
+      "payment_mode": "cash",
+      "bill_ref": "",
+      "challan_ref": "",
+      "remarks": "B8 pump repair done under warranty",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_by_name": "Full175 Owner",
+      "created_at": "2026-11-16T21:10:45.369632+00:00",
+      "updated_at": "2026-11-16T21:10:45.369632+00:00",
+      "entry_date": "2026-11-02",
+      "reverses_expense_id": "871b7a31-bf39-4bf9-935f-f9f28f29de4e"
+     },
+     "cash_entry_id": "8bd424a5-b1a5-5a4b-b6ea-fe39b6672a16",
+     "wallet_balance": 179.15
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.428646+00:00"
+  },
+  "t3_staff_return_factory": {
+   "op_key": "t3_staff_return_factory",
+   "method": "POST",
+   "path": "/api/roznamcha/transfer",
+   "request": {
+    "from_wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "to_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+    "amount": 179.15,
+    "entry_date": "2026-11-03",
+    "narration": "B8 staff returns remaining cash"
+   },
+   "payload_hash": "07d7ee8235f002e7e7bc7c6dc9c5dbe775ac01828e8e90e890db9b6001faa20f",
+   "idempotency_key": "ed4fa3d1693163d51f97b36558e54a3bb6c9471eb691427292fa1c106716f95e",
+   "attempts": [
+    "2026-11-16T21:10:45.429335+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer successful",
+    "transfer_id": "f1a8ba74-5b6e-4207-9215-e9b2ef0a503a",
+    "source_balance": 0.0,
+    "destination_balance": 465.9
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.532886+00:00"
+  },
+  "t4_site_a_return_factory": {
+   "op_key": "t4_site_a_return_factory",
+   "method": "POST",
+   "path": "/api/roznamcha/transfer",
+   "request": {
+    "from_wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "to_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+    "amount": 159.9,
+    "entry_date": "2026-11-03",
+    "narration": "B8 Site A returns unused imprest"
+   },
+   "payload_hash": "3a7ad2bd4e00f1082dc69f54f4b5f7be51ac8335baf85ad6be28e1fa915ea59c",
+   "idempotency_key": "b793025a63a32328878972dba4f8eae95abbc50a104e7d239fc970d09b40fe01",
+   "attempts": [
+    "2026-11-16T21:10:45.533556+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer successful",
+    "transfer_id": "1e604761-2237-494c-8301-f77d98fa87f8",
+    "source_balance": 20.0,
+    "destination_balance": 625.8
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.638723+00:00"
+  },
+  "staff_wallet_close": {
+   "op_key": "staff_wallet_close",
+   "method": "PUT",
+   "path": "/api/roznamcha/wallets/7cb7c438-6069-4983-bbc3-5369f119d41b/toggle",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "ca997421340e8856e2e272228c2c20590a7f2c4ecc229ecd2b32f9c4f1f04c24",
+   "attempts": [
+    "2026-11-16T21:10:45.639392+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Wallet deactivated"
+   },
+   "status": "success",
+   "finished_at": "2026-11-16T21:10:45.727370+00:00"
+  },
+  "p_more_than_wallet": {
+   "op_key": "p_more_than_wallet",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 5000,
+    "entry_date": "2026-10-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe overspend",
+    "payment_mode": "cash",
+    "remarks": "B8 probe overspend",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "7e267d4bc216d8f6c99fc2667f3eee10d4fe2ad9a829abc355d4801c4ecd8fb8",
+   "idempotency_key": "0148354af06950cee51a7a11c162b5628069331330895ffb18be07885a4a267b",
+   "attempts": [
+    "2026-11-16T21:10:45.728088+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Insufficient dated cash after existing commitments. Available: 20.00"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:45.846536+00:00"
+  },
+  "p_bank_mode": {
+   "op_key": "p_bank_mode",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 1,
+    "entry_date": "2026-10-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe bank",
+    "payment_mode": "bank",
+    "remarks": "B8 probe bank",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "9681f98858a9308f85e16ae84d61b23bf4329c51a3b0f395b8662acce39b0080",
+   "idempotency_key": "80132fd01a967d596fe82c2d51b1993e0385845c0819be37d3c27072a0a138ef",
+   "attempts": [
+    "2026-11-16T21:10:45.847261+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "A cash wallet expense must use cash; bank expenses use their bank source"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:45.957747+00:00"
+  },
+  "p_three_decimals": {
+   "op_key": "p_three_decimals",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 1.005,
+    "entry_date": "2026-10-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe paise",
+    "payment_mode": "cash",
+    "remarks": "B8 probe paise",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "329a63b766ef963472735b3ea47a5ce9c8f0b9132a8d0e676f92849de234f60c",
+   "idempotency_key": "fbacd8636c5dfa74281735974e817b8be93db1077aa8acd68f08396857ed4753",
+   "attempts": [
+    "2026-11-16T21:10:45.958464+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Cash amount must be positive and use at most two decimal places"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.060095+00:00"
+  },
+  "p_closed_wallet": {
+   "op_key": "p_closed_wallet",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "7cb7c438-6069-4983-bbc3-5369f119d41b",
+    "amount": 1,
+    "entry_date": "2026-11-04",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe closed wallet",
+    "payment_mode": "cash",
+    "remarks": "B8 probe closed wallet",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "3fdb8404e866b687d7cba858689c6ca36e320172a28bcb8b544658437ee11106",
+   "idempotency_key": "4b2e96bdd1935dd6db9b4b93dfc357aede72be3ec0e23cb75d3f998f0ec12119",
+   "attempts": [
+    "2026-11-16T21:10:46.060850+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Inactive wallet cannot receive new movements"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.142365+00:00"
+  },
+  "p_unknown_site": {
+   "op_key": "p_unknown_site",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 1,
+    "entry_date": "2026-10-03",
+    "site_id": "b8-no-such-site",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe site",
+    "payment_mode": "cash",
+    "remarks": "B8 probe site",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "f7e9428a03dc20708a96e06f51d0e02f0da284c428a7fe1286eb5b6048493798",
+   "idempotency_key": "574f2f266fd39dc673b463e896453e95fea8ae5812e3ed142ef03360f52cd16a",
+   "attempts": [
+    "2026-11-16T21:10:46.143129+00:00"
+   ],
+   "status_code": 404,
+   "response": {
+    "detail": "Site not found"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.231156+00:00"
+  },
+  "p_wrong_party_type": {
+   "op_key": "p_wrong_party_type",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 1,
+    "entry_date": "2026-10-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": "cac498ac-09f5-4e43-a297-3c630a3f5903",
+    "linked_party_type": "supplier",
+    "category": "Other",
+    "purpose": "probe party",
+    "payment_mode": "cash",
+    "remarks": "B8 probe party",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "0e6c239430720bba57bdc8989e8193a2ae1f2efeb5a6b42d1a70e33529be944a",
+   "idempotency_key": "9103d634f7d4e720568e2f965b7fe46b7f86da44a0b06d0d13d60ba42b43370f",
+   "attempts": [
+    "2026-11-16T21:10:46.231946+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Expense party must match this company and party type"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.314722+00:00"
+  },
+  "p_before_opening": {
+   "op_key": "p_before_opening",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 1,
+    "entry_date": "2026-05-31",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe before opening",
+    "payment_mode": "cash",
+    "remarks": "B8 probe before opening",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "018659ca7173fe58cff9b4c578fb911ab322a88165c66be4a14aed78364b493c",
+   "idempotency_key": "40b6e0167658afcd04728c7301a08de6aa1011fdb7b42a15cd1f8cdea281a5f3",
+   "attempts": [
+    "2026-11-16T21:10:46.315500+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Invalid ledger date range"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.398384+00:00"
+  },
+  "p_bad_status": {
+   "op_key": "p_bad_status",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/e3116620-dc93-4dd3-9511-0c49a448cd3a/check?status=approved",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "d5170f7e2b261ea2fbcaac811c3295e9bf3745dd02ffa4dee6a6cb7542c1cd6f",
+   "attempts": [
+    "2026-11-16T21:10:46.399216+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Status must be 'checked' or 'rejected'"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.487012+00:00"
+  },
+  "p_unknown_expense": {
+   "op_key": "p_unknown_expense",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/b8-no-such-expense/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "44d38da2b0c2f1c91457936a4a5329f997a55b17eb4a2973239a458f10113a68",
+   "attempts": [
+    "2026-11-16T21:10:46.487847+00:00"
+   ],
+   "status_code": 404,
+   "response": {
+    "detail": "Expense not found"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.579976+00:00"
+  },
+  "p_reverse_twice": {
+   "op_key": "p_reverse_twice",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/b0173e42-e4b9-42e9-aa2e-5d631c6bebf8",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-10-07",
+    "reason": "B8 probe second reversal"
+   },
+   "payload_hash": "dfcbe795f73ee5061e53a236c58456bd4d8b69a778ed31ffcb34edb54c4578b9",
+   "idempotency_key": "618c033ce54be80b7ef28e493864c188d01988aeff970825f8f73b33a20118c4",
+   "attempts": [
+    "2026-11-16T21:10:46.580821+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Correction is unavailable or its original source has already changed"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.690903+00:00"
+  },
+  "p_reverse_a_reversal": {
+   "op_key": "p_reverse_a_reversal",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/4cc0c16a-7d66-5518-b10f-e237d5a6cd92",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-10-07",
+    "reason": "B8 probe reversal of reversal"
+   },
+   "payload_hash": "c514baa7a2ecd9e6dd741c99879cf357a29e510a8023822414a4710a08b46d1e",
+   "idempotency_key": "8026a67ade31332bb2bbdd2fcbed2a14fc8da75ec5905ea601ed3db4b666d2cc",
+   "attempts": [
+    "2026-11-16T21:10:46.691754+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Correction is unavailable or its original source has already changed"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.801616+00:00"
+  },
+  "p_reverse_before_expense": {
+   "op_key": "p_reverse_before_expense",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/e3116620-dc93-4dd3-9511-0c49a448cd3a",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-10-30",
+    "reason": "B8 probe reversal predates expense"
+   },
+   "payload_hash": "c6f060718c4e1d910589f53e862a020683641495c6e4ee4c15ef59be93b9513b",
+   "idempotency_key": "0d565d10c39b8a0bf30436bc5574d7818c94ff6eccacb5a8373be5a69afce3ab",
+   "attempts": [
+    "2026-11-16T21:10:46.802509+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Correction must be on or after the latest source event: 2026-10-31"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:46.889382+00:00"
+  },
+  "p_site_b_viewer_checks_site_a": {
+   "op_key": "p_site_b_viewer_checks_site_a",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/e3116620-dc93-4dd3-9511-0c49a448cd3a/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "b5c7250e3d946b938a8df23ab8f0f14501046050482b14e256b2202978b0333e",
+   "attempts": [
+    "2026-11-16T21:10:52.349292+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.roznamcha.approve"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:10:52.452852+00:00"
+  },
+  "p_read_only_checks": {
+   "op_key": "p_read_only_checks",
+   "method": "POST",
+   "path": "/api/roznamcha/expenses/e3116620-dc93-4dd3-9511-0c49a448cd3a/check?status=checked",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "7036ee6bf6a86a702e1a10a26e6681c9d16c676cd0aef50bcaa6832801030b96",
+   "attempts": [
+    "2026-11-16T21:11:01.489849+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.roznamcha.approve"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:11:01.589951+00:00"
+  },
+  "p_read_only_reverses": {
+   "op_key": "p_read_only_reverses",
+   "method": "POST",
+   "path": "/api/source-actions/roznamcha_expenses/e3116620-dc93-4dd3-9511-0c49a448cd3a",
+   "request": {
+    "action": "reverse_expense",
+    "date": "2026-11-05",
+    "reason": "B8 probe read only reversal"
+   },
+   "payload_hash": "2d1e6d14eed90beeddf00e2f2072d9013e19c878a0a47aa600b517edb050912d",
+   "idempotency_key": "9f9ac1d82cd0d50ab0247aa56b59fb488d6e5991d2e0910c11ba9c77aa60eb78",
+   "attempts": [
+    "2026-11-16T21:11:01.590928+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Source edit permission required"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:11:01.700058+00:00"
+  },
+  "p_read_only_spends": {
+   "op_key": "p_read_only_spends",
+   "method": "POST",
+   "path": "/api/roznamcha/expense",
+   "request": {
+    "wallet_id": "c523e452-169f-4341-be5e-d384575cc449",
+    "amount": 1,
+    "entry_date": "2026-10-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "paid_to_name": "probe",
+    "linked_party_id": null,
+    "linked_party_type": null,
+    "category": "Other",
+    "purpose": "probe read only",
+    "payment_mode": "cash",
+    "remarks": "B8 probe read only",
+    "bill_ref": "",
+    "challan_ref": ""
+   },
+   "payload_hash": "3c196512b4f3bdd7462b109e6dee43133d7c2dcdf07169a2f5fd3b3fe481c541",
+   "idempotency_key": "c19d40f8a3c24f4c12b2557f5a5d2cbf04e0c9bf814094944b6c91bd8e231174",
+   "attempts": [
+    "2026-11-16T21:11:01.700987+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.roznamcha.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-16T21:11:01.810743+00:00"
+  }
+ },
+ "finished_at": "2026-11-16T21:11:01.811647+00:00"
+}

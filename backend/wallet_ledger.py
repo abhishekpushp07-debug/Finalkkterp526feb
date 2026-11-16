@@ -35,7 +35,7 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
             "summary": [{"$group": {"_id": None, "total": {"$sum": 1},
                 "credit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", 0]}},
                 "debit": {"$sum": {"$cond": [{"$eq": ["$entry_type", "DEBIT"]}, "$amount", 0]}},
-                "expense": {"$sum": {"$cond": ["$is_expense", "$amount", 0]}}}}, {"$project": {"_id": 0}}],
+                "expense": {"$sum": {"$cond": ["$is_expense", {"$multiply": [delta, -1]}, 0]}}}}, {"$project": {"_id": 0}}],
             "entries": [{"$setWindowFields": {"sortBy": {"entry_date": 1, "created_at": 1, "id": 1},
                 "output": {"_running": {"$sum": delta, "window": {"documents": ["unbounded", "current"]}}}}},
                 {"$sort": {"entry_date": 1, "created_at": 1, "id": 1}}, {"$skip": (page - 1) * limit}, {"$limit": limit},

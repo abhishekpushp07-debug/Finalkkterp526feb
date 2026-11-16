@@ -142,12 +142,12 @@ const TxnCard = ({ card, reportId }) => {
   const mainFields = Object.entries(card).filter(([k]) => !SKIP_KEYS.has(k) && !Array.isArray(card[k]) && typeof card[k] !== 'object');
   const lineItems  = card.line_items || card.items || [];
 
-  const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||(card.id||'').slice(0,8)||'';
+  const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||card.entry_no||(card.id||'').slice(0,8)||'';
   const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
   const amount  = card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
-  const party   = card.party_name||card.staff_name||card.counterparty_name||'';
+  const party   = card.party_name||card.staff_name||card.counterparty_name||card.paid_to||'';
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
-  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||'').replace(/_/g,' ');
+  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
 
   return (
