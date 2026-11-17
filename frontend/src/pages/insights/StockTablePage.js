@@ -2,26 +2,25 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FileSpreadsheet, Grid3x3, Rows3, Table2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useSite } from '../../context/SiteContext';
 import { MultiSelectDropdown } from '../../components/MultiSelectDropdown';
 import { ReportShell, ReportLoadingState } from '../../components/ReportShell.jsx';
 import { PALETTE } from '../../components/Theme.jsx';
 import { SortableTable } from '../../components/reports/SortableTable';
 import { STATUS, inr, qty, stockStatus } from '../../components/reports/reportFormat';
-import { Chip, ErrorState, FieldLabel, InsightStyles, Stat, StatGrid, StatusPill, Toolbar, exportRows, insightApi, today } from '../../components/insights/InsightKit';
+import { Chip, ErrorState, FieldLabel, InsightStyles, Stat, StatGrid, StatusPill, Toolbar, exportRows, insightApi, today, useScopedSites } from '../../components/insights/InsightKit';
 
 const PAL = PALETTE[6];
 const FILTERS = [['all', 'All'], ['attention', 'Needs attention'], ['low', 'Low'], ['out', 'Out of stock'], ['negative', 'Negative'], ['ok', 'In stock']];
 const keep = (f, r) => f === 'all' || (f === 'attention' ? r.status !== 'ok' : r.status === f);
 
 const COLUMNS = [
-  { key: 'item', label: 'Item', align: 'left', strong: true },
+  { key: 'item', label: 'Item', align: 'left', strong: true, render: r => <span className="whitespace-nowrap">{r.item}</span> },
   { key: 'site', label: 'Site', align: 'left', render: r => <span className="whitespace-nowrap">{r.site}</span> },
   { key: 'quantity', label: 'Quantity', strong: true },
   { key: 'avg_rate', label: 'Avg rate', total: false, render: r => (r.avg_rate != null ? `${inr(r.avg_rate)} / ${r.unit}` : '—') },
   { key: 'value', label: 'Value', total: 'money' },
   { key: 'reorder_level', label: 'Reorder at', total: false, render: r => (r.reorder_level > 0 ? qty(r.reorder_level, r.unit) : <span className="text-slate-300">Not set</span>) },
-  { key: 'status', label: 'Status', align: 'left', total: false, value: r => STATUS[r.status].rank, render: r => <StatusPill status={r.status} /> },
+  { key: 'status', label: 'Status', align: 'left', total: false, firstDir: 'asc', value: r => STATUS[r.status].rank, render: r => <StatusPill status={r.status} /> },
   { key: 'last_movement', label: 'Last movement', align: 'left' },
 ];
 
@@ -54,7 +53,7 @@ const Matrix = ({ rows }) => {
 
 export default function StockTablePage() {
   const navigate = useNavigate();
-  const { sites } = useSite();
+  const sites = useScopedSites();
   const [siteIds, setSiteIds] = useState([]);
   const [asOf, setAsOf] = useState(today());
   const [filter, setFilter] = useState('all');
@@ -82,7 +81,7 @@ export default function StockTablePage() {
     } catch { toast.error('Export failed'); }
   };
   const actions = rows?.length ? <button type="button" onClick={exportList} data-testid="stock-table-export" className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-700"><FileSpreadsheet size={14} />Excel</button> : null;
-  return <ReportShell inset title="Stock Table" subtitle="Every item at every site, sortable in one view" icon={Table2} palette={PAL}
+  return <ReportShell inset wide title="Stock Table" subtitle="Every item at every site, sortable in one view" icon={Table2} palette={PAL}
     breadcrumbs={['Insight', 'Stock Table']} onBack={() => navigate('/dashboard')} actions={actions} testId="stock-table-page">
     <InsightStyles />
     <div className="space-y-5">

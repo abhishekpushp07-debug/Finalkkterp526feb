@@ -27,7 +27,7 @@ export const LowStockAlertCard = ({ tk, siteIds, navigate }) => {
     {alert ? <AlertTriangle style={{ width: 18, height: 18, color: hex, flexShrink: 0 }} /> : <CheckCircle2 style={{ width: 18, height: 18, color: hex, flexShrink: 0 }} />}
     <DotPill color={hex} tk={tk}>{alert ? 'Low stock' : 'Stock healthy'}</DotPill>
     <span style={{ flex: 1, minWidth: 200, fontSize: 13, color: tk.textSoft }} data-testid="home-low-stock-text">
-      {alert ? <><strong style={{ color: tk.text }}>{rows.length} item{rows.length === 1 ? '' : 's'}</strong> need ordering at <strong style={{ color: tk.text }}>{sites} site{sites === 1 ? '' : 's'}</strong>
+      {alert ? <><strong style={{ color: tk.text }}>{rows.length} item{rows.length === 1 ? '' : 's'}</strong> need{rows.length === 1 ? 's' : ''} ordering at <strong style={{ color: tk.text }}>{sites} site{sites === 1 ? '' : 's'}</strong>
         <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>{top.map((r, i) => <span key={`${r.site_id}|${r.item_id}|${r.unit}`} data-testid={`home-low-stock-chip-${i}`}
           style={{ padding: '3px 10px', borderRadius: 999, background: tk.inset, border: `1px solid ${tk.border}`, fontSize: 11, color: tk.text, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {r.item} · {r.site} · {need(r)}</span>)}</span></> : 'Every item is above its reorder level.'}

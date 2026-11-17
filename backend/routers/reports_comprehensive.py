@@ -162,98 +162,16 @@ async def financial_summary(period: str = "fy", from_date: str = None, to_date: 
 
 @router.get("/financial/bills-analysis")
 async def bills_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 2: Bills Analysis — canonical grand_total, site_transfer_bill shown separately"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("bill_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    bills = await db.bills.find(q, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-    sm = await _site_map(cid)
-
-    # Exclude internal transfers for P&L totals; keep for type breakdown
-    external_bills = [b for b in bills if b.get("bill_type") != "site_transfer_bill"]
-    # Use canonical grand_total (includes tax & extra charges)
-    total = sum(b.get("grand_total", b.get("total_amount", 0)) for b in external_bills)
-    tax = sum(b.get("tax_amount", 0) for b in external_bills)
-    subtotal = sum(b.get("subtotal", 0) for b in external_bills)
-    transfers_total = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "site_transfer_bill")
-
-    by_type = defaultdict(lambda: {"count": 0, "amount": 0})
-    for b in bills:
-        k = b.get("bill_type", "other")
-        by_type[k]["count"] += 1
-        by_type[k]["amount"] += b.get("grand_total", b.get("total_amount", 0))
-
-    by_party = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for b in external_bills:
-        pid = b.get("party_id", "unknown")
-        by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_party[pid]["count"] += 1
-        by_party[pid]["amount"] += b.get("grand_total", b.get("total_amount", 0))
-
-    by_site = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for b in external_bills:
-        sid = b.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["count"] += 1
-        by_site[sid]["amount"] += b.get("grand_total", b.get("total_amount", 0))
-
-    checked = len([b for b in bills if b.get("checked_status") == "checked"])
-
-    return {
-        "report_name": "Bills Analysis Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_bills": len(bills), "external_bills_total": total, "internal_transfers": transfers_total, "avg_bill": _safe_div(total, len(external_bills)), "total_tax": tax, "subtotal": subtotal},
-            "by_type": [{"type": k, **v} for k, v in by_type.items()],
-            "by_party": sorted([{"party_id": k, **v} for k, v in by_party.items()], key=lambda x: x["amount"], reverse=True)[:20],
-            "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
-            "checked_status": {"checked": checked, "unchecked": len(bills) - checked},
-            "tax_analysis": {"taxable": subtotal, "tax": tax, "effective_rate": _safe_div(tax * 100, subtotal)},
-            "top_bills": [{"bill_no": b.get("bill_no"), "party": pm.get(b.get("party_id"), {}).get("name", ""), "amount": b.get("grand_total", b.get("total_amount", 0)), "date": b.get("bill_date"), "type": b.get("bill_type")} for b in sorted(external_bills, key=lambda x: x.get("grand_total", x.get("total_amount", 0)), reverse=True)[:10]],
-            "monthly_trend": _monthly_bucket(external_bills, "bill_date", "grand_total"),
-            "insights": [f"External bills: {len(external_bills)} worth ₹{total:,.0f} (excl. transfers)", f"Tax component: ₹{tax:,.0f}", f"Checking: {checked}/{len(bills)} verified"]
-        }
-    }
+    """F02: Bills Analysis — external bills at face value (same population as L03/D01)."""
+    from register_reports import bills_analysis as build
+    return await build(user, *_span(period, from_date, to_date), site_id)
 
 
 @router.get("/financial/payments-analysis")
 async def payments_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 3: Payments Analysis"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("payment_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-
-    total = sum(p.get("amount", 0) for p in payments)
-    cash = [p for p in payments if p.get("is_cash")]
-    bank = [p for p in payments if not p.get("is_cash")]
-
-    by_type = _group_by(payments, "payment_type", "amount")
-    by_party = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for p in payments:
-        pid = p.get("party_id", "unknown")
-        by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_party[pid]["count"] += 1
-        by_party[pid]["amount"] += p.get("amount", 0)
-
-    return {
-        "report_name": "Payments Analysis Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_payments": len(payments), "total_amount": total, "avg_payment": _safe_div(total, len(payments))},
-            "by_type": [{"type": k, **v} for k, v in by_type.items()],
-            "by_mode": {"cash": {"count": len(cash), "amount": sum(p.get("amount", 0) for p in cash)}, "bank": {"count": len(bank), "amount": sum(p.get("amount", 0) for p in bank)}},
-            "by_party": sorted([{"party_id": k, **v} for k, v in by_party.items()], key=lambda x: x["amount"], reverse=True)[:20],
-            "top_payments": [{"payment_no": p.get("payment_no"), "party": pm.get(p.get("party_id"), {}).get("name", ""), "amount": p.get("amount", 0), "date": p.get("payment_date"), "mode": "Cash" if p.get("is_cash") else "Bank"} for p in sorted(payments, key=lambda x: x.get("amount", 0), reverse=True)[:10]],
-            "monthly_trend": _monthly_bucket(payments, "payment_date", "amount"),
-            "checked_status": {"checked": len([p for p in payments if p.get("checked_status") == "checked"]), "unchecked": len([p for p in payments if p.get("checked_status") != "checked"])},
-            "insights": [f"₹{total:,.0f} paid across {len(payments)} transactions", f"Cash: ₹{sum(p.get('amount',0) for p in cash):,.0f} | Bank: ₹{sum(p.get('amount',0) for p in bank):,.0f}"]
-        }
-    }
+    """F03: Payments Analysis — signed payment rows (same population as Q22/L04/D02)."""
+    from register_reports import payment_report
+    return await payment_report("Payments Analysis", user, *_span(period, from_date, to_date), site_id, lead="by_payment_type")
 
 
 @router.get("/financial/receipts-analysis")
@@ -541,33 +459,9 @@ async def movement_summary(period: str = "month", from_date: str = None, to_date
 
 @router.get("/inventory/grn-register")
 async def grn_register(period: str = "month", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 15: GRN Register"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, "txn_type": "grn", **_date_filter("txn_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    grns = await db.stock_transactions.find(q, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-    sm = await _site_map(cid)
-
-    total = sum(g.get("total_amount", 0) for g in grns)
-    by_supplier = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for g in grns:
-        pid = g.get("party_id", "unknown")
-        by_supplier[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_supplier[pid]["count"] += 1
-        by_supplier[pid]["amount"] += g.get("total_amount", 0)
-
-    return {
-        "report_name": "GRN Register",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_grns": len(grns), "total_amount": total},
-            "by_supplier": sorted([{"party_id": k, **v} for k, v in by_supplier.items()], key=lambda x: x["amount"], reverse=True),
-            "register": [{"txn_no": g.get("txn_no"), "date": g.get("txn_date"), "supplier": pm.get(g.get("party_id"), {}).get("name", ""), "site": sm.get(g.get("site_id"), {}).get("name", ""), "amount": g.get("total_amount", 0), "items": len(g.get("items", []))} for g in grns],
-            "insights": [f"{len(grns)} GRNs worth ₹{total:,.0f}"]
-        }
-    }
+    """I15: GRN Register — dated supplier stock receipts (same rows as N06/N07)."""
+    from register_reports import grn_register as build
+    return await build(user, *_span(period, from_date, to_date), site_id)
 
 
 @router.get("/inventory/consumption-analysis")
@@ -1054,28 +948,11 @@ async def outstanding_summary(from_date: Optional[str] = None, to_date: Optional
 
 
 @router.get("/parties/payment-history")
-async def payment_history(party_id: str = None, period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 42: Payment History"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("payment_date", sd, ed)}
-    if party_id: q["party_id"] = party_id
-    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-
-    by_mode = {"cash": sum(p.get("amount", 0) for p in payments if p.get("is_cash")), "bank": sum(p.get("amount", 0) for p in payments if not p.get("is_cash"))}
-
-    return {
-        "report_name": "Payment History",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_payments": len(payments), "total_amount": sum(p.get("amount", 0) for p in payments)},
-            "by_mode": by_mode,
-            "monthly_trend": _monthly_bucket(payments, "payment_date", "amount"),
-            "recent": [{"payment_no": p.get("payment_no"), "date": p.get("payment_date"), "party": pm.get(p.get("party_id"), {}).get("name", ""), "amount": p.get("amount", 0), "mode": "Cash" if p.get("is_cash") else "Bank"} for p in sorted(payments, key=lambda x: x.get("payment_date", ""), reverse=True)[:20]],
-            "insights": [f"₹{sum(p.get('amount',0) for p in payments):,.0f} across {len(payments)} payments"]
-        }
-    }
+async def payment_history(party_id: str = None, period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None,
+                          user: dict = Depends(get_current_user)):
+    """V42: Payment History (optionally one party) — every payment row, not a recent sample."""
+    from register_reports import payment_report
+    return await payment_report("Payment History", user, *_span(period, from_date, to_date), site_id, lead="monthly_trend", party_ids=party_id)
 
 
 @router.get("/parties/credit-analysis")
@@ -1214,37 +1091,9 @@ async def transaction_summary(party_id: str, period: str = "fy", from_date: str 
 
 @router.get("/operations/challan-register")
 async def challan_register(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 49: Challan Register"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("challan_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    challans = await db.challans.find(q, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-    sm = await _site_map(cid)
-
-    total = sum(c.get("total_amount", 0) for c in challans)
-    by_party = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for c in challans:
-        pid = c.get("party_id", "unknown")
-        by_party[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_party[pid]["count"] += 1
-        by_party[pid]["amount"] += c.get("total_amount", 0)
-
-    checked = len([c for c in challans if c.get("checked_status") == "checked"])
-
-    return {
-        "report_name": "Challan Register",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_challans": len(challans), "total_amount": total, "checked": checked, "unchecked": len(challans) - checked},
-            "by_party": sorted([{"party_id": k, **v} for k, v in by_party.items()], key=lambda x: x["amount"], reverse=True),
-            "by_status": {"approved": len([c for c in challans if c.get("status") == "approved"]), "pending": len([c for c in challans if c.get("status") == "pending"]), "rejected": len([c for c in challans if c.get("status") == "rejected"])},
-            "register": [{"challan_no": c.get("challan_no"), "date": c.get("challan_date"), "party": pm.get(c.get("party_id"), {}).get("name", ""), "site": sm.get(c.get("site_id"), {}).get("name", ""), "amount": c.get("total_amount", 0), "status": c.get("status", ""), "checked": c.get("checked_status", "")} for c in sorted(challans, key=lambda x: x.get("challan_date", ""), reverse=True)[:50]],
-            "monthly_trend": _monthly_bucket(challans, "challan_date"),
-            "insights": [f"{len(challans)} challans worth ₹{total:,.0f}", f"Checked: {checked}/{len(challans)}"]
-        }
-    }
+    """O49: Challan Register — supplier challans with billed/unbilled status (same population as L09/D04)."""
+    from register_reports import challan_register as build
+    return await build(user, *_span(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/checking-status")
@@ -1478,43 +1327,11 @@ async def kpi_dashboard(period: str = "month", from_date: str = None, to_date: s
 
 
 @router.get("/operations/mismatch-report")
-async def mismatch_report(user: dict = Depends(get_current_user)):
-    """Report 59: Challan-Bill Mismatch"""
-    cid = user["company_id"]
-    challans = await db.challans.find({"company_id": cid}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0}).to_list(None)
-
-    # Compare challan amounts vs bill amounts by party+site
-    challan_totals = defaultdict(float)
-    bill_totals = defaultdict(float)
-    for c in challans:
-        key = f"{c.get('party_id', '')}_{c.get('site_id', '')}"
-        challan_totals[key] += c.get("total_amount", 0)
-    for b in bills:
-        key = f"{b.get('party_id', '')}_{b.get('site_id', '')}"
-        bill_totals[key] += b.get("total_amount", 0)
-
-    pm = await _party_map(cid)
-    sm = await _site_map(cid)
-    mismatches = []
-    for key in set(list(challan_totals.keys()) + list(bill_totals.keys())):
-        cv = challan_totals.get(key, 0)
-        bv = bill_totals.get(key, 0)
-        diff = abs(cv - bv)
-        if diff > 0 and (cv > 0 or bv > 0):
-            parts = key.split("_")
-            pid = parts[0] if len(parts) > 0 else ""
-            sid = parts[1] if len(parts) > 1 else ""
-            mismatches.append({"party": pm.get(pid, {}).get("name", "Unknown"), "site": sm.get(sid, {}).get("name", "Unknown"), "challan_total": cv, "bill_total": bv, "difference": diff})
-
-    return {
-        "report_name": "Challan-Bill Mismatch Report",
-        "sections": {
-            "summary": {"total_mismatches": len(mismatches), "total_difference": sum(m["difference"] for m in mismatches)},
-            "mismatches": sorted(mismatches, key=lambda x: x["difference"], reverse=True)[:30],
-            "insights": [f"{len(mismatches)} party-site combinations with challan-bill differences"]
-        }
-    }
+async def mismatch_report(period: str = None, from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O59: each billed challan vs the bill that converted it (value + quantities); unbilled challans with age."""
+    from register_reports import mismatch_report as build
+    start, end = _span(period, from_date, to_date) if period or from_date or to_date else (None, None)
+    return await build(user, start, end, site_id)
 
 
 @router.get("/operations/summary-dashboard")
@@ -1619,7 +1436,7 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                     {"id": 39, "name": "Subcontractor Analysis", "endpoint": "/parties/subcontractor-analysis", "description": "Subcontractor work and payments"},
                     {"id": 40, "name": "Labour Contractor Analysis", "endpoint": "/parties/labour-contractor-analysis", "description": "Labour contractor performance"},
                     {"id": 41, "name": "Outstanding Summary", "endpoint": "/parties/outstanding-summary", "description": "All outstanding balances"},
-                    {"id": 42, "name": "Payment History", "endpoint": "/parties/payment-history", "description": "Historical payment patterns"},
+                    {"id": 42, "name": "Payment History", "endpoint": "/parties/payment-history", "description": "Every payment by month, bank, party and site — pick a party or see all", "party_optional": True},
                     {"id": 43, "name": "Credit Analysis", "endpoint": "/parties/credit-analysis", "description": "Credit exposure and risk"},
                     {"id": 44, "name": "New Parties", "endpoint": "/parties/new-parties", "description": "Recently added parties"},
                     {"id": 45, "name": "Inactive Parties", "endpoint": "/parties/inactive-parties", "description": "Parties with no recent transactions"},

@@ -684,3 +684,11 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - UI test `test_reports/iteration_211.json` (all flows pass; 3 display bugs + toast overlap fixed after and self-verified).
 - Open product question (not changed): V46/Q04 also list service/charge bill lines (Inspection Fee, BG Commission) as "items".
 - Next: Batch 10 per `/app/plan/report_15_batches.md`.
+
+## Insight section (2026-11-17) — DONE (iteration_212 all pass + fixes self-verified)
+- Sidebar "Insight": Material Rates `/insights/material-rates` (reports.parties), Low Stock Alert `/insights/low-stock`, Stock Table `/insights/stock-table` (reports.inventory_reports). Pages in `pages/insights/`, shared `components/insights/InsightKit.jsx` (useScopedSites filters by canAccessSite; StatGrid uses own `.insight-stats` class because `styles/mobile.css` forces `.grid-cols-2` to 1 col <640px).
+- V46 backend split (`supplier_rate_comparison.py`): material = line item_id in item master; `comparisons`/`supplier_rates` materials only, `fees_and_charges` separate, `paid_above_best` per row + summary `paid_above_best_rate`, `fee_and_charge_lines`. Tie updated (2429/0).
+- Low Stock = N03 rows + last purchase (N06 sources) → order qty (deficit), last supplier/rate, est cost; Copy list (WhatsApp text) + Excel. Home `components/home/LowStockAlertCard.jsx` (tap → page; follows Home site filter).
+- Stock Table = N01 positions: sortable list (status/qty/value/reorder), status chips, as-of date, Item × Site matrix, Excel.
+- Generic `components/reports/SortableTable.jsx` (+ `reportFormat.js` shared display): sort, search, sticky header, totals (money; qty only single unit; never rates or signed movement rows). `SourcePositionReport tableToggle` → Cards/Table toggle (persisted `sitepe.reportView`) used in Inventory Reports + Reports Center inventory section.
+- New onClick handlers registered in `controlPolicyManifest.json` via `node scripts/missing-control-policies.cjs <files>`.

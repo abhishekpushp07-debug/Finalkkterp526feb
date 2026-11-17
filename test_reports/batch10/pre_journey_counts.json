@@ -1,0 +1,15 @@
+{
+ "bills": 21,
+ "payments": 83,
+ "challans": 8,
+ "stock_transactions": 37,
+ "inventory_stock": 11,
+ "parties": 18,
+ "items": 13,
+ "bank_accounts": 6,
+ "opening_balances": 22,
+ "roznamcha_entries": 58,
+ "audit_logs": 3147,
+ "units": 6,
+ "factory": null
+}

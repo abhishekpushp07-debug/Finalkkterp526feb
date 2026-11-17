@@ -778,58 +778,22 @@ async def e1_payment_summary(
     bank_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """E1: Payment Summary"""
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    apply_multi(q, "site_id", parse_multi(site_ids))
-    apply_multi(q, "payment_type", parse_multi(payment_types))
-    apply_multi(q, "party_type", parse_multi(party_types))
-    apply_multi(q, "party_id", parse_multi(party_ids))
-    apply_multi(q, "bank_account_id", parse_multi(bank_ids))
-    apply_date_range(q, "payment_date", date_from, date_to)
-    apply_checked(q, checked)
-
-    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    total = sum(p.get("amount", 0) for p in payments)
-    unc_total = sum(p.get("amount", 0) for p in payments if p.get("checked_status") != "checked")
-    cash_total = sum(p.get("amount", 0) for p in payments if p.get("is_cash"))
-    bank_total = sum(p.get("amount", 0) for p in payments if not p.get("is_cash"))
-
-    rows = [{"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "paid_to": pm.get(p.get("party_id"), {}).get("name", ""), "type": p.get("payment_type", ""), "amount": p.get("amount", 0), "status": p.get("checked_status", "unchecked")} for p in sorted(payments, key=lambda x: x.get("payment_date", ""), reverse=True)]
-
-    return {
-        "tiles": {"total_paid": total, "unchecked_paid": unc_total, "count": len(payments), "avg_payment": round(total / len(payments), 0) if payments else 0, "bank_paid": bank_total, "cash_paid": cash_total},
-        "table": rows[:500]
-    }
+    """Q22: Payment Summary — scoped, signed (reversals/refunds net), same rows as every Batch10 payment register."""
+    from register_reports import payment_report
+    return await payment_report("Payment Summary", user, date_from, date_to, site_ids, payment_types=payment_types,
+                                party_types=party_types, party_ids=party_ids, bank_ids=bank_ids, checked=checked)
 
 
 @router.get("/payments/by-bank")
 async def e2_by_bank(
-    date_from: Optional[str] = None, date_to: Optional[str] = None,
+    date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
     bank_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """E2: Payments by Bank Account"""
-    cid = user["company_id"]
-    banks = await db.bank_accounts.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(100)
-    b_filter = parse_multi(bank_ids)
-
-    rows = []
-    for bank in banks:
-        if b_filter and bank["id"] not in b_filter: continue
-        q = {"company_id": cid, "bank_account_id": bank["id"], "is_cash": False}
-        apply_date_range(q, "payment_date", date_from, date_to)
-        apply_checked(q, checked)
-        payments = await db.payments.find(q, {"_id": 0, "amount": 1, "payment_date": 1, "checked_status": 1}).to_list(None)
-        if payments:
-            total_paid = sum(p.get("amount", 0) for p in payments)
-            unc = len([p for p in payments if p.get("checked_status") != "checked"])
-            rows.append({"bank_account": f"{bank['bank_name']} - {bank.get('account_no', '')[-4:]}", "paid": total_paid, "count": len(payments), "largest": max(p.get("amount", 0) for p in payments), "last_date": max(p.get("payment_date", "") for p in payments), "unchecked": unc})
-
-    return {"table": sorted(rows, key=lambda x: x["paid"], reverse=True)}
+    """Q23: Payments by Bank Account (cash shown as its own row so the total equals Q22)."""
+    from register_reports import payment_report
+    return await payment_report("Payments by Bank Account", user, date_from, date_to, site_ids, lead="by_bank_account",
+                                bank_ids=bank_ids, checked=checked)
 
 
 @router.get("/payments/by-party-type")
@@ -838,36 +802,9 @@ async def e3_by_party_type(
     site_ids: Optional[str] = None, checked: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """E3: Payments by Party Type"""
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    apply_multi(q, "site_id", parse_multi(site_ids))
-    apply_date_range(q, "payment_date", date_from, date_to)
-    apply_checked(q, checked)
-
-    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    by_type = defaultdict(lambda: {"paid": 0, "count": 0, "parties": defaultdict(float), "sites": defaultdict(float), "unchecked": 0})
-    for p in payments:
-        pt = (p.get("party_type") or "other").replace("_", " ").title()
-        by_type[pt]["paid"] += p.get("amount", 0)
-        by_type[pt]["count"] += 1
-        by_type[pt]["parties"][p.get("party_id", "")] += p.get("amount", 0)
-        by_type[pt]["sites"][p.get("site_id", "")] += p.get("amount", 0)
-        if p.get("checked_status") != "checked":
-            by_type[pt]["unchecked"] += p.get("amount", 0)
-
-    tiles = {}
-    rows = []
-    for pt, data in by_type.items():
-        top_party_id = max(data["parties"], key=data["parties"].get, default="")
-        top_site_id = max(data["sites"], key=data["sites"].get, default="")
-        rows.append({"party_type": pt, "paid": data["paid"], "count": data["count"], "top_party": pm.get(top_party_id, {}).get("name", ""), "top_site": sm.get(top_site_id, ""), "unchecked": data["unchecked"]})
-        tiles[pt.lower().replace(" ", "_") + "_paid"] = data["paid"]
-
-    return {"tiles": tiles, "table": sorted(rows, key=lambda x: x["paid"], reverse=True)}
+    """Q24: Payments by Party Type."""
+    from register_reports import payment_report
+    return await payment_report("Payments by Party Type", user, date_from, date_to, site_ids, lead="by_party_type", checked=checked)
 
 
 @router.get("/payments/due-vs-paid")
@@ -888,19 +825,9 @@ async def e5_recent_payments(
     limit: int = 50,
     user: dict = Depends(get_current_user)
 ):
-    """E5: Recent Payments"""
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    apply_multi(q, "party_type", parse_multi(party_types))
-    apply_multi(q, "site_id", parse_multi(site_ids))
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    payments = await db.payments.find(q, {"_id": 0}).sort("payment_date", -1).limit(min(limit, 500)).to_list(min(limit, 500))
-
-    rows = [{"date": p.get("payment_date"), "site": sm.get(p.get("site_id"), ""), "paid_to": pm.get(p.get("party_id"), {}).get("name", ""), "type": (p.get("payment_type") or "").replace("_", " ").title(), "amount": p.get("amount", 0), "mode": "Cash" if p.get("is_cash") else "Bank", "status": p.get("checked_status", "unchecked")} for p in payments]
-
-    return {"table": rows, "total": len(rows)}
+    """Q26: Recent Payments (newest first, site-scoped)."""
+    from register_reports import recent_payments
+    return await recent_payments(user, site_ids, party_types, limit)
 
 
 # ═══════════════════════════════════════════════════════════════

@@ -1,0 +1,2055 @@
+{
+ "company": "FU1750",
+ "started_at": "2026-11-17T12:27:53.103015+00:00",
+ "factory_before": 625.8,
+ "ids": {
+  "bank": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+  "bank_opening": "f393a925-9fef-4ea7-b907-3ebba8b53262",
+  "sand": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+  "paint": "44e8f975-2db1-4124-9778-177543967df7",
+  "gang": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+  "c1": "608d654d-83c9-40c4-b5ef-ef29eb0bbf9c",
+  "b1": "f398215c-b8df-4940-95d2-f682eba49910",
+  "c2": "fb6b62a2-cde0-4bb6-acaa-e84b387e5162",
+  "b3": "249bd150-9e0b-4b62-8a09-64d681b49004",
+  "p1": "92587128-08e5-4b82-b0f6-089e8370df4c",
+  "b4": "900347b2-9e65-43e5-b58f-26ea832db76e",
+  "p2": "0ee54200-7adf-42c4-a8f5-0da3e7c584d8",
+  "b2": "c396b99d-c3da-4db4-83f8-ac5aac0099cc",
+  "b5": "78324b64-c793-4f1a-b066-423737d3e48b",
+  "p3": "6974c1dd-48b5-40a1-b36e-5938814d0fa6",
+  "p4": "8bc8fbe5-74f3-4db4-ba5e-decf03761ba0",
+  "p5": "b9e1537b-f77f-4da3-a46a-0322de01b8d6",
+  "c3": "145addd3-9bf4-4180-a89a-6f33a6c50a2e",
+  "p6": "34bb3045-68ee-4e77-8d95-ac79685216e7",
+  "p7": "41e05438-83de-4a3a-983b-450b45245016"
+ },
+ "operations": {
+  "unit_ltr": {
+   "op_key": "unit_ltr",
+   "method": "POST",
+   "path": "/api/masters/units",
+   "request": {
+    "name": "B10 Litre",
+    "symbol": "b10ltr",
+    "unit_type": "volume"
+   },
+   "payload_hash": "42b0fb93d61ca0f381602ee20fae302e03f1798553a11574d7e2696ce61ff53b",
+   "idempotency_key": "0241bc7be8445ac7efc3f1e01718da4d1dcfe2f42df80340490dd5de0d34624f",
+   "attempts": [
+    "2026-11-17T12:28:02.776535+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Unit created",
+    "unit": {
+     "id": "53cd9347-3a82-4840-8e2a-fc859f0a4e17",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B10 Litre",
+     "symbol": "b10ltr",
+     "unit_type": "volume",
+     "conversion_factor": 1.0,
+     "base_unit_id": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:02.983719+00:00",
+     "updated_at": "2026-11-17T12:28:02.983729+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.074283+00:00"
+  },
+  "bank": {
+   "op_key": "bank",
+   "method": "POST",
+   "path": "/api/bank-accounts",
+   "request": {
+    "bank_name": "B10 TEST Bank",
+    "account_name": "B10 TEST Registers",
+    "account_no": "175100001",
+    "ifsc_code": "SBIN0001751",
+    "opening_balance": 0,
+    "opening_balance_date": "2026-10-20"
+   },
+   "payload_hash": "0dcecc8bf2266424eb5cd5517dc68126676ef87500b64ac38ce2794c588854d0",
+   "idempotency_key": "a2d517038dc3f969b1a325d54b4635094ad9eae2c9bd44252b88b59b9bc3bee1",
+   "attempts": [
+    "2026-11-17T12:28:03.074665+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bank account created",
+    "account": {
+     "id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bank_name": "B10 TEST Bank",
+     "account_name": "B10 TEST Registers",
+     "account_no": "175100001",
+     "ifsc_code": "SBIN0001751",
+     "branch": null,
+     "opening_balance": 0.0,
+     "opening_balance_date": "2026-10-20",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.125625+00:00",
+     "updated_at": "2026-11-17T12:28:03.125628+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.190884+00:00"
+  },
+  "bank_opening": {
+   "op_key": "bank_opening",
+   "method": "POST",
+   "path": "/api/opening-balances",
+   "request": {
+    "kind": "bank",
+    "entity_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "effective_date": "2026-10-20",
+    "amount": 60000,
+    "direction": "credit",
+    "reference": "B10 TEST bank opening",
+    "notes": "Isolated dated opening for the Batch10 register journey"
+   },
+   "payload_hash": "53d5948ac51bd1a7f628b47e675050b10b830ed6c960ec018a4390c7da2e61ea",
+   "idempotency_key": "05036e63dd4229410d458701fb5cc73f8382212bb7caf5c06c649a0986ebfb39",
+   "attempts": [
+    "2026-11-17T12:28:03.191276+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "bank",
+     "entity_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "site_id": null,
+     "effective_date": "2026-10-20",
+     "amount": 60000.0,
+     "direction": "credit",
+     "quantity": null,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B10 TEST bank opening",
+     "notes": "Isolated dated opening for the Batch10 register journey",
+     "id": "f393a925-9fef-4ea7-b907-3ebba8b53262",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B10 TEST Bank",
+     "status": "draft",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.259255+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.421603+00:00"
+  },
+  "bank_opening_post": {
+   "op_key": "bank_opening_post",
+   "method": "POST",
+   "path": "/api/opening-balances/f393a925-9fef-4ea7-b907-3ebba8b53262/post",
+   "request": {
+    "confirmed": true
+   },
+   "payload_hash": "cdafc8c1296543876052269c079cb22816a40dff695b2608be2c662554381a6d",
+   "idempotency_key": "774c21f072b2165c5af1a8e25ed0b3a5feec55ec72be3d3c8cdf4b0c06b960f1",
+   "attempts": [
+    "2026-11-17T12:28:03.422024+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "bank",
+     "entity_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "site_id": null,
+     "effective_date": "2026-10-20",
+     "amount": 60000.0,
+     "direction": "credit",
+     "quantity": null,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B10 TEST bank opening",
+     "notes": "Isolated dated opening for the Batch10 register journey",
+     "id": "f393a925-9fef-4ea7-b907-3ebba8b53262",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B10 TEST Bank",
+     "status": "posted",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.259255+00:00",
+     "posted_at": "2026-11-17T12:28:03.485981+00:00",
+     "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "native_source_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.545125+00:00"
+  },
+  "party_sand": {
+   "op_key": "party_sand",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "supplier",
+    "name": "B10 TEST Sand Supplier",
+    "code": "B10SAND",
+    "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "2a6e64d7e41e464a0f899552afec077ee9cc27af297771196d3dea0e45fb6485",
+   "idempotency_key": "1226eff38da478c1014f08e42bfe1f0c429396bd9e5c39d93b968872beae8876",
+   "attempts": [
+    "2026-11-17T12:28:03.545592+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "supplier",
+     "name": "B10 TEST Sand Supplier",
+     "name_lower": "b10 test sand supplier",
+     "code": "B10SAND",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.595046+00:00",
+     "updated_at": "2026-11-17T12:28:03.595051+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.665361+00:00"
+  },
+  "party_paint": {
+   "op_key": "party_paint",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "supplier",
+    "name": "B10 TEST Paint Supplier",
+    "code": "B10PANT",
+    "assigned_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "fab258a96fa3e6f8bc19180465d1d5e306c383809dc19507577e69b45fe16da0",
+   "idempotency_key": "af3bbdb19422d35f7a82388611aa58f7e34a9c3b3117e0986f420435c981bf2e",
+   "attempts": [
+    "2026-11-17T12:28:03.665833+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "44e8f975-2db1-4124-9778-177543967df7",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "supplier",
+     "name": "B10 TEST Paint Supplier",
+     "name_lower": "b10 test paint supplier",
+     "code": "B10PANT",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.721916+00:00",
+     "updated_at": "2026-11-17T12:28:03.721921+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.780368+00:00"
+  },
+  "party_gang": {
+   "op_key": "party_gang",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "labour_contractor",
+    "name": "B10 TEST Labour Gang",
+    "code": "B10GANG",
+    "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "623f6ab123ab8622b2a4059bd5fc49e6de963d7175f983e907af4b2964f832d8",
+   "idempotency_key": "348d129198a3e6ca20fbdf4f9afa8cd8f50a8e781fe8f20d2706791e6b1f56bd",
+   "attempts": [
+    "2026-11-17T12:28:03.780887+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "labour_contractor",
+     "name": "B10 TEST Labour Gang",
+     "name_lower": "b10 test labour gang",
+     "code": "B10GANG",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.830050+00:00",
+     "updated_at": "2026-11-17T12:28:03.830055+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:03.889992+00:00"
+  },
+  "item_sand": {
+   "op_key": "item_sand",
+   "method": "POST",
+   "path": "/api/items",
+   "request": {
+    "name": "B10 TEST Sand",
+    "unit": "bag",
+    "code": "B10-SND"
+   },
+   "payload_hash": "2f99099d99d221a7c44963d094e4fe2978b46532fb0d6c128b00a1140f13ddea",
+   "idempotency_key": "0b3a591f76f9a75e4c2a9b924e82b85158a0e4e1169fa853711c05d9e8a65f44",
+   "attempts": [
+    "2026-11-17T12:28:03.890538+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Item created",
+    "item": {
+     "id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B10 TEST Sand",
+     "name_lower": "b10 test sand",
+     "code": "B10-SND",
+     "unit": "bag",
+     "hsn_code": null,
+     "category": null,
+     "description": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:03.951381+00:00",
+     "updated_at": "2026-11-17T12:28:03.951386+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.013337+00:00"
+  },
+  "item_paint": {
+   "op_key": "item_paint",
+   "method": "POST",
+   "path": "/api/items",
+   "request": {
+    "name": "B10 TEST Paint",
+    "unit": "b10ltr",
+    "code": "B10-PNT"
+   },
+   "payload_hash": "7962cb904020e5bd44fa233746e244ca6208f3a1afe034c9a66d97af4f2656fd",
+   "idempotency_key": "3eb90e76fd2f444799a16d2e1c65eb6cfdf8125f0b892be896db48c9eea1e92f",
+   "attempts": [
+    "2026-11-17T12:28:04.013878+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Item created",
+    "item": {
+     "id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B10 TEST Paint",
+     "name_lower": "b10 test paint",
+     "code": "B10-PNT",
+     "unit": "b10ltr",
+     "hsn_code": null,
+     "category": null,
+     "description": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:04.063978+00:00",
+     "updated_at": "2026-11-17T12:28:04.063987+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.123295+00:00"
+  },
+  "c1": {
+   "op_key": "c1",
+   "method": "POST",
+   "path": "/api/challans",
+   "request": {
+    "challan_date": "2026-10-24",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "party_type": "supplier",
+    "line_items": [
+     {
+      "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+      "item_name": "B10 TEST Sand",
+      "unit": "bag",
+      "quantity": 200,
+      "rate": 45.5,
+      "amount": 9100.0
+     }
+    ],
+    "transport_charge": 600,
+    "grand_total": 9700.0,
+    "remarks": "B10 TEST sand delivery Site A (two invoices)"
+   },
+   "payload_hash": "e6d84990aa6eb85b23e8f65c2055d5da111c58f0f498c7458f58b83767179ff5",
+   "idempotency_key": "9eae3eb2e9003bcef1ca083b0428e995a5ac5adfa6085d9871ec59b80fa96dee",
+   "attempts": [
+    "2026-11-17T12:28:04.126307+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan created",
+    "challan": {
+     "id": "608d654d-83c9-40c4-b5ef-ef29eb0bbf9c",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "challan_no": "CH00009/2026-27",
+     "challan_date": "2026-10-24",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "vehicle_no": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+       "item_name": "B10 TEST Sand",
+       "unit": "bag",
+       "quantity": 200.0,
+       "rate": 45.5,
+       "amount": 9100.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 9100.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 600.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "grand_total": 9700.0,
+     "remarks": "B10 TEST sand delivery Site A (two invoices)",
+     "attachments": [],
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:04.194836+00:00",
+     "updated_at": "2026-11-17T12:28:04.194845+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.321018+00:00"
+  },
+  "c1_approve": {
+   "op_key": "c1_approve",
+   "method": "POST",
+   "path": "/api/challans/608d654d-83c9-40c4-b5ef-ef29eb0bbf9c/approve",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "280a416c4b3e0836bc74c387a98815b5f33eb74db9008a31bbf272d2fbcd60ee",
+   "attempts": [
+    "2026-11-17T12:28:04.321710+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan approved for billing"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.431770+00:00"
+  },
+  "b1": {
+   "op_key": "b1",
+   "method": "POST",
+   "path": "/api/challans/608d654d-83c9-40c4-b5ef-ef29eb0bbf9c/convert-to-bill",
+   "request": {
+    "bill_date": "2026-10-28",
+    "quantities": [
+     {
+      "line_index": 0,
+      "quantity": 120
+     }
+    ]
+   },
+   "payload_hash": "1a56a23fb03f3d8d531b4a757ed44132411c4bab5bd77381c64977e9220a8e65",
+   "idempotency_key": "604adf99f52cf127d51331698c89b85ee5b912659e1147a98bba702626cc0af7",
+   "attempts": [
+    "2026-11-17T12:28:04.432491+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt invoiced without a second stock receipt",
+    "bill": {
+     "id": "f398215c-b8df-4940-95d2-f682eba49910",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00022/2026-27",
+     "bill_date": "2026-10-28",
+     "due_date": "2026-10-28",
+     "bill_type": "supplier_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "source_challan_id": "608d654d-83c9-40c4-b5ef-ef29eb0bbf9c",
+     "source_challan_lines": [
+      {
+       "line_index": 0,
+       "quantity": 120.0
+      }
+     ],
+     "document_type": "external_purchase",
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+       "item_name": "B10 TEST Sand",
+       "unit": "bag",
+       "quantity": 120.0,
+       "rate": 45.5,
+       "amount": 5460.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 5460.0,
+     "grand_total": 5820.0,
+     "discount_amount": 0.0,
+     "transport_charge": 360.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_amount": 0.0,
+     "subtotal": 5460.0,
+     "tax_amount": 0.0,
+     "gst_percent": 0.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "remarks": "B10 TEST sand delivery Site A (two invoices)",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:04.488238+00:00",
+     "updated_at": "2026-11-17T12:28:04.488238+00:00",
+     "rounding_adjustment": 0.0
+    },
+    "remaining_quantities": [
+     80.0
+    ]
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.570562+00:00"
+  },
+  "c2": {
+   "op_key": "c2",
+   "method": "POST",
+   "path": "/api/challans",
+   "request": {
+    "challan_date": "2026-10-31",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "party_type": "supplier",
+    "line_items": [
+     {
+      "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+      "item_name": "B10 TEST Paint",
+      "unit": "b10ltr",
+      "quantity": 40,
+      "rate": 312.75,
+      "amount": 12510.0
+     }
+    ],
+    "discount_amount": 10,
+    "gst_amount": 2250,
+    "grand_total": 14750.0,
+    "remarks": "B10 TEST paint delivery Site B (month end)"
+   },
+   "payload_hash": "70aec1a29cae666b3da4abf14b2a13dc1928affbe751d052f7565e22eaffdc58",
+   "idempotency_key": "b49914098569dfe9950aceff020fdcaed1023d913cb5938b11c8bc586737a738",
+   "attempts": [
+    "2026-11-17T12:28:04.571336+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan created",
+    "challan": {
+     "id": "fb6b62a2-cde0-4bb6-acaa-e84b387e5162",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "challan_no": "CH00010/2026-27",
+     "challan_date": "2026-10-31",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "vehicle_no": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+       "item_name": "B10 TEST Paint",
+       "unit": "b10ltr",
+       "quantity": 40.0,
+       "rate": 312.75,
+       "amount": 12510.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 12510.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 10.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 2250.0,
+     "grand_total": 14750.0,
+     "remarks": "B10 TEST paint delivery Site B (month end)",
+     "attachments": [],
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "is_audit": true,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:04.625051+00:00",
+     "updated_at": "2026-11-17T12:28:04.625060+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.700367+00:00"
+  },
+  "c2_approve": {
+   "op_key": "c2_approve",
+   "method": "POST",
+   "path": "/api/challans/fb6b62a2-cde0-4bb6-acaa-e84b387e5162/approve",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "8c7ca770150ca15f186429dda674afb77a6d250bd99670c393fd2d1e5949649c",
+   "attempts": [
+    "2026-11-17T12:28:04.701147+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan approved for billing"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.806898+00:00"
+  },
+  "b3": {
+   "op_key": "b3",
+   "method": "POST",
+   "path": "/api/challans/fb6b62a2-cde0-4bb6-acaa-e84b387e5162/convert-to-bill",
+   "request": {
+    "bill_date": "2026-11-01"
+   },
+   "payload_hash": "189b987889f0468bcc07346856ec4b6d316544b3770ef0699c1906307e969128",
+   "idempotency_key": "657c559232baa859b01d65354ed3d7880381227d745ad135d2cd36c6e74affbf",
+   "attempts": [
+    "2026-11-17T12:28:04.807733+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt invoiced without a second stock receipt",
+    "bill": {
+     "id": "249bd150-9e0b-4b62-8a09-64d681b49004",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00023/2026-27",
+     "bill_date": "2026-11-01",
+     "due_date": "2026-11-01",
+     "bill_type": "supplier_bill",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "source_challan_id": "fb6b62a2-cde0-4bb6-acaa-e84b387e5162",
+     "source_challan_lines": [
+      {
+       "line_index": 0,
+       "quantity": 40.0
+      }
+     ],
+     "document_type": "external_purchase",
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+       "item_name": "B10 TEST Paint",
+       "unit": "b10ltr",
+       "quantity": 40.0,
+       "rate": 312.75,
+       "amount": 12510.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 12510.0,
+     "grand_total": 14750.0,
+     "discount_amount": 10.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_amount": 2250.0,
+     "subtotal": 12510.0,
+     "tax_amount": 2250.0,
+     "gst_percent": 0.0,
+     "discount_type": "flat",
+     "discount_value": 10.0,
+     "remarks": "B10 TEST paint delivery Site B (month end)",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:04.860039+00:00",
+     "updated_at": "2026-11-17T12:28:04.860039+00:00",
+     "rounding_adjustment": 0.0
+    },
+    "remaining_quantities": [
+     0.0
+    ]
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:04.928002+00:00"
+  },
+  "p1": {
+   "op_key": "p1",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-02",
+    "payment_type": "supplier",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "is_cash": false,
+    "amount": 5820,
+    "reference_no": "B10 p1",
+    "remarks": "B10 TEST p1",
+    "allocations": [
+     {
+      "bill_id": "f398215c-b8df-4940-95d2-f682eba49910",
+      "amount": 5820,
+      "allocation_date": "2026-11-02"
+     }
+    ]
+   },
+   "payload_hash": "61e05e38d4580d39ed1d0a8a359565a9eccedc429500211e1def76be4b8ec440",
+   "idempotency_key": "141a9652b3264e274229906497c50212f4355e04e26ffd1f973a7063b6a17426",
+   "attempts": [
+    "2026-11-17T12:28:04.928918+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "92587128-08e5-4b82-b0f6-089e8370df4c",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00084/2026-27",
+     "payment_date": "2026-11-02",
+     "payment_type": "supplier",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 5820.0,
+     "reference_no": "B10 p1",
+     "bill_references": [
+      "f398215c-b8df-4940-95d2-f682eba49910"
+     ],
+     "remarks": "B10 TEST p1",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:04.982407+00:00",
+     "updated_at": "2026-11-17T12:28:04.982407+00:00",
+     "allocations": [
+      {
+       "bill_id": "f398215c-b8df-4940-95d2-f682eba49910",
+       "bill_no": "BILL00022/2026-27",
+       "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+       "amount": 5820.0,
+       "allocation_date": "2026-11-02"
+      }
+     ],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.072300+00:00"
+  },
+  "b4": {
+   "op_key": "b4",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-11-03",
+    "bill_type": "supplier_bill",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "party_type": "supplier",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "line_items": [
+     {
+      "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+      "item_name": "B10 TEST Paint",
+      "unit": "b10ltr",
+      "quantity": 10,
+      "rate": 315.4,
+      "amount": 3154.0,
+      "tax_percent": 18,
+      "tax_amount": 567.72,
+      "total_amount": 3721.72,
+      "track_inventory": true
+     }
+    ],
+    "subtotal": 3154.0,
+    "grand_total": 3821.72,
+    "retention_amount": 0,
+    "withholding_amount": 0,
+    "remarks": "B10 TEST paint direct bill Site B",
+    "transport_charge": 100
+   },
+   "payload_hash": "45aa7cfa1f08152d9cc335ce69693454e2ed42df6b3bf30b8ca25659499c30d1",
+   "idempotency_key": "0abf8de4850c3cbcf1f878cc31f1b9e3116517efeec3dab929ca75f3a5f4a684",
+   "attempts": [
+    "2026-11-17T12:28:05.073255+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "900347b2-9e65-43e5-b58f-26ea832db76e",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00024/2026-27",
+     "bill_date": "2026-11-03",
+     "bill_type": "supplier_bill",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+       "track_inventory": true,
+       "item_name": "B10 TEST Paint",
+       "description": null,
+       "unit": "b10ltr",
+       "quantity": 10.0,
+       "rate": 315.4,
+       "amount": 3154.0,
+       "tax_percent": 18.0,
+       "tax_amount": 567.72,
+       "total_amount": 3721.72,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 3154.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 100.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 567.72,
+     "total_amount": 3154.0,
+     "grand_total": 3821.72,
+     "due_date": "2026-11-03",
+     "remarks": "B10 TEST paint direct bill Site B",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.132700+00:00",
+     "updated_at": "2026-11-17T12:28:05.132709+00:00",
+     "retention_amount": 0.0,
+     "withholding_amount": 0.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 3821.72,
+     "initial_payable_amount": 3821.72,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-11-03",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.213737+00:00"
+  },
+  "p2": {
+   "op_key": "p2",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-04",
+    "payment_type": "supplier",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "party_type": "supplier",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "is_cash": false,
+    "amount": 10000,
+    "reference_no": "B10 p2",
+    "remarks": "B10 TEST p2",
+    "allocations": [
+     {
+      "bill_id": "249bd150-9e0b-4b62-8a09-64d681b49004",
+      "amount": 10000,
+      "allocation_date": "2026-11-04"
+     }
+    ]
+   },
+   "payload_hash": "d9b827764495c7992059f3a065fdcdc1003092feea49b38a54bacb4e84f7b39c",
+   "idempotency_key": "cafa9ece6d016d5681743408763145e897b3065ecd987eb4cabaeaf07d554acd",
+   "attempts": [
+    "2026-11-17T12:28:05.214769+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "0ee54200-7adf-42c4-a8f5-0da3e7c584d8",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00085/2026-27",
+     "payment_date": "2026-11-04",
+     "payment_type": "supplier",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 10000.0,
+     "reference_no": "B10 p2",
+     "bill_references": [
+      "249bd150-9e0b-4b62-8a09-64d681b49004"
+     ],
+     "remarks": "B10 TEST p2",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.268161+00:00",
+     "updated_at": "2026-11-17T12:28:05.268161+00:00",
+     "allocations": [
+      {
+       "bill_id": "249bd150-9e0b-4b62-8a09-64d681b49004",
+       "bill_no": "BILL00023/2026-27",
+       "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+       "amount": 10000.0,
+       "allocation_date": "2026-11-04"
+      }
+     ],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.341362+00:00"
+  },
+  "b2": {
+   "op_key": "b2",
+   "method": "POST",
+   "path": "/api/challans/608d654d-83c9-40c4-b5ef-ef29eb0bbf9c/convert-to-bill",
+   "request": {
+    "bill_date": "2026-11-05"
+   },
+   "payload_hash": "91ffabf9675d7475fc3ac7a82c6a763aa6380ef1dc6bdb1c894c6db09a29b8be",
+   "idempotency_key": "d31949b90fb24a59a35e225fb39c992c3585465880da5ad3697fd3238f76d028",
+   "attempts": [
+    "2026-11-17T12:28:05.342441+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt invoiced without a second stock receipt",
+    "bill": {
+     "id": "c396b99d-c3da-4db4-83f8-ac5aac0099cc",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00025/2026-27",
+     "bill_date": "2026-11-05",
+     "due_date": "2026-11-05",
+     "bill_type": "supplier_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "source_challan_id": "608d654d-83c9-40c4-b5ef-ef29eb0bbf9c",
+     "source_challan_lines": [
+      {
+       "line_index": 0,
+       "quantity": 80.0
+      }
+     ],
+     "document_type": "external_purchase",
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+       "item_name": "B10 TEST Sand",
+       "unit": "bag",
+       "quantity": 80.0,
+       "rate": 45.5,
+       "amount": 3640.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 3640.0,
+     "grand_total": 3880.0,
+     "discount_amount": 0.0,
+     "transport_charge": 240.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_amount": 0.0,
+     "subtotal": 3640.0,
+     "tax_amount": 0.0,
+     "gst_percent": 0.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "remarks": "B10 TEST sand delivery Site A (two invoices)",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.395820+00:00",
+     "updated_at": "2026-11-17T12:28:05.395820+00:00",
+     "rounding_adjustment": 0.0
+    },
+    "remaining_quantities": [
+     0.0
+    ]
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.467449+00:00"
+  },
+  "b5": {
+   "op_key": "b5",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-11-06",
+    "bill_type": "labour_bill",
+    "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+    "party_type": "labour_contractor",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "line_items": [
+     {
+      "item_name": "B10 TEST plastering labour",
+      "track_inventory": false,
+      "quantity": 1,
+      "rate": 18000,
+      "amount": 18000,
+      "total_amount": 18000
+     }
+    ],
+    "subtotal": 18000,
+    "grand_total": 18000,
+    "retention_amount": 900,
+    "withholding_amount": 180,
+    "remarks": "B10 TEST labour bill with retention and TDS"
+   },
+   "payload_hash": "47d990cdea1f424f359df3dcfe7b77c236fac94bb9758eacac8d1a5dcda4c270",
+   "idempotency_key": "9318669ceab5a5bc9c9955a026d9f0d2990621db8ef73020eaccbc0262e7f24e",
+   "attempts": [
+    "2026-11-17T12:28:05.468583+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "78324b64-c793-4f1a-b066-423737d3e48b",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00026/2026-27",
+     "bill_date": "2026-11-06",
+     "bill_type": "labour_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+     "party_type": "labour_contractor",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": null,
+       "track_inventory": false,
+       "item_name": "B10 TEST plastering labour",
+       "description": null,
+       "unit": "nos",
+       "quantity": 1.0,
+       "rate": 18000.0,
+       "amount": 18000.0,
+       "tax_percent": 0.0,
+       "tax_amount": 0.0,
+       "total_amount": 18000.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 18000.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 0.0,
+     "total_amount": 18000.0,
+     "grand_total": 18000.0,
+     "due_date": "2026-11-06",
+     "remarks": "B10 TEST labour bill with retention and TDS",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.521591+00:00",
+     "updated_at": "2026-11-17T12:28:05.521598+00:00",
+     "retention_amount": 900.0,
+     "withholding_amount": 180.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 17820.0,
+     "initial_payable_amount": 16920.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-11-06",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.582948+00:00"
+  },
+  "p3": {
+   "op_key": "p3",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-07",
+    "payment_type": "supplier",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": null,
+    "is_cash": true,
+    "amount": 125.4,
+    "reference_no": "B10 p3",
+    "remarks": "B10 TEST p3"
+   },
+   "payload_hash": "3581795c5e459b4240e28dac1bc6427aa3501ad039f6994634ad3dae8c7eb878",
+   "idempotency_key": "8a86917f4f45261485f5a60462c29e64c4441a6dae3c1c6a8fa7fc7c4266426a",
+   "attempts": [
+    "2026-11-17T12:28:05.584128+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "6974c1dd-48b5-40a1-b36e-5938814d0fa6",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00086/2026-27",
+     "payment_date": "2026-11-07",
+     "payment_type": "supplier",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "bank_account_id": null,
+     "is_cash": true,
+     "is_audit": false,
+     "amount": 125.4,
+     "reference_no": "B10 p3",
+     "bill_references": [],
+     "remarks": "B10 TEST p3",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.638916+00:00",
+     "updated_at": "2026-11-17T12:28:05.638916+00:00",
+     "allocations": [],
+     "cost_basis": "liability_settlement",
+     "cash_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+     "cash_wallet_entry_id": "e96b9ff7-8b71-4513-b47e-4a1d588b74b6"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.747028+00:00"
+  },
+  "p4": {
+   "op_key": "p4",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-08",
+    "payment_type": "supplier",
+    "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+    "party_type": "labour_contractor",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "is_cash": false,
+    "amount": 8000,
+    "reference_no": "B10 p4",
+    "remarks": "B10 TEST p4",
+    "allocations": [
+     {
+      "bill_id": "78324b64-c793-4f1a-b066-423737d3e48b",
+      "amount": 8000,
+      "allocation_date": "2026-11-08"
+     }
+    ]
+   },
+   "payload_hash": "50be29871464573f074cacda912f09359de511382d10f76611144e1e3d160943",
+   "idempotency_key": "eee739e670d4fd3c0a2041c506932c968653e04f6f35065728f71d5dc1ff1c73",
+   "attempts": [
+    "2026-11-17T12:28:05.748281+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "8bc8fbe5-74f3-4db4-ba5e-decf03761ba0",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00087/2026-27",
+     "payment_date": "2026-11-08",
+     "payment_type": "supplier",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+     "party_type": "labour_contractor",
+     "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 8000.0,
+     "reference_no": "B10 p4",
+     "bill_references": [
+      "78324b64-c793-4f1a-b066-423737d3e48b"
+     ],
+     "remarks": "B10 TEST p4",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.805284+00:00",
+     "updated_at": "2026-11-17T12:28:05.805284+00:00",
+     "allocations": [
+      {
+       "bill_id": "78324b64-c793-4f1a-b066-423737d3e48b",
+       "bill_no": "BILL00026/2026-27",
+       "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+       "amount": 8000.0,
+       "allocation_date": "2026-11-08"
+      }
+     ],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.875785+00:00"
+  },
+  "p5": {
+   "op_key": "p5",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-09",
+    "payment_type": "supplier",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "party_type": "supplier",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "is_cash": false,
+    "amount": 2000,
+    "reference_no": "B10 p5",
+    "remarks": "B10 TEST p5"
+   },
+   "payload_hash": "3fa64975214be19c7003204dd9535be689b23aa98fa539e33f19d5a7927cc172",
+   "idempotency_key": "4352daba10b6c11a1190c614be58c03ff7afa9e8493cb71804eb1e1cb3558f8e",
+   "attempts": [
+    "2026-11-17T12:28:05.877089+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "b9e1537b-f77f-4da3-a46a-0322de01b8d6",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00088/2026-27",
+     "payment_date": "2026-11-09",
+     "payment_type": "supplier",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 2000.0,
+     "reference_no": "B10 p5",
+     "bill_references": [],
+     "remarks": "B10 TEST p5",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.932044+00:00",
+     "updated_at": "2026-11-17T12:28:05.932044+00:00",
+     "allocations": [],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:05.995978+00:00"
+  },
+  "c3": {
+   "op_key": "c3",
+   "method": "POST",
+   "path": "/api/challans",
+   "request": {
+    "challan_date": "2026-11-10",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "party_type": "supplier",
+    "line_items": [
+     {
+      "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+      "item_name": "B10 TEST Sand",
+      "unit": "bag",
+      "quantity": 50,
+      "rate": 46,
+      "amount": 2300
+     }
+    ],
+    "grand_total": 2300,
+    "remarks": "B10 TEST sand delivery Site A (not billed yet)"
+   },
+   "payload_hash": "f6cdeb508b760ddace4c64fca09d215e2fe164c22db22ae21c94ba7542ea3b07",
+   "idempotency_key": "507dd9ea3ef90c340cf32383a1bbec217f8a4f1dc0ac064d52943f04a103bfb8",
+   "attempts": [
+    "2026-11-17T12:28:05.997305+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan created",
+    "challan": {
+     "id": "145addd3-9bf4-4180-a89a-6f33a6c50a2e",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "challan_no": "CH00011/2026-27",
+     "challan_date": "2026-11-10",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "vehicle_no": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+       "item_name": "B10 TEST Sand",
+       "unit": "bag",
+       "quantity": 50.0,
+       "rate": 46.0,
+       "amount": 2300.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 2300.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "grand_total": 2300.0,
+     "remarks": "B10 TEST sand delivery Site A (not billed yet)",
+     "attachments": [],
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:06.050550+00:00",
+     "updated_at": "2026-11-17T12:28:06.050556+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:06.124095+00:00"
+  },
+  "p5_cancel": {
+   "op_key": "p5_cancel",
+   "method": "POST",
+   "path": "/api/payments/b9e1537b-f77f-4da3-a46a-0322de01b8d6/reverse",
+   "request": {
+    "reversal_date": "2026-11-11",
+    "reason": "B10 TEST paid to the wrong account"
+   },
+   "payload_hash": "470fc928bb78165cc3b6ef5eca55a493abb22c9294e103b5241d58dd8d2b70b5",
+   "idempotency_key": "22a9186142c87a1fcbb39bc022de7166f7c2fed0fb8b15cb5fbcb1f9ce32da55",
+   "attempts": [
+    "2026-11-17T12:28:06.125459+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment reversed with an auditable contra entry",
+    "reversal": {
+     "id": "33e1cc25-db58-4c80-8e01-26012a56c69a",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "REV00089/2026-27",
+     "payment_date": "2026-11-11",
+     "payment_type": "supplier",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": -2000.0,
+     "reference_no": "B10 p5",
+     "bill_references": [],
+     "remarks": "Reversal of PAY00088/2026-27: B10 TEST paid to the wrong account",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": "payment_reversal",
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:06.191696+00:00",
+     "updated_at": "2026-11-17T12:28:06.191696+00:00",
+     "allocations": [],
+     "cost_basis": "liability_settlement",
+     "source_payment_id": "b9e1537b-f77f-4da3-a46a-0322de01b8d6",
+     "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "reversal_finalized": true
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:06.302714+00:00"
+  },
+  "p6": {
+   "op_key": "p6",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-12",
+    "payment_type": "supplier",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "is_cash": false,
+    "amount": 3880,
+    "reference_no": "B10 p6",
+    "remarks": "B10 TEST p6",
+    "allocations": [
+     {
+      "bill_id": "c396b99d-c3da-4db4-83f8-ac5aac0099cc",
+      "amount": 3880,
+      "allocation_date": "2026-11-12"
+     }
+    ]
+   },
+   "payload_hash": "f44db2836508dcbd6ec8d50a4c6d18c71825e5d9451a584fd14527624dc62424",
+   "idempotency_key": "cc5111565d34e5457a036c24e5e02e32c05b38b7b9afa398779e144fa92a6416",
+   "attempts": [
+    "2026-11-17T12:28:06.304108+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "34bb3045-68ee-4e77-8d95-ac79685216e7",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00090/2026-27",
+     "payment_date": "2026-11-12",
+     "payment_type": "supplier",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 3880.0,
+     "reference_no": "B10 p6",
+     "bill_references": [
+      "c396b99d-c3da-4db4-83f8-ac5aac0099cc"
+     ],
+     "remarks": "B10 TEST p6",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:06.363225+00:00",
+     "updated_at": "2026-11-17T12:28:06.363225+00:00",
+     "allocations": [
+      {
+       "bill_id": "c396b99d-c3da-4db4-83f8-ac5aac0099cc",
+       "bill_no": "BILL00025/2026-27",
+       "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+       "amount": 3880.0,
+       "allocation_date": "2026-11-12"
+      }
+     ],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:06.427033+00:00"
+  },
+  "p7": {
+   "op_key": "p7",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-13",
+    "payment_type": "supplier",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "party_type": "supplier",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": null,
+    "is_cash": true,
+    "amount": 75.25,
+    "reference_no": "B10 p7",
+    "remarks": "B10 TEST p7",
+    "allocations": [
+     {
+      "bill_id": "900347b2-9e65-43e5-b58f-26ea832db76e",
+      "amount": 75.25,
+      "allocation_date": "2026-11-13"
+     }
+    ]
+   },
+   "payload_hash": "4ab1f849385a6c1501ab838fbb58fabd49af6d13452da0114f08b1a9bae855bf",
+   "idempotency_key": "6448321d421c6f147ce61ce8af4f392fa31793599f099979165a9232c1ba5e68",
+   "attempts": [
+    "2026-11-17T12:28:06.428479+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "41e05438-83de-4a3a-983b-450b45245016",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00091/2026-27",
+     "payment_date": "2026-11-13",
+     "payment_type": "supplier",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "party_type": "supplier",
+     "bank_account_id": null,
+     "is_cash": true,
+     "is_audit": false,
+     "amount": 75.25,
+     "reference_no": "B10 p7",
+     "bill_references": [
+      "900347b2-9e65-43e5-b58f-26ea832db76e"
+     ],
+     "remarks": "B10 TEST p7",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:06.480979+00:00",
+     "updated_at": "2026-11-17T12:28:06.480979+00:00",
+     "allocations": [
+      {
+       "bill_id": "900347b2-9e65-43e5-b58f-26ea832db76e",
+       "bill_no": "BILL00024/2026-27",
+       "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+       "amount": 75.25,
+       "allocation_date": "2026-11-13"
+      }
+     ],
+     "cost_basis": "liability_settlement",
+     "cash_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+     "cash_wallet_entry_id": "4ac7d582-3d6a-4d7f-9c81-295eab2e0fdf"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:06.565216+00:00"
+  },
+  "grn_paint_b": {
+   "op_key": "grn_paint_b",
+   "method": "POST",
+   "path": "/api/inventory/grn",
+   "request": {
+    "grn_date": "2026-11-14",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "remarks": "B10 TEST direct GRN paint Site B",
+    "items": [
+     {
+      "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+      "item_name": "B10 TEST Paint",
+      "unit": "b10ltr",
+      "quantity": 5,
+      "rate": 310,
+      "amount": 1550
+     }
+    ]
+   },
+   "payload_hash": "ca11a920e319cad5c2fcc40577b42addf9d21d9af09e760298f67a9c2eda9545",
+   "idempotency_key": "46c09dd09220c0b404c34f2623e4843303d0fd54dadb16f67e5d75253aab91b6",
+   "attempts": [
+    "2026-11-17T12:28:06.566675+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "GRN created",
+    "grn": {
+     "id": "19f69d3a-2de4-42ca-8223-5de5ee76af50",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "GRN00004/2026-27",
+     "txn_type": "grn_receive",
+     "txn_date": "2026-11-14",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+     "source_challan_id": null,
+     "items": [
+      {
+       "item_id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+       "item_name": "B10 TEST Paint",
+       "unit": "b10ltr",
+       "quantity": 5.0,
+       "rate": 310.0,
+       "amount": 1550.0
+      }
+     ],
+     "total_amount": 1550.0,
+     "vehicle_no": null,
+     "remarks": "B10 TEST direct GRN paint Site B",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:06.621413+00:00",
+     "updated_at": "2026-11-17T12:28:06.621419+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:06.689919+00:00"
+  },
+  "p1_check_open": {
+   "op_key": "p1_check_open",
+   "method": "POST",
+   "path": "/api/checking/payments/92587128-08e5-4b82-b0f6-089e8370df4c/open",
+   "request": {
+    "page_session_id": "B10 p1_check review"
+   },
+   "payload_hash": "3d18c7024e3cbf677f3ec4adc3efd40c0079b12ea14dd1b195f2deaa5e0ab79d",
+   "idempotency_key": "27e1ded5be22878dcf85f1ae717400b17d70ae935830a39a5a5a48efd0db6cef",
+   "attempts": [
+    "2026-11-17T12:28:06.691444+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "first_opened_at": "2026-11-17T12:28:06.740900+00:00",
+    "remaining_seconds": 30,
+    "min_review_seconds": 30
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:06.795051+00:00"
+  },
+  "p1_check_verify": {
+   "op_key": "p1_check_verify",
+   "method": "POST",
+   "path": "/api/checking/payments/92587128-08e5-4b82-b0f6-089e8370df4c/verify",
+   "request": {
+    "checked_status": "checked",
+    "checkbox_confirmed": true,
+    "comment": "B10 p1_check checked",
+    "request_id": "B10 p1_check review"
+   },
+   "payload_hash": "be2417746015726f9b9c52290985373790807bc105f68bbe586c15d456ff9065",
+   "idempotency_key": "af3321ccb6fe90f166674cd1220aec5d65528fe42f3c767c03b9d8bfc22ddeb2",
+   "attempts": [
+    "2026-11-17T12:28:37.796710+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry marked as checked",
+    "request_id": "B10 p1_check review"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:37.939145+00:00"
+  },
+  "b1_check_open": {
+   "op_key": "b1_check_open",
+   "method": "POST",
+   "path": "/api/checking/bills/f398215c-b8df-4940-95d2-f682eba49910/open",
+   "request": {
+    "page_session_id": "B10 b1_check review"
+   },
+   "payload_hash": "d08d01d99e10df2b5020cf2e801053a6d1c9ba0862da555c90e1c38c2bbf726f",
+   "idempotency_key": "e0daec88bc15563d4141ff16d67a6bfc656444747725015367aa1363b5129214",
+   "attempts": [
+    "2026-11-17T12:28:37.940699+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "first_opened_at": "2026-11-17T12:28:37.996979+00:00",
+    "remaining_seconds": 30,
+    "min_review_seconds": 30
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:28:38.056106+00:00"
+  },
+  "b1_check_verify": {
+   "op_key": "b1_check_verify",
+   "method": "POST",
+   "path": "/api/checking/bills/f398215c-b8df-4940-95d2-f682eba49910/verify",
+   "request": {
+    "checked_status": "checked",
+    "checkbox_confirmed": true,
+    "comment": "B10 b1_check checked",
+    "request_id": "B10 b1_check review"
+   },
+   "payload_hash": "15ff2165a99d75906e4fec5d7a1249066c2f4d1a7a027cd9af3fecd0a3d47e9d",
+   "idempotency_key": "9fbbe3d7b6538f3d1f34732b2df606ac2f6de54863504ae570b4dc5f9780726a",
+   "attempts": [
+    "2026-11-17T12:29:09.057832+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry marked as checked",
+    "request_id": "B10 b1_check review"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T12:29:09.257342+00:00"
+  },
+  "x_cash_short": {
+   "op_key": "x_cash_short",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_type": "supplier",
+    "party_type": "supplier",
+    "reference_no": "B10 probe",
+    "remarks": "B10 TEST probe",
+    "payment_date": "2026-11-15",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "is_cash": true,
+    "bank_account_id": null,
+    "amount": 5000
+   },
+   "payload_hash": "13e6217467fbe1a60f6cf2f3ff9d0bfc50e41b79941b8b67df64cf07455a3bb5",
+   "idempotency_key": "c670860bf56d8c9917049c71467cc93d77e801bf869a46e8dbfa21433bfcce7b",
+   "attempts": [
+    "2026-11-17T12:29:09.258910+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Factory Cash Wallet: Insufficient dated cash after existing commitments. Available: 425.15"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:09.524463+00:00"
+  },
+  "x_over_allocate": {
+   "op_key": "x_over_allocate",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_type": "supplier",
+    "party_type": "supplier",
+    "reference_no": "B10 probe",
+    "remarks": "B10 TEST probe",
+    "payment_date": "2026-11-15",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "is_cash": false,
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "amount": 9999,
+    "allocations": [
+     {
+      "bill_id": "249bd150-9e0b-4b62-8a09-64d681b49004",
+      "amount": 9999,
+      "allocation_date": "2026-11-15"
+     }
+    ]
+   },
+   "payload_hash": "4ba6c79d966a50b9daf509561288fef4e04684c0fc81138881f41a7d337e62f4",
+   "idempotency_key": "2a80b855de7c7100ee922011d4b5acf59be4fe495a123fc68f2ded5b9ac20801",
+   "attempts": [
+    "2026-11-17T12:29:09.526033+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Allocation exceeds the remaining payment or invoice balance"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:09.696818+00:00"
+  },
+  "x_cross_site": {
+   "op_key": "x_cross_site",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_type": "supplier",
+    "party_type": "supplier",
+    "reference_no": "B10 probe",
+    "remarks": "B10 TEST probe",
+    "payment_date": "2026-11-15",
+    "party_id": "44e8f975-2db1-4124-9778-177543967df7",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "is_cash": false,
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "amount": 10,
+    "allocations": [
+     {
+      "bill_id": "249bd150-9e0b-4b62-8a09-64d681b49004",
+      "amount": 10,
+      "allocation_date": "2026-11-15"
+     }
+    ]
+   },
+   "payload_hash": "63c284526c9bde8999dc10df9238c3b10fcce22b097634778bc88130c636ae3f",
+   "idempotency_key": "d73e6acfdfac54d0d44c31a6b066a07f54c76dce4d39e780bc9a5b7058c74c35",
+   "attempts": [
+    "2026-11-17T12:29:09.698374+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Cross-site settlement needs an explicit site reclassification. Use a payment for the invoice site."
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:09.818679+00:00"
+  },
+  "x_invoice_unapproved": {
+   "op_key": "x_invoice_unapproved",
+   "method": "POST",
+   "path": "/api/challans/145addd3-9bf4-4180-a89a-6f33a6c50a2e/convert-to-bill",
+   "request": {
+    "bill_date": "2026-11-15"
+   },
+   "payload_hash": "564cca7e7ca78cdf1f157e990fb29a4aa524b956551672db0948054834d74808",
+   "idempotency_key": "6f835e326d636ae83c6b6ef687ce986b5b9e7b782d1ea29d943e8e685a003aec",
+   "attempts": [
+    "2026-11-17T12:29:09.820346+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Only approved or partially invoiced receipts can be invoiced"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:09.922652+00:00"
+  },
+  "x_invoice_again": {
+   "op_key": "x_invoice_again",
+   "method": "POST",
+   "path": "/api/challans/608d654d-83c9-40c4-b5ef-ef29eb0bbf9c/convert-to-bill",
+   "request": {
+    "bill_date": "2026-11-15"
+   },
+   "payload_hash": "564cca7e7ca78cdf1f157e990fb29a4aa524b956551672db0948054834d74808",
+   "idempotency_key": "7006bb0f3238be9079cd35a918523a8b53916b9da59e5cd39522c1ef5c732489",
+   "attempts": [
+    "2026-11-17T12:29:09.924406+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Only approved or partially invoiced receipts can be invoiced"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:10.023828+00:00"
+  },
+  "x_reverse_backdated": {
+   "op_key": "x_reverse_backdated",
+   "method": "POST",
+   "path": "/api/payments/92587128-08e5-4b82-b0f6-089e8370df4c/reverse",
+   "request": {
+    "reversal_date": "2026-11-01",
+    "reason": "B10 probe reverse"
+   },
+   "payload_hash": "720ae24e01a03290720e2e585f8c8a16c20cf3a3b3644e0b5704e29034abe8d2",
+   "idempotency_key": "9db08100bca32f8fb93f31392104ce4d06879a1e17e42eed14bd899e4788cd0f",
+   "attempts": [
+    "2026-11-17T12:29:10.025457+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Invalid reversal amount/date"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:10.129693+00:00"
+  },
+  "x_zero_payment": {
+   "op_key": "x_zero_payment",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_type": "supplier",
+    "party_type": "supplier",
+    "reference_no": "B10 probe",
+    "remarks": "B10 TEST probe",
+    "payment_date": "2026-11-15",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "is_cash": false,
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "amount": 0
+   },
+   "payload_hash": "6765b43b518d8e0b4fa7a9a179d8ec82c1fdb53fbe986f095d5cba3507d1a45e",
+   "idempotency_key": "b1b590882bc373f67ca0f77a9fc8004ca52d24938c12c37c0391d998e9329082",
+   "attempts": [
+    "2026-11-17T12:29:10.131361+00:00"
+   ],
+   "status_code": 422,
+   "response": {
+    "detail": [
+     {
+      "type": "greater_than",
+      "loc": [
+       "body",
+       "amount"
+      ],
+      "msg": "Input should be greater than 0",
+      "input": 0,
+      "ctx": {
+       "gt": 0.0
+      },
+      "url": "https://errors.pydantic.dev/2.12/v/greater_than"
+     }
+    ]
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:10.223960+00:00"
+  },
+  "x_viewer_b_pays_a": {
+   "op_key": "x_viewer_b_pays_a",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_type": "supplier",
+    "party_type": "supplier",
+    "reference_no": "B10 probe",
+    "remarks": "B10 TEST probe",
+    "payment_date": "2026-11-15",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "is_cash": false,
+    "bank_account_id": "63f9a5ab-f516-4209-942f-2075f8a5ea28",
+    "amount": 1
+   },
+   "payload_hash": "e0681a33a20f89a8c7919f87a0a856fe1a8584bcf00673829dc555c6781814e7",
+   "idempotency_key": "d48a86e25fbbe866af06a765fb46ee443325d947cf2de20949ea8ad594e1b571",
+   "attempts": [
+    "2026-11-17T12:29:10.555493+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.payment.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:10.645621+00:00"
+  },
+  "x_reader_bill": {
+   "op_key": "x_reader_bill",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-11-15",
+    "bill_type": "supplier_bill",
+    "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "line_items": [
+     {
+      "item_name": "B10 probe",
+      "quantity": 1,
+      "rate": 1,
+      "amount": 1,
+      "total_amount": 1,
+      "track_inventory": false
+     }
+    ],
+    "subtotal": 1,
+    "grand_total": 1,
+    "remarks": "B10 TEST probe"
+   },
+   "payload_hash": "5011521b4f36fca3fd57f936417d7bb8fd987d86e5e187300c581f52cb5d3605",
+   "idempotency_key": "9c8268aa77b51654f73a39a399f98bce2007be62412fabd29b6d508d824961d0",
+   "attempts": [
+    "2026-11-17T12:29:19.687888+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.bill.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T12:29:19.778085+00:00"
+  }
+ },
+ "items": {
+  "sand": {
+   "id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+   "name": "B10 TEST Sand",
+   "unit": "bag"
+  },
+  "paint": {
+   "id": "1709c277-011a-4ede-be5f-f42c26437d8f",
+   "name": "B10 TEST Paint",
+   "unit": "b10ltr"
+  }
+ },
+ "factory_after": 425.15,
+ "finished_at": "2026-11-17T12:29:19.871914+00:00"
+}

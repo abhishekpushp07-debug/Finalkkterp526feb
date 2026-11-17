@@ -2,12 +2,11 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ClipboardCopy, FileSpreadsheet, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
-import { useSite } from '../../context/SiteContext';
 import { MultiSelectDropdown } from '../../components/MultiSelectDropdown';
 import { ReportShell, ReportLoadingState } from '../../components/ReportShell.jsx';
 import { PALETTE } from '../../components/Theme.jsx';
 import { STATUS, inr, qty, stockStatus } from '../../components/reports/reportFormat';
-import { ErrorState, FieldLabel, InsightStyles, Stat, StatGrid, StatusPill, Toolbar, exportRows, insightApi, today } from '../../components/insights/InsightKit';
+import { ErrorState, FieldLabel, InsightStyles, Stat, StatGrid, StatusPill, Toolbar, exportRows, insightApi, today, useScopedSites } from '../../components/insights/InsightKit';
 
 const PAL = PALETTE[2];
 const keyOf = r => `${r.item_id}|${r.unit}`;
@@ -51,7 +50,7 @@ const SiteCard = ({ site, orders, index }) => {
 
 export default function LowStockPage() {
   const navigate = useNavigate();
-  const { sites } = useSite();
+  const sites = useScopedSites();
   const [siteIds, setSiteIds] = useState([]);
   const [orders, setOrders] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +82,7 @@ export default function LowStockPage() {
     <button type="button" onClick={copyList} data-testid="low-stock-copy" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"><ClipboardCopy size={14} />Copy list</button>
     <button type="button" onClick={exportList} data-testid="low-stock-export" className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-700"><FileSpreadsheet size={14} />Excel</button>
   </> : null;
-  return <ReportShell inset title="Low Stock Alert" subtitle="What to order, at which site, from whom" icon={AlertTriangle} palette={PAL}
+  return <ReportShell inset wide title="Low Stock Alert" subtitle="What to order, at which site, from whom" icon={AlertTriangle} palette={PAL}
     breadcrumbs={['Insight', 'Low Stock Alert']} onBack={() => navigate('/dashboard')} actions={actions} testId="low-stock-page">
     <InsightStyles />
     <div className="space-y-5">

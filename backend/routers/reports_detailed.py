@@ -84,31 +84,10 @@ async def detailed_bills(
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
-    if pm(party_ids): q["party_id"]  = {"$in": pm(party_ids)}
-    if pm(bill_types):q["bill_type"] = {"$in": pm(bill_types)}
-    if checked and checked != "all": q["checked_status"] = checked
-    date_q(q, "bill_date", date_from, date_to)
-    if amount_min is not None or amount_max is not None:
-        q["$or"] = [{"grand_total": {}}, {"total_amount": {}}]
-        if amount_min: q.setdefault("grand_total", {})["$gte"] = amount_min
-        if amount_max: q.setdefault("grand_total", {})["$lte"] = amount_max
-    if keyword:
-        q["$or"] = [{"bill_no": {"$regex": keyword, "$options": "i"}},
-                    {"remarks": {"$regex": keyword, "$options": "i"}}]
-
-    site_map = await build_site_map(cid)
-    total = await db.bills.count_documents(q)
-    docs  = await db.bills.find(q, {"_id": 0}).sort("bill_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    for d in docs:
-        await _enrich(d, cid, site_map)
-        d["bill_type_display"] = (d.get("bill_type") or "").replace("_", " ").title()
-    grand = await _summary_amount(q, db.bills, "grand_total")
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": grand, "count": total,
-                        "unchecked_count": await db.bills.count_documents({**q, "checked_status":"unchecked"})}}
+    """D01: every bill as a card; totals = the Bill Register (L03/F02)."""
+    from register_reports import detailed_register
+    return await detailed_register("bills", user, date_from, date_to, sites, page, limit, keyword=keyword, amount_min=amount_min,
+                                   amount_max=amount_max, bill_types=bill_types, party_ids=party_ids, checked=checked)
 
 
 # ── 2. PAYMENTS ───────────────────────────────────────────────────────────────
@@ -128,29 +107,10 @@ async def detailed_payments(
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
-    if pm(party_ids):    q["party_id"]     = {"$in": pm(party_ids)}
-    if pm(party_types):  q["party_type"]   = {"$in": pm(party_types)}
-    if pm(payment_modes):q["payment_mode"] = {"$in": pm(payment_modes)}
-    if checked and checked != "all": q["checked_status"] = checked
-    date_q(q, "payment_date", date_from, date_to)
-    if amount_min is not None: q.setdefault("amount", {})["$gte"] = amount_min
-    if amount_max is not None: q.setdefault("amount", {})["$lte"] = amount_max
-    if keyword:
-        q["$or"] = [{"payment_no": {"$regex": keyword, "$options": "i"}},
-                    {"remarks": {"$regex": keyword, "$options": "i"}}]
-
-    site_map = await build_site_map(cid)
-    total = await db.payments.count_documents(q)
-    docs  = await db.payments.find(q, {"_id": 0}).sort("payment_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    for d in docs:
-        await _enrich(d, cid, site_map)
-    grand = await _summary_amount(q, db.payments, "amount")
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": grand, "count": total,
-                        "unchecked_count": await db.payments.count_documents({**q, "checked_status":"unchecked"})}}
+    """D02: every payment (cancelled + its minus reversal row) as a card; totals = the Payment Register (L04/Q22/F03)."""
+    from register_reports import detailed_register
+    return await detailed_register("payments", user, date_from, date_to, sites, page, limit, keyword=keyword, amount_min=amount_min,
+                                   amount_max=amount_max, party_ids=party_ids, party_types=party_types, modes=payment_modes, checked=checked)
 
 
 # ── 3. GOVT RECEIPTS ──────────────────────────────────────────────────────────
@@ -190,27 +150,10 @@ async def detailed_challans(
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
-    if pm(party_ids):       q["party_id"]     = {"$in": pm(party_ids)}
-    if pm(challan_types):   q["challan_type"] = {"$in": pm(challan_types)}
-    if pm(challan_status):  q["status"]       = {"$in": pm(challan_status)}
-    if checked and checked != "all": q["checked_status"] = checked
-    date_q(q, "challan_date", date_from, date_to)
-    if keyword: q["$or"] = [{"challan_no": {"$regex": keyword, "$options": "i"}}]
-
-    site_map = await build_site_map(cid)
-    total = await db.challans.count_documents(q)
-    docs  = await db.challans.find(q, {"_id": 0}).sort("challan_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    for d in docs:
-        await _enrich(d, cid, site_map)
-    grand = await db.challans.aggregate([
-        {"$match": q},
-        {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-    ]).to_list(1)
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": round(grand[0]["t"] if grand else 0, 2), "count": total}}
+    """D04: every challan as a card; totals = the Challan Register (L09/O49); internal transfer challans listed, never totalled."""
+    from register_reports import detailed_register
+    return await detailed_register("challans", user, date_from, date_to, sites, page, limit, keyword=keyword, amount_min=amount_min,
+                                   amount_max=amount_max, challan_status=challan_status, party_ids=party_ids, checked=checked)
 
 
 # ── 5. TOTAL EXPENSE (mapped to Other Expenses sidebar module) ─────────────────

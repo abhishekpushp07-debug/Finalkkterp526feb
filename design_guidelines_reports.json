@@ -1,0 +1,143 @@
+{
+  "project_info": {
+    "app_name": "SitePe ERP",
+    "feature_scope": "Batch 10 Reports: Register & Reconciliation Views (Bill, Payment, Challan Registers & 17 Reports: Q22-Q26, F02, F03, I15, D01, D02, D04, V42, L03, L04, L09, O49, O59)",
+    "target_files": [
+      "/app/frontend/src/components/reports/SectionReportView.jsx",
+      "/app/frontend/src/pages/ReportsPage.js",
+      "/app/frontend/src/pages/SimpleReportsPage.js",
+      "/app/frontend/src/pages/ReportsCenterPage.js"
+    ],
+    "theme_mode": "Strict Light Theme (White cards, slate text, crisp borders, architectural precision). Dark brushed metal remains strictly isolated to Home & Company Insights."
+  },
+  "persona_and_philosophy": {
+    "designer": "E1 - Anti-AI Designer",
+    "aesthetic_direction": "Architectural Swiss Grid x Tactical Precision ERP",
+    "principles": [
+      "No visual fluff: Every pixel serves readability, audit confidence, and operational speed.",
+      "Strict data-integrity: Do not alter backend logic, number calculations, or existing data-testid attributes.",
+      "Clear visual hierarchy: Hero KPI cards lead the eye; negative/reversal rows scream attention with unmistakable visual cues; chips communicate state instantly.",
+      "High density without clutter: Clean borders, tabular numerals, sticky table headers, and dedicated 390px mobile card stacks."
+    ]
+  },
+  "typography": {
+    "font_family_heading": "Manrope, sans-serif",
+    "font_family_body": "Inter, sans-serif",
+    "font_family_numbers": "JetBrains Mono, monospace, tabular-nums",
+    "classes": {
+      "page_title": "text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900",
+      "section_header": "text-xs font-bold uppercase tracking-wider text-slate-700",
+      "kpi_hero_value": "text-2xl sm:text-3xl font-black tracking-tight text-slate-900 tabular-nums",
+      "kpi_secondary_value": "text-base sm:text-lg font-bold tracking-tight text-slate-800 tabular-nums",
+      "table_head": "text-[11px] font-bold uppercase tracking-wider text-slate-300",
+      "table_cell": "text-xs font-medium text-slate-800",
+      "mono_amount": "font-mono font-semibold tabular-nums text-xs"
+    }
+  },
+  "colors": {
+    "canvas_bg": "bg-slate-50/60",
+    "card_bg": "bg-white",
+    "card_border": "border-slate-200/90",
+    "table_header_bg": "bg-slate-900 text-slate-100",
+    "table_header_subtle": "bg-slate-800/95 text-white",
+    "table_row_hover": "hover:bg-slate-50/80 transition-colors duration-150",
+    "table_row_alt": "even:bg-slate-50/40",
+    "total_row_bg": "bg-slate-100/90 border-t-2 border-slate-300 font-bold text-slate-900",
+    "accents": {
+      "teal_primary": "#0f766e",
+      "emerald_paid": "#059669",
+      "rose_reversal": "#e11d48",
+      "amber_pending": "#d97706",
+      "sky_active": "#0284c7",
+      "indigo_challan": "#4f46e5"
+    }
+  },
+  "visual_spec": {
+    "signed_minus_amount_cells": {
+      "description": "Reversed and refund payments displayed as dedicated rows with negative amounts",
+      "row_container": "bg-rose-50/40 border-l-4 border-l-rose-500 hover:bg-rose-50/70 transition-colors",
+      "text_class": "text-rose-700 font-mono font-bold tabular-nums inline-flex items-center gap-0.5",
+      "leading_minus_badge": "bg-rose-100 text-rose-800 text-[10px] font-black px-1 py-0.2 rounded mr-1 inline-block",
+      "mobile_card_row": "bg-rose-50/30 border border-rose-200/70 rounded-xl p-3.5 shadow-sm"
+    },
+    "chips_and_badges": {
+      "entry_type": {
+        "payment": "bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[11px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1",
+        "reversal": "bg-rose-100/90 text-rose-800 border border-rose-300 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1",
+        "refund": "bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1",
+        "cancelled": "bg-slate-200 text-slate-700 line-through border border-slate-300 text-[11px] font-semibold px-2 py-0.5 rounded-full"
+      },
+      "bill_payment_status": {
+        "paid": "bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full",
+        "partial": "bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full",
+        "unpaid": "bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full",
+        "dues": "bg-rose-50 text-rose-700 border border-rose-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full",
+        "overpaid": "bg-sky-50 text-sky-700 border border-sky-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full"
+      },
+      "challan_billing_status": {
+        "billed": "bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full",
+        "part_billed": "bg-sky-50 text-sky-700 border border-sky-200/70 text-[11px] font-semibold px-2 py-0.5 rounded-full",
+        "unbilled": "bg-slate-100 text-slate-700 border border-slate-300/80 text-[11px] font-semibold px-2 py-0.5 rounded-full"
+      },
+      "checking_status": {
+        "checked": "bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full text-[10px] font-semibold",
+        "unchecked": "bg-rose-50 text-rose-700 border border-rose-200/80 px-2 py-0.5 rounded-full text-[10px] font-semibold animate-pulse",
+        "rejected": "bg-red-100 text-red-800 border border-red-300 px-2 py-0.5 rounded-full text-[10px] font-bold"
+      }
+    },
+    "tab_selector_and_filter_bar": {
+      "tab_container": "bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80 flex flex-wrap gap-1.5 shadow-inner",
+      "tab_item_inactive": "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all duration-150 flex items-center gap-2",
+      "tab_item_active": "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-900 bg-white shadow-sm border border-slate-200/90 ring-1 ring-slate-950/5 flex items-center gap-2 scale-[1.02] transition-transform duration-150",
+      "filter_bar_container": "bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4",
+      "filter_inputs": "h-10 text-xs sm:text-sm bg-white border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/15 rounded-xl transition-all"
+    },
+    "kpi_tile_strip": {
+      "grid_layout": "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3",
+      "hero_tile": "col-span-2 sm:col-span-3 lg:col-span-2 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md border border-slate-700/80 relative overflow-hidden flex flex-col justify-between",
+      "hero_tile_label": "text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between",
+      "hero_tile_badge": "bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] px-2 py-0.5 rounded-full font-mono font-medium",
+      "hero_tile_value": "text-2xl sm:text-3xl font-black tracking-tight text-white font-mono mt-2",
+      "secondary_tile": "bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 hover:border-slate-300 hover:shadow-sm transition-all duration-150 flex flex-col justify-between",
+      "secondary_tile_label": "text-[10px] font-bold uppercase tracking-wide text-slate-500 truncate",
+      "secondary_tile_value": "text-base sm:text-lg font-extrabold text-slate-900 font-mono mt-1"
+    },
+    "table_architecture": {
+      "container": "bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm",
+      "table_header_bar": "px-4 py-3 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between",
+      "table_head_row": "bg-slate-900 text-slate-100",
+      "table_sticky_th": "sticky top-0 z-10 px-3 py-2.5 font-bold uppercase text-[11px] tracking-wider whitespace-nowrap bg-slate-900 border-b border-slate-700",
+      "table_td": "px-3 py-2.5 text-xs text-slate-800 border-b border-slate-100 whitespace-nowrap",
+      "table_total_tfoot": "sticky bottom-0 z-10 bg-slate-100/95 font-bold text-slate-900 border-t-2 border-slate-300 px-3 py-2.5 shadow-inner"
+    },
+    "mobile_card_stack": {
+      "container": "md:hidden divide-y divide-slate-100/80",
+      "card": "p-4 space-y-3 bg-white hover:bg-slate-50/50 transition-colors",
+      "row_header": "flex items-start justify-between gap-3",
+      "metrics_grid": "grid grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-slate-100",
+      "metric_label": "text-[10px] font-bold uppercase tracking-wider text-slate-400",
+      "metric_value": "text-xs sm:text-sm font-semibold tabular-nums text-slate-900 font-mono",
+      "total_summary_box": "p-4 bg-slate-100/80 rounded-xl m-3 border border-slate-200/60 grid grid-cols-2 gap-x-4 gap-y-2"
+    },
+    "micro_interactions": {
+      "hover_elevation": "hover:-translate-y-0.5 hover:shadow-md transition-all duration-200",
+      "active_press": "active:scale-[0.98] transition-transform duration-100",
+      "chip_glow": "hover:brightness-95 transition-all duration-150 cursor-default",
+      "row_focus": "focus-within:bg-teal-50/30 transition-colors"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Apply this design spec to SectionReportView.jsx and register screens without modifying backend endpoints or calculation logic.",
+    "Ensure reversed/refund rows are clearly styled with minus amount in red (text-rose-700 font-mono font-bold) and a leading minus badge or prefix.",
+    "Promote the first summary KPI tile in the tiles grid to the Hero Dark Slate Tile style to provide an anchor metric.",
+    "Keep all existing data-testid attributes completely intact for automated regression testing.",
+    "Ensure sticky table headers and responsive mobile (390px) card layouts work seamlessly."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Never apply universal transitions (avoid `transition: all`).",
+    "Never center-align the main app container.",
+    "Use generous padding inside bordered containers (p-4 to p-6).",
+    "Ensure contrast meets APCA / WCAG AA standards (minimum 4.5:1 for normal text).",
+    "Keep all test attributes (data-testid) strictly preserved."
+  ]
+}

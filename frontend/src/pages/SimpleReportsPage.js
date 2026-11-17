@@ -20,6 +20,8 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { StaffSalaryAdvanceResult } from '../components/reports/StaffSalaryAdvanceResult';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -129,7 +131,7 @@ const SimpleReportsPage = () => {
       if (selected.supplier_ids.length) params.supplier_ids = selected.supplier_ids.join(',');
       if (selected.party_ids.length) params.party_ids = selected.party_ids.join(',');
       if (selected.item_ids.length) params.item_ids = selected.item_ids.join(',');
-      if (selected.party_type.length) params.party_type = selected.party_type.join(',');
+      if (selected.party_type.length) params.party_type = params.party_types = selected.party_type.join(',');
       if (selected.payment_types.length) params.payment_types = selected.payment_types.join(',');
       if (selected.bank_ids.length) params.bank_ids = selected.bank_ids.join(',');
       if (selected.checked !== 'all') params.checked = selected.checked;
@@ -223,7 +225,7 @@ const SimpleReportsPage = () => {
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>{section.name}</p>
               </div>
             </div>
-            {reportData && (
+            {reportData && !registerView(reportData) && (
               <div style={{ display: 'flex', gap: 8 }}>
                 <button onClick={() => handleExport('excel')} data-testid="export-excel-btn" style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#059669', borderRadius: 10, cursor: 'pointer', background: 'rgba(5,150,105,0.08)', border: '1px solid rgba(5,150,105,0.25)' }}>
                   <FileSpreadsheet style={{ width: 13, height: 13 }} />Excel
@@ -267,7 +269,7 @@ const SimpleReportsPage = () => {
         ) : reportData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {/* 40-Point Analysis + Site Table (special layout) */}
-            {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.report_name === 'Staff Salary & Advance' ? <StaffSalaryAdvanceResult key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
+            {registerView(reportData) ? <SectionReportView key={JSON.stringify(reportData.period) + report.id} view={registerView(reportData)} data={reportData} prefix="register" /> : reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.report_name === 'Staff Salary & Advance' ? <StaffSalaryAdvanceResult key={JSON.stringify(reportData.period)} data={reportData} /> : reportData.basis === 'supplier-settlement-v164' ? <SupplierReportResult key={JSON.stringify(reportData.period) + reportData.table.length} data={reportData} /> : reportData.kpis ? (
               <>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 9, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: 'rgba(13,148,136,0.08)', color: '#0d9488' }}>Period: {reportData.period?.from} → {reportData.period?.to}</span>

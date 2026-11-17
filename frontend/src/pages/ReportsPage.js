@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { SourcePositionReport, downloadSourceReport } from '../components/reports/SourcePositionReport';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
 import { useSite } from '../context/SiteContext';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
 import { formatReportMoney } from '../services/reportMoney';
@@ -306,6 +308,8 @@ const ReportsPage = () => {
   const renderContent = () => {
     if (loading) return <div className="glass-card p-16 flex items-center justify-center"><div className="animate-spin w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full" /></div>;
     if (!data) return null;
+    const view = registerView(data);
+    if (view) return <SectionReportView key={JSON.stringify(data.period) + activeReport} view={view} data={data} prefix="register" showExport={false} />;
     if (data.basis === 'supplier-settlement-v164') return <SupplierReportResult data={data} />;
     if (data.report_contract === 'source-positions-v165') return <SourcePositionReport data={data} />;
 
@@ -372,13 +376,13 @@ const ReportsPage = () => {
 
   const needsDateFilter = !['checking-summary'].includes(activeReport);
   const needsSiteFilter = !['checking-summary', 'bank-book', 'party-outstanding'].includes(activeReport);
-  const needsPartyTypeFilter = ['dues-summary', 'party-outstanding'].includes(activeReport);
-  const canExport = ['bill-register', 'payment-register', 'dues-summary', 'party-outstanding', 'site-profit'].includes(activeReport);
+  const needsPartyTypeFilter = ['dues-summary', 'party-outstanding', 'bill-register', 'payment-register'].includes(activeReport);
+  const canExport = ['bill-register', 'payment-register', 'challan-register', 'dues-summary', 'party-outstanding', 'site-profit'].includes(activeReport);
 
   const handleExport = async () => {
     try {
       toast.info('Generating Excel...');
-      if (data?.report_contract === 'source-positions-v165' || data?.basis === 'supplier-settlement-v164') { await downloadSourceReport(data, 'excel'); return; }
+      if (data?.report_contract === 'source-positions-v165' || data?.basis === 'supplier-settlement-v164') { await downloadSourceReport(data, 'excel', Boolean(registerView(data))); toast.success('Report downloaded!'); return; }
       const params = { report_type: activeReport };
       Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
       const res = await reportsAPI.exportExcel(params);
@@ -399,7 +403,7 @@ const ReportsPage = () => {
   const handleExportPdf = async () => {
     try {
       toast.info('Generating PDF...');
-      if (data?.report_contract === 'source-positions-v165' || data?.basis === 'supplier-settlement-v164') { await downloadSourceReport(data, 'pdf'); return; }
+      if (data?.report_contract === 'source-positions-v165' || data?.basis === 'supplier-settlement-v164') { await downloadSourceReport(data, 'pdf', Boolean(registerView(data))); toast.success('PDF downloaded!'); return; }
       const params = { report_type: activeReport };
       Object.entries(filters).forEach(([k, v]) => { if (v) params[k] = v; });
       const res = await reportsAPI.exportPdf(params);
@@ -419,7 +423,7 @@ const ReportsPage = () => {
 
   return (
     <div className="min-h-screen min-w-0 max-w-full" data-testid="legacy-reports-page" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#f8fafc 100%)' }}>
-      <div className="max-w-5xl min-w-0 mx-auto py-6">
+      <div className="max-w-7xl min-w-0 mx-auto py-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-800" data-testid="reports-title">Reports Center</h1>
         <p className="text-slate-500 mt-1">Dynamic reports across all modules</p>
@@ -474,7 +478,6 @@ const ReportsPage = () => {
                     <SelectItem value="labour_contractor">Labour Contractor</SelectItem>
                     <SelectItem value="staff">Staff</SelectItem>
                     <SelectItem value="lender">Lender</SelectItem>
-                    <SelectItem value="staff">Staff</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

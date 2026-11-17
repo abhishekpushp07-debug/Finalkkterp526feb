@@ -1,0 +1,42 @@
+{
+  "summary": "Read-only testing of the new Insight section (Material Rates, Low Stock Alert, Stock Table), the Home Low Stock card, the Cards/Table toggle in inventory reports, the V46 split and permissions. Every value in the review request checked out. Home card: 2 items at 2 sites, both chips correct, tapping opens /insights/low-stock, and picking Site A in Filters brings it to 1 item. Low Stock page: 2/2/0/₹8,671.25 and both site cards match exactly. Sites multi-select works. Copy list shows a success toast and Excel downloads an .xlsx. Material Rates page: 4/2/₹605.00/10. The cards show only the 4 real materials. The 10 fee/charge lines sit in the collapsed fees group. The B9 TMT Steel card matches (₹61.75 best, ₹62.50 at +1.21%, ₹375.00 extra). Period chips (4/2/1), site select and the 'steel' search work. Stock Table page: 11/7/₹1,63,980.18/2, and filter counts are 11/2/2/0/0/9. Default sort is value desc. Header sorting works asc/desc. The footer totals the value and leaves quantity blank. Search works. As-of 2026-06-30 gives 5 positions. The matrix matches (B9 Cement 35+78=113 bag ₹43,436.93). Excel downloads. Inventory reports (Stock Valuation, Low Stock Alert, Stock Movement) show the toggle, render sortable/searchable tables with totals and 'Original bill/challan/transfer' source links, and keep the choice after reload. Cards mode still shows the accordions. Reports Center #13 has the toggle and #46 (Parties) does not. #46 sections and summary are correct; it opens on Financial Year, so it shows 2/3/8/₹375 by default, and the API returns 4/6/10/₹605 for all time. Permissions: the Site A viewer and the read-only user see only Site A data. JO2026 sees only its own data. All 3 roles see the Insight links. No page crashed. Mobile 390px: no horizontal overflow on Home or the 3 Insight pages, and the hamburger menu shows the Insight section. No console errors apart from one expected 403 (below). A few minor issues were found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SortableTable totals (auto columns in inventory report Table mode)", "issue": "Footer adds up the Avg Rate column (e.g. Stock Valuation breakdown 'Avg Rate ₹1,098.44', Low Stock breakdown '₹438.10'). A sum of rates means nothing. totalOf() treats any column that renders as ₹ as money. Skip rate/avg_rate/weighted_rate/latest_rate columns.", "selector": "[data-testid=source-breakdown-table-totals]", "priority": "MEDIUM"},
+      {"component": "SortableTable totals for movement rows", "issue": "Sources table total Value ₹3,47,214.18 adds inward and outward movement values together, ignoring direction, so the total misleads. Net it by direction or hide it.", "selector": "[data-testid=source-sources-table-totals]", "priority": "LOW"},
+      {"component": "Insight site pickers for site-scoped users", "issue": "The Site A viewer is offered every company site (Full175 Office, Site A, Site B, OFFICE) in material-site-select, and in the low-stock/stock-table site multi-selects. Picking Site B gets a 403 from the backend (correct), and the page shows 'This insight could not be loaded' plus a console 403. Filter the options to the user's accessible sites.", "selector": "[data-testid=material-site-select]", "priority": "MEDIUM"},
+      {"component": "SortableTable autoColumns column order", "issue": "Inventory report breakdown table puts 'Unit' first, before Site and Item, because columns follow the API key order. Item/Site should come first.", "selector": "[data-testid=source-breakdown-table]", "priority": "LOW"},
+      {"component": "Stock Table status sort", "issue": "The first click on the Status header sorts desc by rank, so 'In stock' rows come first and 'Low' rows last. The first click should show the problem rows first.", "selector": "[data-testid=stock-table-sort-status]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Insight pages at 1920px", "issues": ["Content is held to a column about 810px wide, leaving large empty side margins. Stock Table item names wrap onto 2 lines ('B2Mat Steel', 'B9 Cement') and the inventory report table needs horizontal scroll."]},
+      {"screen": "Stock Table", "issues": ["'Stock as of' uses the browser's built-in date picker (input type=date) rather than the app's calendar component."]},
+      {"screen": "Home low stock card / Low stock page", "issues": ["Grammar: for one item the text reads '1 item need ordering' — should be 'needs'."]},
+      {"screen": "Mobile 390px Insight pages", "issues": ["The 4 stat cards stack one per row and push the content far down. A 2-column grid would fit better."]},
+      {"screen": "Inventory report table mode", "issues": ["Remarks column shows raw UUIDs ('Receipt from bill d1605084-...')."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_insights_rate_comparison.py", "/app/test_reports/pytest/insights_results.xml"],
+  "action_items": [
+    "Stop SortableTable from totalling rate columns (avg_rate, weighted_rate, latest_rate, rate).",
+    "Insight pages: limit the site options to the user's accessible sites (site-scoped viewers currently get a 403 error state).",
+    "Optional: put item/site first in autoColumns; make the first Status sort show problem rows first; fix 'need' → 'needs' when there is 1 item; widen the Insight layout on desktop; use the app's calendar component instead of the native date input."
+  ],
+  "critical_code_review_comments": [
+    "SortableTable.totalOf money detection (display(...).startsWith('₹')) catches per-unit rates. Total only real amount fields, or add an explicit total:false for rate columns in autoColumns.",
+    "LowStockPage fetches rate-history for all time (date_from 2000-01-01) on every site change just to find the last purchase. That may get slow on large tenants; consider a dedicated last-purchase endpoint or caching.",
+    "LowStockAlertCard returns null on API error (rows=false), so the card silently disappears. That is acceptable but leaves no trace.",
+    "Insight nav items use permission:null and rely on canVisitPage + PermissionGate report_view. This works for the roles tested; the no-access JO2026 user (9000000209) was not tested."
+  ],
+  "updated_files": ["/app/backend/tests/test_insights_rate_comparison.py"],
+  "success_rate": {"backend": "100% (8/8 read-only API checks)", "frontend": "~95% (all requested flows pass; 2 medium + 3 low UX bugs)"},
+  "seed_data_creation": "None. Read-only testing; no business data was created, edited or deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Insight pages are at /insights/material-rates|low-stock|stock-table. View toggle is stored in localStorage key 'sitepe.reportView'. Reports Center #46 opens on Financial Year (2 materials/8 fees), while all time gives 4/6/10/₹605. In /reports/inventory, scope text clicks to 'main', because the sidebar also has a 'Low Stock Alert' link. /api/sites returns all 4 FU1750 sites even to the Site A viewer, while reports return 403 for the other sites. Space logins about 8-10s apart."
+}

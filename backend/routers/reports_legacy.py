@@ -27,43 +27,13 @@ async def report_dues_summary(site_id: Optional[str] = None, party_type: Optiona
 
 @router.get("/reports/bill-register")
 async def report_bill_register(site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
-    if party_type: query["party_type"] = party_type
-    if from_date: query["bill_date"] = {"$gte": from_date}
-    if to_date: query.setdefault("bill_date", {})["$lte"] = to_date
-    bills = await db.bills.find(query, {"_id": 0}).sort("bill_date", -1).to_list(None)
-    _sids = {b.get("site_id") for b in bills if b.get("site_id")}
-    _pids = {b.get("party_id") for b in bills if b.get("party_id")}
-    _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
-    for b in bills:
-        b["site_name"] = _sm.get(b.get("site_id"))
-        b["party_name"] = _pm.get(b.get("party_id"))
-    return {"bills": bills, "total": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills), "count": len(bills)}
+    from register_reports import legacy_register
+    return await legacy_register("bills", user, from_date, to_date, site_id, party_type)
 
 @router.get("/reports/payment-register")
 async def report_payment_register(site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
-    if party_type: query["party_type"] = party_type
-    if from_date: query["payment_date"] = {"$gte": from_date}
-    if to_date: query.setdefault("payment_date", {})["$lte"] = to_date
-    payments = await db.payments.find(query, {"_id": 0}).sort("payment_date", -1).to_list(None)
-    _sids = {p.get("site_id") for p in payments if p.get("site_id")}
-    _pids = {p.get("party_id") for p in payments if p.get("party_id")}
-    _bids = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
-    _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
-    _bm = {b["id"]: b.get("bank_name", b.get("name", "")) for b in await db.bank_accounts.find({"id": {"$in": list(_bids)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100)} if _bids else {}
-    for p in payments:
-        p["site_name"] = _sm.get(p.get("site_id"))
-        p["party_name"] = _pm.get(p.get("party_id"))
-        if p.get("bank_account_id"):
-            p["bank_name"] = _bm.get(p["bank_account_id"])
-    cash_total = sum(p.get("amount", 0) for p in payments if p.get("is_cash"))
-    bank_total = sum(p.get("amount", 0) for p in payments if not p.get("is_cash"))
-    return {"payments": payments, "total": cash_total + bank_total, "cash_total": cash_total, "bank_total": bank_total, "count": len(payments)}
+    from register_reports import legacy_register
+    return await legacy_register("payments", user, from_date, to_date, site_id, party_type)
 
 @router.get("/reports/expense-register")
 async def report_expense_register(site_id: Optional[str] = None, category: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
@@ -163,22 +133,20 @@ async def report_checking_summary(user: dict = Depends(get_current_user)):
 
 @router.get("/reports/challan-register")
 async def report_challan_register(site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
-    if from_date: query["challan_date"] = {"$gte": from_date}
-    if to_date: query.setdefault("challan_date", {})["$lte"] = to_date
-    challans = await db.challans.find(query, {"_id": 0}).sort("challan_date", -1).to_list(None)
-    _sids = {c.get("site_id") for c in challans if c.get("site_id")}
-    _pids = {c.get("party_id") for c in challans if c.get("party_id")}
-    _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
-    for c in challans:
-        c["site_name"] = _sm.get(c.get("site_id"))
-        if c.get("party_id"):
-            c["party_name"] = _pm.get(c["party_id"])
-    return {"challans": challans, "total": sum(c.get("total_amount", 0) for c in challans), "count": len(challans)}
+    from register_reports import legacy_register
+    return await legacy_register("challans", user, from_date, to_date, site_id)
 
 # ═══ REPORT EXPORT ═══
+REGISTER_EXPORTS = {"bill-register": "bills", "payment-register": "payments", "challan-register": "challans"}
+
+
+async def _register_export(report_type, fmt, site_id, party_type, from_date, to_date, user):
+    """L03/L04/L09 exports print the same register rows and totals as the screen (readable, paise)."""
+    from access_control.report_export import export_payload
+    from register_reports import legacy_register
+    payload = await legacy_register(REGISTER_EXPORTS[report_type], user, from_date, to_date, site_id, party_type)
+    return export_payload(payload, report_type, fmt, readable=True)
+
 
 @router.get("/reports/export/excel")
 async def export_report_excel(report_type: str = Query(...), site_id: Optional[str] = None, party_type: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
@@ -190,6 +158,8 @@ async def export_report_excel(report_type: str = Query(...), site_id: Optional[s
         handler = report_dues_summary if report_type == "dues-summary" else report_party_outstanding
         payload = await handler(site_id=site_id, party_type=party_type, from_date=from_date, to_date=to_date, user=user)
         return export_payload(payload, report_type, "excel")
+    if report_type in REGISTER_EXPORTS:
+        return await _register_export(report_type, "excel", site_id, party_type, from_date, to_date, user)
     import xlsxwriter
     output = io.BytesIO()
     workbook = xlsxwriter.Workbook(output, {'in_memory': True})
@@ -248,6 +218,8 @@ async def export_report_pdf(report_type: str = Query(...), site_id: Optional[str
         handler = report_dues_summary if report_type == "dues-summary" else report_party_outstanding
         payload = await handler(site_id=site_id, party_type=party_type, from_date=from_date, to_date=to_date, user=user)
         return export_payload(payload, report_type, "pdf")
+    if report_type in REGISTER_EXPORTS:
+        return await _register_export(report_type, "pdf", site_id, party_type, from_date, to_date, user)
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.units import mm

@@ -1,0 +1,2559 @@
+{
+ "Q22": {
+  "status": 200,
+  "shape": {
+   "report_name": "Payment Summary",
+   "report_contract": "source-positions-v165",
+   "basis": "Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 43,
+     "gross_paid_amount": 53849.25,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40200.43,
+     "cash_amount": 452.4,
+     "bank_amount": 39748.03,
+     "allocated_amount": 29554.95,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 53,
+     "unchecked_amount": 34380.43,
+     "average_payment_amount": 1252.31,
+     "largest_payment_amount": 10000.0
+    },
+    "by_mode": {
+     "rows": 2,
+     "keys": [
+      "mode",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_bank_account": {
+     "rows": 6,
+     "keys": [
+      "bank_account",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party_type": {
+     "rows": 7,
+     "keys": [
+      "party_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_type": {
+     "rows": 6,
+     "keys": [
+      "payment_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 12,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 8,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "payments": {
+     "rows": 54,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "Q23": {
+  "status": 200,
+  "shape": {
+   "report_name": "Payments by Bank Account",
+   "report_contract": "source-positions-v165",
+   "basis": "Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 43,
+     "gross_paid_amount": 53849.25,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40200.43,
+     "cash_amount": 452.4,
+     "bank_amount": 39748.03,
+     "allocated_amount": 29554.95,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 53,
+     "unchecked_amount": 34380.43,
+     "average_payment_amount": 1252.31,
+     "largest_payment_amount": 10000.0
+    },
+    "by_bank_account": {
+     "rows": 6,
+     "keys": [
+      "bank_account",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_mode": {
+     "rows": 2,
+     "keys": [
+      "mode",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party_type": {
+     "rows": 7,
+     "keys": [
+      "party_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_type": {
+     "rows": 6,
+     "keys": [
+      "payment_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 12,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 8,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "payments": {
+     "rows": 54,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "Q24": {
+  "status": 200,
+  "shape": {
+   "report_name": "Payments by Party Type",
+   "report_contract": "source-positions-v165",
+   "basis": "Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 43,
+     "gross_paid_amount": 53849.25,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40200.43,
+     "cash_amount": 452.4,
+     "bank_amount": 39748.03,
+     "allocated_amount": 29554.95,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 53,
+     "unchecked_amount": 34380.43,
+     "average_payment_amount": 1252.31,
+     "largest_payment_amount": 10000.0
+    },
+    "by_party_type": {
+     "rows": 7,
+     "keys": [
+      "party_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_mode": {
+     "rows": 2,
+     "keys": [
+      "mode",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_bank_account": {
+     "rows": 6,
+     "keys": [
+      "bank_account",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_type": {
+     "rows": 6,
+     "keys": [
+      "payment_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 12,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 8,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "payments": {
+     "rows": 54,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "Q25": {
+  "status": 200,
+  "shape": {
+   "report_name": "Supplier Due vs Paid \u2014 Source Settlement Bridge",
+   "basis": "supplier-settlement-v164",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "coverage": {
+    "population": "External invoices and source-linked settlements; inactive parties retained",
+    "opening_basis": "Recorded company opening, attributed only to its assigned site; no inferred invoice allocation",
+    "date_basis": "Balances at cutoff; period movements include older invoices. Allocations use recorded effective dates.",
+    "invoice_filter": "All eligible invoices",
+    "legacy_retained_invoice_count": 0,
+    "missing_payable_due_date_count": 0,
+    "unclassified_cash_basis": "Legacy contractor cash without invoice allocation is not assumed to be an advance",
+    "source_history_limit": "Past overwritten allocation terms cannot be reconstructed from current records",
+    "complete_row_set": true
+   },
+   "tiles": {
+    "opening_supplier_liability": 420.0,
+    "opening_held_retention": 160.0,
+    "opening_tax_due": 20.0,
+    "opening_advance": 260.0,
+    "opening_net_position": 160.0,
+    "period_invoice_face": 129481.42,
+    "period_opening_liability": 80.0,
+    "period_opening_withholding": 14.0,
+    "period_party_opening": 240.0,
+    "period_withholding": 194.0,
+    "period_cash_paid": 29870.35,
+    "period_allocations_net": 29504.95,
+    "period_retention_released_net": 120.0,
+    "period_tax_remitted": 34.0,
+    "payable_now": 99516.47,
+    "held_retention": 1020.0,
+    "supplier_liability": 100536.47,
+    "tax_due": 180.0,
+    "unapplied_advance": 625.4,
+    "net_position": 99911.07,
+    "legacy_unclassified_cash": 0.0,
+    "unchecked_invoice_face": 123805.42
+   },
+   "table": {
+    "rows": 21,
+    "keys": [
+     "supplier_id",
+     "site_id",
+     "supplier",
+     "site",
+     "type",
+     "opening_supplier_liability",
+     "opening_held_retention",
+     "opening_tax_due",
+     "opening_advance",
+     "opening_net_position",
+     "period_invoice_face",
+     "period_opening_liability",
+     "period_opening_withholding",
+     "period_party_opening",
+     "period_withholding",
+     "period_cash_paid",
+     "period_allocations_net",
+     "period_retention_released_net",
+     "period_tax_remitted",
+     "payable_now",
+     "held_retention",
+     "supplier_liability",
+     "tax_due",
+     "unapplied_advance",
+     "net_position",
+     "legacy_unclassified_cash",
+     "unchecked_invoice_face",
+     "oldest_payable_due_date"
+    ],
+    "sample": {
+     "supplier_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "supplier": "B9 Cement Traders",
+     "site": "Full175 Site A",
+     "type": "supplier",
+     "opening_supplier_liability": 0,
+     "opening_held_retention": 0,
+     "opening_tax_due": 0,
+     "opening_advance": 0,
+     "opening_net_position": 0,
+     "period_invoice_face": 38000.0,
+     "period_opening_liability": 0.0,
+     "period_opening_withholding": 0.0,
+     "period_party_opening": 0.0,
+     "period_withholding": 0.0,
+     "period_cash_paid": 0.0,
+     "period_allocations_net": 0.0,
+     "period_retention_released_net": 0.0,
+     "period_tax_remitted": 0.0,
+     "payable_now": 38000.0,
+     "held_retention": 0.0,
+     "supplier_liability": 38000.0,
+     "tax_due": 0.0,
+     "unapplied_advance": 0.0,
+     "net_position": 38000.0,
+     "legacy_unclassified_cash": 0.0,
+     "unchecked_invoice_face": 38000.0,
+     "oldest_payable_due_date": "2026-08-05"
+    }
+   },
+   "invoice_positions": {
+    "rows": 31,
+    "keys": [
+     "source_id",
+     "source_type",
+     "bill_no",
+     "bill_date",
+     "supplier",
+     "site",
+     "invoice_amount",
+     "withholding_amount",
+     "retention_amount",
+     "allocated_amount",
+     "payable_now",
+     "retention_held",
+     "outstanding_amount",
+     "retention_released",
+     "withholding_remitted",
+     "withholding_due",
+     "checked",
+     "settlement_basis"
+    ],
+    "sample": {
+     "source_id": "567911c6-1241-4528-8f05-9abcd591a7b1",
+     "source_type": "bill",
+     "bill_no": "BILL00011/2026-27",
+     "bill_date": "2026-04-10",
+     "supplier": "B1TradeUi labour_contractor",
+     "site": "Full175 Site A",
+     "invoice_amount": 41.23,
+     "withholding_amount": 0.0,
+     "retention_amount": 0.0,
+     "allocated_amount": 41.23,
+     "payable_now": 0.0,
+     "retention_held": 0.0,
+     "outstanding_amount": 0.0,
+     "retention_released": 0,
+     "withholding_remitted": 0,
+     "withholding_due": 0.0,
+     "checked": "unchecked",
+     "settlement_basis": "Recorded invoice and dated settlements"
+    }
+   },
+   "payment_sources": {
+    "rows": 66,
+    "keys": [
+     "source_id",
+     "payment_no",
+     "date",
+     "supplier",
+     "site",
+     "cash_amount",
+     "in_period"
+    ],
+    "sample": {
+     "source_id": "8e3fbb9d-598d-4be3-b0ce-3af29d928fa6",
+     "payment_no": "PAY00046/2026-27",
+     "date": "2026-04-15",
+     "supplier": "B1TradeUi labour_contractor",
+     "site": "Full175 Site A",
+     "cash_amount": 41.23,
+     "in_period": true
+    }
+   },
+   "settlement_events": {
+    "rows": 16,
+    "keys": [
+     "source_id",
+     "invoice_id",
+     "bill_no",
+     "date",
+     "type",
+     "amount",
+     "cash_effect",
+     "cost_effect"
+    ],
+    "sample": {
+     "source_id": "2136fa53-dfe3-44a9-89a5-a7ab3c82d16c",
+     "invoice_id": "46b509fa-cd7c-4945-8455-9f72ec4c4591",
+     "bill_no": "B1-retention-opening100",
+     "date": "2026-01-06",
+     "type": "release",
+     "amount": 40.0,
+     "cash_effect": 0,
+     "cost_effect": 0
+    }
+   }
+  }
+ },
+ "Q26": {
+  "status": 200,
+  "shape": {
+   "report_name": "Recent Payments",
+   "report_contract": "source-positions-v165",
+   "basis": "Latest 50 of 91 payment documents in your site scope (newest first). Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-13",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 39,
+     "gross_paid_amount": 53749.24,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40100.42,
+     "cash_amount": 452.4,
+     "bank_amount": 39648.02,
+     "allocated_amount": 29454.94,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 49,
+     "unchecked_amount": 34280.42,
+     "average_payment_amount": 1378.19,
+     "largest_payment_amount": 10000.0,
+     "shown_count": 50,
+     "available_count": 91
+    },
+    "payments": {
+     "rows": 50,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "F02": {
+  "status": 200,
+  "shape": {
+   "report_name": "Bills Analysis",
+   "report_contract": "source-positions-v165",
+   "basis": "External bills at invoice face value (taxable value \u2212 discount + charges + GST). Paid / outstanding = amounts allocated to each bill by payments dated on/before the period end; TDS and held retention are shown separately. Internal site-transfer and cancelled bills are excluded.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "bill_count": 16,
+     "invoice_amount": 129481.42,
+     "taxable_amount": 125973.7,
+     "tax_amount": 2817.72,
+     "discount_amount": 10.0,
+     "charges_amount": 700.0,
+     "paid_amount": 29384.95,
+     "outstanding_amount": 99916.47,
+     "payable_now_amount": 99016.47,
+     "retention_held_amount": 900.0,
+     "withholding_amount": 180.0,
+     "paid_count": 10,
+     "partial_count": 3,
+     "unpaid_count": 3,
+     "average_bill_amount": 8092.59,
+     "checked_count": 2,
+     "unchecked_count": 14,
+     "unchecked_amount": 122661.42,
+     "challan_bill_count": 4,
+     "internal_transfer_bill_count": 0,
+     "internal_transfer_amount": 0.0
+    },
+    "by_type": {
+     "rows": 5,
+     "keys": [
+      "bill_type",
+      "count",
+      "paid_amount",
+      "outstanding_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 10,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "paid_amount",
+      "outstanding_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "paid_amount",
+      "outstanding_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_status": {
+     "rows": 3,
+     "keys": [
+      "payment_status",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 5,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "top_bills": {
+     "rows": 10,
+     "keys": [
+      "source_type",
+      "source_id",
+      "bill_no",
+      "date",
+      "due_date",
+      "bill_type",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "challan_no",
+      "taxable_amount",
+      "discount_amount",
+      "tax_amount",
+      "charges_amount",
+      "amount",
+      "withholding_amount",
+      "retention_amount",
+      "paid_amount",
+      "outstanding_amount",
+      "retention_held_amount",
+      "payable_now_amount",
+      "source_challan_id",
+      "checked_status",
+      "lines",
+      "remarks",
+      "payment_status"
+     ],
+     "sample": null
+    },
+    "bills": {
+     "rows": 16,
+     "keys": [
+      "source_type",
+      "source_id",
+      "bill_no",
+      "date",
+      "due_date",
+      "bill_type",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "challan_no",
+      "taxable_amount",
+      "discount_amount",
+      "tax_amount",
+      "charges_amount",
+      "amount",
+      "withholding_amount",
+      "retention_amount",
+      "paid_amount",
+      "outstanding_amount",
+      "retention_held_amount",
+      "payable_now_amount",
+      "source_challan_id",
+      "checked_status",
+      "lines",
+      "remarks",
+      "payment_status"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "F03": {
+  "status": 200,
+  "shape": {
+   "report_name": "Payments Analysis",
+   "report_contract": "source-positions-v165",
+   "basis": "Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 43,
+     "gross_paid_amount": 53849.25,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40200.43,
+     "cash_amount": 452.4,
+     "bank_amount": 39748.03,
+     "allocated_amount": 29554.95,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 53,
+     "unchecked_amount": 34380.43,
+     "average_payment_amount": 1252.31,
+     "largest_payment_amount": 10000.0
+    },
+    "by_payment_type": {
+     "rows": 6,
+     "keys": [
+      "payment_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_mode": {
+     "rows": 2,
+     "keys": [
+      "mode",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_bank_account": {
+     "rows": 6,
+     "keys": [
+      "bank_account",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party_type": {
+     "rows": 7,
+     "keys": [
+      "party_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 12,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 8,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "payments": {
+     "rows": 54,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "I15": {
+  "status": 200,
+  "shape": {
+   "report_name": "GRN Register",
+   "report_contract": "source-positions-v165",
+   "basis": "Dated supplier stock receipts (challan GRN, direct GRN, bill receipt) from the stock ledger at carrying value; internal transfers excluded (same rows as N06/N07).",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "grn_count": 12,
+     "receipt_value": 183854.0,
+     "receipt_line_count": 12,
+     "supplier_count": 5,
+     "site_count": 2
+    },
+    "by_supplier": {
+     "rows": 5,
+     "keys": [
+      "party_id",
+      "supplier",
+      "count",
+      "value"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "value"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 5,
+     "keys": [
+      "month",
+      "count",
+      "value"
+     ],
+     "sample": null
+    },
+    "register": {
+     "rows": 12,
+     "keys": [
+      "source_type",
+      "source_id",
+      "txn_no",
+      "date",
+      "kind",
+      "site_id",
+      "site",
+      "party_id",
+      "supplier",
+      "lines",
+      "items",
+      "value",
+      "original_source_id",
+      "original_source_type"
+     ],
+     "sample": null
+    },
+    "receipt_lines": {
+     "rows": 12,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "party",
+      "rate"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "D01": {
+  "status": 200,
+  "shape": {
+   "cards": {
+    "rows": 16,
+    "keys": [
+     "id",
+     "company_id",
+     "bill_no",
+     "bill_date",
+     "bill_type",
+     "site_id",
+     "project_id",
+     "party_id",
+     "party_type",
+     "source_challan_id",
+     "line_items",
+     "subtotal",
+     "discount_type",
+     "discount_value",
+     "discount_amount",
+     "transport_charge",
+     "labour_charge",
+     "other_charge",
+     "gst_percent",
+     "gst_amount",
+     "tax_amount",
+     "total_amount",
+     "grand_total",
+     "due_date",
+     "remarks",
+     "attachments",
+     "checked_status",
+     "is_audit",
+     "created_by",
+     "created_at",
+     "updated_at",
+     "retention_amount",
+     "withholding_amount",
+     "settlement_contract_version",
+     "party_liability_amount",
+     "initial_payable_amount",
+     "document_type",
+     "physical_receipt_date",
+     "adjustment_of_bill_id",
+     "correction_reason",
+     "site_name",
+     "party_name",
+     "party_type_display",
+     "bank_display",
+     "bill_type_display",
+     "register_amount",
+     "in_register_total",
+     "challan_no",
+     "paid_amount",
+     "outstanding_amount",
+     "payment_status"
+    ],
+    "sample": {
+     "id": "78324b64-c793-4f1a-b066-423737d3e48b",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00026/2026-27",
+     "bill_date": "2026-11-06",
+     "bill_type": "labour_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+     "party_type": "labour_contractor",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": null,
+       "track_inventory": false,
+       "item_name": "B10 TEST plastering labour",
+       "description": null,
+       "unit": "nos",
+       "quantity": 1.0,
+       "rate": 18000.0,
+       "amount": 18000.0,
+       "tax_percent": 0.0,
+       "tax_amount": 0.0,
+       "total_amount": 18000.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 18000.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 0.0,
+     "total_amount": 18000.0,
+     "grand_total": 18000.0,
+     "due_date": "2026-11-06",
+     "remarks": "B10 TEST labour bill with retention and TDS",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:05.521591+00:00",
+     "updated_at": "2026-11-17T12:28:05.521598+00:00",
+     "retention_amount": 900.0,
+     "withholding_amount": 180.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 17820.0,
+     "initial_payable_amount": 16920.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-11-06",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null,
+     "site_name": "Full175 Site A",
+     "party_name": "B10 TEST Labour Gang",
+     "party_type_display": "Labour Contractor",
+     "bank_display": null,
+     "bill_type_display": "Labour Bill",
+     "register_amount": 18000.0,
+     "in_register_total": true,
+     "challan_no": "",
+     "paid_amount": 8000.0,
+     "outstanding_amount": 9820.0,
+     "payment_status": "partial"
+    }
+   },
+   "total": 16,
+   "page": 1,
+   "pages": 1,
+   "summary": {
+    "bill_count": 16,
+    "invoice_amount": 129481.42,
+    "taxable_amount": 125973.7,
+    "tax_amount": 2817.72,
+    "discount_amount": 10.0,
+    "charges_amount": 700.0,
+    "paid_amount": 29384.95,
+    "outstanding_amount": 99916.47,
+    "payable_now_amount": 99016.47,
+    "retention_held_amount": 900.0,
+    "withholding_amount": 180.0,
+    "paid_count": 10,
+    "partial_count": 3,
+    "unpaid_count": 3,
+    "average_bill_amount": 8092.59,
+    "checked_count": 2,
+    "unchecked_count": 14,
+    "unchecked_amount": 122661.42,
+    "challan_bill_count": 4,
+    "internal_transfer_bill_count": 0,
+    "internal_transfer_amount": 0.0,
+    "count": 16,
+    "total_amount": 129481.42
+   }
+  }
+ },
+ "D02": {
+  "status": 200,
+  "shape": {
+   "cards": {
+    "rows": 25,
+    "keys": [
+     "id",
+     "company_id",
+     "payment_no",
+     "payment_date",
+     "payment_type",
+     "site_id",
+     "project_id",
+     "party_id",
+     "party_type",
+     "bank_account_id",
+     "is_cash",
+     "is_audit",
+     "amount",
+     "reference_no",
+     "bill_references",
+     "remarks",
+     "attachments",
+     "checked_status",
+     "source_module",
+     "source_loan_id",
+     "source_salary_slip_id",
+     "created_by",
+     "created_at",
+     "updated_at",
+     "allocations",
+     "cost_basis",
+     "source_payment_id",
+     "updated_by",
+     "cash_wallet_id",
+     "cash_wallet_entry_id",
+     "reversal_finalized",
+     "site_name",
+     "party_name",
+     "party_type_display",
+     "bank_display",
+     "bill_type_display",
+     "register_amount",
+     "in_register_total",
+     "mode",
+     "entry",
+     "reversal_link",
+     "against"
+    ],
+    "sample": {
+     "id": "a6796aca-eb5a-4c1b-b2c9-03501286079d",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "REV00071/2026-27",
+     "payment_date": "2026-11-15",
+     "payment_type": "supplier",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "f655ddfd-f545-480d-ac54-629a43beb2e4",
+     "party_type": "supplier",
+     "bank_account_id": "",
+     "is_cash": true,
+     "is_audit": false,
+     "amount": -3.75,
+     "reference_no": "",
+     "bill_references": [],
+     "remarks": "Reversal of PAY00070/2026-27: UI journey: entered by mistake",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": "payment_reversal",
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-15T18:05:59.056514+00:00",
+     "updated_at": "2026-11-15T18:05:59.056514+00:00",
+     "allocations": [],
+     "cost_basis": "liability_settlement",
+     "source_payment_id": "1590c813-3450-46c0-9c21-27efef211047",
+     "updated_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "cash_wallet_id": "c2db6549-6af2-494c-b327-79293f78bbab",
+     "cash_wallet_entry_id": "d04db840-8994-4f56-a34c-111cfc4143e1",
+     "reversal_finalized": true,
+     "site_name": "Full175 Site B",
+     "party_name": "B6 Cash Vendor",
+     "party_type_display": "Supplier",
+     "bank_display": null,
+     "bill_type_display": null,
+     "register_amount": -3.75,
+     "in_register_total": true,
+     "mode": "cash",
+     "entry": "reversal",
+     "reversal_link": "Reverses PAY00070/2026-27",
+     "against": ""
+    }
+   },
+   "total": 54,
+   "page": 1,
+   "pages": 3,
+   "summary": {
+    "payment_count": 43,
+    "gross_paid_amount": 53849.25,
+    "reversal_count": 9,
+    "reversed_amount": -13408.82,
+    "refund_count": 2,
+    "refund_amount": -240.0,
+    "net_paid_amount": 40200.43,
+    "cash_amount": 452.4,
+    "bank_amount": 39748.03,
+    "allocated_amount": 29554.95,
+    "advance_amount": 24294.3,
+    "checked_count": 1,
+    "unchecked_count": 53,
+    "unchecked_amount": 34380.43,
+    "average_payment_amount": 1252.31,
+    "largest_payment_amount": 10000.0,
+    "count": 54,
+    "total_amount": 40200.43
+   }
+  }
+ },
+ "D04": {
+  "status": 200,
+  "shape": {
+   "cards": {
+    "rows": 9,
+    "keys": [
+     "id",
+     "company_id",
+     "challan_no",
+     "challan_date",
+     "site_id",
+     "project_id",
+     "party_id",
+     "party_type",
+     "vehicle_no",
+     "line_items",
+     "total_amount",
+     "discount_type",
+     "discount_value",
+     "discount_amount",
+     "transport_charge",
+     "labour_charge",
+     "other_charge",
+     "gst_percent",
+     "gst_amount",
+     "grand_total",
+     "remarks",
+     "attachments",
+     "status",
+     "checked_status",
+     "is_audit",
+     "created_by",
+     "created_at",
+     "updated_at",
+     "site_name",
+     "party_name",
+     "party_type_display",
+     "bank_display",
+     "bill_type_display",
+     "register_amount",
+     "in_register_total",
+     "billing",
+     "bill_nos",
+     "billed_amount",
+     "remaining_amount"
+    ],
+    "sample": {
+     "id": "145addd3-9bf4-4180-a89a-6f33a6c50a2e",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "challan_no": "CH00011/2026-27",
+     "challan_date": "2026-11-10",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party_type": "supplier",
+     "vehicle_no": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "030f8bc9-f4c7-480e-9ede-fded0b3f192d",
+       "item_name": "B10 TEST Sand",
+       "unit": "bag",
+       "quantity": 50.0,
+       "rate": 46.0,
+       "amount": 2300.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 2300.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "grand_total": 2300.0,
+     "remarks": "B10 TEST sand delivery Site A (not billed yet)",
+     "attachments": [],
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T12:28:06.050550+00:00",
+     "updated_at": "2026-11-17T12:28:06.050556+00:00",
+     "site_name": "Full175 Site A",
+     "party_name": "B10 TEST Sand Supplier",
+     "party_type_display": "Supplier",
+     "bank_display": null,
+     "bill_type_display": null,
+     "register_amount": 2300.0,
+     "in_register_total": true,
+     "billing": "unbilled",
+     "bill_nos": "",
+     "billed_amount": 0.0,
+     "remaining_amount": 2300.0
+    }
+   },
+   "total": 9,
+   "page": 1,
+   "pages": 1,
+   "summary": {
+    "challan_count": 5,
+    "challan_amount": 79640.0,
+    "billed_count": 3,
+    "part_billed_count": 0,
+    "unbilled_count": 2,
+    "billed_amount": 62450.0,
+    "remaining_amount": 17190.0,
+    "checked_count": 0,
+    "unchecked_count": 5,
+    "internal_transfer_challan_count": 4,
+    "internal_transfer_amount": 19963.93,
+    "count": 9,
+    "total_amount": 79640.0
+   }
+  }
+ },
+ "V42": {
+  "status": 200,
+  "shape": {
+   "report_name": "Payment History",
+   "report_contract": "source-positions-v165",
+   "basis": "Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 43,
+     "gross_paid_amount": 53849.25,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40200.43,
+     "cash_amount": 452.4,
+     "bank_amount": 39748.03,
+     "allocated_amount": 29554.95,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 53,
+     "unchecked_amount": 34380.43,
+     "average_payment_amount": 1252.31,
+     "largest_payment_amount": 10000.0
+    },
+    "monthly_trend": {
+     "rows": 8,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_mode": {
+     "rows": 2,
+     "keys": [
+      "mode",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_bank_account": {
+     "rows": 6,
+     "keys": [
+      "bank_account",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party_type": {
+     "rows": 7,
+     "keys": [
+      "party_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_type": {
+     "rows": 6,
+     "keys": [
+      "payment_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 12,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "payments": {
+     "rows": 54,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "L03": {
+  "status": 200,
+  "shape": {
+   "report_name": "Bill Register",
+   "report_contract": "source-positions-v165",
+   "basis": "External bills at invoice face value (taxable value \u2212 discount + charges + GST). Paid / outstanding = amounts allocated to each bill by payments dated on/before the period end; TDS and held retention are shown separately. Internal site-transfer and cancelled bills are excluded.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "bill_count": 16,
+     "invoice_amount": 129481.42,
+     "taxable_amount": 125973.7,
+     "tax_amount": 2817.72,
+     "discount_amount": 10.0,
+     "charges_amount": 700.0,
+     "paid_amount": 29384.95,
+     "outstanding_amount": 99916.47,
+     "payable_now_amount": 99016.47,
+     "retention_held_amount": 900.0,
+     "withholding_amount": 180.0,
+     "paid_count": 10,
+     "partial_count": 3,
+     "unpaid_count": 3,
+     "average_bill_amount": 8092.59,
+     "checked_count": 2,
+     "unchecked_count": 14,
+     "unchecked_amount": 122661.42,
+     "challan_bill_count": 4,
+     "internal_transfer_bill_count": 0,
+     "internal_transfer_amount": 0.0
+    },
+    "by_type": {
+     "rows": 5,
+     "keys": [
+      "bill_type",
+      "count",
+      "paid_amount",
+      "outstanding_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 10,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "paid_amount",
+      "outstanding_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "paid_amount",
+      "outstanding_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_status": {
+     "rows": 3,
+     "keys": [
+      "payment_status",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 5,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "top_bills": {
+     "rows": 10,
+     "keys": [
+      "source_type",
+      "source_id",
+      "bill_no",
+      "date",
+      "due_date",
+      "bill_type",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "challan_no",
+      "taxable_amount",
+      "discount_amount",
+      "tax_amount",
+      "charges_amount",
+      "amount",
+      "withholding_amount",
+      "retention_amount",
+      "paid_amount",
+      "outstanding_amount",
+      "retention_held_amount",
+      "payable_now_amount",
+      "source_challan_id",
+      "checked_status",
+      "lines",
+      "remarks",
+      "payment_status"
+     ],
+     "sample": null
+    },
+    "bills": {
+     "rows": 16,
+     "keys": [
+      "source_type",
+      "source_id",
+      "bill_no",
+      "date",
+      "due_date",
+      "bill_type",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "challan_no",
+      "taxable_amount",
+      "discount_amount",
+      "tax_amount",
+      "charges_amount",
+      "amount",
+      "withholding_amount",
+      "retention_amount",
+      "paid_amount",
+      "outstanding_amount",
+      "retention_held_amount",
+      "payable_now_amount",
+      "source_challan_id",
+      "checked_status",
+      "lines",
+      "remarks",
+      "payment_status"
+     ],
+     "sample": null
+    }
+   },
+   "data": {
+    "rows": 16,
+    "keys": [
+     "source_type",
+     "source_id",
+     "bill_no",
+     "date",
+     "due_date",
+     "bill_type",
+     "site_id",
+     "site",
+     "party_id",
+     "party",
+     "party_type",
+     "challan_no",
+     "taxable_amount",
+     "discount_amount",
+     "tax_amount",
+     "charges_amount",
+     "amount",
+     "withholding_amount",
+     "retention_amount",
+     "paid_amount",
+     "outstanding_amount",
+     "retention_held_amount",
+     "payable_now_amount",
+     "source_challan_id",
+     "checked_status",
+     "lines",
+     "remarks",
+     "payment_status"
+    ],
+    "sample": {
+     "source_type": "bill",
+     "source_id": "78324b64-c793-4f1a-b066-423737d3e48b",
+     "bill_no": "BILL00026/2026-27",
+     "date": "2026-11-06",
+     "due_date": "2026-11-06",
+     "bill_type": "labour_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site": "Full175 Site A",
+     "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+     "party": "B10 TEST Labour Gang",
+     "party_type": "labour_contractor",
+     "challan_no": "",
+     "taxable_amount": 18000.0,
+     "discount_amount": 0.0,
+     "tax_amount": 0.0,
+     "charges_amount": 0.0,
+     "amount": 18000.0,
+     "withholding_amount": 180.0,
+     "retention_amount": 900.0,
+     "paid_amount": 8000.0,
+     "outstanding_amount": 9820.0,
+     "retention_held_amount": 900.0,
+     "payable_now_amount": 8920.0,
+     "source_challan_id": null,
+     "checked_status": "unchecked",
+     "lines": 1,
+     "remarks": "B10 TEST labour bill with retention and TDS",
+     "payment_status": "partial"
+    }
+   },
+   "bills": {
+    "rows": 16,
+    "keys": [
+     "source_type",
+     "source_id",
+     "bill_no",
+     "date",
+     "due_date",
+     "bill_type",
+     "site_id",
+     "site",
+     "party_id",
+     "party",
+     "party_type",
+     "challan_no",
+     "taxable_amount",
+     "discount_amount",
+     "tax_amount",
+     "charges_amount",
+     "amount",
+     "withholding_amount",
+     "retention_amount",
+     "paid_amount",
+     "outstanding_amount",
+     "retention_held_amount",
+     "payable_now_amount",
+     "source_challan_id",
+     "checked_status",
+     "lines",
+     "remarks",
+     "payment_status"
+    ],
+    "sample": {
+     "source_type": "bill",
+     "source_id": "78324b64-c793-4f1a-b066-423737d3e48b",
+     "bill_no": "BILL00026/2026-27",
+     "date": "2026-11-06",
+     "due_date": "2026-11-06",
+     "bill_type": "labour_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site": "Full175 Site A",
+     "party_id": "5cee18cc-d1fc-4c97-bcd3-15ccbe77cf87",
+     "party": "B10 TEST Labour Gang",
+     "party_type": "labour_contractor",
+     "challan_no": "",
+     "taxable_amount": 18000.0,
+     "discount_amount": 0.0,
+     "tax_amount": 0.0,
+     "charges_amount": 0.0,
+     "amount": 18000.0,
+     "withholding_amount": 180.0,
+     "retention_amount": 900.0,
+     "paid_amount": 8000.0,
+     "outstanding_amount": 9820.0,
+     "retention_held_amount": 900.0,
+     "payable_now_amount": 8920.0,
+     "source_challan_id": null,
+     "checked_status": "unchecked",
+     "lines": 1,
+     "remarks": "B10 TEST labour bill with retention and TDS",
+     "payment_status": "partial"
+    }
+   },
+   "total": 129481.42,
+   "total_amount": 129481.42,
+   "count": 16
+  }
+ },
+ "L04": {
+  "status": 200,
+  "shape": {
+   "report_name": "Payment Register",
+   "report_contract": "source-positions-v165",
+   "basis": "Every payment document in your site scope and period. A cancelled payment stays as its own row and its reversal is a separate minus row, so totals are net money paid; refunds are minus rows too. Payment counts exclude reversal/refund rows. Cash vs bank follows the payment's own mode.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "payment_count": 43,
+     "gross_paid_amount": 53849.25,
+     "reversal_count": 9,
+     "reversed_amount": -13408.82,
+     "refund_count": 2,
+     "refund_amount": -240.0,
+     "net_paid_amount": 40200.43,
+     "cash_amount": 452.4,
+     "bank_amount": 39748.03,
+     "allocated_amount": 29554.95,
+     "advance_amount": 24294.3,
+     "checked_count": 1,
+     "unchecked_count": 53,
+     "unchecked_amount": 34380.43,
+     "average_payment_amount": 1252.31,
+     "largest_payment_amount": 10000.0
+    },
+    "by_mode": {
+     "rows": 2,
+     "keys": [
+      "mode",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_bank_account": {
+     "rows": 6,
+     "keys": [
+      "bank_account",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party_type": {
+     "rows": 7,
+     "keys": [
+      "party_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_payment_type": {
+     "rows": 6,
+     "keys": [
+      "payment_type",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 12,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "payment_count",
+      "paid_amount",
+      "reversed_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 8,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "payments": {
+     "rows": 54,
+     "keys": [
+      "source_type",
+      "source_id",
+      "payment_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "party_type",
+      "payment_type",
+      "mode",
+      "bank_account_id",
+      "bank_account",
+      "entry",
+      "cancelled",
+      "reversal_link",
+      "against",
+      "allocated_amount",
+      "advance_amount",
+      "amount",
+      "checked_status",
+      "reference_no",
+      "remarks"
+     ],
+     "sample": null
+    }
+   },
+   "data": {
+    "rows": 54,
+    "keys": [
+     "source_type",
+     "source_id",
+     "payment_no",
+     "date",
+     "site_id",
+     "site",
+     "party_id",
+     "party",
+     "party_type",
+     "payment_type",
+     "mode",
+     "bank_account_id",
+     "bank_account",
+     "entry",
+     "cancelled",
+     "reversal_link",
+     "against",
+     "allocated_amount",
+     "advance_amount",
+     "amount",
+     "checked_status",
+     "reference_no",
+     "remarks"
+    ],
+    "sample": {
+     "source_type": "payment",
+     "source_id": "a6796aca-eb5a-4c1b-b2c9-03501286079d",
+     "payment_no": "REV00071/2026-27",
+     "date": "2026-11-15",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site": "Full175 Site B",
+     "party_id": "f655ddfd-f545-480d-ac54-629a43beb2e4",
+     "party": "B6 Cash Vendor",
+     "party_type": "supplier",
+     "payment_type": "supplier",
+     "mode": "cash",
+     "bank_account_id": null,
+     "bank_account": "Cash",
+     "entry": "reversal",
+     "cancelled": false,
+     "reversal_link": "Reverses PAY00070/2026-27",
+     "against": "",
+     "allocated_amount": 0.0,
+     "advance_amount": 0.0,
+     "amount": -3.75,
+     "checked_status": "unchecked",
+     "reference_no": "",
+     "remarks": "Reversal of PAY00070/2026-27: UI journey: entered by mistake"
+    }
+   },
+   "payments": {
+    "rows": 54,
+    "keys": [
+     "source_type",
+     "source_id",
+     "payment_no",
+     "date",
+     "site_id",
+     "site",
+     "party_id",
+     "party",
+     "party_type",
+     "payment_type",
+     "mode",
+     "bank_account_id",
+     "bank_account",
+     "entry",
+     "cancelled",
+     "reversal_link",
+     "against",
+     "allocated_amount",
+     "advance_amount",
+     "amount",
+     "checked_status",
+     "reference_no",
+     "remarks"
+    ],
+    "sample": {
+     "source_type": "payment",
+     "source_id": "a6796aca-eb5a-4c1b-b2c9-03501286079d",
+     "payment_no": "REV00071/2026-27",
+     "date": "2026-11-15",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site": "Full175 Site B",
+     "party_id": "f655ddfd-f545-480d-ac54-629a43beb2e4",
+     "party": "B6 Cash Vendor",
+     "party_type": "supplier",
+     "payment_type": "supplier",
+     "mode": "cash",
+     "bank_account_id": null,
+     "bank_account": "Cash",
+     "entry": "reversal",
+     "cancelled": false,
+     "reversal_link": "Reverses PAY00070/2026-27",
+     "against": "",
+     "allocated_amount": 0.0,
+     "advance_amount": 0.0,
+     "amount": -3.75,
+     "checked_status": "unchecked",
+     "reference_no": "",
+     "remarks": "Reversal of PAY00070/2026-27: UI journey: entered by mistake"
+    }
+   },
+   "total": 40200.43,
+   "total_amount": 40200.43,
+   "count": 54,
+   "cash_total": 452.4,
+   "bank_total": 39748.03
+  }
+ },
+ "L09": {
+  "status": 200,
+  "shape": {
+   "report_name": "Challan Register",
+   "report_contract": "source-positions-v165",
+   "basis": "Supplier challans at face value; internal site-to-site transfer challans are excluded. Billed = bills dated on/before the period end that convert this challan (part invoices add up); remaining = value still to be invoiced.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "challan_count": 5,
+     "challan_amount": 79640.0,
+     "billed_count": 3,
+     "part_billed_count": 0,
+     "unbilled_count": 2,
+     "billed_amount": 62450.0,
+     "remaining_amount": 17190.0,
+     "checked_count": 0,
+     "unchecked_count": 5
+    },
+    "by_billing": {
+     "rows": 2,
+     "keys": [
+      "billing",
+      "count",
+      "billed_amount",
+      "remaining_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 4,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "billed_amount",
+      "remaining_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "billed_amount",
+      "remaining_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 4,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "challans": {
+     "rows": 5,
+     "keys": [
+      "source_type",
+      "source_id",
+      "challan_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "amount",
+      "billing",
+      "bill_count",
+      "bill_nos",
+      "last_bill_date",
+      "billed_amount",
+      "remaining_amount",
+      "age_days",
+      "status",
+      "checked_status",
+      "lines",
+      "remarks"
+     ],
+     "sample": null
+    }
+   },
+   "data": {
+    "rows": 5,
+    "keys": [
+     "source_type",
+     "source_id",
+     "challan_no",
+     "date",
+     "site_id",
+     "site",
+     "party_id",
+     "party",
+     "amount",
+     "billing",
+     "bill_count",
+     "bill_nos",
+     "last_bill_date",
+     "billed_amount",
+     "remaining_amount",
+     "age_days",
+     "status",
+     "checked_status",
+     "lines",
+     "remarks"
+    ],
+    "sample": {
+     "source_type": "challan",
+     "source_id": "145addd3-9bf4-4180-a89a-6f33a6c50a2e",
+     "challan_no": "CH00011/2026-27",
+     "date": "2026-11-10",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site": "Full175 Site A",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party": "B10 TEST Sand Supplier",
+     "amount": 2300.0,
+     "billing": "unbilled",
+     "bill_count": 0,
+     "bill_nos": "",
+     "last_bill_date": null,
+     "billed_amount": 0.0,
+     "remaining_amount": 2300.0,
+     "age_days": 7,
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "lines": 1,
+     "remarks": "B10 TEST sand delivery Site A (not billed yet)"
+    }
+   },
+   "challans": {
+    "rows": 5,
+    "keys": [
+     "source_type",
+     "source_id",
+     "challan_no",
+     "date",
+     "site_id",
+     "site",
+     "party_id",
+     "party",
+     "amount",
+     "billing",
+     "bill_count",
+     "bill_nos",
+     "last_bill_date",
+     "billed_amount",
+     "remaining_amount",
+     "age_days",
+     "status",
+     "checked_status",
+     "lines",
+     "remarks"
+    ],
+    "sample": {
+     "source_type": "challan",
+     "source_id": "145addd3-9bf4-4180-a89a-6f33a6c50a2e",
+     "challan_no": "CH00011/2026-27",
+     "date": "2026-11-10",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site": "Full175 Site A",
+     "party_id": "1959c459-fed3-4695-9719-e0f6342ac9b3",
+     "party": "B10 TEST Sand Supplier",
+     "amount": 2300.0,
+     "billing": "unbilled",
+     "bill_count": 0,
+     "bill_nos": "",
+     "last_bill_date": null,
+     "billed_amount": 0.0,
+     "remaining_amount": 2300.0,
+     "age_days": 7,
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "lines": 1,
+     "remarks": "B10 TEST sand delivery Site A (not billed yet)"
+    }
+   },
+   "total": 79640.0,
+   "total_amount": 79640.0,
+   "count": 5
+  }
+ },
+ "O49": {
+  "status": 200,
+  "shape": {
+   "report_name": "Challan Register",
+   "report_contract": "source-positions-v165",
+   "basis": "Supplier challans at face value; internal site-to-site transfer challans are excluded. Billed = bills dated on/before the period end that convert this challan (part invoices add up); remaining = value still to be invoiced.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "challan_count": 5,
+     "challan_amount": 79640.0,
+     "billed_count": 3,
+     "part_billed_count": 0,
+     "unbilled_count": 2,
+     "billed_amount": 62450.0,
+     "remaining_amount": 17190.0,
+     "checked_count": 0,
+     "unchecked_count": 5
+    },
+    "by_billing": {
+     "rows": 2,
+     "keys": [
+      "billing",
+      "count",
+      "billed_amount",
+      "remaining_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_party": {
+     "rows": 4,
+     "keys": [
+      "party_id",
+      "party",
+      "count",
+      "billed_amount",
+      "remaining_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "count",
+      "billed_amount",
+      "remaining_amount",
+      "amount"
+     ],
+     "sample": null
+    },
+    "monthly_trend": {
+     "rows": 4,
+     "keys": [
+      "month",
+      "count",
+      "amount"
+     ],
+     "sample": null
+    },
+    "challans": {
+     "rows": 5,
+     "keys": [
+      "source_type",
+      "source_id",
+      "challan_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "amount",
+      "billing",
+      "bill_count",
+      "bill_nos",
+      "last_bill_date",
+      "billed_amount",
+      "remaining_amount",
+      "age_days",
+      "status",
+      "checked_status",
+      "lines",
+      "remarks"
+     ],
+     "sample": null
+    }
+   }
+  }
+ },
+ "O59": {
+  "status": 200,
+  "shape": {
+   "report_name": "Challan-Bill Mismatch",
+   "report_contract": "source-positions-v165",
+   "basis": "Each fully billed challan is compared with the bills that converted it (value and item quantities). Part-billed and unbilled challans are listed with the value still to be invoiced and their age. Bills without a source challan are not mismatches. Supplier challans at face value; internal site-to-site transfer challans are excluded. Billed = bills dated on/before the period end that convert this challan (part invoices add up); remaining = value still to be invoiced.",
+   "period": {
+    "from": "2026-04-01",
+    "to": "2026-11-17"
+   },
+   "sections": {
+    "summary": {
+     "billed_pair_count": 3,
+     "matched_pair_count": 3,
+     "mismatch_count": 0,
+     "gross_difference_amount": 0.0,
+     "net_difference_amount": 0.0,
+     "part_billed_count": 0,
+     "part_billed_remaining_amount": 0.0,
+     "unbilled_count": 2,
+     "unbilled_amount": 17190.0,
+     "to_bill_amount": 17190.0
+    },
+    "mismatches": {
+     "rows": 0,
+     "keys": [],
+     "sample": null
+    },
+    "part_billed": {
+     "rows": 0,
+     "keys": [],
+     "sample": null
+    },
+    "unbilled": {
+     "rows": 2,
+     "keys": [
+      "source_type",
+      "source_id",
+      "challan_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "amount",
+      "billing",
+      "bill_count",
+      "bill_nos",
+      "last_bill_date",
+      "billed_amount",
+      "remaining_amount",
+      "age_days",
+      "status",
+      "checked_status",
+      "lines",
+      "remarks"
+     ],
+     "sample": null
+    },
+    "matched": {
+     "rows": 3,
+     "keys": [
+      "source_type",
+      "source_id",
+      "challan_no",
+      "date",
+      "site_id",
+      "site",
+      "party_id",
+      "party",
+      "amount",
+      "billing",
+      "bill_count",
+      "bill_nos",
+      "last_bill_date",
+      "billed_amount",
+      "remaining_amount",
+      "age_days",
+      "status",
+      "checked_status",
+      "lines",
+      "remarks",
+      "difference_amount",
+      "quantity_note"
+     ],
+     "sample": null
+    }
+   }
+  }
+ }
+}

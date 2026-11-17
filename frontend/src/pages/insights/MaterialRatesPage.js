@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BadgeIndianRupee, Receipt, Search, TrendingDown } from 'lucide-react';
-import { useSite } from '../../context/SiteContext';
 import { ReportShell, ReportLoadingState } from '../../components/ReportShell.jsx';
 import { PALETTE } from '../../components/Theme.jsx';
 import { SortableTable } from '../../components/reports/SortableTable';
 import { inr, qty } from '../../components/reports/reportFormat';
-import { Chip, ErrorState, FieldLabel, InsightStyles, Stat, StatGrid, Toolbar, daysAgo, fyStart, insightApi, today } from '../../components/insights/InsightKit';
+import { Chip, ErrorState, FieldLabel, InsightStyles, Stat, StatGrid, Toolbar, daysAgo, fyStart, insightApi, today, useScopedSites } from '../../components/insights/InsightKit';
 
 const PAL = PALETTE[1];
 const RANGES = [['all', 'All time', () => '2000-01-01'], ['fy', 'This FY', fyStart], ['d90', 'Last 90 days', () => daysAgo(90)]];
@@ -69,7 +68,7 @@ const FeesGroup = ({ rows }) => <details className="insight-rise rounded-3xl bor
 
 export default function MaterialRatesPage() {
   const navigate = useNavigate();
-  const { sites } = useSite();
+  const sites = useScopedSites();
   const [range, setRange] = useState('all');
   const [site, setSite] = useState('');
   const [query, setQuery] = useState('');
@@ -94,7 +93,7 @@ export default function MaterialRatesPage() {
       .sort((a, b) => (b.cmp.spread_pct ?? -1) - (a.cmp.spread_pct ?? -1) || a.cmp.item.localeCompare(b.cmp.item));
   }, [data, query]);
   const s = data?.sections.summary;
-  return <ReportShell inset title="Material Rates" subtitle="Real materials only · best supplier rate per item" icon={BadgeIndianRupee} palette={PAL}
+  return <ReportShell inset wide title="Material Rates" subtitle="Real materials only · best supplier rate per item" icon={BadgeIndianRupee} palette={PAL}
     breadcrumbs={['Insight', 'Material Rates']} onBack={() => navigate('/dashboard')} testId="material-rates-page">
     <InsightStyles />
     <div className="space-y-5">

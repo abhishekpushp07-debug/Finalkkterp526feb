@@ -6,10 +6,14 @@ const HIDDEN = new Set(['source_created_at', 'line_index', 'wp_stage_id', 'use_s
 const LIMIT = 200;
 const flat = v => v == null || typeof v !== 'object' || (Array.isArray(v) && v.every(x => x == null || typeof x !== 'object'));
 
+const LEAD = ['item', 'label', 'site', 'party', 'supplier', 'txn_no', 'date', 'type', 'txn_type'];
+
 export const autoColumns = rows => {
   const keys = [];
   rows.slice(0, 200).forEach(r => Object.keys(r || {}).forEach(k => { if (!keys.includes(k)) keys.push(k); }));
-  return keys.filter(k => !k.startsWith('_') && !RAW_ID.test(k) && !HIDDEN.has(k) && rows.every(r => flat(r?.[k]))).map(key => ({ key, label: label(key) }));
+  const rank = k => (LEAD.includes(k) ? LEAD.indexOf(k) : LEAD.length);
+  return keys.filter(k => !k.startsWith('_') && !RAW_ID.test(k) && !HIDDEN.has(k) && rows.every(r => flat(r?.[k])))
+    .sort((a, b) => rank(a) - rank(b)).map(key => ({ key, label: label(key) }));
 };
 
 const valueOf = (col, row) => (col.value ? col.value(row) : row[col.key]);
@@ -17,8 +21,10 @@ const compare = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - 
 const textOf = (col, row) => { const v = valueOf(col, row); return v == null ? '' : typeof v === 'number' ? display(col.key, v, row.unit) : String(v); };
 
 // Money always totals; quantities total only when every row shares one unit (never mixed).
+// Rates/percentages never total, and signed movement rows (in + out) are not added blindly.
 const totalOf = (col, rows) => {
   if (col.total === false || !rows.length || !rows.every(r => typeof valueOf(col, r) === 'number')) return null;
+  if (!col.total && (/rate|price|pct|percent/.test(col.key) || rows.some(r => typeof r.direction === 'number'))) return null;
   const sum = rows.reduce((s, r) => s + valueOf(col, r), 0);
   const kind = col.total || (rows.every(r => display(col.key, valueOf(col, r), r.unit).startsWith('₹')) ? 'money'
     : display(col.key, 1, '\u0001').endsWith('\u0001') ? 'qty' : null);
@@ -53,7 +59,8 @@ export const SortableTable = ({ rows, columns, id, initialSort = null, searchabl
   }, [rows, cols, sort, query]);
   const numeric = key => rows.some(r => typeof valueOf(cols.find(c => c.key === key), r) === 'number');
   const toggle = key => setSort(s => {
-    const first = numeric(key) ? 'desc' : 'asc';
+    const col = cols.find(c => c.key === key);
+    const first = col.firstDir || (numeric(key) ? 'desc' : 'asc');
     if (s?.key !== key) return { key, dir: first };
     return s.dir === first ? { key, dir: first === 'asc' ? 'desc' : 'asc' } : null;
   });

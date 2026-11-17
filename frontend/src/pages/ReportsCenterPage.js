@@ -5,6 +5,8 @@ import { formatCurrency } from '../services/api';
 import { formatReportMoney } from '../services/reportMoney';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { SourcePositionReport, downloadSourceReport } from '../components/reports/SourcePositionReport';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
 import {
   IndianRupee, Package, Building2, Users, ClipboardCheck,
   ChevronRight, ChevronDown, Download, Filter, ArrowLeft,
@@ -216,7 +218,7 @@ const ReportsCenterPage = () => {
         if (!partyId) { toast.error('Select a party first'); setLoading(false); return; }
         if (endpoint.includes('{party_id}')) endpoint = endpoint.replace('{party_id}', partyId);
         else params.party_id = partyId;
-      }
+      } else if (report.party_optional && partyId) params.party_id = partyId;
       if (filters.period && !filters.from_date && !filters.to_date) params.period = filters.period;
       if (filters.site_id && filters.site_id !== 'all') params.site_id = filters.site_id;
       if (filters.from_date) params.from_date = filters.from_date;
@@ -235,7 +237,7 @@ const ReportsCenterPage = () => {
     if (!activeReport || !activeSection) return;
     try {
       if (reportData?.report_contract === 'source-positions-v165' || reportData?.basis === 'supplier-settlement-v164') {
-        await downloadSourceReport(reportData, format, activeSection.id === 'inventory' || activeReport.endpoint === '/parties/rate-comparison');
+        await downloadSourceReport(reportData, format, activeSection.id === 'inventory' || activeReport.endpoint === '/parties/rate-comparison' || Boolean(registerView(reportData)));
         toast.success('Report exported');
         return;
       }
@@ -308,7 +310,7 @@ const ReportsCenterPage = () => {
           sites={sites || []}
           selectedSites={filters.site_id && filters.site_id !== 'all' ? [filters.site_id] : []}
           onSitesChange={v => { if (v.length > 1) { toast.info('This report shows one site or all sites'); return; } setFilters(f => ({ ...f, site_id: v.length === 1 ? v[0] : 'all' })); }}
-          showParty={activeReport.requires_party}
+          showParty={activeReport.requires_party || activeReport.party_optional}
           selectedParty={partyId}
           onPartyChange={setPartyId}
           partyLabel="Party / Supplier"
@@ -342,6 +344,8 @@ const ReportsCenterPage = () => {
         {/* Report Content */}
         {loading ? (
           <div className="flex items-center justify-center h-48"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
+        ) : registerView(reportData) ? (
+          <SectionReportView key={JSON.stringify(reportData.period) + activeReport.id} view={registerView(reportData)} data={reportData} prefix="register" showExport={false} />
         ) : reportData?.report_contract === 'source-positions-v165' ? (
           <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} tableToggle={activeSection.id === 'inventory'} />
         ) : reportData?.basis === 'supplier-settlement-v164' ? (

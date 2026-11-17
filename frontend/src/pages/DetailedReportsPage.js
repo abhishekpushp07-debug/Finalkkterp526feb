@@ -144,15 +144,16 @@ const TxnCard = ({ card, reportId }) => {
 
   const refNo   = card.challan_no||card.bill_no||card.payment_no||card.expense_no||card.receipt_no||card.transfer_no||card.deal_no||card.txn_no||card.pay_no||card.entry_no||(card.id||'').slice(0,8)||'';
   const date    = card.challan_date||card.bill_date||card.payment_date||card.expense_date||card.entry_date||card.receipt_date||card.transfer_date||card.deal_date||card.income_date||card.txn_date||card.period_end_date||'';
-  const amount  = card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
+  const amount  = typeof card.register_amount === 'number' ? card.register_amount : card.grand_total||card.total_amount||card.amount||card.amount_received||card.net_amount||card.bill_amount||card.interest_due_final||0;
+  const minus   = card.entry === 'reversal' || card.entry === 'refund';
   const party   = card.party_name||card.staff_name||card.counterparty_name||card.paid_to||'';
   const site    = card.site_name||(card.source_site_name&&card.destination_site_name?`${card.source_site_name} → ${card.destination_site_name}`:'')||card.site_split||'';
-  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||'').replace(/_/g,' ');
+  const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||(minus ? card.entry : '')||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
   const isRejected = card.checked_status === 'rejected';
 
   return (
-    <div style={{ borderRadius:14, background:'#fff', borderLeft:`4px solid ${pal.accent}`, border:`1px solid rgba(${pal.shadow},0.12)`, borderLeft:`4px solid ${pal.accent}`, boxShadow:`0 2px 8px rgba(${pal.shadow},0.07)`, overflow:'hidden', transition:'box-shadow 0.15s' }}
+    <div data-testid={`txn-card-${card.id}`} style={{ borderRadius:14, background:minus?'#fff1f2':'#fff', border:`1px solid ${minus?'rgba(244,63,94,0.25)':`rgba(${pal.shadow},0.12)`}`, borderLeft:`4px solid ${minus?'#f43f5e':pal.accent}`, boxShadow:`0 2px 8px rgba(${pal.shadow},0.07)`, overflow:'hidden', transition:'box-shadow 0.15s' }}
       onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 4px 16px rgba(${pal.shadow},0.14)`}
       onMouseLeave={e=>e.currentTarget.style.boxShadow=`0 2px 8px rgba(${pal.shadow},0.07)`}>
       <button type="button" onClick={()=>setExp(!exp)} style={{ width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',background:'none',border:'none',cursor:'pointer',textAlign:'left' }}>
@@ -163,18 +164,21 @@ const TxnCard = ({ card, reportId }) => {
           <div style={{ flex:1,minWidth:0 }}>
             <div style={{ display:'flex',alignItems:'center',gap:8 }}>
               <p style={{ fontSize:13,fontWeight:800,color:'#0f172a',margin:0 }}>{refNo || '—'}</p>
-              {module && <span style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:`rgba(${pal.shadow},0.1)`,color:pal.accent }}>{module}</span>}
+              {module && <span data-testid={`txn-card-${card.id}-kind`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:minus?'rgba(244,63,94,0.12)':`rgba(${pal.shadow},0.1)`,color:minus?'#be123c':pal.accent,textTransform:'capitalize' }}>{module}</span>}
+              {card.cancelled && <span data-testid={`txn-card-${card.id}-cancelled`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:'#e2e8f0',color:'#475569',textDecoration:'line-through' }}>cancelled</span>}
+              {card.in_register_total === false && <span data-testid={`txn-card-${card.id}-internal`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:'#f1f5f9',color:'#64748b' }}>internal · not in total</span>}
             </div>
             <p style={{ fontSize:10,color:'#64748b',margin:'2px 0 0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
               {date && formatDate(date)}
               {site && <> · {site}</>}
               {party && <> · {party}</>}
             </p>
+            {card.reversal_link && <p data-testid={`txn-card-${card.id}-link`} style={{ fontSize:10,fontWeight:700,color:minus?'#be123c':'#64748b',margin:'2px 0 0' }}>{card.reversal_link}</p>}
           </div>
         </div>
         <div style={{ display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:12 }}>
           <div style={{ textAlign:'right' }}>
-            <p style={{ fontSize:14,fontWeight:900,color:pal.accent,margin:0 }}>{typeof amount==='number'?formatCurrency(amount):amount||'—'}</p>
+            <p data-testid={`txn-card-${card.id}-amount`} style={{ fontSize:14,fontWeight:900,color:typeof amount==='number'&&amount<0?'#be123c':pal.accent,margin:0,fontVariantNumeric:'tabular-nums' }}>{typeof amount==='number'?formatCurrency(amount):amount||'—'}</p>
             {card.checked_status && (
               <span style={{ fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:20,background:isRejected?'rgba(225,29,72,0.1)':isUnchk?'rgba(217,119,6,0.1)':'rgba(5,150,105,0.1)',color:isRejected?'#e11d48':isUnchk?'#d97706':'#059669' }}>{card.checked_status}</span>
             )}
@@ -791,6 +795,7 @@ const DetailedReportsPage = () => {
                   { label:'Commission',     val: formatCurrency(summary.total_commission||0), show:(summary.total_commission||0)>0 },
                   { label:'Pending',        val: formatCurrency(summary.total_pending||0),    show:(summary.total_pending||0)>0 },
                   { label:'Unchecked',      val: summary.unchecked_count, show: summary.unchecked_count > 0 },
+                  { label:'Reversed / Refund', val: formatCurrency((summary.reversed_amount||0)+(summary.refund_amount||0)), show: activeRpt.id === 'payments' && ((summary.reversed_amount||0)+(summary.refund_amount||0)) !== 0 },
                   { label:'Payouts',        val: formatCurrency(summary.gross_payouts||0), show: activeRpt.id === 'salary-payments' && (summary.reversals||0) !== 0 },
                   { label:'Reversals',      val: formatCurrency(summary.reversals||0), show: activeRpt.id === 'salary-payments' && (summary.reversals||0) !== 0 },
                   { label:'Site Share',     val: formatCurrency(summary.selected_site_share||0), show: summary.selected_site_share != null },

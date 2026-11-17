@@ -1,6 +1,15 @@
 import React from 'react';
 import axios from '../../services/managedAxios';
+import { useAuth } from '../../context/AuthContext';
+import { useSite } from '../../context/SiteContext';
 import { STATUS } from '../reports/reportFormat';
+
+// Only sites this user may read, so a site-scoped user is never offered a site that would be refused.
+export const useScopedSites = () => {
+  const { sites } = useSite();
+  const { canAccessSite } = useAuth();
+  return (sites || []).filter(s => canAccessSite(s.id));
+};
 
 export const insightApi = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
 insightApi.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
@@ -12,6 +21,8 @@ export const fyStart = () => { const d = new Date(); const y = d.getMonth() >= 3
 export const InsightStyles = () => <style>{`
   @keyframes insightRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .insight-rise { animation: insightRise .55s cubic-bezier(.2,.7,.2,1) both; }
+  .insight-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 1024px) { .insight-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (prefers-reduced-motion: reduce) { .insight-rise { animation: none; } }
 `}</style>;
 
@@ -23,7 +34,8 @@ export const Stat = ({ label, value, hint, tone = '#0f172a', testId, delay = 0 }
   </div>
 );
 
-export const StatGrid = ({ children }) => <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</div>;
+// Own class: global mobile.css collapses .grid-cols-2 to one column below 640px.
+export const StatGrid = ({ children }) => <div className="insight-stats">{children}</div>;
 
 export const StatusPill = ({ status, testId }) => {
   const s = STATUS[status];
