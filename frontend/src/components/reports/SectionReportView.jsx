@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileSpreadsheet, FileText, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { ScopedControl } from '../access/ScopedControl';
@@ -28,12 +28,12 @@ const cellValue = (col, value) => {
 const minus = (col, value) => col.money && Number(value) < 0;
 const tone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]' : 'hover:bg-slate-50');
 
-const Tiles = ({ tiles, summary, prefix, hero }) => <div className="flex flex-wrap gap-3" data-testid={`${prefix}-report-tiles`}>
+const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]" data-testid={`${prefix}-report-tiles`}>
   {tiles.filter(([key]) => key in summary).map(([key, name, kind], i) => {
     const lead = hero && i === 0, value = summary[key];
     const shown = kind === 'count' ? Number(value ?? 0).toLocaleString('en-IN') : kind === 'text' ? (value || '—') : formatLedgerMoney(value);
-    return <div key={key} className={lead ? 'flex-[2_1_300px] rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md min-w-0'
-      : 'flex-[1_1_150px] bg-white border border-slate-200 rounded-xl p-3 min-w-0 transition-shadow hover:shadow-sm hover:border-slate-300'}>
+    return <div key={key} className={lead ? 'col-span-2 rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md min-w-0'
+      : 'bg-white border border-slate-200 rounded-xl p-3 min-w-0 transition-shadow hover:shadow-sm hover:border-slate-300'}>
       <p className={`text-[10px] uppercase tracking-wide truncate ${lead ? 'font-bold text-slate-300' : 'text-slate-500'}`}>{name}</p>
       <p className={`[overflow-wrap:anywhere] tabular-nums ${lead ? 'mt-1 text-xl sm:text-2xl font-black tracking-tight' : `text-sm sm:text-base font-bold ${kind !== 'count' && Number(value) < 0 ? 'text-rose-700' : 'text-slate-900'}`}`}
         data-testid={`${prefix}-tile-${key}`}>{shown}</p>
@@ -51,15 +51,27 @@ const footerText = (c, rows, summary) => {
 
 const linkOf = row => ({ type: row.original_source_type || row.source_type, id: row.original_source_id || row.source_id });
 
-// Phones read each row as a card; the full table stays for wider screens.
+// One layout is mounted at a time: cards on phones, the full table from md (768px) up.
+const WIDE = '(min-width: 768px)';
+const useWide = () => {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const media = window.matchMedia(WIDE), update = () => setWide(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return wide;
+};
+
+// Phones read each row as a card.
 const MobileCards = ({ name, rows, columns, summary, link, prefix }) => {
   const [head, sub, ...rest] = columns.filter(c => !c.money && !c.count && !c.status && !c.components);
   const numbers = columns.filter(c => c.money || c.count);
   const chips = columns.filter(c => c.status);
-  return <div className="md:hidden divide-y divide-slate-100" data-testid={`${prefix}-mobile-${name}`}>
-    {rows.map((row, i) => <article key={`${row.source_id || i}-${i}`} className={`p-4 space-y-3 min-w-0 ${MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 border-l-rose-500' : ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
+  return <div className="divide-y divide-slate-100" data-testid={`${prefix}-mobile-${name}`}>
+    {rows.map((row, i) => <article key={`${row.source_id || i}-${i}`} className={`p-4 space-y-3 min-w-0 ${MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
       <div className="flex items-start justify-between gap-3 min-w-0">
-        <div className="min-w-0"><p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}</p>
+        <div className="min-w-0">{head && <p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}</p>}
           {sub && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue(sub, valueOf(sub, row))}</p>}</div>
         {chips.length > 0 && <div className="flex flex-col items-end gap-1 shrink-0">{chips.map((c, ci) => <StatusChip key={c.key} value={valueOf(c, row)}
           testId={ci === 0 ? `${prefix}-mcard-${name}-${i}-status` : `${prefix}-mcard-${name}-${i}-${c.key}`} />)}</div>}
@@ -78,12 +90,13 @@ const MobileCards = ({ name, rows, columns, summary, link, prefix }) => {
 };
 
 const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky }) => {
+  const wide = useWide();
   const th = `p-2 whitespace-nowrap font-semibold ${sticky ? 'sticky top-0 z-10 bg-slate-800' : ''}`;
   return <section className="bg-white border border-slate-200 rounded-xl min-w-0 overflow-hidden" data-testid={`${prefix}-table-${name}`}>
   <h3 className="px-4 py-2 bg-slate-50 border-b text-xs font-semibold uppercase text-slate-700">{title || label(name)} <span className="text-slate-400" data-testid={`${prefix}-table-${name}-count`}>({rows.length})</span></h3>
   {!rows.length ? <p className="p-4 text-sm text-slate-500" data-testid={`${prefix}-table-${name}-empty`}>No entries in this scope.</p> : <>
-  <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} />
-  <div className={`hidden md:block max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
+  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} /> :
+  <div className={`max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
     <table className="w-full text-xs">
       <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${c.money || c.count ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
         {link && <th className={`${th} text-left`}>Source</th>}</tr></thead>
@@ -96,7 +109,7 @@ const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky
         {i === 0 ? 'Total' : c.money || c.count ? footerText(c, rows, summary) : ''}</td>)}
         {link && <td />}</tr></tfoot>
     </table>
-  </div></>}
+  </div>}</>}
 </section>;
 };
 

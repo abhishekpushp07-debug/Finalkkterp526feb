@@ -234,12 +234,14 @@ const ReportsPage = () => {
   };
 
   const renderBankBook = () => {
-    if (!data?.data) return null;
+    const banks = data?.banks || data?.data;
+    if (!banks) return null;
+    if (!banks.length) return <div className="glass-card p-12 text-center" data-testid="bank-book-empty"><p className="text-slate-500">No bank accounts in this scope</p></div>;
     return (
-      <div className="space-y-4">
-        {data.data.map(bank => (
+      <div className="space-y-4" data-testid="bank-book-report">
+        {banks.map(bank => (
           <div key={bank.bank_id} className="glass-card p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-4">{bank.bank_name} - A/C ...{bank.account_no.slice(-4)}</h3>
+            <h3 className="text-lg font-semibold text-slate-800 mb-4">{bank.bank_name}{bank.account_no ? ` - A/C ...${bank.account_no.slice(-4)}` : ''}</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-3 bg-slate-50 rounded-lg text-center">
                 <p className="text-xs text-slate-500">Opening</p>
@@ -247,11 +249,11 @@ const ReportsPage = () => {
               </div>
               <div className="p-3 bg-emerald-50 rounded-lg text-center">
                 <p className="text-xs text-slate-500">Credits</p>
-                <p className="text-lg font-bold text-emerald-600">{formatCurrency(bank.total_credits)}</p>
+                <p className="text-lg font-bold text-emerald-600">{formatCurrency(bank.total_credit ?? bank.total_credits)}</p>
               </div>
               <div className="p-3 bg-red-50 rounded-lg text-center">
                 <p className="text-xs text-slate-500">Debits</p>
-                <p className="text-lg font-bold text-red-600">{formatCurrency(bank.total_debits)}</p>
+                <p className="text-lg font-bold text-red-600">{formatCurrency(bank.total_debit ?? bank.total_debits)}</p>
               </div>
               <div className="p-3 bg-sky-50 rounded-lg text-center border-2 border-sky-200">
                 <p className="text-xs text-slate-500">Closing</p>
@@ -265,11 +267,12 @@ const ReportsPage = () => {
   };
 
   const renderCheckingSummary = () => {
-    if (!data?.data) return null;
+    const modules = (data?.modules || data?.data || []).map(m => ({ ...m, check_rate: m.check_rate ?? (m.total ? Math.round((m.checked * 100) / m.total) : 0) }));
+    if (!modules.length) return null;
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" data-testid="checking-summary-report">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {data.data.map(m => (
+          {modules.map(m => (
             <div key={m.module} className="glass-card p-6">
               <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 capitalize">{m.module}</h3>
               <div className="space-y-3">
@@ -316,60 +319,32 @@ const ReportsPage = () => {
     switch (activeReport) {
       case 'dues-summary': return renderDuesSummary();
       case 'site-profit': return renderSiteProfit();
-      case 'bill-register': return (
-        <div className="space-y-3">
-          <div className="glass-card p-3 flex justify-between items-center">
-            <span className="text-sm text-slate-500">{data.count} bills</span>
-            <span className="text-lg font-bold text-pink-600">Total: {formatCurrency(data.total_amount)}</span>
-          </div>
-          {renderRegister(data.data, 'bill_date', 'total_amount', [{ key: 'party_name', label: 'Party' }, { key: 'bill_type', label: 'Type', render: (i) => <span className="capitalize text-xs">{i.bill_type?.replace('_', ' ')}</span> }])}
-        </div>
-      );
-      case 'payment-register': return (
-        <div className="space-y-3">
-          <div className="glass-card p-3 grid grid-cols-3 gap-4 text-center">
-            <div><p className="text-xs text-slate-500">Total</p><p className="font-bold">{formatCurrency(data.total_amount)}</p></div>
-            <div><p className="text-xs text-slate-500">Cash</p><p className="font-bold text-emerald-600">{formatCurrency(data.cash_total)}</p></div>
-            <div><p className="text-xs text-slate-500">Bank</p><p className="font-bold text-sky-600">{formatCurrency(data.bank_total)}</p></div>
-          </div>
-          {renderRegister(data.data, 'payment_date', 'amount', [{ key: 'party_name', label: 'Party' }, { key: 'is_cash', label: 'Mode', render: (i) => i.is_cash ? 'Cash' : 'Bank' }])}
-        </div>
-      );
       case 'expense-register': return (
         <div className="space-y-3">
           <div className="glass-card p-3 flex justify-between items-center">
-            <span className="text-sm text-slate-500">{data.count} expenses</span>
-            <span className="text-lg font-bold text-yellow-600">Total: {formatCurrency(data.total_amount)}</span>
+            <span className="text-sm text-slate-500" data-testid="expense-register-count">{data.count} expenses</span>
+            <span className="text-lg font-bold text-yellow-600" data-testid="expense-register-total">Total: {formatCurrency(data.total ?? data.total_amount)}</span>
           </div>
-          {data.by_category && Object.keys(data.by_category).length > 0 && (
+          {data.category_totals && Object.keys(data.category_totals).length > 0 && (
             <div className="glass-card p-4">
               <h3 className="text-sm font-semibold text-slate-600 mb-3">By Category</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {Object.entries(data.by_category).map(([cat, val]) => (
+                {Object.entries(data.category_totals).map(([cat, total]) => (
                   <div key={cat} className="p-2 bg-yellow-50 rounded-lg">
                     <p className="text-xs text-slate-500 truncate">{cat}</p>
-                    <p className="font-bold text-slate-800">{formatCurrency(val.total)}</p>
-                    <p className="text-xs text-slate-400">{val.count} entries</p>
+                    <p className="font-bold text-slate-800">{formatCurrency(total)}</p>
+                    <p className="text-xs text-slate-400">{(data.expenses || []).filter(e => (e.category || 'Other') === cat).length} entries</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
-          {renderRegister(data.data, 'expense_date', 'amount', [{ key: 'category', label: 'Category' }, { key: 'description', label: 'Description' }])}
+          {renderRegister(data.expenses || data.data, 'expense_date', 'amount', [{ key: 'category', label: 'Category' }, { key: 'description', label: 'Description' }])}
         </div>
       );
       case 'party-outstanding': return renderPartyOutstanding();
       case 'bank-book': return renderBankBook();
       case 'checking-summary': return renderCheckingSummary();
-      case 'challan-register': return (
-        <div className="space-y-3">
-          <div className="glass-card p-3 flex justify-between items-center">
-            <span className="text-sm text-slate-500">{data.count} challans</span>
-            <span className="text-lg font-bold text-indigo-600">Total: {formatCurrency(data.total_amount)}</span>
-          </div>
-          {renderRegister(data.data, 'challan_date', 'total_amount', [{ key: 'party_name', label: 'Party' }, { key: 'status', label: 'Workflow', render: (i) => <span className={`capitalize text-xs px-2 py-0.5 rounded ${i.status === 'converted' ? 'bg-sky-100 text-sky-700' : 'bg-slate-100 text-slate-700'}`}>{i.status}</span> }])}
-        </div>
-      );
       default: return null;
     }
   };
@@ -458,7 +433,7 @@ const ReportsPage = () => {
               <div className="w-48">
                 <label className="text-xs text-slate-500 mb-1 block">Site</label>
                 <Select value={filters.site_id || "all"} onValueChange={(v) => setFilters(f => ({ ...f, site_id: v === "all" ? "" : v }))}>
-                  <SelectTrigger><SelectValue placeholder="All Sites" /></SelectTrigger>
+                  <SelectTrigger data-testid="filter-site-select"><SelectValue placeholder="All Sites" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Sites</SelectItem>
                     {sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
@@ -470,7 +445,7 @@ const ReportsPage = () => {
               <div className="w-48">
                 <label className="text-xs text-slate-500 mb-1 block">Party Type</label>
                 <Select value={filters.party_type || "all"} onValueChange={(v) => setFilters(f => ({ ...f, party_type: v === "all" ? "" : v }))}>
-                  <SelectTrigger><SelectValue placeholder="All Types" /></SelectTrigger>
+                  <SelectTrigger data-testid="filter-party-type-select"><SelectValue placeholder="All Types" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="supplier">Supplier</SelectItem>
@@ -486,11 +461,11 @@ const ReportsPage = () => {
               <>
                 <div className="w-40">
                   <label className="text-xs text-slate-500 mb-1 block">From Date</label>
-                  <Input type="date" value={filters.from_date} onChange={(e) => setFilters(f => ({ ...f, from_date: e.target.value }))} />
+                  <Input type="date" data-testid="filter-from-date" value={filters.from_date} onChange={(e) => setFilters(f => ({ ...f, from_date: e.target.value }))} />
                 </div>
                 <div className="w-40">
                   <label className="text-xs text-slate-500 mb-1 block">To Date</label>
-                  <Input type="date" value={filters.to_date} onChange={(e) => setFilters(f => ({ ...f, to_date: e.target.value }))} />
+                  <Input type="date" data-testid="filter-to-date" value={filters.to_date} onChange={(e) => setFilters(f => ({ ...f, to_date: e.target.value }))} />
                 </div>
               </>
             )}

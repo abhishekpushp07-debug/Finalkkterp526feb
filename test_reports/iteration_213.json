@@ -1,0 +1,41 @@
+{
+  "summary": "Batch 10 registers, tested read-only (no business data created, changed or deleted). BACKEND: 13/13 pytest pass. All 3 legacy register endpoints return report_name, sections.summary and rows. Payment rows carry entry, reversal_link and cancelled. The rows add up to net_paid_amount (43,595.43 = 57,424.25 - 13,568.82 - 260.00). The B10 journey numbers match exactly: bills 46,271.72 (labour bill 18,000 with 8,000 paid and 9,820 outstanding; 14,750 bill partial with 4,750 outstanding); B10 payments 29,900.65 gross, -2,000 reversal, 27,900.65 net; challans 26,750 (9,700 billed, 14,750 billed, 2,300 unbilled). REV00089 links to PAY00088 (cancelled). Loan reversal PAY00059 shows 'Reverses PAY00058/2026-27'. All 6 Excel/PDF exports return files and the API refuses requests without a token. FRONTEND: Bill Register and Payment Register on /reports/old show the elite view (dark hero tile, tiles, sticky slate-800 headers, totals footer); the old plain look is gone. Payment reversal rows show a rose tint, a red 4px inset left accent, a 'Reversal' chip and a red -Rs2,000.00. PAY00088 shows a 'Cancelled' chip and 'Cancelled by REV00089'. Footer total = 43,595.43. Filters work: From 2026-10-20 + Supplier gives net 19,900.65 over 9 rows (the B10 net minus the 8,000 labour-gang payment). Site A filter shows only Site A rows (net 9,825.40). Bill and Payment Excel/PDF downloads work with success toasts. Detailed Reports > Payments works: rose reversal cards, red minus amounts, 'Reverses PAY...' links, 5 cancelled chips and the Reversed/Refund pill (-13,648.82). Detailed Bills and Challans load. Simple Reports Payment Summary and Recent Payments render correctly. CRITICAL: the Challan Register crashes the whole page (ErrorBoundary 'Cannot read properties of undefined (reading get)') on /reports/old and on /reports/advanced. Bills Analysis on /reports/advanced crashes the same way. Because of this, Challan Register UI tiles, chips and export could not be checked in the UI (the backend export works).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/reports/expense-register, /api/reports/bank-book, /api/reports/checking-summary", "issue": "This looks older than Batch 10 (the frontend expectations were not changed in recent commits). The backend returns {expenses,total,count}, {banks,total_balance} and {modules,total_unchecked}, but the legacy page reads data.data and data.total_amount. On /reports/old, Expense Register shows '1 expenses, Total Rs0, No data'; Bank Book and Checking Summary render blank. Not a Batch 10 regression, but these legacy tabs are broken."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SectionReportView MobileCards (Challan Register, Bills Analysis)", "issue": "Page crash. MobileCards does `const [head, sub, ...rest] = columns.filter(c => !c.money && !c.count && !c.status && !c.components)` and then calls cellValue(head, valueOf(head,row)) with no guard. challanColumns.by_billing = [chip, count, money...] and billColumns.by_payment_status = [chip, count, money] have no plain text column, so head is undefined and col.get throws. MobileCards always renders (md:hidden only hides it with CSS), so desktop crashes too. Fix: guard head/sub (e.g. fall back to the first status column and render a StatusChip, or skip head when undefined).", "selector": "[data-testid='report-tab-challan-register'] -> ErrorBoundary 'Something went wrong'", "priority": "CRITICAL"},
+      {"component": "SectionReportView MobileCards reversal card", "issue": "The red left accent is missing on mobile. The article has border-l-4 border-l-rose-500, but the parent `divide-y divide-slate-100` sets border-color on child articles and wins on specificity. Computed border-left-color is rgb(241,245,249), not rose. The rose background and the red -Rs2,000.00 are correct. Fix: use `!border-l-rose-500` or an inline borderLeftColor.", "selector": "article[data-testid='register-mcard-payments-4']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Challan Register export on /reports/old", "issue": "Could not be checked in the UI because the page crashes. The backend /api/reports/export/{excel,pdf}?report_type=challan-register returns files.", "affected_selectors": ["export-excel-btn", "export-pdf-btn"]}
+    ],
+    "design_issues": [
+      {"screen": "Register tiles (Simple Reports Payment Summary, about 1300px wide)", "issues": ["The last tile on its own row ('Unchecked') stretches across the full width (flex-[1_1_150px] grows). Use a grid, or cap the width, so a single tile does not fill the row."]},
+      {"screen": "/reports/old filters", "issues": ["From/To dates use the browser's native date input, not the shadcn calendar.", "The Site and Party Type select triggers and the date inputs have no data-testid."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_batch10_register_ui_api.py", "/app/test_reports/pytest/batch10_register_ui_api.xml", "/app/tests/batch10/probe_other_tabs.py"],
+  "action_items": [
+    "CRITICAL: fix the MobileCards crash in SectionReportView.jsx when a table config has no plain text column (by_billing in Challan Register, by_payment_status in Bills Analysis). Then rebuild the frontend (yarn build) and recheck Challan Register on /reports/old and /reports/advanced, Bills Analysis, and the Challan export buttons.",
+    "Fix the mobile reversal card's left border colour, which is overridden by divide-slate-100 (use !border-l-rose-500 or an inline style).",
+    "(Pre-existing) The legacy Expense Register, Bank Book and Checking Summary tabs read data.data and data.total_amount, but the API returns expenses/total, banks and modules. Map them so these tabs are not blank or zero."
+  ],
+  "critical_code_review_comments": [
+    "SectionReportView MobileCards assumes at least one non-money/count/status column. Add a defensive guard; the same config-driven crash risk applies to every REGISTER_VIEWS table.",
+    "MobileCards is always mounted, even on desktop (it is only hidden with CSS). Every table renders twice in the DOM (182+ nodes for payments), which costs performance and is why a mobile-only bug crashes desktop.",
+    "ReportsPage still has dead old switch branches for bill-register, payment-register and challan-register that are no longer reachable once registerView matches. These can be removed."
+  ],
+  "updated_files": ["/app/backend/tests/test_batch10_register_ui_api.py", "/app/tests/batch10/probe_other_tabs.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "about 75% (Bill and Payment registers, filters, exports, Detailed and Simple payment views, mobile cards OK; Challan Register and Bills Analysis crash; mobile accent missing)"},
+  "flaky_tests": ["First attempt at the Payment Register Excel/PDF button click on /reports/old timed out (30s) once; it passed on the rerun (1 of 2 runs failed)."],
+  "seed_data_creation": "None. Read-only testing only.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login is FU1750/9017532522 via the demo-login-fu-owner chip, then about 13s wait. Use /reports/old with the report-tab-* tabs. Note that the selector [data-testid^='register-row-payments-'] also matches the '-source' link testids; use tr or article tags. After the fix, retest the Challan Register tiles (challan_amount, billed, to bill) and its chips (billed/part billed/unbilled), the Challan Excel/PDF export, and Bills Analysis on /reports/advanced (Financial Reports section).",
+  "rca of the issue": "Challan Register crash: in registerReportConfig.js, challanColumns.by_billing = [chip('billing'), count, money x3]. In SectionReportView.jsx MobileCards (line 56), destructuring the filtered non-numeric, non-status columns gives head = undefined. Line 62 then calls valueOf(undefined,row), which reads col.get and throws a TypeError, and the ErrorBoundary takes over the whole /reports/old page. Bills Analysis hits the same path via by_payment_status. To reproduce: log in as the FU1750 owner, open /reports/old and click Challan Register. Mitigation: guard head and sub in MobileCards."
+}
