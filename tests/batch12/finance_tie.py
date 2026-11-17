@@ -267,7 +267,7 @@ def tie_bank(api, tag, start, end):
             check(f'F10 {tag} {bid[:8]} (opening, in, out, closing)', tuple(fr.get(bid, {}).get(k) for k in ('opening', 'credits', 'debits', 'balance')),
                   (rs(x['opening']), rs(x['credit']), rs(x['debit']), rs(x['closing'])))
         check(f'F10 {tag} total balance', sec(f10, 'summary')['total_balance'], rs(sum(x['closing'] for x in o.values())))
-    if start and tag.startswith(('b12', 'nov', 'oct')):
+    if start and tag.startswith(('b12', 'nov', 'oct')) and not CLEANED:
         r02 = api.ok(f'R02 {tag}', '/api/source-reports/bank-book', {'bank_account_id': IDS['bank'], 'from_date': start, 'to_date': end})
         if r02:
             x = o[IDS['bank']]
@@ -462,6 +462,7 @@ def main():
             tie_fd_bg(api, tag, sites, start, end)
         print(wname, 'checks', CHECKS[0], 'fails', len(FAILS), flush=True)
     if CLEANED:
+        check('C R02 for the removed B12 bank = 404', api.get('/api/source-reports/bank-book', {'bank_account_id': IDS['bank'], 'from_date': '2026-10-20', 'to_date': TODAY})[0], 404)
         check('C no doc keeps a B12 journey id', [c for c in COLS if DB[c].count_documents({'id': {'$in': list(IDS.values())}})], [])
     else:
         journey_checks(api)

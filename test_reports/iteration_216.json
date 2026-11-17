@@ -1,0 +1,37 @@
+{
+  "summary": "Batch 12 (Finance: bank book/reconciliation, loans/interest, FD/BG — 13 reports) tested end-to-end, GET-only, no business data changed. GET-only oracle tests/batch12/finance_tie.py: {checks: 3903, failures: 0}. New public-URL pytest (12 tests) 12/12 pass: R02/L07/F10 B12 bank numbers, Q15 positions + Oct interest, G01/G04/G06, site A/B scoping, cross-company (JO2026) isolation, unauth 401/403. UI (owner, 1920x800 + 390x844): the Finance section on /reports shows 3 groups and 13 links with the right hrefs, count text '13 reports', and the old plain links are removed (only open-source-report-site-cost is left). All 13 deep links open the right report; ?open= is consumed and cleared on /reports, /reports/advanced, /reports/detailed and /reports/fd-bg. All B12 numbers match the brief: R02 opening added 2,00,000, money in 1,68,420, money out 94,724, closing 2,73,696, 4 rose minus rows, last running balance 2,73,696. Q15/D11 L1 55,000/60,000/5,000; L2 50,000, interest paid 300; Oct L1 230.14 / L2 86.30. G01 FD-01 30,000/20,000/10,000/150/10,150; FD-02 record-only funded 0; FD-03 CLOSED 8,000/60/10/8,050. G04 (to 11-16) charges 450/100/54/604; G04 today: BG-01 30,000 exposure with 20,000 lien, BG-02 CLOSED with 0 exposure, tile 30,060. G06 BG-01 is backed by FD-01. The D11 view toggle changes the leading table. R01 elite view works (only 1 page of 5 loans, so Next/Previous stay disabled correctly). Site A viewer: G01 and Q15 show only Site A rows; L07 is site-allocated with opening 0. Read-only 9017532604 can view all 13 reports, with no write buttons. Excel/PDF downloads work on G04, D12 and Q15; R02 CSV works. No horizontal page overflow at 1920 or 390, mobile card stacks and totals render, and there were no page JS errors. Only minor polish issues were found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ReportsPage (/reports/old) deep link", "issue": "?open=bank-book is read for the initial tab but never cleared from the URL (other pages use useOpenParam and clear it). Invalid values like ?open=zzz also stay in the URL. This is cosmetic, but it does not match the 'consumed and cleared' spec.", "selector": "pages/ReportsPage.js line 39", "priority": "LOW"},
+      {"component": "DetailedReportsPage loan view toggle + PeriodDropdown", "issue": "The Loan Master / Disbursements / Repayments / Interest Schedule buttons and the PeriodDropdown presets / Custom Range inputs have no data-testid. Tests had to use text selectors.", "selector": "DetailedReportsPage.js:552, components/PeriodDropdown.js", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Simple Reports (Q15), FD/BG (G01–G06), R01/R02 source pages, desktop 1920", "issues": ["Pages are capped at about 1000–1280px content width, leaving wide empty side gutters. Yet the leading tables need horizontal scroll inside the card: Q15 positions is 1767px wide in a 990px view, G01 positions 1595 in 990, D12 fd_positions 1595 in 1246, L07/R02 entries 1483 in 1278. The Source/Type column is cut off at the right edge with no visual cue. F10 uses the full width with no clipping. Suggest a wider container for finance views (or a sticky first column plus a scroll shadow)."]},
+      {"screen": "Finance section (/reports) desktop", "issues": ["The hint text is truncated with an ellipsis at 1920 for R02 ('One bank account, dated opening to c…') and D11 ('Drawdowns, repayments, reversals, s…'). Shorten the copy or allow 2 lines."]},
+      {"screen": "All elite tables", "issues": ["Source link labels show lowercase abbreviations: 'Original fd', 'Original bg'. They should read 'Original FD', 'Original BG'."]},
+      {"screen": "G01/D12 FD cards", "issues": ["B12-FD-03 is CLOSED but still shows 'Days left 12'. Hide days-to-maturity for closed FDs."]},
+      {"screen": "R01 Earned loan interest", "issues": ["The basis line repeats itself: '…totals on this page only · totals for the loans on this page'."]},
+      {"screen": "L07 site viewer", "issues": ["The running Balance goes negative (-₹200, -₹900…) for the site-allocated book. This is technically right (there is no company opening), but the column is labelled 'Balance'. Consider 'Net (your sites)' or a note."]},
+      {"screen": "Date inputs", "issues": ["Filters on L07/R02/R01, ReportFilterPanel and PeriodDropdown Custom Range use the browser's native date picker, not the shadcn calendar."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_batch12_finance_reports.py", "/app/test_reports/pytest/batch12_finance.xml", "/app/test_reports/batch12/finance_tie.json"],
+  "action_items": [
+    "Optional: clear ?open= on /reports/old (use useOpenParam or setParams({}, {replace:true})).",
+    "Optional: widen the content container for finance report pages, or add a sticky first column plus a scroll-shadow cue, so wide leading tables are not clipped at 1920.",
+    "Optional polish: uppercase FD/BG in the 'Original …' links; hide Days left on closed FDs; remove the duplicate basis text on R01; avoid truncated hints in the Finance section; add data-testids to the D11 view toggle and PeriodDropdown."
+  ],
+  "critical_code_review_comments": [
+    "DetailedReportsPage.js is 908 lines (over the 700-line guideline). Split it.",
+    "ReportsPage reads ?open= directly instead of using the shared useOpenParam hook, which is inconsistent.",
+    "Finance section links are permission-filtered via canVisitPage. Owner, site viewer A and read-only all see 13/13, as intended."
+  ],
+  "updated_files": ["/app/backend/tests/test_batch12_finance_reports.py"],
+  "success_rate": {"backend": "100% (12/12 pytest + oracle 3903/0)", "frontend": "100% functional; minor design polish items"},
+  "seed_data_creation": "None. No business entries were created, edited or deleted. Only read-only GETs and logins.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Batch 12 verified. Tokens are injected via localStorage 'token' (login is rate-limited, about 9.2s; use backend/tests/auth_session_helper.py). B12 bank id 84d96f41-bb07-438b-bf70-3ea7c8984eb5. BG-02 was closed on 2026-11-17 (today), so G04 shows it ACTIVE up to 11-16 and CLOSED today. Testid prefixes: Simple Reports and /reports/old use 'register-', D11/D12 use 'detailed-', R02 uses 'source-bank-book-'. Main agent will clean up B12 TEST entries after this report; test_batch12_finance_reports.py will fail after that cleanup by design."
+}

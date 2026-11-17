@@ -71,7 +71,7 @@ const FDBGReportsPage = () => {
   if (!catalog) return <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>;
 
   if (active) return (
-    <ReportShell inset title="FD & BG Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-report-detail" icon={Landmark}>
+    <ReportShell inset wide={Boolean(registerView(data))} title="FD & BG Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-report-detail" icon={Landmark}>
       <FloatCard bg="linear-gradient(145deg,#f0f9ff,#e0f2fe)" accent={PAL.accent} shadow={PAL.shadow}>
         <div style={{ padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

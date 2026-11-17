@@ -71,7 +71,8 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
             if previous and fd["start_date"] <= previous and basis in ("funded", "opening_balance") else 0 if basis in ("funded", "opening_balance", "record_only") else None)
         row = {"source_id": fd["id"], "source_type": "fd", "fd_no": fd.get("fd_number", ""), "site_id": fd.get("site_id"),
             "bank": fd.get("bank_name", ""), "start_date": fd["start_date"], "maturity_date": fd.get("maturity_date"),
-            "days_to_maturity": (date.fromisoformat(fd["maturity_date"]) - date.fromisoformat(end)).days if fd.get("maturity_date") else None,
+            "days_to_maturity": (date.fromisoformat(fd["maturity_date"]) - date.fromisoformat(end)).days
+                if fd.get("maturity_date") and not (fd.get("close_date") and fd["close_date"] <= end) else None,
             "funding_basis": basis or "missing", "recorded_principal": money(fd["principal_amount"]),
             "opening_funded_principal": opening, "funded_principal_remaining": remaining, "held_lien": held,
             "withdrawable_principal": money(max(0, remaining - held)) if remaining is not None and held is not None else None,

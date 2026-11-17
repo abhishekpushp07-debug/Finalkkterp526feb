@@ -94,7 +94,7 @@ export const PageWrapperWide = ({ children, style = {}, inset = false, wide = fa
     className={inset ? 'min-h-screen min-w-0 max-w-full' : '-m-4 sm:-m-6 min-h-screen'}
     style={{ background: PAGE_BG, ...style }}
   >
-    <div className={`${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-4 py-6 space-y-6`}>
+    <div className={`${wide ? 'max-w-[1600px]' : 'max-w-5xl'} mx-auto px-4 py-6 space-y-6`}>
       {children}
     </div>
   </div>

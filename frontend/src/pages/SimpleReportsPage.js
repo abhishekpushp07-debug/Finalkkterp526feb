@@ -220,7 +220,7 @@ const SimpleReportsPage = () => {
     const Icon = ICONS[section.id] || TrendingUp;
     const pal = SECTION_PALS[section.id] || PALETTE[0];
     return (
-      <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports', section.name]} icon={BarChart3} onBack={() => { setReport(null); setReportData(null); }} data-testid="simple-report-detail">
+      <ReportShell inset wide={Boolean(registerView(reportData))} title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports', section.name]} icon={BarChart3} onBack={() => { setReport(null); setReportData(null); }} data-testid="simple-report-detail">
         {/* Header */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={pal.accent} shadow={pal.shadow}>
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>

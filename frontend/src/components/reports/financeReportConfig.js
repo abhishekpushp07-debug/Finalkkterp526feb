@@ -16,6 +16,10 @@ const bankBook = { hero: true, sticky: true, tables: ['entries', 'by_bank', 'by_
   tableColumns: { entries: bankEntries, by_bank: bankRows, by_source: [text('source', 'Entry type'), count('count', 'Entries'), money('credit', 'Money in'), money('debit', 'Money out')] },
   tiles: [['closing_balance', 'Closing balance'], ['opening_balance', 'Opening balance'], ['opening_introduced', 'Opening added in period'], ['total_credit', 'Money in'],
     ['total_debit', 'Money out'], ['entry_count', 'Entries', 'count'], ['reversal_count', 'Reversals / refunds', 'count'], ['bank_count', 'Banks', 'count']] };
+// Site viewers get only entries allocated to their sites (no company opening), so the running column is a net, not a bank balance.
+const bankBookView = data => (data.bank_basis !== 'site_allocated_movements_not_bank_balance' ? bankBook : {
+  ...bankBook, tiles: bankBook.tiles.map(t => (t[0] === 'closing_balance' ? ['closing_balance', 'Net (your sites)'] : t)),
+  tableColumns: { ...bankBook.tableColumns, entries: bankEntries.map(c => (c.key === 'balance' ? { ...c, label: 'Net (your sites)' } : c)) } });
 
 const reconciliation = { hero: true, sticky: true, tables: ['by_bank', 'source_movements'],
   titles: { by_bank: 'Bank-wise reconciliation (opening + in − out = closing)', source_movements: 'Entries by source' },
@@ -96,7 +100,7 @@ const d12Tiles = [['fd_verified_funded_principal_remaining', 'FD principal (fund
   ['bg_period_total_charges', 'BG charges'], ['bg_period_gst', 'GST on BG charges'], ['fd_missing_history_count', 'FD needs review', 'count'], ['bg_missing_history_count', 'BG needs review', 'count']];
 
 export const FINANCE_VIEWS = {
-  'Bank Book': bankBook,
+  'Bank Book': bankBookView,
   'Bank Reconciliation': reconciliation,
   'Site Bank Movements': siteMovements,
   'Loan Source Positions': loanView,

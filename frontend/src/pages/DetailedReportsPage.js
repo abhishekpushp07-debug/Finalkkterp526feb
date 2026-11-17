@@ -549,7 +549,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
                 <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>View</label>
                 <div style={{ display:'flex',gap:5,flexWrap:'wrap' }}>
                   {LOAN_TXN_TYPES.map(v=>(
-                    <button key={v.value} onClick={()=>setF('loan_txn_type',v.value)} style={{ ...accentBtn(filters.loan_txn_type===v.value), fontSize:10 }}>{v.label}</button>
+                    <button key={v.value} data-testid={`loan-view-${v.value}`} onClick={()=>setF('loan_txn_type',v.value)} style={{ ...accentBtn(filters.loan_txn_type===v.value), fontSize:10 }}>{v.label}</button>
                   ))}
                 </div>
               </div>

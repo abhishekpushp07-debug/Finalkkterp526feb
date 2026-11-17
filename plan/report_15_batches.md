@@ -42,7 +42,7 @@ Site cards, ledger drawers and native input screens are UI acceptance surfaces l
 
 **Batch2 checkpoint 2026-11-13 (iter197–198):** Current Status popups + Suppliers step verified on FU1750 (Q01, L01, V37, V39, V40, Q14, Q03, V48 + supplier families of V41/L06/F11). Next: Sites (Q06, E02) → Materials (Q08, N04, N05, I23) → Staff (Q11, Q13, remaining V41/L06/F11 families).
 
-**Batch10 DONE 2026-11-17 (iter213–214). Batch11 DONE 2026-11-17 (F04 F09 F12 D03 D08; tie 4395/0, iter215; test journey removed). Next: Batch12.**
+**Batch10 DONE 2026-11-17 (iter213–214). Batch11 DONE 2026-11-17 (F04 F09 F12 D03 D08; tie 4395/0, iter215; test journey removed). Batch12 DONE 2026-11-17 (L07 R02 F10 Q15 D11 R01 D12 G01–G06; tie 3903/0 → 2485/0 after cleanup, iter216; Finance section on /reports; test journey removed). Next: Batch13 (user: "Seedha Batch 13 shuru karo").**
 
 ## Batch1 sequence
 **Checkpoint 2026-11-12 (iterations195–196):** `/ledgers` screen verified for all 5 party types (supplier, labour contractor, subcontractor, staff, lender) with native journeys, reports, bank and access checks. **Still open to close Batch1:** the 4 assigned report IDs need their own evidence using the SAME existing fixtures (no new data): Q02 Supplier Transactions, V38 Party Ledger, Q12 Party Transactions, S03 Staff Salary Ledger. Then Batch2.

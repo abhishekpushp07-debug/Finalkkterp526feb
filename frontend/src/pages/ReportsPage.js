@@ -35,8 +35,10 @@ const REPORT_SECTIONS = [
 
 const ReportsPage = () => {
   const { sites } = useSite();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [activeReport, setActiveReport] = useState(() => (REPORT_SECTIONS.some(s => s.id === params.get('open')) ? params.get('open') : 'dues-summary'));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (params.get('open')) setParams({}, { replace: true }); }, []);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({ site_id: '', party_type: '', from_date: '', to_date: '' });

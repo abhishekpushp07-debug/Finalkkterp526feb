@@ -173,16 +173,16 @@ const CustomRange = ({ onSelect }) => {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div>
           <label style={{ fontSize: 9, color: '#94a3b8', display: 'block', marginBottom: 4, fontWeight: 700 }}>FROM</label>
-          <input type="date" value={from} onChange={e => setFrom(e.target.value)}
+          <input type="date" data-testid="period-custom-from" value={from} onChange={e => setFrom(e.target.value)}
             style={{ width: '100%', height: 34, padding: '0 8px', fontSize: 11, border: '1.5px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} />
         </div>
         <div>
           <label style={{ fontSize: 9, color: '#94a3b8', display: 'block', marginBottom: 4, fontWeight: 700 }}>TO</label>
-          <input type="date" value={to} onChange={e => setTo(e.target.value)}
+          <input type="date" data-testid="period-custom-to" value={to} onChange={e => setTo(e.target.value)}
             style={{ width: '100%', height: 34, padding: '0 8px', fontSize: 11, border: '1.5px solid #e2e8f0', borderRadius: 8, outline: 'none', boxSizing: 'border-box' }} />
         </div>
       </div>
-      <button onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}
+      <button data-testid="period-custom-apply" onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}
         style={{ height: 34, borderRadius: 8, fontSize: 12, fontWeight: 700, color: '#fff', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none', cursor: 'pointer' }}>
         Apply Range
       </button>
@@ -295,7 +295,7 @@ const PeriodDropdown = ({
               <div style={{ padding: '8px 0', borderBottom: '1px solid #f1f5f9' }}>
                 <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0 14px 4px' }}>Quick Presets</p>
                 {QUICK.map(p => (
-                  <button key={p.key} onClick={() => selectPreset(p)}
+                  <button key={p.key} data-testid={`period-preset-${p.key}`} onClick={() => selectPreset(p)}
                     style={{
                       display: 'block', width: '100%', textAlign: 'left', padding: '8px 14px',
                       fontSize: 12, fontWeight: value?.key === p.key ? 800 : 600,
@@ -315,7 +315,7 @@ const PeriodDropdown = ({
               <div style={{ padding: '8px 0' }}>
                 <p style={{ fontSize: 9, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0 14px 4px' }}>Advanced</p>
                 {ADVANCED.map(p => (
-                  <button key={p.key} onClick={() => selectPreset(p)}
+                  <button key={p.key} data-testid={`period-preset-${p.key}`} onClick={() => selectPreset(p)}
                     style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                       width: '100%', textAlign: 'left', padding: '8px 14px',

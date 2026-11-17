@@ -1,0 +1,73 @@
+{
+ "applied_at": "2026-11-17T22:03:57.062635+00:00",
+ "window": [
+  "2026-11-17T21:12:14",
+  "2026-11-17T21:12:52"
+ ],
+ "deleted": {
+  "audit_logs": 116,
+  "bank_accounts": 1,
+  "bg_charges": 3,
+  "bg_expenses": 3,
+  "bg_lien_events": 1,
+  "bg_master": 2,
+  "business_commands": 38,
+  "daily_summary": 12,
+  "fd_cash_movements": 4,
+  "fd_income": 4,
+  "fd_master": 3,
+  "loan_disbursements_v2": 4,
+  "loan_payments_v2": 6,
+  "loan_schedule_v2": 26,
+  "loans_v2": 2,
+  "opening_balances": 1,
+  "parties": 1,
+  "payments": 6
+ },
+ "restored": [
+  "number_series:6ae1cb1049d70bc65462b672",
+  "number_series:6ae1bfcd383ad9ee83118173"
+ ],
+ "rebuilt_days": [],
+ "counts_before": {
+  "bank_accounts": 7,
+  "opening_balances": 23,
+  "parties": 19,
+  "loans_v2": 5,
+  "loan_disbursements_v2": 10,
+  "loan_payments_v2": 17,
+  "loan_schedule_v2": 74,
+  "payments": 89,
+  "fd_master": 4,
+  "fd_cash_movements": 7,
+  "fd_income": 7,
+  "bg_master": 3,
+  "bg_charges": 3,
+  "bg_lien_events": 2,
+  "expenses": 1,
+  "other_income": 1,
+  "audit_logs": 3365,
+  "business_commands": 586
+ },
+ "counts_after": {
+  "bank_accounts": 6,
+  "opening_balances": 22,
+  "parties": 18,
+  "loans_v2": 3,
+  "loan_disbursements_v2": 6,
+  "loan_payments_v2": 11,
+  "loan_schedule_v2": 48,
+  "payments": 83,
+  "fd_master": 1,
+  "fd_cash_movements": 3,
+  "fd_income": 3,
+  "bg_master": 1,
+  "bg_charges": 0,
+  "bg_lien_events": 1,
+  "expenses": 1,
+  "other_income": 1,
+  "audit_logs": 3249,
+  "business_commands": 548
+ },
+ "backup": "/app/.cleanup-snapshots/batch12_pre_cleanup.json"
+}

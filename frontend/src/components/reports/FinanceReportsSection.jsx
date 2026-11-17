@@ -8,11 +8,11 @@ import { canVisitPage } from '../../services/pagePolicies';
 const GROUPS = [
   { id: 'bank', title: 'Bank', icon: Landmark, accent: 'text-sky-700 bg-sky-50 border-sky-200', reports: [
     ['L07', 'Bank Book', 'Every bank entry with running balance', '/reports/old?open=bank-book'],
-    ['R02', 'Company Bank Book', 'One bank account, dated opening to closing', '/reports/bank-book'],
+    ['R02', 'Company Bank Book', 'One bank, opening to closing', '/reports/bank-book'],
     ['F10', 'Bank Reconciliation', 'Opening + in − out = closing, bank-wise', '/reports/advanced?open=financial/10']] },
   { id: 'loans', title: 'Loans & Interest', icon: HandCoins, accent: 'text-amber-700 bg-amber-50 border-amber-200', reports: [
     ['Q15', 'Lender & Interest', 'Principal, interest earned, paid and due', '/reports?open=people/lender-interest'],
-    ['D11', 'Loans — detailed', 'Drawdowns, repayments, reversals, schedule', '/reports/detailed?open=loans'],
+    ['D11', 'Loans — detailed', 'Draws, repayments and schedule', '/reports/detailed?open=loans'],
     ['R01', 'Earned Loan Interest', 'Interest cost vs cash, loan by loan', '/reports/loan-interest']] },
   { id: 'fdbg', title: 'FD & Bank Guarantee', icon: ShieldCheck, accent: 'text-teal-700 bg-teal-50 border-teal-200', reports: [
     ['D12', 'FD / BG — detailed', 'All FDs, BGs, releases and charges', '/reports/detailed?open=fd-bg'],
@@ -31,7 +31,7 @@ const ReportRow = ({ code, name, hint, to }) => (
       <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 border border-slate-200 rounded px-1.5 py-0.5 shrink-0">{code}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-slate-900 truncate">{name}</span>
-        <span className="block text-xs text-slate-500 truncate">{hint}</span>
+        <span className="block text-xs text-slate-500 line-clamp-2">{hint}</span>
       </span>
       <ChevronRight size={16} className="text-slate-400 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
     </Link>
