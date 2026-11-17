@@ -12,6 +12,8 @@ import { Eyebrow, GhostButton, HomeStyles, ModeToggle, SectionHead } from '../co
 import { HomeKpiCard } from '../components/home/HomeKpiCard';
 import { MetalGatewayCard } from '../components/home/MetalGatewayCard';
 import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActivity, rangeFrom, WidgetSettings } from '../components/home/HomePanels';
+import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
+import { canVisitPage } from '../services/pagePolicies';
 
 // Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
 const DashboardCharts = lazy(() => import(/* webpackChunkName: "dashboard-charts" */ '../components/DashboardCharts'));
@@ -187,6 +189,8 @@ const DashboardPage = () => {
         {(stats?.total_unchecked > 0 || stats?.pending_users > 0) && (
           <AlertBar tk={tk} unchecked={stats.total_unchecked} pendingUsers={stats.pending_users} canView={canCheck} navigate={navigate} />
         )}
+
+        {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
 
         {/* ── KPI CARDS ── */}
         {isWidgetVisible('kpi_cards') && (

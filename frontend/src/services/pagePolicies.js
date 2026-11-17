@@ -40,6 +40,7 @@ const specs = [
   ['reports/roznamcha', 'reports.roznamcha_reports'], ['reports/fd-bg', 'reports.fd_bg_reports'], ['reports/p2', 'reports.p2_reports'],
   ['reports/loan-interest', 'reports.loan_interest'], ['reports/bank-book', 'reports.bank_book'], ['reports/site-cost', 'reports.site_cost'],
   ['reports/advanced', ['reports.financial', 'reports.inventory', 'reports.projects', 'reports.parties', 'reports.operations']],
+  ['insights/material-rates', 'reports.parties'], ['insights/low-stock|insights/stock-table', 'reports.inventory_reports'],
   ['reports/old', ['reports.dues_summary', 'reports.bill_register', 'reports.payment_register', 'reports.bank_book', 'reports.site_profit', 'reports.expense_register', 'reports.party_outstanding', 'reports.checking_summary', 'reports.challan_register']],
 ];
 

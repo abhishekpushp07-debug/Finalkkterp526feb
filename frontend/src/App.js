@@ -81,6 +81,9 @@ const RoznamchaLedgerPage    = React.lazy(() => import('./pages/RoznamchaLedgerP
 const RoznamchaTransferPage  = React.lazy(() => import('./pages/RoznamchaTransferPage'));
 const RoznamchaExpenseReviewPage = React.lazy(() => import('./pages/RoznamchaExpenseReviewPage'));
 const RoznamchaReportsPage   = React.lazy(() => import('./pages/RoznamchaReportsPage'));
+const MaterialRatesPage      = React.lazy(() => import('./pages/insights/MaterialRatesPage'));
+const LowStockPage           = React.lazy(() => import('./pages/insights/LowStockPage'));
+const StockTablePage         = React.lazy(() => import('./pages/insights/StockTablePage'));
 const P2DashboardPage        = React.lazy(() => import('./pages/P2DashboardPage'));
 const P2DealFormPage         = React.lazy(() => import('./pages/P2DealFormPage'));
 const P2DealDetailPage       = React.lazy(() => import('./pages/P2DealDetailPage'));
@@ -325,6 +328,11 @@ function AppRoutes() {
         <Route path="roznamcha/transfer" element={<RoznamchaTransferPage />} />
         <Route path="roznamcha/expenses" element={<RoznamchaExpenseReviewPage />} />
         <Route path="reports/roznamcha" element={<PermissionGate permission="report_view"><RoznamchaReportsPage /></PermissionGate>} />
+
+        {/* Insight */}
+        <Route path="insights/material-rates" element={<PermissionGate permission="report_view"><MaterialRatesPage /></PermissionGate>} />
+        <Route path="insights/low-stock" element={<PermissionGate permission="report_view"><LowStockPage /></PermissionGate>} />
+        <Route path="insights/stock-table" element={<PermissionGate permission="report_view"><StockTablePage /></PermissionGate>} />
         
         {/* P2 */}
         <Route path="p2" element={<P2DashboardPage />} />

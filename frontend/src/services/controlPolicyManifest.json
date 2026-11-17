@@ -12036,5 +12036,132 @@
     "owner": "",
     "line": 16,
     "code": "onClick={() => onCardClick?.(kpi)}|onKeyDown={e => activate(e, () => onCardClick?.(kpi))}"
+  },
+  "components/reports/SortableTable.jsx:SortableTable:input:f35bbe5a2aa0": {
+    "action": "local",
+    "file": "components/reports/SortableTable.jsx",
+    "owner": "SortableTable",
+    "line": 66,
+    "code": "onChange={e => setQuery(e.target.value)}"
+  },
+  "components/reports/SortableTable.jsx:SortableTable:button:2520c52f4ae5": {
+    "action": "local",
+    "file": "components/reports/SortableTable.jsx",
+    "owner": "SortableTable",
+    "line": 74,
+    "code": "onClick={() => toggle(c.key)}"
+  },
+  "components/reports/SortableTable.jsx:SortableTable:button:02cc1c0eaa03": {
+    "action": "local",
+    "file": "components/reports/SortableTable.jsx",
+    "owner": "SortableTable",
+    "line": 90,
+    "code": "onClick={() => setAll(true)}"
+  },
+  "components/reports/SourcePositionReport.jsx:ViewToggle:button:1deffe04cbb8": {
+    "action": "local",
+    "file": "components/reports/SourcePositionReport.jsx",
+    "owner": "ViewToggle",
+    "line": 96,
+    "code": "onClick={() => onPick(key)}"
+  },
+  "components/insights/InsightKit.jsx:ErrorState:button:8c49e44f0065": {
+    "action": "local",
+    "file": "components/insights/InsightKit.jsx",
+    "owner": "ErrorState",
+    "line": 45,
+    "code": "onClick={onRetry}"
+  },
+  "pages/insights/MaterialRatesPage.js:MaterialRatesPage:Chip:cea1547675b6": {
+    "action": "local",
+    "file": "pages/insights/MaterialRatesPage.js",
+    "owner": "MaterialRatesPage",
+    "line": 102,
+    "code": "onClick={() => setRange(key)}"
+  },
+  "pages/insights/MaterialRatesPage.js:MaterialRatesPage:select:99e25f2e6cdf": {
+    "action": "local",
+    "file": "pages/insights/MaterialRatesPage.js",
+    "owner": "MaterialRatesPage",
+    "line": 104,
+    "code": "onChange={e => setSite(e.target.value)}"
+  },
+  "pages/insights/MaterialRatesPage.js:MaterialRatesPage:input:f35bbe5a2aa0": {
+    "action": "local",
+    "file": "pages/insights/MaterialRatesPage.js",
+    "owner": "MaterialRatesPage",
+    "line": 108,
+    "code": "onChange={e => setQuery(e.target.value)}"
+  },
+  "pages/insights/LowStockPage.js:LowStockPage:button:1b7b8fddc293": {
+    "action": "local",
+    "file": "pages/insights/LowStockPage.js",
+    "owner": "LowStockPage",
+    "line": 83,
+    "code": "onClick={copyList}"
+  },
+  "pages/insights/LowStockPage.js:LowStockPage:button:b7668bdd315f": {
+    "action": "export",
+    "file": "pages/insights/LowStockPage.js",
+    "owner": "LowStockPage",
+    "line": 84,
+    "code": "onClick={exportList}"
+  },
+  "pages/insights/LowStockPage.js:LowStockPage:MultiSelectDropdown:d0f9035b12bc": {
+    "action": "local",
+    "file": "pages/insights/LowStockPage.js",
+    "owner": "LowStockPage",
+    "line": 91,
+    "code": "onChange={setSiteIds}"
+  },
+  "pages/insights/StockTablePage.js:StockTablePage:button:b7668bdd315f": {
+    "action": "export",
+    "file": "pages/insights/StockTablePage.js",
+    "owner": "StockTablePage",
+    "line": 84,
+    "code": "onClick={exportList}"
+  },
+  "pages/insights/StockTablePage.js:StockTablePage:MultiSelectDropdown:d0f9035b12bc": {
+    "action": "local",
+    "file": "pages/insights/StockTablePage.js",
+    "owner": "StockTablePage",
+    "line": 91,
+    "code": "onChange={setSiteIds}"
+  },
+  "pages/insights/StockTablePage.js:StockTablePage:input:4e2d15b3786d": {
+    "action": "local",
+    "file": "pages/insights/StockTablePage.js",
+    "owner": "StockTablePage",
+    "line": 93,
+    "code": "onChange={e => setAsOf(e.target.value)}"
+  },
+  "pages/insights/StockTablePage.js:StockTablePage:Chip:05a21f3f37d8": {
+    "action": "local",
+    "file": "pages/insights/StockTablePage.js",
+    "owner": "StockTablePage",
+    "line": 95,
+    "code": "onClick={() => setView('list')}"
+  },
+  "pages/insights/StockTablePage.js:StockTablePage:Chip:f7159a15cee7": {
+    "action": "local",
+    "file": "pages/insights/StockTablePage.js",
+    "owner": "StockTablePage",
+    "line": 96,
+    "code": "onClick={() => setView('matrix')}"
+  },
+  "pages/insights/StockTablePage.js:StockTablePage:Chip:7e4351444c2a": {
+    "action": "local",
+    "file": "pages/insights/StockTablePage.js",
+    "owner": "StockTablePage",
+    "line": 105,
+    "code": "onClick={() => setFilter(k)}"
+  },
+  "components/home/LowStockAlertCard.jsx:LowStockAlertCard:button:bf57c3d8744d": {
+    "action": "navigate",
+    "file": "components/home/LowStockAlertCard.jsx",
+    "owner": "LowStockAlertCard",
+    "line": 24,
+    "code": "onClick={() => navigate('/insights/low-stock')}",
+    "destination": "/insights/low-stock"
   }
 }

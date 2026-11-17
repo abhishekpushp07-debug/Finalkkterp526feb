@@ -35,6 +35,7 @@ B9_FINAL = {(A, CEM): (35, 1317235), (A, STL): (180.5, 1128125), (B, CEM): (78, 
 CHECKS, FAILS = [0], []
 env = dotenv_values('/app/backend/.env')
 DB = MongoClient(env['MONGO_URL'])[env['DB_NAME']]
+MASTER_IDS = {i['id'] for i in DB['items'].find({'company_id': CID}, {'_id': 0, 'id': 1})}
 
 
 def check(label, got, want, tol=0.011):
@@ -305,8 +306,18 @@ def tie_purchases(api, wk, sk):
               {r['party_id']: r['received_stock_value'] for r in i22['sections']['by_supplier']}.get(IDS['sh'])), (70100.0, 46140.0))
     st, q04 = api.get('/api/simple-reports/suppliers/rate-compare', {'date_from': start, 'date_to': end, 'site_ids': ip['site_id']})
     st, v46 = api.get('/api/reports/parties/rate-comparison', ip)
-    check(f'{tag} V46 = Q04 pairs', sorted((r['supplier_id'], r['item_id'], r['unit'], r['weighted_rate']) for r in v46['sections']['supplier_rates']),
+    v46_rows = v46['sections']['supplier_rates'] + v46['sections']['fees_and_charges']
+    check(f'{tag} V46 materials + fees = Q04 pairs', sorted((r['supplier_id'], r['item_id'], r['unit'], r['weighted_rate']) for r in v46_rows),
           sorted((r['supplier_id'], r['item_id'], r['unit'], r['weighted_rate']) for r in q04['sections']['by_supplier_item']))
+    check(f'{tag} V46 material = item master', sorted({r['item_id'] for r in v46['sections']['supplier_rates']}),
+          sorted({r['item_id'] for r in q04['sections']['by_supplier_item'] if r['item_id'] in MASTER_IDS}))
+    mat = [r for r in q04['sections']['by_supplier_item'] if r['item_id'] in MASTER_IDS]
+    best = {}
+    for r in mat:
+        k = (r['item_id'], r['unit'], r['rate_basis'])
+        best[k] = min(best.get(k, r['weighted_rate']), r['weighted_rate'])
+    check(f'{tag} V46 extra paid', v46['sections']['summary']['paid_above_best_rate'],
+          rs(sum(paise((r['weighted_rate'] - best[(r['item_id'], r['unit'], r['rate_basis'])]) * r['quantity']) for r in mat)))
     if wk in ('all', 'fy') and sk == 'all':
         steel = next(r for r in v46['sections']['comparisons'] if r['item_id'] == STL)
         check(f'{tag} V46 B9 steel', (steel['best_supplier'], steel['best_rate'], steel['highest_rate'], steel['spread_pct'], steel['suppliers_compared']),

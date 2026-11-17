@@ -12,7 +12,7 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -255,6 +255,12 @@ const Layout = () => {
     { path: '/roznamcha/expenses', label: 'Expense Review', icon: ClipboardCheck, permission: null },
   ];
 
+  const insightItems = [
+    { path: '/insights/material-rates', label: 'Material Rates', icon: BadgeIndianRupee, permission: null },
+    { path: '/insights/low-stock', label: 'Low Stock Alert', icon: AlertTriangle, permission: null },
+    { path: '/insights/stock-table', label: 'Stock Table', icon: Table2, permission: null },
+  ];
+
   const p2Items = [
     { path: '/market-rates', label: 'Rate Intelligence', icon: TrendingUp, permission: null },
     { path: '/p2', label: 'P2 Dashboard', icon: FileText, permission: null },
@@ -420,6 +426,20 @@ const Layout = () => {
                 <NavItem 
                   key={item.path} 
                   item={item} 
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+
+              {/* Insight Section */}
+              {insightItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2" data-testid="nav-section-insight">
+                <span className="text-xs font-semibold text-teal-500 uppercase tracking-wider px-4">
+                  Insight
+                </span>
+              </div>}
+              {insightItems.filter(item => canVisitPage(user, item.path)).map((item) => (
+                <NavItem 
+                  key={item.path} 
+                  item={item}
                   onClick={() => setSidebarOpen(false)}
                 />
               ))}

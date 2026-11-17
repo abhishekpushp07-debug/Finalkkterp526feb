@@ -176,7 +176,7 @@ const InventoryReportsNewPage = () => {
           : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
             <div style={{ padding: '16px' }} data-testid="report-content">
-              {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
+              {reportData.report_contract === 'source-positions-v165' ? <SourcePositionReport key={JSON.stringify(reportData.period) + activeReport.id} data={reportData} tableToggle /> : Object.entries(reportData).filter(([k]) => k !== 'report_name').map(([key, value]) => <Section key={key} title={key} data={value} />)}
             </div>
           </FloatCard>
         ) : null}

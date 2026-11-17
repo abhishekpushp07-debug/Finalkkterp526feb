@@ -1,0 +1,93 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react';
+import { display, inr, label, qty, RAW_ID } from './reportFormat';
+
+const HIDDEN = new Set(['source_created_at', 'line_index', 'wp_stage_id', 'use_stage_id', 'equation', 'source_ids', 'missing_history', 'sources', 'original_source_type']);
+const LIMIT = 200;
+const flat = v => v == null || typeof v !== 'object' || (Array.isArray(v) && v.every(x => x == null || typeof x !== 'object'));
+
+export const autoColumns = rows => {
+  const keys = [];
+  rows.slice(0, 200).forEach(r => Object.keys(r || {}).forEach(k => { if (!keys.includes(k)) keys.push(k); }));
+  return keys.filter(k => !k.startsWith('_') && !RAW_ID.test(k) && !HIDDEN.has(k) && rows.every(r => flat(r?.[k]))).map(key => ({ key, label: label(key) }));
+};
+
+const valueOf = (col, row) => (col.value ? col.value(row) : row[col.key]);
+const compare = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en-IN', { numeric: true, sensitivity: 'base' }));
+const textOf = (col, row) => { const v = valueOf(col, row); return v == null ? '' : typeof v === 'number' ? display(col.key, v, row.unit) : String(v); };
+
+// Money always totals; quantities total only when every row shares one unit (never mixed).
+const totalOf = (col, rows) => {
+  if (col.total === false || !rows.length || !rows.every(r => typeof valueOf(col, r) === 'number')) return null;
+  const sum = rows.reduce((s, r) => s + valueOf(col, r), 0);
+  const kind = col.total || (rows.every(r => display(col.key, valueOf(col, r), r.unit).startsWith('₹')) ? 'money'
+    : display(col.key, 1, '\u0001').endsWith('\u0001') ? 'qty' : null);
+  if (kind === 'money') return inr(Math.round(sum * 100) / 100);
+  const units = [...new Set(rows.map(r => r.unit))];
+  return kind === 'qty' && units.length === 1 && units[0] && units[0] !== 'INR' ? qty(Math.round(sum * 10000) / 10000, units[0]) : null;
+};
+
+const SortIcon = ({ dir }) => (dir === 'asc' ? <ArrowUp size={12} /> : dir === 'desc' ? <ArrowDown size={12} /> : <ChevronsUpDown size={12} className="opacity-40" />);
+
+const Cell = ({ col, row }) => {
+  if (col.render) return col.render(row);
+  const v = row[col.key];
+  return v == null ? <span className="text-slate-300">—</span> : display(col.key, v, row.unit);
+};
+
+export const SortableTable = ({ rows, columns, id, initialSort = null, searchable = true, emptyText = 'Nothing to show', footerLabel = 'Total', dense = false }) => {
+  const cols = useMemo(() => columns || autoColumns(rows), [columns, rows]);
+  const [sort, setSort] = useState(initialSort);
+  const [query, setQuery] = useState('');
+  const [all, setAll] = useState(false);
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q ? rows.filter(r => cols.some(c => textOf(c, r).toLowerCase().includes(q))) : [...rows];
+    const col = sort && cols.find(c => c.key === sort.key);
+    if (!col) return list;
+    return list.sort((a, b) => {
+      const x = valueOf(col, a), y = valueOf(col, b);
+      if (x == null || y == null) return (x == null) - (y == null);
+      return (sort.dir === 'asc' ? 1 : -1) * compare(x, y);
+    });
+  }, [rows, cols, sort, query]);
+  const numeric = key => rows.some(r => typeof valueOf(cols.find(c => c.key === key), r) === 'number');
+  const toggle = key => setSort(s => {
+    const first = numeric(key) ? 'desc' : 'asc';
+    if (s?.key !== key) return { key, dir: first };
+    return s.dir === first ? { key, dir: first === 'asc' ? 'desc' : 'asc' } : null;
+  });
+  const totals = cols.map(c => totalOf(c, shown));
+  const visible = all ? shown : shown.slice(0, LIMIT);
+  const pad = dense ? 'px-3 py-2' : 'px-4 py-2.5';
+  return <div className="space-y-3 min-w-0" data-testid={id}>
+    {searchable && rows.length > 6 && <label className="relative block w-full max-w-xs">
+      <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <input value={query} onChange={e => setQuery(e.target.value)} placeholder={`Search ${rows.length} rows…`} aria-label="Search table" data-testid={`${id}-search`}
+        className="w-full rounded-full border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none transition-shadow focus:border-teal-400 focus:shadow-[0_0_0_3px_rgba(13,148,136,0.12)]" />
+    </label>}
+    <div className="max-h-[70vh] overflow-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <table className="w-full border-collapse text-sm" data-testid={`${id}-grid`}>
+        <thead className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur">
+          <tr>{cols.map(c => <th key={c.key} scope="col" aria-sort={sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+            className={`${pad} border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap ${c.align === 'left' || !numeric(c.key) ? 'text-left' : 'text-right'}`}>
+            {c.sortable === false ? c.label : <button type="button" onClick={() => toggle(c.key)} data-testid={`${id}-sort-${c.key.replace(/^_/, '')}`}
+              className={`inline-flex items-center gap-1 uppercase tracking-wider transition-colors hover:text-slate-900 ${sort?.key === c.key ? 'text-teal-700' : ''}`}>
+              {c.label}<SortIcon dir={sort?.key === c.key ? sort.dir : null} /></button>}
+          </th>)}</tr>
+        </thead>
+        <tbody>{visible.map((r, i) => <tr key={r.__key || i} data-testid={`${id}-row-${i}`} className="border-t border-slate-100 transition-colors hover:bg-teal-50/40">
+          {cols.map(c => <td key={c.key} className={`${pad} align-top tabular-nums ${c.align === 'left' || !numeric(c.key) ? 'text-left' : 'text-right whitespace-nowrap'} ${c.strong ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
+            <Cell col={c} row={r} /></td>)}
+        </tr>)}</tbody>
+        {shown.length > 0 && totals.some(Boolean) && <tfoot className="sticky bottom-0 bg-slate-50/95 backdrop-blur">
+          <tr data-testid={`${id}-totals`}>{cols.map((c, i) => <td key={c.key} className={`${pad} border-t border-slate-200 text-sm font-bold text-slate-900 whitespace-nowrap ${i && numeric(c.key) ? 'text-right' : 'text-left'}`}>
+            {totals[i] || (i === 0 ? `${footerLabel} · ${shown.length}` : '')}</td>)}</tr>
+        </tfoot>}
+      </table>
+      {!shown.length && <p className="px-4 py-8 text-center text-sm text-slate-500" data-testid={`${id}-empty`}>{query ? 'No rows match your search.' : emptyText}</p>}
+    </div>
+    {!all && shown.length > LIMIT && <button type="button" onClick={() => setAll(true)} data-testid={`${id}-show-all`}
+      className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50">Show all {shown.length} rows</button>}
+  </div>;
+};

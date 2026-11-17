@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ExternalLink, FileSpreadsheet, FileText } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, FileSpreadsheet, FileText, LayoutList, Table2 } from 'lucide-react';
 import { ScopedControl } from '../access/ScopedControl';
 import axios from '../../services/managedAxios';
 import { toast } from 'sonner';
+import { display, label, RAW_ID } from './reportFormat';
+import { SortableTable, autoColumns } from './SortableTable';
 
 export const downloadSourceReport = async (data, format, readable = false) => {
   const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/export/report`,
@@ -16,21 +18,7 @@ export const downloadSourceReport = async (data, format, readable = false) => {
   link.click(); URL.revokeObjectURL(url);
 };
 
-const label = key => key.replace(/_/g, ' ');
-// Internal identifiers stay in exports and source links, not in the reading view.
-const RAW_ID = /^(id|.+_id)$/;
-const MONEYISH = /(^|_)(value|amount|cost|rate|price|balance|spread|total)$|position$/;
-const COUNTISH = /count|days|index|periods|order|transfers$|positions|items|transactions|txns|lines$|suppliers|pairs|^rank$|^(low|zero|negative)_stock$|^normal$|needs_reorder|below_minimum|expir|^inbound$|^outbound$/;
-const display = (key, value, unit = null) => {
-  if (value == null) return 'Not available';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  if (Array.isArray(value) && value.every(v => v == null || typeof v !== 'object')) return value.join(', ') || '—';
-  if (typeof value !== 'number') return typeof value === 'object' ? JSON.stringify(value) : /(^|_)(status|kind|family|type)$/.test(key) ? String(value).replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase()) : String(value);
-  if (/quantity|qty|^reorder_level$|^min_stock$|^deficit$/.test(key) || (unit && unit !== 'INR' && ['opening', 'opening_introduced', 'increases', 'decreases', 'closing', 'calculated_closing', 'difference'].includes(key))) return `${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
-  if ((COUNTISH.test(key) && !MONEYISH.test(key)) || ['total_staff', 'total_slips', 'total_wallets', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
-  if (/pct|percent|interest_rate/.test(key)) return `${value.toLocaleString('en-IN')}%`;
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
-};
+
 // Stock rows carry their distinguishing facts (supplier, site, qty, value, rate, doc no) in the collapsed line.
 const money = (row, keys) => { const k = keys.find(key => typeof row[key] === 'number'); return k ? display('value', row[k]) : null; };
 const legacyTitle = row => row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.route || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || (row.kind && label(row.kind)) || row.party || label(row.family || row.type || row.source_type || 'Source');
@@ -91,8 +79,30 @@ export const SourceSection = ({ name, rows, id }) => {
   </section>;
 };
 
-export const SourcePositionReport = ({ data, showExport = false }) => {
+// Table view of one section: every row in one sortable grid, with the original-source link kept.
+const SourceTable = ({ name, rows, id }) => {
+  const objects = rows.filter(r => r && typeof r === 'object');
+  const linked = objects.some(r => r.source_id && r.source_type);
+  const columns = [...autoColumns(objects), ...(linked ? [{ key: '_source', label: 'Source', sortable: false,
+    render: r => <SourceRecordLink type={r.original_source_type || r.source_type} id={r.original_source_id || r.source_id} testId={`${id}-table-link-${r.source_id}-${r.line_index ?? ''}`} /> }] : [])];
+  return <section className="space-y-3 min-w-0" data-testid={`${id}-section`}>
+    <h2 className="text-base md:text-lg font-semibold capitalize">{label(name)} <span className="text-sm text-slate-500" data-testid={`${id}-count`}>({rows.length})</span></h2>
+    <SortableTable rows={objects} columns={columns} id={`${id}-table`} emptyText="No sources in this scope." />
+  </section>;
+};
+
+const VIEW_KEY = 'sitepe.reportView';
+const ViewToggle = ({ view, onPick }) => <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-sm" role="group" aria-label="Report view" data-testid="source-view-toggle">
+  {[['cards', 'Cards', LayoutList], ['table', 'Table', Table2]].map(([key, text, Icon]) => <button key={key} type="button" aria-pressed={view === key}
+    onClick={() => onPick(key)} data-testid={`source-view-${key}`}
+    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${view === key ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+    <Icon size={14} aria-hidden="true" />{text}</button>)}
+</div>;
+
+export const SourcePositionReport = ({ data, showExport = false, tableToggle = false }) => {
   const [exporting, setExporting] = useState(false);
+  const [view, setView] = useState(() => tableToggle && localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards');
+  const pickView = next => { setView(next); localStorage.setItem(VIEW_KEY, next); };
   const exportReport = async format => {
     setExporting(true);
     try { await downloadSourceReport(data, format); toast.success('Report exported'); }
@@ -107,12 +117,16 @@ export const SourcePositionReport = ({ data, showExport = false }) => {
       data-testid="source-report-export-pdf" className="inline-flex items-center gap-2 border rounded px-3 py-2 text-sm"><FileText size={16} />PDF</ScopedControl>
   </div>}
   <header className="space-y-2 border-b border-slate-200 pb-4">
-    <p className="text-sm text-slate-600" data-testid="source-position-period">{data.period?.from} → {data.period?.to}</p>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-slate-600" data-testid="source-position-period">{data.period?.from} → {data.period?.to}</p>
+      {tableToggle && <ViewToggle view={view} onPick={pickView} />}
+    </div>
     <p className="text-xs text-slate-500 [overflow-wrap:anywhere]" data-testid="source-position-basis">{data.basis}</p>
   </header>
   {Object.entries(data.sections || {}).map(([name, values]) => {
     if (name === 'missing_history' && Array.isArray(values) && !values.length) return null;
     const id = `source-${name.replace(/_/g, '-')}`;
+    if (Array.isArray(values) && view === 'table') return <SourceTable key={name} name={name} rows={values} id={id} />;
     return Array.isArray(values) ? <SourceSection key={name} name={name} rows={values} id={id} /> :
       <section key={name} className="space-y-4 min-w-0"><h2 className="text-base md:text-lg font-semibold capitalize">{label(name)}</h2>
         <Fields row={typeof values === 'object' && values ? values : { value: values }} id={id} />

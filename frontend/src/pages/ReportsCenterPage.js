@@ -343,7 +343,7 @@ const ReportsCenterPage = () => {
         {loading ? (
           <div className="flex items-center justify-center h-48"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
         ) : reportData?.report_contract === 'source-positions-v165' ? (
-          <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} />
+          <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} tableToggle={activeSection.id === 'inventory'} />
         ) : reportData?.basis === 'supplier-settlement-v164' ? (
           <SupplierReportResult key={JSON.stringify(reportData.period)} data={reportData} />
         ) : reportData ? (
