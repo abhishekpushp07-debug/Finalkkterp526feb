@@ -520,64 +520,23 @@ async def outstanding_receivables(
 # SECTION 2: INVENTORY REPORTS (13-24)
 # ══════════════════════════════════════════════════════════════
 
+def _span(period, from_date, to_date):
+    sd, ed = get_date_range(period, from_date, to_date)
+    return sd.date().isoformat(), ed.date().isoformat()
+
+
 @router.get("/inventory/stock-summary")
-async def stock_summary(site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 13: Stock Summary"""
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    if site_id: q["site_id"] = site_id
-    stock = await db.inventory_stock.find(q, {"_id": 0}).to_list(None)
-    sm = await _site_map(cid)
-
-    total_val = sum(s.get("value", s.get("quantity", 0) * s.get("avg_rate", 0)) for s in stock)
-    low = [s for s in stock if s.get("quantity", 0) <= s.get("min_stock", 10) and s.get("quantity", 0) > 0]
-    zero = [s for s in stock if s.get("quantity", 0) == 0]
-
-    by_site = defaultdict(lambda: {"name": "", "items": 0, "value": 0})
-    for s in stock:
-        sid = s.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["items"] += 1
-        by_site[sid]["value"] += s.get("value", s.get("quantity", 0) * s.get("avg_rate", 0))
-
-    return {
-        "report_name": "Stock Summary Report",
-        "sections": {
-            "overview": {"total_items": len(stock), "total_value": total_val, "low_stock": len(low), "zero_stock": len(zero)},
-            "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
-            "low_stock_items": [{"item": s.get("item_name"), "site": sm.get(s.get("site_id"), {}).get("name", ""), "qty": s.get("quantity", 0), "min": s.get("min_stock", 0)} for s in low],
-            "high_value": [{"item": s.get("item_name"), "value": s.get("value", 0), "qty": s.get("quantity", 0)} for s in sorted(stock, key=lambda x: x.get("value", 0), reverse=True)[:10]],
-            "insights": [f"Inventory value: ₹{total_val:,.0f}", f"{len(low)} items below min stock", f"{len(zero)} items out of stock"]
-        }
-    }
+async def stock_summary(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """I13: dated stock positions as of the end date (same ledger as N01)."""
+    from stock_reports import stock_summary as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/movement-summary")
 async def movement_summary(period: str = "month", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 14: Stock Movement Summary"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, **_date_filter("txn_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(None)
-
-    inward_types = {"grn", "receive", "transfer_in", "adjustment_in"}
-    outward_types = {"consumption", "issue", "transfer_out", "adjustment_out"}
-    inward = [t for t in txns if t.get("txn_type") in inward_types]
-    outward = [t for t in txns if t.get("txn_type") in outward_types]
-
-    by_type = _group_by(txns, "txn_type")
-
-    return {
-        "report_name": "Stock Movement Summary",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_transactions": len(txns), "inward": len(inward), "outward": len(outward), "inward_value": sum(t.get("total_amount", 0) for t in inward), "outward_value": sum(t.get("total_amount", 0) for t in outward)},
-            "by_type": [{"type": k, **v} for k, v in by_type.items()],
-            "monthly_trend": _monthly_bucket(txns, "txn_date"),
-            "insights": [f"{len(txns)} transactions in period", f"Inward: {len(inward)} | Outward: {len(outward)}"]
-        }
-    }
+    """I14: inward/outward stock movement in the period with opening→closing value bridge (same ledger as N02)."""
+    from stock_reports import movement_summary as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/grn-register")
@@ -613,32 +572,9 @@ async def grn_register(period: str = "month", from_date: str = None, to_date: st
 
 @router.get("/inventory/consumption-analysis")
 async def consumption_analysis(period: str = "month", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 16: Consumption Analysis"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, "txn_type": "consumption", **_date_filter("txn_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    txns = await db.stock_transactions.find(q, {"_id": 0}).to_list(None)
-    sm = await _site_map(cid)
-
-    total = sum(t.get("total_amount", 0) for t in txns)
-    by_site = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for t in txns:
-        sid = t.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["count"] += 1
-        by_site[sid]["amount"] += t.get("total_amount", 0)
-
-    return {
-        "report_name": "Consumption Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_consumption": len(txns), "total_amount": total},
-            "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
-            "monthly_trend": _monthly_bucket(txns, "txn_date"),
-            "insights": [f"{len(txns)} consumption entries worth ₹{total:,.0f}"]
-        }
-    }
+    """I16: issued, returned-unused and net consumption (same ledger as N08)."""
+    from stock_reports import consumption_analysis as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/transfer-register")
@@ -652,142 +588,38 @@ async def transfer_register(period: str = "month", from_date: str = None, to_dat
 
 
 @router.get("/inventory/reorder-analysis")
-async def reorder_analysis(user: dict = Depends(get_current_user)):
-    """Report 18: Reorder Analysis"""
-    cid = user["company_id"]
-    stock = await db.inventory_stock.find({"company_id": cid}, {"_id": 0}).to_list(None)
-    sm = await _site_map(cid)
-
-    reorder = [s for s in stock if s.get("quantity", 0) <= s.get("reorder_level", 5)]
-    return {
-        "report_name": "Reorder Analysis",
-        "sections": {
-            "summary": {"total_items": len(stock), "items_to_reorder": len(reorder), "reorder_value": sum(s.get("avg_rate", 0) * max(0, s.get("min_stock", 10) - s.get("quantity", 0)) for s in reorder)},
-            "items_to_reorder": [{"item": s.get("item_name"), "site": sm.get(s.get("site_id"), {}).get("name", ""), "current_qty": s.get("quantity", 0), "reorder_level": s.get("reorder_level", 5), "min_stock": s.get("min_stock", 10), "suggested_order": max(0, s.get("min_stock", 10) - s.get("quantity", 0)), "est_cost": s.get("avg_rate", 0) * max(0, s.get("min_stock", 10) - s.get("quantity", 0))} for s in reorder],
-            "insights": [f"{len(reorder)} items need reordering"]
-        }
-    }
+async def reorder_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """I18: positions at/below their reorder level or minimum stock as of the end date."""
+    from stock_reports import reorder_analysis as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/abc-analysis")
-async def abc_analysis(user: dict = Depends(get_current_user)):
-    """Report 19: ABC Analysis"""
-    cid = user["company_id"]
-    stock = await db.inventory_stock.find({"company_id": cid}, {"_id": 0}).to_list(None)
-
-    for s in stock:
-        s["_val"] = s.get("value", s.get("quantity", 0) * s.get("avg_rate", 0))
-    stock.sort(key=lambda x: x["_val"], reverse=True)
-
-    total_val = sum(s["_val"] for s in stock)
-    cum = 0
-    a_items, b_items, c_items = [], [], []
-    for s in stock:
-        cum += s["_val"]
-        entry = {"item": s.get("item_name"), "value": s["_val"], "qty": s.get("quantity", 0)}
-        if cum <= total_val * 0.7:
-            a_items.append(entry)
-        elif cum <= total_val * 0.9:
-            b_items.append(entry)
-        else:
-            c_items.append(entry)
-
-    return {
-        "report_name": "ABC Analysis",
-        "sections": {
-            "summary": {"total_value": total_val, "a_count": len(a_items), "a_value": sum(i["value"] for i in a_items), "b_count": len(b_items), "b_value": sum(i["value"] for i in b_items), "c_count": len(c_items), "c_value": sum(i["value"] for i in c_items)},
-            "category_a": a_items[:20],
-            "category_b": b_items[:20],
-            "category_c": c_items[:20],
-            "insights": [f"A items: {len(a_items)} ({_safe_div(len(a_items)*100, len(stock)):.0f}%) = 70% value", f"B items: {len(b_items)} = 20% value", f"C items: {len(c_items)} = 10% value"]
-        }
-    }
+async def abc_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """I19: items ranked by dated stock value into A/B/C classes."""
+    from stock_reports import abc_analysis as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/dead-stock")
-async def dead_stock(user: dict = Depends(get_current_user)):
-    """Report 20: Dead Stock Analysis"""
-    cid = user["company_id"]
-    stock = await db.inventory_stock.find({"company_id": cid, "quantity": {"$gt": 0}}, {"_id": 0}).to_list(None)
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()[:10]
-    recent_txns = await db.stock_transactions.find({"company_id": cid, "txn_date": {"$gte": cutoff}}, {"_id": 0, "items": 1}).to_list(None)
-
-    moved_items = set()
-    for t in recent_txns:
-        for item in t.get("items", []):
-            moved_items.add(item.get("item_id") or item.get("item_name"))
-
-    dead = [s for s in stock if s.get("item_id") not in moved_items and s.get("item_name") not in moved_items]
-    dead_value = sum(s.get("value", s.get("quantity", 0) * s.get("avg_rate", 0)) for s in dead)
-
-    return {
-        "report_name": "Dead Stock Analysis",
-        "sections": {
-            "summary": {"total_dead_items": len(dead), "dead_stock_value": dead_value},
-            "dead_items": [{"item": s.get("item_name"), "qty": s.get("quantity", 0), "value": s.get("value", 0), "last_updated": s.get("updated_at", "")} for s in dead[:30]],
-            "insights": [f"{len(dead)} items with no movement in 90 days", f"Value locked: ₹{dead_value:,.0f}"]
-        }
-    }
+async def dead_stock(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, days: int = 90, user: dict = Depends(get_current_user)):
+    """I20: stock in hand with no movement for `days` before the end date (same rule as N09)."""
+    from stock_reports import dead_stock as build
+    return await build(user, site_id, *_span(period, from_date, to_date), days=days)
 
 
 @router.get("/inventory/rate-variance")
-async def rate_variance(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 21: Purchase Rate Variance"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    challans = await db.challans.find({"company_id": cid, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    item_rates = defaultdict(list)
-    for c in challans:
-        for li in c.get("line_items", []):
-            name = li.get("item_name", "Unknown")
-            item_rates[name].append({"rate": li.get("rate", 0), "date": c.get("challan_date"), "qty": li.get("quantity", 0)})
-
-    variance = []
-    for item, rates in item_rates.items():
-        r_vals = [r["rate"] for r in rates if r["rate"] > 0]
-        if len(r_vals) >= 2:
-            variance.append({"item": item, "min_rate": min(r_vals), "max_rate": max(r_vals), "avg_rate": _safe_div(sum(r_vals), len(r_vals)), "variance_pct": _safe_div((max(r_vals) - min(r_vals)) * 100, min(r_vals)), "purchases": len(r_vals)})
-
-    return {
-        "report_name": "Purchase Rate Variance",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"items_tracked": len(item_rates), "items_with_variance": len(variance)},
-            "by_item": sorted(variance, key=lambda x: x["variance_pct"], reverse=True),
-            "insights": [f"{len(variance)} items with rate variance detected"]
-        }
-    }
+async def rate_variance(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """I21: purchase rate spread per item/unit from external stock receipts (same rows as N06)."""
+    from stock_reports import rate_variance as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/supplier-wise-purchase")
-async def supplier_purchase(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 22: Supplier-wise Purchase"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    challans = await db.challans.find({"company_id": cid, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-
-    by_supplier = defaultdict(lambda: {"name": "", "challans": 0, "amount": 0, "items": set()})
-    for c in challans:
-        pid = c.get("party_id", "unknown")
-        by_supplier[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_supplier[pid]["challans"] += 1
-        by_supplier[pid]["amount"] += c.get("total_amount", 0)
-        for li in c.get("line_items", []):
-            by_supplier[pid]["items"].add(li.get("item_name", ""))
-
-    result = [{"party_id": k, "name": v["name"], "challans": v["challans"], "amount": v["amount"], "unique_items": len(v["items"])} for k, v in by_supplier.items()]
-
-    return {
-        "report_name": "Supplier-wise Purchase Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_suppliers": len(result), "total_amount": sum(r["amount"] for r in result)},
-            "by_supplier": sorted(result, key=lambda x: x["amount"], reverse=True),
-            "insights": [f"Purchased from {len(result)} suppliers worth ₹{sum(r['amount'] for r in result):,.0f}"]
-        }
-    }
+async def supplier_purchase(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """I22: external stock received per supplier (same rows as N07)."""
+    from stock_reports import supplier_purchase as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
 
 @router.get("/inventory/site-wise-stock")
@@ -800,24 +632,11 @@ async def site_wise_stock(period: str = "fy", from_date: Optional[str] = None, t
 
 
 @router.get("/inventory/expiry-tracking")
-async def expiry_tracking(user: dict = Depends(get_current_user)):
-    """Report 24: Material Expiry Tracking"""
-    cid = user["company_id"]
-    stock = await db.inventory_stock.find({"company_id": cid, "quantity": {"$gt": 0}}, {"_id": 0}).to_list(None)
-    # Items without expiry data still shown
-    return {
-        "report_name": "Material Expiry Tracking",
-        "sections": {
-            "summary": {"total_tracked": len(stock), "expiring_soon": 0, "expired": 0},
-            "items": [{"item": s.get("item_name"), "qty": s.get("quantity", 0), "value": s.get("value", 0)} for s in stock[:30]],
-            "insights": ["Expiry tracking available for items with expiry dates configured"]
-        }
-    }
+async def expiry_tracking(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """I24: positions in hand; expiry is reported only when a receipt records it (none are guessed)."""
+    from stock_reports import expiry_tracking as build
+    return await build(user, site_id, *_span(period, from_date, to_date))
 
-
-# ══════════════════════════════════════════════════════════════
-# SECTION 3: PROJECT & SITE REPORTS (25-36)
-# ══════════════════════════════════════════════════════════════
 
 @router.get("/projects/overview")
 async def project_overview(user: dict = Depends(get_current_user)):
@@ -1310,37 +1129,12 @@ async def inactive_parties(user: dict = Depends(get_current_user)):
 
 
 @router.get("/parties/rate-comparison")
-async def rate_comparison(item_name: str = None, user: dict = Depends(get_current_user)):
-    """Report 46: Supplier Rate Comparison"""
-    cid = user["company_id"]
-    challans = await db.challans.find({"company_id": cid}, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-
-    item_supplier_rates = defaultdict(lambda: defaultdict(list))
-    for c in challans:
-        pid = c.get("party_id", "unknown")
-        for li in c.get("line_items", []):
-            iname = li.get("item_name", "Unknown")
-            if item_name and item_name.lower() not in iname.lower():
-                continue
-            item_supplier_rates[iname][pid].append(li.get("rate", 0))
-
-    comparisons = []
-    for item, suppliers in item_supplier_rates.items():
-        rates = []
-        for pid, r_list in suppliers.items():
-            avg = _safe_div(sum(r_list), len(r_list))
-            rates.append({"supplier": pm.get(pid, {}).get("name", "Unknown"), "avg_rate": avg, "min_rate": min(r_list), "max_rate": max(r_list), "purchases": len(r_list)})
-        comparisons.append({"item": item, "suppliers": sorted(rates, key=lambda x: x["avg_rate"]), "best_rate": min(r["avg_rate"] for r in rates) if rates else 0})
-
-    return {
-        "report_name": "Supplier Rate Comparison",
-        "sections": {
-            "summary": {"items_compared": len(comparisons)},
-            "comparisons": comparisons[:30],
-            "insights": [f"Rate comparison for {len(comparisons)} items across suppliers"]
-        }
-    }
+async def rate_comparison(item_name: str = None, period: str = None, from_date: str = None, to_date: str = None, site_id: str = None,
+                          user: dict = Depends(get_current_user)):
+    """V46: supplier rates per item/unit from billed lines (same aggregates as Q04 Supplier Rate Compare)."""
+    from supplier_rate_comparison import rate_comparison as build
+    start, end = _span(period, from_date, to_date) if period or from_date or to_date else (None, None)
+    return await build(user, start, end, site_id, item_name)
 
 
 @router.get("/parties/compliance-status")

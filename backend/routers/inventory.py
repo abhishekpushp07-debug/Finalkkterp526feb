@@ -620,7 +620,7 @@ async def inventory_movement(site_id: Optional[str] = None, from_date: Optional[
     return {"summary": summary}
 
 @router.put("/inventory/stock/{stock_id}/reorder")
-async def set_reorder_level(stock_id: str, min_stock: float = 0, reorder_level: float = 0, user: dict = Depends(get_current_user)):
+async def set_reorder_level(stock_id: str, min_stock: float = 0, reorder_level: float = 0, user: dict = Depends(require_permission("challan_create"))):
     stock = await db.inventory_stock.find_one({"id": stock_id, "company_id": user["company_id"]}, {"_id": 0, "site_id": 1})
     if not stock: raise HTTPException(404, "Stock position not found")
     site_scope(user, stock["site_id"])

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { brushedMetal, CHROME_TEXT, FONT_SANS, FONT_SERIF, hexRgb, ROSE_CHROME_TEXT } from '../home/homeTheme';
-import { DotPill, Sheen, useGlow } from '../home/HomeKit';
+import { activate, DotPill, Sheen, useGlow } from '../home/HomeKit';
 
 const GLYPH = { currency: '₹', percent: '%', number: '#', count: '#' };
 
@@ -12,8 +12,8 @@ const Foot = ({ no, color }) => <p style={{ margin: 0, display: 'flex', alignIte
 export const EliteMetalCard = React.memo(({ kpi, theme, value, onCardClick, delay = 0 }) => {
   const [on, glow] = useGlow();
   const rgb = hexRgb(theme.accent);
-  const negative = kpi.type === 'currency' && kpi.value < 0;
-  return <article data-testid={`insight-card-${kpi.no}`} role="button" tabIndex={0} onClick={() => onCardClick?.(kpi)} onKeyDown={e => e.key === 'Enter' && onCardClick?.(kpi)} {...glow}
+  const negative = ['currency', 'percent'].includes(kpi.type) && kpi.value < 0;
+  return <article data-testid={`insight-card-${kpi.no}`} role="button" tabIndex={0} onClick={() => onCardClick?.(kpi)} onKeyDown={e => activate(e, () => onCardClick?.(kpi))} {...glow}
     className="sp-lift sp-rise" style={{
       position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 208, cursor: 'pointer', borderRadius: 24, padding: '20px 22px 18px',
       display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18, background: brushedMetal(rgb),
@@ -27,7 +27,7 @@ export const EliteMetalCard = React.memo(({ kpi, theme, value, onCardClick, dela
     </div>
     <div style={{ position: 'relative', zIndex: 2, minWidth: 0 }}>
       <p data-testid={`insight-card-${kpi.no}-value`} style={{ margin: 0, fontFamily: FONT_SERIF, fontWeight: 600, fontSize: 'clamp(30px, 2.7vw, 40px)', lineHeight: 1.02,
-        fontVariantNumeric: 'lining-nums tabular-nums', overflowWrap: 'anywhere', ...(negative ? ROSE_CHROME_TEXT : CHROME_TEXT) }}>{value}</p>
+        fontVariantNumeric: 'lining-nums tabular-nums', overflowWrap: 'anywhere', whiteSpace: 'normal', ...(negative ? ROSE_CHROME_TEXT : CHROME_TEXT) }}>{value}</p>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginTop: 12 }}>
         <span style={{ width: 22, height: 1.5, marginTop: 6, background: theme.accent, boxShadow: `0 0 8px ${theme.accent}`, flexShrink: 0 }} />
         <span data-testid={`insight-card-${kpi.no}-label`} style={{ fontFamily: FONT_SANS, fontSize: 10, fontWeight: 700, letterSpacing: '0.26em', lineHeight: 1.6,
@@ -43,8 +43,8 @@ export const SlateInsightCard = React.memo(({ kpi, theme, value, tk, Icon, onCar
   const [on, glow] = useGlow();
   const rgb = hexRgb(theme.accent);
   const dark = tk.mode === 'dark';
-  const negative = kpi.type === 'currency' && kpi.value < 0;
-  return <article data-testid={`insight-card-${kpi.no}`} role="button" tabIndex={0} onClick={() => onCardClick?.(kpi)} onKeyDown={e => e.key === 'Enter' && onCardClick?.(kpi)} {...glow}
+  const negative = ['currency', 'percent'].includes(kpi.type) && kpi.value < 0;
+  return <article data-testid={`insight-card-${kpi.no}`} role="button" tabIndex={0} onClick={() => onCardClick?.(kpi)} onKeyDown={e => activate(e, () => onCardClick?.(kpi))} {...glow}
     className="sp-lift sp-rise" style={{
       position: 'relative', overflow: 'hidden', minWidth: 0, cursor: 'pointer', borderRadius: 22, padding: '18px 18px 16px',
       background: `linear-gradient(150deg, rgba(${rgb},${dark ? 0.2 : 0.1}) 0%, rgba(${rgb},0) 56%), ${tk.surface}`,
@@ -58,7 +58,7 @@ export const SlateInsightCard = React.memo(({ kpi, theme, value, tk, Icon, onCar
         {Icon && <Icon color={theme.accent} size={24} />}
       </div>
       <p data-testid={`insight-card-${kpi.no}-value`} style={{ margin: 0, fontSize: 24, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05,
-        color: negative ? '#F0644F' : tk.text, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</p>
+        color: negative ? '#F0644F' : tk.text, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', whiteSpace: 'normal' }}>{value}</p>
       <p data-testid={`insight-card-${kpi.no}-label`} style={{ margin: '6px 0 14px', fontSize: 12, fontWeight: 600, color: tk.muted, lineHeight: 1.4 }}>{kpi.label}</p>
       <Foot no={kpi.no} color={tk.faint} />
     </div>

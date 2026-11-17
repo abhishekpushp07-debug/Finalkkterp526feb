@@ -78,9 +78,11 @@ const Check = ({ tk, checked, onChange, children }) => <label style={{ display: 
   <input type="checkbox" checked={checked} onChange={onChange} style={{ accentColor: ACCENT.teal[0] }} />
   <span style={{ fontFamily: FONT_SANS, fontSize: 12, fontWeight: 600, color: tk.textSoft }}>{children}</span></label>;
 
-export const FiltersDrawer = ({ tk, filters, setFilters, sites, partyTypes, onClose, onToggleSite, onAllSites, onToggleParty, onReset }) => <aside data-testid="filters-panel" style={{
+export const FiltersDrawer = ({ tk, filters, setFilters, sites, onClose, onToggleSite, onAllSites, onReset }) => <>
+<div aria-hidden="true" data-testid="filters-scrim" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 39, background: 'rgba(3,6,12,0.45)', backdropFilter: 'blur(2px)', WebkitBackdropFilter: 'blur(2px)' }} />
+<aside data-testid="filters-panel" style={{
   position: 'fixed', right: 0, top: 0, bottom: 0, width: 'min(320px, 100vw)', zIndex: 40, overflowY: 'auto', padding: 22, colorScheme: tk.colorScheme,
-  background: tk.mode === 'dark' ? 'rgba(10,14,22,0.92)' : 'rgba(255,255,255,0.96)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
+  background: tk.mode === 'dark' ? '#0B1019' : '#FFFFFF',
   borderLeft: `1px solid ${tk.border}`, boxShadow: '-24px 0 60px -20px rgba(0,0,0,0.5)', fontFamily: FONT_SANS }}>
   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
     <p style={{ fontSize: 18, fontWeight: 800, color: tk.text, margin: 0, letterSpacing: '-0.02em' }}>Filters</p>
@@ -92,27 +94,19 @@ export const FiltersDrawer = ({ tk, filters, setFilters, sites, partyTypes, onCl
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
       {RANGES.map(([label, days]) => { const fd = rangeFrom(days); return <Choice key={label} tk={tk} active={filters.from_date === fd} onClick={() => setFilters(f => ({ ...f, from_date: fd }))} data-testid={`filter-${label}`}>{label}</Choice>; })}
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-      {[['from_date', 'From'], ['to_date', 'To']].map(([key, label]) => <div key={key}><label style={{ fontSize: 10, color: tk.muted }}>{label}</label>
-        <Input type="date" className="h-9 text-xs mt-1 rounded-xl" style={{ background: tk.inputBg, color: tk.text, borderColor: tk.border }} value={filters[key]} onChange={e => setFilters(f => ({ ...f, [key]: e.target.value }))} /></div>)}
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
+      {[['from_date', 'From'], ['to_date', 'To']].map(([key, label]) => <div key={key} style={{ minWidth: 0 }}><label style={{ fontSize: 10, color: tk.muted }}>{label}</label>
+        <Input type="date" className="h-9 text-xs mt-1 rounded-xl" style={{ background: tk.inputBg, color: tk.text, borderColor: tk.border, width: '100%', minWidth: 0, paddingLeft: 8, paddingRight: 4 }} value={filters[key]} onChange={e => setFilters(f => ({ ...f, [key]: e.target.value }))} /></div>)}
     </div>
   </div>
-  <div style={{ marginBottom: 22 }}>
+  <div style={{ marginBottom: 24 }}>
     <Label tk={tk}>Sites</Label>
     <Choice tk={tk} active={filters.site_ids.length === 0} onClick={onAllSites} data-testid="filter-all-sites">All sites</Choice>
     <div style={{ marginTop: 6 }}>{(sites || []).map(s => <Check key={s.id} tk={tk} checked={filters.site_ids.includes(s.id)} onChange={() => onToggleSite(s.id)}>{s.name}</Check>)}</div>
   </div>
-  <div style={{ marginBottom: 22 }}>
-    <Label tk={tk}>Party types</Label>
-    {partyTypes.map(pt => <Check key={pt.value} tk={tk} checked={filters.party_types.includes(pt.value)} onChange={() => onToggleParty(pt.value)}>{pt.label}</Check>)}
-  </div>
-  <div style={{ marginBottom: 24 }}>
-    <Label tk={tk}>Verification</Label>
-    <div style={{ display: 'flex', gap: 6 }}>{['all', 'checked', 'unchecked'].map(s => <Choice key={s} tk={tk} active={filters.checked_status === s} onClick={() => setFilters(f => ({ ...f, checked_status: s }))}>{s}</Choice>)}</div>
-  </div>
   <button type="button" onClick={onReset} data-testid="reset-filters-btn" className="sp-press" style={{ width: '100%', padding: 12, borderRadius: 14, fontSize: 12, fontWeight: 700, color: tk.textSoft, background: tk.inset, border: `1px solid ${tk.border}`, cursor: 'pointer' }}>
     Reset to default (1 year)</button>
-</aside>;
+</aside></>;
 
 export const HomeSkeleton = ({ tk }) => {
   const bar = (w, h, r = 8) => <div style={{ width: w, height: h, borderRadius: r, backgroundSize: '200% 100%', animation: 'spShimmer 1.6s linear infinite',

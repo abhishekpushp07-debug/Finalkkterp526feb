@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { FONT_SANS } from './homeTheme';
-import { DotPill, Eyebrow, Index, Ring, Sheen, StatStrip, useGlow } from './HomeKit';
+import { activate, DotPill, Eyebrow, Index, Ring, Sheen, StatStrip, useGlow } from './HomeKit';
 
 // Home module card: pill + №, status eyebrow, headline figure, checked ring, 3-cell strip, footnote + chip, CTA.
 export const HomeKpiCard = ({ tk, accent, testId, name, index, eyebrow, eyebrowColor, value, label, ring, icon: Icon,
@@ -10,7 +10,7 @@ export const HomeKpiCard = ({ tk, accent, testId, name, index, eyebrow, eyebrowC
   const [hex, rgb] = accent;
   const dark = tk.mode === 'dark';
   const tint = `linear-gradient(${flip ? '330deg' : '150deg'}, rgba(${rgb},${dark ? 0.24 : 0.12}) 0%, rgba(${rgb},${dark ? 0.07 : 0.035}) 30%, rgba(${rgb},0) 58%)`;
-  return <article role="button" tabIndex={0} onClick={onClick} onKeyDown={e => e.key === 'Enter' && onClick()} data-testid={testId} {...glow}
+  return <article role="button" tabIndex={0} onClick={onClick} onKeyDown={e => activate(e, onClick)} data-testid={testId} {...glow}
     className="sp-lift sp-rise" style={{
       position: 'relative', overflow: 'hidden', minWidth: 0, cursor: 'pointer', borderRadius: 26, padding: '22px 22px 20px',
       background: `${tint}, ${tk.surface}`, border: `1px solid ${on ? `rgba(${rgb},0.45)` : `rgba(${rgb},${dark ? 0.2 : 0.18})`}`,
@@ -20,12 +20,12 @@ export const HomeKpiCard = ({ tk, accent, testId, name, index, eyebrow, eyebrowC
     <div style={{ position: 'relative', zIndex: 2 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <DotPill color={hex} tk={tk}>{name}</DotPill>
-        <Index color={tk.faint}>№ {index}</Index>
+        <Index color={tk.textSoft}>NO. {index}</Index>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, marginTop: 22 }}>
         <div style={{ minWidth: 0 }}>
           <Eyebrow color={eyebrowColor || hex} testId={`${testId}-status`}>{eyebrow}</Eyebrow>
-          <p data-testid={`${testId}-value`} style={{ margin: '8px 0 4px', fontSize: 30, fontWeight: 800, color: tk.text, letterSpacing: '-0.03em', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</p>
+          <p data-testid={`${testId}-value`} style={{ margin: '8px 0 4px', fontSize: 30, fontWeight: 800, color: tk.text, letterSpacing: '-0.03em', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', whiteSpace: 'normal' }}>{value}</p>
           <p data-testid={`${testId}-label`} style={{ margin: 0, fontSize: 13, fontWeight: 600, color: tk.muted }}>{label}</p>
         </div>
         {ring ? <Ring pct={ring.pct} label={`${ring.pct}%`} color={hex} track={dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.07)'} text={tk.text} testId={`${testId}-ring`} />

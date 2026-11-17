@@ -2,6 +2,9 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { FONT_MONO, FONT_SANS } from './homeTheme';
 
+// Enter / Space on the card itself (not on an inner chip) behaves like a click.
+export const activate = (e, fn) => { if (e.target !== e.currentTarget || !['Enter', ' '].includes(e.key)) return; e.preventDefault(); fn?.(); };
+
 // Hover that also answers a finger: touch lights the card briefly.
 export const useGlow = () => {
   const [on, setOn] = useState(false);
@@ -41,7 +44,7 @@ export const Ring = ({ pct, color, track, label, text, testId, sub = 'checked', 
     </svg>
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: FONT_SANS }}>
       <span style={{ fontSize: 17, fontWeight: 800, color: text, lineHeight: 1, letterSpacing: '-0.02em' }}>{label}</span>
-      <span style={{ fontSize: 9, color: text, opacity: 0.6, marginTop: 3 }}>{sub}</span>
+      <span style={{ fontSize: 9, color: text, opacity: 0.78, marginTop: 3 }}>{sub}</span>
     </div>
   </div>;
 };

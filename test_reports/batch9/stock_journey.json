@@ -1,0 +1,1759 @@
+{
+ "company": "FU1750",
+ "started_at": "2026-11-17T06:42:47.097072+00:00",
+ "ids": {
+  "ct": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+  "sh": "1c380276-7b1b-41cd-b2d2-8e2956459a9a",
+  "item_cement": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+  "item_steel": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+  "item_bricks": "a83bbd90-033a-446c-af04-98a681baada7",
+  "ch1": "38125c47-3c02-4aca-82f6-7b8956d10699",
+  "bill_steel_a": "5c5a7ae5-26b5-4743-aba9-ac113e938581",
+  "use1": "c2aa98ba-ea24-4dd1-a4a5-ebcbda373062",
+  "ch2": "34f4b6cc-6d0c-4f54-967d-58dc29c555cb",
+  "bill_steel_b": "617106be-fad0-44d8-acec-04723497606d",
+  "t1": "5419f6a9-6640-4b8c-b2a2-b880e21d2c2b",
+  "count_b": "a69eebd7-a14d-43e0-8554-618e88ee1290",
+  "stock_a_cement": "1f3dab37-8a5d-4323-8be3-64e1e0f2f298",
+  "stock_b_steel": "f7ac156c-483b-4816-9bc9-ab6df76423b5"
+ },
+ "operations": {
+  "u_kg": {
+   "op_key": "u_kg",
+   "method": "POST",
+   "path": "/api/masters/units",
+   "request": {
+    "name": "B9 Kilogram",
+    "symbol": "b9kg",
+    "unit_type": "weight"
+   },
+   "payload_hash": "ef889029bc48e410f3474c7e03ed832bc677fa59de7c49cf9fb59e7d7e46f14b",
+   "idempotency_key": "ba345d22f16c937b0c8d78f5c621a4bbf8865a0096db865e4119f86b4b82364d",
+   "attempts": [
+    "2026-11-17T06:42:56.667896+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Unit created",
+    "unit": {
+     "id": "31be6304-c84d-47e6-8ede-5a6230fd55b6",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B9 Kilogram",
+     "symbol": "b9kg",
+     "unit_type": "weight",
+     "conversion_factor": 1.0,
+     "base_unit_id": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:56.853792+00:00",
+     "updated_at": "2026-11-17T06:42:56.853804+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:56.912914+00:00"
+  },
+  "u_nos": {
+   "op_key": "u_nos",
+   "method": "POST",
+   "path": "/api/masters/units",
+   "request": {
+    "name": "B9 Number",
+    "symbol": "b9nos",
+    "unit_type": "count"
+   },
+   "payload_hash": "6eb7c5aed5f0b8c1f4a8db5d6447f601ce50b22e1081c044fd7e59e00c8ab7a9",
+   "idempotency_key": "265ba36ad1c32fd24575240a40b4d92fc68dc6cd92fadaf0405ed66f8e1791d2",
+   "attempts": [
+    "2026-11-17T06:42:56.913332+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Unit created",
+    "unit": {
+     "id": "7f5ed81b-a362-4484-aaba-51ca40585fe3",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B9 Number",
+     "symbol": "b9nos",
+     "unit_type": "count",
+     "conversion_factor": 1.0,
+     "base_unit_id": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:56.962842+00:00",
+     "updated_at": "2026-11-17T06:42:56.962846+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.012001+00:00"
+  },
+  "party_ct": {
+   "op_key": "party_ct",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "supplier",
+    "name": "B9 Cement Traders",
+    "code": "B9CEMT",
+    "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "bcd1fc1c0a892aad3b07e7cb051db484474e4a3c2ca84a9f19c44783c0d243c5",
+   "idempotency_key": "b523fe695d739a37defc4c56e0c888da2abd03c97f800170c10e1522d37325c9",
+   "attempts": [
+    "2026-11-17T06:42:57.012332+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "supplier",
+     "name": "B9 Cement Traders",
+     "name_lower": "b9 cement traders",
+     "code": "B9CEMT",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.070212+00:00",
+     "updated_at": "2026-11-17T06:42:57.070217+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.130002+00:00"
+  },
+  "party_sh": {
+   "op_key": "party_sh",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "supplier",
+    "name": "B9 Steel House",
+    "code": "B9STLH",
+    "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "a4759fd3673042d301a4bdf61dc7004562b578d56b2632c4c886cb43111ca653",
+   "idempotency_key": "3f271a58adeb965d52bfabc769de50c96074efc15ad05d73cb6a46f3fd31f6cc",
+   "attempts": [
+    "2026-11-17T06:42:57.130503+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "1c380276-7b1b-41cd-b2d2-8e2956459a9a",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "supplier",
+     "name": "B9 Steel House",
+     "name_lower": "b9 steel house",
+     "code": "B9STLH",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.174888+00:00",
+     "updated_at": "2026-11-17T06:42:57.174897+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.223471+00:00"
+  },
+  "item_cement": {
+   "op_key": "item_cement",
+   "method": "POST",
+   "path": "/api/items",
+   "request": {
+    "name": "B9 Cement",
+    "unit": "bag",
+    "code": "B9-CEM"
+   },
+   "payload_hash": "7fb1d8bcaf7d6caf24b3c3386afe276821c28107c12e9976b909a2c7ef6e1f7b",
+   "idempotency_key": "e7d2a4f14560d2d344ef113b1388c2ba02583fd35b1bff799b9771bdf3f0a4c1",
+   "attempts": [
+    "2026-11-17T06:42:57.223874+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Item created",
+    "item": {
+     "id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B9 Cement",
+     "name_lower": "b9 cement",
+     "code": "B9-CEM",
+     "unit": "bag",
+     "hsn_code": null,
+     "category": null,
+     "description": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.288459+00:00",
+     "updated_at": "2026-11-17T06:42:57.288466+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.353880+00:00"
+  },
+  "item_steel": {
+   "op_key": "item_steel",
+   "method": "POST",
+   "path": "/api/items",
+   "request": {
+    "name": "B9 TMT Steel",
+    "unit": "b9kg",
+    "code": "B9-TMT"
+   },
+   "payload_hash": "2e0ed186933fc9f1ac101f9dba0304f373a46a42bf8492cb36917b6086ac68d1",
+   "idempotency_key": "5555cc4bc2a79b159d75f18c8bae9b5702f310c202712f2ef130359cebcb8631",
+   "attempts": [
+    "2026-11-17T06:42:57.354416+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Item created",
+    "item": {
+     "id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B9 TMT Steel",
+     "name_lower": "b9 tmt steel",
+     "code": "B9-TMT",
+     "unit": "b9kg",
+     "hsn_code": null,
+     "category": null,
+     "description": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.406725+00:00",
+     "updated_at": "2026-11-17T06:42:57.406733+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.454616+00:00"
+  },
+  "item_bricks": {
+   "op_key": "item_bricks",
+   "method": "POST",
+   "path": "/api/items",
+   "request": {
+    "name": "B9 Bricks",
+    "unit": "b9nos",
+    "code": "B9-BRK"
+   },
+   "payload_hash": "1a5fdeb1c282d6fd8ccd546a359e43cf1f1fe16dd4761f87f5cfc7710acaa923",
+   "idempotency_key": "c5b58a2599174f7f3ddf96af49f53643fbe077f95bb4dbfb4caee61b1a994763",
+   "attempts": [
+    "2026-11-17T06:42:57.455121+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Item created",
+    "item": {
+     "id": "a83bbd90-033a-446c-af04-98a681baada7",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "name": "B9 Bricks",
+     "name_lower": "b9 bricks",
+     "code": "B9-BRK",
+     "unit": "b9nos",
+     "hsn_code": null,
+     "category": null,
+     "description": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.506646+00:00",
+     "updated_at": "2026-11-17T06:42:57.506652+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.554374+00:00"
+  },
+  "opening_bricks_b": {
+   "op_key": "opening_bricks_b",
+   "method": "POST",
+   "path": "/api/opening-balances",
+   "request": {
+    "kind": "stock",
+    "entity_id": "a83bbd90-033a-446c-af04-98a681baada7",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "effective_date": "2026-06-30",
+    "amount": 17000,
+    "quantity": 2000,
+    "reference": "B9 opening bricks Site B"
+   },
+   "payload_hash": "97b91af9b2258af2d0bc727b85b6058809d5b1494f6014b7c202cae0d445f5e2",
+   "idempotency_key": "36ed41cb487d9ec96d9594788a53487b772c1429123c41fbb184c6c06a0cc79f",
+   "attempts": [
+    "2026-11-17T06:42:57.554929+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "stock",
+     "entity_id": "a83bbd90-033a-446c-af04-98a681baada7",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "effective_date": "2026-06-30",
+     "amount": 17000.0,
+     "direction": "credit",
+     "quantity": 2000.0,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B9 opening bricks Site B",
+     "notes": "",
+     "id": "c5d33ded-8c6c-4078-93e1-569eaa382ca1",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B9 Bricks",
+     "status": "draft",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.859033+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:57.917088+00:00"
+  },
+  "opening_bricks_b_post": {
+   "op_key": "opening_bricks_b_post",
+   "method": "POST",
+   "path": "/api/opening-balances/c5d33ded-8c6c-4078-93e1-569eaa382ca1/post",
+   "request": {
+    "confirmed": true
+   },
+   "payload_hash": "cdafc8c1296543876052269c079cb22816a40dff695b2608be2c662554381a6d",
+   "idempotency_key": "78f98c599ce5c5ac28c892798abb94ec82d779f4e5dc89e4394640d403a5843d",
+   "attempts": [
+    "2026-11-17T06:42:57.917717+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "stock",
+     "entity_id": "a83bbd90-033a-446c-af04-98a681baada7",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "effective_date": "2026-06-30",
+     "amount": 17000.0,
+     "direction": "credit",
+     "quantity": 2000.0,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B9 opening bricks Site B",
+     "notes": "",
+     "id": "c5d33ded-8c6c-4078-93e1-569eaa382ca1",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B9 Bricks",
+     "status": "posted",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:57.859033+00:00",
+     "posted_at": "2026-11-17T06:42:58.025148+00:00",
+     "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "native_source_id": "743a5f55-f48b-477e-b896-f76cdc167a30"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:58.078376+00:00"
+  },
+  "ch1_cement_a_ct": {
+   "op_key": "ch1_cement_a_ct",
+   "method": "POST",
+   "path": "/api/challans",
+   "request": {
+    "challan_date": "2026-08-01",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+    "party_type": "supplier",
+    "line_items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 100,
+      "rate": 380,
+      "amount": 38000
+     }
+    ],
+    "grand_total": 38000,
+    "remarks": "B9 cement delivery Site A"
+   },
+   "payload_hash": "3f5603e05095d2634490aed503d78fc3c75540c6eb672fcad9215e501aa27067",
+   "idempotency_key": "fefd06e52696d8f4eb5123a7b164e87db219beb99884028b7544fdd254d28be6",
+   "attempts": [
+    "2026-11-17T06:42:58.078975+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan created",
+    "challan": {
+     "id": "38125c47-3c02-4aca-82f6-7b8956d10699",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "challan_no": "CH00006/2026-27",
+     "challan_date": "2026-08-01",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+     "party_type": "supplier",
+     "vehicle_no": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 100.0,
+       "rate": 380.0,
+       "amount": 38000.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 38000.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "grand_total": 38000.0,
+     "remarks": "B9 cement delivery Site A",
+     "attachments": [],
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:42:58.128423+00:00",
+     "updated_at": "2026-11-17T06:42:58.128432+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:42:58.221633+00:00"
+  },
+  "ch1_approve": {
+   "op_key": "ch1_approve",
+   "method": "POST",
+   "path": "/api/challans/38125c47-3c02-4aca-82f6-7b8956d10699/approve",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "6cde8be0a4c67df914bd21f5a3b7ba0d51b40ffa607fccd87e19032167cac904",
+   "attempts": [
+    "2026-11-17T06:44:24.636478+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan approved for billing"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:44:24.738337+00:00"
+  },
+  "ch1_convert_approved": {
+   "op_key": "ch1_convert_approved",
+   "method": "POST",
+   "path": "/api/challans/38125c47-3c02-4aca-82f6-7b8956d10699/convert-to-bill",
+   "request": {
+    "bill_date": "2026-08-05"
+   },
+   "payload_hash": "42db9c8ac7b8346a57838ca94586dea546084b112ed03547f2d7c04ef243c741",
+   "idempotency_key": "d8137dc504fa92244f3d2a8983fa5c86afb9fdca5a1ed8cff039310f9c743222",
+   "attempts": [
+    "2026-11-17T06:46:14.320982+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt invoiced without a second stock receipt",
+    "bill": {
+     "id": "800ecf67-a4bb-4bbb-ba57-79c5d5d3f6cb",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00019/2026-27",
+     "bill_date": "2026-08-05",
+     "due_date": "2026-08-05",
+     "bill_type": "supplier_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+     "party_type": "supplier",
+     "source_challan_id": "38125c47-3c02-4aca-82f6-7b8956d10699",
+     "source_challan_lines": [
+      {
+       "line_index": 0,
+       "quantity": 100.0
+      }
+     ],
+     "document_type": "external_purchase",
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 100.0,
+       "rate": 380.0,
+       "amount": 38000.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 38000.0,
+     "grand_total": 38000.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_amount": 0.0,
+     "subtotal": 38000.0,
+     "tax_amount": 0.0,
+     "gst_percent": 0.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "remarks": "B9 cement delivery Site A",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:14.367813+00:00",
+     "updated_at": "2026-11-17T06:46:14.367813+00:00",
+     "rounding_adjustment": 0.0
+    },
+    "remaining_quantities": [
+     0.0
+    ]
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:14.442431+00:00"
+  },
+  "bill_steel_a_sh": {
+   "op_key": "bill_steel_a_sh",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-08-10",
+    "bill_type": "supplier_bill",
+    "party_id": "1c380276-7b1b-41cd-b2d2-8e2956459a9a",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "line_items": [
+     {
+      "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+      "item_name": "B9 TMT Steel",
+      "unit": "b9kg",
+      "quantity": 500,
+      "rate": 62.5,
+      "amount": 31250.0,
+      "track_inventory": true,
+      "total_amount": 31250.0
+     }
+    ],
+    "subtotal": 31250.0,
+    "grand_total": 31250.0,
+    "retention_amount": 0,
+    "withholding_amount": 0,
+    "remarks": "B9 TMT steel Site A"
+   },
+   "payload_hash": "47715a8d64f09270d6f4ff095140a50964020a4ba38ed3e4d4bc4642e3df305c",
+   "idempotency_key": "58643a820f97dab8b3febdc9c134623b82aba68f1501bc570446084e4e54305a",
+   "attempts": [
+    "2026-11-17T06:46:14.443211+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "5c5a7ae5-26b5-4743-aba9-ac113e938581",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00020/2026-27",
+     "bill_date": "2026-08-10",
+     "bill_type": "supplier_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1c380276-7b1b-41cd-b2d2-8e2956459a9a",
+     "party_type": "supplier",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+       "track_inventory": true,
+       "item_name": "B9 TMT Steel",
+       "description": null,
+       "unit": "b9kg",
+       "quantity": 500.0,
+       "rate": 62.5,
+       "amount": 31250.0,
+       "tax_percent": 0.0,
+       "tax_amount": 0.0,
+       "total_amount": 31250.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 31250.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 0.0,
+     "total_amount": 31250.0,
+     "grand_total": 31250.0,
+     "due_date": "2026-08-10",
+     "remarks": "B9 TMT steel Site A",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:14.509212+00:00",
+     "updated_at": "2026-11-17T06:46:14.509221+00:00",
+     "retention_amount": 0.0,
+     "withholding_amount": 0.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 31250.0,
+     "initial_payable_amount": 31250.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-08-10",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:14.579020+00:00"
+  },
+  "use1_cement_a": {
+   "op_key": "use1_cement_a",
+   "method": "POST",
+   "path": "/api/inventory/consumption",
+   "request": {
+    "consumption_date": "2026-08-15",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "work_description": "B9 footing concrete",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 60
+     }
+    ]
+   },
+   "payload_hash": "cad627a15371a75adea848d793a63bfca36af6e9f64ff76a78f245dfdf0bedc8",
+   "idempotency_key": "d2a3eb4a724ceef878b89393f1ced2fdb3460976e7dfeb1236e03dadc127d074",
+   "attempts": [
+    "2026-11-17T06:46:14.579813+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Consumption posted at actual issue cost",
+    "consumption": {
+     "id": "c2aa98ba-ea24-4dd1-a4a5-ebcbda373062",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "STK00005/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "txn_type": "consumption",
+     "txn_date": "2026-08-15",
+     "items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 60.0,
+       "source_wp_stage_id": null,
+       "rate": 380.0,
+       "amount": 22800.0,
+       "wp_stage_id": null,
+       "stock_wp_stage_id": null
+      }
+     ],
+     "total_amount": 22800.0,
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:14.645555+00:00",
+     "updated_at": "2026-11-17T06:46:14.645555+00:00",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "issued_to": null,
+     "work_description": "B9 footing concrete",
+     "remarks": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:14.752879+00:00"
+  },
+  "use1_return_5": {
+   "op_key": "use1_return_5",
+   "method": "POST",
+   "path": "/api/inventory/consumptions/c2aa98ba-ea24-4dd1-a4a5-ebcbda373062/return",
+   "request": {
+    "return_date": "2026-08-18",
+    "items": [
+     {
+      "line_index": 0,
+      "quantity": 5
+     }
+    ],
+    "reason": "B9 five bags unused, back to store"
+   },
+   "payload_hash": "a90499eeb9ab8f79e8c19e8d1b5b80695c2e36e134af2c767a417e99a31e0021",
+   "idempotency_key": "a91ab2594152c8386adbb0b2cd14b704569fab43dc53f7f70f86307ec4526b78",
+   "attempts": [
+    "2026-11-17T06:46:14.753742+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Unused material returned at original issue cost",
+    "return": {
+     "id": "2db526b2-6319-40f9-9f8d-c20d0ece7aa1",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "STK00005/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "txn_type": "return_in",
+     "txn_date": "2026-08-18",
+     "items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 5.0,
+       "source_wp_stage_id": null,
+       "rate": 380.0,
+       "amount": 1900.0,
+       "wp_stage_id": null,
+       "stock_wp_stage_id": null,
+       "source_line_index": 0
+      }
+     ],
+     "total_amount": 1900.0,
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:14.813479+00:00",
+     "updated_at": "2026-11-17T06:46:14.813479+00:00",
+     "source_consumption_id": "c2aa98ba-ea24-4dd1-a4a5-ebcbda373062",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "remarks": "B9 five bags unused, back to store"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:14.884222+00:00"
+  },
+  "grn_cement_b_ct": {
+   "op_key": "grn_cement_b_ct",
+   "method": "POST",
+   "path": "/api/inventory/grn",
+   "request": {
+    "grn_date": "2026-08-20",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+    "remarks": "B9 direct GRN cement Site B",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 50,
+      "rate": 395,
+      "amount": 19750
+     }
+    ]
+   },
+   "payload_hash": "8a0f7c0eda320ce0db0b9017ade3a802838d5d7acb247d8f15ec0ea517539ec5",
+   "idempotency_key": "09c6d61e5098300c75b40dbf2367f5a59abf6b3019424fa58443c3eaedd479cf",
+   "attempts": [
+    "2026-11-17T06:46:14.885127+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "GRN created",
+    "grn": {
+     "id": "5a7ec640-d635-44fd-bcec-2e37099ac531",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "GRN00003/2026-27",
+     "txn_type": "grn_receive",
+     "txn_date": "2026-08-20",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+     "source_challan_id": null,
+     "items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 50.0,
+       "rate": 395.0,
+       "amount": 19750.0
+      }
+     ],
+     "total_amount": 19750.0,
+     "vehicle_no": null,
+     "remarks": "B9 direct GRN cement Site B",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:14.937814+00:00",
+     "updated_at": "2026-11-17T06:46:14.937821+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:14.995568+00:00"
+  },
+  "ch2_cement_a_sh": {
+   "op_key": "ch2_cement_a_sh",
+   "method": "POST",
+   "path": "/api/challans",
+   "request": {
+    "challan_date": "2026-09-01",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "party_id": "1c380276-7b1b-41cd-b2d2-8e2956459a9a",
+    "party_type": "supplier",
+    "line_items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 40,
+      "rate": 372.25,
+      "amount": 14890.0
+     }
+    ],
+    "grand_total": 14890.0,
+    "remarks": "B9 cement from steel house (unbilled)"
+   },
+   "payload_hash": "47479ce637ce5e680da5c9c8547fe7e00c34c4f892200322c695c9ce04c5eda5",
+   "idempotency_key": "c9d1fb1a7a32860a00096a98224ca0d6007f90437a3da2d1bf86bb5ff1a0c29c",
+   "attempts": [
+    "2026-11-17T06:46:14.996450+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Challan created",
+    "challan": {
+     "id": "34f4b6cc-6d0c-4f54-967d-58dc29c555cb",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "challan_no": "CH00007/2026-27",
+     "challan_date": "2026-09-01",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1c380276-7b1b-41cd-b2d2-8e2956459a9a",
+     "party_type": "supplier",
+     "vehicle_no": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 40.0,
+       "rate": 372.25,
+       "amount": 14890.0,
+       "wp_stage_id": null,
+       "remarks": null
+      }
+     ],
+     "total_amount": 14890.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "grand_total": 14890.0,
+     "remarks": "B9 cement from steel house (unbilled)",
+     "attachments": [],
+     "status": "submitted",
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:15.105808+00:00",
+     "updated_at": "2026-11-17T06:46:15.105814+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.184675+00:00"
+  },
+  "bill_steel_b_ct": {
+   "op_key": "bill_steel_b_ct",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-09-30",
+    "bill_type": "supplier_bill",
+    "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+    "party_type": "supplier",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "line_items": [
+     {
+      "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+      "item_name": "B9 TMT Steel",
+      "unit": "b9kg",
+      "quantity": 200,
+      "rate": 61.75,
+      "amount": 12350.0,
+      "track_inventory": true,
+      "total_amount": 12350.0
+     }
+    ],
+    "subtotal": 12350.0,
+    "grand_total": 12350.0,
+    "retention_amount": 0,
+    "withholding_amount": 0,
+    "remarks": "B9 TMT steel Site B month end"
+   },
+   "payload_hash": "8ea7d5e947c3ec41e4220342fc822ee131bcbab8a822f3af1a0f0797511b16c9",
+   "idempotency_key": "b081bcb5edb8a45d93c92dcbeb669a915f2b82eb10bc48c19bb370fdc65848e8",
+   "attempts": [
+    "2026-11-17T06:46:15.185629+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "617106be-fad0-44d8-acec-04723497606d",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00021/2026-27",
+     "bill_date": "2026-09-30",
+     "bill_type": "supplier_bill",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+     "party_type": "supplier",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+       "track_inventory": true,
+       "item_name": "B9 TMT Steel",
+       "description": null,
+       "unit": "b9kg",
+       "quantity": 200.0,
+       "rate": 61.75,
+       "amount": 12350.0,
+       "tax_percent": 0.0,
+       "tax_amount": 0.0,
+       "total_amount": 12350.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 12350.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 0.0,
+     "total_amount": 12350.0,
+     "grand_total": 12350.0,
+     "due_date": "2026-09-30",
+     "remarks": "B9 TMT steel Site B month end",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:15.237821+00:00",
+     "updated_at": "2026-11-17T06:46:15.237827+00:00",
+     "retention_amount": 0.0,
+     "withholding_amount": 0.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 12350.0,
+     "initial_payable_amount": 12350.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-09-30",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.306538+00:00"
+  },
+  "use2_steel_a": {
+   "op_key": "use2_steel_a",
+   "method": "POST",
+   "path": "/api/inventory/consumption",
+   "request": {
+    "consumption_date": "2026-10-01",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "work_description": "B9 slab steel",
+    "items": [
+     {
+      "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+      "item_name": "B9 TMT Steel",
+      "unit": "b9kg",
+      "quantity": 320
+     }
+    ]
+   },
+   "payload_hash": "9479e565e81777d2a96433438842f12054c7f4cc8cf810c39c4da471b8e1cded",
+   "idempotency_key": "18dfc968558686c9ed39afb61417922d4cf1ccdabf92260831121da961b04e3b",
+   "attempts": [
+    "2026-11-17T06:46:15.307566+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Consumption posted at actual issue cost",
+    "consumption": {
+     "id": "f82af636-c961-40d5-b42b-f9da55a58016",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "STK00006/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "txn_type": "consumption",
+     "txn_date": "2026-10-01",
+     "items": [
+      {
+       "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+       "item_name": "B9 TMT Steel",
+       "unit": "b9kg",
+       "quantity": 320.0,
+       "source_wp_stage_id": null,
+       "rate": 62.5,
+       "amount": 20000.0,
+       "wp_stage_id": null,
+       "stock_wp_stage_id": null
+      }
+     ],
+     "total_amount": 20000.0,
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:15.359803+00:00",
+     "updated_at": "2026-11-17T06:46:15.359803+00:00",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "issued_to": null,
+     "work_description": "B9 slab steel",
+     "remarks": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.430662+00:00"
+  },
+  "t1_create": {
+   "op_key": "t1_create",
+   "method": "POST",
+   "path": "/api/site-transfers",
+   "request": {
+    "transfer_date": "2026-10-05",
+    "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "remarks": "B9 cement A to B",
+    "line_items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 30
+     }
+    ]
+   },
+   "payload_hash": "91ddf654a7c945b52b3af653e5fd9b76004fd76c61326327dc0258677d2a4927",
+   "idempotency_key": "302056d9f73ba93309fda868738a652bafaf9e45cde118ad2da7fb1115c707a2",
+   "attempts": [
+    "2026-11-17T06:46:15.431788+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer requested; no stock moved yet",
+    "transfer": {
+     "id": "5419f6a9-6640-4b8c-b2a2-b880e21d2c2b",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "transfer_no": "ST00005/2026-27",
+     "transfer_date": "2026-10-05",
+     "source_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "destination_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "line_items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 30.0,
+       "base_rate": 0,
+       "final_rate": 0,
+       "rate": 0,
+       "amount": 0,
+       "adjustment_type": "none",
+       "adjustment_pct": 0,
+       "source_wp_stage_id": null,
+       "wp_stage_id": null,
+       "base_rate_source": null,
+       "final_rate_source": "auto_adjusted"
+      }
+     ],
+     "remarks": "B9 cement A to B",
+     "vehicle_no": null,
+     "source_site_name": "Full175 Site A",
+     "destination_site_name": "Full175 Site B",
+     "document_type": "site_to_site",
+     "status": "requested",
+     "checked_status": "unchecked",
+     "total_amount": 0,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:15.481477+00:00",
+     "updated_at": "2026-11-17T06:46:15.481482+00:00",
+     "financial_effect": "none",
+     "receipts": [],
+     "returns": []
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.551102+00:00"
+  },
+  "t1_approve": {
+   "op_key": "t1_approve",
+   "method": "POST",
+   "path": "/api/site-transfers/5419f6a9-6640-4b8c-b2a2-b880e21d2c2b/approve",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "6d89dbb1112032c0583b279a4efa256522942d14b08c28f162552f311ab96af0",
+   "attempts": [
+    "2026-11-17T06:46:15.552254+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer approved"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.651288+00:00"
+  },
+  "t1_dispatch": {
+   "op_key": "t1_dispatch",
+   "method": "POST",
+   "path": "/api/site-transfers/5419f6a9-6640-4b8c-b2a2-b880e21d2c2b/dispatch",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "ced90b4c39fa3547a8d2f6e4c2d5c78bfebd8cc17c4a616b03770854f58402ba",
+   "attempts": [
+    "2026-11-17T06:46:15.652416+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Dispatched at carrying value; goods are in transit",
+    "challan_no": "CH00008/2026-27"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.780738+00:00"
+  },
+  "t1_receive": {
+   "op_key": "t1_receive",
+   "method": "POST",
+   "path": "/api/site-transfers/5419f6a9-6640-4b8c-b2a2-b880e21d2c2b/receive",
+   "request": {
+    "receipt_date": "2026-10-07",
+    "items": [
+     {
+      "line_index": 0,
+      "quantity": 30
+     }
+    ]
+   },
+   "payload_hash": "6b99a2fca19be04df4871e0216c9685ed1c4e6e081adb9feb3126d0131a9b0d2",
+   "idempotency_key": "4f8afbf236dc1d0e0098279adf1f977e4072c7cfd753aea6f2a43662b5eb80bc",
+   "attempts": [
+    "2026-11-17T06:46:15.781905+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Cargo movement recorded; no supplier bill or company income created",
+    "movement": {
+     "id": "6cb2b918-5ee8-44f5-8c35-db87e3000abe",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "STK00005/2026-27",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "txn_type": "transfer_in",
+     "txn_date": "2026-10-07",
+     "items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 30.0,
+       "rate": 376.353,
+       "amount": 11290.59,
+       "transfer_line_index": 0,
+       "wp_stage_id": null
+      }
+     ],
+     "total_amount": 11290.59,
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:15.847640+00:00",
+     "updated_at": "2026-11-17T06:46:15.847640+00:00",
+     "transfer_id": "5419f6a9-6640-4b8c-b2a2-b880e21d2c2b",
+     "movement_kind": "transfer_receipt",
+     "remarks": null
+    },
+    "pending_quantity": 0.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:15.921917+00:00"
+  },
+  "t1_close": {
+   "op_key": "t1_close",
+   "method": "POST",
+   "path": "/api/site-transfers/5419f6a9-6640-4b8c-b2a2-b880e21d2c2b/close",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "b77a8b57e4236b6d9b98ce93f650e2f5dca32992d55ffffb94f72b6ef416deb2",
+   "attempts": [
+    "2026-11-17T06:46:15.923109+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Transfer closed; company quantity/value conserved"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.036047+00:00"
+  },
+  "count_b": {
+   "op_key": "count_b",
+   "method": "POST",
+   "path": "/api/stock-count/sessions",
+   "request": {
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "count_date": "2026-10-31",
+    "remarks": "B9 month-end count Site B",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "physical_qty": 78,
+      "remarks": "B9 two bags torn"
+     },
+     {
+      "item_id": "a83bbd90-033a-446c-af04-98a681baada7",
+      "item_name": "B9 Bricks",
+      "unit": "b9nos",
+      "physical_qty": 2000
+     }
+    ]
+   },
+   "payload_hash": "30dd3873642325a62053b1330bc13a56fac73a5149c9e988993f967c92557d71",
+   "idempotency_key": "7e3d4d9beda78d82d128bac1fce6dc5a886af8d5786d4c370de0c9b9f999fcf6",
+   "attempts": [
+    "2026-11-17T06:46:16.037254+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Stock count session created",
+    "session": {
+     "id": "a69eebd7-a14d-43e0-8554-618e88ee1290",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "count_no": "SC00001/2026-27",
+     "count_date": "2026-10-31",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "system_qty": 80.0,
+       "physical_qty": 78.0,
+       "variance_qty": -2.0,
+       "avg_rate": 388.007375,
+       "variance_value": -776.01475,
+       "remarks": "B9 two bags torn"
+      },
+      {
+       "item_id": "a83bbd90-033a-446c-af04-98a681baada7",
+       "item_name": "B9 Bricks",
+       "unit": "b9nos",
+       "system_qty": 2000.0,
+       "physical_qty": 2000.0,
+       "variance_qty": 0.0,
+       "avg_rate": 8.5,
+       "variance_value": 0.0,
+       "remarks": null
+      }
+     ],
+     "total_items": 2,
+     "items_with_variance": 1,
+     "total_variance_value": -776.01475,
+     "status": "pending",
+     "remarks": "B9 month-end count Site B",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:16.092668+00:00",
+     "updated_at": "2026-11-17T06:46:16.092674+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.144660+00:00"
+  },
+  "count_b_approve": {
+   "op_key": "count_b_approve",
+   "method": "POST",
+   "path": "/api/stock-count/sessions/a69eebd7-a14d-43e0-8554-618e88ee1290/approve",
+   "request": {
+    "approve": true,
+    "remarks": "B9 count accepted"
+   },
+   "payload_hash": "860d9033b7dbc333c620e203f9a687a7562ef44448fec762d60de352e346c76b",
+   "idempotency_key": "a9226fcf737ae980db872f91bbc17078c9a7f7729feff103fbd51bf5fcdad2f0",
+   "attempts": [
+    "2026-11-17T06:46:16.145905+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Stock count approved. 1 items adjusted.",
+    "adjustments": 1
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.265238+00:00"
+  },
+  "use3_cement_a": {
+   "op_key": "use3_cement_a",
+   "method": "POST",
+   "path": "/api/inventory/consumption",
+   "request": {
+    "consumption_date": "2026-11-02",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "work_description": "B9 plaster",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 20
+     }
+    ]
+   },
+   "payload_hash": "a580a3e0bc22fb6ae22eb323547445a17ab2262f1339d254b9c03312c14c9530",
+   "idempotency_key": "27feea3b5ac3445838953b4da24afe9bf893629ff3aea5a7eaf3e1b757058eab",
+   "attempts": [
+    "2026-11-17T06:46:16.266526+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Consumption posted at actual issue cost",
+    "consumption": {
+     "id": "42663380-ca0d-455e-be8f-623d9cabfe62",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "STK00007/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "txn_type": "consumption",
+     "txn_date": "2026-11-02",
+     "items": [
+      {
+       "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+       "item_name": "B9 Cement",
+       "unit": "bag",
+       "quantity": 20.0,
+       "source_wp_stage_id": null,
+       "rate": 376.353,
+       "amount": 7527.06,
+       "wp_stage_id": null,
+       "stock_wp_stage_id": null
+      }
+     ],
+     "total_amount": 7527.06,
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:16.313261+00:00",
+     "updated_at": "2026-11-17T06:46:16.313261+00:00",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "issued_to": null,
+     "work_description": "B9 plaster",
+     "remarks": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.387135+00:00"
+  },
+  "adj_steel_a_plus": {
+   "op_key": "adj_steel_a_plus",
+   "method": "POST",
+   "path": "/api/inventory/adjustment",
+   "request": {
+    "adjustment_date": "2026-11-03",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "adjustment_type": "increase",
+    "items": [
+     {
+      "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+      "item_name": "B9 TMT Steel",
+      "unit": "b9kg",
+      "quantity": 0.5,
+      "rate": 62.5,
+      "amount": 31.25
+     }
+    ],
+    "remarks": "B9 count surplus half kg"
+   },
+   "payload_hash": "dfc4169a2f50dbb909a287c28f2ab72ab4074fe03c72eb4ea82a8b30e454ebd4",
+   "idempotency_key": "d3c9a710c3df5d784d8bfc4df3475885bddff78024a14bc9d32b3802e8817a21",
+   "attempts": [
+    "2026-11-17T06:46:16.388464+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Stock variance recorded with reason",
+    "adjustment": {
+     "id": "192d7193-29b8-4d5f-98d6-477314e8436b",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "txn_no": "STK00002/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "txn_type": "adjustment_plus",
+     "txn_date": "2026-11-03",
+     "items": [
+      {
+       "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+       "item_name": "B9 TMT Steel",
+       "unit": "b9kg",
+       "quantity": 0.5,
+       "rate": 62.5,
+       "amount": 31.25
+      }
+     ],
+     "total_amount": 31.25,
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T06:46:16.436799+00:00",
+     "updated_at": "2026-11-17T06:46:16.436799+00:00",
+     "remarks": "B9 count surplus half kg",
+     "valuation_source": "reviewed_stock_adjustment"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.498957+00:00"
+  },
+  "reorder_a_cement": {
+   "op_key": "reorder_a_cement",
+   "method": "PUT",
+   "path": "/api/inventory/stock/1f3dab37-8a5d-4323-8be3-64e1e0f2f298/reorder?min_stock=20&reorder_level=50",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "9b7ccef75abe4e3b2d42c4900a5cb9292e90ffdd212fa651865a9208b7f4200a",
+   "attempts": [
+    "2026-11-17T06:46:16.573570+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Reorder level updated"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.667673+00:00"
+  },
+  "reorder_b_steel": {
+   "op_key": "reorder_b_steel",
+   "method": "PUT",
+   "path": "/api/inventory/stock/f7ac156c-483b-4816-9bc9-ab6df76423b5/reorder?min_stock=220&reorder_level=250",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "97d4460d404ab5298f3de419b27a89fd28be7d61ad7e1087e47df7c85f646ec2",
+   "attempts": [
+    "2026-11-17T06:46:16.669093+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Reorder level updated"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T06:46:16.781954+00:00"
+  },
+  "p_overuse": {
+   "op_key": "p_overuse",
+   "method": "POST",
+   "path": "/api/inventory/consumption",
+   "request": {
+    "consumption_date": "2026-11-04",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "work_description": "B9 probe",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 500
+     }
+    ]
+   },
+   "payload_hash": "5a72dec5c776cf9b5fc0413551f394098388558f8a8048430373a578bedc1c26",
+   "idempotency_key": "bfbcb4c1ed41a044d60998814c2d97ca3093522981d3413bd0a19251ec478019",
+   "attempts": [
+    "2026-11-17T06:46:16.783398+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Insufficient stock at the selected site/work-package stage"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:16.880814+00:00"
+  },
+  "p_negative_grn": {
+   "op_key": "p_negative_grn",
+   "method": "POST",
+   "path": "/api/inventory/grn",
+   "request": {
+    "grn_date": "2026-11-04",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+    "remarks": "B9 probe",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": -1,
+      "rate": 380,
+      "amount": -380
+     }
+    ]
+   },
+   "payload_hash": "f36959b2a8e0a0ab6fa71850a9dca139cd2e2c072342b663563858b40f54e354",
+   "idempotency_key": "916a9e8186720464447c21fffa9e7e0bafffa37330e11c61d2eb01bff24a1d59",
+   "attempts": [
+    "2026-11-17T06:46:16.882246+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Receipt quantity/rate is invalid"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:16.972280+00:00"
+  },
+  "p_return_too_much": {
+   "op_key": "p_return_too_much",
+   "method": "POST",
+   "path": "/api/inventory/consumptions/c2aa98ba-ea24-4dd1-a4a5-ebcbda373062/return",
+   "request": {
+    "return_date": "2026-11-04",
+    "items": [
+     {
+      "line_index": 0,
+      "quantity": 56
+     }
+    ],
+    "reason": "B9 probe over-return"
+   },
+   "payload_hash": "f768f06b8586f2a6b49c4d16ed8a3f5af9f80cb4b39f1537f0a0e57db8dcc1ca",
+   "idempotency_key": "0c881445a8ff8ff8002a102bc1e3684d44a15f0255bf1b636bcf7480ec5874a7",
+   "attempts": [
+    "2026-11-17T06:46:16.973720+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Return exceeds the unreturned issue quantity"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:17.073613+00:00"
+  },
+  "p_adjust_below_zero": {
+   "op_key": "p_adjust_below_zero",
+   "method": "POST",
+   "path": "/api/inventory/adjustment",
+   "request": {
+    "adjustment_date": "2026-11-04",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "adjustment_type": "decrease",
+    "items": [
+     {
+      "item_id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+      "item_name": "B9 TMT Steel",
+      "unit": "b9kg",
+      "quantity": 9999
+     }
+    ],
+    "remarks": "B9 probe"
+   },
+   "payload_hash": "542558b79621fdaed1f98c03589b5ae6fb9e757a8e442d86443e729f3301ae89",
+   "idempotency_key": "0a7f45beb2164b8c72d38145e098ab196b901f600458fb9a32231b6ba022b9bf",
+   "attempts": [
+    "2026-11-17T06:46:17.075114+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Insufficient stock at the selected site/work-package stage"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:17.162623+00:00"
+  },
+  "p_count_twice": {
+   "op_key": "p_count_twice",
+   "method": "POST",
+   "path": "/api/stock-count/sessions/a69eebd7-a14d-43e0-8554-618e88ee1290/approve",
+   "request": {
+    "approve": true
+   },
+   "payload_hash": "57ba79abdebbad2fe7c3d77a3baf0cc3a98cb362d037fbbfcf8ddd36b232a434",
+   "idempotency_key": "020a97c7d9f097f5e374f1d8dbbd3861c1d7114b26bc696db49b6b290f65ab68",
+   "attempts": [
+    "2026-11-17T06:46:17.164081+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Cannot process session in 'approved' status"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:17.254314+00:00"
+  },
+  "p_viewer_b_uses_site_a": {
+   "op_key": "p_viewer_b_uses_site_a",
+   "method": "POST",
+   "path": "/api/inventory/consumption",
+   "request": {
+    "consumption_date": "2026-11-04",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "work_description": "B9 probe",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 1
+     }
+    ]
+   },
+   "payload_hash": "d7656cb628e9db16741bcd75500550b8a30a493458c7677f7769b1ff3c1ba324",
+   "idempotency_key": "4e446ec5399cc333d5ab4b161b3960767e9ced706d8a92667e455f6d848f0028",
+   "attempts": [
+    "2026-11-17T06:46:23.516748+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.inventory.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:23.615506+00:00"
+  },
+  "p_reader_grn": {
+   "op_key": "p_reader_grn",
+   "method": "POST",
+   "path": "/api/inventory/grn",
+   "request": {
+    "grn_date": "2026-11-04",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "party_id": "197c15cc-0db7-4f96-a078-8d26e5a509aa",
+    "remarks": "B9 probe",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "quantity": 1,
+      "rate": 380,
+      "amount": 380
+     }
+    ]
+   },
+   "payload_hash": "d5713c4c4ca9ed6609d4ded4fc58f6f587c01aee63a2164649e522732c216c47",
+   "idempotency_key": "d0c2cf81b31e41a9d5f3c4483325da006808167a8d70557fe735aa92852c7673",
+   "attempts": [
+    "2026-11-17T06:46:32.639895+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.inventory.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:32.720881+00:00"
+  },
+  "p_reader_reorder": {
+   "op_key": "p_reader_reorder",
+   "method": "PUT",
+   "path": "/api/inventory/stock/1f3dab37-8a5d-4323-8be3-64e1e0f2f298/reorder?min_stock=1&reorder_level=1",
+   "request": {},
+   "payload_hash": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "idempotency_key": "7b676b1f7f2ecd8f63370caf8c184a9d6656171f1a772f611aff930b3b9f6aef",
+   "attempts": [
+    "2026-11-17T06:46:32.722404+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.inventory.edit"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:32.803311+00:00"
+  },
+  "p_reader_count": {
+   "op_key": "p_reader_count",
+   "method": "POST",
+   "path": "/api/stock-count/sessions",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "count_date": "2026-11-04",
+    "items": [
+     {
+      "item_id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+      "item_name": "B9 Cement",
+      "unit": "bag",
+      "physical_qty": 1
+     }
+    ]
+   },
+   "payload_hash": "41cf2c9c37835e75b456bd3c467fb1a189050ffe534d49bf2df837ff81dc9911",
+   "idempotency_key": "e1a3270b5232e12f1726a1986b7170359a553d9d2ff9518425cc20dfca50dc64",
+   "attempts": [
+    "2026-11-17T06:46:32.804814+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.stock_count.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T06:46:32.880992+00:00"
+  }
+ },
+ "reconciled_failures": [
+  {
+   "op_key": "ch1_convert",
+   "status_code": 400,
+   "response": {
+    "detail": "Only approved or partially invoiced receipts can be invoiced"
+   },
+   "note": "400 wrote nothing; challan must be approved before invoicing"
+  },
+  {
+   "op_key": "ch1_convert (retry)",
+   "status_code": 400,
+   "response": {
+    "detail": "Only approved or partially invoiced receipts can be invoiced"
+   },
+   "note": "idempotent replay of the first 400; retried under a new key after approval"
+  }
+ ],
+ "items": {
+  "cement": {
+   "id": "afbc37e0-5049-40a8-818f-5f9f9add76a8",
+   "name": "B9 Cement",
+   "unit": "bag"
+  },
+  "steel": {
+   "id": "4329f752-371d-4a8c-a5be-cf335f2d03eb",
+   "name": "B9 TMT Steel",
+   "unit": "b9kg"
+  },
+  "bricks": {
+   "id": "a83bbd90-033a-446c-af04-98a681baada7",
+   "name": "B9 Bricks",
+   "unit": "b9nos"
+  }
+ },
+ "finished_at": "2026-11-17T06:46:32.882530+00:00"
+}

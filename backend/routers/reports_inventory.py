@@ -65,8 +65,15 @@ async def transfer_summary(query=Depends(filters), user=Depends(get_current_user
 
 @router.get("/catalog")
 async def inventory_report_catalog(user=Depends(get_current_user)):
-    names = [("valuation", "Stock Valuation"), ("movement", "Stock Movement"), ("low-stock", "Low Stock Alert"),
-        ("by-item", "Item-wise Summary"), ("by-site", "Site-wise Distribution"), ("rate-history", "Rate History"),
-        ("supplier-purchase", "Supplier Purchase"), ("consumption", "Consumption Analysis"), ("dead-stock", "Dead Stock"), ("transfers", "Transfer Summary")]
+    names = [("valuation", "N01", "Stock Valuation", "Quantity and carrying value of every site/item position as of the end date"),
+        ("movement", "N02", "Stock Movement", "Every dated stock document in the period: receipts, issues, transfers, adjustments"),
+        ("low-stock", "N03", "Low Stock Alert", "Positions at zero, below reorder level, or negative"),
+        ("by-item", "N04", "Item-wise Summary", "Each item across sites, with stock in transit"),
+        ("by-site", "N05", "Site-wise Distribution", "Stock value held at each site, with transit in/out"),
+        ("rate-history", "N06", "Rate History", "Supplier receipt rates per item: lowest, highest, weighted and latest"),
+        ("supplier-purchase", "N07", "Supplier Purchase", "Stock value received from each supplier"),
+        ("consumption", "N08", "Consumption Analysis", "Material issued, returned unused and net used per site/item"),
+        ("dead-stock", "N09", "Dead Stock", "Stock in hand with no movement for the chosen days"),
+        ("transfers", "N10", "Transfer Summary", "Site-to-site material transfers with transit")]
     return {"total_reports": len(names), "section_name": "Inventory Reports", "reports": [
-        {"id": i + 1, "endpoint": "/" + key, "name": name, "description": "Dated source movements and reconciliation"} for i, (key, name) in enumerate(names)]}
+        {"id": i + 1, "code": code, "endpoint": "/" + key, "name": name, "description": text} for i, (key, code, name, text) in enumerate(names)]}

@@ -1,0 +1,43 @@
+{
+  "summary": "Frontend-only test of the Home (/dashboard) + Company Insights (?insights=1) redesign, run with Playwright at 1920x800, 1280x800 and 390x844 in dark and light mode, as owner, read_only (604) and site_a_viewer (602). Core features work: dark is the default (data-mode=dark). The greeting and period label are correct. The theme toggle switches and persists in localStorage sp-home-mode, and does not touch /bills or /reports/roznamcha (no .sp-home there, same light ERP look). Range chips 1M..All change the days (30/90/180/365/730/3650), send a new /api/kpi/pack request each time and update the numbers; 1Y is active by default. Widgets: unticking kpi-cards hides it, the setting is saved by PUT, stays after reload, and was restored (the server has all 8 widgets again). Filters drawer: all testids are present, filter-3M works, choosing one site shows '1 site(s)', reset and close work. The alert bar shows 104 entries and View goes to /checking. All 7 cards plus CTA/chip/quick actions go to the right routes. Card values match /api/kpi/pack exactly (challans 5/5/₹9,873; bills 18/15/₹4,580; payments 83/83/₹15,695; expenses 1/1/₹7; receipts ₹970; rings 0/17/0/0%). All 5 charts render on dark panels and recent-activity shows 10 items. Insights: shell is dark, title is right, all 3 tabs switch sections, Revenue/Profit/Finance use the brushed-metal cards with a group pill, negatives show as '−₹1,367.91' in rose chrome, and other groups use slate cards. 11 sampled cards each opened their drilldown modal and it closed. Keyboard Enter opens cards, hover sheen does not block clicks, the toggle works on Insights, and the close button returns to /dashboard. Permission users: Home loads with no JS errors; New Bill/Payment/Expense are hidden, Checking is shown, same hasPermission logic as before. No page errors seen. Found 1 visible clipping bug on mobile and a few minor UX/a11y issues (below).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MetalGatewayCard (Company Insights gateway on Home)", "issue": "At 390px the company name 'Full175 Fictional Company' is cut off after 'Comp'. Cause: the global rule in styles/mobile.css (around line 600) `[data-testid*=\"value\"] { white-space: nowrap }` also hits company-insights-btn-value (clientWidth 284 < scrollWidth 336). Because the text uses chrome background-clip:text, the part that overflows simply disappears. Fix: add whiteSpace:'normal' inline on the MetalGatewayCard value <p> (and EliteMetalCard value, as a safeguard).", "selector": "[data-testid='company-insights-btn-value']", "priority": "MEDIUM"},
+      {"component": "FiltersDrawer date inputs", "issue": "The 'To' date input sticks out past the right edge of the drawer and is clipped. Desktop: from ~1460px to beyond 1920. Mobile 390: 278-455px. The 2-column grid of 134px columns is narrower than the native date input's minimum width. Fix: add minWidth:0 / width:100% on the inputs, or stack From/To in one column.", "selector": "[data-testid='filters-panel'] input[type=date]", "priority": "MEDIUM"},
+      {"component": "HomeKpiCard chip inside a role=button card", "issue": "Pressing Enter on a focused 'Verify N' chip also fires the card's onKeyDown, because the keydown bubbles up and only the click handler calls stopPropagation. The result is navigate('/bills') and then navigate('/checking'): the user lands on /checking, but browser Back goes to /bills instead of /dashboard (reproduced). Fix: in the card's onKeyDown, check e.target === e.currentTarget, or call stopPropagation in the chip's onKeyDown.", "selector": "[data-testid='kpi-bills-chip']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Company Insights for read_only (604) / site_a_viewer (602)", "issue": "The API returns 403 on /api/simple-reports/company/detailed-analysis. The error badge appears, but the subtitle stays at '0 KPIs · 3 Tabs · Loading...' and the body shows 'LOADING...' forever. This was already the case before the redesign (same code in HEAD~1), but in the new dark hero it looks like a hang. Suggest showing an empty/permission state when error is set and loading is false.", "affected_selectors": ["[data-testid='insights-subtitle']", "[data-testid='insights-error-badge']"]},
+      {"flow": "Home filters drawer (already present before)", "issue": "The Party types checkboxes and the Verification (all/checked/unchecked) chips change state but are never sent to /api/kpi/pack, so they do nothing (same in the old code).", "affected_selectors": ["[data-testid='filters-panel']"]}
+    ],
+    "design_issues": [
+      {"screen": "Home 1280px laptop width", "issues": ["The 3-card bottom row (receipts / current status / insights) uses auto-fit minmax(320px), so it wraps to 2+1 columns and leaves a big empty space next to the Company Insights card. Consider a fixed 3-column layout at lg or above, or let the last card span the row."]},
+      {"screen": "Filters drawer (dark and light, especially mobile)", "issues": ["The drawer background is 0.92/0.96 alpha with no scrim, so the hero text behind it ('Welcome, Full175 Owner.', range chips, header) shows through and reduces readability. Add an overlay scrim or make it more opaque."]},
+      {"screen": "Home module cards", "issues": ["The '№ 01 / 07' index (10px mono, color #5B6577 on #0D121C, about 3:1 contrast) is hard to read, and at that size the № glyph looks like '₱'.", "The ring sub-label 'checked' is 9px at 0.6 opacity, so its contrast is low.", "At 1920 the Quick actions panel stretches to the height of Recent activity, leaving a large empty block under 4 buttons."]},
+      {"screen": "Insights Profit cards", "issues": ["Negative percentages ('-152.0%', '-1574.0%') use an ASCII hyphen and plain chrome. Negative currency uses '−' and rose chrome, so the two are inconsistent; apply the same negative treatment to percent."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Stop mobile.css `[data-testid*=value]{white-space:nowrap}` from clipping the MetalGatewayCard/EliteMetalCard value (add whiteSpace:'normal' inline), then rebuild",
+    "Fix the FiltersDrawer date inputs overflowing the drawer (minWidth:0 / width:100%, or a single column)",
+    "Stop the chip's Enter keydown from bubbling to the card's onKeyDown (avoids the extra history entry)",
+    "Optional: show an empty/permission state instead of the endless 'Loading...' on Insights when the API returns 403",
+    "Optional design: fix the 2+1 wrap of the bottom card row at ~1280px, add a scrim to the filters drawer, raise index/ring sub-label contrast, style negative % the same as negative currency"
+  ],
+  "critical_code_review_comments": [
+    "role=button cards handle only Enter, not Space (WAI-ARIA expects both); Space does nothing (tested).",
+    "controlPolicyManifest: Home navigation entries are now dynamic ('navigate(m.path)', 'navigate(path)') with no static 'destination', so any destination-based audit no longer sees /challans, /bills, /bills/new and so on. Visibility at runtime is unchanged: Dashboard uses hasPermission and no ScopedControl, before and after.",
+    "'40' (Current Status) and '38 KPIs' on the gateway cards are hard-coded (carried over from the old page); the Insights page itself says 47 KPIs.",
+    "The loading skeleton's dashboard-page has no data-mode attribute; only the loaded state sets it.",
+    "Dashboard sends party_types/checked_status nowhere (dead filter state, already present before)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "~92% (all functional flows pass; 1 medium mobile clipping bug, 1 medium drawer input overflow, 1 low keyboard/history bug)"},
+  "test_credentials": "FU1750 owner 9017532522, read_only 9017532604, site_a_viewer 9017532602 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None. Widget settings were toggled and then restored to all 8 visible (verified via GET /api/user/widget-settings). sp-home-mode was left as 'dark'.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Frontend is a static build: after edits run `cd /app/frontend && yarn build`. Special drilldown modals (cards 42, 47, 32, 37, 46) do not close on Escape but do close with their close button; this is pre-existing modal code. Card #1/#3 drilldowns are dedicated modals, not kpi-detail-modal. To re-check the mobile clipping, measure company-insights-btn-value scrollWidth vs clientWidth at 390px."
+}

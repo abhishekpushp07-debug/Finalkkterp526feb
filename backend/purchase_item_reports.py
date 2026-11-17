@@ -54,12 +54,12 @@ async def item_purchase_report(user, start=None, end=None, site_ids=None, suppli
     for row in observations:
         buckets[(row["supplier_id"], row["item_id"], row["unit"], row["rate_basis"])].append(row)
     aggregates = []
-    for (_, _, unit, basis), rows in buckets.items():
+    for (supplier_id, item_id, unit, basis), rows in buckets.items():
         usable = [r for r in rows if r["effective_unit_rate"] is not None]
         qty = sum(r["quantity"] for r in usable)
         amount = money(sum(r["line_value"] for r in usable))
         latest = max(usable, key=lambda r: (r["date"], r["source_id"], r["line"])) if usable else None
-        aggregates.append({"supplier": rows[0]["supplier"], "item": rows[0]["item"], "unit": unit, "rate_basis": basis,
+        aggregates.append({"supplier_id": supplier_id, "item_id": item_id, "supplier": rows[0]["supplier"], "item": rows[0]["item"], "unit": unit, "rate_basis": basis,
             "quantity": None if any(r["quantity"] is None for r in rows) else sum(r["quantity"] for r in rows),
             "verified_line_value": known_sum(rows, "line_value"), "weighted_rate": round(amount / qty, 6) if qty else None,
             "min_rate": min((r["effective_unit_rate"] for r in usable), default=None), "max_rate": max((r["effective_unit_rate"] for r in usable), default=None),

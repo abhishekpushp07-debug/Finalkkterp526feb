@@ -647,36 +647,74 @@ async def detailed_fd_bg(
     return detailed(payload, page, limit)
 
 
-# ── 11. INVENTORY TRANSACTIONS (maps to Inventory module) ────────────────────
-# Canonical: stock_transactions.txn_date, total_amount; types: GRN/Consumption/Transfer/Adjustment
+# ── 11. INVENTORY TRANSACTIONS (D13) — every dated stock document once, same ledger as N02 ─────
+INV_GROUPS = {
+    "GRN": [{"txn_type": {"$in": ["grn_receive", "bill_receive"]}}],
+    "Opening": [{"txn_type": "opening_stock"}],
+    "Consumption": [{"txn_type": {"$in": ["consumption", "issue"]}}, {"txn_type": "return_in", "source_consumption_id": {"$nin": [None, ""]}}],
+    "Transfer": [{"txn_type": {"$in": ["transfer_in", "transfer_out"]}}, {"txn_type": "return_in", "transfer_id": {"$nin": [None, ""]}}],
+    "Adjustment": [{"txn_type": {"$in": ["adjustment_plus", "adjustment_minus"]}}],
+}
+
+
 @router.get("/inventory-transactions")
 async def detailed_inventory_transactions(
     sites:     Optional[str] = None,
     item_ids:  Optional[str] = None,
-    txn_types: Optional[str] = None,  # GRN,Consumption,Transfer,Adjustment
+    txn_types: Optional[str] = None,  # GRN,Opening,Consumption,Transfer,Adjustment or raw stock types
     date_from: Optional[str] = None,
     date_to:   Optional[str] = None,
     keyword:   Optional[str] = None,
+    amount_min: Optional[float] = None,
+    amount_max: Optional[float] = None,
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
+    from stock_periods import IN_TYPES
+    from stock_reports import label
+    from supplier_settlement import money
+    if page < 1 or not 1 <= limit <= 200:
+        raise HTTPException(400, "Page must be positive; limit must be between1 and200")
     cid = user["company_id"]
-    q = {"company_id": cid}
-    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
-    if pm(item_ids):  q["item_id"]     = {"$in": pm(item_ids)}
-    if pm(txn_types): q["txn_type"]    = {"$in": pm(txn_types)}
-    date_q(q, "txn_date", date_from, date_to)
-    if keyword: q["$or"] = [{"txn_no": {"$regex": keyword, "$options": "i"}},
-                             {"item_name": {"$regex": keyword, "$options": "i"}}]
-
-    site_map = await build_site_map(cid)
+    clauses = [{"company_id": cid}]
+    scope = scoped_sites(user, sites)
+    if scope: clauses.append({"site_id": {"$in": scope}})
+    if pm(item_ids): clauses.append({"items.item_id": {"$in": pm(item_ids)}})
+    if pm(txn_types):
+        ors = [c for t in pm(txn_types) for c in INV_GROUPS.get(t, [{"txn_type": t}])]
+        clauses.append({"$or": ors})
+    dates = {}
+    date_q(dates, "txn_date", date_from, date_to)
+    if dates: clauses.append(dates)
+    if keyword:
+        text = {"$regex": re.escape(keyword.strip()), "$options": "i"}
+        clauses.append({"$or": [{"txn_no": text}, {"items.item_name": text}, {"remarks": text}]})
+    if amount_min is not None or amount_max is not None:
+        clauses.append({"total_amount": {**({"$gte": amount_min} if amount_min is not None else {}), **({"$lte": amount_max} if amount_max is not None else {})}})
+    q = {"$and": clauses}
     total = await db.stock_transactions.count_documents(q)
-    docs  = await db.stock_transactions.find(q, {"_id": 0}).sort("txn_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
+    docs = await db.stock_transactions.find(q, {"_id": 0}).sort([("txn_date", -1), ("created_at", -1), ("id", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
+    sums = await db.stock_transactions.aggregate([{"$match": q}, {"$group": {"_id": {"$in": ["$txn_type", IN_TYPES]},
+        "value": {"$sum": {"$ifNull": ["$total_amount", 0]}}}}]).to_list(2)
+    inward = money(next((r["value"] for r in sums if r["_id"]), 0))
+    outward = money(next((r["value"] for r in sums if not r["_id"]), 0))
+    site_map = await build_site_map(cid)
+    party_ids = list({d["party_id"] for d in docs if d.get("party_id")})
+    parties = {p["id"]: p["name"] for p in await db.parties.find({"company_id": cid, "id": {"$in": party_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(party_ids) or 1)}
+    cards = []
     for d in docs:
-        d["site_name"] = site_map.get(d.get("site_id",""), "—")
-    grand = await _summary_amount(q, db.stock_transactions, "total_amount")
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": grand, "count": total}}
+        lines = d.get("items", [])
+        known = [l.get("amount") if l.get("amount") is not None else (l["quantity"] * l["rate"] if l.get("rate") is not None else None) for l in lines]
+        cards.append({"id": d["id"], "txn_no": d.get("txn_no"), "txn_date": d["txn_date"], "txn_type_display": label(d),
+            "direction": "Inward" if d["txn_type"] in IN_TYPES else "Outward", "site_name": site_map.get(d.get("site_id", ""), "—"),
+            "site_id": d.get("site_id"), "party_name": parties.get(d.get("party_id")), "items_count": len(lines),
+            "total_amount": d.get("total_amount") if d.get("total_amount") is not None else (money(sum(known)) if None not in known else None),
+            "checked_status": d.get("checked_status", "unchecked"), "remarks": d.get("remarks") or d.get("work_description") or "",
+            "items": [{"item_name": l.get("item_name"), "unit": l.get("unit"), "quantity": l.get("quantity"), "rate": round(l["rate"], 4) if l.get("rate") is not None else None,
+                "amount": known[n]} for n, l in enumerate(lines)]})
+    return {"cards": cards, "total": total, "page": page, "pages": max(1, (total + limit - 1) // limit),
+            "summary": {"count": total, "total_amount": money(inward + outward), "inward_value": inward, "outward_value": outward,
+                        "net_value": money(inward - outward)}}
 
 
 # ── FILTER OPTIONS — dynamic lists for frontend dropdowns ─────────────────────

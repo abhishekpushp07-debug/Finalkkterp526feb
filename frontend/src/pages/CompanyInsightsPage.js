@@ -118,7 +118,7 @@ const SUMMARY_GROUPS = new Set(['Revenue', 'Profit', 'Finance']);
 const formatValue = (value, type) => {
   if (value === null || value === undefined) return '--';
   if (type === 'currency') return `${Number(value) < 0 ? '−' : ''}₹${Math.abs(Number(value)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
-  if (type === 'percent') return `${Number(value).toFixed(1)}%`;
+  if (type === 'percent') return `${Number(value) < 0 ? '−' : ''}${Math.abs(Number(value)).toFixed(1)}%`;
   if (type === 'number' || type === 'count') return Number(value).toLocaleString('en-IN');
   return String(value);
 };
@@ -189,10 +189,10 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
   if (!kpi) return null;
   const t = GROUP_THEMES[kpi.group] || DEFAULT_THEME;
   const d = kpi.details || {};
-  const isNeg = kpi.type === 'currency' && kpi.value < 0;
+  const isNeg = ['currency', 'percent'].includes(kpi.type) && kpi.value < 0;
   const valColor = isNeg ? '#dc2626' : t.accent;
   const displayVal = kpi.type === 'currency' ? fmtCurrency(kpi.value)
-    : kpi.type === 'percent' ? `${Number(kpi.value).toFixed(1)}%`
+    : kpi.type === 'percent' ? formatValue(kpi.value, 'percent')
     : kpi.type === 'count' ? Number(kpi.value).toLocaleString('en-IN')
     : String(kpi.value ?? '--');
 
@@ -372,7 +372,9 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
       setKpis(res.data.kpis || []);
       setPeriod(res.data.period || null);
     }).catch(err => {
-      setError(err.response?.data?.detail || 'Failed to load insights');
+      setError(err.response?.status === 403
+        ? 'Company Insights needs company-wide access. Please use the site reports for your sites.'
+        : (err.response?.data?.detail || 'Failed to load insights'));
     }).finally(() => setLoading(false));
   }, []);
 
@@ -426,13 +428,13 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
               <Eyebrow color={tk.muted}>Part A · Live KPIs</Eyebrow>
               <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 50px)', fontWeight: 800, color: tk.text, margin: '10px 0 0', letterSpacing: '-0.045em', lineHeight: 1.02 }} data-testid="insights-title">Company Insights</h1>
               <p style={{ fontSize: 14, color: tk.muted, margin: '10px 0 0' }} data-testid="insights-subtitle">
-                {kpis.length} KPIs · 3 Tabs · {kpis.length > 0 ? 'Live Data' : 'Loading...'}
+                {loading ? 'Loading...' : error ? 'Not available for your access' : `${kpis.length} KPIs · 3 Tabs · Live Data`}
                 {period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
               </p>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            {error && <span data-testid="insights-error-badge" style={{ fontSize: 11, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: 'rgba(242,169,59,0.12)', border: '1px solid rgba(242,169,59,0.35)', color: '#F2A93B' }}>{error}</span>}
+            {error && <span data-testid="insights-error-badge" style={{ fontSize: 11, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: 'rgba(242,169,59,0.12)', border: '1px solid rgba(242,169,59,0.35)', color: '#F2A93B' }}>No access</span>}
             {onToggleMode && <ModeToggle mode={mode} onToggle={onToggleMode} tk={tk} />}
           </div>
         </header>
@@ -456,6 +458,13 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
             );
           })}
         </div>
+
+        {!loading && error && (
+          <div data-testid="insights-error-state" style={{ padding: '28px 24px', borderRadius: 24, background: tk.surface, border: `1px solid ${tk.border}`, color: tk.textSoft, fontSize: 14 }}>
+            <p style={{ margin: 0, fontWeight: 700, color: tk.text, fontSize: 16 }}>Insights are not available</p>
+            <p style={{ margin: '6px 0 0', color: tk.muted }}>{error}</p>
+          </div>
+        )}
 
         {/* SECTIONS */}
         {tabGroups.map(groupName => {
@@ -489,7 +498,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
         {/* FOOTER */}
         <div style={{ textAlign: 'center', padding: '8px 0' }}>
           <p style={{ fontSize: 10, color: tk.faint, fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase' }}>
-            {kpis.length > 0 ? `Part A · ${kpis.length} KPIs · Live` : 'Loading...'}
+            {loading ? 'Loading...' : kpis.length > 0 ? `Part A · ${kpis.length} KPIs · Live` : ''}
             {period && ` · ${period.from} → ${period.to}`}
           </p>
         </div>

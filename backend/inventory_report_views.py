@@ -17,13 +17,18 @@ async def purchase_rows(user, source, filters):
         parents.update({r["id"]: r for r in await complete(kind + "s", {"company_id": user["company_id"], "id": {"$in": values}})})
     result = []
     parties = set(ids(filters.get("parties")))
+    # A direct GRN has no parent document; its own supplier is the source party.
+    party_of = {r["source_id"]: parents.get(r.get("source_bill_id") or r.get("source_challan_id"), {}).get("party_id") or r.get("party_id") for r in rows}
+    names = {p["id"]: p["name"] for p in await complete("parties", {"company_id": user["company_id"],
+        "id": {"$in": [x for x in set(party_of.values()) if x]}}, projection={"_id": 0, "id": 1, "name": 1})}
     for r in rows:
         parent = parents.get(r.get("source_bill_id") or r.get("source_challan_id"), {})
         if parent.get("transfer_id") or parent.get("document_type") == "site_to_site" or parent.get("bill_type") == "site_transfer_bill":
             continue
-        if parties and parent.get("party_id") not in parties:
+        party_id = party_of[r["source_id"]]
+        if parties and party_id not in parties:
             continue
-        result.append({**r, "party_id": parent.get("party_id"), "party": parent.get("party_name", "Unallocated"),
+        result.append({**r, "party_id": party_id, "party": names.get(party_id) or parent.get("party_name") or "Unallocated",
             "rate": round(r["value"] / r["quantity"], 8) if r["quantity"] and r["value"] is not None else None})
     return result
 
@@ -112,12 +117,24 @@ async def inventory_view(view, user, filters):
                     "rate_order_status": "Same-day order unavailable" if uncertain_order else "Dated source order"})
         summary.update(received_stock_value=money(sum(r["value"] or 0 for r in sources)))
     elif view == "consumption":
-        sources = [r for r in period if r["txn_type"] in ("consumption", "issue")]
+        # Actual use = issues minus their linked unused-material returns (same rule as work-package use).
+        issued = [r for r in period if r["txn_type"] in ("consumption", "issue")]
+        returned = [r for r in period if r["txn_type"] == "return_in" and r.get("source_consumption_id")]
+        sources = issued + returned
         for r in sources:
             groups[(r["site_id"], r["item_id"], r["unit"], r["use_stage_id"])].append(r)
-        data = [{"site": rows[0]["site"], "item": rows[0]["item"], "item_id": key[1], "unit": key[2], "wp_stage_id": key[3],
-            "quantity": round(sum(r["quantity"] for r in rows), 4), "carrying_value": money(sum(r["value"] or 0 for r in rows))} for key, rows in groups.items()]
-        summary.update(total_transactions=len({r["source_id"] for r in sources}), consumed_value=money(sum(r["value"] or 0 for r in sources)))
+        def qty(seq):
+            return round(sum(r["quantity"] for r in seq), 4)
+        def val(seq):
+            return money(sum(r["value"] or 0 for r in seq))
+        data = []
+        for key, rows in groups.items():
+            out, back = [r for r in rows if r["txn_type"] != "return_in"], [r for r in rows if r["txn_type"] == "return_in"]
+            data.append({"site_id": key[0], "site": rows[0]["site"], "item": rows[0]["item"], "item_id": key[1], "unit": key[2], "wp_stage_id": key[3],
+                "issued_quantity": qty(out), "returned_quantity": qty(back), "net_quantity": round(qty(out) - qty(back), 4),
+                "issued_value": val(out), "returned_value": val(back), "net_value": money(val(out) - val(back))})
+        summary.update(issue_transactions=len({r["source_id"] for r in issued}), return_transactions=len({r["source_id"] for r in returned}),
+            issued_value=val(issued), returned_value=val(returned), consumed_value=money(val(issued) - val(returned)))
     elif view == "dead-stock":
         days = filters.get("days", 90)
         if not 0 <= days <= 36600:

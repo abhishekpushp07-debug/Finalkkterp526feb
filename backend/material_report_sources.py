@@ -49,6 +49,7 @@ async def material_sources(user, filters):
                 "quantity": line.get("quantity", 0),
                 "value": money(value) if value is not None else None, "direction": direction,
                 "is_opening": kind == "opening_stock", "transfer_id": doc.get("transfer_id"),
+                "party_id": doc.get("party_id"), "remarks": doc.get("remarks") or "",
                 "source_bill_id": doc.get("source_bill_id"), "source_challan_id": doc.get("source_challan_id"),
                 "source_consumption_id": doc.get("source_consumption_id"),
                 "source_opening_balance_id": doc.get("source_opening_balance_id"),
@@ -84,7 +85,7 @@ async def material_sources(user, filters):
         positions.append({"site_id": key[0], "item_id": key[1], "unit": key[2], "wp_stage_id": key[3],
             "site": sample["site"], "item": sample["item"], "quantity": qty, "value": None if unknown else val,
             "known_value": val, "avg_rate": round(val / qty, 8) if qty and not unknown else None,
-            "reorder_level": master_map.get(key, {}).get("reorder_level", 0),
+            "reorder_level": master_map.get(key, {}).get("reorder_level", 0), "min_stock": master_map.get(key, {}).get("min_stock", 0),
             "last_movement": sources[-1]["date"], "source_count": len(sources)})
         entity = "|".join(str(v or "") for v in key)
         for unit, precision, fn, close in ((key[2] or "quantity", 4, quantity, qty), ("INR", 2, value, None if unknown else val)):

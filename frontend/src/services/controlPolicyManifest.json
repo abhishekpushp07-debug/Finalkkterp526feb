@@ -11880,13 +11880,6 @@
     "line": 71,
     "code": "onClick={onToggle}"
   },
-  "components/home/HomeKpiCard.jsx:HomeKpiCard:article:c7878684fcd7": {
-    "action": "local",
-    "file": "components/home/HomeKpiCard.jsx",
-    "owner": "HomeKpiCard",
-    "line": 13,
-    "code": "onClick={onClick}|onKeyDown={e => e.key === 'Enter' && onClick()}"
-  },
   "components/home/HomeKpiCard.jsx:HomeKpiCard:button:a1cb74a403ea": {
     "action": "local",
     "file": "components/home/HomeKpiCard.jsx",
@@ -11915,20 +11908,6 @@
     "owner": "FiltersDrawer",
     "line": 103,
     "code": "onChange={() => onToggleSite(s.id)}"
-  },
-  "components/home/HomePanels.jsx:FiltersDrawer:Check:b8d14de52365": {
-    "action": "local",
-    "file": "components/home/HomePanels.jsx",
-    "owner": "FiltersDrawer",
-    "line": 107,
-    "code": "onChange={() => onToggleParty(pt.value)}"
-  },
-  "components/home/HomePanels.jsx:FiltersDrawer:Choice:0bf1cc9c3bc3": {
-    "action": "local",
-    "file": "components/home/HomePanels.jsx",
-    "owner": "FiltersDrawer",
-    "line": 111,
-    "code": "onClick={() => setFilters(f => ({ ...f, checked_status: s }))}"
   },
   "components/home/HomePanels.jsx:FiltersDrawer:Choice:a4863c771fb7": {
     "action": "local",
@@ -11978,20 +11957,6 @@
     "owner": "WidgetSettings",
     "line": 21,
     "code": "onChange={() => onToggle(key)}"
-  },
-  "components/home/MetalGatewayCard.jsx:MetalGatewayCard:article:c7878684fcd7": {
-    "action": "local",
-    "file": "components/home/MetalGatewayCard.jsx",
-    "owner": "MetalGatewayCard",
-    "line": 10,
-    "code": "onClick={onClick}|onKeyDown={e => e.key === 'Enter' && onClick()}"
-  },
-  "components/insights/InsightCards.jsx::article:ff37852c45f1": {
-    "action": "local",
-    "file": "components/insights/InsightCards.jsx",
-    "owner": "",
-    "line": 47,
-    "code": "onClick={() => onCardClick?.(kpi)}|onKeyDown={e => e.key === 'Enter' && onCardClick?.(kpi)}"
   },
   "pages/DashboardPage.js:DashboardPage:GhostButton:5607b0e01853": {
     "action": "local",
@@ -12043,5 +12008,33 @@
     "owner": "DashboardPage",
     "line": 222,
     "code": "onClick={() => setSearchParams({ insights: '1' })}"
+  },
+  "components/home/HomeKpiCard.jsx:HomeKpiCard:article:814b97783d35": {
+    "action": "local",
+    "file": "components/home/HomeKpiCard.jsx",
+    "owner": "HomeKpiCard",
+    "line": 13,
+    "code": "onClick={onClick}|onKeyDown={e => activate(e, onClick)}"
+  },
+  "components/home/HomePanels.jsx:FiltersDrawer:div:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/home/HomePanels.jsx",
+    "owner": "FiltersDrawer",
+    "line": 82,
+    "code": "onClick={onClose}"
+  },
+  "components/home/MetalGatewayCard.jsx:MetalGatewayCard:article:814b97783d35": {
+    "action": "local",
+    "file": "components/home/MetalGatewayCard.jsx",
+    "owner": "MetalGatewayCard",
+    "line": 10,
+    "code": "onClick={onClick}|onKeyDown={e => activate(e, onClick)}"
+  },
+  "components/insights/InsightCards.jsx::article:2ccee08155c1": {
+    "action": "local",
+    "file": "components/insights/InsightCards.jsx",
+    "owner": "",
+    "line": 16,
+    "code": "onClick={() => onCardClick?.(kpi)}|onKeyDown={e => activate(e, () => onCardClick?.(kpi))}"
   }
 }

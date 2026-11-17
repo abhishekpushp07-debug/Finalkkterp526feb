@@ -1,13 +1,13 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { brushedMetal, CHROME_TEXT, FONT_SANS, FONT_SERIF } from './homeTheme';
-import { DotPill, Sheen, useGlow } from './HomeKit';
+import { activate, DotPill, Sheen, useGlow } from './HomeKit';
 
 // Elite brushed-metal gateway card (Current Status / Company Insights on Home).
 export const MetalGatewayCard = ({ testId, accent, pill, kicker, value, label, sub, cta, no, total, onClick, delay = 0 }) => {
   const [on, glow] = useGlow();
   const [hex, rgb] = accent;
-  return <article role="button" tabIndex={0} onClick={onClick} onKeyDown={e => e.key === 'Enter' && onClick()} data-testid={testId} {...glow}
+  return <article role="button" tabIndex={0} onClick={onClick} onKeyDown={e => activate(e, onClick)} data-testid={testId} {...glow}
     className="sp-lift sp-rise" style={{
       position: 'relative', overflow: 'hidden', minWidth: 0, minHeight: 300, cursor: 'pointer', borderRadius: 26, padding: '22px 24px',
       display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 22,
@@ -21,7 +21,7 @@ export const MetalGatewayCard = ({ testId, accent, pill, kicker, value, label, s
     </div>
     <div style={{ position: 'relative', zIndex: 2, minWidth: 0 }}>
       <p data-testid={`${testId}-value`} style={{ margin: 0, fontFamily: FONT_SERIF, fontWeight: 600, fontSize: 'clamp(30px, 3.2vw, 44px)', lineHeight: 1.02,
-        letterSpacing: '0.01em', fontVariantNumeric: 'lining-nums', overflowWrap: 'anywhere', ...CHROME_TEXT }}>{value}</p>
+        letterSpacing: '0.01em', fontVariantNumeric: 'lining-nums', overflowWrap: 'anywhere', whiteSpace: 'normal', ...CHROME_TEXT }}>{value}</p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 14 }}>
         <span style={{ width: 28, height: 1.5, background: hex, boxShadow: `0 0 8px ${hex}`, flexShrink: 0 }} />
         <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.34em', textTransform: 'uppercase', color: hex, overflowWrap: 'anywhere' }}>{sub}</span>

@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
-import { usePartyTypes } from '../hooks/useMasterTypes';
 import { Receipt, CreditCard, Wallet, CheckCircle, Filter, X, Settings, Landmark } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
@@ -31,8 +30,6 @@ const DashboardPage = () => {
   const showInsights = searchParams.get('insights') === '1';
   const { user, hasPermission, company } = useAuth();
   const { sites } = useSite();
-  // FIX CM-C002: Dynamic party types from API hook (must be before any conditionals)
-  const { partyTypes: dynPT } = usePartyTypes();
   const [stats, setStats] = useState(null);
   const [activities, setActivities] = useState([]);
   const [analytics, setAnalytics] = useState(null);
@@ -55,9 +52,6 @@ const DashboardPage = () => {
     site_ids: [],
     from_date: new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10),
     to_date: new Date().toISOString().slice(0, 10),
-    party_types: [],
-    bill_types: [],
-    checked_status: 'all'
   });
 
   const loadDashboard = useCallback(async () => {
@@ -110,13 +104,6 @@ const DashboardPage = () => {
 
   const selectAllSites = () => setFilters(f => ({ ...f, site_ids: [] }));
 
-  const togglePartyType = (pt) => {
-    setFilters(f => ({
-      ...f,
-      party_types: f.party_types.includes(pt) ? f.party_types.filter(p => p !== pt) : [...f.party_types, pt]
-    }));
-  };
-
   const isWidgetVisible = (w) => visibleWidgets.includes(w);
   const toggleWidget = async (w) => {
     const next = visibleWidgets.includes(w) ? visibleWidgets.filter(x => x !== w) : [...visibleWidgets, w];
@@ -135,14 +122,12 @@ const DashboardPage = () => {
 
   if (loading && !stats) {
     return (
-      <div className="sp-home sp-bleed min-h-screen" style={{ background: tk.canvas, colorScheme: tk.colorScheme }} data-testid="dashboard-page">
+      <div className="sp-home sp-bleed min-h-screen" style={{ background: tk.canvas, colorScheme: tk.colorScheme }} data-testid="dashboard-page" data-mode={mode}>
         <HomeStyles /><HomeSkeleton tk={tk} />
       </div>
     );
   }
 
-  // FIX CM-C002: Dynamic party types from API hook (already called at top)
-  const partyTypeOpts = dynPT.filter(pt => ['supplier', 'subcontractor', 'labour_contractor'].includes(pt.code)).map(pt => ({ value: pt.code, label: pt.label }));
   const scope = filters.site_ids.length === 0 ? 'All Sites' : `${filters.site_ids.length} site(s)`;
   const days = Math.round((new Date(filters.to_date) - new Date(filters.from_date)) / 86400000);
   const footnote = `${scope} · past ${days} days`;
@@ -212,15 +197,15 @@ const DashboardPage = () => {
                 index={`0${i + 1} / 07`} eyebrow={eyebrow} eyebrowColor={color} value={m.value} label={m.label} ring={{ pct: checkedPct(m.k) }}
                 cells={cells(m.k, m.word)} footnote={footnote} chip={chip(m.k, `${m.testId}-chip`)} cta={m.cta} onClick={() => navigate(m.path)} flip={i % 2 === 1} delay={i * 70} />; })}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 18, marginTop: 18 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 18, marginTop: 18 }}>
               <HomeKpiCard tk={tk} accent={ACCENT.royal} testId="kpi-receipts" name="Govt Receipts" index="05 / 07" eyebrow="Received in period"
                 value={formatCurrency(stats?.receipts?.total_amount || 0)} label="Govt Receipts" icon={Landmark}
                 cells={[[formatCurrency(stats?.receipts?.total_amount || 0), 'received'], [`${days} days`, 'period'], [scope, 'scope']]}
                 footnote="Government receipts" chip={null} cta="Open receipts" onClick={() => navigate('/receipts')} delay={280} />
-              <MetalGatewayCard testId="kpi-company-report" accent={ACCENT.violet} pill="Current status" kicker="SITE" value="40" label="Current Status"
-                sub="Site summary · Drilldown" cta="Open report" no="06" total="07" onClick={() => navigate('/company-report')} delay={350} />
+              <MetalGatewayCard testId="kpi-company-report" accent={ACCENT.violet} pill="Current status" kicker="SITES" value={(sites || []).length} label="Current Status"
+                sub={`${(sites || []).length === 1 ? 'Site' : 'Sites'} · Drilldown`} cta="Open report" no="06" total="07" onClick={() => navigate('/company-report')} delay={350} />
               <MetalGatewayCard testId="company-insights-btn" accent={ACCENT.royal} pill="Company insights" kicker="LIVE" value={company?.name || 'Company'} label="Company Insights"
-                sub="38 KPIs · Live Data" cta="Open insights" no="07" total="07" onClick={() => setSearchParams({ insights: '1' })} delay={420} />
+                sub="Live KPIs · 3 Tabs" cta="Open insights" no="07" total="07" onClick={() => setSearchParams({ insights: '1' })} delay={420} />
             </div>
           </section>
         )}
@@ -239,16 +224,16 @@ const DashboardPage = () => {
 
         {/* ── QUICK ACTIONS + RECENT ACTIVITY ── */}
         {(showQa || showActivity) && (
-          <div data-testid="dashboard-actions-activity" className={`grid min-w-0 gap-[18px] ${showQa && showActivity ? 'lg:grid-cols-[300px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
+          <div data-testid="dashboard-actions-activity" className={`grid min-w-0 items-start gap-[18px] ${showQa && showActivity ? 'lg:grid-cols-[300px_minmax(0,1fr)]' : 'grid-cols-1'}`}>
             {showQa && <QuickActions tk={tk} actions={actions} navigate={navigate} />}
             {showActivity && <RecentActivity tk={tk} activities={activities} />}
           </div>
         )}
       </div>
 
-      {filtersOpen && <FiltersDrawer tk={tk} filters={filters} setFilters={setFilters} sites={sites} partyTypes={partyTypeOpts}
-        onClose={() => setFiltersOpen(false)} onToggleSite={toggleSite} onAllSites={selectAllSites} onToggleParty={togglePartyType}
-        onReset={() => setFilters({ site_ids: [], from_date: rangeFrom(365), to_date: new Date().toISOString().slice(0, 10), party_types: [], bill_types: [], checked_status: 'all' })} />}
+      {filtersOpen && <FiltersDrawer tk={tk} filters={filters} setFilters={setFilters} sites={sites}
+        onClose={() => setFiltersOpen(false)} onToggleSite={toggleSite} onAllSites={selectAllSites}
+        onReset={() => setFilters({ site_ids: [], from_date: rangeFrom(365), to_date: new Date().toISOString().slice(0, 10) })} />}
     </div>
   );
 };

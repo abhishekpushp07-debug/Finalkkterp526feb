@@ -59,16 +59,21 @@ async def get_stock_count(session_id: str, user: dict = Depends(get_current_user
 async def create_stock_count(request: CreateStockCountRequest, user: dict = Depends(require_permission("bill_create"))):
     """Create a new physical stock count session.
     Automatically fetches system quantities and computes variances."""
-    site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not site:
-        raise HTTPException(status_code=404, detail="Site not found")
+    from material_movements import valid_site
+    from ledger_periods import validate_period
+    site = await valid_site(user, request.site_id)
+    validate_period(None, request.count_date)
+    if not request.items or len({i.item_id for i in request.items}) != len(request.items):
+        raise HTTPException(400, "Count each material once")
+    if any(not (i.physical_qty >= 0) or round(i.physical_qty, 4) != i.physical_qty for i in request.items):
+        raise HTTPException(400, "Physical quantity must be zero or more with at most4 decimal places")
 
     count_no = await get_next_number(user["company_id"], "stock_count", "SC")
 
     # Build items with system qty and variance (bulk prefetch)
     _sc_item_ids = [ri.item_id for ri in request.items]
     _sc_stocks = await db.inventory_stock.find(
-        {"company_id": user["company_id"], "site_id": request.site_id, "item_id": {"$in": _sc_item_ids}},
+        {"company_id": user["company_id"], "site_id": request.site_id, "item_id": {"$in": _sc_item_ids}, "wp_stage_id": None},
         {"_id": 0}
     ).to_list(None)
     _sc_stock_map = {s["item_id"]: s for s in _sc_stocks}
@@ -79,7 +84,7 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
         stock = _sc_stock_map.get(req_item.item_id)
         system_qty = stock.get("quantity", 0) if stock else 0
         avg_rate = stock.get("avg_rate", 0) if stock else 0
-        variance_qty = req_item.physical_qty - system_qty
+        variance_qty = round(req_item.physical_qty - system_qty, 4)
         variance_value = variance_qty * avg_rate
 
         items.append({
@@ -126,6 +131,13 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
         raise HTTPException(status_code=404, detail="Stock count session not found")
     if session["status"] != "pending":
         raise HTTPException(status_code=400, detail=f"Cannot process session in '{session['status']}' status")
+    from material_movements import valid_site, carrying_lines, move_lines, record_movement
+    from supplier_settlement import money
+    await valid_site(user, session["site_id"])
+    claimed = await db.stock_counts.update_one({"id": session_id, "company_id": user["company_id"], "status": "pending"},
+                                               {"$set": {"status": "processing"}})
+    if not claimed.modified_count:
+        raise HTTPException(status_code=400, detail="Stock count is already being processed")
 
     if not request.approve:
         # Reject
@@ -138,46 +150,31 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
         }})
         return {"message": "Stock count rejected"}
 
-    # Approve and create adjustments for items with variance
+    # Approve: post each variance as a valued, dated stock adjustment (carrying value out, average rate in).
     variance_items = [i for i in session["items"] if i["variance_qty"] != 0]
-
-    if variance_items:
-        increase_items = [i for i in variance_items if i["variance_qty"] > 0]
-        decrease_items = [i for i in variance_items if i["variance_qty"] < 0]
-
-        # Create increase adjustment
-        if increase_items:
-            adj_no = await get_next_number(user["company_id"], "adjustment", "ADJ")
-            adj_items = [{"item_id": i["item_id"], "item_name": i["item_name"], "unit": i["unit"], "quantity": i["variance_qty"], "reason": f"Stock count variance ({i['remarks'] or 'physical count'})"} for i in increase_items]
-            txn = {
-                "id": str(uuid.uuid4()), "company_id": user["company_id"],
-                "txn_no": adj_no, "txn_type": "adjustment_plus", "txn_date": session["count_date"],
-                "site_id": session["site_id"], "project_id": session.get("project_id"),
-                "items": adj_items, "remarks": f"Auto-adjustment from stock count {session['count_no']}",
-                "source_stock_count_id": session_id,
-                "checked_status": "unchecked", "created_by": user["id"],
-                "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
-            }
-            await db.stock_transactions.insert_one(txn)
-            for i in increase_items:
-                await update_stock(user["company_id"], session["site_id"], i["item_id"], i["item_name"], i["unit"], i["variance_qty"])
-
-        # Create decrease adjustment
-        if decrease_items:
-            adj_no = await get_next_number(user["company_id"], "adjustment", "ADJ")
-            adj_items = [{"item_id": i["item_id"], "item_name": i["item_name"], "unit": i["unit"], "quantity": abs(i["variance_qty"]), "reason": f"Stock count variance ({i['remarks'] or 'physical count'})"} for i in decrease_items]
-            txn = {
-                "id": str(uuid.uuid4()), "company_id": user["company_id"],
-                "txn_no": adj_no, "txn_type": "adjustment_minus", "txn_date": session["count_date"],
-                "site_id": session["site_id"], "project_id": session.get("project_id"),
-                "items": adj_items, "remarks": f"Auto-adjustment from stock count {session['count_no']}",
-                "source_stock_count_id": session_id,
-                "checked_status": "unchecked", "created_by": user["id"],
-                "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
-            }
-            await db.stock_transactions.insert_one(txn)
-            for i in decrease_items:
-                await update_stock(user["company_id"], session["site_id"], i["item_id"], i["item_name"], i["unit"], i["variance_qty"])  # already negative
+    note = f"Stock count {session['count_no']}"
+    decrease = [{"item_id": i["item_id"], "item_name": i["item_name"], "unit": i["unit"], "quantity": round(-i["variance_qty"], 4),
+                 "reason": i.get("remarks") or "physical count"} for i in variance_items if i["variance_qty"] < 0]
+    increase = []
+    for i in (i for i in variance_items if i["variance_qty"] > 0):
+        stock = await db.inventory_stock.find_one({"company_id": user["company_id"], "site_id": session["site_id"],
+            "item_id": i["item_id"], "wp_stage_id": None}, {"_id": 0}) or {}
+        rate = stock["value"] / stock["quantity"] if stock.get("quantity", 0) > 0 else stock.get("avg_rate", 0) or 0
+        increase.append({"item_id": i["item_id"], "item_name": stock.get("item_name") or i["item_name"], "unit": stock.get("unit") or i["unit"],
+                         "quantity": i["variance_qty"], "rate": rate, "amount": money(i["variance_qty"] * rate), "wp_stage_id": None,
+                         "reason": i.get("remarks") or "physical count"})
+    try:
+        lines_out = await carrying_lines(user, session["site_id"], decrease) if decrease else []
+    except HTTPException:
+        await db.stock_counts.update_one({"id": session_id}, {"$set": {"status": "pending"}})
+        raise
+    for kind, lines, direction in (("adjustment_minus", lines_out, -1), ("adjustment_plus", increase, 1)):
+        if not lines:
+            continue
+        await move_lines(user, session["site_id"], lines, direction)
+        await record_movement(user, session["site_id"], kind, session["count_date"], lines, remarks=f"Auto-adjustment from {note}",
+            source_stock_count_id=session_id, project_id=session.get("project_id"),
+            valuation_source="stock_count_carrying_value" if direction < 0 else "stock_count_average_rate")
 
     await db.stock_counts.update_one({"id": session_id}, {"$set": {
         "status": "approved",
