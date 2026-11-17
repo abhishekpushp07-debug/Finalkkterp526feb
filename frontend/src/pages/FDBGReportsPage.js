@@ -11,6 +11,9 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
+import { useOpenParam } from '../hooks/useOpenParam';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -59,6 +62,7 @@ const FDBGReportsPage = () => {
   }, [filters]);
 
   const select = (rpt) => { setActive(rpt); loadReport(rpt); };
+  useOpenParam(catalog, id => { const rpt = catalog.reports.find(r => String(r.id) === id); if (rpt) select(rpt); });
   const handleExport = async (format) => {
     if (!data || !active) return;
     try { const r = await api.post('/api/export/report', { report_name: active.name, data, format }, { responseType: 'blob' }); const url = window.URL.createObjectURL(new Blob([r.data])); const a = document.createElement('a'); a.href = url; a.download = `${active.name.replace(/\s+/g, '_')}.${format === 'excel' ? 'xlsx' : 'pdf'}`; a.click(); toast.success('Exported'); } catch { toast.error('Export failed'); }
@@ -115,6 +119,7 @@ const FDBGReportsPage = () => {
         config={[{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />}
 
       {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>
+        : registerView(data) ? <SectionReportView key={JSON.stringify(data.period) + active.id} view={registerView(data)} data={data} prefix="fdbg" showExport={false} />
         : data?.report_contract === 'source-positions-v165' ? <SourcePositionReport data={data} /> : data ? (
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
           <div style={{ padding: '16px' }}>{Object.entries(data).filter(([k]) => k !== 'report_name').map(([k, v]) => <Section key={k} title={k} data={v} />)}</div>

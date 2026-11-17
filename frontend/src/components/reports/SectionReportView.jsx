@@ -101,7 +101,7 @@ const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data 
       {action && action(row, data, `${prefix}-mcard-${name}-${i}-action`)}
     </article>; })}
     <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, rows, summary) !== '').map(c => <div key={c.key} className="min-w-0">
-      <dt className="text-[10px] uppercase tracking-wide text-slate-500">Total {c.label}</dt>
+      <dt className="text-[10px] uppercase tracking-wide text-slate-500">{/^total\b/i.test(c.label) ? c.label : `Total ${c.label}`}</dt>
       <dd className="text-sm font-bold tabular-nums">{footerText(c, rows, summary)}</dd></div>)}</dl>
   </div>;
 };

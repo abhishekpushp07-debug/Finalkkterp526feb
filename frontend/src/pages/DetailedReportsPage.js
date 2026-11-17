@@ -24,6 +24,7 @@ import PeriodDropdown from '../components/PeriodDropdown';
 import { SourcePositionReport, SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
+import { useOpenParam } from '../hooks/useOpenParam';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -778,6 +779,7 @@ const DetailedReportsPage = () => {
   };
 
   const handleApply = () => loadCards(activeRpt, 1);
+  useOpenParam(catalog, id => { const rpt = (catalog.reports || []).find(r => r.id === id); if (rpt) openReport(rpt); });
 
   if (!catalog) return (
     <div style={{ display:'flex',justifyContent:'center',padding:'60px 0' }}>
@@ -792,7 +794,7 @@ const DetailedReportsPage = () => {
     const Icon = meta.icon;
 
     return (
-      <ReportShell inset title={activeRpt.name} subtitle={activeRpt.description} palette={pal} breadcrumbs={['Reports', 'Detailed Reports']} icon={Icon}
+      <ReportShell inset wide={Boolean(sourceReport)} title={activeRpt.name} subtitle={activeRpt.description} palette={pal} breadcrumbs={['Reports', 'Detailed Reports']} icon={Icon}
         onBack={()=>{setActiveRpt(null);setCards([]);setSummary(null);}}
         actions={summary && !sourceReport && [
                   { label:'Count',          val: summary.count?.toLocaleString('en-IN'), show:true },

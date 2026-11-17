@@ -37,8 +37,9 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
         add(payable, "loan_interest_accrued_not_due", row["accrued_not_due"], row, loan_no=row.get("loan_no"))
         add(receivable, "prepaid_loan_interest", row["prepaid_interest"], row, loan_no=row.get("loan_no"))
     for row in receipts["sections"]["positions"]:
-        add(receivable, "earned_receipt_recoverables", row["earned_receivable"], row)
-        add(deferred, "deferred_retention_claim", row["deferred_retention"], row)
+        ref = " · ".join(x for x in (row.get("receipt_no"), row.get("ra_bill_no")) if x)
+        add(receivable, "earned_receipt_recoverables", row["earned_receivable"], row, reference=ref)
+        add(deferred, "deferred_retention_claim", row["deferred_retention"], row, reference=ref)
     # P2 belongs to its original Office/site source, not today's counterparty master.
     q = scoped(user, site_ids)
     selected = q.pop("site_id", None)
@@ -75,7 +76,7 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
     sites = await lookup(user, "sites", [r.get("site_id") for r in every])
     for r in every:
         r["family_label"] = FAMILY_LABELS.get(r["family"], r["family"].replace("_", " ").capitalize())
-        r["name"] = r.get("party") or r.get("staff") or parties.get(r.get("party_id"), {}).get("name") or r.get("loan_no") or ""
+        r["name"] = r.get("party") or r.get("staff") or parties.get(r.get("party_id"), {}).get("name") or r.get("loan_no") or r.get("reference") or ""
         r["site"] = sites.get(r.get("site_id"), {}).get("name") or ""
     sections = {"missing_history": missing}
     summary = {"missing_history_count": len(missing)}

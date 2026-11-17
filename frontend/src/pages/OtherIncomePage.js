@@ -204,7 +204,7 @@ const OtherIncomeReports = ({ onBack, sites }) => {
     try {
       const r = await api.get(rpt.endpoint, { params });
       setData(r.data);
-    } catch { toast.error('Failed'); }
+    } catch (e) { toast.error(e.response?.data?.detail || `${rpt.name} could not be loaded`); }
     finally { setLoading(false); }
   }, [siteFilter, dateFrom, dateTo]);
 

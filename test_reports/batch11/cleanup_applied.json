@@ -1,0 +1,65 @@
+{
+ "applied_at": "2026-11-17T20:59:33.121605+00:00",
+ "window": [
+  "2026-11-17T19:34:15",
+  "2026-11-17T19:40:04"
+ ],
+ "deleted": {
+  "audit_logs": 78,
+  "bank_accounts": 1,
+  "bill_withholding_remittances": 1,
+  "bills": 3,
+  "business_commands": 41,
+  "daily_summary": 26,
+  "govt_receipt_events": 6,
+  "govt_receipts": 9,
+  "opening_balances": 1,
+  "other_income": 4,
+  "parties": 2,
+  "payments": 2,
+  "verification_audit": 4
+ },
+ "restored": [
+  "number_series:6ae1cb2649d70bc65462b706",
+  "number_series:6ae1cb4649d70bc65462b726",
+  "number_series:6ae1bfaa383ad9ee83118167",
+  "number_series:6ae1bfcd383ad9ee83118173"
+ ],
+ "rebuilt_days": [
+  {
+   "date": "2026-11-02",
+   "bills": 0,
+   "payments": 0
+  },
+  {
+   "date": "2026-11-11",
+   "bills": 0,
+   "payments": 0
+  }
+ ],
+ "counts_before": {
+  "govt_receipts": 13,
+  "govt_receipt_events": 9,
+  "other_income": 5,
+  "bills": 24,
+  "payments": 85,
+  "parties": 20,
+  "bank_accounts": 7,
+  "opening_balances": 23,
+  "audit_logs": 3296,
+  "business_commands": 589
+ },
+ "counts_after": {
+  "govt_receipts": 4,
+  "govt_receipt_events": 3,
+  "other_income": 1,
+  "bills": 21,
+  "payments": 83,
+  "parties": 18,
+  "bank_accounts": 6,
+  "opening_balances": 22,
+  "audit_logs": 3218,
+  "business_commands": 548
+ },
+ "backup": "/app/.cleanup-snapshots/batch11_pre_cleanup.json"
+}

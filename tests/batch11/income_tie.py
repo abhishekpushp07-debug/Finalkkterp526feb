@@ -319,6 +319,9 @@ def journey_checks(api):
     adv = [r['amount'] for r in sec(rec, 'receivables') if r['family'] == 'supplier_unapplied_advance' and r['party_id'] == IDS['gst']]
     check('J F12 GST supplier advance', adv, [3200])
     check('J F12 R1/R2 recoverables', {r['source_id']: r['amount'] for r in sec(rec, 'receivables') if r['source_id'] in (IDS['r1'], IDS['r2'])}, {IDS['r1']: 1800, IDS['r2']: 1500})
+    check('J F12 R1/R2 rows name the receipt', {r['source_id']: r['name'] for r in sec(rec, 'receivables') if r['source_id'] in (IDS['r1'], IDS['r2'])},
+          {IDS['r1']: 'REC00005/2026-27 · RA-B11-01', IDS['r2']: 'REC00006/2026-27 · RA-B11-02'})
+    check('J D08 cash mode label', 'Cash' in {r['mode'] for r in sec(d, 'by_mode')}, True)
     book = api.ok('J bank book', '/api/reports/bank-book')
     check('J B11 bank closing', next((b['closing_balance'] for b in book.get('banks', []) if b.get('bank_id') == IDS['bank']), None), 123400.25)
     check('J Factory Cash unchanged (other income cash has no wallet)', J['factory_after'], J['factory_before'])

@@ -249,7 +249,7 @@ async def sources_for_loans(loans):
              ("loan_schedule_v2", "schedules", "period_start_date")]
     def read(collection, key, field):
         projection = {"_id": 0, "id": 1, "loan_id": 1, field: 1}
-        for name in {"draws": ["amount"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id", "event_type", "reverses_payment_id", "created_at"],
+        for name in {"draws": ["amount", "event_type"], "payments": ["amount_total", "allocation_principal", "allocation_interest", "linked_schedule_id", "event_type", "reverses_payment_id", "created_at"],
                      "rates": ["interest_rate"], "overrides": ["amount", "schedule_id"], "schedules": ["period_end_date"]}[key]:
             projection[name] = 1
         return db[collection].find(query, projection).sort([(field, 1), ("id", 1)]).limit(MAX_EVENTS + 1).to_list(MAX_EVENTS + 1)

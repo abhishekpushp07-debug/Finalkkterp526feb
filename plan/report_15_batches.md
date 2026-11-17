@@ -42,6 +42,8 @@ Site cards, ledger drawers and native input screens are UI acceptance surfaces l
 
 **Batch2 checkpoint 2026-11-13 (iter197–198):** Current Status popups + Suppliers step verified on FU1750 (Q01, L01, V37, V39, V40, Q14, Q03, V48 + supplier families of V41/L06/F11). Next: Sites (Q06, E02) → Materials (Q08, N04, N05, I23) → Staff (Q11, Q13, remaining V41/L06/F11 families).
 
+**Batch10 DONE 2026-11-17 (iter213–214). Batch11 DONE 2026-11-17 (F04 F09 F12 D03 D08; tie 4395/0, iter215; test journey removed). Next: Batch12.**
+
 ## Batch1 sequence
 **Checkpoint 2026-11-12 (iterations195–196):** `/ledgers` screen verified for all 5 party types (supplier, labour contractor, subcontractor, staff, lender) with native journeys, reports, bank and access checks. **Still open to close Batch1:** the 4 assigned report IDs need their own evidence using the SAME existing fixtures (no new data): Q02 Supplier Transactions, V38 Party Ledger, Q12 Party Transactions, S03 Staff Salary Ledger. Then Batch2.
 **Latest execution checkpoint 2026-10-28, iteration194:** existing `/ledgers` supplier financial regression plus labour_contractor/subcontractor native/UI journeys verified within recorded fixture scope:71 unique pytest cases,291 UI observations, actual source entry and fresh exports. See `test_reports/batch1/trade_ui194/final_matrix.json` and PRD latest section. This is NOT wholeBatch1, Q02/V38 or175 certification. Attachments remain INACTIVE/unconfigured. **Next: staff, lender, remaining applicable individual-party modes**, then the user's compiled-total priority. All financial fixtures190–193 are CLOSED; do not replay successful writes. The original planning-only notes above are historical.

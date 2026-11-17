@@ -21,7 +21,8 @@ async def loan_report(user, start=None, end=None, site_ids=None, loan_ids=None, 
     positions, schedules, payments, draws, missing = [], [], [], [], []
     for loan in loans:
         events = sources[loan["id"]]
-        row = {"source_id": loan["id"], "source_type": "loan", "loan_no": loan.get("loan_no", ""), "lender_party_id": loan.get("lender_party_id"),
+        row = {"source_id": loan["id"], "source_type": "loan", "loan_no": loan.get("loan_no", ""), "loan_name": loan.get("loan_name", ""),
+            "lender": loan.get("lender_name", ""), "lender_party_id": loan.get("lender_party_id"),
             "site_id": loan.get("site_id"), "approved_principal": money(loan["principal_amount"]), "start_date": loan["start_date"]}
         fields = ("principal_outstanding", "interest_accrued_total", "interest_accrued_unpaid", "interest_due_unpaid", "prepaid_interest", "interest_earned_covered")
         try:
@@ -54,10 +55,20 @@ async def loan_report(user, start=None, end=None, site_ids=None, loan_ids=None, 
         row["period_prior_interest_introduced"] = money(sum(e["amount"] for e in loan.get("interest_openings", []) if e["kind"] == "loan_interest_due" and inside(e["effective_date"], start, end)))
         row["period_opening_credit_introduced"] = money(sum(e["amount"] for e in loan.get("interest_openings", []) if e["kind"] == "loan_interest_credit" and inside(e["effective_date"], start, end)))
         positions.append(row)
-        payments.extend({"source_id": loan["id"], "source_type": "loan", **p} for p in period_pay)
-        draws.extend({"source_id": loan["id"], "source_type": "loan", **p} for p in events["draws"] if inside(p["date"], start, end))
+        label = {"loan_no": row["loan_no"], "loan_name": row["loan_name"], "lender": row["lender"], "site_id": row["site_id"]}
+        payments.extend({"source_id": loan["id"], "source_type": "loan", **label, **p,
+            "entry": {"payment_reversal": "reversal", "interest_refund": "refund"}.get(p.get("event_type"), "payment")} for p in period_pay)
+        draws.extend({"source_id": loan["id"], "source_type": "loan", **label, **p, "entry": "reversal" if p.get("amount", 0) < 0 else "drawdown"}
+            for p in events["draws"] if inside(p["date"], start, end))
         if len(schedules) > 10000:
             raise HTTPException(409, "Loan schedule report exceeds the complete batch; narrow the loan/date filters")
+    from register_reports import lookup
+    sites = await lookup(user, "sites", [r.get("site_id") for r in positions])
+    for r in positions + payments + draws:
+        r["site"] = sites.get(r.get("site_id"), {}).get("name") or ""
+    order = lambda r: (r["date"], r["loan_no"], r.get("created_at") or "", r.get("id") or "")  # noqa: E731
+    payments.sort(key=order)
+    draws.sort(key=order)
     keys = ("opening_principal", "principal_outstanding", "period_draws", "period_opening_introduced", "period_prior_interest_introduced", "period_opening_credit_introduced", "period_principal_paid", "period_interest_paid", "period_cash_paid",
         "period_interest_accrued", "interest_accrued_unpaid", "interest_due_unpaid", "accrued_not_due", "prepaid_interest")
     return report("Loan Source Positions", start, end, {**{f"verified_{k}": known_sum(positions, k) for k in keys}, "missing_history_count": len(missing)},

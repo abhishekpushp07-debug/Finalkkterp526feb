@@ -113,11 +113,8 @@ async def report_party_outstanding(party_type: Optional[str] = None, from_date: 
 
 @router.get("/reports/bank-book")
 async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    from bank_ledger import bank_book
-    if current_report_sites():
-        from bank_ledger import _compute_bank_book
-        return await _compute_bank_book(user["company_id"], bank_account_id, from_date, to_date, site_ids=current_report_sites())
-    return await bank_book(user["company_id"], bank_account_id, from_date, to_date)
+    from bank_book_report import bank_book_report
+    return await bank_book_report(user["company_id"], bank_account_id, from_date or None, to_date or None, site_ids=current_report_sites() or None)
 
 @router.get("/reports/checking-summary")
 async def report_checking_summary(user: dict = Depends(get_current_user)):

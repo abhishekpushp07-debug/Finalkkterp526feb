@@ -390,7 +390,8 @@ async def bank_reconciliation(period: str = "fy", from_date: str = None, to_date
         rows = [{"bank_name": row["bank_name"], "opening_movements": row["opening_balance"],
                  "credits": row["total_credit"], "debits": row["total_debit"],
                  "net_movements": row["closing_balance"]} for row in movement["banks"]]
-        return {"report_name": "Site Bank Movements", "basis": movement["basis"],
+        return {"report_name": "Site Bank Movements", "basis": "Bank entries allocated to your sites only; company bank opening and other sites are excluded.",
+                "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
                 "sections": {"by_bank": rows, "summary": {"net_movements": movement["total_balance"]},
                              "note": "Assigned-site movements only; company bank balance and opening excluded."}}
     from bank_ledger import bank_book

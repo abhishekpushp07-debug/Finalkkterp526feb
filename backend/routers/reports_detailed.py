@@ -573,6 +573,10 @@ async def detailed_fd_bg(
         basis="Funded assets and guarantee exposure remain separate, never added as one financial balance.",
         positions=[row for result in reports for row in result["sections"]["positions"]],
         period_events=[row for result in reports for key in ("period_charges", "period_cash_movements") for row in result["sections"][key]],
+        fd_positions=[row for result in reports for row in result["sections"]["positions"] if row["source_type"] == "fd"],
+        bg_positions=[row for result in reports for row in result["sections"]["positions"] if row["source_type"] == "bg"],
+        period_cash_movements=[row for result in reports for row in result["sections"]["period_cash_movements"]],
+        period_charges=[row for result in reports for row in result["sections"]["period_charges"]],
         missing_history=[row for result in reports for row in result["sections"]["missing_history"]])
     return detailed(payload, page, limit)
 

@@ -22,13 +22,15 @@ import { SourcePositionReport } from '../components/reports/SourcePositionReport
 import { StaffSalaryAdvanceResult } from '../components/reports/StaffSalaryAdvanceResult';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
+import { FinanceReportsSection } from '../components/reports/FinanceReportsSection';
+import { useOpenParam } from '../hooks/useOpenParam';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 
 const SourceReportLinks = () => {
   const { hasPermission } = useAuth();
-  return <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5" data-testid="source-report-links">{[['loan-interest','loan_interest','Earned loan interest'],['bank-book','bank_book','Company bank book'],['site-cost','site_cost','Purchase & fuel allocation']].filter(([,key]) => hasPermission(`reports.${key}.view`)).map(([path, key, title]) => <Link key={key} data-testid={`open-source-report-${path}`} to={`/reports/${path}`} className="flex items-center justify-between gap-3 border-y p-4 text-sm font-semibold text-teal-800 hover:bg-teal-50 transition-colors">{title}<ChevronRight size={16} /></Link>)}</div>;
+  return <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-5" data-testid="source-report-links">{[['site-cost','site_cost','Purchase & fuel allocation']].filter(([,key]) => hasPermission(`reports.${key}.view`)).map(([path, key, title]) => <Link key={key} data-testid={`open-source-report-${path}`} to={`/reports/${path}`} className="flex items-center justify-between gap-3 border-y p-4 text-sm font-semibold text-teal-800 hover:bg-teal-50 transition-colors">{title}<ChevronRight size={16} /></Link>)}</div>;
 };
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
@@ -146,6 +148,12 @@ const SimpleReportsPage = () => {
     const fresh = {...filters, site_ids: [], supplier_ids: [], party_ids: [], item_ids: [], party_type: [], payment_types: [], bank_ids: [], checked: 'all'};
     setSection(sec); setReport(rpt); setFilters(fresh); loadReport(rpt, fresh);
   };
+  useOpenParam(catalog, id => {
+    const [sid, rid] = id.split('/');
+    const sec = catalog.sections.find(s => s.id === sid);
+    const rpt = sec?.reports.find(r => r.id === rid);
+    if (rpt) openReport(sec, rpt);
+  });
 
   const handleExport = async (format) => {
     if (!reportData || !report) return;
@@ -427,10 +435,11 @@ const SimpleReportsPage = () => {
   }
 
   // ── Home ──
-  if (!catalog) return <div><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
+  if (!catalog) return <div><FinanceReportsSection /><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
 
   return (
     <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
+      <FinanceReportsSection />
       <SourceReportLinks />
       {/* Header */}
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">

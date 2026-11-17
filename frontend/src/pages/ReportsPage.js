@@ -4,6 +4,7 @@ import { SupplierReportResult } from '../components/reports/SupplierReportResult
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useSite } from '../context/SiteContext';
+import { useSearchParams } from 'react-router-dom';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
 import { formatReportMoney } from '../services/reportMoney';
 import { usePartyTypes } from '../hooks/useMasterTypes';
@@ -34,7 +35,8 @@ const REPORT_SECTIONS = [
 
 const ReportsPage = () => {
   const { sites } = useSite();
-  const [activeReport, setActiveReport] = useState('dues-summary');
+  const [params] = useSearchParams();
+  const [activeReport, setActiveReport] = useState(() => (REPORT_SECTIONS.some(s => s.id === params.get('open')) ? params.get('open') : 'dues-summary'));
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({ site_id: '', party_type: '', from_date: '', to_date: '' });
@@ -233,39 +235,6 @@ const ReportsPage = () => {
     );
   };
 
-  const renderBankBook = () => {
-    const banks = data?.banks || data?.data;
-    if (!banks) return null;
-    if (!banks.length) return <div className="glass-card p-12 text-center" data-testid="bank-book-empty"><p className="text-slate-500">No bank accounts in this scope</p></div>;
-    return (
-      <div className="space-y-4" data-testid="bank-book-report">
-        {banks.map(bank => (
-          <div key={bank.bank_id} className="glass-card p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-4">{bank.bank_name}{bank.account_no ? ` - A/C ...${bank.account_no.slice(-4)}` : ''}</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-3 bg-slate-50 rounded-lg text-center">
-                <p className="text-xs text-slate-500">Opening</p>
-                <p className="text-lg font-bold text-slate-700">{formatCurrency(bank.opening_balance)}</p>
-              </div>
-              <div className="p-3 bg-emerald-50 rounded-lg text-center">
-                <p className="text-xs text-slate-500">Credits</p>
-                <p className="text-lg font-bold text-emerald-600">{formatCurrency(bank.total_credit ?? bank.total_credits)}</p>
-              </div>
-              <div className="p-3 bg-red-50 rounded-lg text-center">
-                <p className="text-xs text-slate-500">Debits</p>
-                <p className="text-lg font-bold text-red-600">{formatCurrency(bank.total_debit ?? bank.total_debits)}</p>
-              </div>
-              <div className="p-3 bg-sky-50 rounded-lg text-center border-2 border-sky-200">
-                <p className="text-xs text-slate-500">Closing</p>
-                <p className="text-lg font-bold text-sky-700">{formatCurrency(bank.closing_balance)}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   const renderCheckingSummary = () => {
     const modules = (data?.modules || data?.data || []).map(m => ({ ...m, check_rate: m.check_rate ?? (m.total ? Math.round((m.checked * 100) / m.total) : 0) }));
     if (!modules.length) return null;
@@ -343,7 +312,6 @@ const ReportsPage = () => {
         </div>
       );
       case 'party-outstanding': return renderPartyOutstanding();
-      case 'bank-book': return renderBankBook();
       case 'checking-summary': return renderCheckingSummary();
       default: return null;
     }

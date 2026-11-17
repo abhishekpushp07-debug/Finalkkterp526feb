@@ -7,6 +7,7 @@ import { SupplierReportResult } from '../components/reports/SupplierReportResult
 import { SourcePositionReport, downloadSourceReport } from '../components/reports/SourcePositionReport';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
+import { useOpenParam } from '../hooks/useOpenParam';
 import {
   IndianRupee, Package, Building2, Users, ClipboardCheck,
   ChevronRight, ChevronDown, Download, Filter, ArrowLeft,
@@ -263,6 +264,12 @@ const ReportsCenterPage = () => {
     setActiveReport(report);
     if (!needsParty(report) || partyId) loadReport(report);
   };
+  useOpenParam(catalog, id => {
+    const [sid, rid] = id.split('/');
+    const sec = catalog.sections?.find(s => s.id === sid);
+    const rpt = sec?.reports.find(r => String(r.id) === rid);
+    if (rpt) selectReport(sec, rpt);
+  });
 
   const goBack = () => {
     if (activeReport) { setActiveReport(null); setReportData(null); }
@@ -282,7 +289,7 @@ const ReportsCenterPage = () => {
     return (
       <div className="space-y-4" data-testid="report-detail-view">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <button onClick={goBack} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="report-back-btn">
               <ArrowLeft className="w-5 h-5 text-slate-600" />

@@ -1,0 +1,40 @@
+{
+  "summary": "Batch 11 FRONTEND-only, read-only UI test (no business data created/edited/deleted). Owner FU1750/9017532522: D03 Govt Receipts, D08 Other Income (Detailed Reports), F04/F09/F12 (Reports Center > Financial), Other Income page 3 replaced report cards. Site A viewer 9017532602: Other Income Ledger + D08 scope. Responsive 1920x800 + 390x844. Every requested flow works; all figures tie; no page errors; all 14 Excel/PDF exports downloaded with a 'Report exported' toast. One expected value in the brief is wrong (Site A viewer from 2026-10-20 is 2,500.75, not 2,650.75; 2,650.75 is the Site A all-history total). Only minor UX/design notes.",
+  "verified": {
+    "D03": "Default FY cash tile ₹1,46,170.00. Custom 2026-10-20→today (Custom Range + Apply Filters): cash ₹1,45,200.00, receipts 4, reversed 1. Positions: REC00001 (old receipt still open, cash in period 0, GST 20), REC00005 RA-B11-01 Site A open cash 97,700 GST to recover 1,800; REC00006 RA-B11-02 Site B open cash 47,500 retention due 1,500; REC00007 RA-B11-03 Site A status reversed. Footer cash 1,45,200 = tile. Period movements: 9 rows; the 2 reversal rows (B11-R3-REV -20,000 and B11-GST-WO-REV -800) have a rose background and red minus cells. Clicking a positions row opens /receipts/<id> in a NEW tab while the main tab stays on /reports/detailed. Excel/PDF download Government_Receipt_Positions.xlsx/.pdf.",
+    "D08": "FY: ₹5,601.00 / 5 entries. 2026-10-20→today, all sites: total ₹5,451.00, cash ₹2,250.75, bank ₹3,200.25, 4 entries OI00003..OI00006; entries footer equals the tiles. Income Source = Rental Income narrows to OI00004 ₹2,500.00 (1 entry). by_source / by_site / by_mode / monthly totals all add up. Exports OK.",
+    "F04_F09_F12": "register-report-view renders for all three. F04 cash ₹1,46,170.00 (FY), 4 positions, 13 movements. F09 has 14 rows in register-table-purchase_documents (BILL00024 GST 900, BILL00022 GST 1,800; GST on purchases ₹2,700). F12 receivables list shows Govt recoverables 1,800 (Site A, REC00005) and 1,500 (Site B, REC00006), the B11 TEST GST Supplier advance ₹3,200.00 and Govt recoverables tile ₹3,320.00. Exports OK for all three.",
+    "OtherIncome_replaced": "income-reports-btn shows 3 cards. Each one opens other-income-report-view. All history = ₹5,601.00 / 5 entries; From 2026-10-20 + Apply = ₹5,451.00 / 4 entries on card 1, 2 and 3. The Back button brings back all 3 cards. Source-wise Excel/PDF OK. Ledger footer equals the tiles.",
+    "Site_scope": "Site A viewer: Ledger shows only Site A entries. All history = ₹2,650.75 (OI00002 150 + OI00003 1,500 + OI00005 1,000.75). From 2026-10-20 = ₹2,500.75 (2 entries), and D08 for the same window also = ₹2,500.75, so the two screens agree.",
+    "Responsive": "At 390x844, D03, D08, F04 and Other Income Source-wise have scrollWidth 390 with no overflowing elements. Tables render as prefix-mobile-<table> cards with a prefix-mobile-total-<table> card and no <table>. Reversal cards are rose with a left border. Tapping a mobile card opens /receipts/<id> in a new tab. At 1920x800, scrollWidth is 1920."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Detailed Reports (D03/D08) at 1920px", "issues": ["The ReportShell content is held to about 810px wide on a 1920 screen, so the 15-column positions and 11-column entries tables scroll sideways inside the card. The Total/Source columns are cut off, while the Reports Center F04 uses the full width. Consider widening the shell for SectionReportView reports."]},
+      {"screen": "Mobile total card (all SectionReportView)", "issues": ["The money column labelled 'Total' produces the label 'Total Total' (e.g. other-income-mobile-total-by_source). Rename the column to 'Amount' or skip the prefix when the label is already 'Total'."]},
+      {"screen": "Other Income report filters", "issues": ["other-income-report-from/to use the browser's native date picker instead of the shadcn calendar.", "Date and site filters carry over when you go Back and open another card, so card 2 opened already filtered from 2026-10-20. This may be intentional, but it can surprise users."]},
+      {"screen": "by_mode table (D08 / Other Income)", "issues": ["Mode labels are inconsistent: 'cash' is lowercase next to bank names like 'B11 TEST Bank - 0001'. The Parts count (5) differs from Entries (4) because of a split entry, which is correct but needs a hint."]},
+      {"screen": "F12 receivables", "issues": ["The 'Party / staff / loan' cell for Govt receipt recoverable rows shows '—'. Showing the receipt no. or RA bill would make them identifiable."]},
+      {"screen": "Reports Center header on mobile (F04)", "issues": ["The title 'Govt Receipts Analysis' wraps into 3 lines because the Excel/PDF buttons sit next to it at 390px. Stacking the buttons below the title would read better."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: correct the brief/tie expectation. The Site A viewer total from 2026-10-20 is ₹2,500.75; ₹2,650.75 is the Site A all-history total. The UI is correct.",
+    "Optional polish: widen the Detailed Reports shell for elite tables at desktop, fix the 'Total Total' mobile label, capitalise the 'cash' mode label, and show a receipt ref in F12 govt recoverable rows."
+  ],
+  "critical_code_review_comments": [
+    "SectionReportView: the footer for the first table falls back to summary only when there is no bridge; fine. The useWide matchMedia switch mounts only one layout at a time (good for testids).",
+    "OtherIncomePage OtherIncomeReports: loadReport catch shows a generic 'Failed' toast; use a message that says what failed.",
+    "Other income entry rows are not linked to their source (no tableLinks in incomeView), unlike receipts. Consider linking them to the /other-income entry for consistency."
+  ],
+  "updated_files": ["/app/test_reports/iteration_215.json"],
+  "success_rate": {"backend": "not tested (frontend only per request)", "frontend": "100% of requested flows (6/6 feature groups)"},
+  "seed_data_creation": "None. Read-only UI testing; no entries created, edited or deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Batch 11 UI verified on the static build. D03 custom period via detailed-filter-period trigger > 'Custom Range' > first input[type=date] > 'Apply Range' > detailed-filter-apply. D08 income-source filter: the MultiSelect button next to the 'Income Source' label. Numbers: D03 window 10-20→today cash 1,45,200 (FY 1,46,170); D08 window 5,451 (FY/all 5,601); Site A viewer window 2,500.75 / all 2,650.75. B11 TEST entries are still present (main agent will remove them)."
+}

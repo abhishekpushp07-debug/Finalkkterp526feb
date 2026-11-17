@@ -8,7 +8,6 @@ from deps import db, get_current_user
 from transaction_queries import site_scope, assert_site_access
 from loan_positions import sources_for_loans, calculate_position
 from loan_calculations import rounded
-from bank_ledger import bank_book
 from report_logic_canonical.oracle import canonical_bills
 
 router = APIRouter(prefix="/api/source-reports", tags=["Canonical source reports"])
@@ -89,7 +88,8 @@ async def interest(from_date: date, to_date: date, loan_id: Optional[str] = None
 async def bank_report(bank_account_id: str, from_date: date, to_date: date, user=Depends(get_current_user)):
     start, end = period(from_date, to_date)
     if not await db.bank_accounts.find_one({"id": bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1}): raise HTTPException(404, "Bank not found")
-    result = await bank_book(user["company_id"], bank_account_id, start, end)
+    from bank_book_report import bank_book_report
+    result = await bank_book_report(user["company_id"], bank_account_id, start, end)
     return {**result, "from_date": start, "to_date": end, "scope": "Company bank cash, not site allocated"}
 
 

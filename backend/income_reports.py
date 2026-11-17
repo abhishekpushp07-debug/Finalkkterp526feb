@@ -48,9 +48,9 @@ async def other_income_report(user, start=None, end=None, site_ids=None, **filte
     by_mode = defaultdict(list)
     for r in rows:
         if r["cash_amount"]:
-            by_mode["cash"].append({"amount": r["cash_amount"]})
+            by_mode["Cash"].append({"amount": r["cash_amount"]})
         if r["bank_amount"]:
-            by_mode[r["bank_account"] or "bank"].append({"amount": r["bank_amount"]})
+            by_mode[r["bank_account"] or "Bank"].append({"amount": r["bank_amount"]})
     return report("Other Income Register", start, end, summary, basis=BASIS, entries=rows, by_source=by_source,
                   by_site=grouped(rows, "site_id", "site", extra=income_split),
                   by_mode=sorted([{"mode": k, "count": len(v), "amount": total(v)} for k, v in by_mode.items()], key=lambda r: -r["amount"]),

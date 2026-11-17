@@ -36,24 +36,8 @@ async def source_totals(collection, cid, banks, date_field, amount_field, direct
     return collection, direction, results
 
 
-async def bank_book(company_id, bank_account_id=None, date_from=None, date_to=None):
-    from bank_read_cache import cached_bank_book
-    return await cached_bank_book(
-        company_id, bank_account_id, date_from, date_to,
-        lambda: _compute_bank_book(company_id, bank_account_id, date_from, date_to),
-    )
-
-
-async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, date_to=None, *, site_ids=None):
-    query = {"company_id": company_id}
-    if bank_account_id:
-        query["id"] = bank_account_id
-    banks = await db.bank_accounts.find(query, {"_id": 0}).to_list(None)
-    ids = [bank["id"] for bank in banks]
-    if not ids:
-        return {"banks": [], "total_balance": 0,
-                "basis": "site_allocated_movements_not_bank_balance" if site_ids else "posted_bank_cash",
-                "site_ids": site_ids or [], "excludes": ["company_bank_opening", "other_sites", "unallocated_sources"] if site_ids else []}
+def bank_specs(company_id, site_ids=None):
+    """Every posted bank-cash source: (collection, date field, amount field, direction, filters, stages)."""
     # A BG charge belongs to its explicitly linked issuing FD bank unless an
     # explicit bank_account_id is present on the charge itself.
     bg_bank = [
@@ -81,6 +65,28 @@ async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, d
         specs = [(collection, field, amount, direction, filters,
                   reader[collection].prefix() + stages)
                  for collection, field, amount, direction, filters, stages in specs]
+    return specs
+
+
+async def bank_book(company_id, bank_account_id=None, date_from=None, date_to=None):
+    from bank_read_cache import cached_bank_book
+    return await cached_bank_book(
+        company_id, bank_account_id, date_from, date_to,
+        lambda: _compute_bank_book(company_id, bank_account_id, date_from, date_to),
+    )
+
+
+async def _compute_bank_book(company_id, bank_account_id=None, date_from=None, date_to=None, *, site_ids=None):
+    query = {"company_id": company_id}
+    if bank_account_id:
+        query["id"] = bank_account_id
+    banks = await db.bank_accounts.find(query, {"_id": 0}).to_list(None)
+    ids = [bank["id"] for bank in banks]
+    if not ids:
+        return {"banks": [], "total_balance": 0,
+                "basis": "site_allocated_movements_not_bank_balance" if site_ids else "posted_bank_cash",
+                "site_ids": site_ids or [], "excludes": ["company_bank_opening", "other_sites", "unallocated_sources"] if site_ids else []}
+    specs = bank_specs(company_id, site_ids)
     grouped = await asyncio.gather(*[
         source_totals(collection, company_id, ids, field, amount, direction, date_from, date_to,
                       filters=filters, stages=stages)

@@ -1,0 +1,1605 @@
+{
+ "company": "FU1750",
+ "started_at": "2026-11-17T21:12:14.072663+00:00",
+ "pre_counts": {
+  "bank_accounts": 6,
+  "opening_balances": 22,
+  "parties": 18,
+  "loans_v2": 3,
+  "loan_disbursements_v2": 6,
+  "loan_payments_v2": 11,
+  "loan_schedule_v2": 48,
+  "payments": 83,
+  "fd_master": 1,
+  "fd_cash_movements": 3,
+  "fd_income": 3,
+  "bg_master": 1,
+  "bg_charges": 0,
+  "bg_lien_events": 1,
+  "expenses": 1,
+  "other_income": 1,
+  "audit_logs": 3226,
+  "business_commands": 548
+ },
+ "factory_before": 625.8,
+ "ids": {
+  "bank": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+  "bank_opening": "68caf4ed-b8e4-42c9-b0a0-077e3dba924f",
+  "lender": "9297bd0a-9fba-4a59-9aab-eedbdc13cee5",
+  "l1": "ff71c827-af28-4eae-a933-d26b926e1e12",
+  "d1": "b6422d18-b6bc-4b8b-bc59-423b8448db1c",
+  "fd1": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+  "fd2": "3ed7ea77-bb0e-4f8d-8f53-e49ec30667eb",
+  "bg1": "42559b62-4d34-4518-8518-5a0ac843b1ca",
+  "l2": "c1dce03c-de47-4d38-ae85-611ff2fafbca",
+  "d3": "e59e9352-b744-49e5-ba50-e248ac5e0f63",
+  "bg2": "0719276e-3a6c-4245-9a44-487f33e4f213",
+  "d2": "786ba119-789c-43bb-a770-b58827c34513",
+  "fd3": "6ee77a21-cd4d-4f7f-8c4a-c1a429e91120",
+  "p1": "b10717fe-89c8-4648-bfcf-4bd58ae0426e",
+  "p4": "4f252045-6d02-4d06-ac2c-0ec085fa7969",
+  "r1_move": "c4cadb89-250b-451b-876c-16986f02e8be",
+  "p2": "b1c771e4-814b-41f3-8f00-7b790f353ec2",
+  "p3": "01512f22-d757-416e-a6b6-1bfd5f34b984"
+ },
+ "operations": {
+  "bank": {
+   "op_key": "bank",
+   "method": "POST",
+   "path": "/api/bank-accounts",
+   "request": {
+    "bank_name": "B12 TEST Bank",
+    "account_name": "B12 TEST Finance",
+    "account_no": "175120001",
+    "ifsc_code": "SBIN0001752",
+    "opening_balance": 0,
+    "opening_balance_date": "2026-10-20"
+   },
+   "payload_hash": "46927f626a7527c5b696f72e693078d99810e35533b23e7586058474d2b2127d",
+   "idempotency_key": "b733daa8ce8f6873cd7c31363fd86896342bb3e130e6cd5783d052b88c471cc7",
+   "attempts": [
+    "2026-11-17T21:12:23.699012+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bank account created",
+    "account": {
+     "id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bank_name": "B12 TEST Bank",
+     "account_name": "B12 TEST Finance",
+     "account_no": "175120001",
+     "ifsc_code": "SBIN0001752",
+     "branch": null,
+     "opening_balance": 0.0,
+     "opening_balance_date": "2026-10-20",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:23.756613+00:00",
+     "updated_at": "2026-11-17T21:12:23.756623+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:23.807398+00:00"
+  },
+  "bank_opening": {
+   "op_key": "bank_opening",
+   "method": "POST",
+   "path": "/api/opening-balances",
+   "request": {
+    "kind": "bank",
+    "entity_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "effective_date": "2026-10-20",
+    "amount": 200000,
+    "direction": "credit",
+    "reference": "B12 TEST bank opening",
+    "notes": "Isolated dated opening for the Batch12 journey"
+   },
+   "payload_hash": "3e816bf71384f5bb9bd35530773f3b00c879fabbd1f35a8c3fea18bdae17a5e5",
+   "idempotency_key": "1e5bad59c8d14301f168c1e680cb72ca528351b6324ec117cf2f9f0b20f0f66c",
+   "attempts": [
+    "2026-11-17T21:12:23.807783+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "bank",
+     "entity_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "site_id": null,
+     "effective_date": "2026-10-20",
+     "amount": 200000.0,
+     "direction": "credit",
+     "quantity": null,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B12 TEST bank opening",
+     "notes": "Isolated dated opening for the Batch12 journey",
+     "id": "68caf4ed-b8e4-42c9-b0a0-077e3dba924f",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B12 TEST Bank",
+     "status": "draft",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:23.881315+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:23.935409+00:00"
+  },
+  "bank_opening_post": {
+   "op_key": "bank_opening_post",
+   "method": "POST",
+   "path": "/api/opening-balances/68caf4ed-b8e4-42c9-b0a0-077e3dba924f/post",
+   "request": {
+    "confirmed": true
+   },
+   "payload_hash": "cdafc8c1296543876052269c079cb22816a40dff695b2608be2c662554381a6d",
+   "idempotency_key": "a5bf0efb86c007c4b95606529c60fcf35a8920d66c389cd2285560e5de6329cb",
+   "attempts": [
+    "2026-11-17T21:12:23.935844+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "bank",
+     "entity_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "site_id": null,
+     "effective_date": "2026-10-20",
+     "amount": 200000.0,
+     "direction": "credit",
+     "quantity": null,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B12 TEST bank opening",
+     "notes": "Isolated dated opening for the Batch12 journey",
+     "id": "68caf4ed-b8e4-42c9-b0a0-077e3dba924f",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B12 TEST Bank",
+     "status": "posted",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:23.881315+00:00",
+     "posted_at": "2026-11-17T21:12:24.013716+00:00",
+     "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "native_source_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.061253+00:00"
+  },
+  "party_lender": {
+   "op_key": "party_lender",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "lender",
+    "name": "B12 TEST Lender",
+    "code": "B12LNDR",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "5606dbc83782114e324c71fd8a553bc2d42d404acb14c9deac22ac46c3bb2c2a",
+   "idempotency_key": "69bd79ec2a9ff80afcdd3378de6870bfcad06a7cf1ef89ef73ff79f330805fa3",
+   "attempts": [
+    "2026-11-17T21:12:24.061797+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "9297bd0a-9fba-4a59-9aab-eedbdc13cee5",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "lender",
+     "name": "B12 TEST Lender",
+     "name_lower": "b12 test lender",
+     "code": "B12LNDR",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": null,
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:24.116742+00:00",
+     "updated_at": "2026-11-17T21:12:24.116751+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.167979+00:00"
+  },
+  "l1": {
+   "op_key": "l1",
+   "method": "POST",
+   "path": "/api/loans-v2",
+   "request": {
+    "lender_type": "PARTY",
+    "lender_party_id": "9297bd0a-9fba-4a59-9aab-eedbdc13cee5",
+    "loan_name": "B12 TEST L1",
+    "start_date": "2026-10-21",
+    "principal_amount": 100000,
+    "principal_basis": "drawdowns",
+    "interest_rate": 12,
+    "interest_frequency": "MONTHLY",
+    "repayment_type": "INTEREST_ONLY",
+    "day_count_convention": "ACTUAL/365",
+    "tenure_months": 12,
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "notes": "B12 TEST l1"
+   },
+   "payload_hash": "8a12936ed1a697f1a1280b7e75bf8caf062cc18157568d68d700c40b0254db70",
+   "idempotency_key": "a47c06da07f9f76ced5795b65feff85850cedfb17140edffc29234e8d8c665e1",
+   "attempts": [
+    "2026-11-17T21:12:24.171197+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan created",
+    "loan": {
+     "id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_no": "LOAN00004/2026-27",
+     "loan_name": "B12 TEST L1",
+     "lender_type": "PARTY",
+     "lender_bank_id": null,
+     "lender_party_id": "9297bd0a-9fba-4a59-9aab-eedbdc13cee5",
+     "lender_name": "B12 TEST Lender",
+     "start_date": "2026-10-21",
+     "principal_amount": 100000.0,
+     "outstanding_amount": 0,
+     "interest_contract_version": 2,
+     "principal_basis": "drawdowns",
+     "revision": 1,
+     "interest_rate": 12.0,
+     "interest_frequency": "MONTHLY",
+     "repayment_type": "INTEREST_ONLY",
+     "day_count_convention": "ACTUAL/365",
+     "tenure_months": 12,
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "status": "active",
+     "notes": "B12 TEST l1",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:24.234338+00:00",
+     "updated_at": "2026-11-17T21:12:24.234346+00:00"
+    },
+    "schedules_generated": 13
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.337267+00:00"
+  },
+  "d1": {
+   "op_key": "d1",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/disbursements",
+   "request": {
+    "date": "2026-10-21",
+    "amount": 60000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "reference": "B12 d1",
+    "remarks": "B12 TEST d1"
+   },
+   "payload_hash": "cc87ba278202e299693533b6dc1de42815597da24607f15bfea6c9b601e97431",
+   "idempotency_key": "400ace0e202cb744d7c35f8aee661f4b9a4eed4d7bdbc129c446690ae95e70f1",
+   "attempts": [
+    "2026-11-17T21:12:24.340169+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Disbursement recorded",
+    "disbursement": {
+     "id": "b6422d18-b6bc-4b8b-bc59-423b8448db1c",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "date": "2026-10-21",
+     "amount": 60000.0,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "reference": "B12 d1",
+     "remarks": "B12 TEST d1",
+     "event_type": "drawdown",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:24.399309+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.462474+00:00"
+  },
+  "fd1": {
+   "op_key": "fd1",
+   "method": "POST",
+   "path": "/api/fd-bg/fd",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "fd_number": "B12-FD-01",
+    "principal_amount": 40000,
+    "start_date": "2026-10-22",
+    "maturity_date": "2027-10-22",
+    "interest_rate": 7,
+    "funding_basis": "funded",
+    "notes": "B12 TEST fd1"
+   },
+   "payload_hash": "025e94542e2bf13d458112025a2a191eb632771dd3ec6a11367148c008fd4403",
+   "idempotency_key": "4c67ec2ca39057ed40f340cb405611581b3ca99cefe39e6243e6b6f37210f418",
+   "attempts": [
+    "2026-11-17T21:12:24.464624+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "FD created",
+    "fd": {
+     "id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "bank_name": "B12 TEST Bank",
+     "fd_number": "B12-FD-01",
+     "principal_amount": 40000.0,
+     "funding_basis": "funded",
+     "principal_remaining": 40000.0,
+     "start_date": "2026-10-22",
+     "maturity_date": "2027-10-22",
+     "interest_rate": 7.0,
+     "maturity_amount": 40000.0,
+     "amount_received": 0,
+     "interest_earned": 0,
+     "status": "ACTIVE",
+     "notes": "B12 TEST fd1",
+     "linked_bg_ids": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:24.515041+00:00",
+     "updated_at": "2026-11-17T21:12:24.515041+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.573529+00:00"
+  },
+  "fd2": {
+   "op_key": "fd2",
+   "method": "POST",
+   "path": "/api/fd-bg/fd",
+   "request": {
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "fd_number": "B12-FD-02",
+    "principal_amount": 15000,
+    "start_date": "2026-10-23",
+    "maturity_date": "2026-11-30",
+    "interest_rate": 6.5,
+    "funding_basis": "record_only",
+    "notes": "B12 TEST fd2"
+   },
+   "payload_hash": "1b8557703f0a370be37e70fc8cd98c62e1110f09e9021cfd751fb3a65bbafc7c",
+   "idempotency_key": "15feb517cf45b3985d4200772ffd8d9b5c6b293e8cfd546b918cd5c26ca243d3",
+   "attempts": [
+    "2026-11-17T21:12:24.575758+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "FD created",
+    "fd": {
+     "id": "3ed7ea77-bb0e-4f8d-8f53-e49ec30667eb",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site_name": "Full175 Site B",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "bank_name": "B12 TEST Bank",
+     "fd_number": "B12-FD-02",
+     "principal_amount": 15000.0,
+     "funding_basis": "record_only",
+     "principal_remaining": 15000.0,
+     "start_date": "2026-10-23",
+     "maturity_date": "2026-11-30",
+     "interest_rate": 6.5,
+     "maturity_amount": 15000.0,
+     "amount_received": 0,
+     "interest_earned": 0,
+     "status": "ACTIVE",
+     "notes": "B12 TEST fd2",
+     "linked_bg_ids": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:24.632345+00:00",
+     "updated_at": "2026-11-17T21:12:24.632345+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.679976+00:00"
+  },
+  "bg1": {
+   "op_key": "bg1",
+   "method": "POST",
+   "path": "/api/fd-bg/bg",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bg_number": "B12-BG-01",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "beneficiary_name": "B12 TEST PWD Division",
+    "bg_amount": 30000,
+    "issue_date": "2026-10-24",
+    "expiry_date": "2027-04-24",
+    "linked_fd_id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+    "lien_amount": 30000,
+    "notes": "B12 TEST bg1"
+   },
+   "payload_hash": "581cd92436186b1c2ba5a7eb5b73f92fafe49dfc883e918f7fa9d0bdf6c08691",
+   "idempotency_key": "b364f58c4507194b8b13b52d50c4da9e7b5d9e7595498f868ed76021526a2ddd",
+   "attempts": [
+    "2026-11-17T21:12:24.682086+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "BG created",
+    "bg": {
+     "id": "42559b62-4d34-4518-8518-5a0ac843b1ca",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "bg_number": "B12-BG-01",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "bank_name": "B12 TEST Bank",
+     "beneficiary_name": "B12 TEST PWD Division",
+     "bg_amount": 30000.0,
+     "issue_date": "2026-10-24",
+     "expiry_date": "2027-04-24",
+     "linked_fd_id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+     "lien_amount": 30000.0,
+     "total_charges": 0,
+     "status": "ACTIVE",
+     "notes": "B12 TEST bg1",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:24.751080+00:00",
+     "updated_at": "2026-11-17T21:12:24.751080+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.814086+00:00"
+  },
+  "c1": {
+   "op_key": "c1",
+   "method": "POST",
+   "path": "/api/fd-bg/bg/42559b62-4d34-4518-8518-5a0ac843b1ca/charges",
+   "request": {
+    "charge_date": "2026-10-24",
+    "charge_type": "COMMISSION",
+    "amount": 300,
+    "gst_amount": 54,
+    "payment_reference": "B12 c1",
+    "remarks": "B12 TEST c1"
+   },
+   "payload_hash": "475f2583edda7349c5dc398c0f01f3f36825665aea457bbbfe471a553c3683a9",
+   "idempotency_key": "6c378780d9405cd5931dc4834ad9867cbe454a54feca7534da1e398a0b15a992",
+   "attempts": [
+    "2026-11-17T21:12:24.816218+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Charge added",
+    "charge": {
+     "id": "fae0a9a5-15a3-4e2a-b37b-5a62782ef629",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bg_id": "42559b62-4d34-4518-8518-5a0ac843b1ca",
+     "bg_number": "B12-BG-01",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "charge_date": "2026-10-24",
+     "charge_type": "COMMISSION",
+     "amount": 300.0,
+     "gst_amount": 54.0,
+     "total_amount": 354.0,
+     "payment_reference": "B12 c1",
+     "remarks": "B12 TEST c1",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:24.884201+00:00",
+     "updated_at": "2026-11-17T21:12:24.884201+00:00"
+    },
+    "bg_total_charges": 354.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:24.958175+00:00"
+  },
+  "l2": {
+   "op_key": "l2",
+   "method": "POST",
+   "path": "/api/loans-v2",
+   "request": {
+    "lender_type": "PARTY",
+    "lender_party_id": "9297bd0a-9fba-4a59-9aab-eedbdc13cee5",
+    "loan_name": "B12 TEST L2",
+    "start_date": "2026-10-25",
+    "principal_amount": 50000,
+    "principal_basis": "drawdowns",
+    "interest_rate": 9,
+    "interest_frequency": "MONTHLY",
+    "repayment_type": "INTEREST_ONLY",
+    "day_count_convention": "ACTUAL/365",
+    "tenure_months": 12,
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "notes": "B12 TEST l2"
+   },
+   "payload_hash": "b5805e76b505e09a923ed98367ec057342bdbbb1fe1d005101e4dd754b5cd066",
+   "idempotency_key": "7f0dd8ed4f4a9050ef18c321ebb0a3a9fa529188d5a33770c222209cd0a36c08",
+   "attempts": [
+    "2026-11-17T21:12:24.958928+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan created",
+    "loan": {
+     "id": "c1dce03c-de47-4d38-ae85-611ff2fafbca",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_no": "LOAN00005/2026-27",
+     "loan_name": "B12 TEST L2",
+     "lender_type": "PARTY",
+     "lender_bank_id": null,
+     "lender_party_id": "9297bd0a-9fba-4a59-9aab-eedbdc13cee5",
+     "lender_name": "B12 TEST Lender",
+     "start_date": "2026-10-25",
+     "principal_amount": 50000.0,
+     "outstanding_amount": 0,
+     "interest_contract_version": 2,
+     "principal_basis": "drawdowns",
+     "revision": 1,
+     "interest_rate": 9.0,
+     "interest_frequency": "MONTHLY",
+     "repayment_type": "INTEREST_ONLY",
+     "day_count_convention": "ACTUAL/365",
+     "tenure_months": 12,
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "status": "active",
+     "notes": "B12 TEST l2",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:25.019578+00:00",
+     "updated_at": "2026-11-17T21:12:25.019591+00:00"
+    },
+    "schedules_generated": 13
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.122347+00:00"
+  },
+  "d3": {
+   "op_key": "d3",
+   "method": "POST",
+   "path": "/api/loans-v2/c1dce03c-de47-4d38-ae85-611ff2fafbca/disbursements",
+   "request": {
+    "date": "2026-10-25",
+    "amount": 50000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "reference": "B12 d3",
+    "remarks": "B12 TEST d3"
+   },
+   "payload_hash": "feb23b02934a2cbaa0d3f51a1796c83033570ec438e7972c5ba5689e91039f97",
+   "idempotency_key": "c6fbb6fda60735090ef6f770142ff7502b03b861fc23523aece1bb0b21cd3494",
+   "attempts": [
+    "2026-11-17T21:12:25.124776+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Disbursement recorded",
+    "disbursement": {
+     "id": "e59e9352-b744-49e5-ba50-e248ac5e0f63",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "c1dce03c-de47-4d38-ae85-611ff2fafbca",
+     "date": "2026-10-25",
+     "amount": 50000.0,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "reference": "B12 d3",
+     "remarks": "B12 TEST d3",
+     "event_type": "drawdown",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:25.179695+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.240457+00:00"
+  },
+  "c2": {
+   "op_key": "c2",
+   "method": "POST",
+   "path": "/api/fd-bg/bg/42559b62-4d34-4518-8518-5a0ac843b1ca/charges",
+   "request": {
+    "charge_date": "2026-10-26",
+    "charge_type": "STAMP",
+    "amount": 100,
+    "gst_amount": 0,
+    "payment_reference": "B12 c2",
+    "remarks": "B12 TEST c2"
+   },
+   "payload_hash": "8baa1c4de9fe4b3d0f65d6f4517fb115aa6106b7268345d9c15fc86dec0a2040",
+   "idempotency_key": "693d1dfd7580ec12fb8b42f56a67df9f0b85cd7bb2085ea9115b21e32e5f54ca",
+   "attempts": [
+    "2026-11-17T21:12:25.243690+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Charge added",
+    "charge": {
+     "id": "526044d1-8185-4850-b47c-b61c75e9c397",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bg_id": "42559b62-4d34-4518-8518-5a0ac843b1ca",
+     "bg_number": "B12-BG-01",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "charge_date": "2026-10-26",
+     "charge_type": "STAMP",
+     "amount": 100.0,
+     "gst_amount": 0,
+     "total_amount": 100.0,
+     "payment_reference": "B12 c2",
+     "remarks": "B12 TEST c2",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:25.299111+00:00",
+     "updated_at": "2026-11-17T21:12:25.299111+00:00"
+    },
+    "bg_total_charges": 454.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.363405+00:00"
+  },
+  "bg2": {
+   "op_key": "bg2",
+   "method": "POST",
+   "path": "/api/fd-bg/bg",
+   "request": {
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bg_number": "B12-BG-02",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "beneficiary_name": "B12 TEST PWD Division",
+    "bg_amount": 10000,
+    "issue_date": "2026-10-27",
+    "expiry_date": "2027-01-27",
+    "linked_fd_id": null,
+    "lien_amount": null,
+    "notes": "B12 TEST bg2"
+   },
+   "payload_hash": "b07cd7d11f95ed9092aa2fe47f4ef2a9f465113704dfa7e7cee6fabb4546e509",
+   "idempotency_key": "67592053842de0b1ae4cb215ea4c1b19078a3b3b82932db1ff3364d57036189f",
+   "attempts": [
+    "2026-11-17T21:12:25.364207+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "BG created",
+    "bg": {
+     "id": "0719276e-3a6c-4245-9a44-487f33e4f213",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site_name": "Full175 Site B",
+     "bg_number": "B12-BG-02",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "bank_name": "B12 TEST Bank",
+     "beneficiary_name": "B12 TEST PWD Division",
+     "bg_amount": 10000.0,
+     "issue_date": "2026-10-27",
+     "expiry_date": "2027-01-27",
+     "linked_fd_id": null,
+     "lien_amount": 0,
+     "total_charges": 0,
+     "status": "ACTIVE",
+     "notes": "B12 TEST bg2",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:25.421599+00:00",
+     "updated_at": "2026-11-17T21:12:25.421599+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.473212+00:00"
+  },
+  "c3": {
+   "op_key": "c3",
+   "method": "POST",
+   "path": "/api/fd-bg/bg/0719276e-3a6c-4245-9a44-487f33e4f213/charges",
+   "request": {
+    "charge_date": "2026-10-27",
+    "charge_type": "COMMISSION",
+    "amount": 150,
+    "gst_amount": 0,
+    "payment_reference": "B12 c3",
+    "remarks": "B12 TEST c3"
+   },
+   "payload_hash": "02a6f6931d42f6457a2bdabef79b8c362d15b67d661857620ba95cdfe6052d07",
+   "idempotency_key": "0dbcaf4ac395c8cc7ec9ac522073c1e810e9858a1ee3f882c31ed0c741bb2db8",
+   "attempts": [
+    "2026-11-17T21:12:25.476587+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Charge added",
+    "charge": {
+     "id": "1f2830e4-da53-49ab-8114-44a810697c99",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bg_id": "0719276e-3a6c-4245-9a44-487f33e4f213",
+     "bg_number": "B12-BG-02",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site_name": "Full175 Site B",
+     "charge_date": "2026-10-27",
+     "charge_type": "COMMISSION",
+     "amount": 150.0,
+     "gst_amount": 0,
+     "total_amount": 150.0,
+     "payment_reference": "B12 c3",
+     "remarks": "B12 TEST c3",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:25.537015+00:00",
+     "updated_at": "2026-11-17T21:12:25.537015+00:00"
+    },
+    "bg_total_charges": 150.0
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.601187+00:00"
+  },
+  "d2": {
+   "op_key": "d2",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/disbursements",
+   "request": {
+    "date": "2026-10-28",
+    "amount": 20000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "reference": "B12 d2",
+    "remarks": "B12 TEST d2"
+   },
+   "payload_hash": "17dc8fc7fba9544b8184fc57fb8269c1b60c1faff24d1fe4797b5461bfe29e5d",
+   "idempotency_key": "488a834bb2fd86e04cd67a9a7ebf1d2e36f5047431496e943ce279b9bc73bad6",
+   "attempts": [
+    "2026-11-17T21:12:25.602077+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Disbursement recorded",
+    "disbursement": {
+     "id": "786ba119-789c-43bb-a770-b58827c34513",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "date": "2026-10-28",
+     "amount": 20000.0,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "reference": "B12 d2",
+     "remarks": "B12 TEST d2",
+     "event_type": "drawdown",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:25.665931+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.724750+00:00"
+  },
+  "fd3": {
+   "op_key": "fd3",
+   "method": "POST",
+   "path": "/api/fd-bg/fd",
+   "request": {
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "fd_number": "B12-FD-03",
+    "principal_amount": 8000,
+    "start_date": "2026-10-29",
+    "maturity_date": "2026-11-29",
+    "interest_rate": 6,
+    "funding_basis": "funded",
+    "notes": "B12 TEST fd3"
+   },
+   "payload_hash": "f026c6cba2e28dcdab6b23190ba891e98bb43ce6b784cf371af3eb4a00f0062a",
+   "idempotency_key": "1db6400fc3157cd209d4d9f4fa3e8d84af495eeef21aaca9a86c0e290fbfade8",
+   "attempts": [
+    "2026-11-17T21:12:25.728356+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "FD created",
+    "fd": {
+     "id": "6ee77a21-cd4d-4f7f-8c4a-c1a429e91120",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site_name": "Full175 Site B",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "bank_name": "B12 TEST Bank",
+     "fd_number": "B12-FD-03",
+     "principal_amount": 8000.0,
+     "funding_basis": "funded",
+     "principal_remaining": 8000.0,
+     "start_date": "2026-10-29",
+     "maturity_date": "2026-11-29",
+     "interest_rate": 6.0,
+     "maturity_amount": 8000.0,
+     "amount_received": 0,
+     "interest_earned": 0,
+     "status": "ACTIVE",
+     "notes": "B12 TEST fd3",
+     "linked_bg_ids": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_by_name": "Full175 Owner",
+     "created_at": "2026-11-17T21:12:25.781234+00:00",
+     "updated_at": "2026-11-17T21:12:25.781234+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.839104+00:00"
+  },
+  "rd2": {
+   "op_key": "rd2",
+   "method": "POST",
+   "path": "/api/source-actions/loans_v2/ff71c827-af28-4eae-a933-d26b926e1e12",
+   "request": {
+    "action": "reverse_drawdown",
+    "target_id": "786ba119-789c-43bb-a770-b58827c34513",
+    "date": "2026-10-30",
+    "reason": "B12 TEST drawdown credited twice"
+   },
+   "payload_hash": "1492becaeb67d45527f4afd3142bc5bf61b15b36e097138ce7786661470a4688",
+   "idempotency_key": "6d690521ee53cac03a4d27a10ecc9d0aee95d514a4e74b395223d1b828d229e8",
+   "attempts": [
+    "2026-11-17T21:12:25.842541+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Drawdown reversed in original bank; principal and history retained",
+    "result": {
+     "message": "Drawdown reversed in original bank; principal and history retained",
+     "disbursement": {
+      "id": "c30ed0a3-49c6-44ce-80d9-1b4fc1b15700",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+      "date": "2026-10-30",
+      "amount": -20000.0,
+      "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+      "event_type": "drawdown_reversal",
+      "reverses_drawdown_id": "786ba119-789c-43bb-a770-b58827c34513",
+      "remarks": "B12 TEST drawdown credited twice",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-11-17T21:12:25.900291+00:00"
+     }
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:25.969022+00:00"
+  },
+  "p1": {
+   "op_key": "p1",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments",
+   "request": {
+    "date": "2026-11-01",
+    "amount_total": 600,
+    "allocation_interest": 600,
+    "allocation_principal": 0,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "remarks": "B12 TEST p1"
+   },
+   "payload_hash": "55a0b0a6639a5049fb25fe984ae7e333f01008c69990dabcf454da622d1b0db4",
+   "idempotency_key": "287b7017ce294604bc958cfcf454d310986af5adf78f7aa27384e36b0f1a9d37",
+   "attempts": [
+    "2026-11-17T21:12:25.969975+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan cash event recorded",
+    "payment": {
+     "id": "b10717fe-89c8-4648-bfcf-4bd58ae0426e",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "date": "2026-11-01",
+     "amount_total": 600.0,
+     "allocation_interest": 600.0,
+     "allocation_principal": 0.0,
+     "linked_schedule_id": null,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "remarks": "B12 TEST p1",
+     "event_type": "payment",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:26.049147+00:00",
+     "source_payment_id": "d994dc09-3fcc-46e9-b496-6633201d7940"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:26.122468+00:00"
+  },
+  "p4": {
+   "op_key": "p4",
+   "method": "POST",
+   "path": "/api/loans-v2/c1dce03c-de47-4d38-ae85-611ff2fafbca/payments",
+   "request": {
+    "date": "2026-11-05",
+    "amount_total": 400,
+    "allocation_interest": 400,
+    "allocation_principal": 0,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "remarks": "B12 TEST p4"
+   },
+   "payload_hash": "4f51da6bee9338a2164e2575f6df094d713e7d90c322564b9443b58a195b4ffa",
+   "idempotency_key": "7f8c3613b1acdaa7859a44e85cd1d37879bc737a27b015706b84431d4fcf7c53",
+   "attempts": [
+    "2026-11-17T21:12:26.126081+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan cash event recorded",
+    "payment": {
+     "id": "4f252045-6d02-4d06-ac2c-0ec085fa7969",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "c1dce03c-de47-4d38-ae85-611ff2fafbca",
+     "date": "2026-11-05",
+     "amount_total": 400.0,
+     "allocation_interest": 400.0,
+     "allocation_principal": 0.0,
+     "linked_schedule_id": null,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "remarks": "B12 TEST p4",
+     "event_type": "payment",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:26.182803+00:00",
+     "source_payment_id": "a79d54d0-fd47-43b2-9f5f-6073cf55176c"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:26.254509+00:00"
+  },
+  "r1": {
+   "op_key": "r1",
+   "method": "POST",
+   "path": "/api/source-actions/fd_master/9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+   "request": {
+    "action": "release",
+    "date": "2026-11-06",
+    "reason": "B12 TEST part release",
+    "amount": 10000,
+    "interest": 120,
+    "principal_loss": 0
+   },
+   "payload_hash": "e2f93815931babe554ff5177cda1ff0d3ba6e50c5cfafd4e92b1087ca2eb59f3",
+   "idempotency_key": "1ea725df4d0f1ebc6e54b4649c0a06132b495215b153688b38d8dc0182fbe4d6",
+   "attempts": [
+    "2026-11-17T21:12:26.258161+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Deposit movement recorded; checking required again",
+    "result": {
+     "message": "Deposit movement recorded; checking required again",
+     "status": "ACTIVE",
+     "interest_received": 120.0,
+     "principal_returned": 10000.0,
+     "cash_movement": {
+      "id": "c4cadb89-250b-451b-876c-16986f02e8be",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "fd_id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+      "fd_number": "B12-FD-01",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+      "movement_date": "2026-11-06",
+      "movement_type": "release",
+      "principal_returned": 10000.0,
+      "interest_received": 120.0,
+      "principal_loss": 0.0,
+      "amount": 10120.0,
+      "reverses_movement_id": null,
+      "reason": "B12 TEST part release",
+      "income_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-11-17T21:12:26.317333+00:00"
+     }
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:26.408088+00:00"
+  },
+  "rf1": {
+   "op_key": "rf1",
+   "method": "POST",
+   "path": "/api/loans-v2/c1dce03c-de47-4d38-ae85-611ff2fafbca/interest-refunds",
+   "request": {
+    "date": "2026-11-06",
+    "amount": 100,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "reason": "B12 TEST unused prepaid interest returned"
+   },
+   "payload_hash": "b6ce234d90ae268e4deaebc196c51ef312f04314630b93fa395c92de0056be7c",
+   "idempotency_key": "eb5e16ca666a9de164a4b48a0e7c9aaae298e884134f30f0e8c554aacf36e834",
+   "attempts": [
+    "2026-11-17T21:12:26.409128+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan cash event recorded",
+    "payment": {
+     "id": "08e538ec-bbe2-49e4-b71a-e242e12eabd2",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "c1dce03c-de47-4d38-ae85-611ff2fafbca",
+     "date": "2026-11-06",
+     "amount_total": -100.0,
+     "allocation_principal": 0,
+     "allocation_interest": -100.0,
+     "linked_schedule_id": null,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "remarks": "B12 TEST unused prepaid interest returned",
+     "event_type": "interest_refund",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:26.475074+00:00",
+     "source_payment_id": "329ff90d-9796-42d9-a174-27ba76a36d84"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:26.544118+00:00"
+  },
+  "lien1": {
+   "op_key": "lien1",
+   "method": "POST",
+   "path": "/api/source-actions/bg_master/42559b62-4d34-4518-8518-5a0ac843b1ca",
+   "request": {
+    "action": "change_lien",
+    "date": "2026-11-07",
+    "reason": "B12 TEST bank reduced lien",
+    "amount": 20000
+   },
+   "payload_hash": "abf5f08a0a7841003f0eb4c78d572919f117078831567f47d9d3e55ef108a1f3",
+   "idempotency_key": "0b5673d0fe439540bbc426f933317419290a8cd1693c25e3319d681dfb79a8b9",
+   "attempts": [
+    "2026-11-17T21:12:26.545159+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Guarantee collateral changed without cash posting; checking required",
+    "result": {
+     "message": "Guarantee collateral changed without cash posting; checking required",
+     "event": {
+      "id": "331c6457-89f4-482f-b868-30233dd5d6b1",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "bg_id": "42559b62-4d34-4518-8518-5a0ac843b1ca",
+      "fd_id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "date": "2026-11-07",
+      "previous_lien": 30000.0,
+      "lien_amount": 20000.0,
+      "reason": "B12 TEST bank reduced lien",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-11-17T21:12:26.598022+00:00"
+     }
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:26.660575+00:00"
+  },
+  "rr1": {
+   "op_key": "rr1",
+   "method": "POST",
+   "path": "/api/source-actions/fd_master/9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+   "request": {
+    "action": "reverse_release",
+    "target_id": "c4cadb89-250b-451b-876c-16986f02e8be",
+    "date": "2026-11-08",
+    "reason": "B12 TEST release booked with wrong interest"
+   },
+   "payload_hash": "0b4ef507223632df8a2b2a047b73c9a3b81f9bbe4f9101f24a1788239f3cb121",
+   "idempotency_key": "c663c7530f5e799fa10b86fa6e72763319db3c2bf3d293b72427e45cf13da5d3",
+   "attempts": [
+    "2026-11-17T21:12:26.758051+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Deposit movement recorded; checking required again",
+    "result": {
+     "message": "Deposit movement recorded; checking required again",
+     "status": "ACTIVE",
+     "interest_received": -120.0,
+     "principal_returned": -10000.0,
+     "cash_movement": {
+      "id": "0b078980-f261-400c-9631-019a6d16a644",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "fd_id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+      "fd_number": "B12-FD-01",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+      "movement_date": "2026-11-08",
+      "movement_type": "release_reversal",
+      "principal_returned": -10000.0,
+      "interest_received": -120.0,
+      "principal_loss": -0.0,
+      "amount": -10120.0,
+      "reverses_movement_id": "c4cadb89-250b-451b-876c-16986f02e8be",
+      "reason": "B12 TEST release booked with wrong interest",
+      "income_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-11-17T21:12:26.809641+00:00"
+     }
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:26.885524+00:00"
+  },
+  "r2": {
+   "op_key": "r2",
+   "method": "POST",
+   "path": "/api/source-actions/fd_master/9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+   "request": {
+    "action": "release",
+    "date": "2026-11-09",
+    "reason": "B12 TEST part release corrected",
+    "amount": 10000,
+    "interest": 150,
+    "principal_loss": 0
+   },
+   "payload_hash": "1b35d34780fead4d920b90e01a6e0d95deff7f8bf339cd97c95151bf9f657811",
+   "idempotency_key": "c3cf1ba07e51b7f2fa636ee19b271993e27b719ef1851d0f2da44eb8d75d1efd",
+   "attempts": [
+    "2026-11-17T21:12:26.886645+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Deposit movement recorded; checking required again",
+    "result": {
+     "message": "Deposit movement recorded; checking required again",
+     "status": "ACTIVE",
+     "interest_received": 150.0,
+     "principal_returned": 10000.0,
+     "cash_movement": {
+      "id": "25573816-0905-4d46-9590-bc150dc63004",
+      "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+      "fd_id": "9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+      "fd_number": "B12-FD-01",
+      "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+      "movement_date": "2026-11-09",
+      "movement_type": "release",
+      "principal_returned": 10000.0,
+      "interest_received": 150.0,
+      "principal_loss": 0.0,
+      "amount": 10150.0,
+      "reverses_movement_id": null,
+      "reason": "B12 TEST part release corrected",
+      "income_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "checked_status": "unchecked",
+      "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+      "created_at": "2026-11-17T21:12:26.947516+00:00"
+     }
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:27.010578+00:00"
+  },
+  "p2": {
+   "op_key": "p2",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments",
+   "request": {
+    "date": "2026-11-10",
+    "amount_total": 10000,
+    "allocation_interest": 0,
+    "allocation_principal": 10000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "remarks": "B12 TEST p2"
+   },
+   "payload_hash": "c1239b41da88f866e9ca494d4db53835deb14dd378e755141a022b0f07c044e7",
+   "idempotency_key": "6f1b848f5a9472fc38863b16f664fa5b37420695f5ae08411d4b8ffba5e0c7b3",
+   "attempts": [
+    "2026-11-17T21:12:27.011771+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan cash event recorded",
+    "payment": {
+     "id": "b1c771e4-814b-41f3-8f00-7b790f353ec2",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "date": "2026-11-10",
+     "amount_total": 10000.0,
+     "allocation_interest": 0.0,
+     "allocation_principal": 10000.0,
+     "linked_schedule_id": null,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "remarks": "B12 TEST p2",
+     "event_type": "payment",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:27.069704+00:00",
+     "source_payment_id": "12bb9f14-1263-438f-9f7d-d777c16529bb"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:27.140687+00:00"
+  },
+  "rv2": {
+   "op_key": "rv2",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments/b1c771e4-814b-41f3-8f00-7b790f353ec2/reverse",
+   "request": {
+    "date": "2026-11-12",
+    "reason": "B12 TEST cheque returned"
+   },
+   "payload_hash": "808413aa2d93acf7c4f5de62210212c8d9770f8c89c339761a0fc0eefba9c5be",
+   "idempotency_key": "a51d9c68987a8d5ce041ba7ed3a851bfe0d92eef55aff690c44b7b57f870163b",
+   "attempts": [
+    "2026-11-17T21:12:27.143689+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan cash event recorded",
+    "payment": {
+     "id": "6f8d73d8-a3ec-43da-990b-77e7bcb511f3",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "date": "2026-11-12",
+     "amount_total": -10000.0,
+     "allocation_principal": -10000.0,
+     "allocation_interest": -0.0,
+     "linked_schedule_id": null,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "remarks": "B12 TEST cheque returned",
+     "event_type": "payment_reversal",
+     "reverses_payment_id": "b1c771e4-814b-41f3-8f00-7b790f353ec2",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:27.202493+00:00",
+     "source_payment_id": "35ac7264-3f79-4186-8b7e-976c06639b82"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:27.279627+00:00"
+  },
+  "fd3_close": {
+   "op_key": "fd3_close",
+   "method": "POST",
+   "path": "/api/fd-bg/fd/6ee77a21-cd4d-4f7f-8c4a-c1a429e91120/close",
+   "request": {
+    "amount_received": 8050,
+    "interest_earned": 60,
+    "close_date": "2026-11-13",
+    "interest_to_site": true,
+    "principal_loss": 10,
+    "reason": "B12 TEST premature closure (penalty 10)"
+   },
+   "payload_hash": "2a6154de1f3fdfbe2db9c1190e82504e6d249a32df6f0e34d7bd0e17fe8280b1",
+   "idempotency_key": "7667ce2a82b61f6123837bf2e20560af55a2dd947739569d405fcd7f4d5ce94e",
+   "attempts": [
+    "2026-11-17T21:12:27.280969+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Deposit movement recorded; checking required again",
+    "status": "BROKEN",
+    "interest_received": 60.0,
+    "principal_returned": 8000.0,
+    "cash_movement": {
+     "id": "312cee52-43b5-4a93-bca4-521ba08fda9b",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "fd_id": "6ee77a21-cd4d-4f7f-8c4a-c1a429e91120",
+     "fd_number": "B12-FD-03",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "movement_date": "2026-11-13",
+     "movement_type": "closure",
+     "principal_returned": 8000.0,
+     "interest_received": 60.0,
+     "principal_loss": 10.0,
+     "amount": 8050.0,
+     "reverses_movement_id": null,
+     "reason": "B12 TEST premature closure (penalty 10)",
+     "income_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:27.348863+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:27.411729+00:00"
+  },
+  "p3": {
+   "op_key": "p3",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments",
+   "request": {
+    "date": "2026-11-14",
+    "amount_total": 5000,
+    "allocation_interest": 0,
+    "allocation_principal": 5000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "remarks": "B12 TEST p3"
+   },
+   "payload_hash": "b6364de60795a0e158f881dc1097542bd6ac50fad28f74240adc7826cb6be533",
+   "idempotency_key": "e74f67ecc15e882ef727f6af86431c23e2f2aceec29914eeca7ad3604cee83e0",
+   "attempts": [
+    "2026-11-17T21:12:27.413011+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Loan cash event recorded",
+    "payment": {
+     "id": "01512f22-d757-416e-a6b6-1bfd5f34b984",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "loan_id": "ff71c827-af28-4eae-a933-d26b926e1e12",
+     "date": "2026-11-14",
+     "amount_total": 5000.0,
+     "allocation_interest": 0.0,
+     "allocation_principal": 5000.0,
+     "linked_schedule_id": null,
+     "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+     "remarks": "B12 TEST p3",
+     "event_type": "payment",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T21:12:27.547700+00:00",
+     "source_payment_id": "0a4c2604-a79b-490b-a330-93b95d8f2246"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:27.627227+00:00"
+  },
+  "bg2_close": {
+   "op_key": "bg2_close",
+   "method": "POST",
+   "path": "/api/fd-bg/bg/0719276e-3a6c-4245-9a44-487f33e4f213/close",
+   "request": null,
+   "payload_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "idempotency_key": "164ed9eed07772e81b24f2a1cdb55f13c8b1af7828d56eec5ff331aa37dd3dc7",
+   "attempts": [
+    "2026-11-17T21:12:27.716643+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "BG closed"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T21:12:27.831586+00:00"
+  },
+  "x_fd_over_release": {
+   "op_key": "x_fd_over_release",
+   "method": "POST",
+   "path": "/api/source-actions/fd_master/9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+   "request": {
+    "action": "release",
+    "date": "2026-11-15",
+    "reason": "B12 probe over release",
+    "amount": 25000,
+    "interest": 0,
+    "principal_loss": 0
+   },
+   "payload_hash": "a6ed233eed65f384602aa9f2f8223ed2826813185f680324f9945148fd060823",
+   "idempotency_key": "4b526396f7b55527bf705b7b0b433dc46a7a9c8064bbf3551b3b093ace911c0a",
+   "attempts": [
+    "2026-11-17T21:12:27.832843+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Release active linked guarantees / collateral before releasing this principal"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:27.933764+00:00"
+  },
+  "x_fd_reverse_twice": {
+   "op_key": "x_fd_reverse_twice",
+   "method": "POST",
+   "path": "/api/source-actions/fd_master/9a2953c3-4c26-444b-a4ee-f06d2d4e1181",
+   "request": {
+    "action": "reverse_release",
+    "target_id": "c4cadb89-250b-451b-876c-16986f02e8be",
+    "date": "2026-11-15",
+    "reason": "B12 probe reverse again"
+   },
+   "payload_hash": "230bb2bff1836fd78936e72044ff9e79c9af2ca507423e648bb0496903f1d0fe",
+   "idempotency_key": "6978882f0a10cce269c6fbc6d8678838a06e77834380301512b958e842a3285f",
+   "attempts": [
+    "2026-11-17T21:12:27.935045+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Correction is unavailable or its original source has already changed"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.032515+00:00"
+  },
+  "x_draw_reverse_twice": {
+   "op_key": "x_draw_reverse_twice",
+   "method": "POST",
+   "path": "/api/source-actions/loans_v2/ff71c827-af28-4eae-a933-d26b926e1e12",
+   "request": {
+    "action": "reverse_drawdown",
+    "target_id": "786ba119-789c-43bb-a770-b58827c34513",
+    "date": "2026-11-15",
+    "reason": "B12 probe reverse again"
+   },
+   "payload_hash": "4a21425668ba0356afec32aac265c403cb53a3b5c6a53723047adfda1c6b802c",
+   "idempotency_key": "7d01feac45a98b1bae2eb6c37011d4839a0ffcd538bab1ad145bc15ae1be375f",
+   "attempts": [
+    "2026-11-17T21:12:28.033906+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Correction is unavailable or its original source has already changed"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.149550+00:00"
+  },
+  "x_overdraw": {
+   "op_key": "x_overdraw",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/disbursements",
+   "request": {
+    "date": "2026-11-15",
+    "amount": 50000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "reference": "B12 X",
+    "remarks": "B12 probe beyond approved"
+   },
+   "payload_hash": "15a070fb47f31e9dda50c21bc0f57217ec8527583563b8b92c807a7ce5ae6cc6",
+   "idempotency_key": "3882f43a145831f21be46a5247ad68430fbf9bfe5d93a6b24173f592de09679d",
+   "attempts": [
+    "2026-11-17T21:12:28.150885+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Outstanding principal would exceed the approved amount on 2026-11-15"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.264797+00:00"
+  },
+  "x_pay_reverse_twice": {
+   "op_key": "x_pay_reverse_twice",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments/b1c771e4-814b-41f3-8f00-7b790f353ec2/reverse",
+   "request": {
+    "date": "2026-11-15",
+    "reason": "B12 probe reverse again"
+   },
+   "payload_hash": "fda0fab63413634c1d8cacb887488781ab7346b4b3d28a36418b892aeac1b615",
+   "idempotency_key": "8fc77f6be32d0c54eaa001dc91fc8169807a3db5e936d5cc1bfb39135f175c84",
+   "attempts": [
+    "2026-11-17T21:12:28.266087+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Payment already has a reversal"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.382752+00:00"
+  },
+  "x_refund_excess": {
+   "op_key": "x_refund_excess",
+   "method": "POST",
+   "path": "/api/loans-v2/c1dce03c-de47-4d38-ae85-611ff2fafbca/interest-refunds",
+   "request": {
+    "date": "2026-11-15",
+    "amount": 5000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "reason": "B12 probe refund beyond prepaid"
+   },
+   "payload_hash": "a9afb969146523c8d3d6d170d9560a55242a10777235d1b12adbfd8a97261ca5",
+   "idempotency_key": "7eb15246a4d96ddc7e78b7d3d7ac5a96937d5813e17583770ba96c6aa8f1af4d",
+   "attempts": [
+    "2026-11-17T21:12:28.384061+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Refund exceeds unearned prepaid interest in the selected pool"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.480034+00:00"
+  },
+  "x_overpay_principal": {
+   "op_key": "x_overpay_principal",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments",
+   "request": {
+    "date": "2026-11-15",
+    "amount_total": 90000,
+    "allocation_interest": 0,
+    "allocation_principal": 90000,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "remarks": "B12 probe"
+   },
+   "payload_hash": "c4b45bd993a5eba1b0dbd0b73080e063ea806fc41af64535e090d8a747e0108c",
+   "idempotency_key": "0088449b4a3e2ae02226d49058e97173cf301c3ae6dd054f1043b757883cfb97",
+   "attempts": [
+    "2026-11-17T21:12:28.481519+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Principal would become negative on 2026-11-15; later repayments must remain funded"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.581102+00:00"
+  },
+  "x_charge_closed_bg": {
+   "op_key": "x_charge_closed_bg",
+   "method": "POST",
+   "path": "/api/fd-bg/bg/0719276e-3a6c-4245-9a44-487f33e4f213/charges",
+   "request": {
+    "charge_date": "2026-11-15",
+    "charge_type": "COMMISSION",
+    "amount": 10,
+    "gst_amount": 0,
+    "remarks": "B12 probe"
+   },
+   "payload_hash": "0255a016c649f40f55b835fe46bf88eb3bd263e38a88c43d87415880ebe1b9dd",
+   "idempotency_key": "f643e1a02eb7245229017e3e1803690b8ce4373cecc416ede38627a27d8202b9",
+   "attempts": [
+    "2026-11-17T21:12:28.582495+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "A closed guarantee cannot receive new charges"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:28.685265+00:00"
+  },
+  "x_viewer_b_fd_site_a": {
+   "op_key": "x_viewer_b_fd_site_a",
+   "method": "POST",
+   "path": "/api/fd-bg/fd",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "fd_number": "B12-FD-X",
+    "principal_amount": 1,
+    "start_date": "2026-11-15",
+    "maturity_date": "2027-11-15",
+    "funding_basis": "funded"
+   },
+   "payload_hash": "ee35f1fe1151c698c7e1efdb9318ea1eeee90d0c819843c7cdfaadd86c2024a5",
+   "idempotency_key": "2370f229693615c9dff166447c21108db6673f9e25a09db64e840ddc9cd660fa",
+   "attempts": [
+    "2026-11-17T21:12:32.716927+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.fd_bg.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:32.806680+00:00"
+  },
+  "x_reader_loan_pay": {
+   "op_key": "x_reader_loan_pay",
+   "method": "POST",
+   "path": "/api/loans-v2/ff71c827-af28-4eae-a933-d26b926e1e12/payments",
+   "request": {
+    "date": "2026-11-15",
+    "amount_total": 1,
+    "allocation_interest": 1,
+    "allocation_principal": 0,
+    "bank_account_id": "84d96f41-bb07-438b-bf70-3ea7c8984eb5",
+    "remarks": "B12 probe"
+   },
+   "payload_hash": "69f6cbf92771eb26802032da988487320771600d163f62878575ce01ef3ae823",
+   "idempotency_key": "0eb53a97f8fbd2561b62e5c10c25a6fabc4c00d61d867ada53125b5ec621c2c2",
+   "attempts": [
+    "2026-11-17T21:12:41.888098+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.loan.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T21:12:41.988595+00:00"
+  }
+ },
+ "factory_after": 625.8,
+ "finished_at": "2026-11-17T21:12:42.082634+00:00"
+}

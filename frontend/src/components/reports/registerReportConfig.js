@@ -1,6 +1,7 @@
 import React from 'react';
 import { PartyStatementButton } from './PartyStatementButton';
 import { INCOME_VIEWS } from './incomeReportConfig';
+import { FINANCE_VIEWS } from './financeReportConfig';
 
 // Column/tile layout of the Batch10 registers (bills, payments, challans, GRN). `total: 'sum'` adds the paise of the rows.
 const money = (key, label) => ({ key, label, money: true, total: 'sum' });
@@ -95,4 +96,7 @@ export const REGISTER_VIEWS = {
       ['supplier_count', 'Suppliers', 'count'], ['site_count', 'Sites', 'count']] },
 };
 
-export const registerView = data => (data?.sections && (REGISTER_VIEWS[data.report_name] || INCOME_VIEWS[data.report_name])) || null;
+export const registerView = data => {
+  const view = data?.sections && (REGISTER_VIEWS[data.report_name] || INCOME_VIEWS[data.report_name] || FINANCE_VIEWS[data.report_name]);
+  return (typeof view === 'function' ? view(data) : view) || null;
+};

@@ -147,6 +147,18 @@ async def instrument_report(user, kind="fd_summary", start=None, end=None, site_
     moves = [{"source_id": m["fd_id"], "source_type": "fd", "event_id": m["id"], "date": m["movement_date"],
         "principal_released": m.get("principal_returned", 0), "cash_received": m.get("amount", 0), "interest": m.get("interest_received", 0), "principal_loss": m.get("principal_loss", 0)}
         for m in movement_rows if m["fd_id"] in eligible_ids and inside(m["movement_date"], start, end)]
+    from register_reports import lookup
+    every = fd_positions + bg_positions + links
+    sites = await lookup(user, "sites", [r.get("site_id") for r in every])
+    for r in every:
+        r["site"] = sites.get(r.get("site_id"), {}).get("name") or ""
+    fd_no = {f["id"]: f.get("fd_number", "") for f in fds}
+    for m in moves:
+        m.update(fd_no=fd_no.get(m["source_id"], ""), entry="reversal" if m["principal_released"] < 0 or m["cash_received"] < 0 else "release")
+    moves.sort(key=lambda m: (m["date"], m["fd_no"], m["event_id"]))
+    bg_no = {b["id"]: b.get("bg_number", "") for b in bgs}
+    for c in charge_rows:
+        c["bg_no"] = bg_no.get(c["source_id"], "")
     names = {"fd_summary": "FD Funded Positions", "maturity": "FD Maturity as of Cutoff", "interest": "FD Ledger (Principal / Cash)",
         "bg_summary": "BG Exposure as of Cutoff", "bg_charges": "BG Dated Charges", "links": "FD–BG Collateral"}
     return report(names[kind], start, end, summary,
