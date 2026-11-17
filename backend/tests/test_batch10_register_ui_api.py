@@ -1,8 +1,12 @@
 # Batch 10 legacy register endpoints (bill/payment/challan) - read-only sanity + B10 journey numbers
+from pathlib import Path
+
 import pytest
 from auth_session_helper import BASE_URL, login_session
 
 FROM = "2026-10-20"
+B10_CLEANED = Path("/app/test_reports/batch10/cleanup_applied.json").exists()
+needs_b10 = pytest.mark.skipif(B10_CLEANED, reason="B10 TEST journey removed after testing (user: Test ke baad hata do)")
 
 
 @pytest.fixture(scope="module")
@@ -41,6 +45,7 @@ def test_payment_register_shape_and_net(s):
 
 
 # Reversal row linkage (B10 paint supplier + loan reversal)
+@needs_b10
 def test_reversal_links(s):
     rows = rows_of(get(s, "payment"), "payments")
     by_no = {r.get("payment_no"): r for r in rows}
@@ -50,12 +55,17 @@ def test_reversal_links(s):
     orig = by_no.get("PAY00088/2026-27")
     assert orig and orig["cancelled"] and paise(orig["amount"]) > 0
     assert "REV00089/2026-27" in (orig["reversal_link"] or "")
+
+
+def test_loan_reversal_link(s):
+    by_no = {r.get("payment_no"): r for r in rows_of(get(s, "payment"), "payments")}
     loan = by_no.get("PAY00059/2026-27")
     assert loan and paise(loan["amount"]) == -1000000
     assert "PAY00058/2026-27" in (loan["reversal_link"] or ""), loan
 
 
 # B10 journey payments
+@needs_b10
 def test_b10_payments(s):
     rows = [r for r in rows_of(get(s, "payment", from_date=FROM), "payments") if str(r.get("party", "")).startswith("B10 TEST")]
     pos = sum(paise(r["amount"]) for r in rows if paise(r["amount"]) > 0)
@@ -64,6 +74,7 @@ def test_b10_payments(s):
 
 
 # B10 journey bills
+@needs_b10
 def test_b10_bills(s):
     d = get(s, "bill", from_date=FROM)
     assert d["report_name"] == "Bill Register"
@@ -80,6 +91,7 @@ def test_b10_bills(s):
 
 
 # B10 journey challans
+@needs_b10
 def test_b10_challans(s):
     d = get(s, "challan", from_date=FROM)
     assert d["report_name"] == "Challan Register"

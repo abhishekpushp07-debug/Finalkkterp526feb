@@ -1,0 +1,27 @@
+{
+  "summary": "Read-only frontend retest of the Batch 10 register fixes for FU1750 owner. No business data was created, changed or deleted. All 4 fixes passed, and so did the filter testids and all regressions. FIX 1: the Challan Register on /reports/old renders register-report-view with no ErrorBoundary and no page errors. Tiles: challan_amount ₹80,640.00, billed_amount ₹63,450.00, remaining_amount ₹17,190.00. Tables: challans (6 rows), by_billing (2), by_party (5), by_site (2). Billed and Unbilled chips show. Excel (Challan_Register.xlsx) and PDF (Challan_Register.pdf) download with the 'Report downloaded!' / 'PDF downloaded!' toasts. FIX 1b: on /reports/advanced, Bills Analysis (tables by_type, by_party, by_site, by_payment_status, monthly_trend, top_bills, bills) and Operations > Challan Register (FY: ₹79,640.00 / ₹62,450.00 / ₹17,190.00) both render with no crash. FIX 2: at 390x844 the Payment Register mounts 0 tables and 8 register-mobile lists. The REV00089 article card has border-left 4px rgb(244, 63, 94), a rose background and -₹2,000.00, with no horizontal scroll. The mobile Challan Register renders 15 cards. At 1920 the page mounts 0 register-mobile-* elements and 4 tables. FIX 3: Expense Register shows '1 expenses' / 'Total: ₹7', the category card and the EXP00001 row. Bank Book shows 'B10 TEST Bank' with opening ₹60,000, credits ₹2,000, debits ₹29,700 and closing ₹32,300. Checking Summary shows 5 module cards (Challans 0%, Bills 15%, Payments 1%, Expenses 0%, Govt Receipts 25% verified). FIX 4: tiles are a uniform auto-fill grid. On Payment Register (1920) all tiles are 173px except the hero, which spans 2 columns at 357px. On Simple Reports > Payment Summary all tiles are 155px except the hero at 322px. No tile stretches across a row. FILTERS: filter-site-select, filter-party-type-select, filter-from-date and filter-to-date are all present on the Bill/Payment Register. Party type also shows on Dues and Party Outstanding, but not on Expense Register or Site P&L. REGRESSION: the Payment Register reversal row REV00089 shows -₹2,000.00 with a bg-rose-50/40 tint, a first-cell inset shadow of 4px rgb(244,63,94) and 'Reverses PAY00088/2026-27'. Bill Register renders the elite view (bills, by_party, by_site). Bill Register has no reversal rows by design, because reversals are payment documents. Detailed Reports > Payments still shows the REV00089 rose card (border rgb(244,63,94), -₹2,000.00) and the -₹13,648.82 reversed pill. Dues Summary, Site-wise P&L and Party Outstanding load with no crash.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/reports/old filters", "issues": ["filter-from-date and filter-to-date use the native browser date picker (mm/dd/yyyy), not the shadcn Calendar/Popover used elsewhere (low priority)"]},
+      {"screen": "/reports Simple > Payment Summary tiles", "issues": ["The 'ADVANCE / ON ACCOUNT' tile label is truncated ('ADVANCE / ON ACCOU...') at the 155px tile width (cosmetic)"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: replace the native date inputs on /reports/old with the shadcn date picker",
+    "Optional: let tile labels wrap or show a title tooltip so 'Advance / on account' is not truncated"
+  ],
+  "critical_code_review_comments": [
+    "The 'Part billed' chip could not be checked visually because FU1750 has 0 part-billed challans (the tile shows 0). The rendering path is the same as for Billed/Unbilled.",
+    "Selectors that use has_text='REV00089' also match the PAY00088 card/row ('Cancelled by REV00089'), so use .first or an exact payment-no cell."
+  ],
+  "updated_files": ["/app/test_reports/iteration_214.json"],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "None. Read-only testing.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Log in via the demo-login-fu-owner chip, press submit, then wait 13s. /reports/old tabs: report-tab-{dues-summary, site-profit, bill-register, payment-register, expense-register, party-outstanding, bank-book, checking-summary, challan-register}. On /reports/advanced, open the section via section-card-financial / section-card-operations, then click the [data-testid^=report-card-] that contains the report name. On /reports (Simple), open [data-testid^=section-] with text Payments, then [data-testid^=report-] with Payment Summary. The detailed payments page is /reports/detailed > detailed-card-payments. Mobile cards are article[data-testid^=register-mcard-payments-]."
+}

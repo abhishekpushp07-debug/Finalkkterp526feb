@@ -692,3 +692,7 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - Stock Table = N01 positions: sortable list (status/qty/value/reorder), status chips, as-of date, Item × Site matrix, Excel.
 - Generic `components/reports/SortableTable.jsx` (+ `reportFormat.js` shared display): sort, search, sticky header, totals (money; qty only single unit; never rates or signed movement rows). `SourcePositionReport tableToggle` → Cards/Table toggle (persisted `sitepe.reportView`) used in Inventory Reports + Reports Center inventory section.
 - New onClick handlers registered in `controlPolicyManifest.json` via `node scripts/missing-control-policies.cjs <files>`.
+
+## Batch 10 — Registers (Bill/Payment/Challan/GRN, Q22–Q26 F02 F03 I15 D01 D02 D04 V42 L03 L04 L09 O49 O59) (2026-11-17) — DONE
+- `/reports/old` Bill/Payment/Challan Register tabs now render the elite `SectionReportView` (same menu); reversal/refund = separate rose minus rows (desktop inset accent, mobile card border); loan reversals link via cash mirror. Details + evidence in `CHANGELOG.md` (Batch 10). Tie 7416/0 with journey, 6993/0 after cleanup; UI iteration_213/214 pass.
+- B10 TEST journey removed after testing (user: "Test ke baad hata do") with `tests/batch10/cleanup.py`; FU1750 counts = pre-journey. Next: Batch 11 per `/app/plan/report_15_batches.md`.

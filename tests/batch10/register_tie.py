@@ -23,6 +23,7 @@ LOCAL = 'http://localhost:8001'
 CID = 'ba520f66-00a8-4cb7-be9f-2a16f3841947'
 A, B = '784cea58-f95f-4a1a-9ecb-b02c01269803', '773bec4c-ef2f-417a-a70d-353efdfb07d7'
 J = json.loads(Path('/app/test_reports/batch10/register_journey.json').read_text())
+CLEANED = Path('/app/test_reports/batch10/cleanup_applied.json').exists()
 IDS = J['ids']
 B10 = [IDS['sand'], IDS['paint'], IDS['gang']]
 TODAY = date.today().isoformat()
@@ -478,8 +479,12 @@ def main():
                 check(f'X {tag} bills A + B = AB', rs(sum(sum(p(face(b)) for b in o_bills({x}, start, end)) for x in (A, B))), rs(bills['invoice']))
                 check(f'X {tag} challans A + B = AB', rs(sum(sum(r['amount'] for r in o_challans({x}, start, end)) for x in (A, B))), rs(ch['amount']))
         print(wname, 'checks', CHECKS[0], 'fails', len(FAILS), flush=True)
-    journey_checks(api)
-    filter_checks(api)
+    if CLEANED:  # B10 TEST journey removed after testing (user: "Test ke baad hata do"); oracle windows above still replay every doc
+        check('C no doc keeps a B10 journey id', [c for c in ('bills', 'challans', 'payments', 'parties', 'items', 'bank_accounts')
+                                                 if DB[c].count_documents({'id': {'$in': list(IDS.values())}})], [])
+    else:
+        journey_checks(api)
+        filter_checks(api)
     export_checks(api, api.s)
     access_checks()
     out = {'checks': CHECKS[0], 'failures': len(FAILS), 'failure_list': FAILS[:300]}

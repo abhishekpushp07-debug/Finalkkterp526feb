@@ -1,0 +1,71 @@
+{
+ "applied_at": "2026-11-17T14:23:34.482247+00:00",
+ "window": [
+  "2026-11-17T12:27:53",
+  "2026-11-17T12:29:29"
+ ],
+ "deleted": {
+  "audit_logs": 76,
+  "bank_accounts": 1,
+  "bills": 5,
+  "business_commands": 38,
+  "challans": 3,
+  "daily_summary": 27,
+  "inventory_stock": 2,
+  "items": 2,
+  "opening_balances": 1,
+  "parties": 3,
+  "payments": 8,
+  "roznamcha_entries": 2,
+  "stock_transactions": 5,
+  "units": 1,
+  "verification_audit": 2
+ },
+ "restored": [
+  "number_series:6ae1c2804bec95f00ea5ee4c",
+  "number_series:6ae1bfaa383ad9ee83118167",
+  "number_series:6ae1bfcd383ad9ee83118173",
+  "number_series:6ae1c5e74bec95f00ea5ef3d",
+  "roznamcha_wallets:6ae1c5e74bec95f00ea5ef31",
+  "number_series:6af83f4b42c7afb0e819e5d1"
+ ],
+ "rebuilt_days": [
+  {
+   "date": "2026-11-02",
+   "bills": 0,
+   "payments": 0
+  },
+  {
+   "date": "2026-11-11",
+   "bills": 0,
+   "payments": 0
+  }
+ ],
+ "counts_before": {
+  "bills": 26,
+  "payments": 91,
+  "challans": 11,
+  "stock_transactions": 42,
+  "inventory_stock": 13,
+  "parties": 21,
+  "items": 15,
+  "bank_accounts": 7,
+  "opening_balances": 23,
+  "roznamcha_entries": 60,
+  "units": 7
+ },
+ "counts_after": {
+  "bills": 21,
+  "payments": 83,
+  "challans": 8,
+  "stock_transactions": 37,
+  "inventory_stock": 11,
+  "parties": 18,
+  "items": 13,
+  "bank_accounts": 6,
+  "opening_balances": 22,
+  "roznamcha_entries": 58,
+  "units": 6
+ },
+ "backup": "/app/.cleanup-snapshots/batch10_pre_cleanup.json"
+}
