@@ -13,7 +13,7 @@ async def run_test(page, output_dir, page_url):
         print("PASS: Owner login success")
 
         print("STEP 2: Salary slips page load and action controls")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/slips')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/salary/slips')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=20000)
         slip_rows = await page.locator('[data-testid^="pay-btn-"]').count()
         print(f"INFO: Desktop pay button count = {slip_rows}")
@@ -30,7 +30,7 @@ async def run_test(page, output_dir, page_url):
         print("PASS: Desktop screenshot captured")
 
         print("STEP 3: Reports hub filters usable")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports')
         await page.wait_for_selector('[data-testid="reports-hub"]', timeout=20000)
         await page.fill('[data-testid="reports-hub-search"]', 'salary')
         await page.wait_for_timeout(500)

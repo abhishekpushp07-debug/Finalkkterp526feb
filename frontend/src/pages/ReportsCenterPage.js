@@ -235,7 +235,7 @@ const ReportsCenterPage = () => {
     if (!activeReport || !activeSection) return;
     try {
       if (reportData?.report_contract === 'source-positions-v165' || reportData?.basis === 'supplier-settlement-v164') {
-        await downloadSourceReport(reportData, format);
+        await downloadSourceReport(reportData, format, activeSection.id === 'inventory' || activeReport.endpoint === '/parties/rate-comparison');
         toast.success('Report exported');
         return;
       }

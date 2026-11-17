@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_selector('[data-testid="app-main-content"]', timeout=15000)
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=15000)
         await page.wait_for_timeout(1500)
 

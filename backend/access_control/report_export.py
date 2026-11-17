@@ -191,7 +191,8 @@ def export_payload(payload, filename, format="excel", readable=False):
                 indices = list(range(identity)) + group
                 grid = [[columns[i] for i in indices], *[[row[i] for i in indices] for row in rows]]
                 data = [[Paragraph(escape(str(cell(v))), styles["BodyText"]) for v in row] for row in grid]
-                table = Table(data, repeatRows=1, colWidths=[740 / len(grid[0])] * len(grid[0]))
+                # splitInRow: a row taller than a page (nested line lists) continues on the next page instead of failing.
+                table = Table(data, repeatRows=1, colWidths=[740 / len(grid[0])] * len(grid[0]), splitInRow=1)
                 table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.5, "grey")]))
                 elements += [table, Spacer(1, 12)]
         SimpleDocTemplate(output, pagesize=landscape(A4)).build(elements)

@@ -23,7 +23,7 @@ async def run_test(page, output_dir, page_url):
 
         for r in routes:
             try:
-                await page.goto(f"https://sitepe-rbac.preview.emergentagent.com{r}", wait_until="domcontentloaded", timeout=20000)
+                await page.goto(f"https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com{r}", wait_until="domcontentloaded", timeout=20000)
                 await page.wait_for_timeout(1600)
                 tids = await page.evaluate("""() => Array.from(document.querySelectorAll('[data-testid]')).map(el => el.getAttribute('data-testid'))""")
                 interesting = [t for t in tids if t and any(k in t.lower() for k in ['salary','pay','run','create','new','edit','delete','close','save','apply','export','approve','unit','vehicle','receipt','cancel'])]

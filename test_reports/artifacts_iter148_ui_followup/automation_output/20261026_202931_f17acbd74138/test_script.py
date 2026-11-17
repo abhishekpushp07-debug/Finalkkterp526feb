@@ -8,7 +8,7 @@ async def run_test(page, output_dir, page_url):
     CLOSED_LOAN_ID = "64d9bedb-c850-49b0-82eb-62e608c06a57"
 
     async def login(code, phone):
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/login", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
         await page.fill('[data-testid="login-company-code"]', code)
         await page.fill('[data-testid="login-phone"]', phone)
@@ -37,7 +37,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 1080})
         await login(OWNER_CODE, OWNER_PHONE)
 
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/loans", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/loans", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         await page.wait_for_timeout(1200)
 
@@ -65,7 +65,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Closed loan visible in list traversal: {found}")
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/budget", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/budget", wait_until="domcontentloaded")
         await page.wait_for_timeout(1200)
         owner_overflow = await check_overflow_right_only()
         print(f"Owner budget mobile right-overflow offenders: {owner_overflow}")
@@ -74,7 +74,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 1080})
         await login(EMP_CODE, EMP_PHONE)
 
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/budget", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/budget", wait_until="domcontentloaded")
         await page.wait_for_timeout(2000)
         current = page.url
         print(f"Employee budget navigation URL: {current}")

@@ -1,11 +1,67 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Input } from '../components/ui/input';
-import { Building2, Phone, ArrowRight, Loader2, Sparkles, CheckCircle, Shield, BarChart3, Zap } from 'lucide-react';
+import { Building2, Phone, ArrowRight, Loader2, Sparkles, CheckCircle, Shield, BarChart3, Zap, FlaskConical, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
+
+// Fictional preview-only accounts; panel never renders outside preview/localhost hosts.
+const DEMO_ON = /\.preview\.emergentagent\.com$|^localhost$|^127\.0\.0\.1$/.test(window.location.hostname);
+const DEMO_ACCOUNTS = [
+  { id: 'fu-owner', name: 'Full175 Owner', role: 'Owner · Stock data', code: 'FU1750', phone: '9017532522', c: '#0d9488' },
+  { id: 'fu-site-a', name: 'Site A Viewer', role: 'Only Site A', code: 'FU1750', phone: '9017532602', c: '#0891b2' },
+  { id: 'fu-read-only', name: 'Read-only', role: 'Reports view', code: 'FU1750', phone: '9017532604', c: '#64748b' },
+  { id: 'jo-owner', name: 'Arjun', role: 'Owner', code: 'JO2026', phone: '9000000201', c: '#7c3aed' },
+  { id: 'jo-accountant', name: 'Meera', role: 'Accountant', code: 'JO2026', phone: '9000000202', c: '#db2777' },
+  { id: 'jo-storekeeper', name: 'Mohan', role: 'Storekeeper', code: 'JO2026', phone: '9000000206', c: '#ea580c' },
+];
+
+const DemoChip = ({ a, active, onPick }) => (
+  <button type="button" data-testid={`demo-login-${a.id}`} aria-pressed={active} onClick={() => onPick(a)}
+    className="demo-chip"
+    style={{
+      textAlign: 'left', padding: '8px 10px', borderRadius: 11, cursor: 'pointer', position: 'relative',
+      background: active ? `${a.c}14` : 'rgba(255,255,255,0.9)',
+      border: `1.5px solid ${active ? a.c : 'rgba(148,163,184,0.25)'}`,
+      boxShadow: active ? `0 0 0 3px ${a.c}1f` : '0 1px 2px rgba(15,23,42,0.04)',
+      transition: 'border-color .18s, background-color .18s, box-shadow .18s, transform .18s',
+    }}>
+    {active && <Check style={{ position: 'absolute', top: 7, right: 8, width: 12, height: 12, color: a.c }} />}
+    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ width: 6, height: 6, borderRadius: 2, background: a.c, flexShrink: 0 }} />
+      <span style={{ fontSize: 11.5, fontWeight: 800, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.name}</span>
+    </span>
+    <span style={{ display: 'block', fontSize: 9.5, color: '#64748b', fontWeight: 600, margin: '2px 0 3px 12px' }}>{a.role}</span>
+    <span style={{ display: 'block', fontSize: 9.5, color: '#334155', fontWeight: 700, marginLeft: 12, fontFamily: "'JetBrains Mono', ui-monospace, monospace", letterSpacing: '0.02em' }}>
+      {a.code} · {a.phone}
+    </span>
+  </button>
+);
+
+const DemoAccounts = ({ formData, onPick, style }) => {
+  if (!DEMO_ON) return null;
+  return (
+    <div data-testid="demo-login-panel" style={{
+      borderRadius: 16, padding: '12px 12px 12px', border: '1.5px dashed rgba(13,148,136,0.35)',
+      background: 'linear-gradient(135deg, rgba(240,253,250,0.85), rgba(250,245,255,0.85))', ...style,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 9 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 10, fontWeight: 900, color: '#0f766e', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+          <FlaskConical style={{ width: 13, height: 13 }} /> Demo IDs
+        </span>
+        <span style={{ fontSize: 9, fontWeight: 700, color: '#94a3b8' }}>Preview only · tap to fill</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+        {DEMO_ACCOUNTS.map(a => (
+          <DemoChip key={a.id} a={a} onPick={onPick}
+            active={formData.companyCode === a.code && formData.phone === a.phone} />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -15,6 +71,14 @@ const LoginPage = () => {
   const [formData, setFormData] = useState({ companyCode: '', phone: '' });
   const [focusedField, setFocusedField] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
+  const submitRef = useRef(null);
+
+  const pickDemo = (a) => {
+    setFormData({ companyCode: companyCodeInput(a.code), phone: a.phone });
+    setErrorMessage('');
+    toast.success(`${a.name} (${a.code}) filled — tap Sign In`);
+    submitRef.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 900);
@@ -188,7 +252,7 @@ const LoginPage = () => {
 
           {/* Submit */}
           <AuthError message={errorMessage} testId="login-error" />
-          <button type="submit" disabled={loading} data-testid="login-submit"
+          <button type="submit" disabled={loading} data-testid="login-submit" ref={submitRef}
             style={{
               width: '100%', height: 54, borderRadius: 14, border: 'none',
               background: loading ? 'rgba(13,148,136,0.5)' : 'linear-gradient(135deg, #0d9488 0%, #0891b2 100%)',
@@ -201,6 +265,9 @@ const LoginPage = () => {
               : <>Sign In <ArrowRight style={{ width: 18, height: 18 }} /></>}
           </button>
         </form>
+
+        <DemoAccounts formData={formData} onPick={pickDemo}
+          style={{ width: '100%', maxWidth: 340, marginTop: 16, position: 'relative', zIndex: 1, boxSizing: 'border-box' }} />
 
         {/* CTA Cards */}
         <div style={{
@@ -258,6 +325,8 @@ const LoginPage = () => {
           @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
           @keyframes pulse { 0%, 100% { box-shadow: 0 12px 40px rgba(13,148,136,0.3); } 50% { box-shadow: 0 16px 48px rgba(13,148,136,0.4); } }
           input::placeholder { color: #94a3b8 !important; }
+          .demo-chip:hover { transform: translateY(-1px); border-color: rgba(13,148,136,0.55) !important; }
+          .demo-chip:active { transform: scale(0.98); }
         `}</style>
       </div>
     );
@@ -400,14 +469,14 @@ const LoginPage = () => {
       </div>
 
       {/* ═══ RIGHT — Login + CTA cards ═══ */}
-      <div data-scroll-owner="true" className="scroll-owner" style={{ flex: '0 0 45%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      <div data-scroll-owner="true" className="scroll-owner" style={{ flex: '0 0 45%', display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
         padding: '40px 52px', position: 'relative', zIndex: 1, overflowY: 'auto', minHeight: 0 }}>
 
         {/* Divider */}
         <div style={{ position: 'absolute', left: 0, top: '10%', height: '80%', width: 1,
           background: 'linear-gradient(to bottom,transparent,rgba(13,148,136,0.2),rgba(124,58,237,0.15),transparent)' }}/>
 
-        <div style={{ width: '100%', maxWidth: 380, position: 'relative', zIndex: 2 }}>
+        <div style={{ width: '100%', maxWidth: 380, position: 'relative', zIndex: 2, margin: 'auto 0' }}>
 
           {/* Form header */}
           <div style={{ marginBottom: 22, textAlign: 'center' }}>
@@ -476,7 +545,7 @@ const LoginPage = () => {
 
             {/* Sign In */}
             <AuthError message={errorMessage} testId="login-error" />
-            <button type="submit" disabled={loading} data-testid="login-submit"
+            <button type="submit" disabled={loading} data-testid="login-submit" ref={submitRef}
               style={{
                 width: '100%', height: 48, borderRadius: 13, border: 'none',
                 background: loading ? 'rgba(13,148,136,0.5)' : 'linear-gradient(135deg,#0d9488 0%,#7c3aed 50%,#ec4899 100%)',
@@ -489,6 +558,8 @@ const LoginPage = () => {
                 : <>Sign In <ArrowRight style={{ width: 15, height: 15 }} /></>}
             </button>
           </form>
+
+          <DemoAccounts formData={formData} onPick={pickDemo} style={{ marginBottom: 16 }} />
 
           {/* CTA Cards */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
@@ -565,6 +636,8 @@ const LoginPage = () => {
         @keyframes goldenPulse { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
         @keyframes goldenShimmer { 0% { transform: translateY(100%); } 100% { transform: translateY(-100%); } }
         input::placeholder { color: #cbd5e1 !important; }
+        .demo-chip:hover { transform: translateY(-1px); border-color: rgba(13,148,136,0.55) !important; }
+        .demo-chip:active { transform: scale(0.98); }
       `}</style>
     </div>
   );

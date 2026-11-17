@@ -64,10 +64,10 @@
     "backend": "91%",
     "frontend": "90%"
   },
-  "seed_data_creation": "Created/reused one isolated PHAUD162 setup in XX0000 only: supplier=0ef2daff-abd7-411f-8999-fa5af688a0c8, bankA=c60edbd1-6075-4f80-aff8-c5055dbb0ab2, bankB=774af08b-68f5-4add-a74a-47630324102c, wallet=cc9d6c04-63cb-480d-9a26-d18062a70104, deal=ab1d3d2c-b97a-47b2-9c04-f739a2d82853; manifest at /app/test_reports/phase162_source_manifest.json",
+  "seed_data_creation": "Created/reused one isolated PHAUD162 setup in XX0000 only: supplier=elite-ledger-ui--2ko1bq9m, bankA=elite-ledger-ui--2ko1bq9m, bankB=elite-ledger-ui--2ko1bq9m, wallet=elite-ledger-ui--2ko1bq9m, deal=elite-ledger-ui--2ko1bq9m; manifest at /app/test_reports/phase162_source_manifest.json",
   "retest_needed": true,
   "should_main_agent_self_test": false,
-  "context_for_next_testing_agent": "UI flow completed on public URL: cash 2000 (2026-01-31) to wallet + UPI 3000 (2026-02-01) to BankB; deal is CLOSED with exactly 2 receipts. Captured request keys in /app/test_reports/phase162_ui_request_keys.json (cash key=8b432ff4-b96b-49c0-a737-f750222c021b, upi key=46fca5f8-030a-47b3-a2ab-c45232a84650). Direct current_status_v1 API remained feature-flag disabled during backend verification.",
+  "context_for_next_testing_agent": "UI flow completed on public URL: cash 2000 (2026-01-31) to wallet + UPI 3000 (2026-02-01) to BankB; deal is CLOSED with exactly 2 receipts. Captured request keys in /app/test_reports/phase162_ui_request_keys.json (cash key=elite-ledger-ui--2ko1bq9m, upi key=elite-ledger-ui--2ko1bq9m). Direct current_status_v1 API remained feature-flag disabled during backend verification.",
   "rca of the issue": "Primary blocker RCA: current_status_v1 endpoint itself returns a feature-flag disabled payload for direct API requests, so required retained payroll Jan/Feb numeric assertions cannot be validated through that endpoint despite UI rendering fallback summary data. Secondary contract drift: requested bank-reconciliation paths in review_request do not exist in router map; available production paths differ.",
   "mocked_integrations": "NONE"
 }

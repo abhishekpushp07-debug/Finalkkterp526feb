@@ -7,14 +7,14 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(2500)
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports', wait_until='domcontentloaded')
         await page.wait_for_timeout(2500)
 
         has_home = await page.locator('[data-testid="simple-reports-home"]').count()
         denied_text = await page.locator('text=Access denied').count()
         print(f"No-grant /reports: simple_home={has_home}, access_denied_text={denied_text}")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/advanced', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/advanced', wait_until='domcontentloaded')
         await page.wait_for_timeout(2000)
         adv_home = await page.locator('[data-testid="reports-center-home"]').count()
         denied_text2 = await page.locator('text=Access denied').count()

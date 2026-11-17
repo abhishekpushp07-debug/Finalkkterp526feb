@@ -3,7 +3,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 800})
         print("Step 1: Desktop viewport set")
 
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com", wait_until="domcontentloaded")
         await page.wait_for_timeout(1000)
 
         if await page.get_by_test_id("login-form").count() > 0:

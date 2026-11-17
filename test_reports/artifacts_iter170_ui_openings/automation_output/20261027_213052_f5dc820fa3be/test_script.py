@@ -24,7 +24,7 @@ async def run_test(page, output_dir, page_url):
         opening_ids = [RETENTION_ID, TAX_ID, SALARY_ID, DUE_ID, CREDIT_ID]
 
         for idx, opening_id in enumerate(opening_ids):
-            url = f"https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id={opening_id}"
+            url = f"https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances?source_id={opening_id}"
             await page.goto(url, wait_until='domcontentloaded')
             await page.wait_for_selector('[data-testid="opening-balances-page"]', timeout=15000)
             await page.wait_for_selector('[data-testid="opening-review-content"]', timeout=15000)
@@ -43,7 +43,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 390, "height": 844})
         print("Step 4: Mobile viewport set")
 
-        await page.goto(f"https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances?source_id={RETENTION_ID}", wait_until='domcontentloaded')
+        await page.goto(f"https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances?source_id={RETENTION_ID}", wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="opening-balances-page"]', timeout=15000)
         await page.wait_for_selector('[data-testid="opening-review-content"]', timeout=15000)
         await page.wait_for_selector('[data-testid="specialised-opening-settlement"]', timeout=12000)

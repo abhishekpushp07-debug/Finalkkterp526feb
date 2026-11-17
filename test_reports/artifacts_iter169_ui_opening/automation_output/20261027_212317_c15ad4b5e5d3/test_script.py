@@ -12,7 +12,7 @@ async def run_test(page, output_dir, page_url):
         print("Step 3: Login submitted")
 
         await page.wait_for_timeout(1500)
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="opening-balances-page"]', timeout=20000)
         print("Step 4: Opening balances page loaded")
 

@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print("Step 2: Logged in as XX0000 owner")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports')
         await page.wait_for_timeout(1500)
         for tid in [
             'open-source-report-loan-interest',
@@ -27,7 +27,7 @@ async def run_test(page, output_dir, page_url):
             print(f"Step 3: Link {tid} visible={vis}")
 
         # Loan interest
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/loan-interest')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/loan-interest')
         await page.wait_for_selector('[data-testid="source-report-selection-trigger"]', timeout=10000)
         await page.click('[data-testid="source-report-selection-trigger"]', force=True)
         await page.wait_for_timeout(200)
@@ -61,7 +61,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Step 5b: Loan CSV has period_interest_cost={('period_interest_cost' in loan_csv)} and 31 marker={('31' in loan_csv)}")
 
         # Bank book with race-search behavior
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/bank-book')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/bank-book')
         await page.wait_for_selector('[data-testid="source-report-selection-trigger"]', timeout=10000)
         await page.click('[data-testid="source-report-selection-trigger"]', force=True)
         await page.wait_for_timeout(200)
@@ -96,7 +96,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Step 8b: Bank CSV has closing_balance={('closing_balance' in bank_csv)} and 9990 marker={('9990' in bank_csv)}")
 
         # Site cost
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/site-cost')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/site-cost')
         await page.wait_for_selector('[data-testid="source-report-selection-trigger"]', timeout=10000)
         await page.click('[data-testid="source-report-selection-trigger"]', force=True)
         await page.wait_for_timeout(200)

@@ -1,7 +1,7 @@
 import json
 import requests
 
-BASE = "https://sitepe-rbac.preview.emergentagent.com"
+BASE = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
 OWNER_CODE = "XX0000"
 OWNER_PHONE = "1"
 EMP_PHONE = "9000000126"

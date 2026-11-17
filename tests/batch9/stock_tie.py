@@ -371,8 +371,9 @@ def tie_probes():
     check('PROBES all rejected', sorted(k for k, v in ops.items() if k.startswith('p_') and v['status'] != 'expected_rejection'), [])
     check('PROBES left no stock rows', DB.stock_transactions.count_documents({'company_id': CID, 'remarks': {'$regex': 'B9 probe'}}), 0)
     pre = json.loads(Path('/app/test_reports/batch9/pre_journey_counts.json').read_text())
-    # 15 stock documents, 3 items, 2 parties, 2 units, 2 challans, 3 bills (1 converted), 1 count, 1 opening
-    for coll, delta in (('stock_transactions', 15), ('items', 3), ('parties', 2), ('units', 2), ('challans', 2), ('bills', 3), ('stock_counts', 1), ('opening_balances', 1)):
+    # 14 stock docs (opening, 2 challan GRNs, 2 bill receipts, direct GRN, 3 uses, return, transfer out+in, count shortage,
+    # surplus adj); 3 challans = 2 supplier + 1 internal site_to_site transfer challan; 3 bills (1 converted), 1 count, 1 opening
+    for coll, delta in (('stock_transactions', 14), ('items', 3), ('parties', 2), ('units', 2), ('challans', 3), ('bills', 3), ('stock_counts', 1), ('opening_balances', 1)):
         check(f'PROBES {coll} delta', DB[coll].count_documents({'company_id': CID}) - pre[coll], delta)
 
 

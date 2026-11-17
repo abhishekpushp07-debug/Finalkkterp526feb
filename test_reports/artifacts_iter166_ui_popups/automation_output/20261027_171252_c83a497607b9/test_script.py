@@ -33,7 +33,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(4000)
 
         print("Step 2: FD popup from /reports/fd-bg")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(2500)
         await page.get_by_text('FD Summary', exact=True).first.click(force=True)
         await page.wait_for_timeout(1500)
@@ -48,7 +48,7 @@ async def run_test(page, output_dir, page_url):
         )
 
         print("Step 3: BG popup from /reports/fd-bg")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(2000)
         await page.get_by_text('BG Summary', exact=True).first.click(force=True)
         await page.wait_for_timeout(1500)
@@ -63,7 +63,7 @@ async def run_test(page, output_dir, page_url):
         )
 
         print("Step 4: Loan popup from /reports/detailed")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/detailed')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/detailed')
         await page.wait_for_timeout(2500)
         if await page.get_by_text('Loans', exact=True).count() > 0:
             await page.get_by_text('Loans', exact=True).first.click(force=True)
@@ -93,7 +93,7 @@ async def run_test(page, output_dir, page_url):
             ('Payments', 'payments', '/payments?source=', '[data-testid="payments-page"]', '/app/test_reports/artifacts_iter166_ui_popups/payment_popup_1920x800.jpeg'),
             ('Receipts', 'govt-receipts', '/govt-receipts?source=', '[data-testid="govt-receipts-page"]', '/app/test_reports/artifacts_iter166_ui_popups/receipt_popup_1920x800.jpeg'),
         ]:
-            await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/detailed')
+            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/detailed')
             await page.wait_for_timeout(2200)
             if await page.get_by_text(report_name, exact=True).count() > 0:
                 await page.get_by_text(report_name, exact=True).first.click(force=True)
@@ -111,7 +111,7 @@ async def run_test(page, output_dir, page_url):
 
         print("Step 6: Mobile screenshot with expanded source records")
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(2500)
         await page.get_by_text('FD Summary', exact=True).first.click(force=True)
         await page.wait_for_timeout(1200)

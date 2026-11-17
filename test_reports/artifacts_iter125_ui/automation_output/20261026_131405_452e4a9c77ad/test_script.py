@@ -22,7 +22,7 @@ async def run_test(page, output_dir, page_url):
         print("Login success")
 
         print("Step 2: Create desktop receipt with exact bank option")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/receipts/new', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/receipts/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="receipt-form-page"]', timeout=15000)
 
         await page.fill('[data-testid="receipt-date"]', '2029-05-01')
@@ -78,7 +78,7 @@ async def run_test(page, output_dir, page_url):
 
         print("Step 4: Mobile settlement/reversal flow")
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto(f'https://sitepe-rbac.preview.emergentagent.com/receipts/{receipt_id}', wait_until='domcontentloaded')
+        await page.goto(f'https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/receipts/{receipt_id}', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="receipt-detail-page"]', timeout=15000)
         await page.fill('[data-testid="receipt-as-of"]', '2029-05-02')
 
@@ -138,7 +138,7 @@ async def run_test(page, output_dir, page_url):
 
         print("Step 5: Desktop fuel issue create")
         await page.set_viewport_size({"width": 1920, "height": 800})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=15000)
 
         await page.fill('[data-testid="consume-date"]', '2029-05-05')
@@ -183,7 +183,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="consumption-return-save"]', force=True)
         await page.wait_for_timeout(1800)
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=15000)
         await page.click('[data-testid="fuel-filter-vehicle-trigger"]', force=True)
         await page.wait_for_selector('[data-testid="fuel-filter-vehicle-search"]', timeout=10000)

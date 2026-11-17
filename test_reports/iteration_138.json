@@ -44,7 +44,7 @@
     "backend": "100% (36/36 pass in final requested suite)",
     "frontend": "100% (create/edit matrix verified at 1920x800 and 390x844; close via UI succeeded)"
   },
-  "seed_data_creation": "Created exactly one deterministic fixture: PHAUD138 Permission Loan Limit (loan_id=39339683-1061-4966-9141-ab97034a5eb9), zero-drawdown/zero-payment/zero-rate/zero-refund, then closed on 2029-04-01 with required reason.",
+  "seed_data_creation": "Created exactly one deterministic fixture: PHAUD138 Permission Loan Limit (loan_id=elite-ledger-ui--2ko1bq9m), zero-drawdown/zero-payment/zero-rate/zero-refund, then closed on 2029-04-01 with required reason.",
   "retest_needed": false,
   "should_main_agent_self_test": true,
   "context_for_next_testing_agent": "Final requested regression command passed: WRITE_SETUP=0 pytest test_iteration137_permission_scopes + test_iteration136_permission_hardening + test_iteration133_source_reports + test_iteration117_readonly_perf_probe + test_iteration118_readonly_regression + test_iteration135_missing_actor_audit_adapter => 36 passed. Post-UI grant/site restore was executed and source-report split rechecked (test_iteration133_source_reports::test_09 passed). Manifest persisted at /app/test_reports/phaud138_permissions_manifest.json with bank_before=bank_after (opening 10000, closing 9990), snapshot role_ids/direct_permission_keys/assigned_site_ids all restored to empty.",

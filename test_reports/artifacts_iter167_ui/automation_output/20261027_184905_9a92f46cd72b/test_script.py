@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Login form not visible; assuming active session")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances', wait_until='networkidle')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances', wait_until='networkidle')
         await page.wait_for_selector('[data-testid="opening-balances-page"]', timeout=15000)
         print("Opening balances page loaded")
 
@@ -76,7 +76,7 @@ async def run_test(page, output_dir, page_url):
                 await page.wait_for_timeout(1000)
 
         print("Step 4: Company report reference drilldown")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/company-report', wait_until='networkidle')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/company-report', wait_until='networkidle')
         await page.wait_for_selector('[data-testid="company-report-page"]', timeout=20000)
 
         if await page.locator('[data-testid="company-grand-p2_receivables"]').count() > 0:
@@ -89,7 +89,7 @@ async def run_test(page, output_dir, page_url):
 
         print("Step 5: Mobile overflow smoke")
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances', wait_until='networkidle')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances', wait_until='networkidle')
         await page.wait_for_selector('[data-testid="opening-balances-page"]', timeout=15000)
         await page.wait_for_timeout(500)
         overflow = await page.evaluate('''() => ({

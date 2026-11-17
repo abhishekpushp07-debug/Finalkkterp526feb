@@ -23,7 +23,7 @@ import requests
 import os
 import uuid
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://sitepe-rbac.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com").rstrip("/")
 
 # Test credentials
 CEO_PHONE = "9971803250"

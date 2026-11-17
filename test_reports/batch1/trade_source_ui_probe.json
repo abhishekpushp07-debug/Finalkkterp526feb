@@ -6,7 +6,7 @@
     "actual_bank_card": "Date\n\n12 Mar 2026\n\nSite\n\nFull175 Site A\n\nParty\n\nB1TradeJourney labour_contractor\n\nBank\n\nB1TradeJourney Bank",
     "expected_bank_name": "B1TradeJourney Bank",
     "pass": true,
-    "native_source_url": "https://sitepe-rbac.preview.emergentagent.com/payments/984de787-2d5a-45f0-b8e7-48f0dfaffc36"
+    "native_source_url": "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/payments/984de787-2d5a-45f0-b8e7-48f0dfaffc36"
   },
   {
     "kind": "subcontractor",
@@ -15,6 +15,6 @@
     "actual_bank_card": "Date\n\n12 Mar 2026\n\nSite\n\nFull175 Site A\n\nParty\n\nB1TradeJourney subcontractor\n\nBank\n\nB1TradeJourney Bank",
     "expected_bank_name": "B1TradeJourney Bank",
     "pass": true,
-    "native_source_url": "https://sitepe-rbac.preview.emergentagent.com/payments/8ccab374-e38c-4683-87e1-c37a9b60dcfb"
+    "native_source_url": "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/payments/8ccab374-e38c-4683-87e1-c37a9b60dcfb"
   }
 ]

@@ -34,7 +34,7 @@
     "wp_stage_create_main": {
       "op_key": "wp_stage_create_main",
       "method": "POST",
-      "path": "/api/work-programme/stages?site_id=784cea58-f95f-4a1a-9ecb-b02c01269803",
+      "path": "/api/work-programme/stages?site_id=elite-ledger-ui--2ko1bq9m",
       "request": {
         "stage_name": "F175 WP Stage Main",
         "seq_no": 1751,

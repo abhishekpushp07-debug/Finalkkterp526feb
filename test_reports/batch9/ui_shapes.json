@@ -1,0 +1,1743 @@
+{
+ "N01": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int"
+    },
+    "breakdown": {
+     "rows": 11,
+     "keys": [
+      "site_id",
+      "item_id",
+      "unit",
+      "wp_stage_id",
+      "site",
+      "item",
+      "quantity",
+      "value",
+      "known_value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement",
+      "source_count"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 37,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "original_source_id",
+      "original_source_type"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int"
+   },
+   "data": {
+    "rows": 11,
+    "keys": [
+     "site_id",
+     "item_id",
+     "unit",
+     "wp_stage_id",
+     "site",
+     "item",
+     "quantity",
+     "value",
+     "known_value",
+     "avg_rate",
+     "reorder_level",
+     "min_stock",
+     "last_movement",
+     "source_count"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "N02": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int",
+     "total_txns": "int",
+     "inbound": "int",
+     "outbound": "int"
+    },
+    "breakdown": {
+     "rows": 37,
+     "keys": [
+      "source_id",
+      "source_type",
+      "date",
+      "txn_no",
+      "type",
+      "site",
+      "items_count",
+      "total"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 37,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "original_source_id",
+      "original_source_type"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int",
+    "total_txns": "int",
+    "inbound": "int",
+    "outbound": "int"
+   },
+   "data": {
+    "rows": 37,
+    "keys": [
+     "source_id",
+     "source_type",
+     "date",
+     "txn_no",
+     "type",
+     "site",
+     "items_count",
+     "total"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "N03": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int",
+     "low_stock": "int",
+     "zero_stock": "int",
+     "negative_stock": "int",
+     "normal": "int"
+    },
+    "breakdown": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "item_id",
+      "unit",
+      "wp_stage_id",
+      "site",
+      "item",
+      "quantity",
+      "value",
+      "known_value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement",
+      "source_count",
+      "deficit"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 37,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "original_source_id",
+      "original_source_type"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int",
+    "low_stock": "int",
+    "zero_stock": "int",
+    "negative_stock": "int",
+    "normal": "int"
+   },
+   "data": {
+    "rows": 2,
+    "keys": [
+     "site_id",
+     "item_id",
+     "unit",
+     "wp_stage_id",
+     "site",
+     "item",
+     "quantity",
+     "value",
+     "known_value",
+     "avg_rate",
+     "reorder_level",
+     "min_stock",
+     "last_movement",
+     "source_count",
+     "deficit"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "N06": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int",
+     "received_stock_value": "float"
+    },
+    "breakdown": {
+     "rows": 6,
+     "keys": [
+      "item_id",
+      "item",
+      "unit",
+      "received_quantity",
+      "received_value",
+      "weighted_average_rate",
+      "min_rate",
+      "max_rate",
+      "latest_rate",
+      "latest_date",
+      "receipt_count",
+      "rate_order_status"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 9,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "original_source_id",
+      "original_source_type",
+      "party",
+      "rate"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int",
+    "received_stock_value": "float"
+   },
+   "data": {
+    "rows": 6,
+    "keys": [
+     "item_id",
+     "item",
+     "unit",
+     "received_quantity",
+     "received_value",
+     "weighted_average_rate",
+     "min_rate",
+     "max_rate",
+     "latest_rate",
+     "latest_date",
+     "receipt_count",
+     "rate_order_status"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "N07": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int",
+     "received_stock_value": "float"
+    },
+    "breakdown": {
+     "rows": 4,
+     "keys": [
+      "party_id",
+      "party",
+      "receipt_count",
+      "received_stock_value"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 9,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "original_source_id",
+      "original_source_type",
+      "party",
+      "rate"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int",
+    "received_stock_value": "float"
+   },
+   "data": {
+    "rows": 4,
+    "keys": [
+     "party_id",
+     "party",
+     "receipt_count",
+     "received_stock_value"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "N08": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int",
+     "issue_transactions": "int",
+     "return_transactions": "int",
+     "issued_value": "float",
+     "returned_value": "float",
+     "consumed_value": "float"
+    },
+    "breakdown": {
+     "rows": 6,
+     "keys": [
+      "site_id",
+      "site",
+      "item",
+      "item_id",
+      "unit",
+      "wp_stage_id",
+      "issued_quantity",
+      "returned_quantity",
+      "net_quantity",
+      "issued_value",
+      "returned_value",
+      "net_value"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 10,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int",
+    "issue_transactions": "int",
+    "return_transactions": "int",
+    "issued_value": "float",
+    "returned_value": "float",
+    "consumed_value": "float"
+   },
+   "data": {
+    "rows": 6,
+    "keys": [
+     "site_id",
+     "site",
+     "item",
+     "item_id",
+     "unit",
+     "wp_stage_id",
+     "issued_quantity",
+     "returned_quantity",
+     "net_quantity",
+     "issued_value",
+     "returned_value",
+     "net_value"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "N09": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_positions": "int",
+     "known_value": "float",
+     "total_value": "float",
+     "missing_history_count": "int",
+     "dead_items": "int",
+     "known_dead_value": "float",
+     "threshold_days": "int"
+    },
+    "breakdown": {
+     "rows": 7,
+     "keys": [
+      "site_id",
+      "item_id",
+      "unit",
+      "wp_stage_id",
+      "site",
+      "item",
+      "quantity",
+      "value",
+      "known_value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement",
+      "source_count"
+     ],
+     "nested_cells": []
+    },
+    "sources": {
+     "rows": 37,
+     "keys": [
+      "source_id",
+      "source_type",
+      "line_index",
+      "source_created_at",
+      "date",
+      "txn_type",
+      "txn_no",
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "wp_stage_id",
+      "use_stage_id",
+      "quantity",
+      "value",
+      "direction",
+      "is_opening",
+      "transfer_id",
+      "party_id",
+      "remarks",
+      "source_bill_id",
+      "source_challan_id",
+      "source_consumption_id",
+      "source_opening_balance_id",
+      "checked_status",
+      "original_source_id",
+      "original_source_type"
+     ],
+     "nested_cells": []
+    },
+    "reconciliation": {
+     "rows": 23,
+     "keys": [
+      "entity_id",
+      "label",
+      "unit",
+      "opening",
+      "opening_introduced",
+      "increases",
+      "decreases",
+      "closing",
+      "calculated_closing",
+      "difference",
+      "status",
+      "missing_history",
+      "source_ids",
+      "equation"
+     ],
+     "nested_cells": [
+      "missing_history",
+      "source_ids"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   },
+   "summary": {
+    "total_positions": "int",
+    "known_value": "float",
+    "total_value": "float",
+    "missing_history_count": "int",
+    "dead_items": "int",
+    "known_dead_value": "float",
+    "threshold_days": "int"
+   },
+   "data": {
+    "rows": 7,
+    "keys": [
+     "site_id",
+     "item_id",
+     "unit",
+     "wp_stage_id",
+     "site",
+     "item",
+     "quantity",
+     "value",
+     "known_value",
+     "avg_rate",
+     "reorder_level",
+     "min_stock",
+     "last_movement",
+     "source_count"
+    ],
+    "nested_cells": []
+   },
+   "total_value": "float",
+   "total_items": "int"
+  }
+ },
+ "I13": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "as_of": "str",
+     "stock_positions": "int",
+     "distinct_items": "int",
+     "total_value": "float",
+     "known_value": "float",
+     "low_stock": "int",
+     "zero_stock": "int",
+     "negative_stock": "int",
+     "missing_history_count": "int"
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "stock_positions",
+      "distinct_items",
+      "stock_value",
+      "known_value"
+     ],
+     "nested_cells": []
+    },
+    "low_stock_items": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement"
+     ],
+     "nested_cells": []
+    },
+    "top_value_positions": {
+     "rows": 10,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement"
+     ],
+     "nested_cells": []
+    },
+    "positions": {
+     "rows": 11,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement"
+     ],
+     "nested_cells": []
+    },
+    "value_bridge": {
+     "entity_id": "str",
+     "label": "str",
+     "unit": "str",
+     "opening": "float",
+     "opening_introduced": "float",
+     "increases": "float",
+     "decreases": "float",
+     "closing": "float",
+     "calculated_closing": "float",
+     "difference": "float",
+     "status": "str",
+     "missing_history": {
+      "rows": 0,
+      "keys": [],
+      "nested_cells": []
+     },
+     "source_ids": {
+      "rows": 37,
+      "keys": [],
+      "nested_cells": []
+     },
+     "equation": "str"
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I14": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "total_transactions": "int",
+     "inward_transactions": "int",
+     "outward_transactions": "int",
+     "opening_value": "float",
+     "inward_value": "float",
+     "outward_value": "float",
+     "net_value_change": "float",
+     "closing_value": "float"
+    },
+    "by_type": {
+     "rows": 10,
+     "keys": [
+      "type",
+      "direction",
+      "transactions",
+      "lines",
+      "value"
+     ],
+     "nested_cells": []
+    },
+    "by_item": {
+     "rows": 6,
+     "keys": [
+      "item_id",
+      "item",
+      "unit",
+      "inward_quantity",
+      "outward_quantity",
+      "net_quantity",
+      "inward_value",
+      "outward_value",
+      "net_value"
+     ],
+     "nested_cells": []
+    },
+    "monthly_trend": {
+     "rows": 7,
+     "keys": [
+      "month",
+      "inward_value",
+      "outward_value"
+     ],
+     "nested_cells": []
+    },
+    "transactions": {
+     "rows": 30,
+     "keys": [
+      "source_id",
+      "source_type",
+      "date",
+      "txn_no",
+      "type",
+      "site",
+      "items_count",
+      "total"
+     ],
+     "nested_cells": []
+    },
+    "value_bridge": {
+     "entity_id": "str",
+     "label": "str",
+     "unit": "str",
+     "opening": "float",
+     "opening_introduced": "float",
+     "increases": "float",
+     "decreases": "float",
+     "closing": "float",
+     "calculated_closing": "float",
+     "difference": "float",
+     "status": "str",
+     "missing_history": {
+      "rows": 0,
+      "keys": [],
+      "nested_cells": []
+     },
+     "source_ids": {
+      "rows": 37,
+      "keys": [],
+      "nested_cells": []
+     },
+     "equation": "str"
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I16": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "issue_transactions": "int",
+     "return_transactions": "int",
+     "issued_value": "float",
+     "returned_value": "float",
+     "net_consumed_value": "float"
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "issued_value",
+      "returned_value",
+      "net_value"
+     ],
+     "nested_cells": []
+    },
+    "by_item": {
+     "rows": 4,
+     "keys": [
+      "item_id",
+      "item",
+      "unit",
+      "issued_quantity",
+      "returned_quantity",
+      "net_quantity",
+      "issued_value",
+      "returned_value",
+      "net_value"
+     ],
+     "nested_cells": []
+    },
+    "monthly_trend": {
+     "rows": 5,
+     "keys": [
+      "month",
+      "net_consumed_value"
+     ],
+     "nested_cells": []
+    },
+    "lines": {
+     "rows": 5,
+     "keys": [
+      "site_id",
+      "site",
+      "item",
+      "item_id",
+      "unit",
+      "wp_stage_id",
+      "issued_quantity",
+      "returned_quantity",
+      "net_quantity",
+      "issued_value",
+      "returned_value",
+      "net_value"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I18": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "as_of": "str",
+     "watched_positions": "int",
+     "needs_reorder": "int",
+     "below_minimum": "int",
+     "estimated_reorder_cost": "float",
+     "positions_without_reorder_level": "int"
+    },
+    "items_to_reorder": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement",
+      "status",
+      "order_quantity",
+      "estimated_cost"
+     ],
+     "nested_cells": []
+    },
+    "watched_positions": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I19": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "as_of": "str",
+     "total_value": "float",
+     "a_items": "int",
+     "a_value": "float",
+     "b_items": "int",
+     "b_value": "float",
+     "c_items": "int",
+     "c_value": "float",
+     "unvalued_items": "int"
+    },
+    "items": {
+     "rows": 7,
+     "keys": [
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "share_pct",
+      "cumulative_pct",
+      "category"
+     ],
+     "nested_cells": []
+    },
+    "unvalued": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I20": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "as_of": "str",
+     "threshold_days": "int",
+     "no_movement_since": "str",
+     "dead_positions": "int",
+     "dead_items": "int",
+     "dead_stock_value": "float",
+     "known_dead_value": "float"
+    },
+    "by_site": {
+     "rows": 2,
+     "keys": [
+      "site_id",
+      "site",
+      "stock_positions",
+      "distinct_items",
+      "stock_value",
+      "known_value"
+     ],
+     "nested_cells": []
+    },
+    "dead_items": {
+     "rows": 7,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I21": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "items_tracked": "int",
+     "items_with_variance": "int",
+     "receipt_lines": "int",
+     "received_value": "float"
+    },
+    "by_item": {
+     "rows": 4,
+     "keys": [
+      "item_id",
+      "item",
+      "unit",
+      "received_quantity",
+      "received_value",
+      "weighted_average_rate",
+      "min_rate",
+      "max_rate",
+      "latest_rate",
+      "latest_date",
+      "receipt_count",
+      "rate_order_status",
+      "rate_spread",
+      "variance_pct"
+     ],
+     "nested_cells": []
+    },
+    "receipts": {
+     "rows": 7,
+     "keys": [
+      "date",
+      "txn_no",
+      "site",
+      "party",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "rate",
+      "source_id",
+      "original_source_id",
+      "original_source_type"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I22": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "suppliers": "int",
+     "receipt_count": "int",
+     "received_stock_value": "float"
+    },
+    "by_supplier": {
+     "rows": 3,
+     "keys": [
+      "party_id",
+      "party",
+      "receipt_count",
+      "received_stock_value",
+      "distinct_items",
+      "sites"
+     ],
+     "nested_cells": []
+    },
+    "supplier_items": {
+     "rows": 6,
+     "keys": [
+      "party_id",
+      "party",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "weighted_rate"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "I24": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "as_of": "str",
+     "positions_in_hand": "int",
+     "with_expiry_date": "int",
+     "expired": "int",
+     "expiring_in_30_days": "int",
+     "without_expiry_date": "int",
+     "stock_value": "float"
+    },
+    "positions": {
+     "rows": 11,
+     "keys": [
+      "site_id",
+      "site",
+      "item_id",
+      "item",
+      "unit",
+      "quantity",
+      "value",
+      "avg_rate",
+      "reorder_level",
+      "min_stock",
+      "last_movement",
+      "expiry_date",
+      "status"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "D13": {
+  "status": 200,
+  "shape": {
+   "cards": {
+    "rows": 25,
+    "keys": [
+     "id",
+     "txn_no",
+     "txn_date",
+     "txn_type_display",
+     "direction",
+     "site_name",
+     "site_id",
+     "party_name",
+     "items_count",
+     "total_amount",
+     "checked_status",
+     "remarks",
+     "items"
+    ],
+    "nested_cells": [
+     "items"
+    ]
+   },
+   "total": "int",
+   "page": "int",
+   "pages": "int",
+   "summary": {
+    "count": "int",
+    "total_amount": "float",
+    "inward_value": "float",
+    "outward_value": "float",
+    "net_value": "float"
+   }
+  }
+ },
+ "Q04": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "verified_selected_line_value": "float",
+     "invoice_count": "int",
+     "unbilled_receipt_count": "int",
+     "missing_history_count": "int"
+    },
+    "by_supplier_item": {
+     "rows": 16,
+     "keys": [
+      "supplier_id",
+      "item_id",
+      "supplier",
+      "item",
+      "unit",
+      "rate_basis",
+      "quantity",
+      "verified_line_value",
+      "weighted_rate",
+      "min_rate",
+      "max_rate",
+      "latest_rate",
+      "latest_date",
+      "source_count",
+      "incomplete_lines",
+      "sources"
+     ],
+     "nested_cells": [
+      "sources"
+     ]
+    },
+    "billed_line_sources": {
+     "rows": 21,
+     "keys": [
+      "source_type",
+      "source_id",
+      "line",
+      "supplier_id",
+      "supplier",
+      "site_id",
+      "item_id",
+      "item",
+      "unit",
+      "date",
+      "quantity",
+      "line_value",
+      "rate_basis",
+      "recorded_rate",
+      "effective_unit_rate"
+     ],
+     "nested_cells": []
+    },
+    "invoice_header_bridge": {
+     "rows": 21,
+     "keys": [
+      "source_type",
+      "source_id",
+      "date",
+      "bill_no",
+      "invoice_face",
+      "verified_all_line_value",
+      "header_or_unallocated_difference"
+     ],
+     "nested_cells": []
+    },
+    "unbilled_receipt_lines": {
+     "rows": 6,
+     "keys": [
+      "source_type",
+      "source_id",
+      "line",
+      "supplier_id",
+      "supplier",
+      "site_id",
+      "item_id",
+      "item",
+      "unit",
+      "date",
+      "quantity",
+      "line_value",
+      "rate_basis",
+      "recorded_rate",
+      "effective_unit_rate"
+     ],
+     "nested_cells": []
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ },
+ "V46": {
+  "status": 200,
+  "shape": {
+   "report_name": "str",
+   "report_contract": "str",
+   "basis": "str",
+   "period": {
+    "from": "str",
+    "to": "str"
+   },
+   "sections": {
+    "summary": {
+     "items_compared": "int",
+     "items_with_multiple_suppliers": "int",
+     "supplier_item_pairs": "int",
+     "invoice_count": "int"
+    },
+    "comparisons": {
+     "rows": 10,
+     "keys": [
+      "item_id",
+      "item",
+      "unit",
+      "rate_basis",
+      "suppliers_compared",
+      "best_supplier",
+      "best_rate",
+      "highest_rate",
+      "spread_pct"
+     ],
+     "nested_cells": []
+    },
+    "supplier_rates": {
+     "rows": 11,
+     "keys": [
+      "supplier_id",
+      "supplier",
+      "item_id",
+      "item",
+      "unit",
+      "rate_basis",
+      "quantity",
+      "verified_line_value",
+      "weighted_rate",
+      "min_rate",
+      "max_rate",
+      "latest_rate",
+      "latest_date",
+      "source_count",
+      "sources",
+      "rank",
+      "above_best_pct"
+     ],
+     "nested_cells": [
+      "sources"
+     ]
+    },
+    "missing_history": {
+     "rows": 0,
+     "keys": [],
+     "nested_cells": []
+    }
+   }
+  }
+ }
+}

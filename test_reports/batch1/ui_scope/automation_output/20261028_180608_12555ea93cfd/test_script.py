@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
             await page.get_by_test_id('login-phone').fill('9017532522')
             await page.get_by_test_id('login-submit').click(force=True)
             await page.wait_for_timeout(1000)
-            await page.goto('https://sitepe-rbac.preview.emergentagent.com/ledgers')
+            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/ledgers')
         await page.get_by_test_id('ledgers-page').wait_for(state='visible',timeout=15000)
         await page.get_by_test_id('ledger-date-btn').click(force=True)
         await page.get_by_role('button',name='Custom Range',exact=True).focus()

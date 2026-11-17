@@ -64,6 +64,6 @@
   "seed_data_creation": "Created dedicated PHAUD155 fixture set under tag PHAUD155-781725dc (project/site/bank/funded FD/BG/record-only FD/loan sequence) and one UI-created record-only FD PHAUD155-UI3-1793085511, then closed via UI.",
   "retest_needed": true,
   "should_main_agent_self_test": false,
-  "context_for_next_testing_agent": "Use /app/test_reports/phaud155_manifest.json IDs and idempotency keys. WRITE_SETUP must remain 0 for readonly reruns. Critical repro is fd_id=1d664984-a1b7-4156-8017-63d922dca165 where source-action release after reverse_release returns 503. Regression bundle from iterations 151/152/153 passed (20 tests, 0 fail, 2 skipped).",
+  "context_for_next_testing_agent": "Use /app/test_reports/phaud155_manifest.json IDs and idempotency keys. WRITE_SETUP must remain 0 for readonly reruns. Critical repro is fd_id=elite-ledger-ui--2ko1bq9m where source-action release after reverse_release returns 503. Regression bundle from iterations 151/152/153 passed (20 tests, 0 fail, 2 skipped).",
   "rca of the issue": "Repro: funded FD created and partially released; after lien clear and full release, reverse latest release succeeds, but immediate reclose release returns 503 with rollback detail. Backend logs confirm sequence with 200/409/200/200/503 on /api/source-actions/fd_master/{id}. Likely transactional/state validation mismatch in fd release+reverse interplay (source_action_service + fd_lifecycle) causing server-side exception path instead of business-validation response."
 }

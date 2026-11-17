@@ -11,7 +11,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_load_state('networkidle', timeout=30000)
         print(f"Logged in, current URL: {page.url}")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/slips', wait_until='networkidle')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/salary/slips', wait_until='networkidle')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=15000)
         print("Salary slips page opened")
 

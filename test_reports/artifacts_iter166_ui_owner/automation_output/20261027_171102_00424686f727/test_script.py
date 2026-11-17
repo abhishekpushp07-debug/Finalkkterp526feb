@@ -15,7 +15,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Logged in URL: {page.url}")
 
         print("Step 2: Open /reports/fd-bg")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(5000)
 
         open_buttons = page.locator('[data-testid$="-open"]')
@@ -58,7 +58,7 @@ async def run_test(page, output_dir, page_url):
             print("BG link not found on /reports/fd-bg")
 
         print("Step 5: Open /reports/old and check loan source popup")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/old')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/old')
         await page.wait_for_timeout(5000)
         if await page.get_by_text('People', exact=True).count() > 0:
             await page.get_by_text('People', exact=True).first.click(force=True)
@@ -92,7 +92,7 @@ async def run_test(page, output_dir, page_url):
 
         print("Step 6: Mobile viewport check and source rows")
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(5000)
         mobile_open = page.locator('[data-testid$="-open"]')
         if await mobile_open.count() > 0:
@@ -101,7 +101,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter166_ui_owner/automation_output/20261027_171102_00424686f727/reports_fd_bg_mobile_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 
         print("Step 7: Open /reports/detailed and capture source list state")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/reports/detailed')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/detailed')
         await page.wait_for_timeout(5000)
         await page.screenshot(path='/app/test_reports/artifacts_iter166_ui_owner/automation_output/20261027_171102_00424686f727/reports_detailed_mobile_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 

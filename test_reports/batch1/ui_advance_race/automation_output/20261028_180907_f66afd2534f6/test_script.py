@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
             await page.get_by_test_id('login-phone').fill('9017532522')
             await page.get_by_test_id('login-submit').click(force=True)
             await page.wait_for_timeout(1000)
-            await page.goto('https://sitepe-rbac.preview.emergentagent.com/ledgers')
+            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/ledgers')
         await page.get_by_test_id('ledgers-page').wait_for(state='visible',timeout=15000)
         await page.get_by_test_id('ledger-date-btn').click(force=True)
         await page.get_by_role('button',name='Custom Range',exact=True).focus()
@@ -40,7 +40,7 @@ async def run_test(page, output_dir, page_url):
                 await route.fulfill(response=response)
             except Exception as e:
                 print('Older actual response cancelled:',str(e)[:120])
-        await page.route('**/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?*site_ids=784cea58-f95f-4a1a-9ecb-b02c01269803*',delay_actual_response)
+        await page.route('**/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?*site_ids=elite-ledger-ui--2ko1bq9m*',delay_actual_response)
         await page.get_by_test_id('ledger-apply-btn').click(force=True)
         await asyncio.wait_for(first_started.wait(),timeout=15)
         await page.get_by_test_id('ledger-sites').get_by_role('button').click(force=True)

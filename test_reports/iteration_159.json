@@ -74,6 +74,6 @@
   "seed_data_creation": "Created dedicated PHAUD159 supplier, dedicated PHAUD159 bank (opening 1000), one P2 deal and two receipts, plus an XX0000 office-site fixture required to unblock P2 creation.",
   "retest_needed": true,
   "should_main_agent_self_test": false,
-  "context_for_next_testing_agent": "Use /app/test_reports/phaud159_manifest.json (trial_tag PHAUD159-931bfb30). Deal id=1e7e63d7-3f09-4418-89f8-81be478f1938; receipts fb8bfc78-bb29-4c21-8ea4-d4709a3ad65a and 9c2be972-3ae4-48e3-afbd-3f6d3ec9b81d. UI evidence in /app/test_reports/artifacts_iter159_ui_retry2/. Bounded suite failure is only iteration142 test_03.",
+  "context_for_next_testing_agent": "Use /app/test_reports/phaud159_manifest.json (trial_tag PHAUD159-931bfb30). Deal id=elite-ledger-ui--2ko1bq9m; receipts fb8bfc78-bb29-4c21-8ea4-d4709a3ad65a and 9c2be972-3ae4-48e3-afbd-3f6d3ec9b81d. UI evidence in /app/test_reports/artifacts_iter159_ui_retry2/. Bounded suite failure is only iteration142 test_03.",
   "rca of the issue": "RCA1: /api/p2/deals requires office_site_id via _get_office_site; XX0000 lacked any office site, so create returned 400 and blocked workflow. RCA2: date sent in non-ISO style triggers validate_period failure (Invalid ledger date range). RCA3: regression failure is test selection fragility—iteration142 fetches first company p2 receipt/deal without deterministic site scoping, now colliding with newly created legitimate P2 fixture and returning expected 403 for scoped employee."
 }

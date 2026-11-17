@@ -19,15 +19,27 @@ export const downloadSourceReport = async (data, format, readable = false) => {
 const label = key => key.replace(/_/g, ' ');
 // Internal identifiers stay in exports and source links, not in the reading view.
 const RAW_ID = /^(id|.+_id)$/;
+const MONEYISH = /(value|amount|cost|rate|price|balance|spread|position$)/;
+const COUNTISH = /count|days|index|periods|order|transfers$|positions|items|transactions|txns|lines$|suppliers|pairs|^rank$|^(low|zero|negative)_stock$|^normal$|needs_reorder|below_minimum|expir|^inbound$|^outbound$/;
 const display = (key, value, unit = null) => {
   if (value == null) return 'Not available';
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (Array.isArray(value) && value.every(v => v == null || typeof v !== 'object')) return value.join(', ') || '—';
   if (typeof value !== 'number') return typeof value === 'object' ? JSON.stringify(value) : /(^|_)(status|kind|family|type)$/.test(key) ? String(value).replace(/_/g, ' ').replace(/^\w/, c => c.toUpperCase()) : String(value);
-  if (/quantity|qty/.test(key) || (unit && unit !== 'INR' && ['opening', 'opening_introduced', 'increases', 'decreases', 'closing', 'calculated_closing', 'difference'].includes(key))) return `${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
-  if (/count|days|index|periods|order|transfers$/.test(key) || ['total_staff', 'total_slips', 'total_wallets', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
+  if (/quantity|qty|^reorder_level$|^min_stock$|^deficit$/.test(key) || (unit && unit !== 'INR' && ['opening', 'opening_introduced', 'increases', 'decreases', 'closing', 'calculated_closing', 'difference'].includes(key))) return `${value.toLocaleString('en-IN', { maximumFractionDigits: 4 })}${unit && unit !== 'INR' ? ' ' + unit : ''}`;
+  if ((COUNTISH.test(key) && !MONEYISH.test(key)) || ['total_staff', 'total_slips', 'total_wallets', 'months', 'limit'].includes(key)) return value.toLocaleString('en-IN');
   if (/pct|percent|interest_rate/.test(key)) return `${value.toLocaleString('en-IN')}%`;
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 };
+// Stock rows: site, quantity and value in the collapsed line so same-named items at different sites are distinguishable.
+const stockFacts = row => {
+  const value = row.value ?? row.stock_value;
+  if (!row.item && !(row.site && row.stock_value != null)) return [];
+  return [row.item ? row.site : null, typeof row.quantity === 'number' ? display('quantity', row.quantity, row.unit) : null,
+    typeof value === 'number' ? display('value', value) : null];
+};
+const rowTitle = row => [row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.route || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || (row.kind && label(row.kind)) || label(row.family || row.type || row.source_type || 'Source'),
+  ...stockFacts(row), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ');
 
 export const SourceRecordLink = ({ type, id, testId }) => {
   const paths = { opening: '/settings/opening-balances?source_id=', wallet: '/roznamcha/ledger/', transfer: '/site-transfers/', salary_slip: '/salary/slips?source=', staff_advance: '/advances?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
@@ -57,7 +69,7 @@ export const SourceSection = ({ name, rows, id }) => {
       if (typeof row !== 'object' || !row) return <p key={key} data-testid={key}>{String(row)}</p>;
       return <details key={key} className="border border-slate-200 rounded-lg p-4 min-w-0" data-testid={`${key}-details`}>
         <summary className="text-sm font-semibold cursor-pointer [overflow-wrap:anywhere] capitalize" data-testid={`${key}-open`}>
-          {[row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.route || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || (row.kind && label(row.kind)) || label(row.family || row.type || row.source_type || 'Source'), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ')}
+          {rowTitle(row)}
         </summary>
         <div className="flex flex-wrap gap-4 my-4">
           <SourceRecordLink type={row.original_source_type || row.source_type} id={row.original_source_id || row.source_id} testId={`${key}-source-link`} />

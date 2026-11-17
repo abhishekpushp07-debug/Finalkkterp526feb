@@ -15,7 +15,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Step 2: Already logged in session")
 
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances", wait_until="domcontentloaded")
         await page.wait_for_timeout(2000)
         await page.wait_for_selector('[data-testid="opening-balances-heading"]', timeout=20000)
         print("Step 3: Opening balances page loaded")
@@ -44,7 +44,7 @@ async def run_test(page, output_dir, page_url):
                 await page.keyboard.press("Escape")
                 await page.wait_for_timeout(350)
 
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/company-report", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/company-report", wait_until="domcontentloaded")
         await page.wait_for_timeout(3000)
         await page.wait_for_selector('[data-testid="company-report-page"]', timeout=20000)
         print("Step 8: Company report page loaded")
@@ -59,7 +59,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(800)
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/settings/opening-balances", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances", wait_until="domcontentloaded")
         await page.wait_for_timeout(2000)
 
         mobile_reviews = page.locator('[data-testid^="opening-review-"]')

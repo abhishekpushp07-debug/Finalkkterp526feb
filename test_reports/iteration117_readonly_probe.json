@@ -13,7 +13,7 @@
       "rowcount": 3
     },
     {
-      "path": "/api/salary-v2/slips?month=2027-03&staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&limit=20",
+      "path": "/api/salary-v2/slips?month=2027-03&staff_id=elite-ledger-ui--2ko1bq9m&limit=20",
       "status": 200,
       "latency_ms": 228.16,
       "payload_bytes": 1345,
@@ -34,7 +34,7 @@
       "rowcount": 10
     },
     {
-      "path": "/api/reports/bank-book?bank_account_id=e4a77608-359d-494e-afac-ce03be4f1618&from_date=2027-03-01&to_date=2027-04-30",
+      "path": "/api/reports/bank-book?bank_account_id=elite-ledger-ui--2ko1bq9m&from_date=2027-03-01&to_date=2027-04-30",
       "status": 200,
       "latency_ms": 107.81,
       "payload_bytes": 412,
@@ -90,14 +90,14 @@
       "rowcount": 10
     },
     {
-      "path": "/api/salary-v2/slips?month=2027-03&staff_id=19bd79a5-7e14-4b7f-ac1e-132296119eee&limit=20",
+      "path": "/api/salary-v2/slips?month=2027-03&staff_id=elite-ledger-ui--2ko1bq9m&limit=20",
       "status": 200,
       "latency_ms": 111.3,
       "payload_bytes": 1345,
       "rowcount": 1
     },
     {
-      "path": "/api/reports/bank-book?bank_account_id=e4a77608-359d-494e-afac-ce03be4f1618&from_date=2027-03-01&to_date=2027-04-30",
+      "path": "/api/reports/bank-book?bank_account_id=elite-ledger-ui--2ko1bq9m&from_date=2027-03-01&to_date=2027-04-30",
       "status": 200,
       "latency_ms": 83.57,
       "payload_bytes": 412,

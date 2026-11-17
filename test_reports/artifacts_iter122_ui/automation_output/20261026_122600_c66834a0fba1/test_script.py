@@ -10,7 +10,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Logged in URL: {page.url}")
 
         print("Step 2: Open loans page and target PHAUD122")
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/loans', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/loans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         await page.click('[data-testid="loan-status-filter"]', force=True)
         await page.wait_for_timeout(200)

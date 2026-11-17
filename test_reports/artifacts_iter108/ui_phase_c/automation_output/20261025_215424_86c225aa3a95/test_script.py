@@ -14,7 +14,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=25000)
         print("Step 2 PASS: Meera login successful")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/challans', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/challans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="challans-page"]', timeout=20000)
         await page.wait_for_timeout(1200)
         print("Step 3 PASS: Challans page loaded")
@@ -65,13 +65,13 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Step 6 INFO: No approved challan convert buttons found; dialog flow blocked by data state")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/challans', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/challans', wait_until='domcontentloaded')
         await page.wait_for_timeout(1000)
         await page.screenshot(path='/app/test_reports/artifacts_iter108/ui_phase_c/automation_output/20261025_215424_86c225aa3a95/challans_desktop_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
 
         # Mobile menu checks 390x844
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="mobile-menu-btn"]', timeout=20000)
         await page.wait_for_timeout(1000)
         print("Step 10 PASS: Mobile header/menu visible")

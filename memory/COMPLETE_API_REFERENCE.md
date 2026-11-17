@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://sitepe-rbac.preview.emergentagent.com
-SWAGGER: https://sitepe-rbac.preview.emergentagent.com/docs
-OPENAPI: https://sitepe-rbac.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com
+SWAGGER: https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/docs
+OPENAPI: https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

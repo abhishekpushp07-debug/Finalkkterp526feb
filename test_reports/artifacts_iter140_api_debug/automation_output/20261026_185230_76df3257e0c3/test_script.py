@@ -1,7 +1,7 @@
 async def run_test(page, output_dir, page_url):
     try:
         await page.set_viewport_size({"width": 1920, "height": 1080})
-        base_url = "https://sitepe-rbac.preview.emergentagent.com"
+        base_url = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
 
         login_resp = await page.request.post(f"{base_url}/api/auth/login", headers={"Content-Type":"application/json"}, data={"company_code":"XX0000","phone":"1"})
         login_text = await login_resp.text()

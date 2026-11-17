@@ -1,14 +1,14 @@
 async def run_test(page, output_dir, page_url):
     try:
         await page.set_viewport_size({"width": 1920, "height": 800})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_timeout(1500)
         if await page.locator('[data-testid="login-form"]').count() > 0:
             await page.fill('[data-testid="login-company-code"]', 'XX0000')
             await page.fill('[data-testid="login-phone"]', '1')
             await page.click('[data-testid="login-submit"]', force=True)
             await page.wait_for_timeout(1300)
-            await page.goto('https://sitepe-rbac.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
             await page.wait_for_timeout(1200)
 
         rows = page.locator('div[data-testid^="fuel-entry-"]')

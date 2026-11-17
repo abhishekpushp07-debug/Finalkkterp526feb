@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print('PASS: login')
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/payments/new')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
 
         # payment type selector may already be loan in this environment; set explicitly when option visible

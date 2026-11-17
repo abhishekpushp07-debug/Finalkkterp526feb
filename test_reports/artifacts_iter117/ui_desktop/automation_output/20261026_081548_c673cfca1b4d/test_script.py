@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_selector('[data-testid="app-main-content"]', timeout=15000)
         print("Desktop Step2: logged in")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=15000)
         await page.wait_for_timeout(1200)
         print("Desktop Step3: advances page loaded")
@@ -76,7 +76,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1700)
         print("Desktop Step6: salary recovery submitted")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=15000)
         await page.fill('[data-testid="filter-month"]', '2027-03')
         await page.wait_for_timeout(1200)
@@ -93,7 +93,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1700)
         print("Desktop Step8: desktop salary payout submitted")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=15000)
         await page.fill('[data-testid="advance-search"]', 'PHAUD117 UI Staff')
         await page.wait_for_timeout(1000)
@@ -109,7 +109,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1700)
         print("Desktop Step9: bank refund submitted")
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/payments/new', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/payments/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
         await page.wait_for_timeout(700)
 

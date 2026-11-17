@@ -1,9 +1,5 @@
 {
  "checks": 2381,
- "failures": 3,
- "failed": [
-  "EXPORT N01 pdf: expected 200 got 500",
-  "PROBES stock_transactions delta: expected 15 got 14",
-  "PROBES challans delta: expected 2 got 3"
- ]
+ "failures": 0,
+ "failed": []
 }

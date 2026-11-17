@@ -2,7 +2,7 @@ async def run_test(page, output_dir, page_url):
     try:
         bill_id = "e47b46be-ebb8-4d10-9e3e-4723b0473d76"
         bank_option_testid = "payment-bank-option-3d4be097-aba5-47dd-995c-6d87db3eddbc"
-        base_url = "https://sitepe-rbac.preview.emergentagent.com"
+        base_url = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
 
         async def check_bill(module_bill_id: str, note: str):
             token = await page.evaluate("() => localStorage.getItem('token')")

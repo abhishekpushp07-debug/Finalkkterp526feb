@@ -1,7 +1,7 @@
 async def run_test(page, output_dir, page_url):
     import re
 
-    base_url = "https://sitepe-rbac.preview.emergentagent.com"
+    base_url = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
     owner_code = "XX0000"
     owner_phone = "1"
     emp_phone = "9000000126"

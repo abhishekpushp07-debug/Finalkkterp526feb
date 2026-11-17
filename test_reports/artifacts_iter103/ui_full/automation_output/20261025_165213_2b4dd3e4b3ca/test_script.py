@@ -79,7 +79,7 @@ async def run_test(page, output_dir, page_url):
         print(f"/auth/refresh status: {refresh_data.get('status')}")
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="employee-signup-form"]', timeout=20000)
         print("Opened employee signup on mobile")
 
@@ -158,7 +158,7 @@ async def run_test(page, output_dir, page_url):
         print(f"URL after mocked /auth/me 503 reload: {page.url}")
         await page.unroute('**/api/auth/me', me_503)
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="login-form"]', timeout=15000)
 
         await page.fill('[data-testid="login-company-code"]', code_text)
@@ -204,7 +204,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Network rendered error: {msg_network}")
         await page.unroute('**/api/auth/login', login_abort)
 
-        await page.goto('https://sitepe-rbac.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
+        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/signup/employee', wait_until='domcontentloaded')
         await page.fill('[data-testid="employee-signup-company-code"]', 'AB12')
         await page.fill('[data-testid="employee-signup-name"]', 'Short Code User')
         await page.fill('[data-testid="employee-signup-phone"]', f"93456{suffix}03")
@@ -214,7 +214,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Invalid short code message: {short_msg}")
 
         for path in ['/login', '/signup/company', '/signup/employee']:
-          await page.goto(f'https://sitepe-rbac.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.goto(f'https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com{path}', wait_until='domcontentloaded')
           await page.wait_for_timeout(500)
           overflow = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,

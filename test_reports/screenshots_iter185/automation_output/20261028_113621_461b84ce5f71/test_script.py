@@ -15,7 +15,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Step 2: Reused existing session")
 
-        await page.goto("https://sitepe-rbac.preview.emergentagent.com/wp-reports", wait_until="domcontentloaded")
+        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/wp-reports", wait_until="domcontentloaded")
         await page.wait_for_timeout(1200)
         await page.get_by_test_id("wp-reports-heading").wait_for(timeout=15000)
         print("Step 3: WP Reports page loaded")
