@@ -129,7 +129,9 @@ async def payment_rows(user, start=None, end=None, site_ids=None, *, party_ids=N
             "against": ", ".join(a.get("bill_no") or "Opening dues" for a in p.get("allocations") or []) if kind == "payment" else "",
             "allocated_amount": allocated, "advance_amount": money((p.get("amount") or 0) - allocated) if kind == "payment" else 0.0,
             "amount": money(p.get("amount")), "checked_status": p.get("checked_status") or "unchecked",
-            "reference_no": p.get("reference_no") or "", "remarks": p.get("remarks") or ""})
+            "reference_no": p.get("reference_no") or "", "remarks": p.get("remarks") or "",
+            # A reversal/refund row opens the payment it cancels.
+            **({"original_source_type": "payment", "original_source_id": other["id"]} if kind != "payment" and other.get("id") else {})})
     return end, rows
 
 
@@ -163,7 +165,8 @@ async def payment_report(name, user, start, end, site_ids, lead=None, **filters)
     sections = payment_sections(rows)
     if lead:
         sections = {lead: sections.pop(lead), **sections}
-    return report(name, start, end, payment_totals(rows), basis=PAY_BASIS, **sections)
+    # The party statement reuses the register's explicit site filter.
+    return {**report(name, start, end, payment_totals(rows), basis=PAY_BASIS, **sections), "scope": {"site_ids": ids(site_ids)}}
 
 
 async def recent_payments(user, site_ids=None, party_types=None, limit=50):
@@ -441,7 +444,7 @@ async def detailed_register(kind, user, start, end, sites, page=1, limit=25, *, 
     for r in shown:
         doc = docs[r["source_id"]]
         party, bank = parties.get(doc.get("party_id"), {}), banks.get(doc.get("bank_account_id"))
-        extra = {k: v for k, v in r.items() if k in ("entry", "cancelled", "reversal_link", "against", "billing", "bill_nos", "billed_amount", "remaining_amount",
+        extra = {k: v for k, v in r.items() if k in ("entry", "cancelled", "reversal_link", "original_source_type", "original_source_id", "against", "billing", "bill_nos", "billed_amount", "remaining_amount",
                                                      "paid_amount", "outstanding_amount", "payment_status", "challan_no", "mode")}
         cards.append({**doc, "site_name": names.get(doc.get("site_id"), {}).get("name") or "—", "party_name": party.get("name") or r.get("party"),
             "party_type_display": (party.get("party_type") or "").replace("_", " ").title(), "bank_display": bank_label(bank) if bank else None,

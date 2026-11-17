@@ -432,24 +432,11 @@ async def detailed_other_income(
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    cid = user["company_id"]
-    q = {"company_id": cid}
-    if scoped_sites(user, sites): q["site_id"] = {"$in": scoped_sites(user, sites)}
-    if pm(income_sources): q["income_source"]= {"$in": pm(income_sources)}
-    date_q(q, "income_date", date_from, date_to)
-    if amount_min is not None: q.setdefault("total_amount", {})["$gte"] = amount_min
-    if amount_max is not None: q.setdefault("total_amount", {})["$lte"] = amount_max
-    if keyword: q["$or"] = [{"description": {"$regex": keyword, "$options": "i"}}]
-
-    site_map = await build_site_map(cid)
-    total = await db.other_income.count_documents(q)
-    docs  = await db.other_income.find(q, {"_id": 0}).sort("income_date", -1).skip((page-1)*limit).limit(limit).to_list(limit)
-    for d in docs:
-        d["site_name"] = site_map.get(d.get("site_id",""), "—")
-        d["income_source_display"] = (d.get("income_source") or "").replace("_"," ").title()
-    grand = await _summary_amount(q, db.other_income, "total_amount")
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": grand, "count": total}}
+    """D08: every approved other-income entry (cash + bank parts) for the period and your sites; paged entries + full register."""
+    from income_reports import other_income_report
+    from financial_report_common import detailed
+    return detailed(await other_income_report(user, date_from, date_to, sites, sources=income_sources, keyword=keyword,
+                                              minimum=amount_min, maximum=amount_max), page, limit, section="entries")
 
 
 # ── 9. SITE TRANSFERS (maps to Site Transfers sidebar module) ─────────────────

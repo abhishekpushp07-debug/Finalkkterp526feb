@@ -7,7 +7,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from typing import Optional, List
 from datetime import datetime, timezone
-from collections import defaultdict
 import uuid
 
 from deps import db, get_current_user, get_next_number, create_audit_log
@@ -146,7 +145,7 @@ async def list_entries(site_id: Optional[str] = None, income_source: Optional[st
 @router.post("/entries")
 async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    total = req.cash_amount + req.bank_amount
+    total = round(req.cash_amount + req.bank_amount, 2)
     if total <= 0: raise HTTPException(400, "Total amount must be > 0")
     if req.payment_mode == "cash" and req.cash_amount <= 0: raise HTTPException(400, "Cash amount required")
     if req.payment_mode == "bank" and req.bank_amount <= 0: raise HTTPException(400, "Bank amount required")
@@ -180,93 +179,48 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         existing = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
         cash = update.get("cash_amount", existing.get("cash_amount", 0))
         bank = update.get("bank_amount", existing.get("bank_amount", 0))
-        update["total_amount"] = cash + bank
+        update["total_amount"] = round(cash + bank, 2)
     if "site_id" in update:
         site = await db.sites.find_one({"id": update["site_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
         if site: update["site_name"] = site["name"]
+    before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(404, "Entry not found")
     update["updated_at"] = _now()
     await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]}, {"$set": update})
+    await create_audit_log(user["company_id"], "other_income", entry_id, "update", user["id"], user["name"], before_data=before, after_data={**before, **update})
     return {"message": "Entry updated"}
 
 @router.delete("/entries/{entry_id}")
 async def delete_entry(entry_id: str, user: dict = Depends(get_current_user)):
+    # Deletion stays physical (user decision); the full deleted entry is kept in the audit log.
+    before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before: raise HTTPException(404, "Entry not found")
     await db.other_income.delete_one({"id": entry_id, "company_id": user["company_id"]})
+    await create_audit_log(user["company_id"], "other_income", entry_id, "delete", user["id"], user["name"], before_data=before)
     return {"message": "Entry deleted"}
 
-# ═══ 3 REPORTS ═══
+# ═══ 3 REPORTS — same site-scoped source and layout as D08 Other Income Register ═══
 
-async def _get_filtered(cid, site_id=None, income_source=None, payment_mode=None, date_from=None, date_to=None, received_from=None, min_amount=None, max_amount=None):
-    q = {"company_id": cid, "status": "approved"}
-    if site_id:
-        ids = [s.strip() for s in site_id.split(",") if s.strip()]
-        q["site_id"] = {"$in": ids} if len(ids) > 1 else ids[0]
-    if income_source: q["income_source"] = income_source
-    if payment_mode: q["payment_mode"] = payment_mode
-    if date_from: q["income_date"] = {"$gte": date_from}
-    if date_to: q.setdefault("income_date", {})["$lte"] = date_to
-    if received_from: q["received_from"] = {"$regex": received_from, "$options": "i"}
-    if min_amount: q["total_amount"] = {"$gte": min_amount}
-    if max_amount: q.setdefault("total_amount", {})["$lte"] = max_amount
-    return await db.other_income.find(q, {"_id": 0}).sort("income_date", -1).to_list(None)
+async def _report(name, user, site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount):
+    from income_reports import other_income_report
+    data = await other_income_report(user, date_from or None, date_to or None, site_id, sources=income_source, modes=payment_mode,
+                                     keyword=received_from, minimum=min_amount, maximum=max_amount)
+    return {**data, "report_name": name}
 
-@router.get("/reports/source-wise")
-async def report_source_wise(site_id: Optional[str] = None, income_source: Optional[str] = None,
-                              payment_mode: Optional[str] = None, date_from: Optional[str] = None,
-                              date_to: Optional[str] = None, received_from: Optional[str] = None,
-                              min_amount: Optional[float] = None, max_amount: Optional[float] = None,
-                              user: dict = Depends(get_current_user)):
-    entries = await _get_filtered(user["company_id"], site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount)
-    by_source = defaultdict(lambda: {"total": 0, "cash": 0, "bank": 0, "count": 0, "sites": defaultdict(float)})
-    for e in entries:
-        src = e.get("income_source", "Other")
-        by_source[src]["total"] += e.get("total_amount", 0)
-        by_source[src]["cash"] += e.get("cash_amount", 0)
-        by_source[src]["bank"] += e.get("bank_amount", 0)
-        by_source[src]["count"] += 1
-        by_source[src]["sites"][e.get("site_name", "?")] += e.get("total_amount", 0)
-    data = []
-    for src, d in sorted(by_source.items(), key=lambda x: x[1]["total"], reverse=True):
-        data.append({"source": src, "total": round(d["total"], 2), "cash": round(d["cash"], 2), "bank": round(d["bank"], 2), "count": d["count"],
-                      "sites": [{"site": s, "amount": round(a, 2)} for s, a in sorted(d["sites"].items())]})
-    return {"report_name": "Source-wise Income", "tiles": {"total_income": round(sum(d["total"] for d in data), 2), "total_sources": len(data), "total_entries": len(entries)}, "data": data}
 
-@router.get("/reports/all-source")
-async def report_all_source(site_id: Optional[str] = None, income_source: Optional[str] = None,
-                             payment_mode: Optional[str] = None, date_from: Optional[str] = None,
-                             date_to: Optional[str] = None, received_from: Optional[str] = None,
-                             min_amount: Optional[float] = None, max_amount: Optional[float] = None,
-                             user: dict = Depends(get_current_user)):
-    entries = await _get_filtered(user["company_id"], site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount)
-    total = sum(e.get("total_amount", 0) for e in entries)
-    cash = sum(e.get("cash_amount", 0) for e in entries)
-    bank = sum(e.get("bank_amount", 0) for e in entries)
-    by_site = defaultdict(float)
-    by_source = defaultdict(float)
-    for e in entries:
-        by_site[e.get("site_name", "?")] += e.get("total_amount", 0)
-        by_source[e.get("income_source", "?")] += e.get("total_amount", 0)
-    top_source = max(by_source, key=by_source.get) if by_source else "N/A"
-    top_site = max(by_site, key=by_site.get) if by_site else "N/A"
-    return {
-        "report_name": "All Source Income Summary",
-        "tiles": {"total_income": round(total, 2), "cash_income": round(cash, 2), "bank_income": round(bank, 2), "entries": len(entries), "top_source": top_source, "top_site": top_site},
-        "by_site": [{"site": s, "amount": round(a, 2)} for s, a in sorted(by_site.items(), key=lambda x: x[1], reverse=True)],
-        "by_source": [{"source": s, "amount": round(a, 2)} for s, a in sorted(by_source.items(), key=lambda x: x[1], reverse=True)],
-    }
+def _income_report_route(path, name):
+    @router.get(path)
+    async def endpoint(site_id: Optional[str] = None, income_source: Optional[str] = None, payment_mode: Optional[str] = None,
+                       date_from: Optional[str] = None, date_to: Optional[str] = None, received_from: Optional[str] = None,
+                       min_amount: Optional[float] = None, max_amount: Optional[float] = None, user: dict = Depends(get_current_user)):
+        return await _report(name, user, site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount)
+    endpoint.__name__ = "report_" + path.rsplit("/", 1)[-1].replace("-", "_")
+    return endpoint
 
-@router.get("/reports/ledger")
-async def report_ledger(site_id: Optional[str] = None, income_source: Optional[str] = None,
-                         payment_mode: Optional[str] = None, date_from: Optional[str] = None,
-                         date_to: Optional[str] = None, received_from: Optional[str] = None,
-                         min_amount: Optional[float] = None, max_amount: Optional[float] = None,
-                         user: dict = Depends(get_current_user)):
-    entries = await _get_filtered(user["company_id"], site_id, income_source, payment_mode, date_from, date_to, received_from, min_amount, max_amount)
-    total = sum(e.get("total_amount", 0) for e in entries)
-    data = [{"date": e.get("income_date",""), "entry_no": e.get("entry_no",""), "site": e.get("site_name",""),
-             "source": e.get("income_source",""), "received_from": e.get("received_from",""),
-             "cash": e.get("cash_amount",0), "bank": e.get("bank_amount",0), "total": e.get("total_amount",0),
-             "reference": e.get("reference_no",""), "remarks": e.get("remarks",""), "id": e.get("id","")} for e in entries]
-    return {"report_name": "Other Income Ledger", "tiles": {"total_income": round(total, 2), "entries": len(data)}, "data": data}
+
+report_source_wise = _income_report_route("/reports/source-wise", "Source-wise Income")
+report_all_source = _income_report_route("/reports/all-source", "All Source Income Summary")
+report_ledger = _income_report_route("/reports/ledger", "Other Income Ledger")
 
 @router.get("/reports/catalog")
 async def catalog(user: dict = Depends(get_current_user)):

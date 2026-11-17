@@ -1534,6 +1534,17 @@
     "action": "export",
     "endpoint": "routers.transactions.export_party_ledger"
   },
+  "GET /api/ledgers/{party_id}/statement": {
+    "kind": "business",
+    "permission": "operations.ledgers.export",
+    "legacy_permissions": [
+      "ledger_view"
+    ],
+    "module": "operations",
+    "feature": "ledgers",
+    "action": "export",
+    "endpoint": "routers.transactions.party_statement"
+  },
   "GET /api/livez": {
     "kind": "business",
     "permission": "operations.livez.view",

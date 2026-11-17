@@ -69,16 +69,40 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
         payable, receivable, deferred = [[r for r in values if r.get("party_id") in ids] for values in (payable, receivable, deferred)]
         included = {r["source_id"] for r in payable + receivable + deferred}
         missing = [r for r in missing if r["source_id"] in included]
+    from register_reports import lookup
+    every = payable + receivable + deferred
+    parties = await lookup(user, "parties", [r.get("party_id") for r in every])
+    sites = await lookup(user, "sites", [r.get("site_id") for r in every])
+    for r in every:
+        r["family_label"] = FAMILY_LABELS.get(r["family"], r["family"].replace("_", " ").capitalize())
+        r["name"] = r.get("party") or r.get("staff") or parties.get(r.get("party_id"), {}).get("name") or r.get("loan_no") or ""
+        r["site"] = sites.get(r.get("site_id"), {}).get("name") or ""
     sections = {"missing_history": missing}
     summary = {"missing_history_count": len(missing)}
     if direction != "receivable":
         sections["payables"] = payable
         summary["verified_gross_payables"] = known_sum(payable, "amount")
     if direction != "payable":
-        sections.update(receivables=receivable, deferred_claims=deferred)
-        summary.update(verified_gross_receivables=known_sum(receivable, "amount"), verified_deferred_claims=known_sum(deferred, "amount"))
+        by_family = {}
+        for r in receivable:
+            row = by_family.setdefault(r["family"], {"family": r["family"], "family_label": r["family_label"], "count": 0, "amount": 0.0})
+            row["count"] += 1
+            row["amount"] = money(row["amount"] + (r["amount"] or 0))
+        sections.update(receivables=receivable, by_family=sorted(by_family.values(), key=lambda r: -r["amount"]), deferred_claims=deferred)
+        summary.update(verified_gross_receivables=known_sum(receivable, "amount"), verified_deferred_claims=known_sum(deferred, "amount"),
+                       receivable_count=len(receivable), deferred_claim_count=len(deferred),
+                       **{f"{family}_amount": known_sum([r for r in receivable if r["family"] == family], "amount") for family in RECEIVABLE_FAMILIES})
     return report("Native Outstanding " + {"payable": "Payables", "receivable": "Receivables", "both": "Positions"}[direction], start, end, summary,
         basis="Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.", **sections)
+
+
+FAMILY_LABELS = {"supplier_current": "Supplier payable now", "supplier_retention": "Supplier retention held", "supplier_withholding": "TDS withheld (to deposit)",
+    "supplier_unapplied_advance": "Advance paid to party (not yet adjusted)", "salary_payable": "Salary payable", "salary_overpayment": "Salary overpaid (to recover)",
+    "staff_advance": "Staff advance outstanding", "loan_principal": "Loan principal", "loan_interest_due": "Loan interest due",
+    "loan_interest_accrued_not_due": "Loan interest accrued (not due)", "prepaid_loan_interest": "Prepaid loan interest",
+    "earned_receipt_recoverables": "Govt receipt recoverable (TDS / GST / other / earned retention)", "deferred_retention_claim": "Retention claim (deferred)",
+    "p2_net_receivable": "P2 deal receivable", "p2_excess_refundable": "P2 excess to refund"}
+RECEIVABLE_FAMILIES = ("supplier_unapplied_advance", "salary_overpayment", "staff_advance", "prepaid_loan_interest", "earned_receipt_recoverables", "p2_net_receivable")
 
 
 def document_tax_amount(gst, tax):
@@ -91,6 +115,8 @@ async def tax_report(user, start=None, end=None, site_ids=None):
     suppliers, receipts = await asyncio.gather(supplier_report(user, start, end, site_ids), receipt_report(user, start, end, site_ids))
     bills = await complete("bills", {**scoped(user, site_ids), **external_bill_query(),
         "bill_date": {**({"$gte": start} if start else {}), "$lte": end}})
+    from register_reports import lookup
+    parties, sites = await asyncio.gather(lookup(user, "parties", [b.get("party_id") for b in bills]), lookup(user, "sites", [b.get("site_id") for b in bills]))
     documents, conflicts = [], []
     for bill in bills:
         gst, tax = money(bill.get("gst_amount", 0)), money(bill.get("tax_amount", 0))
@@ -98,7 +124,9 @@ async def tax_report(user, start=None, end=None, site_ids=None):
         conflict = document_tax is None
         documents.append({"source_id": bill["id"], "source_type": "bill", "bill_no": bill.get("bill_no", ""), "date": bill["bill_date"],
             "recorded_header_gst": gst, "recorded_tax_alias": tax, "document_tax": document_tax,
-            "document_subtotal": money(bill.get("subtotal", 0)), "tax_basis": "Conflicting tax fields; source review required" if conflict else "Recorded GST / tax alias, counted once"})
+            "document_subtotal": money(bill.get("subtotal", 0)), "tax_basis": "Conflicting tax fields; source review required" if conflict else "Recorded GST / tax alias, counted once",
+            "party": parties.get(bill.get("party_id"), {}).get("name") or "", "site": sites.get(bill.get("site_id"), {}).get("name") or "",
+            "document_total": money(bill.get("grand_total") if bill.get("grand_total") is not None else bill.get("total_amount", 0))})
         if conflict:
             conflicts.append({"source_id": bill["id"], "status": "Conflicting tax aliases; no sum inferred"})
     totals = suppliers["tiles"]
@@ -107,6 +135,8 @@ async def tax_report(user, start=None, end=None, site_ids=None):
         **{key: value for key, value in receipts["sections"]["summary"].items() if key in
             ("verified_recoverable_tds", "verified_recoverable_gst", "verified_recoverable_other", "verified_period_deduction_expense", "missing_history_count")}}
     summary["missing_history_count"] = summary.get("missing_history_count", 0) + len(conflicts)
+    summary["purchase_document_count"] = len(documents)
+    summary["purchase_taxable_amount"] = known_sum(documents, "document_subtotal")
     return report("Tax Source Bridge", start, end, summary,
         basis="Purchase documentary tax, supplier withholding liability and government recoverable assets/permanent deductions are separate; not statutory eligibility or filing certification.",
         purchase_documents=documents, supplier_tax_events=suppliers["settlement_events"], receipt_tax_events=receipts["sections"]["period_movements"],

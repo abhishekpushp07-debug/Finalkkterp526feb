@@ -12,6 +12,8 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -207,27 +209,20 @@ const OtherIncomeReports = ({ onBack, sites }) => {
   }, [siteFilter, dateFrom, dateTo]);
 
   if (activeReport) {
+    const view = registerView(data);
     return (
-      <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }}>
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" onClick={() => { setActiveReport(null); setData(null); }}><ArrowLeft className="w-5 h-5" /></Button>
-          <h2 className="text-lg font-bold">{activeReport.name}</h2>
+      <div className="space-y-4 min-w-0 max-w-full" data-testid="other-income-report-page">
+        <div className="flex items-center gap-3 min-w-0">
+          <Button variant="ghost" data-testid="other-income-report-back" onClick={() => { setActiveReport(null); setData(null); }}><ArrowLeft className="w-5 h-5" /></Button>
+          <h2 className="text-lg font-bold [overflow-wrap:anywhere]" data-testid="other-income-report-title">{activeReport.name}</h2>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white border border-slate-200 rounded-xl p-3" data-testid="other-income-report-filters">
           <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={siteFilter} onChange={setSiteFilter} placeholder="All Sites" allLabel="All Sites" />
-          <Input type="date" className="h-9" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
-          <div className="flex gap-2"><Input type="date" className="h-9" value={dateTo} onChange={e => setDateTo(e.target.value)} /><Button size="sm" className="h-9" onClick={() => loadReport(activeReport)}>Apply</Button></div>
+          <Input type="date" className="h-9" aria-label="From date" data-testid="other-income-report-from" value={dateFrom} onChange={e => setDateFrom(e.target.value)} />
+          <div className="flex gap-2"><Input type="date" className="h-9" aria-label="To date" data-testid="other-income-report-to" value={dateTo} onChange={e => setDateTo(e.target.value)} /><Button size="sm" className="h-9" data-testid="other-income-report-apply" onClick={() => loadReport(activeReport)}>Apply</Button></div>
         </div>
-        {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> : data ? (
-          <div className="space-y-3">
-            {data.tiles && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">{Object.entries(data.tiles).map(([k, v]) => (
-              <div key={k} className="bg-white border rounded-lg p-3"><p className="text-[10px] text-slate-500 uppercase">{k.replace(/_/g, ' ')}</p><p className="text-base font-bold">{typeof v === 'number' ? (k.includes('income') || k.includes('amount') ? formatCurrency(v) : v) : v}</p></div>
-            ))}</div>}
-            {data.data && <div className="bg-white border rounded-xl overflow-auto"><table className="w-full text-sm"><thead className="bg-slate-800 text-white text-xs"><tr>{Object.keys(data.data[0] || {}).filter(k => k !== 'id' && k !== 'sites').map(k => <th key={k} className="p-2 text-left whitespace-nowrap">{k.replace(/_/g, ' ')}</th>)}</tr></thead><tbody>{data.data.map((r, i) => <tr key={i} className="border-b hover:bg-slate-50">{Object.entries(r).filter(([k]) => k !== 'id' && k !== 'sites').map(([k, v]) => <td key={k} className="p-2 text-xs">{typeof v === 'number' ? (k.includes('amount') || k.includes('total') || k.includes('cash') || k.includes('bank') ? formatCurrency(v) : v) : v}</td>)}</tr>)}</tbody></table></div>}
-            {data.by_site && <div className="bg-white border rounded-xl p-4"><h3 className="text-sm font-bold mb-2">By Site</h3>{data.by_site.map((s, i) => <div key={i} className="flex justify-between py-1 border-b border-slate-50"><span className="text-xs">{s.site}</span><span className="text-xs font-bold">{formatCurrency(s.amount)}</span></div>)}</div>}
-            {data.by_source && <div className="bg-white border rounded-xl p-4"><h3 className="text-sm font-bold mb-2">By Source</h3>{data.by_source.map((s, i) => <div key={i} className="flex justify-between py-1 border-b border-slate-50"><span className="text-xs">{s.source}</span><span className="text-xs font-bold">{formatCurrency(s.amount)}</span></div>)}</div>}
-          </div>
-        ) : null}
+        {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" data-testid="other-income-report-loading" />
+          : view ? <SectionReportView key={JSON.stringify(data.period) + activeReport.id} view={view} data={data} prefix="other-income" /> : null}
       </div>
     );
   }
@@ -240,7 +235,7 @@ const OtherIncomeReports = ({ onBack, sites }) => {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {reports.map(r => (
-          <button key={r.id} onClick={() => { setActiveReport(r); loadReport(r); }} className="text-left p-4 rounded-xl border bg-white hover:shadow-lg group">
+          <button key={r.id} data-testid={`other-income-report-card-${r.id}`} onClick={() => { setActiveReport(r); loadReport(r); }} className="text-left p-4 rounded-xl border bg-white hover:shadow-lg group">
             <div className="flex justify-between mb-2"><span className="text-xs text-slate-400">#{r.id}</span><ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" /></div>
             <h3 className="font-semibold text-sm">{r.name}</h3>
             <p className="text-xs text-slate-500 mt-1">{r.desc}</p>

@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { FileSpreadsheet, FileText, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { ScopedControl } from '../access/ScopedControl';
-import { downloadSourceReport, SourceRecordLink, SourceSection } from './SourcePositionReport';
+import { ActionAccessContext } from '../access/ActionAccessContext';
+import { canVisitPage } from '../../services/pagePolicies';
+import { downloadSourceReport, sourcePath, SourceRecordLink, SourceSection } from './SourcePositionReport';
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
 
 // Table/tile report view driven by a config: { tiles, tables, columns | tableColumns, link, sources, hero, sticky }.
@@ -12,6 +14,7 @@ const GOOD = 'bg-emerald-50 text-emerald-700 border-emerald-200/70', WAIT = 'bg-
   BAD = 'bg-rose-50 text-rose-700 border-rose-200/70', INFO = 'bg-sky-50 text-sky-700 border-sky-200/70', MUTED = 'bg-slate-100 text-slate-600 border-slate-200';
 const STATUS = { paid: GOOD, settled: GOOD, checked: GOOD, billed: GOOD, payment: GOOD, partial: WAIT, unchecked: WAIT, refund: WAIT,
   unpaid: BAD, dues: BAD, rejected: BAD, reversal: 'bg-rose-100 text-rose-800 border-rose-300', overpaid: INFO, part_billed: INFO,
+  open: WAIT, settlement: INFO, receipt: GOOD, reversed: 'bg-rose-100 text-rose-800 border-rose-300', not_yet_effective: MUTED,
   unbilled: MUTED, internal: MUTED, internal_transfer: MUTED, cancelled: 'bg-slate-200 text-slate-600 border-slate-300 line-through' };
 const MINUS_ROW = new Set(['reversal', 'refund']);
 
@@ -51,6 +54,18 @@ const footerText = (c, rows, summary) => {
 
 const linkOf = row => ({ type: row.original_source_type || row.source_type, id: row.original_source_id || row.source_id });
 
+// Tap a linked row (or reversal) to open its original bill / payment / challan in a new tab; inner links/buttons keep their own action.
+const useOpener = enabled => {
+  const access = useContext(ActionAccessContext);
+  return row => {
+    const { type, id } = linkOf(row), target = enabled && sourcePath(type, id), user = access?.user;
+    if (!target || (access && !user?.is_owner && !user?.is_super_admin && !canVisitPage(user, target.split('?')[0]))) return {};
+    const open = event => { if (!event.target.closest('a,button')) window.open(target, '_blank', 'noopener,noreferrer'); };
+    return { onClick: open, onKeyDown: event => event.key === 'Enter' && open(event), tabIndex: 0, role: 'link', title: `Open original ${type}`,
+      className: 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-inset' };
+  };
+};
+
 // One layout is mounted at a time: cards on phones, the full table from md (768px) up.
 const WIDE = '(min-width: 768px)';
 const useWide = () => {
@@ -64,12 +79,13 @@ const useWide = () => {
 };
 
 // Phones read each row as a card.
-const MobileCards = ({ name, rows, columns, summary, link, prefix }) => {
+const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data }) => {
+  const opener = useOpener(link);
   const [head, sub, ...rest] = columns.filter(c => !c.money && !c.count && !c.status && !c.components);
   const numbers = columns.filter(c => c.money || c.count);
   const chips = columns.filter(c => c.status);
   return <div className="divide-y divide-slate-100" data-testid={`${prefix}-mobile-${name}`}>
-    {rows.map((row, i) => <article key={`${row.source_id || i}-${i}`} className={`p-4 space-y-3 min-w-0 ${MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
+    {rows.map((row, i) => { const tap = opener(row); return <article key={`${row.source_id || i}-${i}`} {...tap} className={`p-4 space-y-3 min-w-0 ${MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : ''} ${tap.className || ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">{head && <p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}</p>}
           {sub && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue(sub, valueOf(sub, row))}</p>}</div>
@@ -82,32 +98,35 @@ const MobileCards = ({ name, rows, columns, summary, link, prefix }) => {
         <dt className="text-[10px] uppercase tracking-wide text-slate-400">{c.label}</dt>
         <dd className={`text-sm font-medium tabular-nums ${minus(c, row[c.key]) ? 'text-rose-700 font-bold' : 'text-slate-800'}`} data-testid={`${prefix}-mcard-${name}-${i}-${c.key}`}>{cellValue(c, row[c.key])}</dd></div>)}</dl>
       {link && <SourceRecordLink type={linkOf(row).type} id={linkOf(row).id} testId={`${prefix}-mcard-${name}-${i}-source`} />}
-    </article>)}
+      {action && action(row, data, `${prefix}-mcard-${name}-${i}-action`)}
+    </article>; })}
     <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, rows, summary) !== '').map(c => <div key={c.key} className="min-w-0">
       <dt className="text-[10px] uppercase tracking-wide text-slate-500">Total {c.label}</dt>
       <dd className="text-sm font-bold tabular-nums">{footerText(c, rows, summary)}</dd></div>)}</dl>
   </div>;
 };
 
-const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky }) => {
+const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky, action, data }) => {
   const wide = useWide();
+  const opener = useOpener(link);
   const th = `p-2 whitespace-nowrap font-semibold ${sticky ? 'sticky top-0 z-10 bg-slate-800' : ''}`;
   return <section className="bg-white border border-slate-200 rounded-xl min-w-0 overflow-hidden" data-testid={`${prefix}-table-${name}`}>
   <h3 className="px-4 py-2 bg-slate-50 border-b text-xs font-semibold uppercase text-slate-700">{title || label(name)} <span className="text-slate-400" data-testid={`${prefix}-table-${name}-count`}>({rows.length})</span></h3>
   {!rows.length ? <p className="p-4 text-sm text-slate-500" data-testid={`${prefix}-table-${name}-empty`}>No entries in this scope.</p> : <>
-  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} /> :
+  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} action={action} data={data} /> :
   <div className={`max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
     <table className="w-full text-xs">
       <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${c.money || c.count ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
-        {link && <th className={`${th} text-left`}>Source</th>}</tr></thead>
-      <tbody>{rows.map((row, i) => <tr key={`${row.source_id || i}-${i}`} className={`border-b border-slate-100 transition-colors ${tone(row)}`} data-testid={`${prefix}-row-${name}-${i}`}>
+        {link && <th className={`${th} text-left`}>Source</th>}{action && <th className={`${th} text-left`}>Share</th>}</tr></thead>
+      <tbody>{rows.map((row, i) => { const tap = opener(row); return <tr key={`${row.source_id || i}-${i}`} {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${tap.className || ''}`} data-testid={`${prefix}-row-${name}-${i}`}>
         {columns.map(c => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${c.money || c.count ? 'text-right tabular-nums' : ''} ${minus(c, row[c.key]) ? 'text-rose-700 font-bold' : ''}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
           {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}</td>)}
         {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink type={linkOf(row).type} id={linkOf(row).id} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
-      </tr>)}</tbody>
+        {action && <td className="p-2 whitespace-nowrap">{action(row, data, `${prefix}-row-${name}-${i}-action`)}</td>}
+      </tr>; })}</tbody>
       <tfoot><tr className={`bg-slate-100 font-bold ${sticky ? 'sticky bottom-0' : ''}`}>{columns.map((c, i) => <td key={c.key} className={`p-2 whitespace-nowrap ${c.money || c.count ? 'text-right tabular-nums' : ''}`} data-testid={`${prefix}-total-${name}-${c.key}`}>
         {i === 0 ? 'Total' : c.money || c.count ? footerText(c, rows, summary) : ''}</td>)}
-        {link && <td />}</tr></tfoot>
+        {link && <td />}{action && <td />}</tr></tfoot>
     </table>
   </div>}</>}
 </section>;
@@ -139,7 +158,8 @@ export const SectionReportView = ({ view, data, prefix, bridge = null, showExpor
     <Tiles tiles={view.tiles} summary={summary} prefix={prefix} hero={view.hero} />
     {bridge}
     {view.tables.map(name => <ReportTable key={name} name={name} title={view.titles?.[name]} rows={sections[name] || []} columns={view.tableColumns?.[name] || view.columns}
-      summary={name === view.tables[0] && !bridge ? summary : null} link={view.tableLinks ? view.tableLinks.includes(name) : view.link} prefix={prefix} sticky={view.sticky} />)}
+      summary={name === view.tables[0] && !bridge ? summary : null} link={view.tableLinks ? view.tableLinks.includes(name) : view.link} prefix={prefix} sticky={view.sticky}
+      action={view.actions?.[name]} data={data} />)}
     {sources.length > 0 && <details className="bg-white border border-slate-200 rounded-xl p-4 min-w-0" data-testid={`${prefix}-sources`}>
       <summary className="cursor-pointer text-sm font-semibold text-teal-700" data-testid={`${prefix}-sources-toggle`}>Source entries behind these figures</summary>
       <div className="mt-4 space-y-6">{sources.map(name => <SourceSection key={name} name={name} rows={sections[name]} id={`${prefix}-source-${name.replace(/_/g, '-')}`} />)}</div>

@@ -21,7 +21,9 @@ import { FloatCard, SectionLabel, PALETTE, PageWrapperWide } from '../components
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import PeriodDropdown from '../components/PeriodDropdown';
-import { SourcePositionReport } from '../components/reports/SourcePositionReport';
+import { SourcePositionReport, SourceRecordLink } from '../components/reports/SourcePositionReport';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -133,6 +135,7 @@ const fieldValue = (k, v, card) => {
 };
 
 /* ─────────── Transaction card ─────────── */
+const OPEN_TYPES = { bills: 'bill', payments: 'payment', challans: 'challan', receipts: 'receipt' };
 const TxnCard = ({ card, reportId }) => {
   const [exp, setExp] = useState(false);
   const meta = REPORT_META[reportId] || REPORT_META.bills;
@@ -151,9 +154,11 @@ const TxnCard = ({ card, reportId }) => {
   const module  = (card.expense_module||card.txn_type_display||(card.pay_no ? [card.entry, card.salary_month].filter(Boolean).join(' · ') : '')||(card.kind === 'reversal' ? 'reversal' : '')||(minus ? card.entry : '')||'').replace(/_/g,' ');
   const isUnchk = card.checked_status === 'unchecked';
   const isRejected = card.checked_status === 'rejected';
+  const cardId  = card.id || card.source_id;
+  const openType = card.original_source_type || card.source_type || OPEN_TYPES[reportId];
 
   return (
-    <div data-testid={`txn-card-${card.id}`} style={{ borderRadius:14, background:minus?'#fff1f2':'#fff', border:`1px solid ${minus?'rgba(244,63,94,0.25)':`rgba(${pal.shadow},0.12)`}`, borderLeft:`4px solid ${minus?'#f43f5e':pal.accent}`, boxShadow:`0 2px 8px rgba(${pal.shadow},0.07)`, overflow:'hidden', transition:'box-shadow 0.15s' }}
+    <div data-testid={`txn-card-${cardId}`} style={{ borderRadius:14, background:minus?'#fff1f2':'#fff', border:`1px solid ${minus?'rgba(244,63,94,0.25)':`rgba(${pal.shadow},0.12)`}`, borderLeft:`4px solid ${minus?'#f43f5e':pal.accent}`, boxShadow:`0 2px 8px rgba(${pal.shadow},0.07)`, overflow:'hidden', transition:'box-shadow 0.15s' }}
       onMouseEnter={e=>e.currentTarget.style.boxShadow=`0 4px 16px rgba(${pal.shadow},0.14)`}
       onMouseLeave={e=>e.currentTarget.style.boxShadow=`0 2px 8px rgba(${pal.shadow},0.07)`}>
       <button type="button" onClick={()=>setExp(!exp)} style={{ width:'100%',display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 16px',background:'none',border:'none',cursor:'pointer',textAlign:'left' }}>
@@ -164,21 +169,21 @@ const TxnCard = ({ card, reportId }) => {
           <div style={{ flex:1,minWidth:0 }}>
             <div style={{ display:'flex',alignItems:'center',gap:8 }}>
               <p style={{ fontSize:13,fontWeight:800,color:'#0f172a',margin:0 }}>{refNo || '—'}</p>
-              {module && <span data-testid={`txn-card-${card.id}-kind`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:minus?'rgba(244,63,94,0.12)':`rgba(${pal.shadow},0.1)`,color:minus?'#be123c':pal.accent,textTransform:'capitalize' }}>{module}</span>}
-              {card.cancelled && <span data-testid={`txn-card-${card.id}-cancelled`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:'#e2e8f0',color:'#475569',textDecoration:'line-through' }}>cancelled</span>}
-              {card.in_register_total === false && <span data-testid={`txn-card-${card.id}-internal`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:'#f1f5f9',color:'#64748b' }}>internal · not in total</span>}
+              {module && <span data-testid={`txn-card-${cardId}-kind`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:minus?'rgba(244,63,94,0.12)':`rgba(${pal.shadow},0.1)`,color:minus?'#be123c':pal.accent,textTransform:'capitalize' }}>{module}</span>}
+              {card.cancelled && <span data-testid={`txn-card-${cardId}-cancelled`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:'#e2e8f0',color:'#475569',textDecoration:'line-through' }}>cancelled</span>}
+              {card.in_register_total === false && <span data-testid={`txn-card-${cardId}-internal`} style={{ fontSize:8,fontWeight:800,padding:'1px 7px',borderRadius:20,background:'#f1f5f9',color:'#64748b' }}>internal · not in total</span>}
             </div>
             <p style={{ fontSize:10,color:'#64748b',margin:'2px 0 0',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap' }}>
               {date && formatDate(date)}
               {site && <> · {site}</>}
               {party && <> · {party}</>}
             </p>
-            {card.reversal_link && <p data-testid={`txn-card-${card.id}-link`} style={{ fontSize:10,fontWeight:700,color:minus?'#be123c':'#64748b',margin:'2px 0 0' }}>{card.reversal_link}</p>}
+            {card.reversal_link && <p data-testid={`txn-card-${cardId}-link`} style={{ fontSize:10,fontWeight:700,color:minus?'#be123c':'#64748b',margin:'2px 0 0' }}>{card.reversal_link}</p>}
           </div>
         </div>
         <div style={{ display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:12 }}>
           <div style={{ textAlign:'right' }}>
-            <p data-testid={`txn-card-${card.id}-amount`} style={{ fontSize:14,fontWeight:900,color:typeof amount==='number'&&amount<0?'#be123c':pal.accent,margin:0,fontVariantNumeric:'tabular-nums' }}>{typeof amount==='number'?formatCurrency(amount):amount||'—'}</p>
+            <p data-testid={`txn-card-${cardId}-amount`} style={{ fontSize:14,fontWeight:900,color:typeof amount==='number'&&amount<0?'#be123c':pal.accent,margin:0,fontVariantNumeric:'tabular-nums' }}>{typeof amount==='number'?formatCurrency(amount):amount||'—'}</p>
             {card.checked_status && (
               <span style={{ fontSize:8,fontWeight:800,padding:'1px 6px',borderRadius:20,background:isRejected?'rgba(225,29,72,0.1)':isUnchk?'rgba(217,119,6,0.1)':'rgba(5,150,105,0.1)',color:isRejected?'#e11d48':isUnchk?'#d97706':'#059669' }}>{card.checked_status}</span>
             )}
@@ -189,6 +194,7 @@ const TxnCard = ({ card, reportId }) => {
 
       {exp && (
         <div style={{ padding:'12px 16px 14px',borderTop:`1px solid rgba(${pal.shadow},0.07)`,background:`rgba(${pal.shadow},0.02)` }}>
+          {OPEN_TYPES[reportId] && <div style={{ marginBottom:10 }}><SourceRecordLink type={openType} id={card.original_source_id || card.source_id || card.id} testId={`txn-card-${cardId}-open`} /></div>}
           <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:'8px 12px' }}>
             {mainFields.map(([k,v])=> v!==null && v!==undefined && v!=='' && (
               <div key={k} style={{ padding:'4px 0' }}>
@@ -815,7 +821,8 @@ const DetailedReportsPage = () => {
           <div style={{ display:'flex',justifyContent:'center',padding:'48px 0' }}>
             <Loader2 style={{ width:28,height:28,color:pal.accent,animation:'spin 1s linear infinite' }}/>
           </div>
-        ) : sourceReport ? <SourcePositionReport data={sourceReport} showExport /> : cards.length === 0 ? (
+        ) : sourceReport ? (registerView(sourceReport) ? <SectionReportView key={JSON.stringify(sourceReport.period) + activeRpt.id} view={registerView(sourceReport)} data={sourceReport} prefix="detailed" />
+          : <SourcePositionReport data={sourceReport} showExport />) : cards.length === 0 ? (
           <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
             <div style={{ textAlign:'center',padding:'48px 20px' }}>
               <Icon style={{ width:36,height:36,color:pal.accent,margin:'0 auto 10px',opacity:0.3 }}/>

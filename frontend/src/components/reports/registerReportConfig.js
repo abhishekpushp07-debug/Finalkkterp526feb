@@ -1,3 +1,7 @@
+import React from 'react';
+import { PartyStatementButton } from './PartyStatementButton';
+import { INCOME_VIEWS } from './incomeReportConfig';
+
 // Column/tile layout of the Batch10 registers (bills, payments, challans, GRN). `total: 'sum'` adds the paise of the rows.
 const money = (key, label) => ({ key, label, money: true, total: 'sum' });
 const text = (key, label, extra = {}) => ({ key, label, ...extra });
@@ -21,7 +25,8 @@ const payColumns = {
 const payTiles = [['net_paid_amount', 'Net paid'], ['gross_paid_amount', 'Paid'], ['reversed_amount', 'Reversed'], ['refund_amount', 'Refunds'],
   ['cash_amount', 'Cash'], ['bank_amount', 'Bank'], ['payment_count', 'Payments', 'count'], ['reversal_count', 'Reversals', 'count'],
   ['allocated_amount', 'Against bills'], ['advance_amount', 'Advance / on account'], ['unchecked_amount', 'Pending check'], ['unchecked_count', 'Unchecked', 'count']];
-const payView = (tables, tiles = payTiles) => ({ hero: true, sticky: true, tables, tiles, tableColumns: payColumns, tableLinks: ['payments'],
+const statement = (row, data, testId) => <PartyStatementButton partyId={row.party_id} partyName={row.party} period={data.period} siteIds={data.scope?.site_ids} testId={testId} />;
+const payView = (tables, tiles = payTiles) => ({ hero: true, sticky: true, tables, tiles, tableColumns: payColumns, tableLinks: ['payments'], actions: { by_party: statement },
   titles: { payments: 'Payments (minus rows = reversals / refunds)' } });
 
 // ── Bills (F02 L03) ──
@@ -90,4 +95,4 @@ export const REGISTER_VIEWS = {
       ['supplier_count', 'Suppliers', 'count'], ['site_count', 'Sites', 'count']] },
 };
 
-export const registerView = data => (data?.sections && REGISTER_VIEWS[data.report_name]) || null;
+export const registerView = data => (data?.sections && (REGISTER_VIEWS[data.report_name] || INCOME_VIEWS[data.report_name])) || null;

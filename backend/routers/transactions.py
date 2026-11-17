@@ -1189,6 +1189,20 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
     return export_ledger(ledger_data, fmt)
 
 
+@router.get("/ledgers/{party_id}/statement")
+async def party_statement(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(require_permission("ledger_view"))):
+    """Shareable statement PDF: same entries/opening/closing as the /ledgers screen for these filters."""
+    ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, include_links=False, user=user, page_size=10000)
+    if ledger_data.get("entries_complete") is False:
+        raise HTTPException(409, "Choose a shorter date range for a complete statement")
+    company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0, "name": 1, "phone": 1, "address": 1, "gstin": 1}) or {}
+    party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0, "name": 1, "party_type": 1, "phone": 1, "gstin": 1, "address": 1}) or ledger_data["party"]
+    wanted = [s for s in (site_ids or "").split(",") if s.strip()]
+    names = [s["name"] for s in await db.sites.find({"company_id": user["company_id"], "id": {"$in": wanted}}, {"_id": 0, "name": 1}).to_list(len(wanted))] if wanted else []
+    from party_statement import statement_pdf
+    return statement_pdf(ledger_data, company, party, ", ".join(names) or "All sites in your access")
+
+
 def _retired_truncated_ledger_export(ledger_data, fmt, from_date, to_date, site_ids):
     from fastapi.responses import StreamingResponse
     import io

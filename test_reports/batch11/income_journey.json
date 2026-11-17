@@ -1,0 +1,1921 @@
+{
+ "company": "FU1750",
+ "started_at": "2026-11-17T19:34:15.773860+00:00",
+ "pre_counts": {
+  "govt_receipts": 4,
+  "govt_receipt_events": 3,
+  "other_income": 1,
+  "bills": 21,
+  "payments": 83,
+  "parties": 18,
+  "bank_accounts": 6,
+  "opening_balances": 22,
+  "audit_logs": 3195,
+  "business_commands": 548
+ },
+ "factory_before": 625.8,
+ "ids": {
+  "bank": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+  "bank_opening": "a7a2bc18-f3e5-4629-9d25-d44161013f6e",
+  "gst": "71b047ec-13b5-4745-afec-a6454621cbac",
+  "gang": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+  "r1": "3cebd2cd-a241-4dd3-83d7-3953ad344a16",
+  "oi1": "5bcd9cc3-c5d5-4e22-ab17-664be3ca08c7",
+  "bt1": "1e1b627c-1680-4367-ac3f-c7d7264a0a18",
+  "r2": "fbe2f29c-58f0-4de5-80ae-03a8b3a3c9e5",
+  "oi2": "3a70417f-9a8d-4e65-b4c3-d0a621258319",
+  "r3": "d45fd11e-582c-41ca-8037-8477b1e9637d",
+  "oi3": "84e48b1e-fb22-4d16-909e-f92618ddeea9",
+  "bt2": "39c976df-216d-4dec-ad2b-799e05422781",
+  "s1": "c0035a6b-3a3d-49bb-ab21-d34b98a990c0",
+  "s2": "dc500db4-ad6e-49c4-abe1-b49257f186a2",
+  "rv3": "f28910fc-ffdf-4403-8e1a-981e0d304ac5",
+  "oi4": "e492e3d2-b34c-4d2e-bc00-f8a9ecda58cd",
+  "oi5": "481d5d7a-727a-460a-9c9d-d365d5267458",
+  "pa1": "48cb1ed6-c73e-4496-9512-3a6fa4128892",
+  "pa2": "ffcdeaa7-224e-452e-964d-ccde24a194b7",
+  "s3": "e7560c40-91a5-4aa8-b9bf-bf97719d42d4",
+  "bt3": "f2fd412a-3ef9-4fbe-bc66-0e4f18eb35e4",
+  "s4": "b4b96881-152f-4b2a-a77f-692e14702b8a",
+  "s5": "8a6698c9-e804-4502-b511-c4c88b43490d"
+ },
+ "operations": {
+  "bank": {
+   "op_key": "bank",
+   "method": "POST",
+   "path": "/api/bank-accounts",
+   "request": {
+    "bank_name": "B11 TEST Bank",
+    "account_name": "B11 TEST Receipts",
+    "account_no": "175110001",
+    "ifsc_code": "SBIN0001751",
+    "opening_balance": 0,
+    "opening_balance_date": "2026-10-20"
+   },
+   "payload_hash": "2323bb255cf99fc7fb1e7a0ee79493c43f450f93a71925ccf6cac022bf0d706a",
+   "idempotency_key": "2003bf927189d022f0eed93580a65da5aec313316395fa57abd3b8ff45714d0f",
+   "attempts": [
+    "2026-11-17T19:34:25.422234+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bank account created",
+    "account": {
+     "id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bank_name": "B11 TEST Bank",
+     "account_name": "B11 TEST Receipts",
+     "account_no": "175110001",
+     "ifsc_code": "SBIN0001751",
+     "branch": null,
+     "opening_balance": 0.0,
+     "opening_balance_date": "2026-10-20",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:25.639487+00:00",
+     "updated_at": "2026-11-17T19:34:25.639499+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:25.715366+00:00"
+  },
+  "bank_opening": {
+   "op_key": "bank_opening",
+   "method": "POST",
+   "path": "/api/opening-balances",
+   "request": {
+    "kind": "bank",
+    "entity_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "effective_date": "2026-10-20",
+    "amount": 10000,
+    "direction": "credit",
+    "reference": "B11 TEST bank opening",
+    "notes": "Isolated dated opening for the Batch11 journey"
+   },
+   "payload_hash": "aef36765a9af7297b31f20c32903fd94e1e59a974baeb44dcd9b385768863b7d",
+   "idempotency_key": "dfbca458dbfb28b444e6ab32224a822de50c3f1bd1c14670b415282be5101d7f",
+   "attempts": [
+    "2026-11-17T19:34:25.715756+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "bank",
+     "entity_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "site_id": null,
+     "effective_date": "2026-10-20",
+     "amount": 10000.0,
+     "direction": "credit",
+     "quantity": null,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B11 TEST bank opening",
+     "notes": "Isolated dated opening for the Batch11 journey",
+     "id": "a7a2bc18-f3e5-4629-9d25-d44161013f6e",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B11 TEST Bank",
+     "status": "draft",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:25.771383+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:25.865930+00:00"
+  },
+  "bank_opening_post": {
+   "op_key": "bank_opening_post",
+   "method": "POST",
+   "path": "/api/opening-balances/a7a2bc18-f3e5-4629-9d25-d44161013f6e/post",
+   "request": {
+    "confirmed": true
+   },
+   "payload_hash": "cdafc8c1296543876052269c079cb22816a40dff695b2608be2c662554381a6d",
+   "idempotency_key": "3bc1d15479db2f29d0201ddc247dba4fdca2ea3dda2a1023f96b9fdc7c718535",
+   "attempts": [
+    "2026-11-17T19:34:25.866343+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "entry": {
+     "kind": "bank",
+     "entity_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "site_id": null,
+     "effective_date": "2026-10-20",
+     "amount": 10000.0,
+     "direction": "credit",
+     "quantity": null,
+     "wp_stage_id": null,
+     "component": "other",
+     "retention_basis": "earned",
+     "reference": "B11 TEST bank opening",
+     "notes": "Isolated dated opening for the Batch11 journey",
+     "id": "a7a2bc18-f3e5-4629-9d25-d44161013f6e",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": null,
+     "staff_party_id": null,
+     "entity_name": "B11 TEST Bank",
+     "status": "posted",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:25.771383+00:00",
+     "posted_at": "2026-11-17T19:34:25.939561+00:00",
+     "posted_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "native_source_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:25.998624+00:00"
+  },
+  "party_gst": {
+   "op_key": "party_gst",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "supplier",
+    "name": "B11 TEST GST Supplier",
+    "code": "B11GST",
+    "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "a02b9213a07e1870e71fc1e3f289f588391bc83b31877e2ecc2768dd9fc8b114",
+   "idempotency_key": "e966bfc001b790b639f74a3fb24198aa4b14706121a4f6b2b8ea0b1831bf2e28",
+   "attempts": [
+    "2026-11-17T19:34:25.999078+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "71b047ec-13b5-4745-afec-a6454621cbac",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "supplier",
+     "name": "B11 TEST GST Supplier",
+     "name_lower": "b11 test gst supplier",
+     "code": "B11GST",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.060967+00:00",
+     "updated_at": "2026-11-17T19:34:26.060972+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.122518+00:00"
+  },
+  "party_gang": {
+   "op_key": "party_gang",
+   "method": "POST",
+   "path": "/api/parties",
+   "request": {
+    "party_type": "labour_contractor",
+    "name": "B11 TEST TDS Gang",
+    "code": "B11GANG",
+    "assigned_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "opening_balance": 0,
+    "opening_balance_type": "cr"
+   },
+   "payload_hash": "bdc37378a1f1a534bfe02702155d7b72236e00a84bcbe724f36ed05325349af4",
+   "idempotency_key": "808bf03442ddfbe19f838f3d669ad13b77f732286429f8a940e5d1158b63b699",
+   "attempts": [
+    "2026-11-17T19:34:26.123065+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Party created",
+    "party": {
+     "id": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "party_type": "labour_contractor",
+     "name": "B11 TEST TDS Gang",
+     "name_lower": "b11 test tds gang",
+     "code": "B11GANG",
+     "phone": null,
+     "email": null,
+     "address": null,
+     "gstin": null,
+     "pan": null,
+     "bank_name": null,
+     "bank_account_no": null,
+     "bank_ifsc": null,
+     "opening_balance": 0.0,
+     "opening_balance_type": "cr",
+     "assigned_site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "status": "active",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.181128+00:00",
+     "updated_at": "2026-11-17T19:34:26.181133+00:00",
+     "security_deposit_amount": 0.0
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.236175+00:00"
+  },
+  "r1": {
+   "op_key": "r1",
+   "method": "POST",
+   "path": "/api/govt-receipts",
+   "request": {
+    "receipt_date": "2026-10-24",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "ra_bill_no": "RA-B11-01",
+    "gross_amount": 100000,
+    "net_amount": 90700,
+    "payment_mode": "neft",
+    "cheque_no": "B11-NEFT-R1",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "remarks": "B11 TEST r1",
+    "expected_amount": 120000,
+    "tds_deduction": 2000,
+    "tds_treatment": "recoverable",
+    "gst_deduction": 1800,
+    "gst_treatment": "recoverable",
+    "retention_deduction": 5000,
+    "retention_basis": "deferred",
+    "other_deduction": 500,
+    "other_treatment": "expense"
+   },
+   "payload_hash": "9748b3d4a551269e6ef9a8d1f3566b4acfb31652ecf6da499bde6c5565a9e500",
+   "idempotency_key": "c2b6ee17e1c3515867bdfc90fa93f170ce02ee6bc1e38a29c4f967da58c6fa86",
+   "attempts": [
+    "2026-11-17T19:34:26.238504+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt created with explicit deduction classifications",
+    "receipt": {
+     "receipt_date": "2026-10-24",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "ra_bill_no": "RA-B11-01",
+     "expected_amount": 120000.0,
+     "gross_amount": 100000.0,
+     "tds_deduction": 2000.0,
+     "gst_deduction": 1800.0,
+     "retention_deduction": 5000.0,
+     "other_deduction": 500.0,
+     "net_amount": 90700.0,
+     "tds_treatment": "recoverable",
+     "gst_treatment": "recoverable",
+     "other_treatment": "expense",
+     "retention_basis": "deferred",
+     "payment_mode": "neft",
+     "cheque_no": "B11-NEFT-R1",
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "remarks": "B11 TEST r1",
+     "id": "3cebd2cd-a241-4dd3-83d7-3953ad344a16",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "receipt_no": "REC00005/2026-27",
+     "receipt_contract_version": 2,
+     "record_type": "original",
+     "revision": 1,
+     "recognized_revenue": 95000.0,
+     "deduction_expense": 500.0,
+     "pending_amount": 20000.0,
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.301111+00:00",
+     "updated_at": "2026-11-17T19:34:26.301111+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.416201+00:00"
+  },
+  "oi1": {
+   "op_key": "oi1",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "income_source": "Service Income",
+    "received_from": "B11 TEST Client A",
+    "income_date": "2026-10-24",
+    "payment_mode": "cash",
+    "cash_amount": 1500,
+    "bank_amount": 0,
+    "bank_account_id": null,
+    "reference_no": "B11 oi1",
+    "remarks": "B11 TEST oi1"
+   },
+   "payload_hash": "cf1104782a701225c59573056c309916ca2874a5543e8889e65a2d31774b2e2b",
+   "idempotency_key": "b603d53e6ce69ffda326505c0f411810dafa4698561d40d200c1d0567ed3284b",
+   "attempts": [
+    "2026-11-17T19:34:26.416793+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Income entry created",
+    "entry": {
+     "id": "5bcd9cc3-c5d5-4e22-ab17-664be3ca08c7",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "entry_no": "OI00003/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "income_source": "Service Income",
+     "received_from": "B11 TEST Client A",
+     "income_date": "2026-10-24",
+     "payment_mode": "cash",
+     "cash_amount": 1500.0,
+     "bank_amount": 0.0,
+     "total_amount": 1500.0,
+     "bank_account_id": null,
+     "reference_no": "B11 oi1",
+     "remarks": "B11 TEST oi1",
+     "status": "approved",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.495819+00:00",
+     "updated_at": "2026-11-17T19:34:26.495825+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.585255+00:00"
+  },
+  "bt1": {
+   "op_key": "bt1",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-10-25",
+    "bill_type": "supplier_bill",
+    "party_id": "71b047ec-13b5-4745-afec-a6454621cbac",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "line_items": [
+     {
+      "item_name": "B11 TEST cement supply",
+      "track_inventory": false,
+      "quantity": 10,
+      "rate": 1000,
+      "amount": 10000,
+      "tax_percent": 18,
+      "tax_amount": 1800,
+      "total_amount": 11800
+     }
+    ],
+    "subtotal": 10000,
+    "grand_total": 11800,
+    "retention_amount": 0,
+    "withholding_amount": 0,
+    "remarks": "B11 TEST GST purchase bill (line GST)"
+   },
+   "payload_hash": "7fa34ba00f4ffeb90abcff532b5b3af4f34773e9b26953bc190cab78bbe6db7c",
+   "idempotency_key": "277ace89bf1de4da2ba333db8d7aa47ff1491e01ef22dd23c0b11892982f1540",
+   "attempts": [
+    "2026-11-17T19:34:26.585908+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "1e1b627c-1680-4367-ac3f-c7d7264a0a18",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00022/2026-27",
+     "bill_date": "2026-10-25",
+     "bill_type": "supplier_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "71b047ec-13b5-4745-afec-a6454621cbac",
+     "party_type": "supplier",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": null,
+       "track_inventory": false,
+       "item_name": "B11 TEST cement supply",
+       "description": null,
+       "unit": "nos",
+       "quantity": 10.0,
+       "rate": 1000.0,
+       "amount": 10000.0,
+       "tax_percent": 18.0,
+       "tax_amount": 1800.0,
+       "total_amount": 11800.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 10000.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 1800.0,
+     "total_amount": 10000.0,
+     "grand_total": 11800.0,
+     "due_date": "2026-10-25",
+     "remarks": "B11 TEST GST purchase bill (line GST)",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.644516+00:00",
+     "updated_at": "2026-11-17T19:34:26.644523+00:00",
+     "retention_amount": 0.0,
+     "withholding_amount": 0.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 11800.0,
+     "initial_payable_amount": 11800.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-10-25",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.711128+00:00"
+  },
+  "r2": {
+   "op_key": "r2",
+   "method": "POST",
+   "path": "/api/govt-receipts",
+   "request": {
+    "receipt_date": "2026-10-31",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "ra_bill_no": "RA-B11-02",
+    "gross_amount": 50000,
+    "net_amount": 46500,
+    "payment_mode": "neft",
+    "cheque_no": "B11-NEFT-R2",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "remarks": "B11 TEST r2",
+    "tds_deduction": 1000,
+    "tds_treatment": "expense",
+    "retention_deduction": 2500,
+    "retention_basis": "earned"
+   },
+   "payload_hash": "e312899e167c74ba0a436cddda3c78847afe78212abdd6e1c2280a4e1729070b",
+   "idempotency_key": "c13cc9ba64a323b65c70e5d710df8c766773f3db82525b4eb85a51b99cc7264c",
+   "attempts": [
+    "2026-11-17T19:34:26.711811+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt created with explicit deduction classifications",
+    "receipt": {
+     "receipt_date": "2026-10-31",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "ra_bill_no": "RA-B11-02",
+     "expected_amount": null,
+     "gross_amount": 50000.0,
+     "tds_deduction": 1000.0,
+     "gst_deduction": 0,
+     "retention_deduction": 2500.0,
+     "other_deduction": 0,
+     "net_amount": 46500.0,
+     "tds_treatment": "expense",
+     "gst_treatment": "expense",
+     "other_treatment": "expense",
+     "retention_basis": "earned",
+     "payment_mode": "neft",
+     "cheque_no": "B11-NEFT-R2",
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "remarks": "B11 TEST r2",
+     "id": "fbe2f29c-58f0-4de5-80ae-03a8b3a3c9e5",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "receipt_no": "REC00006/2026-27",
+     "receipt_contract_version": 2,
+     "record_type": "original",
+     "revision": 1,
+     "recognized_revenue": 50000.0,
+     "deduction_expense": 1000.0,
+     "pending_amount": 0.0,
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.770767+00:00",
+     "updated_at": "2026-11-17T19:34:26.770767+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.830268+00:00"
+  },
+  "oi2": {
+   "op_key": "oi2",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "income_source": "Rental Income",
+    "received_from": "B11 TEST Tenant",
+    "income_date": "2026-10-31",
+    "payment_mode": "bank",
+    "cash_amount": 0,
+    "bank_amount": 2500,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "reference_no": "B11 oi2",
+    "remarks": "B11 TEST oi2"
+   },
+   "payload_hash": "4efb9614ec0c5e580a5346a2a779879f904d12578ab8d0237ccad552e90c371a",
+   "idempotency_key": "01c2a3bf396d960b6d6d4a12539b486637e562d6f49f92a6c17f64a76b16f731",
+   "attempts": [
+    "2026-11-17T19:34:26.831003+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Income entry created",
+    "entry": {
+     "id": "3a70417f-9a8d-4e65-b4c3-d0a621258319",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "entry_no": "OI00004/2026-27",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site_name": "Full175 Site B",
+     "income_source": "Rental Income",
+     "received_from": "B11 TEST Tenant",
+     "income_date": "2026-10-31",
+     "payment_mode": "bank",
+     "cash_amount": 0.0,
+     "bank_amount": 2500.0,
+     "total_amount": 2500.0,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "reference_no": "B11 oi2",
+     "remarks": "B11 TEST oi2",
+     "status": "approved",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:26.906016+00:00",
+     "updated_at": "2026-11-17T19:34:26.906023+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:26.964822+00:00"
+  },
+  "r3": {
+   "op_key": "r3",
+   "method": "POST",
+   "path": "/api/govt-receipts",
+   "request": {
+    "receipt_date": "2026-11-01",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "ra_bill_no": "RA-B11-03",
+    "gross_amount": 20000,
+    "net_amount": 20000,
+    "payment_mode": "neft",
+    "cheque_no": "B11-NEFT-R3",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "remarks": "B11 TEST r3"
+   },
+   "payload_hash": "7d547fa919bea5a69095c3e8b4a68d28e153152f0ba49d75eed0ed7ddfceaba8",
+   "idempotency_key": "87310f9b27dda1cb54e2d76c90e2f6c374d3d89a6ffb435b26d651bd5ba8f4f7",
+   "attempts": [
+    "2026-11-17T19:34:26.965607+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Receipt created with explicit deduction classifications",
+    "receipt": {
+     "receipt_date": "2026-11-01",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "ra_bill_no": "RA-B11-03",
+     "expected_amount": null,
+     "gross_amount": 20000.0,
+     "tds_deduction": 0,
+     "gst_deduction": 0,
+     "retention_deduction": 0,
+     "other_deduction": 0,
+     "net_amount": 20000.0,
+     "tds_treatment": "expense",
+     "gst_treatment": "expense",
+     "other_treatment": "expense",
+     "retention_basis": "deferred",
+     "payment_mode": "neft",
+     "cheque_no": "B11-NEFT-R3",
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "remarks": "B11 TEST r3",
+     "id": "d45fd11e-582c-41ca-8037-8477b1e9637d",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "receipt_no": "REC00007/2026-27",
+     "receipt_contract_version": 2,
+     "record_type": "original",
+     "revision": 1,
+     "recognized_revenue": 20000.0,
+     "deduction_expense": 0.0,
+     "pending_amount": 0.0,
+     "attachments": [],
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:27.018823+00:00",
+     "updated_at": "2026-11-17T19:34:27.018823+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:27.077591+00:00"
+  },
+  "oi3": {
+   "op_key": "oi3",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "income_source": "Commission Received",
+    "received_from": "B11 TEST Agent",
+    "income_date": "2026-11-01",
+    "payment_mode": "both",
+    "cash_amount": 300.5,
+    "bank_amount": 700.25,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "reference_no": "B11 oi3",
+    "remarks": "B11 TEST oi3"
+   },
+   "payload_hash": "0aa2064b80093ea211e4709b1cc8579271bf56b45548a13f82e54f1ae2e9d282",
+   "idempotency_key": "7d135f5f5210ba50ebffff9caabdacfa1abe45b73bc9488ab7b2de5470846f5d",
+   "attempts": [
+    "2026-11-17T19:34:27.078346+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Income entry created",
+    "entry": {
+     "id": "84e48b1e-fb22-4d16-909e-f92618ddeea9",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "entry_no": "OI00005/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "income_source": "Commission Received",
+     "received_from": "B11 TEST Agent",
+     "income_date": "2026-11-01",
+     "payment_mode": "both",
+     "cash_amount": 300.5,
+     "bank_amount": 700.25,
+     "total_amount": 1000.75,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "reference_no": "B11 oi3",
+     "remarks": "B11 TEST oi3",
+     "status": "approved",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:27.201438+00:00",
+     "updated_at": "2026-11-17T19:34:27.201452+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:27.253739+00:00"
+  },
+  "bt2": {
+   "op_key": "bt2",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-11-02",
+    "bill_type": "labour_bill",
+    "party_id": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+    "party_type": "labour_contractor",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "line_items": [
+     {
+      "item_name": "B11 TEST shuttering labour",
+      "track_inventory": false,
+      "quantity": 1,
+      "rate": 20000,
+      "amount": 20000,
+      "total_amount": 20000
+     }
+    ],
+    "subtotal": 20000,
+    "grand_total": 20000,
+    "retention_amount": 0,
+    "withholding_amount": 400,
+    "remarks": "B11 TEST labour bill with TDS"
+   },
+   "payload_hash": "cfe0923ca2bff16ffd39f31aec9595d0e1130642a9ecc9bac7861be934d2dd79",
+   "idempotency_key": "c80b67ac03a335a7676a640f351040f894ceb303375eaf8a9c94371f2b967148",
+   "attempts": [
+    "2026-11-17T19:34:27.254609+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "39c976df-216d-4dec-ad2b-799e05422781",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00023/2026-27",
+     "bill_date": "2026-11-02",
+     "bill_type": "labour_bill",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+     "party_type": "labour_contractor",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": null,
+       "track_inventory": false,
+       "item_name": "B11 TEST shuttering labour",
+       "description": null,
+       "unit": "nos",
+       "quantity": 1.0,
+       "rate": 20000.0,
+       "amount": 20000.0,
+       "tax_percent": 0.0,
+       "tax_amount": 0.0,
+       "total_amount": 20000.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 20000.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 0.0,
+     "tax_amount": 0.0,
+     "total_amount": 20000.0,
+     "grand_total": 20000.0,
+     "due_date": "2026-11-02",
+     "remarks": "B11 TEST labour bill with TDS",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": false,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:34:27.328030+00:00",
+     "updated_at": "2026-11-17T19:34:27.328039+00:00",
+     "retention_amount": 0.0,
+     "withholding_amount": 400.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 19600.0,
+     "initial_payable_amount": 19600.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-11-02",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:27.382606+00:00"
+  },
+  "r1_check_open": {
+   "op_key": "r1_check_open",
+   "method": "POST",
+   "path": "/api/checking/govt_receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/open",
+   "request": {
+    "page_session_id": "B11 r1_check review"
+   },
+   "payload_hash": "2267ddcbde4364acf27cd5ef527f92de8b1b2bc67ad4b48925c85d8ddc4c9ad1",
+   "idempotency_key": "c8f47db2f3702cb89531e594cc2f81e13f4598179f81197a9393135bcbb81aab",
+   "attempts": [
+    "2026-11-17T19:34:27.383521+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "first_opened_at": "2026-11-17T19:34:27.436788+00:00",
+    "remaining_seconds": 30,
+    "min_review_seconds": 30
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:27.491048+00:00"
+  },
+  "r1_check_verify": {
+   "op_key": "r1_check_verify",
+   "method": "POST",
+   "path": "/api/checking/govt_receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/verify",
+   "request": {
+    "checked_status": "checked",
+    "checkbox_confirmed": true,
+    "comment": "B11 r1_check checked",
+    "request_id": "B11 r1_check review"
+   },
+   "payload_hash": "b53a6b460ceac169f0cf1a4db3c447ef4f902147adf0a96c07e0e91f066307be",
+   "idempotency_key": "75cd3c6710772a28f1d25e5c3ffd8179f512888118e1a5dd57ae21e5ca30cc87",
+   "attempts": [
+    "2026-11-17T19:34:58.492098+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry marked as checked",
+    "request_id": "B11 r1_check review"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:58.639972+00:00"
+  },
+  "r2_check_open": {
+   "op_key": "r2_check_open",
+   "method": "POST",
+   "path": "/api/checking/govt_receipts/fbe2f29c-58f0-4de5-80ae-03a8b3a3c9e5/open",
+   "request": {
+    "page_session_id": "B11 r2_check review"
+   },
+   "payload_hash": "355a0401303da3ce75147a8108528f59cb6f8e942f0e0d3bb5c82d753cfd186a",
+   "idempotency_key": "6beec5f36dbd18f1e409322d0bde6054f657f9a899a506812c2bea8432a0a2bd",
+   "attempts": [
+    "2026-11-17T19:34:58.640899+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "first_opened_at": "2026-11-17T19:34:58.701379+00:00",
+    "remaining_seconds": 30,
+    "min_review_seconds": 30
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:34:58.748650+00:00"
+  },
+  "r2_check_verify": {
+   "op_key": "r2_check_verify",
+   "method": "POST",
+   "path": "/api/checking/govt_receipts/fbe2f29c-58f0-4de5-80ae-03a8b3a3c9e5/verify",
+   "request": {
+    "checked_status": "checked",
+    "checkbox_confirmed": true,
+    "comment": "B11 r2_check checked",
+    "request_id": "B11 r2_check review"
+   },
+   "payload_hash": "0072d54d1bd19c409727e141c2289af1697bb1b936ce2729967cde9107e1c7c4",
+   "idempotency_key": "a2ab07d27cc39e2b4810cde27477cfa7201fbe8aac2f8218c659f4251c9cd1a3",
+   "attempts": [
+    "2026-11-17T19:35:29.749690+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry marked as checked",
+    "request_id": "B11 r2_check review"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:35:29.989270+00:00"
+  },
+  "r3_check_open": {
+   "op_key": "r3_check_open",
+   "method": "POST",
+   "path": "/api/checking/govt_receipts/d45fd11e-582c-41ca-8037-8477b1e9637d/open",
+   "request": {
+    "page_session_id": "B11 r3_check review"
+   },
+   "payload_hash": "b481502bde695f56e56d0276a78e66ca375c46458c7c0295879e4616a6213257",
+   "idempotency_key": "9b237f0112962f6fd8bdc1edb550c1ba83704dc04420305be0592f0340e8bbf0",
+   "attempts": [
+    "2026-11-17T19:35:29.990243+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "first_opened_at": "2026-11-17T19:35:30.137496+00:00",
+    "remaining_seconds": 30,
+    "min_review_seconds": 30
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:35:30.187027+00:00"
+  },
+  "r3_check_verify": {
+   "op_key": "r3_check_verify",
+   "method": "POST",
+   "path": "/api/checking/govt_receipts/d45fd11e-582c-41ca-8037-8477b1e9637d/verify",
+   "request": {
+    "checked_status": "checked",
+    "checkbox_confirmed": true,
+    "comment": "B11 r3_check checked",
+    "request_id": "B11 r3_check review"
+   },
+   "payload_hash": "0027915f6c051b400cf5e8f3cb42979613692e5feafba2c903c7e0d382cb31ce",
+   "idempotency_key": "35d91d4ecbf761018d7f08d652fa9ecfe68b07c3f310f1437d1f1d08a06827e3",
+   "attempts": [
+    "2026-11-17T19:36:01.188240+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry marked as checked",
+    "request_id": "B11 r3_check review"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:01.308638+00:00"
+  },
+  "s1": {
+   "op_key": "s1",
+   "method": "POST",
+   "path": "/api/govt-receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/settlements",
+   "request": {
+    "date": "2026-11-03",
+    "reason": "B11 TEST s1",
+    "reference": "B11-TDS-26AS",
+    "component": "tds",
+    "kind": "collection",
+    "amount": 2000,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f"
+   },
+   "payload_hash": "7efa002dd322a5b6a09fe6ccfe36dd41f2fccf41dcb2c303153df3621b3d487b",
+   "idempotency_key": "07d33788f275a0d6e379240580c1e7e446c4cf647754d2fa6b070361d226077c",
+   "attempts": [
+    "2026-11-17T19:36:01.309620+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Source-linked receipt event recorded",
+    "event": {
+     "id": "c0035a6b-3a3d-49bb-ab21-d34b98a990c0",
+     "receipt_id": "3cebd2cd-a241-4dd3-83d7-3953ad344a16",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "date": "2026-11-03",
+     "reason": "B11 TEST s1",
+     "reference": "B11-TDS-26AS",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:36:01.376077+00:00",
+     "kind": "collection",
+     "component": "tds",
+     "amount": 2000.0,
+     "cash_amount": 2000.0,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "revenue_amount": 0,
+     "expense_amount": 0,
+     "mirror_receipt_id": "1b9549e8-2c7d-4551-9718-7bb229898df6"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:01.451711+00:00"
+  },
+  "s2": {
+   "op_key": "s2",
+   "method": "POST",
+   "path": "/api/govt-receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/settlements",
+   "request": {
+    "date": "2026-11-04",
+    "reason": "B11 TEST s2",
+    "reference": "B11-GST-WO",
+    "component": "gst",
+    "kind": "writeoff",
+    "amount": 800
+   },
+   "payload_hash": "dd5da05d810a05c6052b026008ffb25bb7e43d754ee3c15ec922f2634f0ffd07",
+   "idempotency_key": "68e9806ffbacfdd787ee6ef83ef42d4bf11bddfc2ffab7e77c6825a390258aff",
+   "attempts": [
+    "2026-11-17T19:36:01.452712+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Source-linked receipt event recorded",
+    "event": {
+     "id": "dc500db4-ad6e-49c4-abe1-b49257f186a2",
+     "receipt_id": "3cebd2cd-a241-4dd3-83d7-3953ad344a16",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "date": "2026-11-04",
+     "reason": "B11 TEST s2",
+     "reference": "B11-GST-WO",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:36:01.514330+00:00",
+     "kind": "writeoff",
+     "component": "gst",
+     "amount": 800.0,
+     "cash_amount": 0,
+     "bank_account_id": null,
+     "revenue_amount": 0,
+     "expense_amount": 800.0,
+     "mirror_receipt_id": "7fcb7150-ef99-4baa-8334-1d056d49c54b"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:01.578114+00:00"
+  },
+  "rv3": {
+   "op_key": "rv3",
+   "method": "POST",
+   "path": "/api/govt-receipts/d45fd11e-582c-41ca-8037-8477b1e9637d/reverse",
+   "request": {
+    "date": "2026-11-05",
+    "reason": "B11 TEST receipt credited twice by bank",
+    "reference": "B11-R3-REV"
+   },
+   "payload_hash": "760effee43c1084ae8435d8738351244c8d3dafd0913b5e6877230f5f4ae487d",
+   "idempotency_key": "a932cc9dfbf5d4a48510403a960683cd13a0c26917c3969022e57853d3b1eee6",
+   "attempts": [
+    "2026-11-17T19:36:01.579197+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Source-linked receipt event recorded",
+    "event": {
+     "id": "f28910fc-ffdf-4403-8e1a-981e0d304ac5",
+     "receipt_id": "d45fd11e-582c-41ca-8037-8477b1e9637d",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "date": "2026-11-05",
+     "reason": "B11 TEST receipt credited twice by bank",
+     "reference": "B11-R3-REV",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:36:01.633804+00:00",
+     "kind": "receipt_reversal",
+     "component": null,
+     "amount": 0,
+     "cash_amount": -20000.0,
+     "revenue_amount": -20000.0,
+     "expense_amount": -0.0,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "mirror_receipt_id": "e6212c32-5110-4dec-aef7-6954d90c664f"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:01.699090+00:00"
+  },
+  "oi4": {
+   "op_key": "oi4",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "income_source": "Scrap Sale",
+    "received_from": "B11 TEST Scrap Dealer",
+    "income_date": "2026-11-05",
+    "payment_mode": "cash",
+    "cash_amount": 425.75,
+    "bank_amount": 0,
+    "bank_account_id": null,
+    "reference_no": "B11 oi4",
+    "remarks": "B11 TEST oi4"
+   },
+   "payload_hash": "73b50361e9f1c8b050b575b4cb35038c036f45bb39ddd5beb1703236af99148e",
+   "idempotency_key": "e38f34f200685f0019c831e210cf1b3b68929d51a28a9aa06a4c25997b3775c9",
+   "attempts": [
+    "2026-11-17T19:36:01.700151+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Income entry created",
+    "entry": {
+     "id": "e492e3d2-b34c-4d2e-bc00-f8a9ecda58cd",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "entry_no": "OI00006/2026-27",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "site_name": "Full175 Site B",
+     "income_source": "Scrap Sale",
+     "received_from": "B11 TEST Scrap Dealer",
+     "income_date": "2026-11-05",
+     "payment_mode": "cash",
+     "cash_amount": 425.75,
+     "bank_amount": 0.0,
+     "total_amount": 425.75,
+     "bank_account_id": null,
+     "reference_no": "B11 oi4",
+     "remarks": "B11 TEST oi4",
+     "status": "approved",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:36:01.767864+00:00",
+     "updated_at": "2026-11-17T19:36:01.767878+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:01.818908+00:00"
+  },
+  "oi5": {
+   "op_key": "oi5",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "income_source": "Other",
+    "received_from": "B11 TEST wrong entry",
+    "income_date": "2026-11-06",
+    "payment_mode": "cash",
+    "cash_amount": 999,
+    "bank_amount": 0,
+    "bank_account_id": null,
+    "reference_no": "B11 oi5",
+    "remarks": "B11 TEST oi5"
+   },
+   "payload_hash": "81da7383023ae00dac50e2ce1ce2f14cd6c9e762ca850dd36b5d6fd694ead136",
+   "idempotency_key": "1d7d212609b5af4ec8b9bd549a8504ab5cc00958dc49c4935903bddd81121b55",
+   "attempts": [
+    "2026-11-17T19:36:01.820059+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Income entry created",
+    "entry": {
+     "id": "481d5d7a-727a-460a-9c9d-d365d5267458",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "entry_no": "OI00007/2026-27",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "site_name": "Full175 Site A",
+     "income_source": "Other",
+     "received_from": "B11 TEST wrong entry",
+     "income_date": "2026-11-06",
+     "payment_mode": "cash",
+     "cash_amount": 999.0,
+     "bank_amount": 0.0,
+     "total_amount": 999.0,
+     "bank_account_id": null,
+     "reference_no": "B11 oi5",
+     "remarks": "B11 TEST oi5",
+     "status": "approved",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:36:01.869270+00:00",
+     "updated_at": "2026-11-17T19:36:01.869280+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:01.925240+00:00"
+  },
+  "oi4_edit": {
+   "op_key": "oi4_edit",
+   "method": "PUT",
+   "path": "/api/other-income/entries/e492e3d2-b34c-4d2e-bc00-f8a9ecda58cd",
+   "request": {
+    "cash_amount": 450.25,
+    "remarks": "B11 TEST oi4 corrected weight"
+   },
+   "payload_hash": "91d1cb4d4c05a0d0ddbdf259d5aa0d626291b1d274cc4bbaac52b6b97eba5d51",
+   "idempotency_key": "fac9dca1599fc6167c8a4d8175756b0a9a497e54c746897c4d9de8ca06f7b635",
+   "attempts": [
+    "2026-11-17T19:36:01.926356+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry updated"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:02.033491+00:00"
+  },
+  "oi5_delete": {
+   "op_key": "oi5_delete",
+   "method": "DELETE",
+   "path": "/api/other-income/entries/481d5d7a-727a-460a-9c9d-d365d5267458",
+   "request": null,
+   "payload_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "idempotency_key": "0ed6ec4bc882cf6f426df65f8ead3bb262ba71b5f2740d1d3b29e3ae1a0e54d2",
+   "attempts": [
+    "2026-11-17T19:36:02.034666+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry deleted"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:36:02.138927+00:00"
+  },
+  "bt2_check_open": {
+   "op_key": "bt2_check_open",
+   "method": "POST",
+   "path": "/api/checking/bills/39c976df-216d-4dec-ad2b-799e05422781/open",
+   "request": {
+    "page_session_id": "B11 bt2_check review"
+   },
+   "payload_hash": "7a805baa7456f0fd588677811c909a27d1d6bc10948bba6273f40be2c4c387fa",
+   "idempotency_key": "1ff7ab53268235765f54646726ca57cb6e8d37659e8b53535de2f007a2d0c10b",
+   "attempts": [
+    "2026-11-17T19:38:22.489322+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "first_opened_at": "2026-11-17T19:38:22.615049+00:00",
+    "remaining_seconds": 30,
+    "min_review_seconds": 30
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:38:22.655550+00:00"
+  },
+  "bt2_check_verify": {
+   "op_key": "bt2_check_verify",
+   "method": "POST",
+   "path": "/api/checking/bills/39c976df-216d-4dec-ad2b-799e05422781/verify",
+   "request": {
+    "checked_status": "checked",
+    "checkbox_confirmed": true,
+    "comment": "B11 bt2_check checked",
+    "request_id": "B11 bt2_check review"
+   },
+   "payload_hash": "99e29fb8ba89b6fd64f9c723dfbbd4e18779be3ffc25d441fc8b7ba26813e883",
+   "idempotency_key": "81876d4137146bf4234bb9624e3ef1adec759f9a65730a63095d0561b71bad67",
+   "attempts": [
+    "2026-11-17T19:38:53.656835+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Entry marked as checked",
+    "request_id": "B11 bt2_check review"
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:38:53.864783+00:00"
+  },
+  "rem1b": {
+   "op_key": "rem1b",
+   "method": "POST",
+   "path": "/api/supplier-settlements/bills/39c976df-216d-4dec-ad2b-799e05422781/withholding-remittances",
+   "request": {
+    "effective_date": "2026-11-07",
+    "amount": 400,
+    "reason": "B11 TEST TDS deposited for gang bill",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "reference": "B11-TDS-CHALLAN"
+   },
+   "payload_hash": "49f65063594b6255247ed1a9cd45aee99bfe7458c6cebca3964564edf2e67d24",
+   "idempotency_key": "dff984b2df89dcfb818eb1a2fbe3f98988698dd91b8f67a15885090d734aa764",
+   "attempts": [
+    "2026-11-17T19:39:35.946385+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Withholding remitted once; invoice requires rechecking",
+    "remittance": {
+     "id": "e9601a63-1774-4697-b5c8-c7e166e8e6ac",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_id": "39c976df-216d-4dec-ad2b-799e05422781",
+     "bill_no": "BILL00023/2026-27",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "party_id": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+     "remittance_date": "2026-11-07",
+     "amount": 400.0,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "reference": "B11-TDS-CHALLAN",
+     "reason": "B11 TEST TDS deposited for gang bill",
+     "checked_status": "unchecked",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.019693+00:00"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:36.097311+00:00"
+  },
+  "pa1": {
+   "op_key": "pa1",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-08",
+    "payment_type": "supplier",
+    "party_id": "71b047ec-13b5-4745-afec-a6454621cbac",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "is_cash": false,
+    "amount": 15000,
+    "reference_no": "B11 pa1",
+    "remarks": "B11 TEST pa1",
+    "allocations": [
+     {
+      "bill_id": "1e1b627c-1680-4367-ac3f-c7d7264a0a18",
+      "amount": 11800,
+      "allocation_date": "2026-11-08"
+     }
+    ]
+   },
+   "payload_hash": "f7d3f719fdfaac8c3ebdb459daadb38be75aabdfc4aff22132c4d08f7e36d894",
+   "idempotency_key": "2323de1a102c208e6acfdd960001cc7f1dacb217a55d7ba838cbb3b7becb335f",
+   "attempts": [
+    "2026-11-17T19:39:36.098521+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "48cb1ed6-c73e-4496-9512-3a6fa4128892",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00084/2026-27",
+     "payment_date": "2026-11-08",
+     "payment_type": "supplier",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "71b047ec-13b5-4745-afec-a6454621cbac",
+     "party_type": "supplier",
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 15000.0,
+     "reference_no": "B11 pa1",
+     "bill_references": [
+      "1e1b627c-1680-4367-ac3f-c7d7264a0a18"
+     ],
+     "remarks": "B11 TEST pa1",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.175603+00:00",
+     "updated_at": "2026-11-17T19:39:36.175603+00:00",
+     "allocations": [
+      {
+       "bill_id": "1e1b627c-1680-4367-ac3f-c7d7264a0a18",
+       "bill_no": "BILL00022/2026-27",
+       "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+       "amount": 11800.0,
+       "allocation_date": "2026-11-08"
+      }
+     ],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:36.275855+00:00"
+  },
+  "pa2": {
+   "op_key": "pa2",
+   "method": "POST",
+   "path": "/api/payments",
+   "request": {
+    "payment_date": "2026-11-09",
+    "payment_type": "supplier",
+    "party_id": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+    "party_type": "labour_contractor",
+    "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "is_cash": false,
+    "amount": 19600,
+    "reference_no": "B11 pa2",
+    "remarks": "B11 TEST pa2",
+    "allocations": [
+     {
+      "bill_id": "39c976df-216d-4dec-ad2b-799e05422781",
+      "amount": 19600,
+      "allocation_date": "2026-11-09"
+     }
+    ]
+   },
+   "payload_hash": "9f2abb0d7f762a24c669a215750e129b65ac3b749ba069c3c3bc4d12e7b4b6ee",
+   "idempotency_key": "2220933ed845f437f865fc9ce88629de6714b2a5a46a61c29095c36634cccb34",
+   "attempts": [
+    "2026-11-17T19:39:36.277108+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Payment created",
+    "payment": {
+     "id": "ffcdeaa7-224e-452e-964d-ccde24a194b7",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "payment_no": "PAY00085/2026-27",
+     "payment_date": "2026-11-09",
+     "payment_type": "supplier",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "1f6c967e-cd77-45a9-bd75-f402dd0b3a16",
+     "party_type": "labour_contractor",
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "is_cash": false,
+     "is_audit": true,
+     "amount": 19600.0,
+     "reference_no": "B11 pa2",
+     "bill_references": [
+      "39c976df-216d-4dec-ad2b-799e05422781"
+     ],
+     "remarks": "B11 TEST pa2",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "source_module": null,
+     "source_loan_id": null,
+     "source_salary_slip_id": null,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.337987+00:00",
+     "updated_at": "2026-11-17T19:39:36.337987+00:00",
+     "allocations": [
+      {
+       "bill_id": "39c976df-216d-4dec-ad2b-799e05422781",
+       "bill_no": "BILL00023/2026-27",
+       "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+       "amount": 19600.0,
+       "allocation_date": "2026-11-09"
+      }
+     ],
+     "cost_basis": "liability_settlement"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:36.405348+00:00"
+  },
+  "s3": {
+   "op_key": "s3",
+   "method": "POST",
+   "path": "/api/govt-receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/settlements",
+   "request": {
+    "date": "2026-11-10",
+    "reason": "B11 TEST s3",
+    "reference": "B11-RET-REL",
+    "component": "retention",
+    "kind": "collection",
+    "amount": 5000,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f"
+   },
+   "payload_hash": "157ff05b90c17a6b3fa8bf39c7edd407f7297432e7ba1d437cafd08221604cdd",
+   "idempotency_key": "1d62f1aa3bb978dfc8de85b41388d385240d75bb03b44370e78e2344a2045cfd",
+   "attempts": [
+    "2026-11-17T19:39:36.406673+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Source-linked receipt event recorded",
+    "event": {
+     "id": "e7560c40-91a5-4aa8-b9bf-bf97719d42d4",
+     "receipt_id": "3cebd2cd-a241-4dd3-83d7-3953ad344a16",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "date": "2026-11-10",
+     "reason": "B11 TEST s3",
+     "reference": "B11-RET-REL",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.459900+00:00",
+     "kind": "collection",
+     "component": "retention",
+     "amount": 5000.0,
+     "cash_amount": 5000.0,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "revenue_amount": 5000.0,
+     "expense_amount": 0,
+     "mirror_receipt_id": "ecac7542-30d2-4146-bd81-cf05fa4bf811"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:36.538131+00:00"
+  },
+  "bt3": {
+   "op_key": "bt3",
+   "method": "POST",
+   "path": "/api/bills",
+   "request": {
+    "bill_date": "2026-11-11",
+    "bill_type": "supplier_bill",
+    "party_id": "71b047ec-13b5-4745-afec-a6454621cbac",
+    "party_type": "supplier",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "line_items": [
+     {
+      "item_name": "B11 TEST sand supply",
+      "track_inventory": false,
+      "quantity": 5,
+      "rate": 1000,
+      "amount": 5000,
+      "total_amount": 5000
+     }
+    ],
+    "subtotal": 5000,
+    "grand_total": 5900,
+    "retention_amount": 0,
+    "withholding_amount": 0,
+    "remarks": "B11 TEST GST purchase bill (header GST)",
+    "gst_amount": 900
+   },
+   "payload_hash": "4546689b922eab80e7d5a636dd9ef936b3ee582b5292047f1dda99d972c9d7f4",
+   "idempotency_key": "d1bc5d5a3b4bb8822f30926b93a479db8ca6fa3756c79cbb8e1b3ad0e83e8660",
+   "attempts": [
+    "2026-11-17T19:39:36.539473+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Bill created",
+    "bill": {
+     "id": "f2fd412a-3ef9-4fbe-bc66-0e4f18eb35e4",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "bill_no": "BILL00024/2026-27",
+     "bill_date": "2026-11-11",
+     "bill_type": "supplier_bill",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "project_id": "160b30b8-4035-48f5-8c77-a9fdf2d89a0b",
+     "party_id": "71b047ec-13b5-4745-afec-a6454621cbac",
+     "party_type": "supplier",
+     "source_challan_id": null,
+     "line_items": [
+      {
+       "correction_reason": null,
+       "item_id": null,
+       "track_inventory": false,
+       "item_name": "B11 TEST sand supply",
+       "description": null,
+       "unit": "nos",
+       "quantity": 5.0,
+       "rate": 1000.0,
+       "amount": 5000.0,
+       "tax_percent": 0.0,
+       "tax_amount": 0.0,
+       "total_amount": 5000.0,
+       "wp_stage_id": null
+      }
+     ],
+     "subtotal": 5000.0,
+     "discount_type": "flat",
+     "discount_value": 0.0,
+     "discount_amount": 0.0,
+     "transport_charge": 0.0,
+     "labour_charge": 0.0,
+     "other_charge": 0.0,
+     "gst_percent": 0.0,
+     "gst_amount": 900.0,
+     "tax_amount": 900.0,
+     "total_amount": 5000.0,
+     "grand_total": 5900.0,
+     "due_date": "2026-11-11",
+     "remarks": "B11 TEST GST purchase bill (header GST)",
+     "attachments": [],
+     "checked_status": "unchecked",
+     "is_audit": true,
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.598866+00:00",
+     "updated_at": "2026-11-17T19:39:36.598873+00:00",
+     "retention_amount": 0.0,
+     "withholding_amount": 0.0,
+     "settlement_contract_version": 2,
+     "party_liability_amount": 5900.0,
+     "initial_payable_amount": 5900.0,
+     "document_type": "external_purchase",
+     "physical_receipt_date": "2026-11-11",
+     "adjustment_of_bill_id": null,
+     "correction_reason": null
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:36.659503+00:00"
+  },
+  "s4": {
+   "op_key": "s4",
+   "method": "POST",
+   "path": "/api/govt-receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/events/dc500db4-ad6e-49c4-abe1-b49257f186a2/reverse",
+   "request": {
+    "date": "2026-11-12",
+    "reason": "B11 TEST GST write-off was wrong, still claimable",
+    "reference": "B11-GST-WO-REV"
+   },
+   "payload_hash": "40b6defca0652a7a2ccb419662237a3f6c7b702f15e548f7af25c98726637048",
+   "idempotency_key": "7f4ea685aa5ec491aac91772cdfa3ae174cd282ad16783ab42cea8c11237586b",
+   "attempts": [
+    "2026-11-17T19:39:36.660885+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Source-linked receipt event recorded",
+    "event": {
+     "id": "b4b96881-152f-4b2a-a77f-692e14702b8a",
+     "receipt_id": "3cebd2cd-a241-4dd3-83d7-3953ad344a16",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "date": "2026-11-12",
+     "reason": "B11 TEST GST write-off was wrong, still claimable",
+     "reference": "B11-GST-WO-REV",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.846199+00:00",
+     "kind": "writeoff_reversal",
+     "component": "gst",
+     "amount": -800.0,
+     "cash_amount": 0,
+     "revenue_amount": 0,
+     "expense_amount": -800.0,
+     "bank_account_id": null,
+     "reverses_event_id": "dc500db4-ad6e-49c4-abe1-b49257f186a2",
+     "mirror_receipt_id": "70822026-fe47-4782-b026-9a36624546e4"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:36.929382+00:00"
+  },
+  "s5": {
+   "op_key": "s5",
+   "method": "POST",
+   "path": "/api/govt-receipts/fbe2f29c-58f0-4de5-80ae-03a8b3a3c9e5/settlements",
+   "request": {
+    "date": "2026-11-14",
+    "reason": "B11 TEST s5",
+    "reference": "B11-RET2-PART",
+    "component": "retention",
+    "kind": "collection",
+    "amount": 1000,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f"
+   },
+   "payload_hash": "6930c0333ec1159a532f94164a7cda2d9ab8b767f06986eaf7a2241096b3dbf8",
+   "idempotency_key": "ad6670d2d2598aef55d24b1676031aa0b31dd744bb24b1967ed3928c6bff0c82",
+   "attempts": [
+    "2026-11-17T19:39:36.930803+00:00"
+   ],
+   "status_code": 200,
+   "response": {
+    "message": "Source-linked receipt event recorded",
+    "event": {
+     "id": "8a6698c9-e804-4502-b511-c4c88b43490d",
+     "receipt_id": "fbe2f29c-58f0-4de5-80ae-03a8b3a3c9e5",
+     "company_id": "ba520f66-00a8-4cb7-be9f-2a16f3841947",
+     "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "date": "2026-11-14",
+     "reason": "B11 TEST s5",
+     "reference": "B11-RET2-PART",
+     "created_by": "9be988fe-9812-472b-912f-49af0875f47a",
+     "created_at": "2026-11-17T19:39:36.983406+00:00",
+     "kind": "collection",
+     "component": "retention",
+     "amount": 1000.0,
+     "cash_amount": 1000.0,
+     "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+     "revenue_amount": 0,
+     "expense_amount": 0,
+     "mirror_receipt_id": "af168c62-1c05-4b57-9db3-ed9186a743fe"
+    }
+   },
+   "status": "success",
+   "finished_at": "2026-11-17T19:39:37.058953+00:00"
+  },
+  "x_over_settle": {
+   "op_key": "x_over_settle",
+   "method": "POST",
+   "path": "/api/govt-receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/settlements",
+   "request": {
+    "date": "2026-11-15",
+    "reason": "B11 probe over settle",
+    "reference": "B11-X1",
+    "component": "tds",
+    "kind": "collection",
+    "amount": 1,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f"
+   },
+   "payload_hash": "d08d2f0f42d62a23298fb0a029e595fb47b3023e24f7c65725c5032c3399bef2",
+   "idempotency_key": "e0635611cf9ff1ef302f95b577f6fd7afdcc59598fdaba89c6e84d3bd6498e42",
+   "attempts": [
+    "2026-11-17T19:39:37.060496+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Amount exceeds the selected recoverable deduction"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:37.158470+00:00"
+  },
+  "x_backdated": {
+   "op_key": "x_backdated",
+   "method": "POST",
+   "path": "/api/govt-receipts/3cebd2cd-a241-4dd3-83d7-3953ad344a16/settlements",
+   "request": {
+    "date": "2026-11-01",
+    "reason": "B11 probe backdated",
+    "reference": "B11-X2",
+    "component": "gst",
+    "kind": "collection",
+    "amount": 100,
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f"
+   },
+   "payload_hash": "591cbc41904af8a2a2d2d6b3194d906cf544763f7e3a49e4f969eb2323996b44",
+   "idempotency_key": "174d5c9ba69ee82897e5fb9b3e2fed383021569925eb25e49acfa15b248c9c89",
+   "attempts": [
+    "2026-11-17T19:39:37.159958+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Use a date on or after the latest source event; settled history cannot be rewritten"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:37.257748+00:00"
+  },
+  "x_reverse_twice": {
+   "op_key": "x_reverse_twice",
+   "method": "POST",
+   "path": "/api/govt-receipts/d45fd11e-582c-41ca-8037-8477b1e9637d/reverse",
+   "request": {
+    "date": "2026-11-15",
+    "reason": "B11 probe reverse again",
+    "reference": "B11-X3"
+   },
+   "payload_hash": "c4d6f9c8aeece12325f61aa2db46d2334e7fbe30429bcb1f0ee5b584069d22e0",
+   "idempotency_key": "aa3f43c1a730df2e05edeeb6367bd310dce507e691356e2048435d886d9cc51d",
+   "attempts": [
+    "2026-11-17T19:39:37.259226+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "Original receipt already reversed"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:37.354463+00:00"
+  },
+  "x_net_mismatch": {
+   "op_key": "x_net_mismatch",
+   "method": "POST",
+   "path": "/api/govt-receipts",
+   "request": {
+    "payment_mode": "neft",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "remarks": "B11 TEST probe",
+    "receipt_date": "2026-11-15",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "gross_amount": 1000,
+    "tds_deduction": 10,
+    "net_amount": 1000,
+    "cheque_no": "B11-X4"
+   },
+   "payload_hash": "394fbf1a804abf8bb63044fb0b9356448d5415202d639542e536cad9eb057b01",
+   "idempotency_key": "60334b38b6ed6946df518115ccf8fc66d9ffdeb0c343695126b8aded3f79070b",
+   "attempts": [
+    "2026-11-17T19:39:37.356020+00:00"
+   ],
+   "status_code": 422,
+   "response": {
+    "detail": [
+     {
+      "type": "value_error",
+      "loc": [
+       "body"
+      ],
+      "msg": "Value error, Net must exactly equal gross minus all deductions",
+      "input": {
+       "payment_mode": "neft",
+       "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+       "remarks": "B11 TEST probe",
+       "receipt_date": "2026-11-15",
+       "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+       "gross_amount": 1000,
+       "tds_deduction": 10,
+       "net_amount": 1000,
+       "cheque_no": "B11-X4"
+      },
+      "ctx": {
+       "error": {}
+      },
+      "url": "https://errors.pydantic.dev/2.12/v/value_error"
+     }
+    ]
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:37.452146+00:00"
+  },
+  "x_dup_cheque": {
+   "op_key": "x_dup_cheque",
+   "method": "POST",
+   "path": "/api/govt-receipts",
+   "request": {
+    "payment_mode": "neft",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "remarks": "B11 TEST probe",
+    "receipt_date": "2026-11-15",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "gross_amount": 1000,
+    "net_amount": 1000,
+    "cheque_no": "B11-NEFT-R1"
+   },
+   "payload_hash": "9b9e6da37a37276b5f061b854c36b41a9f53256b7dab6c3dc89b3ce10e6de378",
+   "idempotency_key": "9ba1248e9f3e4e81b88716f06396864e25bdfbfb9dbd151712ef5fd7df297337",
+   "attempts": [
+    "2026-11-17T19:39:37.453659+00:00"
+   ],
+   "status_code": 409,
+   "response": {
+    "detail": "This bank reference already has a receipt"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:37.546681+00:00"
+  },
+  "x_oi_zero": {
+   "op_key": "x_oi_zero",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "income_source": "Other",
+    "income_date": "2026-11-15",
+    "payment_mode": "cash",
+    "cash_amount": 0,
+    "bank_amount": 0,
+    "remarks": "B11 TEST probe"
+   },
+   "payload_hash": "fae5946857de01aeac8b7f77d645688f5e7648598d07525dd321733dd86fef8b",
+   "idempotency_key": "51dd2f336be130e4ad39dbf745bf6d6c9de8efe120c31fef5b1900f6997d0c88",
+   "attempts": [
+    "2026-11-17T19:39:37.548242+00:00"
+   ],
+   "status_code": 400,
+   "response": {
+    "detail": "Total amount must be > 0"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:37.657518+00:00"
+  },
+  "x_viewer_b_receipt_a": {
+   "op_key": "x_viewer_b_receipt_a",
+   "method": "POST",
+   "path": "/api/govt-receipts",
+   "request": {
+    "payment_mode": "neft",
+    "bank_account_id": "e45a828a-950a-4ac3-8e09-65bf2fc5fe9f",
+    "remarks": "B11 TEST probe",
+    "receipt_date": "2026-11-15",
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "gross_amount": 1,
+    "net_amount": 1,
+    "cheque_no": "B11-X5"
+   },
+   "payload_hash": "dcba03fa8166d18415999947509857ec36bfc6edb0679d52680285c408895df1",
+   "idempotency_key": "2929884dad204d5411f15e9fda339304530f1cf3506b6764148eb8e994e53406",
+   "attempts": [
+    "2026-11-17T19:39:45.032609+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: finance.receipt.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:45.128820+00:00"
+  },
+  "x_viewer_b_oi_delete_a": {
+   "op_key": "x_viewer_b_oi_delete_a",
+   "method": "DELETE",
+   "path": "/api/other-income/entries/5bcd9cc3-c5d5-4e22-ab17-664be3ca08c7",
+   "request": null,
+   "payload_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "idempotency_key": "766b280cb7fc678129c864931defecbdf171616e25ed71cfb4a12141f6dad479",
+   "attempts": [
+    "2026-11-17T19:39:45.130368+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.other_income.delete"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:45.215374+00:00"
+  },
+  "x_reader_oi": {
+   "op_key": "x_reader_oi",
+   "method": "POST",
+   "path": "/api/other-income/entries",
+   "request": {
+    "site_id": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+    "income_source": "Other",
+    "income_date": "2026-11-15",
+    "payment_mode": "cash",
+    "cash_amount": 1,
+    "bank_amount": 0,
+    "remarks": "B11 TEST probe"
+   },
+   "payload_hash": "d6a856d5f32438347d34274e941d5ecb4ec640023abdbbeff151df093b063285",
+   "idempotency_key": "b0a9827392a812b53e5b99be246e1e733db6374a2aaf55bd5d888505e02b41d2",
+   "attempts": [
+    "2026-11-17T19:39:54.337274+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.other_income.create"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:54.458548+00:00"
+  },
+  "x_reader_oi_delete": {
+   "op_key": "x_reader_oi_delete",
+   "method": "DELETE",
+   "path": "/api/other-income/entries/5bcd9cc3-c5d5-4e22-ab17-664be3ca08c7",
+   "request": null,
+   "payload_hash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+   "idempotency_key": "0026d9e1202025f1b8042d15c0907f66d9f20f750b18f984c63fe7c98ddc4b40",
+   "attempts": [
+    "2026-11-17T19:39:54.460153+00:00"
+   ],
+   "status_code": 403,
+   "response": {
+    "detail": "Permission denied: operations.other_income.delete"
+   },
+   "status": "expected_rejection",
+   "finished_at": "2026-11-17T19:39:54.645855+00:00"
+  }
+ },
+ "notes": [
+  "rem1 rejected 404 (wrong path) then 409 (bill unchecked, replayed by idempotency key); retried as rem1b after bt2 check \u2014 nothing was written by the rejections"
+ ],
+ "factory_after": 625.8,
+ "finished_at": "2026-11-17T19:39:54.738890+00:00"
+}
