@@ -19,7 +19,7 @@ export const downloadSourceReport = async (data, format, readable = false) => {
 const label = key => key.replace(/_/g, ' ');
 // Internal identifiers stay in exports and source links, not in the reading view.
 const RAW_ID = /^(id|.+_id)$/;
-const MONEYISH = /(value|amount|cost|rate|price|balance|spread|position$)/;
+const MONEYISH = /(^|_)(value|amount|cost|rate|price|balance|spread|total)$|position$/;
 const COUNTISH = /count|days|index|periods|order|transfers$|positions|items|transactions|txns|lines$|suppliers|pairs|^rank$|^(low|zero|negative)_stock$|^normal$|needs_reorder|below_minimum|expir|^inbound$|^outbound$/;
 const display = (key, value, unit = null) => {
   if (value == null) return 'Not available';
@@ -31,15 +31,19 @@ const display = (key, value, unit = null) => {
   if (/pct|percent|interest_rate/.test(key)) return `${value.toLocaleString('en-IN')}%`;
   return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 };
-// Stock rows: site, quantity and value in the collapsed line so same-named items at different sites are distinguishable.
-const stockFacts = row => {
-  const value = row.value ?? row.stock_value;
-  if (!row.item && !(row.site && row.stock_value != null)) return [];
-  return [row.item ? row.site : null, typeof row.quantity === 'number' ? display('quantity', row.quantity, row.unit) : null,
-    typeof value === 'number' ? display('value', value) : null];
+// Stock rows carry their distinguishing facts (supplier, site, qty, value, rate, doc no) in the collapsed line.
+const money = (row, keys) => { const k = keys.find(key => typeof row[key] === 'number'); return k ? display('value', row[k]) : null; };
+const legacyTitle = row => row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.route || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || (row.kind && label(row.kind)) || row.party || label(row.family || row.type || row.source_type || 'Source');
+const titleParts = row => {
+  const primary = legacyTitle(row);
+  if (primary === row.item) return [row.item, row.supplier || row.party || (row.best_supplier && `Best ${row.best_supplier}${typeof row.best_rate === 'number' ? ' @ ' + display('rate', row.best_rate) : ''}`), row.site, typeof row.quantity === 'number' ? display('quantity', row.quantity, row.unit) : null,
+    money(row, ['value', 'verified_line_value', 'received_value', 'stock_value']), typeof row.weighted_rate === 'number' ? `@ ${display('rate', row.weighted_rate)}` : null, row.txn_no];
+  if (primary === row.site && row.txn_no) return [row.txn_no, row.type && label(row.type), row.site, money(row, ['total', 'value'])];
+  if (primary === row.site) return [row.site, money(row, ['stock_value'])];
+  if (primary === row.party) return [row.party, money(row, ['received_stock_value', 'value'])];
+  return [primary];
 };
-const rowTitle = row => [row.family && (row.party || row.loan_no) ? `${label(row.family)} · ${row.party || row.loan_no}` : row.label || row.wallet_name || row.transfer_no || row.route || row.item || row.bill_no || row.receipt_no || row.fd_no || row.bg_no || row.loan_no || row.supplier || row.staff || row.staff_name || row.ref || row.site || row.month || (row.kind && label(row.kind)) || label(row.family || row.type || row.source_type || 'Source'),
-  ...stockFacts(row), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ');
+const rowTitle = row => [...titleParts(row), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ');
 
 export const SourceRecordLink = ({ type, id, testId }) => {
   const paths = { opening: '/settings/opening-balances?source_id=', wallet: '/roznamcha/ledger/', transfer: '/site-transfers/', salary_slip: '/salary/slips?source=', staff_advance: '/advances?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };

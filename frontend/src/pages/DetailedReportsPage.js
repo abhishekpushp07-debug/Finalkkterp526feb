@@ -526,6 +526,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
                 options={itemOptions} selected={filters.item_ids||[]}
                 onChange={v=>setF('item_ids',v)}
                 placeholder="All Items" allLabel="All Items"
+                data-testid="detailed-filter-item"
               />
             </div>
           )}

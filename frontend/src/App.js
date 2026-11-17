@@ -424,8 +424,9 @@ function App() {
       <AuthProvider>
         <AppRoutes />
         <Toaster 
-          position="top-right"
-          mobileOffset={{ top: '80px', left: '16px', right: '16px' }}
+          position="bottom-right"
+          offset={{ bottom: '96px', right: '24px' }}
+          mobileOffset={{ bottom: '88px', left: '16px', right: '16px' }}
           toastOptions={{
             style: {
               background: 'white',

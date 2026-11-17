@@ -76,7 +76,6 @@ const LoginPage = () => {
   const pickDemo = (a) => {
     setFormData({ companyCode: companyCodeInput(a.code), phone: a.phone });
     setErrorMessage('');
-    toast.success(`${a.name} (${a.code}) filled — tap Sign In`);
     submitRef.current?.focus({ preventScroll: true });
   };
 

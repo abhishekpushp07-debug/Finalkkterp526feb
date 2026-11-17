@@ -54,6 +54,7 @@ async def stock_summary(user, site_id, start, end):
         "zero_stock": sum(p["quantity"] == 0 for p in rows), "negative_stock": sum(p["quantity"] < 0 for p in rows),
         "missing_history_count": v["summary"]["missing_history_count"]}
     return done("Stock Summary", v, start, summary, by_site=by_site(live), low_stock_items=positions(low),
+        zero_stock_items=positions([p for p in rows if p["quantity"] == 0]),
         top_value_positions=positions(sorted(live, key=lambda p: -p["known_value"])[:10]), positions=positions(live),
         value_bridge=v["sections"]["reconciliation"][0])
 

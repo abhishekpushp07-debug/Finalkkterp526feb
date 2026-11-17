@@ -41,3 +41,4 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 | TEST LIVE EMP 106 | ZZ3639 | 9892953639 | non-admin employee |
 
 - Frontend preview serves `build` via static_server.mjs: after UI edits run `yarn build`.
+- Login page (preview only) has a "Demo IDs" panel: tap a chip to fill code + phone, then press Sign In.
