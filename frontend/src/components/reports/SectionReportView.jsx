@@ -64,7 +64,9 @@ const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 g
 </div>;
 
 const milliSum = (rows, key) => rows.some(r => r[key] == null) ? null : rows.reduce((t, r) => t + Math.round(Number(r[key]) * 1000), 0) / 1000;
-const footer = (col, rows, summary) => col.total == null ? '' : col.total === 'sum' ? (col.qty ? milliSum : paiseSum)(rows, col.key) : summary?.[col.total];
+const mixedUnits = rows => new Set(rows.map(r => r.unit).filter(Boolean)).size > 1;
+// Quantities of different units (bag + nos + kg) are never added together.
+const footer = (col, rows, summary) => col.total == null || (col.qty && mixedUnits(rows)) ? '' : col.total === 'sum' ? (col.qty ? milliSum : paiseSum)(rows, col.key) : summary?.[col.total];
 
 const footerText = (c, rows, summary) => {
   const value = footer(c, rows, summary);

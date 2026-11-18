@@ -47,7 +47,7 @@ const pivotView = data => base(['pivot'], { pivot: 'Material by stage — WP exe
     diff(qty('wp_vs_stock_qty', 'WP − stock'), 'any'), money('wp_amt', 'WP value'), money('stock_amt', 'Stock value')] }, materialTiles);
 const trendRows = [site, text('month', 'Month'), money('target_value', 'Target'), money('actual_value', 'Actual use'), diff(money('variance', 'Variance'), 'down'),
   money('cum_target', 'Target (cum.)', { total: null }), money('cum_actual', 'Actual (cum.)', { total: null }), diff(money('cum_variance', 'Variance (cum.)', { total: null }), 'down'),
-  chip('status', 'Status'), chip('coverage', 'Month')];
+  chip('status', 'Status'), chip('coverage', 'Coverage')];
 const trendTiles = [['actual_value', 'Actual use (value)'], ['target_value', 'Target (value)'], ['variance_value', 'Variance'], ['var_value', 'Variance'],
   ['month_count', 'Months', 'count'], ['no_use_months', 'Months with no use', 'count']];
 const stockTiles = [['item_count', 'Items', 'count'], ['short_count', 'Short now', 'count'], ['differing_rows', 'Rows where WP ≠ stock', 'count'], ['short_30_count', 'Short in 30 days', 'count'],
@@ -84,7 +84,7 @@ export const PROGRESS_VIEWS = {
   'Monthly Trend vs Target': base(['months', 'stage_months'], { months: 'Month by month (site total)', stage_months: 'Stage by month' }, { months: trendRows,
     stage_months: [site, text('month', 'Month'), text('stage', 'Stage'), money('target_value', 'Target'), money('actual_value', 'Actual use'), diff(money('variance', 'Variance'), 'down'), chip('status', 'Status')] }, trendTiles),
   'Monthly Movement vs Plan': base(['months', 'items'], { months: 'Month totals (value)', items: 'Item by month: target vs actual use' }, {
-    months: [site, text('month', 'Month'), money('target_value', 'Target'), money('actual_value', 'Actual use'), diff(money('var_value', 'Variance'), 'down'), chip('status', 'Status'), chip('coverage', 'Month')],
+    months: [site, text('month', 'Month'), money('target_value', 'Target'), money('actual_value', 'Actual use'), diff(money('var_value', 'Variance'), 'down'), chip('status', 'Status'), chip('coverage', 'Coverage')],
     items: [site, text('month', 'Month'), text('item_name', 'Item'), text('unit', 'Unit'), qty('target_qty', 'Target qty'), qty('actual_qty', 'Actual qty'), diff(qty('var_qty', 'Qty variance'), 'down'),
       money('target_value', 'Target value'), money('actual_value', 'Actual value'), diff(money('var_value', 'Value variance'), 'down'), chip('status', 'Status')] }, trendTiles),
   'Stock vs Planned Requirement': base(['items'], { items: 'Item: remaining need vs usable stock (minus gap = short; highlighted = WP ≠ stock used)' }, {

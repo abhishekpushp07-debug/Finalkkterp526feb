@@ -1,0 +1,32 @@
+{
+  "summary": "Batch 14 READ-ONLY frontend test (owner FU1750/9017532522, 1 login per browser session, no data created/edited/deleted). Reports page 'Work Programme & Progress' section: 19 links in 3 groups, all hrefs correct (WP -> /work-programme/reports?open=<id>, J -> /reports/advanced?open=projects/<n>); a deep link (WPS3) opened its report. WP Reports Site B: T1, T2, M1, M2, M3, S1, S2, S3, S4, S5 all render tiles + tables, no error toast, no page errors; every expected value and tint matched exactly. Reports Center J28, J29, J30, J31, J32, J33, J34, J35, J36 all render without error. J28 Site B row: Planned 85.00%, Work done 75.00%, Gap -10.00% (rose), Billed % '—', with work done and billed % in separate columns. Mobile 390px M1: cards (wp-mcard-stage_items-i) show tinted fark values, the WP≠stock card has an amber left border, the table is not mounted, scrollWidth is 390 (no overflow). Everything requested passed. Only minor cosmetic notes below.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "WP Reports M1 / items / J30 items: Total footer", "issues": ["The qty footer adds up mixed units (bag + nos + cft + kg). Target qty total 2,435, Executed 963 and Executed−target -1,472 are meaningless numbers. Suggest total: null for qty columns when units differ, or show a total only for value columns."]},
+      {"screen": "WP Reports M3 / S4 months table", "issues": ["Two headers are both called 'Month' (month and coverage chip). Rename coverage to e.g. 'Coverage'."]},
+      {"screen": "WP Reports S2", "issues": ["Need 30 d for bricks (nos) shows 810.839. Fractional decimals on count-type units look odd. Consider rounding or ceiling by unit."]},
+      {"screen": "Reports page Progress section", "issues": ["Code badges have different widths (J28 vs WPT1/WPM1), so titles are not aligned between rows in the same group. Give the badge a fixed min-width."]},
+      {"screen": "M1 mobile card", "issues": ["Card head is Site and sub is Stage. The item name (B9 Cement · bag) is only in a small grey line below, though the item is the key identifier. Consider using item as the head."]},
+      {"screen": "Report naming", "issues": ["Reports-page labels differ from the WP page titles ('Planned vs Achieved' vs 'Planned% vs Achieved% (Stage-Month)'). Minor inconsistency."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: drop or hide qty footer totals when rows have different units (M1 stage_items/items, J30 items)",
+    "Optional: rename duplicate 'Month' coverage column in M3/S4",
+    "Optional: give report code badges a fixed width on the Reports page section"
+  ],
+  "critical_code_review_comments": [
+    "SectionReportView footer() sums qty columns across rows regardless of unit, so mixed-unit totals appear.",
+    "J28 with all sites: the tiles have no Work done/Planned/Gap, because wp_progress_reports.py line 108 only adds them for a single site. This looks intentional (no cross-site average), but the hero tile then becomes 'Govt billed to date'. Consider a note explaining that a site must be selected to see the progress tiles."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "None. Strictly read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Batch14 verified via UI. Testids: progress-report-<code>, wp-site-<id>, wp-open-<id>, wp-as_of-input, wp-date-apply, wp-tile-<key>, wp-table-<name>, wp-cell-<table>-<i>-<key>, wp-mcard-<table>-<i>; Reports Center uses prefix 'register-'. Site B id 773bec4c-ef2f-417a-a70d-353efdfb07d7. M1 row order: 0 B2Mat Steel unstaged, 1 B9 Cement, 2 B2Mat Sand (amber row), 3 B9 Bricks."
+}

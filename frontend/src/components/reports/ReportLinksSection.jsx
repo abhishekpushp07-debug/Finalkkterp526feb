@@ -9,7 +9,7 @@ const ReportRow = ({ code, name, hint, to, prefix }) => (
   <li>
     <Link to={to} data-testid={`${prefix}-report-${code}`}
       className="group flex items-center gap-3 px-4 py-3 min-w-0 hover:bg-slate-50 transition-colors duration-150 focus-visible:outline-none focus-visible:bg-slate-50">
-      <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 border border-slate-200 rounded px-1.5 py-0.5 shrink-0">{code}</span>
+      <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 border border-slate-200 rounded px-1.5 py-0.5 shrink-0 min-w-[3rem] text-center">{code}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-slate-900 truncate">{name}</span>
         <span className="block text-xs text-slate-500 line-clamp-2">{hint}</span>
