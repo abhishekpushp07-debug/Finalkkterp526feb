@@ -449,326 +449,36 @@ async def _retired_opening_only_money_summary(date_from, date_to, site_ids, chec
 
 
 @router.get("/company/gross-profit")
-async def d2_gross_profit(
-    date_from: Optional[str] = None, date_to: Optional[str] = None,
-    site_ids: Optional[str] = None, checked: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    """D2: Corrected Gross Profit (Site-wise). Uses profit engine."""
-    s_filter = parse_multi(site_ids)
-    sites = await calculate_profit_by_site(user["company_id"], date_from=date_from, date_to=date_to, checked=checked or "all")
-    if s_filter:
-        sites = [s for s in sites if s["site_id"] in s_filter]
-    t_rev = sum(s["revenue"] for s in sites)
-    t_direct = sum(s["direct_cost"] for s in sites)
-    rows = [{"site": s["site_name"], "revenue": s["revenue"], "supplier_bills": s["supplier_bills"], "labour_subcon_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "direct_cost": s["direct_cost"], "gross_profit": s["gross_profit"], "gp_pct": s["gross_margin_pct"]} for s in sites if s["revenue"] or s["total_expense"]]
-    return {
-        "tiles": {"revenue": t_rev, "direct_cost": t_direct, "gross_profit": t_rev - t_direct},
-        "table": rows,
-        "note": "Expense = Supplier Bills (accrual) + Non-supplier Payments (cash) + Daily Kharch. Challans excluded."
-    }
+async def d2_gross_profit(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
+                          checked: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Q17: recognised revenue − non-interest source cost, by original site."""
+    from company_profit_report import gross_profit
+    return await gross_profit(user, date_from, date_to, site_ids)
 
 
 @router.get("/company/net-profit")
-async def d3_net_profit(
-    date_from: Optional[str] = None, date_to: Optional[str] = None,
-    site_ids: Optional[str] = None,
-    checked: Optional[str] = None,
-    debug: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    """D3: Corrected Net Profit (Company). Uses profit engine.
-    Add ?debug=1 to see canonical sources + reconciliation proof."""
-    cid = user["company_id"]
-    from financial_report_common import scoped
-    selected = scoped(user, site_ids).get("site_id", {}).get("$in", [])
-    p = await calculate_profit(cid, site_ids=selected or None, date_from=date_from, date_to=date_to, checked=checked or "all")
-
-    result = {
-        "tiles": {"gross_profit": p["profit"]["gross_profit"], "overhead": p["cost_breakdown"]["overhead"], "interest": p["cost_breakdown"]["interest"], "net_profit": p["profit"]["net_profit"]},
-        "table": [
-            {"item": f"Revenue ({p['revenue']['basis'].title()} Receipts)", "amount": p["revenue"]["total"]},
-            {"item": "Supplier Bills (Accrual)", "amount": p["expenses"]["supplier_bills"]},
-            {"item": "Non-supplier Payments (Cash)", "amount": p["expenses"]["non_supplier_payments"]},
-            {"item": "Direct Cost", "amount": p["cost_breakdown"]["direct_cost"]},
-            {"item": "Gross Profit", "amount": p["profit"]["gross_profit"]},
-            {"item": "Daily Kharch", "amount": p["expenses"]["daily_kharch"]},
-            {"item": "Overhead", "amount": p["cost_breakdown"]["overhead"]},
-            {"item": "Interest", "amount": p["cost_breakdown"]["interest"]},
-            {"item": "Net Profit", "amount": p["profit"]["net_profit"]},
-        ],
-        "note": "Source-recognised revenue and costs. Salary earned, loan interest cost and paid cash are distinct; supplier settlements are not a second expense."
-    }
-
-    if debug == "1":
-        # Reconciliation proof
-        breakdown_sum = round(
-            p["expenses"]["supplier_bills"] + p["expenses"]["non_supplier_payments"] +
-            p["cost_breakdown"]["overhead"] + p["cost_breakdown"]["interest"], 2
-        )
-        np_from_formula = round(p["revenue"]["total"] - breakdown_sum, 2)
-        overhead_check = round(
-            p["expenses"]["daily_kharch"] + p["expenses"]["salary"] +
-            p["expenses"]["roznamcha"] + p["expenses"]["p2_commission"] +
-            p["expenses"]["bg_charges"], 2
-        )
-        result["debug"] = {
-            "canonical_used": [
-                "calculate_profit (profit_engine.py)",
-                "Source: bills.grand_total WHERE bill_type != site_transfer_bill",
-                "Source: salary_payments (Salary Module, FROZEN)",
-                "Source: loan_schedule_v2 (Loan Module, FROZEN)",
-                "Source: expenses WHERE expense_type != salary (Daily Kharch)",
-                "Source: bg_expenses (BG charges)",
-                "Source: roznamcha_expenses (Wallet)",
-                "Source: P2 commission postings incl. cancellation contras (Office)",
-            ],
-            "filters_applied": {
-                "company_id": cid,
-                "date_from": date_from,
-                "date_to": date_to,
-                "checked": checked or "all",
-                "site_ids": selected or "ALL (company-level)",
-            },
-            "data_sources": {
-                "bills": "bills collection",
-                "salary": "salary_payments collection (FROZEN)",
-                "interest": "loan_schedule_v2 collection (FROZEN)",
-                "dk": "expenses WHERE expense_type != salary",
-                "bg": "bg_expenses",
-                "roznamcha": "roznamcha_expenses",
-                "p2": "p2_deals",
-                "revenue": "govt_receipts.net_amount + other_income.total_amount",
-            },
-            "reconciliation": {
-                "total": p["profit"]["net_profit"],
-                "formula_check": np_from_formula,
-                "diff": round(abs(p["profit"]["net_profit"] - np_from_formula), 2),
-                "diff_ok": round(abs(p["profit"]["net_profit"] - np_from_formula), 2) == 0,
-                "overhead_breakdown": {
-                    "dk": p["expenses"]["daily_kharch"],
-                    "salary": p["expenses"]["salary"],
-                    "roznamcha": p["expenses"]["roznamcha"],
-                    "p2_commission": p["expenses"]["p2_commission"],
-                    "bg_charges": p["expenses"]["bg_charges"],
-                    "sum": overhead_check,
-                    "reported_overhead": p["cost_breakdown"]["overhead"],
-                    "diff": round(abs(overhead_check - p["cost_breakdown"]["overhead"]), 2),
-                },
-            },
-            "counts": p.get("counts", {}),
-            "canonical_version": "2.0.0",
-        }
-
-    return result
+async def d3_net_profit(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
+                        checked: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Q18: recognised revenue + other income − every source cost incl. accrued interest, with a contribution bridge."""
+    from company_profit_report import net_profit
+    return await net_profit(user, date_from, date_to, site_ids)
 
 
 @router.get("/company/where-money-went")
-async def d4_where_money_went(
-    date_from: Optional[str] = None, date_to: Optional[str] = None,
-    site_ids: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    """Where Money Went — canonical cost breakdown by category.
-    Uses: bills (all types for cost analysis), salary_payments (module), DK, roznamcha, p2, bg, interest.
-    """
-    cid = user["company_id"]
-    s_filter = parse_multi(site_ids)
-
-    costs: dict = defaultdict(lambda: {"amount": 0.0, "sites": set(), "unchecked": 0.0})
-
-    # Bills — ALL types (for cost analysis, show transfers separately)
-    bq: dict = {"company_id": cid}
-    if s_filter: bq["site_id"] = {"$in": s_filter}
-    apply_date_range(bq, "bill_date", date_from, date_to)
-    bills = await db.bills.find(bq, {"_id": 0, "bill_type": 1, "grand_total": 1,
-                                      "total_amount": 1, "site_id": 1, "checked_status": 1}).to_list(None)
-    type_labels = {
-        "supplier_bill":     "Material / Supplier",
-        "labour_bill":       "Labour",
-        "subcontractor_bill":"Subcontractor",
-        "staff_claim":       "Staff Claims",
-        "office_expense":    "Office Expense",
-        "site_transfer_bill":"Site Transfers (Internal)",
-    }
-    for b in bills:
-        label = type_labels.get(b.get("bill_type"), b.get("bill_type", "Other Bills"))
-        amt = b.get("grand_total", b.get("total_amount", 0))
-        costs[label]["amount"] += amt
-        costs[label]["sites"].add(b.get("site_id"))
-        if b.get("checked_status") != "checked":
-            costs[label]["unchecked"] += amt
-
-    # Daily Kharch (non-salary)
-    eq: dict = {"company_id": cid, "expense_type": {"$ne": "salary"}}
-    if s_filter: eq["site_id"] = {"$in": s_filter}
-    apply_date_range(eq, "expense_date", date_from, date_to)
-    exps = await db.expenses.find(eq, {"_id": 0, "category": 1, "amount": 1,
-                                        "site_id": 1, "checked_status": 1}).to_list(None)
-    for e in exps:
-        label = e.get("category", "Daily Kharch")
-        costs[label]["amount"] += e.get("amount", 0)
-        costs[label]["sites"].add(e.get("site_id"))
-        if e.get("checked_status") != "checked":
-            costs[label]["unchecked"] += e.get("amount", 0)
-
-    # Salary — from Salary Module (salary_payments)
-    spq: dict = {"company_id": cid}
-    apply_date_range(spq, "payment_date", date_from, date_to)
-    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
-    sal_total = sum(p.get("amount", 0) for p in sal_pmts)
-    if sal_total > 0:
-        costs["Salaries"]["amount"] += sal_total
-        costs["Salaries"]["sites"].add("company")
-
-    # Roznamcha / Wallet
-    rzq: dict = {"company_id": cid}
-    if s_filter: rzq["site_id"] = {"$in": s_filter}
-    roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1,
-                                                        "entry_date": 1, "expense_date": 1, "site_id": 1}).to_list(None)
-    if date_from or date_to:
-        def _in(d):
-            ed = d.get("entry_date") or d.get("expense_date") or ""
-            return (not date_from or ed >= date_from) and (not date_to or ed <= date_to)
-        roz_docs = [r for r in roz_docs if _in(r)]
-    roz_total = sum(r.get("amount", 0) for r in roz_docs)
-    if roz_total > 0:
-        costs["Roznamcha / Wallet"]["amount"] += roz_total
-        costs["Roznamcha / Wallet"]["sites"].update({r.get("site_id") for r in roz_docs})
-
-    # P2 Commission
-    from p2_reporting import commission_postings
-    p2_rows = await commission_postings(user, date_from, date_to, s_filter)
-    p2_total = round(sum(r["commission_amount"] for r in p2_rows), 2)
-    if p2_total:
-        costs["P2 Commission"]["amount"] += p2_total
-        costs["P2 Commission"]["sites"].update(r["site_id"] for r in p2_rows)
-
-    # BG Charges
-    bgq: dict = {"company_id": cid}
-    if s_filter: bgq["site_id"] = {"$in": s_filter}
-    apply_date_range(bgq, "expense_date", date_from, date_to)
-    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(None)
-    bg_total = sum(b.get("amount", 0) for b in bg_docs)
-    if bg_total > 0:
-        costs["BG Charges"]["amount"] += bg_total
-
-    # Loan Interest (accrued — company level, via oracle)
-    if not s_filter:
-        from report_logic_canonical.oracle import canonical_interest
-        interest, _ = await canonical_interest(cid, date_from, date_to)
-        if interest > 0:
-            costs["Loan Interest (Accrued)"]["amount"] += interest
-
-    rows = sorted([{
-        "cost_head":   k,
-        "amount":      round(v["amount"], 2),
-        "sites_count": len(v["sites"]),
-        "unchecked":   round(v["unchecked"], 2),
-    } for k, v in costs.items()], key=lambda x: x["amount"], reverse=True)
-
-    grand_total = sum(r["amount"] for r in rows)
-    return {
-        "tiles": {"grand_total": round(grand_total, 2), "categories": len(rows)},
-        "table": rows,
-    }
+async def d4_where_money_went(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
+                              checked: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Q19: actual external money out (bank books + cash wallets) by purpose; wallet transfers are custody moves."""
+    from company_cash_report import where_money_went
+    return await where_money_went(user, date_from, date_to, site_ids)
 
 
 @router.get("/company/cashflow")
-async def d5_cashflow(
-    date_from: Optional[str] = None, date_to: Optional[str] = None,
-    site_ids: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    """Cash Flow — actual cash in / cash out.
-    Canonical sources:
-    - Cash IN:  govt_receipts.net_amount (actual cash received)
-    - Cash OUT: payments.amount (all party types, actual cash paid)
-                salary_payments.amount (from Salary Module)
-                expenses.amount WHERE type != salary (Daily Kharch cash)
-                roznamcha_expenses.amount (wallet cash)
-                bg_expenses.amount (BG charge payments)
-    """
-    cid = user["company_id"]
-    s_filter = parse_multi(site_ids)
+async def d5_cashflow(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
+                      checked: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Q20: per account and consolidated opening + in − out ± transfers = closing."""
+    from company_cash_report import cashflow_simple
+    return await cashflow_simple(user, date_from, date_to, site_ids)
 
-    # Cash IN
-    rq: dict = {"company_id": cid}
-    if s_filter: rq["site_id"] = {"$in": s_filter}
-    apply_date_range(rq, "receipt_date", date_from, date_to)
-    receipts = await db.govt_receipts.find(rq, {"_id": 0, "net_amount": 1}).to_list(None)
-
-    # Also include Other Income received
-    oiq: dict = {"company_id": cid}
-    if s_filter: oiq["site_id"] = {"$in": s_filter}
-    apply_date_range(oiq, "income_date", date_from, date_to)
-    other_income_docs = await db.other_income.find(oiq, {"_id": 0, "total_amount": 1}).to_list(None)
-
-    # Cash OUT — all payment types (exclude dual-write salary/loan to avoid double-count with sal_pmts)
-    pq: dict = {"company_id": cid, "source_module": {"$nin": ["salary", "loan"]}}
-    if s_filter: pq["site_id"] = {"$in": s_filter}
-    apply_date_range(pq, "payment_date", date_from, date_to)
-    payments = await db.payments.find(pq, {"_id": 0, "amount": 1, "party_type": 1}).to_list(None)
-
-    # Salary payments (Salary Module)
-    spq: dict = {"company_id": cid}
-    apply_date_range(spq, "payment_date", date_from, date_to)
-    sal_pmts = await db.salary_payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
-
-    # Daily Kharch (non-salary expenses)
-    eq: dict = {"company_id": cid, "expense_type": {"$ne": "salary"}}
-    if s_filter: eq["site_id"] = {"$in": s_filter}
-    apply_date_range(eq, "expense_date", date_from, date_to)
-    dk_exps = await db.expenses.find(eq, {"_id": 0, "amount": 1}).to_list(None)
-
-    # Roznamcha / Wallet
-    rzq: dict = {"company_id": cid}
-    if s_filter: rzq["site_id"] = {"$in": s_filter}
-    roz_docs = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
-    if date_from or date_to:
-        def _in(d):
-            ed = d.get("entry_date") or d.get("expense_date") or ""
-            return (not date_from or ed >= date_from) and (not date_to or ed <= date_to)
-        roz_docs = [r for r in roz_docs if _in(r)]
-
-    # BG Charges
-    bgq: dict = {"company_id": cid}
-    if s_filter: bgq["site_id"] = {"$in": s_filter}
-    apply_date_range(bgq, "expense_date", date_from, date_to)
-    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(None)
-
-    # Totals
-    money_in   = round(sum(r.get("net_amount", 0) for r in receipts), 2)
-    other_in   = round(sum(d.get("total_amount", 0) for d in other_income_docs), 2)
-    total_in   = money_in + other_in
-
-    pay_out    = round(sum(p.get("amount", 0) for p in payments), 2)
-    sal_out    = round(sum(p.get("amount", 0) for p in sal_pmts), 2)
-    dk_out     = round(sum(e.get("amount", 0) for e in dk_exps), 2)
-    roz_out    = round(sum(r.get("amount", 0) for r in roz_docs), 2)
-    bg_out     = round(sum(b.get("amount", 0) for b in bg_docs), 2)
-    total_out  = round(pay_out + sal_out + dk_out + roz_out + bg_out, 2)
-    net_cash   = round(total_in - total_out, 2)
-
-    return {
-        "tiles": {"money_in": total_in, "money_out": total_out, "net_cash": net_cash,
-                  "govt_receipts": money_in, "other_income": other_in},
-        "table": [
-            {"item": "Govt Receipts (Net)",       "category": "Cash In",  "amount": money_in},
-            {"item": "Other Income Received",      "category": "Cash In",  "amount": other_in},
-            {"item": "Payments to Parties",        "category": "Cash Out", "amount": pay_out},
-            {"item": "Salary Payments",            "category": "Cash Out", "amount": sal_out},
-            {"item": "Daily Kharch",               "category": "Cash Out", "amount": dk_out},
-            {"item": "Roznamcha / Wallet",         "category": "Cash Out", "amount": roz_out},
-            {"item": "BG Charges",                 "category": "Cash Out", "amount": bg_out},
-            {"item": "Net Cash Flow",              "category": "Net",      "amount": net_cash},
-        ]
-    }
-
-
-# ══════════════════════════════════════════════════════════════
-# SECTION E: PAYMENTS (5 reports)
-# ══════════════════════════════════════════════════════════════
 
 @router.get("/payments/summary")
 async def e1_payment_summary(
@@ -841,10 +551,14 @@ async def company_detailed_analysis(
     site_ids: Optional[str] = None,
     party_types: Optional[str] = None,   # comma-sep: supplier,subcontractor,labour_contractor
     include_office: str = "true",
+    view: Optional[str] = None,          # "report" = Q21 elite report (Insights figures + itemised bridge to source profit)
     user: dict = Depends(get_current_user),
 ):
     """Company Analysis: Redesigned KPIs + 9-Column Site Summary."""
     from fastapi import HTTPException
+    if view == "report":
+        from company_analysis_report import analysis_report
+        return await analysis_report(user, date_from, date_to, site_ids, include_office)
     if user.get("assigned_site_ids") and not (user.get("is_owner") or user.get("is_admin")):
         # Most of the 40 points are company-wide (loans, dues, payroll); a site-limited user must use site reports.
         raise HTTPException(403, "Company detailed analysis needs company-wide access; use the site reports for your sites")
@@ -861,7 +575,7 @@ async def company_detailed_analysis(
     _payable_types = await get_payable_party_types(cid)
 
     # ── CACHING: 3 minute TTL for repeated requests ────────────────────
-    ck = cache_key("company:detailed-v2", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
+    ck = cache_key("company:detailed-v3", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -1076,14 +790,19 @@ async def company_detailed_analysis(
     # Company-level (not site-tagged): Loan Interest + BG Charges + salary_company_level
     other_expense_by_site: dict = defaultdict(float)
 
+    # Per-component copies (same values) so Q21 can itemise Insights vs source profit; Insights totals unchanged.
+    parts_by_site: dict = defaultdict(lambda: defaultdict(float))
+
     # DK (non-salary expenses from Daily Kharch)
     for e in dk_entries:
         other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+        parts_by_site["daily_kharch"][e.get("site_id", "")] += e.get("amount", 0)
 
     # Salary — from Salary Module (salary_payments distributed by site_allocations)
     # salary_by_site already computed above; salary_company_level goes into company_other_cost
     for sid_, sal_amt in salary_by_site.items():
         other_expense_by_site[sid_] += sal_amt
+        parts_by_site["salary"][sid_] += sal_amt
 
     # Wallet / Roznamcha (date-filtered)
     roz_date_entries = [
@@ -1093,10 +812,12 @@ async def company_detailed_analysis(
     ]
     for e in roz_date_entries:
         other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+        parts_by_site["wallet"][e.get("site_id", "")] += e.get("amount", 0)
 
     # P2 Commission (site-tagged)
     for sid_, v in p2_by_site.items():
         other_expense_by_site[sid_] += v["total"]
+        parts_by_site["commission"][sid_] += v["total"]
 
     # BG Charges (site-tagged — from FD/BG module, filtered by expense_date in period)
     bg_q_site = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
@@ -1107,6 +828,7 @@ async def company_detailed_analysis(
     ).to_list(None)
     for e in bg_site_entries:
         other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
+        parts_by_site["bg_charges"][e.get("site_id", "")] += e.get("amount", 0)
 
     # ── Govt Expense per site (TDS + GST + Other Deductions — NOT Retention) ──
     # Rule 3: TDS/GST/Other from Gross Receipt are permanent govt deductions = real expense.
@@ -1120,6 +842,7 @@ async def company_detailed_analysis(
     total_govt_expense = round(gr_tds + gr_gst + gr_other_ded, 2)
     for sid_r, ge_val in govt_expense_by_site.items():
         other_expense_by_site[sid_r] += ge_val
+        parts_by_site["government"][sid_r] += ge_val
 
     # Round
     for k in other_expense_by_site:
@@ -1830,6 +1553,14 @@ async def company_detailed_analysis(
         "p2_commission":         total_p2_commission,
     }
 
+    target_ids = {r["site_id"] for r in site_rows}
+    profit_components = {
+        "revenue": effective_revenue_all, "other_income": total_other_income, "supplier_bills": part_b_total_bills, "payments": part_b_total_payments,
+        **{k: round(sum(v for sid_, v in parts_by_site[k].items() if sid_ in target_ids), 2)
+           for k in ("daily_kharch", "salary", "wallet", "commission", "bg_charges", "government")},
+        "salary_company_level": salary_company_level, "interest": total_interest_cost, "net_profit": net_profit, "total_expense": total_expense,
+    }
+
     result = {
         "report_name": "Company Analysis — KPIs + Site Summary",
         "period": {"from": df, "to": dt},
@@ -1838,6 +1569,7 @@ async def company_detailed_analysis(
         "site_table": site_rows,
         "grand_totals": grand,
         "material_rates": material_rates,
+        "profit_components": profit_components,
     }
     
     # ── B2-B SHADOW: Canonical parity check (CANON_PAYABLES_V1) ─────
@@ -2463,12 +2195,12 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
                 {"id": "lender-interest", "name": "Lender & Interest", "endpoint": "/people/lender-interest"},
             ]},
             {"id": "company", "name": "Company Profit & Summary", "icon": "building-2", "reports": [
-                {"id": "money-summary", "name": "Company Money Summary", "endpoint": "/company/money-summary"},
-                {"id": "gross-profit", "name": "Simple Gross Profit", "endpoint": "/company/gross-profit"},
-                {"id": "net-profit", "name": "Simple Net Profit", "endpoint": "/company/net-profit"},
-                {"id": "where-money-went", "name": "Where Money Went", "endpoint": "/company/where-money-went"},
-                {"id": "cashflow", "name": "Cashflow Simple", "endpoint": "/company/cashflow"},
-                {"id": "detailed-analysis", "name": "Company Detailed \u2013 40 Point Analysis + Site Summary", "endpoint": "/company/detailed-analysis"},
+                {"id": "money-summary", "name": "Company Money Summary", "endpoint": "/company/money-summary", "hidden_filters": ["checked"]},
+                {"id": "gross-profit", "name": "Simple Gross Profit", "endpoint": "/company/gross-profit", "hidden_filters": ["checked"]},
+                {"id": "net-profit", "name": "Simple Net Profit", "endpoint": "/company/net-profit", "hidden_filters": ["checked"]},
+                {"id": "where-money-went", "name": "Where Money Went", "endpoint": "/company/where-money-went", "hidden_filters": ["checked"]},
+                {"id": "cashflow", "name": "Cashflow Simple", "endpoint": "/company/cashflow", "hidden_filters": ["checked"]},
+                {"id": "detailed-analysis", "name": "Detailed Company Analysis", "endpoint": "/company/detailed-analysis?view=report", "hidden_filters": ["checked"]},
             ]},
             {"id": "payments", "name": "Payments", "icon": "credit-card", "reports": [
                 {"id": "summary", "name": "Payment Summary", "endpoint": "/payments/summary"},

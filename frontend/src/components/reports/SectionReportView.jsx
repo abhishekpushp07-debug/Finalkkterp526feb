@@ -15,7 +15,8 @@ const GOOD = 'bg-emerald-50 text-emerald-700 border-emerald-200/70', WAIT = 'bg-
 const STATUS = { paid: GOOD, settled: GOOD, checked: GOOD, billed: GOOD, payment: GOOD, partial: WAIT, unchecked: WAIT, refund: WAIT,
   unpaid: BAD, dues: BAD, rejected: BAD, reversal: 'bg-rose-100 text-rose-800 border-rose-300', overpaid: INFO, part_billed: INFO,
   open: WAIT, settlement: INFO, receipt: GOOD, reversed: 'bg-rose-100 text-rose-800 border-rose-300', not_yet_effective: MUTED,
-  unbilled: MUTED, internal: MUTED, internal_transfer: MUTED, cancelled: 'bg-slate-200 text-slate-600 border-slate-300 line-through' };
+  unbilled: MUTED, internal: MUTED, internal_transfer: MUTED, cancelled: 'bg-slate-200 text-slate-600 border-slate-300 line-through',
+  differs: 'bg-amber-100 text-amber-800 border-amber-300', same: GOOD };
 const MINUS_ROW = new Set(['reversal', 'refund']);
 
 const StatusChip = ({ value, testId }) => <span data-testid={testId}
@@ -29,7 +30,9 @@ const cellValue = (col, value) => {
   return value == null || value === '' ? '—' : String(value);
 };
 const minus = (col, value) => col.money && Number(value) < 0;
-const tone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]' : 'hover:bg-slate-50');
+const tone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]'
+  : row.entry === 'differs' ? 'bg-amber-50/60 hover:bg-amber-50 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b]' : 'hover:bg-slate-50');
+const cardTone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : row.entry === 'differs' ? 'bg-amber-50/60 border-l-4 !border-l-amber-500' : '');
 
 const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]" data-testid={`${prefix}-report-tiles`}>
   {tiles.filter(([key]) => key in summary).map(([key, name, kind], i) => {
@@ -85,7 +88,7 @@ const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data 
   const numbers = columns.filter(c => c.money || c.count);
   const chips = columns.filter(c => c.status);
   return <div className="divide-y divide-slate-100" data-testid={`${prefix}-mobile-${name}`}>
-    {rows.map((row, i) => { const tap = opener(row); return <article key={`${row.source_id || i}-${i}`} {...tap} className={`p-4 space-y-3 min-w-0 ${MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : ''} ${tap.className || ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
+    {rows.map((row, i) => { const tap = opener(row); return <article key={`${row.source_id || i}-${i}`} {...tap} className={`p-4 space-y-3 min-w-0 ${cardTone(row)} ${tap.className || ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">{head && <p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}</p>}
           {sub && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue(sub, valueOf(sub, row))}</p>}</div>

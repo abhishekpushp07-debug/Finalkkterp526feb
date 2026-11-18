@@ -1,20 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency } from '../services/api';
-import {
-  Wallet, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter, FileSpreadsheet, FileText
-} from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
+import { Wallet, ChevronRight, ChevronDown, Loader2 } from 'lucide-react';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
-import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
-import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
+import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReportShell, ReportHomeGrid, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
+import { SectionReportView } from '../components/reports/SectionReportView';
+import { registerView } from '../components/reports/registerReportConfig';
+import { useOpenParam } from '../hooks/useOpenParam';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -112,6 +110,7 @@ const ExpenseReportsPage = () => {
 
   const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
   const goBack = () => { setActiveReport(null); setReportData(null); };
+  useOpenParam(catalog, id => { const rpt = catalog.reports.find(r => String(r.id) === id); if (rpt) selectReport(rpt); });
 
   const handleExport = async (format) => {
     if (!reportData || !activeReport) return;
@@ -128,16 +127,18 @@ const ExpenseReportsPage = () => {
   if (!catalog) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>;
 
   if (activeReport) {
+    const elite = registerView(reportData);
     return (
       <ReportShell
         inset
+        wide={Boolean(elite)}
         title={activeReport.name}
         subtitle={activeReport.description}
         icon={Wallet}
         palette={PAL}
         breadcrumbs={['Reports', 'Expense Reports', activeReport.name]}
         onBack={goBack}
-        actions={reportData ? (
+        actions={reportData && !elite ? (
           <>
             <ReportExportBtn format="excel" onClick={() => handleExport('excel')} />
             <ReportExportBtn format="pdf" onClick={() => handleExport('pdf')} />
@@ -145,35 +146,6 @@ const ExpenseReportsPage = () => {
         ) : null}
         testId="expense-report-detail"
       >
-        {/* Filters */}
-        <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139"
-          style={{ overflow: 'visible' }}>
-          <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }} data-testid="expense-filters">
-            <div style={{ minWidth: 160 }}>
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Sites</label>
-              <MultiSelectDropdown options={(sites || []).map(s => ({ value: s.id, label: s.name }))} selected={filters.sites} onChange={v => setFilters(f => ({ ...f, sites: v }))} placeholder="All Sites" allLabel="All Sites" data-testid="filter-sites" />
-            </div>
-            <div style={{ minWidth: 160 }}>
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Categories</label>
-              <MultiSelectDropdown options={categories.map(c => ({ value: c.name, label: c.name }))} selected={filters.categories} onChange={v => setFilters(f => ({ ...f, categories: v }))} placeholder="All Categories" allLabel="All Categories" data-testid="filter-categories" />
-            </div>
-            <div>
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
-              <input data-testid="expense-date-from" type="date" className="h-9 w-[140px]" value={filters.date_from} onChange={e => setFilters(f => ({ ...f, date_from: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-            </div>
-            <div>
-              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>To</label>
-              <input data-testid="expense-date-to" type="date" className="h-9 w-[140px]" value={filters.date_to} onChange={e => setFilters(f => ({ ...f, date_to: e.target.value }))} style={{ height: 36, padding: '0 8px', fontSize: 11, border: '1px solid #e2e8f0', borderRadius: 8, outline: 'none' }} />
-            </div>
-            <button onClick={() => loadReport(activeReport)} data-testid="apply-filters-btn"
-              style={{ display: 'flex', alignItems: 'center', gap: 5, height: 36, padding: '0 16px', fontSize: 11, fontWeight: 700, color: PAL.accent, borderRadius: 8, cursor: 'pointer', background: `rgba(${PAL.shadow},0.08)`, border: `1px solid rgba(${PAL.shadow},0.2)`, marginTop: 20 }}>
-              <Filter style={{ width: 13, height: 13 }} />Apply
-            </button>
-          </div>
-        </FloatCard>
-        <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
-          config={[{key:'checked_status',label:'Check Status',type:'select',options:[{value:'checked',label:'Checked'},{value:'unchecked',label:'Unchecked'}]},{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />
-
         <ReportFilterPanel
           sites={sites || []}
           selectedSites={filters.sites}
@@ -189,12 +161,23 @@ const ExpenseReportsPage = () => {
           onApply={() => loadReport(activeReport)}
           palette={PAL}
           testId="expense-report-filter-panel"
+          extraFilters={
+            <div style={{ minWidth: 160 }}>
+              <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Categories</label>
+              <MultiSelectDropdown options={categories.map(c => ({ value: c.name, label: c.name }))} selected={filters.categories} onChange={v => setFilters(f => ({ ...f, categories: v }))} placeholder="All Categories" allLabel="All Categories" data-testid="filter-categories" />
+            </div>
+          }
         />
+
+        <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
+          config={[{key:'checked_status',label:'Check Status',type:'select',options:[{value:'checked',label:'Checked'},{value:'unchecked',label:'Unchecked'}]},{key:'amount_min',label:'Amount Min',type:'number',placeholder:'Min'},{key:'amount_max',label:'Amount Max',type:'number',placeholder:'Max'},{key:'keyword',label:'Keyword',type:'text',placeholder:'Search...'}]} />
 
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
             <Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} />
           </div>
+        ) : elite ? (
+          <div data-testid="report-content"><SectionReportView key={JSON.stringify(reportData.period) + activeReport.id} view={elite} data={reportData} prefix="expense" /></div>
         ) : reportData ? (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
             <div style={{ padding: '16px' }} data-testid="report-content">

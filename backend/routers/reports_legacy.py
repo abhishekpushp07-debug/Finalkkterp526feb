@@ -37,21 +37,9 @@ async def report_payment_register(site_id: Optional[str] = None, party_type: Opt
 
 @router.get("/reports/expense-register")
 async def report_expense_register(site_id: Optional[str] = None, category: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
-    query = {"company_id": user["company_id"]}
-    if site_id: query["site_id"] = site_id
-    if category: query["category"] = category
-    if from_date: query["expense_date"] = {"$gte": from_date}
-    if to_date: query.setdefault("expense_date", {})["$lte"] = to_date
-    expenses = await db.expenses.find(query, {"_id": 0}).sort("expense_date", -1).to_list(None)
-    _sids = {e.get("site_id") for e in expenses if e.get("site_id")}
-    _sm = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if _sids else {}
-    for e in expenses:
-        e["site_name"] = _sm.get(e.get("site_id"))
-    cat_totals = {}
-    for e in expenses:
-        c = e.get("category", "Other")
-        cat_totals[c] = cat_totals.get(c, 0) + e.get("amount", 0)
-    return {"expenses": expenses, "total": sum(e.get("amount", 0) for e in expenses), "count": len(expenses), "category_totals": cat_totals}
+    """L05: every kind of cost entry (same population as E01), dated, with family / category / site totals."""
+    from expense_report_views import expense_view
+    return await expense_view("register", user, {"sites": site_id, "categories": category, "date_from": from_date, "date_to": to_date})
 
 @router.get("/reports/site-profit")
 async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):

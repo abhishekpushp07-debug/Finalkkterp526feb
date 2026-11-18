@@ -156,136 +156,24 @@ async def detailed_challans(
                                    amount_max=amount_max, challan_status=challan_status, party_ids=party_ids, checked=checked)
 
 
-# ── 5. TOTAL EXPENSE (mapped to Other Expenses sidebar module) ─────────────────
-# Canonical: aggregates ALL expense types matching the Other Expenses sidebar
+# ── 5. OTHER EXPENSES (D05): every exclusive cost entry of E01, family filter ─────────────────
 @router.get("/total-expense")
 async def detailed_total_expense(
     sites:          Optional[str] = None,
-    expense_types:  Optional[str] = None,  # daily_kharch,salary,roznamcha,p2_commission,loan_interest,bg_charges
+    expense_types:  Optional[str] = None,  # cost families: supplier_bills,payments,daily_kharch,salary,wallet,commission,bg_charges,government,fd_loss,interest
     date_from:      Optional[str] = None,
     date_to:        Optional[str] = None,
     amount_min:     Optional[float] = None,
     amount_max:     Optional[float] = None,
     keyword:        Optional[str] = None,
+    checked:        Optional[str] = None,
     page: int = 1, limit: int = 25,
     user: dict = Depends(get_current_user)
 ):
-    """Aggregates ALL expense types — matches sidebar Other Expenses module exactly."""
-    cid = user["company_id"]
-    site_map = await build_site_map(cid)
-    s_ids = scoped_sites(user, sites)
-    from access_control.salary_scope import restricted_salary_sites, salary_payment_pipeline
-    restricted = bool(restricted_salary_sites(user))
-    e_types = pm(expense_types) or ["daily_kharch","salary","roznamcha","p2_commission","loan_interest","bg_charges"]
-
-    all_rows = []
-
-    # Daily Kharch (non-salary expenses)
-    if "daily_kharch" in e_types:
-        dkq = {"company_id": cid, "expense_type": {"$ne": "salary"}}
-        if s_ids: dkq["site_id"] = {"$in": s_ids}
-        date_q(dkq, "expense_date", date_from, date_to)
-        docs = await db.expenses.find(dkq, {"_id": 0}).to_list(None)
-        for d in docs:
-            d["expense_module"] = "Daily Kharch"
-            d["expense_date_display"] = d.get("expense_date","")
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
-            all_rows.append(d)
-
-    # Salary — from Salary Module (salary_payments + site_allocations)
-    if "salary" in e_types:
-        sal_pmt_q2: dict = {"company_id": cid}
-        date_q(sal_pmt_q2, "payment_date", date_from, date_to)
-        sal_pmts2 = await db.salary_payments.aggregate(salary_payment_pipeline(user, sal_pmt_q2, share=True) + [{"$project": {
-            "_id": 0, "id": 1, "pay_no": 1, "staff_id": 1, "staff_name": 1,
-            "amount": 1, "payment_date": 1, "month": 1, "payment_mode": 1}}]).to_list(None)
-        # Build staff site allocation map
-        staff_ids2 = {p["staff_id"] for p in sal_pmts2 if p.get("staff_id")}
-        staff_alloc2: dict = {}
-        if staff_ids2:
-            sd = await db.salary_staff.find(
-                {"id": {"$in": list(staff_ids2)}, "company_id": cid},
-                {"_id": 0, "id": 1, "site_allocations": 1}
-            ).to_list(500)
-            staff_alloc2 = {s["id"]: s.get("site_allocations", []) for s in sd}
-        for pmt in sal_pmts2:
-            allocs = staff_alloc2.get(pmt.get("staff_id",""), [])
-            amount = pmt.get("amount", 0)
-            # Apply site filter if requested: the selected sites' share, never the whole multi-site payment
-            if s_ids and allocs:
-                from routers.other_expenses import salary_site_shares
-                shares = salary_site_shares(amount, allocs)
-                allocs = [a for a in allocs if a.get("site_id") in s_ids]
-                if not allocs:
-                    continue
-                amount = round(sum(v for k, v in shares.items() if k in s_ids), 2)
-            # Determine primary site
-            primary_site = allocs[0].get("site_id","") if allocs else ""
-            d = {**pmt, "expense_module": "Salary", "expense_date": pmt.get("payment_date",""),
-                 "site_name": site_map.get(primary_site, "Company Level"), "amount": amount}
-            all_rows.append(d)
-
-    # Roznamcha/Wallet
-    if "roznamcha" in e_types:
-        rozq = {"company_id": cid}
-        if s_ids: rozq["site_id"] = {"$in": s_ids}
-        docs = await db.roznamcha_expenses.find(rozq, {"_id": 0}).to_list(None)
-        for d in docs:
-            ed = d.get("entry_date") or d.get("expense_date","")
-            if date_from and ed < date_from: continue
-            if date_to   and ed > date_to:   continue
-            d["expense_module"] = "Roznamcha"
-            d["expense_date"] = ed
-            d["site_name"] = site_map.get(d.get("site_id",""), "—")
-            all_rows.append(d)
-
-    # P2 Commission
-    if "p2_commission" in e_types:
-        from p2_reporting import commission_postings
-        for d in await commission_postings(user, date_from, date_to, s_ids or None):
-            all_rows.append({"id": d["id"], "deal_no": d["deal_ref"], "counterparty_name": d["party"], "expense_module": "P2 Commission",
-                             "description": d["event"], "amount": d["commission_amount"], "expense_date": d["date"],
-                             "site_id": d["site_id"], "site_name": site_map.get(d["site_id"], "—")})
-
-    # Loan Interest (company-level, accrued from schedule)
-    if "loan_interest" in e_types:
-        loan_q = {"company_id": cid, "status": "active", **({"site_id": {"$in": s_ids}} if restricted else {})}
-        loan_ids = [l["id"] for l in await db.loans_v2.find(loan_q, {"_id":0,"id":1}).to_list(500)]
-        if loan_ids:
-            schq = {"loan_id": {"$in": loan_ids}}
-            date_q(schq, "period_end_date", date_from, date_to)
-            docs = await db.loan_schedule_v2.find(schq, {"_id": 0}).to_list(None)
-            for d in docs:
-                d["expense_module"] = "Loan Interest"
-                d["amount"] = d.get("interest_due_final", 0)
-                d["expense_date"] = d.get("period_end_date","")
-                d["site_name"] = "Company Level"
-                all_rows.append(d)
-
-    # BG Charges
-    if "bg_charges" in e_types:
-        bgq = {"company_id": cid, **({"site_id": {"$in": s_ids}} if restricted else {})}
-        date_q(bgq, "charge_date", date_from, date_to)
-        docs = await db.bg_expenses.find(bgq, {"_id": 0}).to_list(None)
-        for d in docs:
-            d["expense_module"] = "BG Charges"
-            d["expense_date"] = d.get("charge_date","")
-            d["site_name"] = "Company Level"
-            all_rows.append(d)
-
-    # Amount filter + keyword filter
-    if amount_min is not None: all_rows = [r for r in all_rows if (r.get("amount",0) or 0) >= amount_min]
-    if amount_max is not None: all_rows = [r for r in all_rows if (r.get("amount",0) or 0) <= amount_max]
-    if keyword: all_rows = [r for r in all_rows if keyword.lower() in str(r).lower()]
-
-    # Sort by expense_date desc
-    all_rows.sort(key=lambda x: x.get("expense_date",""), reverse=True)
-    total = len(all_rows)
-    docs  = all_rows[(page-1)*limit : page*limit]
-    total_amt = round(sum(r.get("amount",0) or 0 for r in all_rows), 2)
-
-    return {"cards": docs, "total": total, "page": page, "pages": max(1,(total+limit-1)//limit),
-            "summary": {"total_amount": total_amt, "count": total}}
+    """Same cost population as E01; choosing families narrows it without claiming all cost."""
+    from expense_report_views import expense_view
+    return await expense_view("detailed", user, {"sites": sites, "expense_types": expense_types, "date_from": date_from, "date_to": date_to,
+                                                 "amount_min": amount_min, "amount_max": amount_max, "keyword": keyword, "checked": checked})
 
 
 # ── 6. ROZNAMCHA / WALLET (maps to Roznamcha sidebar module) ─────────────────
@@ -715,7 +603,7 @@ async def detailed_catalog(user: dict = Depends(get_current_user)):
             {"id": "receipts",       "name": "Govt Receipts",     "group": "Core Financial", "endpoint": "/receipts",    "description": "Govt receipts — gross, TDS, GST, retention, net cheque"},
             {"id": "challans",       "name": "Challans",          "group": "Core Financial", "endpoint": "/challans",    "description": "Delivery challans with line items, party, conversion status"},
             # Expense Modules
-            {"id": "other-expenses",  "name": "Other Expenses",    "group": "Expenses",       "endpoint": "/total-expense", "description": "All expense types — DK + Salary + Roznamcha + P2 + Loan Interest + BG (matches sidebar Other Expenses module)"},
+            {"id": "other-expenses",  "name": "Other Expenses",    "group": "Expenses",       "endpoint": "/total-expense", "description": "Every cost entry — bills, payments, kharch, salary, wallet, P2, BG, govt, FD loss, interest (same as Total Expense Summary)"},
             {"id": "roznamcha",      "name": "Roznamcha / Wallet","group": "Expenses",       "endpoint": "/roznamcha",   "description": "Wallet expense entries — wallet, site, category, paid to"},
             {"id": "salary-payments","name": "Salary Payments",   "group": "Expenses",       "endpoint": "/salary-payments","description": "Staff salary payments — staff, month, mode, amount"},
             # Income

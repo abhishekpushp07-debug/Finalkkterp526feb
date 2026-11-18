@@ -7,13 +7,9 @@ Margins are recomputed from summed operands (never averaged); zero / negative re
 import asyncio
 from collections import defaultdict
 
-from expense_report_sources import expense_sources
+from expense_report_sources import FAMILY, expense_sources
 from financial_report_common import complete, period_bounds, report, scoped
 from supplier_settlement import money
-
-FAMILY = {"supplier_bills": "Supplier / contractor bills", "payments": "Independent payments", "daily_kharch": "Daily kharch",
-          "salary": "Salary (earned)", "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
-          "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)"}
 UNALLOCATED = "Company / unallocated"
 
 

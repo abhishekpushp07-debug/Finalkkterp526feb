@@ -1,0 +1,1 @@
+{"compared_with": "b81fe536 routers/reports_simple.company_detailed_analysis", "windows_scopes": 7, "identical": 7, "note": "only the new profit_components key is added (read by Q21)"}

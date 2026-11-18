@@ -99,66 +99,9 @@ def _date_filter(date_field, start, end):
 
 @router.get("/financial/summary")
 async def financial_summary(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 1: Financial Summary Dashboard — CORRECTED with profit engine"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    sites_list = current_report_sites() or ([site_id] if site_id else None)
-
-    # Cache (90s TTL)
-    ck = cache_key("rpt:fin-summary", cid, period=period, fd=from_date, td=to_date, sid=site_id)
-    cached = await report_cache.get(ck)
-    if cached:
-        return cached
-
-    # Use profit engine for correct P&L
-    profit = await calculate_profit(cid, site_ids=sites_list, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
-
-    # Additional cashflow data
-    q = {"company_id": cid}
-    if site_id: q["site_id"] = site_id
-    payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    t_pay = sum(p.get("amount", 0) for p in payments)
-
-    # Site-wise P&L using profit engine
-    site_pnl = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
-    site_pnl_data = [{"site_name": s["site_name"], "income": s["revenue"], "supplier_bills": s["supplier_bills"], "non_supplier_payments": s["non_supplier_payments"], "daily_kharch": s["daily_kharch"], "total_expense": s["total_expense"], "profit": s["net_profit"]} for s in site_pnl if s["revenue"] or s["total_expense"]]
-
-    result = {
-        "report_name": "Financial Summary Dashboard",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "overview": {
-                "revenue": profit["revenue"]["total"],
-                "revenue_basis": profit["revenue"]["basis"],
-                "supplier_bills_expense": profit["expenses"]["supplier_bills"],
-                "non_supplier_payments_expense": profit["expenses"]["non_supplier_payments"],
-                "daily_kharch": profit["expenses"]["daily_kharch"],
-                "total_expense": profit["expenses"]["total"],
-                "gross_profit": profit["profit"]["gross_profit"],
-                "net_profit": profit["profit"]["net_profit"],
-                "total_payments_cashflow": t_pay,
-                "challan_total_NOT_expense": profit.get("diagnostic", {}).get("challan_total_NOT_expense", 0),
-            },
-            "cost_breakdown": profit["cost_breakdown"],
-            "cash_flow": {"inflow": profit["revenue"]["total"], "outflow": t_pay + profit["expenses"]["daily_kharch"], "net_flow": profit["revenue"]["total"] - t_pay - profit["expenses"]["daily_kharch"]},
-            "payables": {"total_supplier_bills": profit["expenses"]["supplier_bills"], "total_supplier_payments": profit["cashflow_only"]["supplier_payments"], "supplier_dues": profit["expenses"]["supplier_bills"] - profit["cashflow_only"]["supplier_payments"]},
-            "site_wise_pnl": sorted(site_pnl_data, key=lambda x: x["profit"], reverse=True),
-            "profit_margins": profit["profit"],
-            "counts": profit.get("counts", {}),
-            "insights": [
-                f"Revenue: ₹{profit['revenue']['total']:,.0f} ({profit['revenue']['basis']} basis)",
-                f"Total expense for profit: ₹{profit['expenses']['total']:,.0f}",
-                f"Supplier bills (accrual): ₹{profit['expenses']['supplier_bills']:,.0f}",
-                f"Non-supplier payments (cash): ₹{profit['expenses']['non_supplier_payments']:,.0f}",
-                f"Daily kharch: ₹{profit['expenses']['daily_kharch']:,.0f}",
-                f"Challans: ₹{profit.get('diagnostic', {}).get('challan_total_NOT_expense', 0):,.0f} (NOT counted as expense)",
-                f"Net profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}%)"
-            ]
-        }
-    }
-    await report_cache.set(ck, result, ttl=90)
-    return result
-
+    """F01: three separate blocks - recognised profit, actual money (bank + cash) and positions at the end date."""
+    from company_profit_report import financial_summary as build
+    return await build(user, *_span(period, from_date, to_date), site_id)
 
 @router.get("/financial/bills-analysis")
 async def bills_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
@@ -184,187 +127,23 @@ async def receipts_analysis(period: str = "fy", from_date: str = None, to_date: 
 @router.get("/financial/expenses-analysis")
 async def expenses_analysis(period: str = "fy", from_date: str = None, to_date: str = None,
                              site_id: str = None, user: dict = Depends(get_current_user)):
-    """Expenses Analysis — canonical sources: DK(non-salary)+salary_payments+roznamcha+p2+bg"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    sm = await _site_map(cid)
-    sd_str = sd.isoformat()[:10]; ed_str = ed.isoformat()[:10]
-
-    dkq = {"company_id": cid, **_date_filter("expense_date", sd, ed), "expense_type": {"$ne": "salary"}}
-    if site_id: dkq["site_id"] = site_id
-    dk_exp = await db.expenses.find(dkq, {"_id": 0}).to_list(None)
-    dk_total = sum(e.get("amount", 0) for e in dk_exp)
-
-    sal_docs = await db.salary_payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0, "amount": 1}).to_list(None)
-    sal_total = sum(p.get("amount", 0) for p in sal_docs)
-
-    rzq = {"company_id": cid}
-    if site_id: rzq["site_id"] = site_id
-    roz_all = await db.roznamcha_expenses.find(rzq, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
-    roz_all = [r for r in roz_all if sd_str <= (r.get("entry_date") or r.get("expense_date","")) <= ed_str]
-    roz_total = sum(r.get("amount", 0) for r in roz_all)
-
-    from p2_reporting import commission_postings
-    p2_docs = await commission_postings(user, sd_str, ed_str, [site_id] if site_id else current_report_sites() or None)
-    p2_total = round(sum(r["commission_amount"] for r in p2_docs), 2)
-
-    bgq = {"company_id": cid, **_date_filter("expense_date", sd, ed)}
-    if site_id: bgq["site_id"] = site_id
-    bg_docs = await db.bg_expenses.find(bgq, {"_id": 0, "amount": 1}).to_list(None)
-    bg_total = sum(b.get("amount", 0) for b in bg_docs)
-
-    # Loan Interest (accrued, from Loans Module — via oracle)
-    from report_logic_canonical.oracle import canonical_interest
-    interest_total, _ = await canonical_interest(cid, sd_str, ed_str) if not site_id and not current_report_sites() else (0.0, "")
-
-    total = dk_total + sal_total + roz_total + p2_total + bg_total + interest_total
-    by_cat = _group_by(dk_exp, "category", "amount")
-    if sal_total > 0:       by_cat["Salary (Module)"]          = {"count": len(sal_docs), "amount": sal_total}
-    if roz_total > 0:       by_cat["Roznamcha / Wallet"]        = {"count": len(roz_all),  "amount": roz_total}
-    if p2_total:            by_cat["P2 Commission"]             = {"count": len(p2_docs),  "amount": p2_total}
-    if bg_total > 0:        by_cat["BG Charges"]                = {"count": len(bg_docs),  "amount": bg_total}
-    if interest_total > 0:  by_cat["Loan Interest (Accrued)"]   = {"count": 1,             "amount": interest_total}
-
-    by_site = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for e in dk_exp:
-        sid = e.get("site_id", "unknown")
-        by_site[sid]["name"] = sm.get(sid, {}).get("name", "Unknown")
-        by_site[sid]["count"] += 1
-        by_site[sid]["amount"] += e.get("amount", 0)
-
-    return {
-        "report_name": "Operational Expenses Analysis",
-        "period": {"from": sd_str, "to": ed_str},
-        "sections": {
-            "summary": {"total_amount": round(total, 2), "dk_total": round(dk_total, 2),
-                        "salary_total": round(sal_total, 2), "roznamcha_total": round(roz_total, 2),
-                        "p2_commission": round(p2_total, 2), "bg_charges": round(bg_total, 2),
-                        "interest_accrued": round(interest_total, 2)},
-            "by_category": sorted([{"category": k, **v} for k, v in by_cat.items()], key=lambda x: x["amount"], reverse=True),
-            "by_site": [{"site_id": k, **v} for k, v in by_site.items()],
-            "top_expenses": sorted([{"expense_no": e.get("expense_no"), "category": e.get("category"),
-                                      "amount": e.get("amount", 0), "date": e.get("expense_date")}
-                                     for e in dk_exp], key=lambda x: x.get("amount", 0), reverse=True)[:10],
-            "monthly_trend": _monthly_bucket(dk_exp, "expense_date", "amount"),
-            "insights": [f"Total Other Expense: Rs{total:,.0f}", f"Salary (Module): Rs{sal_total:,.0f}",
-                         f"DK: Rs{dk_total:,.0f}", f"Interest Accrued: Rs{interest_total:,.0f}"]
-        }
-    }
-
+    """F05: exclusive recognised cost by family / site / month (same population as E01)."""
+    from expense_report_views import expense_view
+    start, end = _span(period, from_date, to_date)
+    return await expense_view("analysis", user, {"date_from": start, "date_to": end, "sites": site_id})
 
 @router.get("/financial/cash-flow")
-async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = None,
+async def cash_flow(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None,
                     user: dict = Depends(get_current_user)):
-    """Cash Flow — canonical: IN=net receipts+other_income, OUT=payments+salary_payments+DK+roznamcha+bg"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid}
-    sd_str = sd.isoformat()[:10]; ed_str = ed.isoformat()[:10]
-
-    receipts = await db.govt_receipts.find({**q, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
-    oi_docs  = await db.other_income.find({**q, **_date_filter("income_date", sd, ed)}, {"_id": 0, "total_amount": 1}).to_list(None)
-    payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    sal_docs = await db.salary_payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0, "amount": 1}).to_list(None)
-    dk_exp   = await db.expenses.find({**q, **_date_filter("expense_date", sd, ed), "expense_type": {"$ne": "salary"}}, {"_id": 0}).to_list(None)
-    roz_all  = await db.roznamcha_expenses.find(q, {"_id": 0, "amount": 1, "entry_date": 1, "expense_date": 1}).to_list(None)
-    roz_all  = [r for r in roz_all if sd_str <= (r.get("entry_date") or r.get("expense_date","")) <= ed_str]
-    bg_docs  = await db.bg_expenses.find({**q, **_date_filter("expense_date", sd, ed)}, {"_id": 0, "amount": 1}).to_list(None)
-
-    inflow_govt = sum(r.get("net_amount", 0) for r in receipts)
-    inflow_other = sum(d.get("total_amount", 0) for d in oi_docs)
-    inflow = inflow_govt + inflow_other
-    pay_out = sum(p.get("amount", 0) for p in payments)
-    sal_out = sum(p.get("amount", 0) for p in sal_docs)
-    dk_out  = sum(e.get("amount", 0) for e in dk_exp)
-    roz_out = sum(r.get("amount", 0) for r in roz_all)
-    bg_out  = sum(b.get("amount", 0) for b in bg_docs)
-    outflow = pay_out + sal_out + dk_out + roz_out + bg_out
-    net = inflow - outflow
-
-    monthly = defaultdict(lambda: {"inflow": 0.0, "outflow": 0.0})
-    for r in receipts:
-        m = (r.get("receipt_date") or "")[:7]
-        if m: monthly[m]["inflow"] += r.get("net_amount", 0)
-    for p in list(payments) + list(sal_docs):
-        m = (p.get("payment_date") or "")[:7]
-        if m: monthly[m]["outflow"] += p.get("amount", 0)
-    for e in dk_exp:
-        m = (e.get("expense_date") or "")[:7]
-        if m: monthly[m]["outflow"] += e.get("amount", 0)
-
-    by_type = defaultdict(float)
-    for p in payments: by_type[p.get("party_type", "other")] += p.get("amount", 0)
-
-    return {
-        "report_name": "Cash Flow Statement",
-        "period": {"from": sd_str, "to": ed_str},
-        "sections": {
-            "summary": {"total_inflow": round(inflow,2), "total_outflow": round(outflow,2), "net_flow": round(net,2)},
-            "inflows":  {"govt_receipts": round(inflow_govt,2), "other_income": round(inflow_other,2)},
-            "outflows": {"payments_to_parties": round(pay_out,2), "by_party_type": {k: round(v,2) for k,v in by_type.items()},
-                         "salary_payments": round(sal_out,2), "daily_kharch": round(dk_out,2),
-                         "roznamcha": round(roz_out,2), "bg_charges": round(bg_out,2)},
-            "monthly_trend": [{"month": k, **v, "net": v["inflow"]-v["outflow"]} for k,v in sorted(monthly.items())],
-            "insights": [f"Net flow: Rs{net:,.0f}", f"In: Rs{inflow:,.0f}  Out: Rs{outflow:,.0f}"]
-        }
-    }
-
-
+    """F06: opening liquid money + operating / investing / financing / other flows ± transfers = closing."""
+    from company_cash_report import cash_flow_statement
+    return await cash_flow_statement(user, *_span(period, from_date, to_date), site_id)
 
 @router.get("/financial/profitability")
-async def profitability(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Profitability Analysis — uses canonical profit engine"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-
-    profit   = await calculate_profit(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
-    site_data = await calculate_profit_by_site(cid, date_from=sd.isoformat()[:10], date_to=ed.isoformat()[:10])
-    site_profit = [{
-        "site_name":             s["site_name"],
-        "revenue":               s["revenue"],
-        "supplier_bills":        s["supplier_bills"],
-        "non_supplier_payments": s["non_supplier_payments"],
-        "daily_kharch":          s["daily_kharch"],
-        "salary":                s["salary"],
-        "interest":              s["interest"],
-        "other_expense":         s["other_expense"],
-        "total_expense":         s["total_expense"],
-        "gross_profit":          s["gross_profit"],
-        "net_profit":            s["net_profit"],
-        "margin":                s["net_margin_pct"],
-    } for s in site_data]
-
-    return {
-        "report_name": "Profitability Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {
-                "total_income":           profit["revenue"]["total"],
-                "net_govt_receipt":       profit["revenue"]["net_receipts"],
-                "other_income":           profit["revenue"]["other_income"],
-                "supplier_bills":         profit["expenses"]["supplier_bills"],
-                "non_supplier_payments":  profit["expenses"]["non_supplier_payments"],
-                "daily_kharch":           profit["expenses"]["daily_kharch"],
-                "salary":                 profit["expenses"]["salary"],
-                "interest":               profit["expenses"]["interest_accrued"],
-                "bg_charges":             profit["expenses"]["bg_charges"],
-                "other_expense":          profit["expenses"]["other_expense"],
-                "total_expense":          profit["expenses"]["total"],
-                "gross_profit":           profit["profit"]["gross_profit"],
-                "net_profit":             profit["profit"]["net_profit"],
-                "gross_margin_pct":       profit["profit"]["gross_margin_pct"],
-                "net_margin_pct":         profit["profit"]["net_margin_pct"],
-            },
-            "cost_breakdown": profit["cost_breakdown"],
-            "by_site": sorted(site_profit, key=lambda x: x["net_profit"], reverse=True),
-            "insights": [
-                f"Revenue: ₹{profit['revenue']['total']:,.0f} (Net Govt Receipt + Other Income)",
-                f"Net Profit: ₹{profit['profit']['net_profit']:,.0f} ({profit['profit']['net_margin_pct']}% margin)",
-                f"Interest accrued: ₹{profit['expenses']['interest_accrued']:,.0f} (Loan Module)",
-            ]
-        }
-    }
-
+async def profitability(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """F07: per site and month, gross = RG − CN and net = RG + OI − CN − CI; margins from summed operands."""
+    from company_profit_report import profitability as build
+    return await build(user, *_span(period, from_date, to_date), site_id)
 
 @router.get("/financial/budget-variance")
 async def budget_variance(user: dict = Depends(get_current_user)):

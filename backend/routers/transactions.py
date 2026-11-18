@@ -807,6 +807,8 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
     # FIX E013: Validate expense amount > 0
     if request.amount <= 0:
         raise HTTPException(400, "Expense amount must be greater than 0")
+    if not request.is_cash and not request.bank_account_id:
+        raise HTTPException(400, "Bank account is required for non-cash expense")
     # FIX D007: Validate expense category (flag-gated)
     if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.category:
         cat_exists = await db.expense_categories.find_one(
@@ -859,6 +861,8 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
     from source_corrections import recheck_update
     if before.get("equipment_id") and not request.equipment_id:
         raise HTTPException(409, "A linked equipment charge cannot silently lose its source reference")
+    if not request.is_cash and not request.bank_account_id:
+        raise HTTPException(400, "Bank account is required for non-cash expense")
     equipment_fields = await equipment_charge_fields(request, user, previous=before)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")

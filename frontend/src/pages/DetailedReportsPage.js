@@ -103,12 +103,16 @@ const FD_STATUSES      = [{ value:'ACTIVE',label:'Active' },{ value:'MATURED',la
 const BG_STATUSES      = [{ value:'ACTIVE',label:'Active' },{ value:'EXPIRED',label:'Expired' },{ value:'ENCASHED',label:'Encashed' }];
 const FD_BG_TYPES      = [{ value:'all',label:'FD + BG (All)' },{ value:'fd',label:'Fixed Deposits only' },{ value:'bg',label:'Bank Guarantees only' }];
 const EXPENSE_TYPES    = [
+  { value:'supplier_bills', label:'Bills' },
+  { value:'payments',     label:'Independent payments' },
   { value:'daily_kharch', label:'Daily Kharch' },
-  { value:'salary',       label:'Salary'       },
-  { value:'roznamcha',    label:'Roznamcha'    },
-  { value:'p2_commission',label:'P2 Commission'},
-  { value:'loan_interest',label:'Loan Interest'},
-  { value:'bg_charges',   label:'BG Charges'   },
+  { value:'salary',       label:'Salary (earned)' },
+  { value:'wallet',       label:'Wallet / Roznamcha' },
+  { value:'commission',   label:'P2 Commission' },
+  { value:'bg_charges',   label:'BG Charges' },
+  { value:'government',   label:'Govt deductions' },
+  { value:'fd_loss',      label:'FD loss' },
+  { value:'interest',     label:'Loan Interest' },
 ];
 const CHALLAN_STATUSES = [
   { value:'pending',  label:'Pending'   },

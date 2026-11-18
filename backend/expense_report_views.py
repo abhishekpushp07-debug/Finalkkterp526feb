@@ -1,27 +1,63 @@
-"""Consistent summary/group/detail views over the expense source population."""
+"""E01–E09, F05, D05, L05: views over ONE exclusive dated cost population (expense_sources); cash stays a separate bridge."""
 from collections import defaultdict
 from fastapi import HTTPException
 from financial_report_common import report
 from supplier_settlement import money
-from expense_report_sources import expense_sources
+from expense_report_sources import FAMILY, expense_sources
+
+NAMES = {"summary": "Total Expense Summary", "by-site": "Site-wise Comparison", "by-category": "Category Breakdown",
+         "monthly-trend": "Monthly Trend", "cash-vs-accrual": "Cash vs Accrual Split", "top-expenses": "Top Expenses",
+         "by-party": "Party-wise Expense", "checking-status": "Verification Status", "daily": "Daily Report",
+         "analysis": "Expenses Analysis", "detailed": "Other Expenses", "register": "Expense Register"}
+# Old filter values of the Detailed / Other Expenses screens -> family codes.
+ALIASES = {"roznamcha": "wallet", "p2_commission": "commission", "loan_interest": "interest", "bg": "bg_charges", "bills": "supplier_bills"}
+NOTES = {"supplier_bills": "Bill is cost on its date; cash when paid (incl. TDS deposited). Gap = change in dues, retention, TDS and advances.",
+         "payments": "Independent payments are cost when paid.", "daily_kharch": "Same entry is cost and cash.",
+         "salary": "Earned on slip date; paid later. Gap = change in salary payable / overpaid.", "wallet": "Spent from a cash wallet.",
+         "commission": "Withheld from the P2 collection; no cash paid.", "bg_charges": "Charge cost vs bank debit (bank debit includes GST).",
+         "government": "Deducted from the govt receipt; no cash paid.", "fd_loss": "FD principal lost; no cash paid.",
+         "interest": "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid."}
+BASIS = ("Exclusive source costs on their own dates: bills, independent payments, daily kharch, earned salary, wallet spend, P2 commission, BG charges, "
+         "govt deductions, FD loss, accrued interest. Supplier payments, loan / FD principal, advances and transfers are money movements, not cost. "
+         "Minus rows = reversals / corrections; known amounts only where history is incomplete.")
 
 
 def totals(rows):
-    result = defaultdict(float)
+    result = dict.fromkeys(FAMILY, 0.0)
     for row in rows:
-        result[row["family"]] += row["amount"]
-    return {**{k: money(v) for k, v in result.items()}, "total": money(sum(r["amount"] for r in rows))}
+        result[row["family"]] = result.get(row["family"], 0.0) + row["amount"]
+    return {**{k: money(v) for k, v in result.items()}, "total": money(sum(r["amount"] for r in rows)), "count": len(rows)}
 
 
-async def expense_view(view, user, filters):
-    source = await expense_sources(user, filters.get("date_from"), filters.get("date_to"), filters.get("sites"), view == "daily")
+def families(rows):
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r["family"]].append(r)
+    order = list(FAMILY)
+    return [{"family": k, "family_label": FAMILY.get(k, k), "count": len(v), "amount": money(sum(r["amount"] for r in v)),
+             "corrections": money(sum(r["amount"] for r in v if r["amount"] < 0))}
+            for k, v in sorted(groups.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order))]
+
+
+def grouped(rows, key, name):
+    groups = defaultdict(list)
+    for r in rows:
+        groups[r.get(key)].append(r)
+    out = [{key: k, name: v[0].get(name) or "Unallocated", **totals(v)} for k, v in groups.items()]
+    return sorted(out, key=lambda r: -abs(r["total"]))
+
+
+def select(source, filters):
     rows = source["rows"]
+    wanted = {ALIASES.get(t, t) for t in (filters.get("expense_types") or "").split(",") if t}
+    if wanted:
+        rows = [r for r in rows if r["family"] in wanted]
     categories = set(filter(None, (filters.get("categories") or "").split(",")))
+    if categories:
+        rows = [r for r in rows if r["category"] in categories or r["family"] in categories]
     status = filters.get("checked_status") or filters.get("checked")
     if status and status != "all":
         rows = [r for r in rows if r.get("checked_status", "unchecked") == status]
-    if categories:
-        rows = [r for r in rows if r["category"] in categories or r["family"] in categories]
     if filters.get("party_id"):
         rows = [r for r in rows if r.get("party_id") == filters["party_id"]]
     for name, compare in (("amount_min", lambda a, b: a >= b), ("amount_max", lambda a, b: a <= b)):
@@ -29,45 +65,100 @@ async def expense_view(view, user, filters):
             rows = [r for r in rows if compare(r["amount"], filters[name])]
     if filters.get("keyword"):
         word = filters["keyword"].casefold()
-        rows = [r for r in rows if word in " ".join(str(r.get(k, "")) for k in ("ref", "category", "party", "site")).casefold()]
+        rows = [r for r in rows if word in " ".join(str(r.get(k, "")) for k in ("ref", "category", "party", "site", "family")).casefold()]
+    return sorted(rows, key=lambda r: (r["date"], r["family"], str(r.get("ref") or "")))
+
+
+async def cash_bridge(user, filters, rows):
+    """E05: recognised cost vs actual money out (bank books + cash wallets) by family; non-cost money out listed separately."""
+    from company_cash_report import custody
+    c = await custody(user, filters.get("date_from"), filters.get("date_to"), filters.get("sites"))
+    out = [r for r in c["lines"] if r["direction"] == "out" and not r.get("internal")]
+    cost, cash = defaultdict(float), defaultdict(float)
+    for r in rows:
+        cost[r["family"]] += r["amount"]
+    for r in out:
+        if r["family"]:
+            cash[r["family"]] += r["amount"]
+    bridge = [{"family": f, "family_label": label, "cost": money(cost[f]), "cash": money(cash[f]), "difference": money(cost[f] - cash[f]), "note": NOTES[f]}
+              for f, label in FAMILY.items() if money(cost[f]) or money(cash[f])]
+    other = defaultdict(lambda: {"count": 0, "amount": 0.0})
+    for r in out:
+        if not r["family"]:
+            g = other[r["purpose"]]
+            g["count"] += 1
+            g["amount"] = money(g["amount"] + r["amount"])
+    not_cost = sorted(({"purpose": k, **v} for k, v in other.items()), key=lambda r: -abs(r["amount"]))
+    for r in out:
+        r["family_label"] = FAMILY.get(r["family"], "Not a cost")
+    cash_total = money(sum(r["amount"] for r in out))
+    cash_cost = money(sum(r["cash"] for r in bridge))
+    summary = {"cash_for_costs": cash_cost, "cost_minus_cash": money(sum(r["difference"] for r in bridge)),
+               "cash_not_cost": money(cash_total - cash_cost), "total_money_out": cash_total,
+               "noncash_cost": money(sum(cost[f] for f in ("commission", "government", "fd_loss")))}
+    return summary, {"family_bridge": bridge, "cash_not_cost": not_cost, "cash_lines": out}, c["scope"]
+
+
+async def expense_view(view, user, filters):
+    source = await expense_sources(user, filters.get("date_from"), filters.get("date_to"), filters.get("sites"), view == "daily")
+    rows = select(source, filters)
+    for r in rows:
+        r["family_label"] = FAMILY.get(r["family"], r["family"])
+        r["entry"] = "reversal" if r["amount"] < 0 else "cost"
     values = totals(rows)
-    summary = {"total_expense": values["total"], "supplier_bills_accrual": values.get("supplier_bills", 0),
-        "non_supplier_payments_cash": values.get("payments", 0), "daily_kharch": values.get("daily_kharch", 0),
-        "salary_earned": values.get("salary", 0), "direct_cost": values.get("supplier_bills", 0),
-        "overhead": money(values["total"] - values.get("supplier_bills", 0) - values.get("payments", 0) - values.get("interest", 0)),
-        "interest": values.get("interest", 0), "missing_history_count": len(source["missing"])}
-    summary["known_source_cost"] = values["total"]
+    summary = {"total_expense": values["total"], **{f: values.get(f, 0.0) for f in FAMILY}, "entry_count": len(rows),
+               "correction_amount": money(sum(r["amount"] for r in rows if r["amount"] < 0)),
+               "known_source_cost": values["total"], "missing_history_count": len(source["missing"]),
+               "checked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") == "checked")),
+               "unchecked_amount": money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked"))}
     if source["missing"]:
         summary["total_expense"] = None
-    by_site, by_party, by_date, by_category = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
-    for r in rows:
-        by_site[r.get("site_id")].append(r)
-        by_party[r.get("party_id")].append(r)
-        by_category[r["category"]].append(r)
-        by_date[r["date"][:7] if view == "monthly-trend" else r["date"]].append(r)
-    site_data = [{"site_id": k, "site": v[0]["site"], **totals(v)} for k, v in by_site.items()]
-    data = rows
-    if view in ("summary", "by-site"):
-        data = site_data
+    site_data = [{"site_id": r["site_id"], "site": r["site"], **{k: v for k, v in r.items() if k not in ("site_id", "site")}}
+                 for r in grouped(rows, "site_id", "site")]
+    sections = {"by_family": families(rows), "by_site": site_data, "sources": rows, "missing_history": source["missing"]}
+    basis = BASIS
+    if view == "by-category":
+        sections["by_category"] = [{"category": k, "family_label": FAMILY.get(v[0]["family"], ""), "count": len(v), "amount": money(sum(r["amount"] for r in v))}
+                                   for k, v in sorted(_group(rows, "category").items(), key=lambda kv: -abs(sum(r["amount"] for r in kv[1])))]
     elif view == "by-party":
-        data = [{"party_id": k, "party": v[0]["party"], **totals(v)} for k, v in by_party.items()]
-    elif view == "by-category":
-        data = [{"category": k, "amount": totals(v)["total"]} for k, v in by_category.items()]
-    elif view in ("daily", "monthly-trend"):
-        data = [{"month" if view == "monthly-trend" else "date": k, **totals(v)} for k, v in sorted(by_date.items())]
+        sections["by_party"] = grouped(rows, "party_id", "party")
+        summary["party_count"] = sum(1 for r in sections["by_party"] if r["party_id"])
+        summary["unlinked_amount"] = money(sum(r["total"] for r in sections["by_party"] if not r["party_id"]))
+    elif view in ("daily", "monthly-trend", "analysis"):
+        key = "month" if view != "daily" else "date"
+        sections["monthly" if key == "month" else "daily"] = [{key: k, **totals(v)} for k, v in sorted(_group(rows, "date", 7 if key == "month" else 10).items())]
+        if view == "daily":
+            basis += " Monthly costs (salary, interest) sit on their period date, never spread evenly per day."
     elif view == "top-expenses":
         limit = filters.get("limit", 30)
         if not 1 <= limit <= 1000:
             raise HTTPException(422, "Limit must be between 1 and 1000")
-        data = sorted(rows, key=lambda r: abs(r["amount"]), reverse=True)[:limit]
+        top = sorted(rows, key=lambda r: abs(r["amount"]), reverse=True)[:limit]
+        sections["top_expenses"] = top
+        summary.update(top_amount=money(sum(r["amount"] for r in top)), remaining_amount=money(values["total"] - sum(r["amount"] for r in top)),
+                       shown_count=len(top))
     elif view == "checking-status":
-        summary.update(total_checked=money(sum(r["amount"] for r in rows if r.get("checked_status") == "checked")),
-                       total_unchecked=money(sum(r["amount"] for r in rows if r.get("checked_status") != "checked")))
-    cash = {"net_recorded_cash_outflow": money(sum(r["amount"] for r in source["cash"])),
-        "salary_cash_paid": money(sum(r["amount"] for r in source["salary_cash"])),
-        "source_cost": values["total"], "scope": "Payments, daily kharch, wallet spend and withholding remittance for the site/date scope, before cost-only filters. Excludes capital funding, custody transfers and receipts; not an account closing balance."}
-    result = report("Expense " + view.replace("-", " ").title(), source["start"], source["end"], summary,
-        basis="Source costs: earned salary/interest, external invoices and independent costs. Opening positions, principal and liability settlements are not expenses. Signed corrections retained; known amounts only where history is incomplete.",
-        breakdown=data, sources=rows, cash_bridge=cash, cash_sources=source["cash"], missing_history=source["missing"],
-        filters_applied={k: v for k, v in filters.items() if v is not None})
-    return {**result, "summary": summary, "data": data, "by_site": site_data, "total": values["total"]}
+        sections["by_status"] = [{"checked_status": k, "count": len(v), "amount": money(sum(r["amount"] for r in v))}
+                                 for k, v in sorted(_group(rows, "checked_status").items())]
+        summary.update(total_checked=summary["checked_amount"], total_unchecked=summary["unchecked_amount"],
+                       rejected_amount=money(sum(r["amount"] for r in rows if r.get("checked_status") == "rejected")))
+    elif view == "cash-vs-accrual":
+        extra, tables, scope = await cash_bridge(user, filters, rows)
+        summary.update(extra)
+        sections.update(tables)
+        basis = ("Cost (accrual) vs actual money out of bank books and cash wallets, family by family. " + scope +
+                 "Money out that is not cost (advances, loan principal, FD) is listed separately. Cost filters do not filter the cash side.")
+    if view == "analysis":
+        sections["top_expenses"] = sorted(rows, key=lambda r: abs(r["amount"]), reverse=True)[:10]
+    result = report(NAMES[view], source["start"], source["end"], summary, basis=basis, **sections,
+                    filters_applied={k: v for k, v in filters.items() if v not in (None, "")})
+    # Stable compatibility keys for older readers (E02 by_site / total).
+    return {**result, "summary": summary, "by_site": site_data, "total": values["total"]}
+
+
+def _group(rows, key, width=None):
+    out = defaultdict(list)
+    for r in rows:
+        value = r.get(key) or "unchecked" if key == "checked_status" else r.get(key)
+        out[value[:width] if width and value else value].append(r)
+    return out

@@ -23,6 +23,7 @@ import { StaffSalaryAdvanceResult } from '../components/reports/StaffSalaryAdvan
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { FinanceReportsSection } from '../components/reports/FinanceReportsSection';
+import { ProfitReportsSection } from '../components/reports/ProfitReportsSection';
 import { useOpenParam } from '../hooks/useOpenParam';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -435,11 +436,12 @@ const SimpleReportsPage = () => {
   }
 
   // ── Home ──
-  if (!catalog) return <div><FinanceReportsSection /><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
+  if (!catalog) return <div><FinanceReportsSection /><ProfitReportsSection /><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
 
   return (
     <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
       <FinanceReportsSection />
+      <ProfitReportsSection />
       <SourceReportLinks />
       {/* Header */}
       <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">

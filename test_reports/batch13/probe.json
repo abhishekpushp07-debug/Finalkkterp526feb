@@ -1,245 +1,380 @@
 {
  "Q16": {
   "status": 200,
-  "report_name": "Company Money Positions",
+  "report_name": "Company Money Summary",
   "keys": [
-   "bank_scope",
    "basis",
    "period",
    "report_contract",
    "report_name",
-   "sections",
-   "table",
-   "tiles"
+   "sections"
   ],
   "sections": [
-   "bank_positions",
-   "bank_proofs",
+   "accounts",
+   "bg_positions",
+   "blocks",
+   "deferred_claims",
+   "fd_positions",
    "missing_history",
-   "reconciliation",
-   "summary",
-   "trade_invoice_positions",
-   "trade_payment_sources",
-   "trade_positions",
-   "trade_settlement_events",
-   "wallet_positions"
+   "payables",
+   "receivables",
+   "summary"
   ],
   "head": {
-   "total_received": 970.0,
-   "total_paid": 12299.78,
-   "total_due": 82220.0,
    "bank_balance": 411085.5,
-   "cash_balance": 706.05
+   "cash_balance": 706.05,
+   "liquid_money": 411791.55,
+   "total_payables": 159787.58,
+   "total_receivables": 1179.59,
+   "deferred_claims": 0.0,
+   "fd_funded_principal": 60.0,
+   "fd_under_lien": 30.0,
+   "fd_free_principal": 30.0,
+   "bg_active_exposure": 60.0,
+   "period_money_in": 68202.03,
+   "period_money_out": 12566.98,
+   "recognised_revenue": 1150.0,
+   "source_cost": 104847.57,
+   "missing_history_count": 0
   }
  },
  "Q17": {
   "status": 200,
-  "report_name": null,
+  "report_name": "Gross Profit",
   "keys": [
-   "note",
-   "table",
-   "tiles"
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
   ],
-  "sections": [],
+  "sections": [
+   "by_site",
+   "cost_families",
+   "summary"
+  ],
   "head": {
-   "revenue": 970.0,
-   "direct_cost": 83209.7,
-   "gross_profit": -82239.7
+   "recognised_revenue": 1000.0,
+   "non_interest_cost": 101256.73,
+   "gross_profit": -100256.73,
+   "gross_margin_pct": -10025.67,
+   "gross_margin": "-10025.67%",
+   "missing_history_count": 0
   }
  },
  "Q18": {
   "status": 200,
-  "report_name": null,
+  "report_name": "Net Profit",
   "keys": [
-   "note",
-   "table",
-   "tiles"
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
   ],
-  "sections": [],
+  "sections": [
+   "bridge",
+   "by_site",
+   "cost_families",
+   "summary"
+  ],
   "head": {
+   "recognised_revenue": 1000.0,
+   "other_income": 150.0,
+   "total_income": 1150.0,
+   "non_interest_cost": 101256.73,
+   "interest_cost": 3590.84,
+   "total_cost": 104847.57,
    "gross_profit": -100256.73,
-   "overhead": 18047.03,
-   "interest": 3590.84,
-   "net_profit": -103697.57
+   "net_profit": -103697.57,
+   "gross_margin_pct": -10025.67,
+   "net_margin_pct": -9017.18,
+   "missing_history_count": 0,
+   "gross_margin": "-10025.67%",
+   "net_margin": "-9017.18%"
   }
  },
  "Q19": {
   "status": 200,
-  "report_name": null,
+  "report_name": "Where Money Went",
   "keys": [
-   "table",
-   "tiles"
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
   ],
-  "sections": [],
+  "sections": [
+   "by_account",
+   "by_purpose",
+   "lines",
+   "summary"
+  ],
   "head": {
-   "grand_total": 103887.46,
-   "categories": 10
+   "total_out": 12566.98,
+   "bank_out": 12082.03,
+   "cash_out": 484.95,
+   "purpose_count": 11,
+   "reversal_count": 16,
+   "internal_transfers": 1169.05
   }
  },
  "Q20": {
   "status": 200,
-  "report_name": null,
+  "report_name": "Cashflow Simple",
   "keys": [
-   "table",
-   "tiles"
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
   ],
-  "sections": [],
+  "sections": [
+   "by_account",
+   "lines",
+   "money_in",
+   "money_out",
+   "summary",
+   "transfers"
+  ],
   "head": {
-   "money_in": 1120.0,
-   "money_out": 2597.91,
-   "net_cash": -1477.91,
-   "govt_receipts": 970.0,
-   "other_income": 150.0
+   "opening": 50511.0,
+   "opening_introduced": 305645.5,
+   "money_in": 68202.03,
+   "money_out": 12566.98,
+   "transfers_in": 1169.05,
+   "transfers_out": 1169.05,
+   "closing": 411791.55,
+   "net_external": 55635.05,
+   "net_transfers": 0.0,
+   "account_count": 12
   }
  },
  "Q21": {
   "status": 200,
-  "report_name": "Company Analysis \u2014 KPIs + Site Summary",
+  "report_name": "Detailed Company Analysis",
   "keys": [
-   "grand_totals",
-   "kpis",
-   "material_rates",
+   "basis",
    "period",
-   "report_name",
-   "site_count",
-   "site_table"
-  ],
-  "sections": [],
-  "head": {}
- },
- "F01": {
-  "status": 200,
-  "report_name": "Financial Summary Dashboard",
-  "keys": [
-   "period",
+   "report_contract",
    "report_name",
    "sections"
   ],
   "sections": [
-   "cash_flow",
-   "cost_breakdown",
-   "counts",
-   "insights",
-   "overview",
-   "payables",
-   "profit_margins",
-   "site_wise_pnl"
+   "bridge",
+   "cards",
+   "missing_history",
+   "sites",
+   "summary"
   ],
   "head": {
-   "revenue": 1150.0,
-   "revenue_basis": "net",
-   "supplier_bills_expense": 83209.7,
-   "non_supplier_payments_expense": 0,
-   "daily_kharch": 7.0,
-   "total_expense": 104847.57,
+   "insights_net_profit": -98126.55,
+   "source_net_profit": -103697.57,
+   "difference": -5571.02,
+   "insights_total_expense": 99176.55,
+   "source_total_cost": 104847.57,
+   "insights_revenue": 1050.0,
+   "source_revenue": 1150.0,
+   "site_count": 4,
+   "kpi_count": 47,
+   "missing_history_count": 0
+  }
+ },
+ "F01": {
+  "status": 200,
+  "report_name": "Financial Summary",
+  "keys": [
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
+  ],
+  "sections": [
+   "by_site",
+   "cash_statement",
+   "positions",
+   "profit_bridge",
+   "summary"
+  ],
+  "head": {
+   "recognised_revenue": 1000.0,
+   "other_income": 150.0,
+   "total_cost": 104847.57,
    "gross_profit": -100256.73,
    "net_profit": -103697.57,
-   "total_payments_cashflow": 12299.779999999999,
-   "challan_total_NOT_expense": 0
+   "net_margin": "-9017.18%",
+   "money_in": 68202.03,
+   "money_out": 12566.98,
+   "net_cash": 55635.05,
+   "closing_liquid": 411791.55,
+   "bank_balance": 411085.5,
+   "cash_balance": 706.05,
+   "liquid_money": 411791.55,
+   "total_payables": 159787.58,
+   "total_receivables": 1179.59,
+   "deferred_claims": 0.0,
+   "fd_funded_principal": 60.0,
+   "fd_under_lien": 30.0,
+   "fd_free_principal": 30.0,
+   "bg_active_exposure": 60.0,
+   "period_money_in": 68202.03,
+   "period_money_out": 12566.98,
+   "missing_history_count": 0
   }
  },
  "F05": {
   "status": 200,
-  "report_name": "Operational Expenses Analysis",
+  "report_name": "Expenses Analysis",
   "keys": [
+   "basis",
+   "by_site",
    "period",
+   "report_contract",
    "report_name",
-   "sections"
+   "sections",
+   "summary",
+   "total"
   ],
   "sections": [
-   "by_category",
+   "by_family",
    "by_site",
-   "insights",
-   "monthly_trend",
+   "filters_applied",
+   "missing_history",
+   "monthly",
+   "sources",
    "summary",
    "top_expenses"
   ],
   "head": {
-   "total_amount": 20677.76,
-   "dk_total": 7.0,
-   "salary_total": 1550.08,
-   "roznamcha_total": 221.2,
-   "p2_commission": 15308.64,
-   "bg_charges": 0,
-   "interest_accrued": 3590.84
+   "total_expense": 104847.57,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
+   "daily_kharch": 7.0,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
+   "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
+   "missing_history_count": 0,
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
   }
  },
  "F06": {
   "status": 200,
   "report_name": "Cash Flow Statement",
   "keys": [
+   "basis",
    "period",
+   "report_contract",
    "report_name",
    "sections"
   ],
   "sections": [
-   "inflows",
-   "insights",
-   "monthly_trend",
-   "outflows",
+   "by_account",
+   "lines",
+   "monthly",
+   "statement",
    "summary"
   ],
   "head": {
-   "total_inflow": 1120.0,
-   "total_outflow": 14078.06,
-   "net_flow": -12958.06
+   "opening_liquid": 50511.0,
+   "opening_introduced": 305645.5,
+   "net_operating": 14145.05,
+   "net_investing": 0.0,
+   "net_financing": 41450.0,
+   "net_other": 40.0,
+   "net_transfers": 0.0,
+   "closing_liquid": 411791.55,
+   "money_in": 68202.03,
+   "money_out": 12566.98
   }
  },
  "F07": {
   "status": 200,
   "report_name": "Profitability Analysis",
   "keys": [
+   "basis",
    "period",
+   "report_contract",
    "report_name",
    "sections"
   ],
   "sections": [
    "by_site",
-   "cost_breakdown",
-   "insights",
+   "cost_families",
+   "monthly",
    "summary"
   ],
   "head": {
-   "total_income": 1150.0,
-   "net_govt_receipt": 970.0,
+   "recognised_revenue": 1000.0,
    "other_income": 150.0,
-   "supplier_bills": 83209.7,
-   "non_supplier_payments": 0,
-   "daily_kharch": 7.0,
-   "salary": 2500.19,
-   "interest": 3590.84,
-   "bg_charges": 0,
-   "other_expense": 21637.87,
-   "total_expense": 104847.57,
+   "total_income": 1150.0,
+   "non_interest_cost": 101256.73,
+   "interest_cost": 3590.84,
+   "total_cost": 104847.57,
    "gross_profit": -100256.73,
    "net_profit": -103697.57,
-   "gross_margin_pct": -10335.7,
-   "net_margin_pct": -9017.2
+   "gross_margin_pct": -10025.67,
+   "net_margin_pct": -9017.18,
+   "missing_history_count": 0,
+   "gross_margin": "-10025.67%",
+   "net_margin": "-9017.18%"
   }
  },
  "D05": {
   "status": 200,
-  "report_name": null,
+  "report_name": "Other Expenses",
   "keys": [
-   "cards",
-   "page",
-   "pages",
+   "basis",
+   "by_site",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections",
    "summary",
    "total"
   ],
-  "sections": [],
+  "sections": [
+   "by_family",
+   "by_site",
+   "filters_applied",
+   "missing_history",
+   "sources",
+   "summary"
+  ],
   "head": {
-   "total_amount": 17086.92,
-   "count": 51
+   "total_expense": 104847.57,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
+   "daily_kharch": 7.0,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
+   "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
+   "missing_history_count": 0,
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
   }
  },
  "E01": {
   "status": 200,
-  "report_name": "Expense Summary",
+  "report_name": "Total Expense Summary",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -248,9 +383,8 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_site",
    "filters_applied",
    "missing_history",
    "sources",
@@ -258,24 +392,30 @@
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
   }
  },
  "E03": {
   "status": 200,
-  "report_name": "Expense By Category",
+  "report_name": "Category Breakdown",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -284,9 +424,9 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_category",
+   "by_family",
+   "by_site",
    "filters_applied",
    "missing_history",
    "sources",
@@ -294,24 +434,30 @@
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
   }
  },
  "E04": {
   "status": 200,
-  "report_name": "Expense Monthly Trend",
+  "report_name": "Monthly Trend",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -320,34 +466,40 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_site",
    "filters_applied",
    "missing_history",
+   "monthly",
    "sources",
    "summary"
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
   }
  },
  "E05": {
   "status": 200,
-  "report_name": "Expense Cash Vs Accrual",
+  "report_name": "Cash vs Accrual Split",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -356,9 +508,11 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_site",
+   "cash_lines",
+   "cash_not_cost",
+   "family_bridge",
    "filters_applied",
    "missing_history",
    "sources",
@@ -366,24 +520,35 @@
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47,
+   "cash_for_costs": 7331.98,
+   "cost_minus_cash": 97515.59,
+   "cash_not_cost": 5235.0,
+   "total_money_out": 12566.98,
+   "noncash_cost": 15318.64
   }
  },
  "E06": {
   "status": 200,
-  "report_name": "Expense Top Expenses",
+  "report_name": "Top Expenses",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -392,34 +557,43 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_site",
    "filters_applied",
    "missing_history",
    "sources",
-   "summary"
+   "summary",
+   "top_expenses"
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47,
+   "top_amount": 104113.84,
+   "remaining_amount": 733.73,
+   "shown_count": 30
   }
  },
  "E07": {
   "status": 200,
-  "report_name": "Expense By Party",
+  "report_name": "Party-wise Expense",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -428,9 +602,9 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_party",
+   "by_site",
    "filters_applied",
    "missing_history",
    "sources",
@@ -438,24 +612,32 @@
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47,
+   "party_count": 11,
+   "unlinked_amount": 15546.84
   }
  },
  "E08": {
   "status": 200,
-  "report_name": "Expense Checking Status",
+  "report_name": "Verification Status",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -464,9 +646,9 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_site",
+   "by_status",
    "filters_applied",
    "missing_history",
    "sources",
@@ -474,26 +656,33 @@
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
-   "missing_history_count": 0,
+   "entry_count": 65,
+   "correction_amount": -825.25,
    "known_source_cost": 104847.57,
+   "missing_history_count": 0,
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47,
    "total_checked": 1171.1,
-   "total_unchecked": 103676.47
+   "total_unchecked": 103676.47,
+   "rejected_amount": 75.25
   }
  },
  "E09": {
   "status": 200,
-  "report_name": "Expense Daily",
+  "report_name": "Daily Report",
   "keys": [
    "basis",
    "by_site",
-   "data",
    "period",
    "report_contract",
    "report_name",
@@ -502,9 +691,9 @@
    "total"
   ],
   "sections": [
-   "breakdown",
-   "cash_bridge",
-   "cash_sources",
+   "by_family",
+   "by_site",
+   "daily",
    "filters_applied",
    "missing_history",
    "sources",
@@ -512,27 +701,63 @@
   ],
   "head": {
    "total_expense": 104847.57,
-   "supplier_bills_accrual": 83209.7,
-   "non_supplier_payments_cash": 0,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
    "daily_kharch": 7.0,
-   "salary_earned": 2500.19,
-   "direct_cost": 83209.7,
-   "overhead": 18047.03,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
    "interest": 3590.84,
+   "entry_count": 558,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
    "missing_history_count": 0,
-   "known_source_cost": 104847.57
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
   }
  },
  "L05": {
   "status": 200,
-  "report_name": null,
+  "report_name": "Expense Register",
   "keys": [
-   "category_totals",
-   "count",
-   "expenses",
+   "basis",
+   "by_site",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections",
+   "summary",
    "total"
   ],
-  "sections": [],
-  "head": {}
+  "sections": [
+   "by_family",
+   "by_site",
+   "filters_applied",
+   "missing_history",
+   "sources",
+   "summary"
+  ],
+  "head": {
+   "total_expense": 104847.57,
+   "supplier_bills": 83209.7,
+   "payments": 0.0,
+   "daily_kharch": 7.0,
+   "salary": 2500.19,
+   "wallet": 221.2,
+   "commission": 15308.64,
+   "bg_charges": 0.0,
+   "government": 10.0,
+   "fd_loss": 0.0,
+   "interest": 3590.84,
+   "entry_count": 65,
+   "correction_amount": -825.25,
+   "known_source_cost": 104847.57,
+   "missing_history_count": 0,
+   "checked_amount": 1171.1,
+   "unchecked_amount": 103676.47
+  }
  }
 }

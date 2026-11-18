@@ -9,7 +9,7 @@ W = {'date_from': '2026-04-01', 'date_to': '2026-11-17'}
 C = {'period': 'custom', 'from_date': '2026-04-01', 'to_date': '2026-11-17'}
 R = [('Q16', '/api/simple-reports/company/money-summary', W), ('Q17', '/api/simple-reports/company/gross-profit', W),
      ('Q18', '/api/simple-reports/company/net-profit', W), ('Q19', '/api/simple-reports/company/where-money-went', W),
-     ('Q20', '/api/simple-reports/company/cashflow', W), ('Q21', '/api/simple-reports/company/detailed-analysis', W),
+     ('Q20', '/api/simple-reports/company/cashflow', W), ('Q21', '/api/simple-reports/company/detailed-analysis', {**W, 'view': 'report'}),
      ('F01', '/api/reports/financial/summary', C), ('F05', '/api/reports/financial/expenses-analysis', C),
      ('F06', '/api/reports/financial/cash-flow', C), ('F07', '/api/reports/financial/profitability', C),
      ('D05', '/api/detailed-reports/total-expense', W), ('E01', '/api/expense-reports/summary', W),

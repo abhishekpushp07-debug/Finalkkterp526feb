@@ -58,6 +58,7 @@ const ExpenseFormPage = () => {
     if (!formData.category) { toast.error('Select a category'); return; }
     if (!formData.description) { toast.error('Enter a description'); return; }
     if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
+    if (!formData.is_cash && !formData.bank_account_id) { toast.error('Select a bank account'); return; }
     setLoading(true);
     try {
       if (isEdit) { await expenseAPI.updateExpense(id, formData); toast.success('Expense updated!'); }

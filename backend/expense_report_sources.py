@@ -7,6 +7,11 @@ from deps import db, get_payable_party_types
 from expense_interest_rows import interest_rows
 from payment_mirrors import CASH_MIRROR_MODULES as PAYMENT_MIRRORS
 
+# Exclusive cost families of E01, in display order.
+FAMILY = {"supplier_bills": "Supplier / contractor bills", "payments": "Independent payments", "daily_kharch": "Daily kharch",
+          "salary": "Salary (earned)", "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
+          "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)"}
+
 
 async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     end, _ = period_bounds(start, end)
@@ -22,7 +27,7 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     def row(doc, when, amount, family, source_type, category=None, source_id=None):
         return {"source_id": source_id or doc["id"], "source_type": source_type, "date": when,
             "site_id": doc.get("site_id"), "party_id": doc.get("party_id"),
-            "ref": doc.get("bill_no") or doc.get("payment_no") or doc.get("expense_no") or doc.get("reference", ""),
+            "ref": doc.get("bill_no") or doc.get("payment_no") or doc.get("expense_no") or doc.get("receipt_no") or doc.get("reference", ""),
             "amount": money(amount), "family": family, "category": category or doc.get("category") or family.replace("_", " ").title(),
             "checked_status": doc.get("checked_status", "unchecked")}
 
@@ -63,23 +68,24 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         {"$lte": [{"$ifNull": ["$entry_date", "$expense_date"]}, end]},
         {"$gte": [{"$ifNull": ["$entry_date", "$expense_date"]}, start or "0001-01-01"]}]}})
     for w in wallet:
-        r = row(w, w.get("entry_date") or w.get("expense_date"), w["amount"], "wallet", "wallet_expense")
+        r = {**row(w, w.get("entry_date") or w.get("expense_date"), w["amount"], "wallet", "wallet_expense"),
+             "ref": " · ".join(x for x in (w.get("paid_to"), w.get("purpose")) if x), "original_source_type": "wallet", "original_source_id": w.get("wallet_id")}
         rows.append(r)
         cash.append(r)
     _, commissions = await commission_components(user["company_id"], start, end, list(names))
     for c in commissions:
-        rows.append({**c, "source_id": c.get("deal_id"), "source_type": "p2_deal", "amount": c["commission_amount"],
+        rows.append({**c, "source_id": c.get("deal_id"), "source_type": "p2_deal", "amount": c["commission_amount"], "ref": c.get("deal_ref") or "",
             "family": "commission", "category": "P2 commission", "checked_status": "unchecked"})
     for b in await complete("bg_expenses", {**scope, "expense_date": date_query}):
         if b.get("source_expense_id") not in expense_ids and b.get("expense_id") not in expense_ids:
-            rows.append(row(b, b["expense_date"], b["amount"], "bg_charges", "bg", source_id=b.get("bg_id")))
+            rows.append({**row(b, b["expense_date"], b["amount"], "bg_charges", "bg", source_id=b.get("bg_id")), "ref": b.get("purpose") or ""})
     for g in await complete("govt_receipts", {**scope, "receipt_date": date_query}):
         amount = g.get("deduction_expense")
         if amount is None:
             amount = sum(g.get(k, 0) or 0 for k in ("tds_deduction", "gst_deduction", "other_deduction"))
         rows.append(row(g, g["receipt_date"], amount, "government", "receipt"))
     for f in await complete("fd_cash_movements", {**scope, "movement_date": date_query}):
-        rows.append(row(f, f["movement_date"], f.get("principal_loss", 0), "fd_loss", "fd", source_id=f.get("fd_id")))
+        rows.append({**row(f, f["movement_date"], f.get("principal_loss", 0), "fd_loss", "fd", source_id=f.get("fd_id")), "ref": f.get("fd_number") or ""})
     interest, unknown = await interest_rows(user, start, end, sites, daily)
     rows.extend(interest)
     missing.extend(unknown)

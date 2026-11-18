@@ -7,7 +7,7 @@ import asyncio
 from collections import defaultdict
 
 from bank_book_report import bank_book_report
-from deps import db
+from deps import db, get_payable_party_types
 from financial_report_common import period_bounds, report, scoped
 from supplier_settlement import money
 from wallet_report_views import wallet_view
@@ -15,11 +15,12 @@ from wallet_report_views import wallet_view
 GROUPS = {"operating": "Operating", "investing": "Investing (FD)", "financing": "Financing (loans)", "other": "Other / adjustments"}
 SALARY = {"salary", "salary_payout_reversal"}
 ADVANCE = {"staff_advance", "staff_advance_refund", "staff_advance_refund_reversal"}
-FIXED = {"govt_receipts": ("operating", "Government receipts", "in"), "other_income": ("operating", "Other income", "in"),
-         "p2_receipts": ("operating", "P2 collections", "in"), "loan_disbursements_v2": ("financing", "Loan drawdowns", "in"),
-         "fd_master": ("investing", "FD funded", "out"), "bill_withholding_remittances": ("operating", "TDS / tax deposited", "out"),
-         "bg_charges": ("operating", "BG charges", "out"), "expenses": ("operating", "Expenses (daily kharch)", "out"),
-         "salary_payments": ("operating", "Salary paid", "out")}
+# collection -> (group, purpose, direction, cost family the cash belongs to; None = not a cost family)
+FIXED = {"govt_receipts": ("operating", "Government receipts", "in", None), "other_income": ("operating", "Other income", "in", None),
+         "p2_receipts": ("operating", "P2 collections", "in", None), "loan_disbursements_v2": ("financing", "Loan drawdowns", "in", None),
+         "fd_master": ("investing", "FD funded", "out", None), "bill_withholding_remittances": ("operating", "TDS / tax deposited", "out", "supplier_bills"),
+         "bg_charges": ("operating", "BG charges", "out", "bg_charges"), "expenses": ("operating", "Expenses (daily kharch)", "out", "daily_kharch"),
+         "salary_payments": ("operating", "Salary paid", "out", "salary")}
 
 
 def payment_purpose(p):
@@ -37,6 +38,20 @@ def payment_purpose(p):
     return "operating", f"{(p.get('payment_type') or party or 'Other').replace('_', ' ').capitalize()} payments"
 
 
+def cost_family(p, payable):
+    """Which expense family a payment's cash settles (same rule as the expense population); None = not cost (advance)."""
+    module = p.get("source_module") or ""
+    if module in SALARY or p.get("payment_type") == "staff_salary":
+        return "salary"
+    if module in ADVANCE or p.get("payment_type") == "staff_advance":
+        return None
+    if p.get("source_expense_id"):
+        return "daily_kharch"
+    if p.get("party_type") in payable or p.get("cost_basis") == "liability_settlement":
+        return "supplier_bills"
+    return "payments"
+
+
 def loan_parts(doc):
     """Signed principal / interest of a loan payment (reversals and refunds are already negative)."""
     return money(doc.get("allocation_principal") or 0), money(doc.get("allocation_interest") or 0)
@@ -47,11 +62,11 @@ async def docs(collection, ids):
     return {d["id"]: d for d in await db[collection].find({"id": {"$in": ids}}, {"_id": 0}).to_list(None)} if ids else {}
 
 
-def flow(base, group, purpose, direction, amount):
-    return {**base, "group": group, "group_label": GROUPS[group], "purpose": purpose, "direction": direction, "amount": money(amount)}
+def flow(base, group, purpose, direction, amount, family=None):
+    return {**base, "group": group, "group_label": GROUPS[group], "purpose": purpose, "direction": direction, "amount": money(amount), "family": family}
 
 
-async def classify_bank(lines):
+async def classify_bank(lines, payable):
     pay = await docs("payments", [l["event_id"] for l in lines if l["collection"] == "payments"])
     loans = await docs("loan_payments_v2", [l["event_id"] for l in lines if l["collection"] == "loan_payments_v2"]
                        + [p.get("source_loan_payment_id") for p in pay.values()])
@@ -69,7 +84,7 @@ async def classify_bank(lines):
         if loan:
             principal, interest = loan_parts(loan)
             rest = money(-net_in - principal - interest)  # any unallocated cash stays visible, never dropped
-            out += [flow(base, "financing", "Loan principal repaid", "out", principal), flow(base, "financing", "Loan interest paid", "out", interest)]
+            out += [flow(base, "financing", "Loan principal repaid", "out", principal), flow(base, "financing", "Loan interest paid", "out", interest, "interest")]
             if rest:
                 out.append(flow(base, "financing", "Loan payment (unallocated)", "out", rest))
         elif col == "fd_cash_movements":
@@ -77,15 +92,16 @@ async def classify_bank(lines):
             interest = money(m.get("interest_received") or 0)
             out += [flow(base, "investing", "FD principal returned", "in", money(net_in - interest)), flow(base, "investing", "FD interest received", "in", interest)]
         elif col == "payments":
-            group, purpose = payment_purpose(pay.get(l["event_id"], {}))
-            out.append(flow(base, group, purpose, "out", -net_in))
+            p = pay.get(l["event_id"], {})
+            group, purpose = payment_purpose(p)
+            out.append(flow(base, group, purpose, "out", -net_in, cost_family(p, payable)))
         else:
-            group, purpose, direction = FIXED[col]
-            out.append(flow(base, group, purpose, direction, net_in if direction == "in" else -net_in))
+            group, purpose, direction, family = FIXED[col]
+            out.append(flow(base, group, purpose, direction, net_in if direction == "in" else -net_in, family))
     return [r for r in out if r["amount"]]
 
 
-async def classify_wallet(entries, names):
+async def classify_wallet(entries, names, payable):
     pay = await docs("payments", [e.get("source_payment_id") for e in entries])
     out = []
     for e in entries:
@@ -98,12 +114,13 @@ async def classify_wallet(entries, names):
         if e.get("transfer_id"):
             out.append({**flow(base, "other", "Wallet transfers", "in" if signed > 0 else "out", abs(signed)), "internal": True})
         elif kind.startswith("EXPENSE"):
-            out.append(flow(base, "operating", "Site & staff cash spend", "out", -signed))
+            out.append(flow(base, "operating", "Site & staff cash spend", "out", -signed, "wallet"))
         elif e.get("source_payment_id"):
-            group, purpose = payment_purpose(pay.get(e["source_payment_id"], {}))
-            out.append(flow(base, group, purpose, "out", -signed))
+            p = pay.get(e["source_payment_id"], {})
+            group, purpose = payment_purpose(p)
+            out.append(flow(base, group, purpose, "out", -signed, cost_family(p, payable)))
         elif e.get("source_module") == "expenses" or e.get("source_expense_id"):
-            out.append(flow(base, "operating", "Expenses (daily kharch)", "out", -signed))
+            out.append(flow(base, "operating", "Expenses (daily kharch)", "out", -signed, "daily_kharch"))
         elif kind == "P2_COLLECTION" or e.get("p2_deal_id"):
             out.append(flow(base, "operating", "P2 collections", "in", signed))
         elif e.get("source_receipt_id"):
@@ -117,13 +134,14 @@ async def classify_wallet(entries, names):
 async def custody(user, start=None, end=None, sites=None):
     end, _ = period_bounds(start, end)
     selected = scoped(user, sites).get("site_id", {}).get("$in", [])
-    book, cash = await asyncio.gather(bank_book_report(user["company_id"], None, start, end, site_ids=selected or None),
-                                      wallet_view("wallet-balances", user, {"site_ids": sites, "date_from": start, "date_to": end}))
+    book, cash, payable = await asyncio.gather(bank_book_report(user["company_id"], None, start, end, site_ids=selected or None),
+                                               wallet_view("wallet-balances", user, {"site_ids": sites, "date_from": start, "date_to": end}),
+                                               get_payable_party_types(user["company_id"]))
     wallets = cash["sections"]["breakdown"]
     names = {w["source_id"]: w["wallet_name"] for w in wallets}
     entry_ids = [x["entry_id"] for x in cash["sections"]["sources"]]
     entries = await db.roznamcha_entries.find({"company_id": user["company_id"], "id": {"$in": entry_ids}}, {"_id": 0}).to_list(None) if entry_ids else []
-    lines = await classify_bank(book["sections"]["entries"]) + await classify_wallet(entries, names)
+    lines = await classify_bank(book["sections"]["entries"], payable) + await classify_wallet(entries, names, payable)
     lines.sort(key=lambda r: (r["date"], r["account_type"], r["account"], r["purpose"]))
     accounts = [{"account_id": b["bank_id"], "account": b["bank"], "account_type": "Bank", "opening": b["opening"],
                  "opening_introduced": b["opening_introduced"], "closing": b["closing"]} for b in book["sections"]["by_bank"]]

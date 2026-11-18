@@ -178,40 +178,6 @@ const ReportsPage = () => {
     );
   };
 
-  const renderRegister = (items, dateField, amountField, extraCols = []) => {
-    if (!items?.length) return <div className="glass-card p-12 text-center"><p className="text-slate-500">No data for selected filters</p></div>;
-    return (
-      <div className="glass-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full table-glossy">
-            <thead>
-              <tr>
-                <th>Ref No</th>
-                <th>Date</th>
-                <th>Site</th>
-                {extraCols.map(c => <th key={c.key}>{c.label}</th>)}
-                <th className="text-right">Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item, idx) => (
-                <tr key={idx} className={item.checked_status === 'unchecked' ? 'unchecked-entry' : ''}>
-                  <td className="font-medium text-slate-800">{item.bill_no || item.payment_no || item.expense_no || item.challan_no || '-'}</td>
-                  <td>{formatDate(item[dateField])}</td>
-                  <td>{item.site_name || '-'}</td>
-                  {extraCols.map(c => <td key={c.key}>{c.render ? c.render(item) : (item[c.key] || '-')}</td>)}
-                  <td className="text-right font-medium">{formatCurrency(item[amountField])}</td>
-                  <td><span className={item.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{item.checked_status || '-'}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
-  };
-
   const renderPartyOutstanding = () => {
     if (!data?.data) return null;
     return (
@@ -290,29 +256,6 @@ const ReportsPage = () => {
     switch (activeReport) {
       case 'dues-summary': return renderDuesSummary();
       case 'site-profit': return renderSiteProfit();
-      case 'expense-register': return (
-        <div className="space-y-3">
-          <div className="glass-card p-3 flex justify-between items-center">
-            <span className="text-sm text-slate-500" data-testid="expense-register-count">{data.count} expenses</span>
-            <span className="text-lg font-bold text-yellow-600" data-testid="expense-register-total">Total: {formatCurrency(data.total ?? data.total_amount)}</span>
-          </div>
-          {data.category_totals && Object.keys(data.category_totals).length > 0 && (
-            <div className="glass-card p-4">
-              <h3 className="text-sm font-semibold text-slate-600 mb-3">By Category</h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {Object.entries(data.category_totals).map(([cat, total]) => (
-                  <div key={cat} className="p-2 bg-yellow-50 rounded-lg">
-                    <p className="text-xs text-slate-500 truncate">{cat}</p>
-                    <p className="font-bold text-slate-800">{formatCurrency(total)}</p>
-                    <p className="text-xs text-slate-400">{(data.expenses || []).filter(e => (e.category || 'Other') === cat).length} entries</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-          {renderRegister(data.expenses || data.data, 'expense_date', 'amount', [{ key: 'category', label: 'Category' }, { key: 'description', label: 'Description' }])}
-        </div>
-      );
       case 'party-outstanding': return renderPartyOutstanding();
       case 'checking-summary': return renderCheckingSummary();
       default: return null;
@@ -322,7 +265,7 @@ const ReportsPage = () => {
   const needsDateFilter = !['checking-summary'].includes(activeReport);
   const needsSiteFilter = !['checking-summary', 'bank-book', 'party-outstanding'].includes(activeReport);
   const needsPartyTypeFilter = ['dues-summary', 'party-outstanding', 'bill-register', 'payment-register'].includes(activeReport);
-  const canExport = ['bill-register', 'payment-register', 'challan-register', 'dues-summary', 'party-outstanding', 'site-profit'].includes(activeReport);
+  const canExport = ['bill-register', 'payment-register', 'challan-register', 'expense-register', 'dues-summary', 'party-outstanding', 'site-profit'].includes(activeReport);
 
   const handleExport = async () => {
     try {
