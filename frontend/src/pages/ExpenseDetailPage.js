@@ -9,7 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { toast } from 'sonner';
-import AttachmentManager from '../components/AttachmentManager';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const ExpenseDetailPage = () => {
@@ -192,12 +192,7 @@ const ExpenseDetailPage = () => {
       )}
 
       {/* Attachments */}
-      <AttachmentManager 
-        module="expenses" 
-        entityId={id} 
-        attachments={expense.attachments || []} 
-        onUpdate={loadExpense} 
-      />
+      <EntryDocuments module="expenses" entityId={id} onChange={loadExpense} />
 
       {/* Meta Info */}
       <div className="glass-card p-4 text-sm text-slate-500">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
 import {
@@ -130,13 +131,14 @@ const ExpenseReviewPage = () => {
                   <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">Paid To</th>
                   <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">Category</th>
                   <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500">Amount</th>
+                  <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500">Photos</th>
                   <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500">Status</th>
                   <th className="text-center py-3 px-3 text-xs font-semibold text-slate-500">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
-                  <tr><td colSpan={8} className="py-8 text-center text-slate-400">No expenses found</td></tr>
+                  <tr><td colSpan={9} className="py-8 text-center text-slate-400">No expenses found</td></tr>
                 ) : filtered.map((e, i) => (
                   <tr key={e.id} className={`border-b border-slate-100 hover:bg-slate-50 ${e.checked_status === 'unchecked' ? 'bg-amber-50/30' : ''}`} data-testid={`expense-row-${i}`}>
                     <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.expense_date)}</td>
@@ -145,6 +147,7 @@ const ExpenseReviewPage = () => {
                     <td className="py-2.5 px-3 text-slate-700">{e.paid_to}</td>
                     <td className="py-2.5 px-3"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{e.category}</span></td>
                     <td className="py-2.5 px-3 text-right font-semibold text-slate-900">{formatCurrency(e.amount)}</td>
+                    <td className="py-2.5 px-3 text-center"><AttachmentHeartBadge entityType="roznamcha_expense" entityId={e.id} count={(e.attachments || []).length} onChange={load} /></td>
                     <td className="py-2.5 px-3 text-center">
                       {e.checked_status === 'checked' && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Checked</span>}
                       {e.checked_status === 'unchecked' && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Unchecked</span>}

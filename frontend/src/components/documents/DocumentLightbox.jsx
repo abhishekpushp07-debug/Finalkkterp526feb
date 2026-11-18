@@ -1,0 +1,63 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronLeft, ChevronRight, Download, Loader2, RotateCw, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { toast } from 'sonner';
+import { documentUrl, downloadDocument } from '../../services/documentPipeline';
+import { downloadPrivateFile } from '../../services/privateFiles';
+
+const isPhoto = f => (f.kind ? f.kind === 'photo' : /\.(jpe?g|png|webp|gif)$/i.test(f.filename || ''));
+const when = iso => (iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '');
+
+const Tool = ({ label, onClick, children, testId }) => (
+  <button type="button" onClick={onClick} aria-label={label} title={label} data-testid={testId}
+    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25">{children}</button>
+);
+
+export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
+  const file = files[index];
+  const [src, setSrc] = useState(null);
+  const [zoom, setZoom] = useState(false);
+  const [turn, setTurn] = useState(0);
+  const move = useCallback(step => onIndex((index + step + files.length) % files.length), [index, files.length, onIndex]);
+  useEffect(() => {
+    setSrc(null); setZoom(false); setTurn(0);
+    let live = true;
+    documentUrl(ctx, file, 'original').then(u => live && setSrc(u)).catch(() => live && toast.error('File could not be opened'));
+    return () => { live = false; };
+  }, [ctx, file]);
+  useEffect(() => {
+    const key = e => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [move, onClose]);
+  const save = () => (file.legacy ? downloadPrivateFile(file) : downloadDocument(ctx, file).catch(() => toast.error('Download failed')));
+  const photo = isPhoto(file);
+  return createPortal(
+    <div className="fixed inset-0 z-[10050] flex flex-col bg-slate-950/95 backdrop-blur-sm" data-testid="document-lightbox" role="dialog" aria-modal="true">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold" data-testid="lightbox-file-name">{file.original_name || file.filename}</p>
+          <p className="truncate text-[11px] text-slate-300">{index + 1} / {files.length}{file.uploaded_by_name ? ` · ${file.uploaded_by_name}` : ''}{file.uploaded_at ? ` · ${when(file.uploaded_at)}` : ''}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {photo && <Tool label={zoom ? 'Fit to screen' : 'Zoom in'} onClick={() => setZoom(z => !z)} testId="lightbox-zoom-btn">{zoom ? <ZoomOut className="h-5 w-5" /> : <ZoomIn className="h-5 w-5" />}</Tool>}
+          {photo && <Tool label="Rotate" onClick={() => setTurn(t => (t + 90) % 360)} testId="lightbox-rotate-btn"><RotateCw className="h-5 w-5" /></Tool>}
+          <Tool label="Download original" onClick={save} testId="lightbox-download-btn"><Download className="h-5 w-5" /></Tool>
+          <Tool label="Close" onClick={onClose} testId="lightbox-close-btn"><X className="h-5 w-5" /></Tool>
+        </div>
+      </div>
+      <div className={`relative flex flex-1 items-center justify-center ${zoom ? 'overflow-auto' : 'overflow-hidden'} px-2 pb-4`}>
+        {!src && <Loader2 className="h-8 w-8 animate-spin text-white/70" />}
+        {src && photo && <img src={src} alt={file.original_name || 'Photo'} onClick={() => setZoom(z => !z)} data-testid="lightbox-image"
+          className={`select-none transition-transform duration-200 ${zoom ? 'max-w-none cursor-zoom-out' : 'max-h-full max-w-full cursor-zoom-in object-contain'}`}
+          style={{ transform: `rotate(${turn}deg)`, ...(zoom ? { width: '200%' } : {}) }} />}
+        {src && !photo && <iframe src={src} title={file.original_name || 'Document'} className="h-full w-full max-w-4xl rounded-lg bg-white" data-testid="lightbox-pdf" />}
+        {files.length > 1 && <>
+          <button type="button" onClick={() => move(-1)} aria-label="Previous" data-testid="lightbox-prev-btn" className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30"><ChevronLeft className="h-6 w-6" /></button>
+          <button type="button" onClick={() => move(1)} aria-label="Next" data-testid="lightbox-next-btn" className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30"><ChevronRight className="h-6 w-6" /></button>
+        </>}
+      </div>
+    </div>,
+    document.body,
+  );
+};

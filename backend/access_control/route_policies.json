@@ -6782,5 +6782,37 @@
     "feature": "work_programme",
     "action": "edit",
     "endpoint": "routers.work_programme.save_plan_monthly"
+  },
+  "GET /api/documents/status": {
+    "kind": "self",
+    "endpoint": "routers.documents.document_status"
+  },
+  "GET /api/documents/entries/{module}/{entity_id}": {
+    "kind": "self",
+    "endpoint": "routers.documents.list_documents"
+  },
+  "POST /api/documents/entries/{module}/{entity_id}/uploads": {
+    "kind": "self",
+    "endpoint": "routers.documents.start_upload"
+  },
+  "PUT /api/documents/uploads/{upload_id}/chunks/{index}": {
+    "kind": "self",
+    "endpoint": "routers.documents.put_chunk"
+  },
+  "POST /api/documents/uploads/{upload_id}/complete": {
+    "kind": "self",
+    "endpoint": "routers.documents.complete_upload"
+  },
+  "DELETE /api/documents/uploads/{upload_id}": {
+    "kind": "self",
+    "endpoint": "routers.documents.cancel_upload"
+  },
+  "GET /api/documents/files/{file_id}/{variant}": {
+    "kind": "self",
+    "endpoint": "routers.documents.file_content"
+  },
+  "DELETE /api/documents/entries/{module}/{entity_id}/files/{file_id}": {
+    "kind": "self",
+    "endpoint": "routers.documents.remove_document"
   }
 }

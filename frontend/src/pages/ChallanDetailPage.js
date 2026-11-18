@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
-import AttachmentManager from '../components/AttachmentManager';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
@@ -140,7 +140,7 @@ const ChallanDetailPage = () => {
       )}
 
       {challan.bill_ids?.length > 0 && <section className="space-y-3 border-y border-slate-200 py-4" data-testid="receipt-invoice-links"><h2 className="text-base font-semibold">Invoices against this receipt</h2><div className="flex flex-wrap gap-3">{challan.bill_ids.map((billId, index) => <Button key={billId} variant="outline" data-testid={`receipt-invoice-${index}`} onClick={() => navigate(`/bills/${billId}`)}>Invoice {index + 1}</Button>)}</div></section>}
-      <AttachmentManager module="challans" entityId={id} attachments={challan.attachments || []} onUpdate={loadChallan} />
+      <EntryDocuments module="challans" entityId={id} onChange={loadChallan} />
 
       <div className="glass-card p-4 text-sm text-slate-500">
         <p>Created: {formatDate(challan.created_at)} {challan.project_name && `| Project: ${challan.project_name}`}</p>

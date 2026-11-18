@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatDate } from '../services/api';
@@ -51,6 +52,7 @@ const RoznamchaLedgerPage = () => {
   const [showTransfer, setShowTransfer] = useState(false);
   const [showExpense, setShowExpense] = useState(false);
   const [transferForm, setTransferForm] = useState({ to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
+  const [expensePhotos, setExpensePhotos] = useState([]);
   const [expenseForm, setExpenseForm] = useState({
     amount: '', entry_date: new Date().toISOString().slice(0, 10), site_id: '',
     paid_to_name: '', linked_party_id: '', linked_party_type: '', category: '',
@@ -118,6 +120,12 @@ const RoznamchaLedgerPage = () => {
         remarks: expenseForm.remarks, bill_ref: expenseForm.bill_ref, challan_ref: expenseForm.challan_ref,
       });
       toast.success(res.data.message);
+      if (expensePhotos.length && res.data.expense_id) {
+        const sent = await uploadQueuedFiles('roznamcha_expenses', res.data.expense_id, expensePhotos);
+        if (sent.failed) toast.warning(`${sent.success} photos saved, ${sent.failed} failed — add them again from Expense Review`);
+        else toast.success(`${sent.success} photo${sent.success === 1 ? '' : 's'} attached`);
+      }
+      setExpensePhotos([]);
       setShowExpense(false);
       setExpenseForm({ amount: '', entry_date: new Date().toISOString().slice(0, 10), site_id: '', paid_to_name: '', linked_party_id: '', linked_party_type: '', category: '', purpose: '', payment_mode: 'cash', remarks: '', bill_ref: '', challan_ref: '' });
       load();
@@ -326,6 +334,7 @@ const RoznamchaLedgerPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Bill Ref</label><Input value={expenseForm.bill_ref} onChange={e => setExpenseForm(f => ({ ...f, bill_ref: e.target.value }))} placeholder="Optional" /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Challan Ref</label><Input value={expenseForm.challan_ref} onChange={e => setExpenseForm(f => ({ ...f, challan_ref: e.target.value }))} placeholder="Optional" /></div>
               </div>
+              <PreSubmitAttachments files={expensePhotos} setFiles={setExpensePhotos} />
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={() => setShowExpense(false)}>Cancel</Button>
                 <Button type="submit" className="bg-red-600 hover:bg-red-700" data-testid="submit-expense-btn">Record Expense</Button>

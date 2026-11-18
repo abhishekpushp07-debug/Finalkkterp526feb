@@ -12494,5 +12494,194 @@
     "owner": "ModuleRow",
     "line": 21,
     "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/documents/DocumentLightbox.jsx:Tool:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "Tool",
+    "line": 12,
+    "code": "onClick={onClick}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:Tool:f6ab22350b0f": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 43,
+    "code": "onClick={() => setZoom(z => !z)}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:Tool:4deee4336201": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 44,
+    "code": "onClick={() => setTurn(t => (t + 90) % 360)}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:Tool:66c8bf31338a": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 45,
+    "code": "onClick={save}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:Tool:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 46,
+    "code": "onClick={onClose}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:img:f6ab22350b0f": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 51,
+    "code": "onClick={() => setZoom(z => !z)}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:button:0514f3d7f60c": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 56,
+    "code": "onClick={() => move(-1)}"
+  },
+  "components/documents/DocumentLightbox.jsx:DocumentLightbox:button:dd666b0b89b7": {
+    "action": "local",
+    "file": "components/documents/DocumentLightbox.jsx",
+    "owner": "DocumentLightbox",
+    "line": 57,
+    "code": "onClick={() => move(1)}"
+  },
+  "components/documents/DocumentTile.jsx:DocumentTile:button:78341c85f834": {
+    "action": "local",
+    "file": "components/documents/DocumentTile.jsx",
+    "owner": "DocumentTile",
+    "line": 32,
+    "code": "onClick={() => onOpen(index)}"
+  },
+  "components/documents/DocumentTile.jsx:DocumentTile:button:dc33d84ae444": {
+    "action": "explicit",
+    "file": "components/documents/DocumentTile.jsx",
+    "owner": "DocumentTile",
+    "line": 43,
+    "code": "onClick={() => onRemove(file)}"
+  },
+  "components/documents/EntryDocuments.jsx:Picker:input:d50aeccbf54c": {
+    "action": "explicit",
+    "file": "components/documents/EntryDocuments.jsx",
+    "owner": "Picker",
+    "line": 14,
+    "code": "onChange={e => { onFiles(e.target.files); e.target.value = ''; }}"
+  },
+  "components/documents/EntryDocuments.jsx:Picker:button:a712ff5bf548": {
+    "action": "local",
+    "file": "components/documents/EntryDocuments.jsx",
+    "owner": "Picker",
+    "line": 16,
+    "code": "onClick={() => ref.current?.click()}"
+  },
+  "components/documents/EntryDocuments.jsx:EntryDocuments:AlertDialogAction:654f6ed304c7": {
+    "action": "explicit",
+    "file": "components/documents/EntryDocuments.jsx",
+    "owner": "EntryDocuments",
+    "line": 80,
+    "code": "onClick={() => { remove(confirm); setConfirm(null); }}"
+  },
+  "components/documents/UploadQueue.jsx:Row:button:0746caa0d4ec": {
+    "action": "local",
+    "file": "components/documents/UploadQueue.jsx",
+    "owner": "Row",
+    "line": 25,
+    "code": "onClick={() => onRetry(item)}"
+  },
+  "components/documents/UploadQueue.jsx:Row:button:64aa6890c3ea": {
+    "action": "local",
+    "file": "components/documents/UploadQueue.jsx",
+    "owner": "Row",
+    "line": 26,
+    "code": "onClick={() => onDismiss(item.key)}"
+  },
+  "components/PreSubmitAttachments.js:PreSubmitAttachments:button:1d343814a215": {
+    "action": "local",
+    "file": "components/PreSubmitAttachments.js",
+    "owner": "PreSubmitAttachments",
+    "line": 45,
+    "code": "onClick={() => cameraRef.current?.click()}"
+  },
+  "components/PreSubmitAttachments.js:PreSubmitAttachments:button:6ec57b61fb7a": {
+    "action": "local",
+    "file": "components/PreSubmitAttachments.js",
+    "owner": "PreSubmitAttachments",
+    "line": 50,
+    "code": "onClick={() => pickRef.current?.click()}"
+  },
+  "components/AttachmentHeartBadge.js:AttachmentHeartBadge:button:08f42510ba26": {
+    "action": "local",
+    "file": "components/AttachmentHeartBadge.js",
+    "owner": "AttachmentHeartBadge",
+    "line": 14,
+    "code": "onClick={e => { e.stopPropagation(); setOpen(true); }}"
+  },
+  "components/AttachmentHeartBadge.js:AttachmentHeartBadge:AttachmentViewer:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/AttachmentHeartBadge.js",
+    "owner": "AttachmentHeartBadge",
+    "line": 25,
+    "code": "onChange={onChange}"
+  },
+  "components/AttachmentHeartBadge.js:AttachmentViewer:div:d3e8ce9ff64f": {
+    "action": "local",
+    "file": "components/AttachmentHeartBadge.js",
+    "owner": "AttachmentViewer",
+    "line": 33,
+    "code": "onClick={e => { e.stopPropagation(); onClose(); }}"
+  },
+  "components/AttachmentHeartBadge.js:AttachmentViewer:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/AttachmentHeartBadge.js",
+    "owner": "AttachmentViewer",
+    "line": 35,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/AttachmentHeartBadge.js:AttachmentViewer:EntryDocuments:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/AttachmentHeartBadge.js",
+    "owner": "AttachmentViewer",
+    "line": 41,
+    "code": "onChange={onChange}"
+  },
+  "pages/BillDetailPage.js:BillDetailPage:EntryDocuments:9516ade55a9c": {
+    "action": "local",
+    "file": "pages/BillDetailPage.js",
+    "owner": "BillDetailPage",
+    "line": 133,
+    "code": "onChange={loadBill}"
+  },
+  "pages/ChallanDetailPage.js:ChallanDetailPage:EntryDocuments:d1fc9b11525d": {
+    "action": "local",
+    "file": "pages/ChallanDetailPage.js",
+    "owner": "ChallanDetailPage",
+    "line": 143,
+    "code": "onChange={loadChallan}"
+  },
+  "pages/PaymentDetailPage.js:PaymentDetailPage:EntryDocuments:539c291f4fa8": {
+    "action": "local",
+    "file": "pages/PaymentDetailPage.js",
+    "owner": "PaymentDetailPage",
+    "line": 206,
+    "code": "onChange={loadPayment}"
+  },
+  "pages/ExpenseDetailPage.js:ExpenseDetailPage:EntryDocuments:b2baf5ea5afd": {
+    "action": "local",
+    "file": "pages/ExpenseDetailPage.js",
+    "owner": "ExpenseDetailPage",
+    "line": 195,
+    "code": "onChange={loadExpense}"
+  },
+  "pages/RoznamchaExpenseReviewPage.js:ExpenseReviewPage:AttachmentHeartBadge:439a67d55758": {
+    "action": "local",
+    "file": "pages/RoznamchaExpenseReviewPage.js",
+    "owner": "ExpenseReviewPage",
+    "line": 150,
+    "code": "onChange={load}"
   }
 }

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
-import AttachmentManager from '../components/AttachmentManager';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { BillLineItems } from '../components/BillLineItems';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
@@ -130,7 +130,7 @@ const BillDetailPage = () => {
       {bill.remarks && (
         <div className="glass-card p-6"><h3 className="text-sm font-semibold text-slate-500 uppercase mb-2">Remarks</h3><p className="text-slate-700 break-all" data-testid="bill-remarks">{bill.remarks}</p></div>
       )}
-      <AttachmentManager module="bills" entityId={id} attachments={bill.attachments || []} onUpdate={loadBill} />
+      <EntryDocuments module="bills" entityId={id} onChange={loadBill} />
       {isSettlementParty(bill.party_type) && <>
         <BillLiabilityPanel bill={bill} onUpdated={loadBill} />
         <SupplierSettlementPanel partyId={bill.party_id} siteId={bill.site_id} />

@@ -468,6 +468,8 @@ from routers.lender_statements import router as lender_statements_router
 app.include_router(lender_statements_router)
 from routers.site_trace import router as site_trace_router
 app.include_router(site_trace_router)
+from routers.documents import router as documents_router
+app.include_router(documents_router)
 
 from routers.work_programme import router as wp_router
 app.include_router(wp_router)

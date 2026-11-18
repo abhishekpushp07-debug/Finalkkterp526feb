@@ -1,214 +1,79 @@
-import React, { useRef, useState } from 'react';
-import { Camera, X, Image as ImageIcon, Loader2, AlertCircle } from 'lucide-react';
-import { Button } from './ui/button';
+import React, { useEffect, useRef, useState } from 'react';
+import { Camera, FileText, ImagePlus, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { ACCEPT, RAW_LIMIT, uploadDocument } from '../services/documentPipeline';
 
-const MAX_FILES = 5;
-const MAX_SIZE_MB = 5;
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+const MAX_FILES = 10;
 
-// Compress image client-side to keep uploads fast
-const compressImage = (file, maxWidth = 1200, quality = 0.7) => {
-  return new Promise((resolve) => {
-    if (!file.type.startsWith('image/') || file.type === 'image/gif') {
-      resolve(file);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new window.Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, maxWidth / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob((blob) => {
-          resolve(blob ? new window.File([blob], file.name, { type: 'image/jpeg' }) : file);
-        }, 'image/jpeg', quality);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-};
-
-/**
- * Pre-submit attachment picker. Selected files are held in state (not uploaded).
- * Parent calls `getFiles()` after entity creation to get files for upload.
- *
- * Props:
- *   files: File[] state from parent
- *   setFiles: setter
- */
+/** Photos picked while filling a form; they are uploaded through the document pipeline right after the entry is saved. */
 const PreSubmitAttachments = ({ files = [], setFiles }) => {
-  const inputRef = useRef(null);
+  const cameraRef = useRef(null);
+  const pickRef = useRef(null);
   const [previews, setPreviews] = useState([]);
+  useEffect(() => {
+    const next = files.map(f => ({ name: f.name, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null }));
+    setPreviews(next);
+    return () => next.forEach(p => p.url && URL.revokeObjectURL(p.url));
+  }, [files]);
 
-  const handleSelect = async (e) => {
-    const selected = Array.from(e.target.files || []);
-    if (!selected.length) return;
-
-    const remaining = MAX_FILES - files.length;
-    if (remaining <= 0) {
-      toast.error(`Maximum ${MAX_FILES} files allowed`);
-      return;
-    }
-
-    const toAdd = selected.slice(0, remaining);
-    const validFiles = [];
-
-    for (const file of toAdd) {
-      if (!ALLOWED_TYPES.includes(file.type)) {
-        toast.error(`${file.name}: Only images and PDFs allowed`);
-        continue;
-      }
-      if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-        toast.error(`${file.name}: Max ${MAX_SIZE_MB}MB`);
-        continue;
-      }
-      const compressed = await compressImage(file);
-      validFiles.push(compressed);
-
-      // Generate preview for images
-      if (compressed.type.startsWith('image/')) {
-        const url = URL.createObjectURL(compressed);
-        setPreviews(prev => [...prev, { name: compressed.name, url }]);
-      } else {
-        setPreviews(prev => [...prev, { name: compressed.name, url: null }]);
-      }
-    }
-
-    if (validFiles.length) {
-      setFiles(prev => [...prev, ...validFiles]);
-    }
-    if (inputRef.current) inputRef.current.value = '';
+  const handleSelect = e => {
+    const picked = Array.from(e.target.files || []);
+    e.target.value = '';
+    const room = MAX_FILES - files.length;
+    if (room <= 0) { toast.error(`Maximum ${MAX_FILES} files per entry from this form`); return; }
+    const valid = picked.slice(0, room).filter(file => {
+      const ok = file.type.startsWith('image/') || file.type === 'application/pdf' || /\.(pdf|heic|heif)$/i.test(file.name);
+      if (!ok) toast.error(`${file.name}: only photos and PDF files`);
+      else if (file.size > RAW_LIMIT) toast.error(`${file.name}: file is too large`);
+      return ok && file.size <= RAW_LIMIT;
+    });
+    if (valid.length) setFiles(prev => [...prev, ...valid]);
   };
-
-  const removeFile = (index) => {
-    const p = previews[index];
-    if (p?.url) URL.revokeObjectURL(p.url);
-    setFiles(prev => prev.filter((_, i) => i !== index));
-    setPreviews(prev => prev.filter((_, i) => i !== index));
-  };
+  const removeFile = index => setFiles(prev => prev.filter((_, i) => i !== index));
 
   return (
-    <div className="glass-card p-5" data-testid="pre-submit-attachments">
-      <div className="flex items-center justify-between mb-3">
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.05)]" data-testid="pre-submit-attachments">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Camera className="w-5 h-5 text-slate-600" />
-          <h3 className="text-base font-semibold text-slate-800">
-            Photos & Attachments
-          </h3>
-          {files.length > 0 && (
-            <span className="text-xs font-medium bg-teal-100 text-teal-700 px-2 py-0.5 rounded-full">
-              {files.length}/{MAX_FILES}
-            </span>
-          )}
+          <Camera className="h-5 w-5 text-teal-700" />
+          <h3 className="text-base font-semibold text-slate-800">Photos &amp; documents</h3>
+          {files.length > 0 && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-700">{files.length}/{MAX_FILES}</span>}
         </div>
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept="image/*,.pdf"
-          className="hidden"
-          onChange={handleSelect}
-          data-testid="attachment-file-input"
-        />
-        {files.length < MAX_FILES && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => inputRef.current?.click()}
-            data-testid="add-photos-btn"
-          >
-            <Camera className="w-4 h-4 mr-2" />
-            Add Photos
-          </Button>
-        )}
+        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleSelect} data-testid="attachment-camera-input" />
+        <input ref={pickRef} type="file" multiple accept={ACCEPT} className="hidden" onChange={handleSelect} data-testid="attachment-file-input" />
+        {files.length < MAX_FILES && <div className="flex gap-2">
+          <button type="button" onClick={() => cameraRef.current?.click()} data-testid="add-camera-photo-btn" className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2 text-xs font-bold text-white"><Camera className="h-3.5 w-3.5" />Take photo</button>
+          <button type="button" onClick={() => pickRef.current?.click()} data-testid="add-photos-btn" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-teal-50"><ImagePlus className="h-3.5 w-3.5" />Add files</button>
+        </div>}
       </div>
-
       {files.length === 0 ? (
-        <div
-          className="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center cursor-pointer hover:border-teal-300 hover:bg-teal-50/30 transition-colors"
-          onClick={() => inputRef.current?.click()}
-          data-testid="attachment-dropzone"
-        >
-          <ImageIcon className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="text-sm text-slate-400">Tap to add photos or documents</p>
-          <p className="text-xs text-slate-300 mt-1">Max {MAX_FILES} files, {MAX_SIZE_MB}MB each</p>
-        </div>
+        <button type="button" onClick={() => pickRef.current?.click()} data-testid="attachment-dropzone" className="w-full rounded-xl border-2 border-dashed border-slate-200 p-6 text-center transition-colors hover:border-teal-300 hover:bg-teal-50/30">
+          <ImagePlus className="mx-auto mb-2 h-8 w-8 text-slate-300" />
+          <p className="text-sm text-slate-500">Tap to add the bill / challan photo</p>
+          <p className="mt-1 text-xs text-slate-400">Big phone photos are made light automatically · PDF up to 15 MB</p>
+        </button>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {previews.map((p, i) => (
-            <div key={i} className="relative group aspect-square rounded-xl overflow-hidden bg-slate-100 border border-slate-200" data-testid={`preview-${i}`}>
-              {p.url ? (
-                <img src={p.url} alt={p.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-2">
-                  <AlertCircle className="w-6 h-6 text-slate-400 mb-1" />
-                  <span className="text-xs text-slate-400 text-center truncate w-full">{p.name}</span>
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={() => removeFile(i)}
-                className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity"
-                data-testid={`remove-preview-${i}`}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+            <div key={`${p.name}-${i}`} className="relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100" data-testid={`preview-${i}`}>
+              {p.url ? <img src={p.url} alt={p.name} className="h-full w-full object-cover" /> : <div className="flex h-full w-full flex-col items-center justify-center p-2"><FileText className="mb-1 h-6 w-6 text-rose-500" /><span className="w-full truncate text-center text-xs text-slate-500">{p.name}</span></div>}
+              <button type="button" onClick={() => removeFile(i)} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-white opacity-90 hover:opacity-100" data-testid={`remove-preview-${i}`}><X className="h-3.5 w-3.5" /></button>
             </div>
           ))}
-
-          {files.length < MAX_FILES && (
-            <div
-              className="aspect-square rounded-xl border-2 border-dashed border-slate-200 flex items-center justify-center cursor-pointer hover:border-teal-300 hover:bg-teal-50/30 transition-colors"
-              onClick={() => inputRef.current?.click()}
-            >
-              <Camera className="w-6 h-6 text-slate-300" />
-            </div>
-          )}
         </div>
       )}
-
-      {files.length > 0 && (
-        <p className="text-xs text-slate-400 mt-3 flex items-center gap-1">
-          <AlertCircle className="w-3 h-3" />
-          Photos will be uploaded after submit
-        </p>
-      )}
+      {files.length > 0 && <p className="mt-3 text-xs text-slate-500">Photos are saved to the entry right after you submit.</p>}
     </div>
   );
 };
 
-/**
- * Upload queued files to an entity after creation.
- * Returns { success: number, failed: number }
- */
+/** Upload queued files to an entry after it is created. Returns { success, failed }. */
 export const uploadQueuedFiles = async (module, entityId, files, onProgress) => {
   let success = 0;
   let failed = 0;
-  const API = process.env.REACT_APP_BACKEND_URL;
-  const token = localStorage.getItem('token');
-
-  for (let i = 0; i < files.length; i++) {
+  for (let i = 0; i < files.length; i += 1) {
     if (onProgress) onProgress(i + 1, files.length);
-    try {
-      const fd = new FormData();
-      fd.append('file', files[i]);
-      const response = await fetch(`${API}/api/${module}/${entityId}/attachments`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-        body: fd,
-      });
-      if (!response.ok) throw new Error('Attachment upload failed');
-      success++;
-    } catch {
-      failed++;
-    }
+    try { await uploadDocument({ module, entityId, file: files[i] }); success += 1; } catch { failed += 1; }
   }
   return { success, failed };
 };

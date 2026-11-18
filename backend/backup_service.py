@@ -17,7 +17,8 @@ import backup_store as store
 from deps import raw_db
 
 IST = ZoneInfo("Asia/Kolkata")
-NEVER_COPIED = {"business_locks", "backup_records", "backup_runs", "backup_logs", "company_reset_attempts", "lender_statements"}
+NEVER_COPIED = {"business_locks", "backup_records", "backup_runs", "backup_logs", "company_reset_attempts", "lender_statements",
+                "upload_sessions", "upload_chunks"}
 KEPT_ON_RESTORE = {"companies", "users", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "permissions",
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
                    "business_read_versions", "report_versions"}

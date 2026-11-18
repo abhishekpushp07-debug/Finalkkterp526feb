@@ -10,9 +10,7 @@ _lock = asyncio.Lock()
 
 
 def storage_url():
-    url = os.environ.get("INTEGRATION_PROXY_URL", "").strip()
-    if not url:
-        raise HTTPException(503, "Document storage is not configured")
+    url = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
     return url.rstrip("/") + "/objstore/api/v1/storage"
 
 

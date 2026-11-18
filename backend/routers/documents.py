@@ -1,0 +1,239 @@
+"""Entry photos and documents: resumable chunked upload, private viewing, safe removal."""
+import asyncio
+import hashlib
+import uuid
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+from urllib.parse import quote
+
+from bson import Binary
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, Field
+from pymongo import ReturnDocument
+
+from deps import db, get_current_user, raw_db
+from documents.drivers import ALLOWED_TYPES, MAX_BYTES, active_name, driver
+from documents.images import preview, sniff
+from documents.service import (CHUNK_BYTES, MODULES, PER_ENTRY, can, files_of, load_entity, locked_for,
+                               storage_status, thumbs)
+
+router = APIRouter(prefix="/api/documents", tags=["Documents"])
+
+
+class UploadStart(BaseModel):
+    file_name: str = Field(min_length=1, max_length=200)
+    size: int = Field(gt=0)
+    content_type: str
+    sha256: Optional[str] = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+@router.on_event("startup")
+async def document_indexes():
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("id", 1)], name="docs_identity")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("module", 1), ("entity_id", 1)], name="docs_entity")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("sha256", 1)], name="docs_fingerprint")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("uploaded_at", -1)], name="docs_recent")
+    await raw_db.upload_sessions.create_index([("id", 1)], unique=True, name="upload_session_id")
+    await raw_db.upload_sessions.create_index([("expires_at", 1)], expireAfterSeconds=0, name="upload_session_ttl")
+    await raw_db.upload_chunks.create_index([("upload_id", 1), ("index", 1)], name="upload_chunk_order")
+    await raw_db.upload_chunks.create_index([("expires_at", 1)], expireAfterSeconds=0, name="upload_chunk_ttl")
+
+
+@router.get("/status")
+async def document_status(user: dict = Depends(get_current_user)):
+    return await storage_status()
+
+
+@router.get("/entries/{module}/{entity_id}")
+async def list_documents(module: str, entity_id: str, user: dict = Depends(get_current_user)):
+    entity = await load_entity(module, entity_id, user, "view")
+    files = files_of(entity)
+    legacy = [{"filename": a, "original_name": a, "legacy": True} if isinstance(a, str) else {**a, "legacy": True}
+              for a in entity.get("attachments") or [] if not (isinstance(a, dict) and a.get("id"))]
+    storage = await storage_status()
+    locked = locked_for(entity, user)
+    return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy),
+            "checked": entity.get("checked_status") == "checked", "locked": locked,
+            "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY,
+            "can_remove": can(user, module, "remove") and not locked,
+            "lock_note": "This entry is checked. Only the owner can remove its photos." if locked else None,
+            "storage": storage}
+
+
+@router.post("/entries/{module}/{entity_id}/uploads")
+async def start_upload(module: str, entity_id: str, body: UploadStart, user: dict = Depends(get_current_user)):
+    if not (await storage_status())["ready"]:
+        raise HTTPException(503, "Photo storage is not set up yet")
+    entity = await load_entity(module, entity_id, user, "add")
+    if body.content_type not in ALLOWED_TYPES:
+        raise HTTPException(400, "Only photos (JPG, PNG, WebP, GIF) and PDF files can be attached")
+    if body.size > MAX_BYTES:
+        raise HTTPException(413, f"Each file can be at most {MAX_BYTES // (1024 * 1024)} MB")
+    files = files_of(entity)
+    if body.sha256:
+        same = next((f for f in files if f.get("sha256") == body.sha256), None)
+        if same:
+            return {"duplicate": True, "file": same}
+    if len(files) >= PER_ENTRY:
+        raise HTTPException(409, f"An entry can hold at most {PER_ENTRY} files")
+    session = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "user_id": user["id"], "module": module,
+               "entity_id": entity_id, "file_name": body.file_name.strip()[:200], "size": body.size,
+               "sha256": body.sha256, "chunk_size": CHUNK_BYTES, "total_chunks": -(-body.size // CHUNK_BYTES),
+               "status": "open", "created_at": now().isoformat(), "expires_at": now() + timedelta(hours=24)}
+    await raw_db.upload_sessions.insert_one(dict(session))
+    return {"duplicate": False, "upload_id": session["id"], "chunk_size": CHUNK_BYTES, "total_chunks": session["total_chunks"]}
+
+
+async def own_session(upload_id, user, **extra):
+    session = await raw_db.upload_sessions.find_one({"id": upload_id, "company_id": user["company_id"], "user_id": user["id"], **extra}, {"_id": 0})
+    if not session:
+        raise HTTPException(404, "Upload not found or expired — please add the file again")
+    return session
+
+
+@router.put("/uploads/{upload_id}/chunks/{index}")
+async def put_chunk(upload_id: str, index: int, request: Request, user: dict = Depends(get_current_user)):
+    session = await own_session(upload_id, user)
+    if session["status"] != "open":
+        raise HTTPException(409, "This upload is already finishing")
+    total, size = session["total_chunks"], session["chunk_size"]
+    if not 0 <= index < total:
+        raise HTTPException(400, "Unknown file part")
+    data = await request.body()
+    expected = size if index < total - 1 else session["size"] - size * (total - 1)
+    if len(data) != expected:
+        raise HTTPException(400, "File part arrived incomplete — retrying")
+    await raw_db.upload_chunks.update_one({"_id": f"{upload_id}:{index}"}, {"$set": {
+        "upload_id": upload_id, "index": index, "data": Binary(data), "expires_at": session["expires_at"]}}, upsert=True)
+    await raw_db.upload_sessions.update_one({"id": upload_id}, {"$addToSet": {"received": index}})
+    return {"received": index, "total": total}
+
+
+async def assemble(session):
+    chunks = await raw_db.upload_chunks.find({"upload_id": session["id"]}).sort("index", 1).to_list(session["total_chunks"] + 1)
+    if [c["index"] for c in chunks] != list(range(session["total_chunks"])):
+        raise HTTPException(400, "Some parts of the file are missing — please retry")
+    data = b"".join(bytes(c["data"]) for c in chunks)
+    if len(data) != session["size"]:
+        raise HTTPException(400, "File size does not match — please retry")
+    return data
+
+
+async def store(user, session, data, sha256):
+    content_type, ext = sniff(data)
+    photo = content_type.startswith("image/")
+    thumb, width, height = await asyncio.to_thread(preview, data) if photo else (None, None, None)
+    file_id, stamp, name = str(uuid.uuid4()), now(), active_name()
+    base = f"sitepe/{user['company_id']}/{session['module']}/{stamp:%Y/%m}/{file_id}"
+    storage = driver(name)
+    path = await storage.put(f"{base}.{ext}", data, content_type)
+    thumb_path = await storage.put(f"{base}_t.webp", thumb, "image/webp") if thumb else None
+    original = session["file_name"]
+    if not original.lower().endswith(f".{ext}") and not (ext == "jpg" and original.lower().endswith(".jpeg")):
+        original = f"{original.rsplit('.', 1)[0]}.{ext}"
+    ref = {"id": file_id, "filename": f"{file_id}.{ext}", "original_name": original, "kind": "photo" if photo else "pdf",
+           "content_type": content_type, "size": len(data), "sha256": sha256, "has_thumb": bool(thumb),
+           "width": width, "height": height, "path": f"/uploads/{user['company_id']}/{file_id}.{ext}",
+           "uploaded_by": user["id"], "uploaded_by_name": user.get("name"), "uploaded_at": stamp.isoformat()}
+    await db.uploaded_files.insert_one({**ref, "company_id": user["company_id"], "module": session["module"],
+                                        "entity_id": session["entity_id"], "driver": name, "storage_path": path,
+                                        "thumb_path": thumb_path, "is_deleted": False})
+    return ref
+
+
+@router.post("/uploads/{upload_id}/complete")
+async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)):
+    session = await raw_db.upload_sessions.find_one_and_update(
+        {"id": upload_id, "company_id": user["company_id"], "user_id": user["id"], "status": "open"},
+        {"$set": {"status": "finishing"}}, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
+    if not session:
+        done = await own_session(upload_id, user)
+        if done.get("result"):
+            return done["result"]
+        raise HTTPException(409, "This upload is already finishing")
+    try:
+        entity = await load_entity(session["module"], session["entity_id"], user, "add")
+        data = await assemble(session)
+        sha256 = hashlib.sha256(data).hexdigest()
+        if session.get("sha256") and session["sha256"] != sha256:
+            raise HTTPException(400, "File changed during upload — please retry")
+        same = next((f for f in files_of(entity) if f.get("sha256") == sha256), None)
+        if same:
+            result = {"duplicate": True, "file": same}
+        else:
+            ref = await store(user, session, data, sha256)
+            collection = MODULES[session["module"]][0]
+            pushed = await db[collection].update_one(
+                {"id": session["entity_id"], "company_id": user["company_id"], f"attachments.{PER_ENTRY - 1}": {"$exists": False}},
+                {"$push": {"attachments": ref}})
+            if not pushed.matched_count:
+                await db.uploaded_files.update_one({"id": ref["id"], "company_id": user["company_id"]}, {"$set": {"is_deleted": True}})
+                raise HTTPException(409, f"An entry can hold at most {PER_ENTRY} files")
+            result = {"duplicate": False, "file": ref}
+    except Exception:
+        await raw_db.upload_sessions.update_one({"id": upload_id, "status": "finishing"}, {"$set": {"status": "open"}})
+        raise
+    await raw_db.upload_sessions.update_one({"id": upload_id}, {"$set": {"status": "done", "result": result}})
+    await raw_db.upload_chunks.delete_many({"upload_id": upload_id})
+    return result
+
+
+@router.delete("/uploads/{upload_id}")
+async def cancel_upload(upload_id: str, user: dict = Depends(get_current_user)):
+    await own_session(upload_id, user)
+    await raw_db.upload_sessions.update_one({"id": upload_id, "status": "open"}, {"$set": {"status": "cancelled"}})
+    # Staging parts are temporary copies of a file that was never attached.
+    await raw_db.upload_chunks.delete_many({"upload_id": upload_id})
+    return {"message": "Upload cancelled"}
+
+
+def disposition(kind, name):
+    safe = "".join(ch if ch.isascii() and ch not in '"\\' else "_" for ch in name)
+    return f"{kind}; filename=\"{safe}\"; filename*=UTF-8''{quote(name)}"
+
+
+@router.get("/files/{file_id}/{variant}")
+async def file_content(file_id: str, variant: str, module: str, entity_id: str, request: Request,
+                       download: bool = False, user: dict = Depends(get_current_user)):
+    if variant not in ("thumb", "original"):
+        raise HTTPException(400, "Unknown file view")
+    entity = await load_entity(module, entity_id, user, "view")
+    if not any(f["id"] == file_id for f in files_of(entity)):
+        raise HTTPException(404, "File not found on this entry")
+    meta = await raw_db.uploaded_files.find_one({"id": file_id, "company_id": user["company_id"], "is_deleted": {"$ne": True}}, {"_id": 0})
+    if not meta:
+        raise HTTPException(404, "File not found")
+    thumb = variant == "thumb" and meta.get("thumb_path")
+    path = meta["thumb_path"] if thumb else meta["storage_path"]
+    etag = f'"{meta["sha256"][:32]}-{"t" if thumb else "o"}"'
+    headers = {"Cache-Control": "private, max-age=86400, immutable", "ETag": etag, "X-Content-Type-Options": "nosniff"}
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    data = thumbs.get(path) if thumb else None
+    if data is None:
+        data = await driver(meta["driver"]).get(path)
+        if thumb:
+            thumbs.put(path, data)
+    headers["Content-Disposition"] = disposition("attachment" if download else "inline", meta["original_name"])
+    return Response(data, media_type="image/webp" if thumb else meta["content_type"], headers=headers)
+
+
+@router.delete("/entries/{module}/{entity_id}/files/{file_id}")
+async def remove_document(module: str, entity_id: str, file_id: str, user: dict = Depends(get_current_user)):
+    entity = await load_entity(module, entity_id, user, "remove")
+    if locked_for(entity, user):
+        raise HTTPException(403, "This entry is checked. Only the owner can remove its photos.")
+    if not any(f["id"] == file_id for f in files_of(entity)):
+        raise HTTPException(404, "File not found on this entry")
+    cid = user["company_id"]
+    await db[MODULES[module][0]].update_one({"id": entity_id, "company_id": cid}, {"$pull": {"attachments": {"id": file_id}}})
+    shared = module == "challans" and await raw_db.bills.count_documents({"company_id": cid, "attachments.id": file_id}, limit=1)
+    if not shared:
+        # Soft delete: the stored object is kept so a backup restore can bring the photo back.
+        await db.uploaded_files.update_one({"id": file_id, "company_id": cid, "entity_id": entity_id}, {"$set": {
+            "is_deleted": True, "deleted_at": now().isoformat(), "deleted_by": user["id"], "deleted_by_name": user.get("name")}})
+    return {"message": "Photo removed"}

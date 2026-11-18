@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
-import AttachmentManager from '../components/AttachmentManager';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
@@ -203,12 +203,7 @@ const PaymentDetailPage = () => {
 
       {/* Attachments */}
       {isSettlementParty(payment.party_type) && <SupplierSettlementPanel key={payment.reversal_id || 'live'} partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
-      <AttachmentManager 
-        module="payments" 
-        entityId={id} 
-        attachments={payment.attachments || []} 
-        onUpdate={loadPayment} 
-      />
+      <EntryDocuments module="payments" entityId={id} onChange={loadPayment} />
 
       {/* Meta Info */}
       <div className="glass-card p-4 text-sm text-slate-500">
