@@ -57,7 +57,13 @@ async def analysis_report(user, date_from=None, date_to=None, site_ids=None, inc
     cards = [{"no": k.get("no"), "group": k.get("group"), "label": k.get("label"), "value": k.get("value"), "type": k.get("type")} for k in insights["kpis"]]
     sites = [{"site": r["site_name"], "source_id": r["site_id"], "source_type": None, "revenue": r["effective_revenue"], "other_income": r["income_from_source"],
               "bills": r["total_bill_value"], "payments": r["non_supplier_cost"], "other_cost": r["other_cost"], "total_expense": r["total_expense"],
-              "status_value": r["status_value"], "status": "Break-even" if not r["status_value"] else r["status_label"]} for r in insights["site_table"]]
+              "transfers": r.get("transfer_net_effect", 0.0), "status_value": r["status_value"],
+              "status": "Break-even" if not r["status_value"] else r["status_label"]} for r in insights["site_table"]]
+    company_level = money(comp["interest"] + comp["salary_company_level"] + comp["fd_loss"])
+    if company_level:  # kharcha that sits on no site: loan interest, unallocated salary, FD loss
+        sites.append({"site": "Company level (interest, unallocated salary, FD loss)", "source_id": None, "source_type": None, "revenue": 0.0,
+                      "other_income": 0.0, "bills": 0.0, "payments": 0.0, "other_cost": company_level, "total_expense": company_level,
+                      "transfers": 0.0, "status_value": -company_level, "status": "Deficit"})
     return report("Detailed Company Analysis", start, end, summary,
                   basis="Owner's rule everywhere: kharcha = what was raised / earned (bills, earned salary, earned interest), never what was paid; "
                   "advances count until adjusted; govt income = gross − retention, deductions are kharcha that day, retention / refund is income when it comes. "

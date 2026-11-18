@@ -403,284 +403,69 @@ async def project_cost(project_id: str = None, period: str = "fy", from_date: st
     }
 
 
+def _window(period=None, from_date=None, to_date=None):
+    """Typed dates win; otherwise the period preset (default financial year)."""
+    if from_date or to_date:
+        return from_date or None, to_date or None
+    sd, ed = get_date_range(period or "fy")
+    return sd.date().isoformat(), ed.date().isoformat()
+
+
+# ═══ Batch14 J28–J36 (owner rule; WP progress beside govt billing; see wp_progress_reports / wp_material_reports / project_activity_reports) ═══
+
 @router.get("/projects/progress-tracking")
-async def progress_tracking(user: dict = Depends(get_current_user)):
-    """Report 28: Project Progress Tracking"""
-    cid = user["company_id"]
-    projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    receipts = await db.govt_receipts.find({"company_id": cid}, {"_id": 0}).to_list(None)
-
-    progress = []
-    for p in projects:
-        wo = p.get("work_order_value", 0)
-        received = sum(r.get("gross_amount", 0) for r in receipts if r.get("project_id") == p["id"])
-        progress.append({"project": p["name"], "work_order": wo, "billed_to_govt": received, "completion_pct": _safe_div(received * 100, wo)})
-
-    return {
-        "report_name": "Project Progress Tracking",
-        "sections": {
-            "summary": {"total_projects": len(projects)},
-            "projects": sorted(progress, key=lambda x: x["completion_pct"], reverse=True),
-            "insights": [f"{len(projects)} projects tracked"]
-        }
-    }
+async def progress_tracking(to_date: str = None, user: dict = Depends(get_current_user)):
+    from wp_progress_reports import progress_tracking as build
+    return await build(user, None, to_date)
 
 
 @router.get("/projects/resource-utilization")
-async def resource_utilization(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 29: Resource Utilization — BOTH cash (payments) AND accrual (bills).
-    Flag: RESOURCE_UTILIZATION_BOTH_BASIS_V2
-    canonical: bills.grand_total (accrual) + payments.amount (cash)
-    """
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-
-    # CASH basis — payments by type
-    pmts = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    cash_labour  = sum(p.get("amount", 0) for p in pmts if p.get("payment_type") == "labour_payment")
-    cash_subcon  = sum(p.get("amount", 0) for p in pmts if p.get("payment_type") == "subcontractor_payment")
-    cash_supplier= sum(p.get("amount", 0) for p in pmts if p.get("payment_type") == "supplier_payment")
-    cash_total   = sum(p.get("amount", 0) for p in pmts)
-
-    # ACCRUAL basis — bills.grand_total (canonical), excluding site_transfer_bill
-    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    acc_labour   = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "labour_bill")
-    acc_subcon   = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "subcontractor_bill")
-    acc_supplier = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") == "supplier_bill")
-    acc_total    = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-
-    return {
-        "report_name": "Resource Utilization",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {
-                "cash_total": round(cash_total, 2),
-                "accrual_total": round(acc_total, 2),
-            },
-            "cash_basis": {
-                "note": "Payments made (cash outflow)",
-                "labour": round(cash_labour, 2),
-                "subcontractor": round(cash_subcon, 2),
-                "material_supplier": round(cash_supplier, 2),
-                "total": round(cash_total, 2),
-                "source": "payments.amount"
-            },
-            "accrual_basis": {
-                "note": "Bills raised (accrual — canonical P&L)",
-                "labour": round(acc_labour, 2),
-                "subcontractor": round(acc_subcon, 2),
-                "material_supplier": round(acc_supplier, 2),
-                "total": round(acc_total, 2),
-                "source": "bills.grand_total WHERE bill_type != site_transfer_bill"
-            },
-            "breakdown": [
-                {"type": "Labour",            "cash": round(cash_labour, 2),   "accrual": round(acc_labour, 2)},
-                {"type": "Subcontractor",     "cash": round(cash_subcon, 2),   "accrual": round(acc_subcon, 2)},
-                {"type": "Material/Supplier", "cash": round(cash_supplier, 2), "accrual": round(acc_supplier, 2)},
-            ],
-            "insights": [
-                f"Cash paid: ₹{cash_total:,.0f}",
-                f"Bills accrued: ₹{acc_total:,.0f} (canonical P&L, excl. site transfers)"
-            ]
-        }
-    }
+async def resource_utilization(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
+    from project_activity_reports import resource_utilization as build
+    return await build(user, *_window(period, from_date, to_date))
 
 
 @router.get("/projects/material-consumption-vs-budget")
-async def material_vs_budget(project_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 30: Material Consumption vs Budget.
-    Flag: MATERIAL_VS_BUDGET_BILLS_CANONICAL_V2
-    FIXED: Uses bills.grand_total (canonical) instead of challans.total_amount.
-    Challans = delivery receipts (informational, not P&L).
-    Bills = canonical P&L cost (grand_total, excl site_transfer_bill).
-    """
-    cid = user["company_id"]
-    projects = await db.projects.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    # CANONICAL: bills.grand_total, exclude site_transfer_bill
-    bills = await db.bills.find(
-        {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}},
-        {"_id": 0, "project_id": 1, "site_id": 1, "bill_type": 1, "grand_total": 1, "total_amount": 1}
-    ).to_list(None)
-
-    result = []
-    for p in projects:
-        if project_id and p["id"] != project_id:
-            continue
-        # Supplier bills = material cost (canonical)
-        p_bills  = [b for b in bills if b.get("project_id") == p["id"]]
-        mat_cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in p_bills if b.get("bill_type") == "supplier_bill")
-        all_cost = sum(b.get("grand_total", b.get("total_amount", 0)) for b in p_bills)
-        wo = p.get("work_order_value", 0)
-        result.append({
-            "project": p["name"],
-            "work_order": wo,
-            "material_cost": round(mat_cost, 2),
-            "total_bills": round(all_cost, 2),
-            "material_pct": round(_safe_div(mat_cost * 100, wo), 2),
-            "source": "bills.grand_total (canonical, supplier_bill type)"
-        })
-
-    return {
-        "report_name": "Material Consumption vs Budget",
-        "sections": {
-            "summary": {
-                "projects_analyzed": len(result),
-                "total_material_cost": round(sum(r["material_cost"] for r in result), 2),
-                "source_note": "bills.grand_total WHERE bill_type=supplier_bill (canonical P&L). NOT challans."
-            },
-            "by_project": result,
-            "insights": [
-                f"Material consumption (canonical bills) for {len(result)} projects",
-                "Uses grand_total from bills collection (P&L canonical source)"
-            ]
-        }
-    }
+async def material_vs_budget(to_date: str = None, user: dict = Depends(get_current_user)):
+    from wp_material_reports import material_vs_budget as build
+    return await build(user, None, to_date)
 
 
 @router.get("/projects/labour-analysis")
-async def labour_analysis(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 31: Labour Analysis"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    q = {"company_id": cid, "payment_type": "labour_payment", **_date_filter("payment_date", sd, ed)}
-    if site_id: q["site_id"] = site_id
-    payments = await db.payments.find(q, {"_id": 0}).to_list(None)
-    pm = await _party_map(cid)
-    sm = await _site_map(cid)
-
-    total = sum(p.get("amount", 0) for p in payments)
-    by_contractor = defaultdict(lambda: {"name": "", "count": 0, "amount": 0})
-    for p in payments:
-        pid = p.get("party_id", "unknown")
-        by_contractor[pid]["name"] = pm.get(pid, {}).get("name", "Unknown")
-        by_contractor[pid]["count"] += 1
-        by_contractor[pid]["amount"] += p.get("amount", 0)
-
-    return {
-        "report_name": "Labour Analysis",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_payments": len(payments), "total_amount": total},
-            "by_contractor": sorted([{"party_id": k, **v} for k, v in by_contractor.items()], key=lambda x: x["amount"], reverse=True),
-            "monthly_trend": _monthly_bucket(payments, "payment_date", "amount"),
-            "insights": [f"₹{total:,.0f} paid across {len(payments)} labour payments"]
-        }
-    }
+async def labour_analysis(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
+    from project_activity_reports import labour_analysis as build
+    return await build(user, *_window(period, from_date, to_date))
 
 
 @router.get("/projects/equipment-utilization")
 async def equipment_utilization(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 32: Equipment Utilization"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    equipment = await db.equipment.find({"company_id": cid}, {"_id": 0}).to_list(500)
-    expenses = await db.expenses.find({"company_id": cid, "category": {"$regex": "equipment|machinery|hire", "$options": "i"}, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    return {
-        "report_name": "Equipment Utilization",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_equipment": len(equipment), "equipment_expenses": sum(e.get("amount", 0) for e in expenses)},
-            "equipment_list": [{"name": eq.get("name"), "type": eq.get("type", ""), "status": eq.get("status", "active")} for eq in equipment[:20]],
-            "insights": [f"{len(equipment)} equipment tracked"]
-        }
-    }
+    from project_activity_reports import equipment_utilization as build
+    return await build(user, *_window(period, from_date, to_date))
 
 
 @router.get("/projects/subcontractor-performance")
 async def subcontractor_performance(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Financial performance is a settlement position, not a bill-minus-cash estimate."""
-    from supplier_reports import supplier_report, comprehensive_supplier
-    sd, ed = get_date_range(period, from_date, to_date)
-    result = await supplier_report(user, sd.date().isoformat(), ed.date().isoformat(), party_types="subcontractor")
-    return comprehensive_supplier(result, "Subcontractor Financial Positions")
+    from project_activity_reports import subcontractor_performance as build
+    return await build(user, *_window(period, from_date, to_date))
 
 
 @router.get("/projects/daily-progress")
-async def daily_progress(site_id: str = None, date: str = None, user: dict = Depends(get_current_user)):
-    """Report 34: Daily Progress Report"""
-    cid = user["company_id"]
-    d = date or datetime.now(timezone.utc).isoformat()[:10]
-    q = {"company_id": cid}
-    if site_id: q["site_id"] = site_id
-
-    challans = await db.challans.find({**q, "challan_date": d}, {"_id": 0}).to_list(1000)
-    expenses = await db.expenses.find({**q, "expense_date": d}, {"_id": 0}).to_list(1000)
-    payments = await db.payments.find({**q, "payment_date": d}, {"_id": 0}).to_list(1000)
-
-    return {
-        "report_name": "Daily Progress Report",
-        "sections": {
-            "date": d,
-            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans), "expenses": len(expenses), "expense_value": sum(e.get("amount", 0) for e in expenses), "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments)},
-            "insights": [f"Day activity: {len(challans)} challans, {len(expenses)} expenses, {len(payments)} payments"]
-        }
-    }
+async def daily_progress(date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
+    from project_activity_reports import daily_progress as build
+    return await build(user, date or to_date)
 
 
 @router.get("/projects/weekly-summary")
-async def weekly_summary(site_id: str = None, user: dict = Depends(get_current_user)):
-    """Report 35: Weekly Summary"""
-    cid = user["company_id"]
-    sd = datetime.now(timezone.utc) - timedelta(days=7)
-    ed = datetime.now(timezone.utc)
-    q = {"company_id": cid}
-    if site_id: q["site_id"] = site_id
-
-    challans = await db.challans.find({**q, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({**q, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(None)
-    payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    expenses = await db.expenses.find({**q, "expense_type": {"$ne": "salary"}, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    return {
-        "report_name": "Weekly Summary",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"challans": len(challans), "challan_value": sum(c.get("total_amount", 0) for c in challans), "bills": len(bills), "bill_value": round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills), 2), "payments": len(payments), "payment_value": sum(p.get("amount", 0) for p in payments), "expenses": len(expenses), "expense_value": sum(e.get("amount", 0) for e in expenses)},
-            "insights": [f"Weekly: {len(challans)} challans (informational), {len(bills)} bills (P&L), {len(payments)} payments, {len(expenses)} expenses"]
-        }
-    }
+async def weekly_summary(to_date: str = None, user: dict = Depends(get_current_user)):
+    from project_activity_reports import weekly_summary as build
+    return await build(user, to_date)
 
 
 @router.get("/projects/monthly-review")
-async def monthly_review(site_id: str = None, month: str = None, user: dict = Depends(get_current_user)):
-    """Report 36: Monthly Review"""
-    cid = user["company_id"]
-    now = datetime.now(timezone.utc)
-    if month:
-        y, m = int(month[:4]), int(month[5:7])
-    else:
-        y, m = now.year, now.month
-    sd = datetime(y, m, 1, tzinfo=timezone.utc)
-    if m == 12:
-        ed = datetime(y + 1, 1, 1, tzinfo=timezone.utc) - timedelta(seconds=1)
-    else:
-        ed = datetime(y, m + 1, 1, tzinfo=timezone.utc) - timedelta(seconds=1)
+async def monthly_review(month: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
+    from project_activity_reports import monthly_review as build
+    return await build(user, month or to_date)
 
-    q = {"company_id": cid}
-    if site_id: q["site_id"] = site_id
-
-    challans = await db.challans.find({**q, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({**q, "bill_type": {"$ne": "site_transfer_bill"}, **_date_filter("bill_date", sd, ed)}, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(None)
-    payments = await db.payments.find({**q, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    expenses = await db.expenses.find({**q, "expense_type": {"$ne": "salary"}, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(None)
-    receipts = await db.govt_receipts.find({**q, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    bill_total = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills), 2)
-    return {
-        "report_name": f"Monthly Review - {sd.strftime('%B %Y')}",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "financial": {"income": sum(r.get("net_amount", 0) for r in receipts), "bills": bill_total, "expenses": round(sum(e.get("amount", 0) for e in expenses), 2), "payments": round(sum(p.get("amount", 0) for p in payments), 2)},
-            "activity": {"challans": len(challans), "bills": len(bills), "payments": len(payments), "expenses": len(expenses), "receipts": len(receipts)},
-            "insights": [f"Monthly income: ₹{sum(r.get('net_amount',0) for r in receipts):,.0f}", f"Monthly bills (excl. transfers): ₹{bill_total:,.0f}", f"DK expenses: ₹{sum(e.get('amount',0) for e in expenses):,.0f}"]
-        }
-    }
-
-
-# ══════════════════════════════════════════════════════════════
-# SECTION 4: PARTY/VENDOR REPORTS (37-48)
-# ══════════════════════════════════════════════════════════════
 
 @router.get("/parties/supplier-analysis")
 async def supplier_analysis(period: str = "fy", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
@@ -1196,15 +981,15 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                     {"id": 25, "name": "Project Overview", "endpoint": "/projects/overview", "description": "All projects with budgets and status"},
                     {"id": 26, "name": "Site Performance", "endpoint": "/projects/site-performance", "description": "Site-wise KPIs and metrics"},
                     {"id": 27, "name": "Cost Analysis", "endpoint": "/projects/cost-analysis", "description": "Cost breakdown by project"},
-                    {"id": 28, "name": "Progress Tracking", "endpoint": "/projects/progress-tracking", "description": "Milestone and completion tracking"},
-                    {"id": 29, "name": "Resource Utilization", "endpoint": "/projects/resource-utilization", "description": "Manpower and equipment utilization"},
-                    {"id": 30, "name": "Material vs Budget", "endpoint": "/projects/material-consumption-vs-budget", "description": "Material consumption against budget"},
-                    {"id": 31, "name": "Labour Analysis", "endpoint": "/projects/labour-analysis", "description": "Labour costs and productivity"},
-                    {"id": 32, "name": "Equipment Utilization", "endpoint": "/projects/equipment-utilization", "description": "Equipment usage tracking"},
-                    {"id": 33, "name": "Subcontractor Performance", "endpoint": "/projects/subcontractor-performance", "description": "Subcontractor ratings and payments"},
-                    {"id": 34, "name": "Daily Progress", "endpoint": "/projects/daily-progress", "description": "Day-wise work progress"},
-                    {"id": 35, "name": "Weekly Summary", "endpoint": "/projects/weekly-summary", "description": "Weekly achievements"},
-                    {"id": 36, "name": "Monthly Review", "endpoint": "/projects/monthly-review", "description": "Monthly performance review"}
+                    {"id": 28, "name": "Progress Tracking", "endpoint": "/projects/progress-tracking", "description": "Work done (WP) beside govt billing %"},
+                    {"id": 29, "name": "Resource Utilization", "endpoint": "/projects/resource-utilization", "description": "Kharcha, paid and due by resource type"},
+                    {"id": 30, "name": "Material vs Budget", "endpoint": "/projects/material-consumption-vs-budget", "description": "WP target vs WP executed vs stock used"},
+                    {"id": 31, "name": "Labour Analysis", "endpoint": "/projects/labour-analysis", "description": "Labour contractors: billed, paid, due"},
+                    {"id": 32, "name": "Equipment Utilization", "endpoint": "/projects/equipment-utilization", "description": "Equipment charges and assignment history"},
+                    {"id": 33, "name": "Subcontractor Performance", "endpoint": "/projects/subcontractor-performance", "description": "Subcontractors: billed, paid, retention, due"},
+                    {"id": 34, "name": "Daily Progress", "endpoint": "/projects/daily-progress", "description": "One day (end date): kharcha, income, cash, material"},
+                    {"id": 35, "name": "Weekly Summary", "endpoint": "/projects/weekly-summary", "description": "Seven days ending on the end date"},
+                    {"id": 36, "name": "Monthly Review", "endpoint": "/projects/monthly-review", "description": "Month of the end date vs previous month"}
                 ]
             },
             {

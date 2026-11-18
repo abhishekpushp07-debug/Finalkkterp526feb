@@ -13,6 +13,8 @@ import {
 import { toast } from 'sonner';
 import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 
+const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction'];
+
 const ReceiptFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
@@ -20,8 +22,8 @@ const ReceiptFormPage = () => {
   const [banks, setBanks] = useState([]);
   const [formData, setFormData] = useState({
     receipt_date: new Date().toISOString().split('T')[0],
-    site_id: '', ra_bill_no: '', gross_amount: 0,
-    tds_deduction: 0, gst_deduction: 0, retention_deduction: 0, other_deduction: 0,
+    site_id: '', ra_bill_no: '', gross_amount: '',
+    tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '',
     net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''
   });
 
@@ -41,12 +43,12 @@ const ReceiptFormPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Please select a site'); return; }
-    if (formData.gross_amount <= 0) { toast.error('Please enter gross amount'); return; }
+    if (!(Number(formData.gross_amount) > 0)) { toast.error('Please enter gross amount'); return; }
     if (formData.net_amount < 0) { toast.error('Cuts are more than the gross amount'); return; }
 
     setLoading(true);
     try {
-      const response = await receiptAPI.createReceipt(formData);
+      const response = await receiptAPI.createReceipt({ ...formData, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(formData[k]) || 0])) });
       toast.success('Receipt created successfully!');
       navigate(`/receipts/${response.data.receipt.id}`);
     } catch (error) {
@@ -90,7 +92,7 @@ const ReceiptFormPage = () => {
               <Label>Gross Amount *</Label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
-                <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => setFormData({ ...formData, gross_amount: parseFloat(e.target.value) || 0 })} className="input-glossy pl-8 text-lg font-bold" required data-testid="receipt-gross" />
+                <Input type="number" step="0.01" value={formData.gross_amount} onChange={(e) => setFormData({ ...formData, gross_amount: e.target.value })} className="input-glossy text-lg font-bold" style={{ paddingLeft: '2rem' }} placeholder="0" required data-testid="receipt-gross" />
               </div>
             </div>
           </div>
@@ -101,19 +103,19 @@ const ReceiptFormPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>TDS Deduction</Label>
-              <Input type="number" step="0.01" value={formData.tds_deduction} onChange={(e) => setFormData({ ...formData, tds_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-tds" />
+              <Input type="number" step="0.01" value={formData.tds_deduction} onChange={(e) => setFormData({ ...formData, tds_deduction: e.target.value })} className="input-glossy" data-testid="receipt-tds" />
             </div>
             <div className="space-y-2">
               <Label>GST Deduction</Label>
-              <Input type="number" step="0.01" value={formData.gst_deduction} onChange={(e) => setFormData({ ...formData, gst_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-gst" />
+              <Input type="number" step="0.01" value={formData.gst_deduction} onChange={(e) => setFormData({ ...formData, gst_deduction: e.target.value })} className="input-glossy" data-testid="receipt-gst" />
             </div>
             <div className="space-y-2">
               <Label>Retention (held by govt)</Label>
-              <Input type="number" step="0.01" value={formData.retention_deduction} onChange={(e) => setFormData({ ...formData, retention_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-retention" />
+              <Input type="number" step="0.01" value={formData.retention_deduction} onChange={(e) => setFormData({ ...formData, retention_deduction: e.target.value })} className="input-glossy" data-testid="receipt-retention" />
             </div>
             <div className="space-y-2">
               <Label>Other Deduction</Label>
-              <Input type="number" step="0.01" value={formData.other_deduction} onChange={(e) => setFormData({ ...formData, other_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-other" />
+              <Input type="number" step="0.01" value={formData.other_deduction} onChange={(e) => setFormData({ ...formData, other_deduction: e.target.value })} className="input-glossy" data-testid="receipt-other" />
             </div>
           </div>
           {formData.net_amount < 0 && <p role="alert" className="mt-4 text-sm text-red-700" data-testid="receipt-net-negative">Cuts are more than the gross amount — please check the figures.</p>}

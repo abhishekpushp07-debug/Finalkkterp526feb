@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../ui/button';
 import { eventEffect, eventName, rupee } from './receiptMath';
 
-const EFFECT_TONE = { Income: 'bg-emerald-100 text-emerald-800', 'No profit change': 'bg-slate-100 text-slate-700', 'Receipt undone': 'bg-rose-100 text-rose-800' };
+const EFFECT_TONE = { Income: 'bg-emerald-100 text-emerald-800', 'Income reversed': 'bg-rose-100 text-rose-800', 'No profit change': 'bg-slate-100 text-slate-700', 'Receipt undone': 'bg-rose-100 text-rose-800' };
 
 // Every dated event on the receipt (retention / refund received, closed, reversed), newest last.
 export const ReceiptEvents = ({ events, canReverse, onReverse }) => {
@@ -17,7 +17,8 @@ export const ReceiptEvents = ({ events, canReverse, onReverse }) => {
         return (
           <li key={e.id} className={`p-4 flex flex-wrap justify-between gap-3 text-sm ${minus ? 'bg-rose-50/40' : ''}`} data-testid={`receipt-event-${e.id}`}>
             <div className="min-w-0 space-y-1">
-              <p className="font-semibold text-slate-900 break-words" data-testid={`receipt-event-name-${e.id}`}>{e.date} · {eventName(e)}</p>
+              <p className="font-semibold text-slate-900 break-words" data-testid={`receipt-event-name-${e.id}`}>{e.date} · {eventName(e)}
+                {reversed.has(e.id) && <span className="ml-2 text-[11px] font-bold rounded-full px-2 py-0.5 bg-slate-200 text-slate-600" data-testid={`receipt-event-reversed-${e.id}`}>Reversed</span>}</p>
               <p className="text-xs text-slate-500 break-words">{e.reason} · Ref {e.reference}</p>
               <Link className="text-teal-700 underline text-xs" data-testid={`receipt-event-source-${e.id}`} to={`/receipts/${e.mirror_receipt_id}`}>Cash / accounting entry</Link>
             </div>

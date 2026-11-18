@@ -24,4 +24,4 @@ export const eventName = e => {
   const name = (BASE[kind] || (() => e.kind.replaceAll('_', ' ')))(e.component);
   return rev ? `Reversed: ${name}` : name;
 };
-export const eventEffect = e => (e.kind.startsWith('collection') ? 'Income' : e.kind === 'receipt_reversal' ? 'Receipt undone' : 'No profit change');
+export const eventEffect = e => (e.kind === 'collection' ? 'Income' : e.kind === 'collection_reversal' ? 'Income reversed' : e.kind === 'receipt_reversal' ? 'Receipt undone' : 'No profit change');

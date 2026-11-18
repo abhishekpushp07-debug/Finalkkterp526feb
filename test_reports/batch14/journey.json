@@ -1,0 +1,20 @@
+{
+  "started_at": "2026-11-18T15:05:21.208637+00:00",
+  "finished_at": "2026-11-18T15:05:23.019909+00:00",
+  "site_id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+  "ids": {
+    "stage_foundation": "914a3d33-82b4-4fbe-b609-78ef57122161",
+    "stage_brickwork": "64dafb39-df3e-4e72-a2a7-31348d949666",
+    "material_foundation_cement": "310f3748-d250-4750-9eaf-ee3da8c8b957",
+    "material_brickwork_bricks": "4ea8f18a-0f79-4231-8edb-1490f24f9a4a",
+    "material_brickwork_sand": "fe6dfd89-bccc-4567-a126-22201919869a",
+    "consumption_cement": "83f28b9c-1991-432e-8721-27218a0b190d",
+    "return_cement": "4452cf6c-f360-4b36-a33a-7e0fe2f001a3",
+    "consumption_bricks": "1170261c-09df-449f-83cc-18c371aa10a4"
+  },
+  "values": {
+    "cement_issue": 11640.22,
+    "cement_return": 1552.03,
+    "bricks_issue": 7650.0
+  }
+}

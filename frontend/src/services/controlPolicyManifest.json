@@ -12198,5 +12198,61 @@
     "owner": "RetentionTracker",
     "line": 26,
     "code": "onClick={() => onAction({ mode: 'retention' })}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:2277e23b255a": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 95,
+    "code": "onChange={(e) => setFormData({ ...formData, gross_amount: e.target.value })}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:14effb857a81": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 106,
+    "code": "onChange={(e) => setFormData({ ...formData, tds_deduction: e.target.value })}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:5f6104b8a542": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 110,
+    "code": "onChange={(e) => setFormData({ ...formData, gst_deduction: e.target.value })}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:71102a0f7b1c": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 114,
+    "code": "onChange={(e) => setFormData({ ...formData, retention_deduction: e.target.value })}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:01ffd5d53d72": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 118,
+    "code": "onChange={(e) => setFormData({ ...formData, other_deduction: e.target.value })}"
+  },
+  "pages/WP_ReportsPage.js:DateBox:input:95f222dd3e59": {
+    "action": "local",
+    "file": "pages/WP_ReportsPage.js",
+    "owner": "DateBox",
+    "line": 23,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "pages/WP_ReportsPage.js:WP_ReportsPage:DateBox:409a45c7cf7c": {
+    "action": "local",
+    "file": "pages/WP_ReportsPage.js",
+    "owner": "WP_ReportsPage",
+    "line": 106,
+    "code": "onChange={setPointDate}"
+  },
+  "pages/WP_ReportsPage.js:WP_ReportsPage:button:f072832f0147": {
+    "action": "local",
+    "file": "pages/WP_ReportsPage.js",
+    "owner": "WP_ReportsPage",
+    "line": 107,
+    "code": "onClick={() => loadReport(activeReport)}"
   }
 }

@@ -942,7 +942,7 @@ async def company_detailed_analysis(
     # Owner rule: interest that BECAME due day by day on every loan (active or closed, paid or not) is kharcha.
     # Loans without a dated interest contract keep their schedule interest (old basis).
     from expense_interest_rows import interest_rows
-    _int_rows, _int_missing = await interest_rows(user, df, dt)
+    _int_rows, _int_missing = await interest_rows(user, df, dt, ",".join(sites_filter) if sites_filter else None)
     _legacy_loans = [m["source_id"] for m in _int_missing if m.get("source_type") == "loan"]
     _legacy_int = 0.0
     if _legacy_loans:
@@ -984,12 +984,12 @@ async def company_detailed_analysis(
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
 
     gross_profit    = round(effective_revenue_all - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - salary_company_level - total_fd_loss, 2)
-    gross_margin_pct= round((gross_profit / effective_revenue_all * 100) if effective_revenue_all else 0, 1)
+    gross_margin_pct= round((gross_profit / effective_revenue_all * 100) if effective_revenue_all else 0, 2)
 
     # Total revenue = Effective Revenue + Other Income
     total_revenue   = round(effective_revenue_all + total_other_income, 2)
     net_profit      = round(total_revenue - part_b_total_bills - part_b_total_payments - company_other_cost, 2)
-    net_margin_pct  = round((net_profit / total_revenue * 100) if total_revenue else 0, 1)
+    net_margin_pct  = round((net_profit / total_revenue * 100) if total_revenue else 0, 2)
 
     # ── 10. Bills as % of Net Receipt ─────────────────────────────────
     bills_pct_of_receipt = round((part_b_total_bills / gr_net * 100) if gr_net else 0, 1)
@@ -1091,8 +1091,8 @@ async def company_detailed_analysis(
         "details": detail("SUM(gross_amount) from Govt Receipts", "Govt Receipts module", "Total government payment received before any deductions.",
             [{"site": v["site"], "value": v["gross"]} for v in site_receipt_list])}); n += 1
 
-    kpis.append({"no": n, "group": "Revenue", "label": "Retention Amount", "value": gr_retention, "type": "currency", "drilldown_type": "revenue_retention",
-        "details": detail("SUM(retention_deduction) from Govt Receipts", "Govt Receipts module", "Amount held back by government as security/retention.",
+    kpis.append({"no": n, "group": "Revenue", "label": "Retention Held (not income yet)", "value": gr_retention, "type": "currency", "drilldown_type": "revenue_retention",
+        "details": detail("SUM(retention_deduction) from Govt Receipts", "Govt Receipts module", "Amount held back by government as security/retention. Not income until it comes back (then it counts on that date).",
             [{"site": v["site"], "value": v["retention"]} for v in site_receipt_list])}); n += 1
 
     kpis.append({"no": n, "group": "Revenue", "label": "Net Govt Receipt", "value": gr_net, "type": "currency", "drilldown_type": "revenue_net",

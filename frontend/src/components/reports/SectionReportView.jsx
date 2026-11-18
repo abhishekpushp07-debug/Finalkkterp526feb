@@ -16,20 +16,36 @@ const STATUS = { paid: GOOD, settled: GOOD, checked: GOOD, billed: GOOD, payment
   unpaid: BAD, dues: BAD, rejected: BAD, reversal: 'bg-rose-100 text-rose-800 border-rose-300', overpaid: INFO, part_billed: INFO,
   open: WAIT, settlement: INFO, receipt: GOOD, reversed: 'bg-rose-100 text-rose-800 border-rose-300', not_yet_effective: MUTED,
   unbilled: MUTED, internal: MUTED, internal_transfer: MUTED, cancelled: 'bg-slate-200 text-slate-600 border-slate-300 line-through',
-  differs: 'bg-amber-100 text-amber-800 border-amber-300', same: GOOD, surplus: GOOD, deficit: BAD, 'break-even': MUTED };
+  differs: 'bg-amber-100 text-amber-800 border-amber-300', same: GOOD, surplus: GOOD, deficit: BAD, 'break-even': MUTED,
+  // Batch14 work programme / material / risk words
+  behind: BAD, ahead: GOOD, 'on track': GOOD, complete: GOOD, 'not started': MUTED, 'no plan': MUTED, critical: 'bg-rose-100 text-rose-800 border-rose-300',
+  high: BAD, medium: WAIT, low: GOOD, short: BAD, enough: GOOD, excess: WAIT, 'on target': GOOD, unplanned: INFO, 'over budget': BAD, 'under budget': GOOD,
+  'no value': MUTED, over: BAD, under: GOOD, 'no use recorded': MUTED, 'unplanned use': INFO, 'not in plan': WAIT, needed: GOOD, 'short in 30 days': BAD,
+  'short in 60 days': BAD, 'short in 90 days': WAIT, 'part month': INFO, 'full month': MUTED, 'from stock': INFO, manual: WAIT, none: MUTED,
+  'all sites': GOOD, 'part of project': INFO, 'no work order': MUTED };
 const MINUS_ROW = new Set(['reversal', 'refund']);
 
 const StatusChip = ({ value, testId }) => <span data-testid={testId}
   className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold capitalize whitespace-nowrap ${STATUS[String(value).toLowerCase()] || MUTED}`}>{value ? label(String(value)) : '—'}</span>;
 
 const valueOf = (col, row) => (col.get ? col.get(row) : row[col.key]);
+const isNum = c => c.money || c.count || c.pct || c.qty;
+const qtyText = v => Number(v).toLocaleString('en-IN', { maximumFractionDigits: 3 });
+const pctText = v => (v == null ? '—' : `${Number(v).toFixed(2)}%`);
 const cellValue = (col, value) => {
   if (col.money) return formatLedgerMoney(value);
   if (col.count) return value == null ? '—' : Number(value).toLocaleString('en-IN');
+  if (col.pct) return pctText(value);
+  if (col.qty) return value == null ? '—' : qtyText(value);
   if (col.components) return value ? Object.entries(value).map(([k, v]) => `${k} ${formatLedgerMoney(v).replace('₹', '')}`).join(' · ') : '—';
   return value == null || value === '' ? '—' : String(value);
 };
-const minus = (col, value) => (col.money || col.signed) && Number(value) < 0;
+const minus = (col, value) => (col.money || col.signed || col.pct || col.qty) && Number(value) < 0;
+// Fark highlight: diff 'up' = more is good (progress gap), 'down' = more is bad (use over target), 'any' = every gap needs a look.
+const DIFF = { up: ['bg-emerald-50 text-emerald-700', 'bg-rose-50 text-rose-700'], down: ['bg-rose-50 text-rose-700', 'bg-amber-50 text-amber-800'],
+  any: ['bg-amber-100 text-amber-800', 'bg-amber-100 text-amber-800'] };
+const valueTone = (col, value) => (col.diff && value != null && Number(value) ? `${DIFF[col.diff][Number(value) > 0 ? 0 : 1]} font-bold`
+  : minus(col, value) ? 'text-rose-700 font-bold' : '');
 const tone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]'
   : row.entry === 'differs' ? 'bg-amber-50/60 hover:bg-amber-50 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b]' : 'hover:bg-slate-50');
 const cardTone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : row.entry === 'differs' ? 'bg-amber-50/60 border-l-4 !border-l-amber-500' : '');
@@ -37,7 +53,7 @@ const cardTone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !b
 const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]" data-testid={`${prefix}-report-tiles`}>
   {tiles.filter(([key]) => key in summary).map(([key, name, kind], i) => {
     const lead = hero && i === 0, value = summary[key];
-    const shown = kind === 'count' ? Number(value ?? 0).toLocaleString('en-IN') : kind === 'text' ? (value || '—') : formatLedgerMoney(value);
+    const shown = kind === 'count' ? Number(value ?? 0).toLocaleString('en-IN') : kind === 'text' ? (value || '—') : kind === 'pct' ? pctText(value) : formatLedgerMoney(value);
     return <div key={key} className={lead ? 'col-span-2 rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md min-w-0'
       : 'bg-white border border-slate-200 rounded-xl p-3 min-w-0 transition-shadow hover:shadow-sm hover:border-slate-300'}>
       <p className={`text-[10px] uppercase tracking-wide leading-tight [overflow-wrap:anywhere] ${lead ? 'font-bold text-slate-300' : 'text-slate-500'}`}>{name}</p>
@@ -47,12 +63,13 @@ const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 g
   })}
 </div>;
 
-const footer = (col, rows, summary) => col.total == null ? '' : col.total === 'sum' ? paiseSum(rows, col.key) : summary?.[col.total];
+const milliSum = (rows, key) => rows.some(r => r[key] == null) ? null : rows.reduce((t, r) => t + Math.round(Number(r[key]) * 1000), 0) / 1000;
+const footer = (col, rows, summary) => col.total == null ? '' : col.total === 'sum' ? (col.qty ? milliSum : paiseSum)(rows, col.key) : summary?.[col.total];
 
 const footerText = (c, rows, summary) => {
   const value = footer(c, rows, summary);
   if (value === '') return '';
-  return c.money ? formatLedgerMoney(value) : Number(value ?? 0).toLocaleString('en-IN');
+  return c.money ? formatLedgerMoney(value) : value == null ? '—' : qtyText(value);
 };
 
 const linkOf = row => ({ type: row.original_source_type || row.source_type, id: row.original_source_id || row.source_id });
@@ -84,8 +101,8 @@ const useWide = () => {
 // Phones read each row as a card.
 const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data }) => {
   const opener = useOpener(link);
-  const [head, sub, ...rest] = columns.filter(c => !c.money && !c.count && !c.status && !c.components);
-  const numbers = columns.filter(c => c.money || c.count);
+  const [head, sub, ...rest] = columns.filter(c => !isNum(c) && !c.status && !c.components);
+  const numbers = columns.filter(isNum);
   const chips = columns.filter(c => c.status);
   return <div className="divide-y divide-slate-100" data-testid={`${prefix}-mobile-${name}`}>
     {rows.map((row, i) => { const tap = opener(row); return <article key={`${row.source_id || i}-${i}`} {...tap} className={`p-4 space-y-3 min-w-0 ${cardTone(row)} ${tap.className || ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
@@ -99,13 +116,13 @@ const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data 
       {row.earnings && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue({ components: true }, row.earnings)}</p>}
       <dl className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2">{numbers.map(c => <div key={c.key} className="min-w-0">
         <dt className="text-[10px] uppercase tracking-wide text-slate-400">{c.label}</dt>
-        <dd className={`text-sm font-medium tabular-nums ${minus(c, row[c.key]) ? 'text-rose-700 font-bold' : 'text-slate-800'}`} data-testid={`${prefix}-mcard-${name}-${i}-${c.key}`}>{cellValue(c, row[c.key])}</dd></div>)}</dl>
+        <dd className={`text-sm font-medium tabular-nums ${valueTone(c, row[c.key]) ? `${valueTone(c, row[c.key])} rounded px-1 -mx-1 w-fit` : 'text-slate-800'}`} data-testid={`${prefix}-mcard-${name}-${i}-${c.key}`}>{cellValue(c, row[c.key])}</dd></div>)}</dl>
       {link && <SourceRecordLink type={linkOf(row).type} id={linkOf(row).id} testId={`${prefix}-mcard-${name}-${i}-source`} />}
       {action && action(row, data, `${prefix}-mcard-${name}-${i}-action`)}
     </article>; })}
-    <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, rows, summary) !== '').map(c => <div key={c.key} className="min-w-0">
+    {numbers.some(c => footerText(c, rows, summary) !== '') && <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, rows, summary) !== '').map(c => <div key={c.key} className="min-w-0">
       <dt className="text-[10px] uppercase tracking-wide text-slate-500">{/^total\b/i.test(c.label) ? c.label : `Total ${c.label}`}</dt>
-      <dd className="text-sm font-bold tabular-nums">{footerText(c, rows, summary)}</dd></div>)}</dl>
+      <dd className="text-sm font-bold tabular-nums">{footerText(c, rows, summary)}</dd></div>)}</dl>}
   </div>;
 };
 
@@ -119,17 +136,17 @@ const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky
   {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} action={action} data={data} /> :
   <div className={`max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
     <table className="w-full text-xs">
-      <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${c.money || c.count ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
+      <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${isNum(c) ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
         {link && <th className={`${th} text-left`}>Source</th>}{action && <th className={`${th} text-left`}>Share</th>}</tr></thead>
       <tbody>{rows.map((row, i) => { const tap = opener(row); return <tr key={`${row.source_id || i}-${i}`} {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${tap.className || ''}`} data-testid={`${prefix}-row-${name}-${i}`}>
-        {columns.map(c => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${c.money || c.count ? 'text-right tabular-nums' : ''} ${minus(c, row[c.key]) ? 'text-rose-700 font-bold' : ''}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
+        {columns.map(c => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${isNum(c) ? 'text-right tabular-nums' : ''} ${valueTone(c, row[c.key])}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
           {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}</td>)}
         {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink type={linkOf(row).type} id={linkOf(row).id} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
         {action && <td className="p-2 whitespace-nowrap">{action(row, data, `${prefix}-row-${name}-${i}-action`)}</td>}
       </tr>; })}</tbody>
-      <tfoot><tr className={`bg-slate-100 font-bold ${sticky ? 'sticky bottom-0' : ''}`}>{columns.map((c, i) => <td key={c.key} className={`p-2 whitespace-nowrap ${c.money || c.count ? 'text-right tabular-nums' : ''}`} data-testid={`${prefix}-total-${name}-${c.key}`}>
-        {i === 0 ? 'Total' : c.money || c.count ? footerText(c, rows, summary) : ''}</td>)}
-        {link && <td />}{action && <td />}</tr></tfoot>
+      {columns.some(c => footerText(c, rows, summary) !== '') && <tfoot><tr className={`bg-slate-100 font-bold ${sticky ? 'sticky bottom-0' : ''}`}>{columns.map((c, i) => <td key={c.key} className={`p-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}`} data-testid={`${prefix}-total-${name}-${c.key}`}>
+        {i === 0 ? 'Total' : isNum(c) ? footerText(c, rows, summary) : ''}</td>)}
+        {link && <td />}{action && <td />}</tr></tfoot>}
     </table>
   </div>}</>}
 </section>;

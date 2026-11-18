@@ -94,13 +94,14 @@ const cash = (tables, tiles, links = ['lines', 'transfers', 'fd_positions', 'bg_
 // ── Q21: Insights figures + itemised difference to source profit ──
 const cardValue = r => (r.type === 'currency' ? formatLedgerMoney(r.value) : r.type === 'percent' ? `${Number(r.value || 0).toFixed(2)}%` : r.value == null ? '—' : String(r.value));
 const analysis = { hero: true, sticky: true, tables: ['bridge', 'cards', 'sites'], sources: ['missing_history'],
-  titles: { bridge: 'Insights vs source profit, line by line (same rule; any line that differs is highlighted amber)', cards: 'Company Insights cards', sites: 'Insights site summary' },
+  titles: { bridge: 'Insights vs source profit, line by line (same rule; any line that differs is highlighted amber)', cards: 'Company Insights cards', sites: 'Insights site summary (profit = revenue + other income + site transfers − total expense; last row = kharcha on no site)' },
   tableColumns: {
     bridge: [text('line', 'Line'), amount('insights', 'In Insights'), amount('source', 'In source profit'), money('effect', 'Effect on profit'), chip('entry', 'Result'),
       text('why', 'Why', { wrap: true })],
     cards: [text('group', 'Group'), text('label', 'Card', { wrap: true }), { key: 'value', label: 'Value', get: cardValue }],
     sites: [text('site', 'Site'), money('revenue', 'Revenue'), money('other_income', 'Other income'), money('bills', 'Bills'), money('payments', 'Payments'),
-      money('other_cost', 'Other cost'), money('total_expense', 'Total expense'), money('status_value', 'Profit / loss'), chip('status', 'Result')] },
+      money('other_cost', 'Other cost'), money('total_expense', 'Total expense'), money('transfers', 'Site transfers (net)'),
+      money('status_value', 'Profit / loss'), chip('status', 'Result')] },
   tiles: [['insights_net_profit', 'Insights net profit'], ['source_net_profit', 'Source net profit'], ['difference', 'Difference (source − Insights)'],
     ['differing_lines', 'Lines that differ', 'count'],
     ['insights_total_expense', 'Insights total expense'], ['source_total_cost', 'Source total cost'], ['insights_revenue', 'Insights income'],
