@@ -41,7 +41,7 @@ const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 g
     return <div key={key} className={lead ? 'col-span-2 rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md min-w-0'
       : 'bg-white border border-slate-200 rounded-xl p-3 min-w-0 transition-shadow hover:shadow-sm hover:border-slate-300'}>
       <p className={`text-[10px] uppercase tracking-wide leading-tight [overflow-wrap:anywhere] ${lead ? 'font-bold text-slate-300' : 'text-slate-500'}`}>{name}</p>
-      <p className={`[overflow-wrap:anywhere] tabular-nums ${lead ? 'mt-1 text-xl sm:text-2xl font-black tracking-tight' : `text-sm sm:text-base font-bold ${kind !== 'count' && Number(value) < 0 ? 'text-rose-700' : 'text-slate-900'}`}`}
+      <p className={`[overflow-wrap:anywhere] tabular-nums ${lead ? 'mt-1 text-xl sm:text-2xl font-black tracking-tight' : `text-sm sm:text-base font-bold ${kind !== 'count' && parseFloat(value) < 0 ? 'text-rose-700' : 'text-slate-900'}`}`}
         data-testid={`${prefix}-tile-${key}`}>{shown}</p>
     </div>;
   })}

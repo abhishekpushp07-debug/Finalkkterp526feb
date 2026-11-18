@@ -431,7 +431,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
               <MultiSelectDropdown
                 options={EXPENSE_TYPES} selected={filters.expense_types||[]}
                 onChange={v=>setF('expense_types',v)}
-                placeholder="All Types" allLabel="All Types"
+                placeholder="All Types" allLabel="All Types" data-testid="detailed-filter-expense-type"
               />
             </div>
           )}

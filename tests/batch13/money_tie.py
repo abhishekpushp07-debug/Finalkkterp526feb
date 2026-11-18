@@ -526,6 +526,10 @@ def probes_wrote_nothing():
 def plain(entry):
     """Q21 gained display-only keys after the pre-journey snapshot (bridge row `entry`, summary `differing_lines`); compare without them."""
     sections = entry.get('sections') or {}
+    summary = sections.get('summary') or {}
+    if 'gross_margin' in summary or 'net_margin' in summary:  # margins now always print 2 decimals (-10025.67% / -323.50%)
+        sections = {**sections, 'summary': {**summary, **{k: f"{float(summary[k][:-1])}%" for k in ('gross_margin', 'net_margin')
+                                                        if str(summary.get(k, '')).endswith('%')}}}
     if 'bridge' in sections and 'cards' in sections:
         sections = {**sections, 'summary': {k: v for k, v in sections['summary'].items() if k != 'differing_lines'},
                     'bridge': [{k: v for k, v in r.items() if k != 'entry'} for r in sections['bridge']]}

@@ -75,8 +75,8 @@ def bridge(rows, s):
 
 def finish(summary, missing):
     summary["missing_history_count"] = len(missing)
-    summary["gross_margin"] = f"{summary['gross_margin_pct']}%" if summary["gross_margin_pct"] is not None else "No revenue"
-    summary["net_margin"] = f"{summary['net_margin_pct']}%" if summary["net_margin_pct"] is not None else "No revenue"
+    summary["gross_margin"] = f"{summary['gross_margin_pct']:.2f}%" if summary["gross_margin_pct"] is not None else "No revenue"
+    summary["net_margin"] = f"{summary['net_margin_pct']:.2f}%" if summary["net_margin_pct"] is not None else "No revenue"
     if missing:  # known amounts stay visible; profit is not certified
         summary["gross_profit"] = summary["net_profit"] = None
     return summary
