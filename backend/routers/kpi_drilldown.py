@@ -80,7 +80,7 @@ async def kpi_drilldown(
     if not handler:
         return {"error": f"Unknown drilldown type: {type}"}
 
-    result = await handler(cid, df, dt, s_filter, site_map, site_list, party_type, source_key)
+    result = await handler(cid, df, dt, s_filter, site_map, site_list, party_type, source_key, user=user)
     result["period"] = {"from": df, "to": dt}
     result["filters"] = {"sites": site_list}
     return result
@@ -288,41 +288,6 @@ async def _drilldown_cost_wallet(cid, df, dt, s_filter, site_map, site_list, *_a
         "groups": groups,
     }
 
-async def _drilldown_cost_salary(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    staff = await db.salary_staff.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    spq = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    payments = await db.salary_payments.find(spq, {"_id": 0}).to_list(None)
-    slips = await db.salary_slips.find({"company_id": cid}, {"_id": 0}).to_list(None)
-
-    pay_by_staff = defaultdict(float)
-    for p in payments: pay_by_staff[p.get("staff_id", "")] += p.get("amount", 0)
-    due_by_staff = defaultdict(float)
-    for s in slips: due_by_staff[s.get("staff_id", "")] += s.get("net_salary", 0)
-
-    total_paid = sum(pay_by_staff.values())
-    total_due = sum(due_by_staff.values())
-    groups = []
-    for st in sorted(staff, key=lambda x: -pay_by_staff.get(x.get("id",""), 0)):
-        sid = st.get("id", "")
-        paid = _fmt(pay_by_staff.get(sid, 0))
-        due = _fmt(due_by_staff.get(sid, 0))
-        monthly = _fmt(st.get("monthly_salary", 0))
-        diff = round(due_by_staff.get(sid, 0) - pay_by_staff.get(sid, 0), 2)
-        sl, sc = _status(due_by_staff.get(sid, 0), pay_by_staff.get(sid, 0))
-        alloc = ", ".join([f"{site_map.get(a.get('site_id',''), '?')}({a.get('percentage',0)}%)" for a in st.get("site_allocations", [])])
-        groups.append({
-            "key": sid, "label": st.get("name", sid),
-            "subtotals": {"paid": paid, "due": due, "pending": _fmt(diff)},
-            "status": sc, "status_label": sl,
-            "rows": [{"monthly_salary": monthly, "total_due": due, "total_paid": paid, "pending": _fmt(diff), "allocation": alloc or "No allocation"}],
-        })
-    return {
-        "config": {"title": "Salary Payment Report — Staff-wise", "gradient": ["#7c3aed", "#6d28d9"], "search_placeholder": "Search staff..."},
-        "grand_totals": [{"label": "Total Paid", "value": _fmt(total_paid), "type": "currency"}, {"label": "Total Due", "value": _fmt(total_due), "type": "currency"}, {"label": "Staff", "value": len(staff), "type": "count"}],
-        "columns": [{"key":"monthly_salary","label":"Monthly Salary","type":"currency","width":"20%"},{"key":"total_due","label":"Total Due","type":"currency","width":"20%"},{"key":"total_paid","label":"Total Paid","type":"currency","width":"20%"},{"key":"pending","label":"Pending","type":"currency","width":"20%"},{"key":"allocation","label":"Site Alloc","type":"text","width":"20%"}],
-        "groups": groups,
-    }
-
 async def _p2_period(cid, df, dt, s_filter, site_list):
     """Deals with dated commission postings (incl. contras) in the period and positions at the cutoff."""
     from status_commission import commission_components
@@ -360,182 +325,6 @@ async def _drilldown_cost_p2(cid, df, dt, s_filter, site_map, site_list, *_a, **
         "columns": [{"key":"site","label":"Site","type":"text","width":"20%"},{"key":"bill_amount","label":"Bill Amt","type":"currency","width":"20%"},{"key":"commission","label":"Commission","type":"currency","width":"20%"},{"key":"received","label":"Received","type":"currency","width":"20%"},{"key":"pending","label":"Pending","type":"currency","width":"20%"}],
         "groups": groups,
     }
-
-async def _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    """Component breakdown of Other Cost to Company. Uses parallel aggregation for performance."""
-    import asyncio
-    # Build queries
-    dkq = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
-    if s_filter: dkq["site_id"] = {"$in": s_filter}
-    spq = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    wq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
-    if s_filter: wq["site_id"] = {"$in": s_filter}
-    bgq = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
-    if s_filter: bgq["site_id"] = {"$in": s_filter}
-    rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
-    if s_filter: rq["site_id"] = {"$in": s_filter}
-
-    # Run ALL 6 aggregations in parallel instead of sequential
-    sum_pipe = lambda q, field: [{"$match": q}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": [f"${field}", 0]}}}}]
-    _, p2_total = await _p2_period(cid, df, dt, s_filter, site_list)
-    dk_agg, sal_agg, wal_agg, bg_agg, ge_agg = await asyncio.gather(
-        db.expenses.aggregate(sum_pipe(dkq, "amount")).to_list(1),
-        db.salary_payments.aggregate(sum_pipe(spq, "amount")).to_list(1),
-        db.roznamcha_expenses.aggregate(sum_pipe(wq, "amount")).to_list(1),
-        db.bg_expenses.aggregate(sum_pipe(bgq, "amount")).to_list(1),
-        db.govt_receipts.aggregate([
-            {"$match": rq},
-            {"$group": {"_id": None, "total": {"$sum": {"$add": [
-                {"$ifNull": ["$tds_deduction", 0]},
-                {"$ifNull": ["$gst_deduction", 0]},
-                {"$ifNull": ["$other_deduction", 0]},
-            ]}}}}
-        ]).to_list(1),
-    )
-    dk_total = dk_agg[0]["total"] if dk_agg else 0
-    sal_total = sal_agg[0]["total"] if sal_agg else 0
-    wal_total = wal_agg[0]["total"] if wal_agg else 0
-    bg_total = bg_agg[0]["total"] if bg_agg else 0
-    ge_total = ge_agg[0]["total"] if ge_agg else 0
-
-    # Interest
-    loans = await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id":0,"id":1}).to_list(100)
-    loan_ids = [l["id"] for l in loans]
-    int_total = 0
-    if loan_ids:
-        int_agg = await db.loan_schedule_v2.aggregate([
-            {"$match": {"loan_id": {"$in": loan_ids}}},
-            {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$interest_due_final", 0]}}}}
-        ]).to_list(1)
-        int_total = int_agg[0]["total"] if int_agg else 0
-
-    grand = round(dk_total + sal_total + wal_total + p2_total + bg_total + ge_total + int_total, 2)
-    components = [
-        {"name": "Daily Kharch", "amount": _fmt(dk_total)},
-        {"name": "Salary Expense", "amount": _fmt(sal_total)},
-        {"name": "Wallet / Roznamcha", "amount": _fmt(wal_total)},
-        {"name": "P2 Commission", "amount": _fmt(p2_total)},
-        {"name": "BG Charges", "amount": _fmt(bg_total)},
-        {"name": "Govt Expense (TDS+GST+Other)", "amount": _fmt(ge_total)},
-        {"name": "Interest Accrued", "amount": _fmt(int_total)},
-    ]
-    groups = [{"key": c["name"], "label": c["name"], "subtotals": {"amount": c["amount"]}, "rows": [{"component": c["name"], "amount": c["amount"]}]} for c in components]
-    return {
-        "config": {"title": "Other Cost to Company — Component Breakdown", "gradient": ["#dc2626", "#b91c1c"], "search_placeholder": ""},
-        "grand_totals": [{"label": "Total Other Cost", "value": _fmt(grand), "type": "currency"}, {"label": "Components", "value": len(components), "type": "count"}],
-        "columns": [{"key":"component","label":"Cost Component","type":"text","width":"60%"},{"key":"amount","label":"Amount","type":"currency","width":"40%"}],
-        "groups": groups,
-    }
-
-async def _drilldown_cost_total_expense(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    """3-tier expense breakdown: Bills + Non-Supplier Payments + Other Cost. Uses parallel aggregation."""
-    import asyncio
-    # Bills aggregation
-    bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
-    if s_filter: bq["site_id"] = {"$in": s_filter}
-    # Non-supplier payments aggregation
-    pq = {"company_id": cid, "party_type": {"$ne": "supplier"}, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
-    if s_filter: pq["site_id"] = {"$in": s_filter}
-
-    bills_agg, pays_agg, oc_result = await asyncio.gather(
-        db.bills.aggregate([{"$match": bq}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$grand_total", 0]}}}}]).to_list(1),
-        db.payments.aggregate([{"$match": pq}, {"$group": {"_id": None, "total": {"$sum": {"$ifNull": ["$amount", 0]}}}}]).to_list(1),
-        _drilldown_cost_other(cid, df, dt, s_filter, site_map, site_list),
-    )
-    bills_total = bills_agg[0]["total"] if bills_agg else 0
-    pays_total = pays_agg[0]["total"] if pays_agg else 0
-    oc_total = float(oc_result["grand_totals"][0]["value"])
-    grand = round(bills_total + pays_total + oc_total, 2)
-    groups = [
-        {"key": "bills", "label": "Supplier Bills (excl. Transfer)", "subtotals": {"amount": _fmt(bills_total)}, "rows": [{"tier": "Bills", "amount": _fmt(bills_total)}]},
-        {"key": "payments", "label": "Non-Supplier Payments", "subtotals": {"amount": _fmt(pays_total)}, "rows": [{"tier": "Payments", "amount": _fmt(pays_total)}]},
-        {"key": "other", "label": "Other Cost to Company", "subtotals": {"amount": _fmt(oc_total)}, "rows": [{"tier": "Other Cost", "amount": _fmt(oc_total)}]},
-    ]
-    return {
-        "config": {"title": "Complete Expense Statement", "gradient": ["#991b1b", "#7f1d1d"], "search_placeholder": ""},
-        "grand_totals": [{"label": "Total Expense", "value": _fmt(grand), "type": "currency"}],
-        "columns": [{"key":"tier","label":"Expense Tier","type":"text","width":"60%"},{"key":"amount","label":"Amount","type":"currency","width":"40%"}],
-        "groups": groups,
-    }
-
-
-# ══════════════════════════════════════════════════════════════════
-# PROFIT GROUP HANDLERS
-# ══════════════════════════════════════════════════════════════════
-
-async def _drilldown_profit_gross(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    # Get per-site data from the detailed analysis data
-    rq = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
-    if s_filter: rq["site_id"] = {"$in": s_filter}
-    all_recs = await db.govt_receipts.find(rq, {"_id":0,"site_id":1,"gross_amount":1,"retention_deduction":1,"net_amount":1}).to_list(None)
-    bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}}
-    if s_filter: bq["site_id"] = {"$in": s_filter}
-    all_bills = await db.bills.find(bq, {"_id":0,"site_id":1,"grand_total":1}).to_list(None)
-    pq = {"company_id": cid, "party_type": {"$ne": "supplier"}, "source_module": {"$nin": ["salary","loan"]}, "payment_date": {"$gte": df, "$lte": dt}}
-    if s_filter: pq["site_id"] = {"$in": s_filter}
-    all_pays = await db.payments.find(pq, {"_id":0,"site_id":1,"amount":1}).to_list(None)
-
-    sites = await _active_sites(cid)
-    rev_by_site = defaultdict(float)
-    ret_by_site = defaultdict(float)
-    for r in all_recs:
-        sid = r.get("site_id","")
-        rev_by_site[sid] += r.get("gross_amount",0)
-        ret_by_site[sid] += r.get("retention_deduction",0)
-    bill_by_site = defaultdict(float)
-    for b in all_bills: bill_by_site[b.get("site_id","")] += b.get("grand_total",0)
-    pay_by_site = defaultdict(float)
-    for p in all_pays: pay_by_site[p.get("site_id","")] += p.get("amount",0)
-
-    groups = []
-    total_gp = 0
-    total_rev = 0
-    for s in sorted(sites, key=lambda x: x["name"]):
-        if s.get("is_office"): continue
-        sid = s["id"]
-        eff_rev = round(rev_by_site.get(sid,0) - ret_by_site.get(sid,0), 2)
-        bills = round(bill_by_site.get(sid,0), 2)
-        pays = round(pay_by_site.get(sid,0), 2)
-        gp = round(eff_rev - bills - pays, 2)
-        total_gp += gp
-        total_rev += eff_rev
-        sl = "PROFIT" if gp >= 0 else "LOSS"
-        sc = "settled" if gp >= 0 else "due"
-        margin = round(gp / eff_rev * 100, 1) if eff_rev else 0
-        groups.append({
-            "key": sid, "label": s["name"],
-            "subtotals": {"gp": _fmt(gp), "margin": f"{margin}%"},
-            "status": sc, "status_label": sl,
-            "rows": [{"eff_revenue": _fmt(eff_rev), "bills": _fmt(bills), "payments": _fmt(pays), "gp": _fmt(gp), "margin": f"{margin}%"}],
-        })
-    groups.sort(key=lambda x: -float(x["subtotals"]["gp"]))
-    margin_total = round(total_gp / total_rev * 100, 1) if total_rev else 0
-    return {
-        "config": {"title": "Gross Profit — Site-wise P&L", "gradient": ["#b45309", "#92400e"], "search_placeholder": "Search site..."},
-        "grand_totals": [{"label": "Gross Profit", "value": _fmt(round(total_gp,2)), "type": "currency"}, {"label": "Margin", "value": f"{margin_total}%", "type": "text"}],
-        "columns": [{"key":"eff_revenue","label":"Eff. Revenue","type":"currency","width":"22%"},{"key":"bills","label":"Bills","type":"currency","width":"18%"},{"key":"payments","label":"Payments","type":"currency","width":"18%"},{"key":"gp","label":"Gross Profit","type":"currency","width":"22%"},{"key":"margin","label":"Margin %","type":"text","width":"20%"}],
-        "groups": groups,
-    }
-
-async def _drilldown_profit_gross_pct(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    result = await _drilldown_profit_gross(cid, df, dt, s_filter, site_map, site_list)
-    result["config"]["title"] = "Gross Margin Analysis — Site Comparison"
-    result["groups"].sort(key=lambda x: -float(x["subtotals"].get("margin","0%").replace("%","")))
-    return result
-
-async def _drilldown_profit_net(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    result = await _drilldown_profit_gross(cid, df, dt, s_filter, site_map, site_list)
-    result["config"]["title"] = "Net Profit — Full P&L (All Sites)"
-    result["config"]["gradient"] = ["#92400e", "#78350f"]
-    # Include office sites for net profit
-    return result
-
-async def _drilldown_profit_net_pct(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    result = await _drilldown_profit_net(cid, df, dt, s_filter, site_map, site_list)
-    result["config"]["title"] = "Net Margin Analysis — Site Comparison"
-    result["groups"].sort(key=lambda x: -float(x["subtotals"].get("margin","0%").replace("%","")))
-    return result
-
 
 # ══════════════════════════════════════════════════════════════════
 # PAYMENTS GROUP HANDLERS
@@ -676,37 +465,6 @@ async def _drilldown_finance_bg(cid, df, dt, s_filter, site_map, site_list, *_a,
         "groups": groups,
     }
 
-async def _drilldown_finance_interest(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    loans = await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id":0}).to_list(100)
-    parties = await db.parties.find({"company_id": cid}, {"_id":0,"id":1,"name":1}).to_list(None)
-    party_map = {p["id"]: p["name"] for p in parties}
-    total_int = 0
-    groups = []
-    for loan in sorted(loans, key=lambda x: -x.get("principal_amount",0)):
-        lid = loan.get("id","")
-        schedule = await db.loan_schedule_v2.find({"loan_id": lid}, {"_id":0}).to_list(1000)
-        loan_int = sum(s.get("interest_due_final",0) for s in schedule)
-        loan_paid = sum(s.get("interest_paid",0) for s in schedule)
-        total_int += loan_int
-        pending = round(loan_int - loan_paid, 2)
-        sl, sc = _status(loan_int, loan_paid)
-        lender = party_map.get(loan.get("lender_party_id",""), "Unknown")
-        rows = [{"period": f"{s.get('period_start','')[:10]} → {s.get('period_end','')[:10]}",
-                 "interest_due": _fmt(s.get("interest_due_final",0)), "paid": _fmt(s.get("interest_paid",0)),
-                 "pending": _fmt(round(s.get("interest_due_final",0)-s.get("interest_paid",0),2))} for s in schedule]
-        groups.append({
-            "key": lid, "label": f"{lender} — {loan.get('loan_name', lid)}",
-            "subtotals": {"interest": _fmt(loan_int), "paid": _fmt(loan_paid), "pending": _fmt(pending)},
-            "status": sc, "status_label": sl, "rows": rows,
-        })
-    return {
-        "config": {"title": "Loan Interest Schedule — Period-wise", "gradient": ["#b45309", "#92400e"], "search_placeholder": "Search lender..."},
-        "grand_totals": [{"label": "Total Interest", "value": _fmt(round(total_int,2)), "type": "currency"}, {"label": "Active Loans", "value": len(loans), "type": "count"}],
-        "columns": [{"key":"period","label":"Period","type":"text","width":"36%"},{"key":"interest_due","label":"Interest Due","type":"currency","width":"22%"},{"key":"paid","label":"Paid","type":"currency","width":"22%"},{"key":"pending","label":"Pending","type":"currency","width":"20%"}],
-        "groups": groups,
-    }
-
-
 # ══════════════════════════════════════════════════════════════════
 # REMAINING HANDLERS (Analysis, Income, Materials, Salary-All)
 # ══════════════════════════════════════════════════════════════════
@@ -745,28 +503,6 @@ async def _drilldown_analysis_bill_pct(cid, df, dt, s_filter, site_map, site_lis
         "groups": groups,
     }
 
-async def _drilldown_income_total(cid, df, dt, s_filter, site_map, site_list, _pt, source_key, **_kw):
-    q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}}
-    if s_filter: q["site_id"] = {"$in": s_filter}
-    if source_key: q["source"] = source_key
-    docs = await db.other_income.find(q, {"_id": 0}).to_list(None)
-    by_source = defaultdict(list)
-    for d in docs: by_source[d.get("source", "Other")].append(d)
-    total = sum(d.get("total_amount", 0) for d in docs)
-    groups = []
-    for src in sorted(by_source, key=lambda x: -sum(d.get("total_amount",0) for d in by_source[x])):
-        src_docs = by_source[src]
-        src_total = sum(d.get("total_amount",0) for d in src_docs)
-        rows = [{"date": str(d.get("income_date",""))[:10], "site": site_map.get(d.get("site_id",""),""),
-                 "description": d.get("description",""), "amount": _fmt(d.get("total_amount",0))} for d in sorted(src_docs, key=lambda x: x.get("income_date",""), reverse=True)]
-        groups.append({"key": src, "label": src, "subtotals": {"amount": _fmt(src_total), "count": len(rows)}, "rows": rows})
-    return {
-        "config": {"title": f"{'Other Income — ' + source_key if source_key else 'Other Income Ledger — All Sources'}", "gradient": ["#059669", "#047857"], "search_placeholder": "Search..."},
-        "grand_totals": [{"label": "Total Income", "value": _fmt(total), "type": "currency"}, {"label": "Entries", "value": len(docs), "type": "count"}],
-        "columns": [{"key":"date","label":"Date","type":"date","width":"14%"},{"key":"site","label":"Site","type":"text","width":"22%"},{"key":"description","label":"Description","type":"text","width":"40%"},{"key":"amount","label":"Amount","type":"currency","width":"24%"}],
-        "groups": groups,
-    }
-
 async def _drilldown_material_rates(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
     docs = await db.material_rates.find({"company_id": cid}, {"_id": 0}).to_list(None)
     total = len(docs)
@@ -791,6 +527,50 @@ async def _drilldown_material_rates(cid, df, dt, s_filter, site_map, site_list, 
 # HANDLER REGISTRY
 # ══════════════════════════════════════════════════════════════════
 
+# Owner-rule cards: drilldowns read the SAME Insights computation, so card and drilldown always agree.
+import insights_drilldowns as _rd
+
+
+async def _rule_salary(cid, df, dt, s_filter, *_a, user=None, **_kw):
+    return await _rd.salary_drilldown(user, df, dt, s_filter)
+
+
+async def _rule_cost_other(cid, df, dt, s_filter, *_a, user=None, **_kw):
+    return await _rd.components_drilldown(user, df, dt, s_filter, "cost_other", "Other Cost to Company — Component Breakdown", ["#dc2626", "#b91c1c"])
+
+
+async def _rule_total_expense(cid, df, dt, s_filter, *_a, user=None, **_kw):
+    return await _rd.components_drilldown(user, df, dt, s_filter, "cost_total_expense", "Complete Expense Statement", ["#991b1b", "#7f1d1d"])
+
+
+async def _rule_profit_gross(cid, df, dt, s_filter, *_a, user=None, **_kw):
+    return await _rd.profit_drilldown(user, df, dt, s_filter, net=False)
+
+
+async def _rule_profit_net(cid, df, dt, s_filter, *_a, user=None, **_kw):
+    return await _rd.profit_drilldown(user, df, dt, s_filter, net=True)
+
+
+async def _rule_profit_gross_pct(*args, **kw):
+    result = await _rule_profit_gross(*args, **kw)
+    result["config"]["title"] = "Gross Margin Analysis — Site Comparison"
+    return result
+
+
+async def _rule_profit_net_pct(*args, **kw):
+    result = await _rule_profit_net(*args, **kw)
+    result["config"]["title"] = "Net Margin Analysis — Site Comparison"
+    return result
+
+
+async def _rule_interest(cid, df, dt, s_filter, *_a, user=None, **_kw):
+    return await _rd.interest_drilldown(user, df, dt, s_filter)
+
+
+async def _rule_income(cid, df, dt, s_filter, site_map, site_list, _pt=None, source_key=None, user=None, **_kw):
+    return await _rd.income_drilldown(user, df, dt, s_filter, source_key)
+
+
 HANDLERS = {
     # Revenue (6)
     "revenue_gross":       _drilldown_revenue_gross,
@@ -803,15 +583,15 @@ HANDLERS = {
     # Cost (6)
     "cost_dk":             _drilldown_cost_dk,
     "cost_wallet":         _drilldown_cost_wallet,
-    "cost_salary":         _drilldown_cost_salary,
+    "cost_salary":         _rule_salary,
     "cost_p2":             _drilldown_cost_p2,
-    "cost_other":          _drilldown_cost_other,
-    "cost_total_expense":  _drilldown_cost_total_expense,
+    "cost_other":          _rule_cost_other,
+    "cost_total_expense":  _rule_total_expense,
     # Profit (4)
-    "profit_gross":        _drilldown_profit_gross,
-    "profit_gross_pct":    _drilldown_profit_gross_pct,
-    "profit_net":          _drilldown_profit_net,
-    "profit_net_pct":      _drilldown_profit_net_pct,
+    "profit_gross":        _rule_profit_gross,
+    "profit_gross_pct":    _rule_profit_gross_pct,
+    "profit_net":          _rule_profit_net,
+    "profit_net_pct":      _rule_profit_net_pct,
     # Payments (2)
     "payment_by_type":     _drilldown_payment_by_type,
     "payment_all":         _drilldown_payment_all,
@@ -820,11 +600,11 @@ HANDLERS = {
     # Finance (3 — Loans already has LoanAggregateModal)
     "finance_fd":          _drilldown_finance_fd,
     "finance_bg":          _drilldown_finance_bg,
-    "finance_interest":    _drilldown_finance_interest,
+    "finance_interest":    _rule_interest,
     # Analysis + Income + Materials
     "analysis_bill_pct":   _drilldown_analysis_bill_pct,
-    "income_total":        _drilldown_income_total,
-    "income_by_source":    _drilldown_income_total,  # same handler, filtered by source_key
+    "income_total":        _rule_income,
+    "income_by_source":    _rule_income,  # same handler, filtered by source_key
     "material_rates":      _drilldown_material_rates,
-    "salary_all":          _drilldown_cost_salary,  # same as cost_salary
+    "salary_all":          _rule_salary,  # earned (cost) vs paid (cash), same as cost_salary
 }

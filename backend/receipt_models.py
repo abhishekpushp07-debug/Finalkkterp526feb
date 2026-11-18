@@ -32,10 +32,11 @@ class GovtReceiptRequest(ReceiptInput):
     retention_deduction: float = 0
     other_deduction: float = 0
     net_amount: float
-    tds_treatment: Literal["expense", "recoverable"] = "expense"
-    gst_treatment: Literal["expense", "recoverable"] = "expense"
-    other_treatment: Literal["expense", "recoverable"] = "expense"
-    retention_basis: Literal["deferred", "earned"] = "deferred"
+    # Owner rule: deductions are kharcha on the receipt date; retention is income only when it comes.
+    tds_treatment: Literal["expense"] = "expense"
+    gst_treatment: Literal["expense"] = "expense"
+    other_treatment: Literal["expense"] = "expense"
+    retention_basis: Literal["deferred"] = "deferred"
     payment_mode: Literal["cheque", "neft"] = "cheque"
     cheque_no: Optional[str] = Field(None, max_length=150)
     bank_account_id: Optional[str] = None
@@ -82,6 +83,7 @@ class ReceiptPositionResult(BaseModel):
     receipt_id: str
     as_of: str
     balances: dict[str, float]
+    refund_pending: dict[str, float] = {}
     cash_received: float
     revenue_recognized: float
     expense_recognized: float

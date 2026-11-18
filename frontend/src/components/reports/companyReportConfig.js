@@ -92,9 +92,9 @@ const cash = (tables, tiles, links = ['lines', 'transfers', 'fd_positions', 'bg_
   titles: moneyTitles, tableLinks: links, sources: ['missing_history'] });
 
 // ── Q21: Insights figures + itemised difference to source profit ──
-const cardValue = r => (r.type === 'currency' ? formatLedgerMoney(r.value) : r.type === 'percent' ? `${r.value}%` : r.value == null ? '—' : String(r.value));
+const cardValue = r => (r.type === 'currency' ? formatLedgerMoney(r.value) : r.type === 'percent' ? `${Number(r.value || 0).toFixed(2)}%` : r.value == null ? '—' : String(r.value));
 const analysis = { hero: true, sticky: true, tables: ['bridge', 'cards', 'sites'], sources: ['missing_history'],
-  titles: { bridge: 'Why Insights and source net profit differ (highlighted lines differ; they add up exactly)', cards: 'Company Insights cards (unchanged)', sites: 'Insights site summary' },
+  titles: { bridge: 'Insights vs source profit, line by line (same rule; any line that differs is highlighted amber)', cards: 'Company Insights cards', sites: 'Insights site summary' },
   tableColumns: {
     bridge: [text('line', 'Line'), amount('insights', 'In Insights'), amount('source', 'In source profit'), money('effect', 'Effect on profit'), chip('entry', 'Result'),
       text('why', 'Why', { wrap: true })],

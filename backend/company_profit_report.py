@@ -1,6 +1,6 @@
 """Q17 / Q18 / F07 / F01: recognised revenue and the same exclusive cost population as the expense reports (E01), by original site.
 
-RG = govt recognised revenue (recognised amount, else gross − retention); OI = other income + actual FD interest; CN = every E01 cost family
+RG = govt income by the owner's rule (gross − retention; retention / refund received later = income that day); OI = other income + actual FD interest; CN = every E01 cost family
 except loan interest; CI = accrued loan interest. Gross = RG − CN; Net = RG + OI − CN − CI. Company-only / unallocated sources stay their own row.
 Margins are recomputed from summed operands (never averaged); zero / negative revenue gives no margin.
 """
@@ -8,6 +8,7 @@ import asyncio
 from collections import defaultdict
 
 from expense_report_sources import FAMILY, expense_sources
+from profit_rules import govt_income
 from financial_report_common import complete, period_bounds, report, scoped
 from supplier_settlement import money
 UNALLOCATED = "Company / unallocated"
@@ -33,14 +34,12 @@ async def population(user, start=None, end=None, sites=None):
     bounds = {"$lte": end, **({"$gte": start} if start else {})}
     cost, receipts, other, fd, site_docs = await asyncio.gather(
         expense_sources(user, start, end, sites), complete("govt_receipts", {**scope, "receipt_date": bounds}),
-        complete("other_income", {**scope, "income_date": bounds}), complete("fd_income", {**scope, "income_date": bounds}),
+        complete("other_income", {**scope, "income_date": bounds, "auto_source": {"$ne": "fd_interest"}}), complete("fd_income", {**scope, "income_date": bounds}),
         complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1, "name": 1}))
     names = {s["id"]: s["name"] for s in site_docs}
     rows = [{"kind": "cost", "family": r["family"], "site_id": r.get("site_id"), "date": r["date"], "amount": r["amount"]} for r in cost["rows"]]
-    for g in receipts:
-        value = g.get("recognized_revenue")
-        value = money((g.get("gross_amount") or 0) - (g.get("retention_deduction") or 0)) if value is None else money(value)
-        rows.append({"kind": "rg", "family": "revenue", "site_id": g.get("site_id"), "date": g["receipt_date"], "amount": value})
+    for g in receipts:  # owner rule: gross − retention; retention / refund received = income on its own date
+        rows.append({"kind": "rg", "family": "revenue", "site_id": g.get("site_id"), "date": g["receipt_date"], "amount": govt_income(g)})
     rows += [{"kind": "oi", "family": "other_income", "site_id": o.get("site_id"), "date": o["income_date"], "amount": money(o.get("total_amount") or 0)} for o in other]
     rows += [{"kind": "oi", "family": "fd_interest", "site_id": f.get("site_id"), "date": f["income_date"], "amount": money(f.get("amount") or 0)} for f in fd]
     for r in rows:
@@ -82,9 +81,10 @@ def finish(summary, missing):
     return summary
 
 
-BASIS = ("Recognised revenue (govt receipt recognised amount; retention deferred) and source costs on their own dates: bills, earned salary, "
-         "daily kharch, wallet spend, P2 commission, BG charges, govt deductions, FD loss, accrued interest. Supplier payments, loan / FD principal "
-         "and wallet transfers are money movements, not cost. Company-only / unallocated items are their own row.")
+BASIS = ("Owner's rule: kharcha = what was raised / earned (bills, earned salary, accrued interest), never what was paid. "
+         "Advances count on the day given until adjusted against a bill / salary. Govt income = gross − retention; TDS / GST / other deducted are "
+         "kharcha that day; retention or a refund is income on the day it comes. Also daily kharch, wallet spend, P2 commission, BG charges, FD loss. "
+         "Loan / FD principal and wallet transfers are money movements, not cost. Company-only / unallocated items are their own row.")
 
 
 async def gross_profit(user, start=None, end=None, sites=None):

@@ -6,10 +6,11 @@ from supplier_settlement import money
 from deps import db, get_payable_party_types
 from expense_interest_rows import interest_rows
 from payment_mirrors import CASH_MIRROR_MODULES as PAYMENT_MIRRORS
+from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost
 
 # Exclusive cost families of E01, in display order.
 FAMILY = {"supplier_bills": "Supplier / contractor bills", "payments": "Independent payments", "daily_kharch": "Daily kharch",
-          "salary": "Salary (earned)", "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
+          "salary": "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
           "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)"}
 
 
@@ -79,14 +80,13 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     for b in await complete("bg_expenses", {**scope, "expense_date": date_query}):
         if b.get("source_expense_id") not in expense_ids and b.get("expense_id") not in expense_ids:
             rows.append({**row(b, b["expense_date"], b["amount"], "bg_charges", "bg", source_id=b.get("bg_id")), "ref": b.get("purpose") or ""})
+    # Owner rule: every TDS / GST / other deduction is kharcha on the receipt date (a later refund is income, not a minus cost).
     for g in await complete("govt_receipts", {**scope, "receipt_date": date_query}):
-        amount = g.get("deduction_expense")
-        if amount is None:
-            amount = sum(g.get(k, 0) or 0 for k in ("tds_deduction", "gst_deduction", "other_deduction"))
-        rows.append(row(g, g["receipt_date"], amount, "government", "receipt"))
+        rows.append(row(g, g["receipt_date"], govt_cost(g), "government", "receipt"))
     for f in await complete("fd_cash_movements", {**scope, "movement_date": date_query}):
         rows.append({**row(f, f["movement_date"], f.get("principal_loss", 0), "fd_loss", "fd", category="FD principal loss", source_id=f.get("fd_id")),
                      "ref": f.get("fd_number") or ""})
+    rows.extend(await advance_rows(user, start, end, sites))
     interest, unknown = await interest_rows(user, start, end, sites, daily)
     rows.extend(interest)
     missing.extend(unknown)

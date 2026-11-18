@@ -9,7 +9,8 @@ BILL_KIND = {"supplier_bill": "material", "labour_bill": "labour", "subcontracto
 FAMILY_KIND = {"salary": "salary", "interest": "interest"}
 COLUMNS = ("material", "labour", "subcontract", "other_bills", "salary", "interest", "other")
 OTHER_LABELS = {"payments": "Non-supplier payments", "daily_kharch": "Daily kharch", "wallet": "Wallet / roznamcha",
-                "commission": "P2 commission", "bg_charges": "BG charges", "government": "Govt receipt deductions", "fd_loss": "FD principal loss"}
+                "commission": "P2 commission", "bg_charges": "BG charges", "government": "Govt receipt deductions", "fd_loss": "FD principal loss",
+                "advance": "Advances (not yet adjusted)"}
 
 
 async def cost_split(user, site_ids=None, date_from=None, date_to=None, project_id=None):

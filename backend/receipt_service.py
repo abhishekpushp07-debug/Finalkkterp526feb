@@ -8,6 +8,7 @@ from deps import db, get_next_number, create_audit_log
 from transaction_queries import assert_site_access
 from material_movements import valid_site
 from materialized_changes import on_source_change
+from profit_rules import govt_income, govt_cost
 
 COMPONENTS = ("tds", "gst", "retention", "other")
 def money(value):
@@ -44,30 +45,39 @@ async def events_for(source):
     return rows
 
 
+def receivable(source, component):
+    return component == "retention" or source.get(f"{component}_treatment") == "recoverable"
+
+
 def calculate_receipt(source, events, as_of):
+    """Pending = deducted − settled per component. Revenue / expense follow the owner rule (profit_rules), whatever the old classification."""
     active = source["receipt_date"] <= as_of
-    balances = {k: money(source[f"{k}_deduction"]) if active and (k == "retention" or source.get(f"{k}_treatment") == "recoverable") else Decimal(0) for k in COMPONENTS}
+    pending = {k: money(source[f"{k}_deduction"]) if active else Decimal(0) for k in COMPONENTS}
     cash = money(source["net_amount"]) if active else Decimal(0)
-    revenue = money(source["recognized_revenue"]) if active else Decimal(0)
-    expense = money(source["deduction_expense"]) if active else Decimal(0)
+    revenue = money(govt_income(source)) if active else Decimal(0)
+    expense = money(govt_cost(source)) if active else Decimal(0)
     included, cancelled = [], False
     for e in events:
         if e["date"] > as_of:
             continue
         included.append(e)
         cash += money(e["cash_amount"])
-        revenue += money(e["revenue_amount"])
-        expense += money(e["expense_amount"])
+        if e["kind"] in ("collection", "collection_reversal"):
+            revenue += money(e["amount"])
         if e.get("component"):
-            balances[e["component"]] -= money(e["amount"])
+            pending[e["component"]] -= money(e["amount"])
         if e["kind"] == "receipt_reversal":
-            balances = {k: Decimal(0) for k in COMPONENTS}
+            revenue -= money(govt_income(source))
+            expense -= money(govt_cost(source))
+            pending = {k: Decimal(0) for k in COMPONENTS}
             cancelled = True
-        if any(v < 0 for v in balances.values()):
+        if any(v < 0 for v in pending.values()):
             raise HTTPException(409, "Deduction source timeline is over-settled")
-    return {"receipt_id": source["id"], "as_of": as_of, "balances": {k: float(v) for k, v in balances.items()},
+    balances = {k: float(v) if receivable(source, k) else 0.0 for k, v in pending.items()}
+    refund_pending = {k: 0.0 if receivable(source, k) else float(v) for k, v in pending.items()}
+    return {"receipt_id": source["id"], "as_of": as_of, "balances": balances, "refund_pending": refund_pending,
         "cash_received": float(cash), "revenue_recognized": float(revenue), "expense_recognized": float(expense),
-        "status": "not_yet_effective" if not active else "reversed" if cancelled else "open" if any(balances.values()) else "settled", "events": included}
+        "status": "not_yet_effective" if not active else "reversed" if cancelled else "open" if any(pending.values()) else "settled", "events": included}
 
 
 async def create_receipt(req, user):
@@ -78,11 +88,9 @@ async def create_receipt(req, user):
         "cheque_no": reference, "receipt_contract_version": 2, "record_type": "original"}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "This bank reference already has a receipt")
     now = datetime.now(timezone.utc).isoformat()
-    expense = sum(money(getattr(req, f"{k}_deduction")) for k in ("tds", "gst", "other") if getattr(req, f"{k}_treatment") == "expense")
     doc = {**req.model_dump(), "id": str(uuid.uuid4()), "company_id": user["company_id"], "project_id": site.get("project_id"),
         "receipt_no": await get_next_number(user["company_id"], "receipt", "REC"), "receipt_contract_version": 2, "record_type": "original", "revision": 1,
-        "cheque_no": reference, "recognized_revenue": float(money(req.gross_amount) - (money(req.retention_deduction) if req.retention_basis == "deferred" else 0)),
-        "deduction_expense": float(expense), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
+        "cheque_no": reference, "recognized_revenue": govt_income(req.model_dump()), "deduction_expense": govt_cost(req.model_dump()), "pending_amount": float(money(req.expected_amount or req.gross_amount) - money(req.gross_amount)),
         "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
     await db.govt_receipts.insert_one(dict(doc))
     await create_audit_log(user["company_id"], "govt_receipt", doc["id"], "create", user["id"], user.get("name", ""), after_data=doc)
@@ -129,17 +137,16 @@ async def post_event(source, req, user, **values):
 async def settle_receipt(receipt_id, req, user):
     source, events = await mutable_source(receipt_id, req, user)
     position = calculate_receipt(source, events, req.date)
-    if money(req.amount) > money(position["balances"][req.component]):
-        raise HTTPException(409, "Amount exceeds the selected recoverable deduction")
+    if money(req.amount) > money(position["balances"][req.component] + position["refund_pending"][req.component]):
+        raise HTTPException(409, "Amount exceeds what is still pending for this deduction")
     if any(e["reference"] == req.reference for e in events):
         raise HTTPException(409, "This settlement reference is already recorded")
     cash = req.amount if req.kind == "collection" else 0
     await active_bank(user["company_id"], req.bank_account_id, cash)
-    deferred_retention = req.component == "retention" and source["retention_basis"] == "deferred"
+    # Owner rule: money that comes back (retention / refund) is income that day; an IT adjustment / write-off changes no profit.
     return await post_event(source, req, user, kind=req.kind, component=req.component, amount=req.amount,
         cash_amount=cash, bank_account_id=req.bank_account_id if cash else None,
-        revenue_amount=req.amount if req.kind == "collection" and deferred_retention else 0,
-        expense_amount=req.amount if req.kind == "writeoff" and not deferred_retention else 0)
+        revenue_amount=req.amount if req.kind == "collection" else 0, expense_amount=0)
 
 
 async def reverse_event(receipt_id, event_id, req, user):
@@ -160,4 +167,4 @@ async def reverse_receipt(receipt_id, req, user):
     if any(e["kind"] in ("collection", "writeoff") and e["id"] not in reversed_ids for e in events):
         raise HTTPException(409, "Reverse active settlements before reversing the original receipt")
     return await post_event(source, req, user, kind="receipt_reversal", component=None, amount=0,
-        cash_amount=-source["net_amount"], revenue_amount=-source["recognized_revenue"], expense_amount=-source["deduction_expense"], bank_account_id=source.get("bank_account_id"))
+        cash_amount=-source["net_amount"], revenue_amount=-govt_income(source), expense_amount=-govt_cost(source), bank_account_id=source.get("bank_account_id"))

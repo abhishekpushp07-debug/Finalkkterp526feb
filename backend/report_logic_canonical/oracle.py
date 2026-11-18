@@ -36,6 +36,7 @@ BUSINESS RULES (User-defined):
   Rule 5: Supplier payments not double-counted; overhead doesn't overlap with payments
   Rule 6: Every entry attached to a site; no site = office
 """
+from profit_rules import GOVT_INCOME_EXPR, GOVT_COST_EXPR
 from typing import Optional, List, Tuple
 from collections import defaultdict
 from payment_mirrors import CASH_MIRROR_MODULES
@@ -86,8 +87,8 @@ async def canonical_net_receipts(
             "ret": {"$sum": {"$ifNull": ["$retention_deduction", 0]}},
             "other": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
             "net": {"$sum": {"$ifNull": ["$net_amount", 0]}},
-            "recognized": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
-            "classified_expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
+            "recognized": {"$sum": GOVT_INCOME_EXPR},
+            "classified_expense": {"$sum": GOVT_COST_EXPR},
             "count": {"$sum": 1},
         }},
     ]
@@ -480,7 +481,7 @@ async def canonical_govt_expense(
             "tds": {"$sum": {"$ifNull": ["$tds_deduction", 0]}},
             "gst": {"$sum": {"$ifNull": ["$gst_deduction", 0]}},
             "other": {"$sum": {"$ifNull": ["$other_deduction", 0]}},
-            "classified": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
+            "classified": {"$sum": GOVT_COST_EXPR},
             "count": {"$sum": 1},
         }},
     ]).to_list(1)
@@ -493,9 +494,9 @@ async def canonical_govt_expense(
     total = round(agg[0]["classified"] if agg else 0, 2)
     return total, {
         "function": "canonical_govt_expense",
-        "formula": "SUM(explicit deduction_expense); legacy fallback TDS+GST+Other",
+        "formula": "SUM(TDS + GST + Other) on the receipt date (owner rule: every deduction is kharcha; a refund is income when it comes)",
         "collection": "govt_receipts",
-        "note": "V2 recoverable deductions are not expense; legacy classification preserved. Raw deduction amounts below are not expense subtotals.",
+        "note": "Owner rule: every TDS / GST / other deduction is kharcha on the receipt date; retention is income only when it comes.",
         "tds": round(tds, 2), "gst": round(gst, 2), "other": round(other, 2),
         "count": doc_count,
     }

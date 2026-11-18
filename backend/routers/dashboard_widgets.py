@@ -16,6 +16,7 @@ from status_salary import salary_components
 from status_commission import commission_components
 from status_transfers import transfer_components
 from status_references import reference_sources, reference_totals
+from profit_rules import GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows
 import asyncio
 import time
 import json
@@ -113,7 +114,7 @@ async def compute_partb_site_table(
     oi_match = scoped({"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}})
 
     (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, _),
-     rec_agg, oi_agg, fd_income, reference_rows) = await asyncio.gather(
+     rec_agg, oi_agg, fd_income, reference_rows, advances) = await asyncio.gather(
         db.bills.aggregate([
             {"$match": bill_match},
             {"$group": {"_id": "$site_id", "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
@@ -146,8 +147,8 @@ async def compute_partb_site_table(
                 "tds": {"$sum": "$tds_deduction"},
                 "gst": {"$sum": "$gst_deduction"},
                 "other_ded": {"$sum": "$other_deduction"},
-                "recognized": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
-                "deduction_expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}},
+                "recognized": {"$sum": GOVT_INCOME_EXPR},  # owner rule: gross − retention; retention / refund received = income
+                "deduction_expense": {"$sum": GOVT_COST_EXPR},  # every TDS / GST / other deduction is kharcha that day
                 "count": {"$sum": 1},
             }},
         ]).to_list(500),
@@ -160,8 +161,13 @@ async def compute_partb_site_table(
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}},
         ]).to_list(None),
         reference_sources(actor, df, dt, active_site_ids),
+        advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
     )
-    db_queries += 15
+    db_queries += 16
+    advance_by_site, advance_count = defaultdict(float), defaultdict(int)
+    for row in advances:
+        advance_by_site[row["site_id"]] += row["amount"]
+        advance_count[row["site_id"]] += 1
 
     bills_by_site = {r["_id"]: r for r in bills_agg}
     pays_by_site = {r["_id"]: r for r in pays_agg}
@@ -220,8 +226,10 @@ async def compute_partb_site_table(
         s_bills = round(bills_by_site.get(sid, {}).get("total_bill_value", 0), 2)
         s_bills_count = bills_by_site.get(sid, {}).get("count", 0)
 
-        s_nsc = round(pays_by_site.get(sid, {}).get("non_supplier_cost", 0), 2)
-        s_nsc_count = pays_by_site.get(sid, {}).get("count", 0)
+        # Data #2 = independent payments + advances not yet adjusted (owner rule: advance is kharcha until a bill / salary replaces it)
+        s_advance = round(advance_by_site.get(sid, 0), 2)
+        s_nsc = round(pays_by_site.get(sid, {}).get("non_supplier_cost", 0) + s_advance, 2)
+        s_nsc_count = pays_by_site.get(sid, {}).get("count", 0) + advance_count.get(sid, 0)
 
         s_dk = dk_by_site.get(sid, {}).get("total", 0)
         s_sal = salary_by_site.get(sid, 0)
@@ -287,6 +295,7 @@ async def compute_partb_site_table(
             "salary_paid": salary_cash_by_site.get(sid, 0),
             "salary_basis_difference": round(s_sal - salary_cash_by_site.get(sid, 0), 2),
             "cash_salary_status_value": round(s_status + s_sal - salary_cash_by_site.get(sid, 0), 2),
+            "advance_not_adjusted": s_advance,
             "cost_components": {"daily_kharch": round(s_dk, 2), "salary": round(s_sal, 2),
                 "wallet": round(s_roz, 2), "p2_commission": round(s_p2, 2), "bg_charges": round(s_bg, 2), "govt_deductions": s_govt_exp},
             "counts": {

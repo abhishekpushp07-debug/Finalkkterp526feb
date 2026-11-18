@@ -4,6 +4,7 @@ from supplier_settlement import money
 from payment_mirrors import CASH_MIRROR_MODULES
 from status_salary import salary_components, bounded
 from status_commission import commission_components
+from profit_rules import advance_rows, govt_cost
 
 
 async def source_cost_detail(user, field, start, end, site_id=None):
@@ -22,9 +23,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
             if collection == "bills":
                 amount = doc.get("grand_total", doc.get("total_amount", 0))
             if collection == "govt_receipts":
-                amount = doc.get("deduction_expense")
-                if amount is None:
-                    amount = sum(doc.get(k, 0) or 0 for k in ("tds_deduction", "gst_deduction", "other_deduction"))
+                amount = govt_cost(doc)
             rows.append({"source": source, "source_id": doc["id"], "date": doc.get(date_field),
                 "category": doc.get("category") or doc.get("party_name") or source,
                 "site": names.get(doc.get("site_id"), "Unallocated"), "entry_count": 1, "total_amount": money(amount or 0)})
@@ -37,6 +36,10 @@ async def source_cost_detail(user, field, start, end, site_id=None):
             "party_type": {"$nin": await get_payable_party_types(user["company_id"])},
             "source_module": {"$nin": CASH_MIRROR_MODULES},
             "source_expense_id": {"$in": [None, ""]}, "cost_basis": {"$ne": "liability_settlement"}})
+        for row in await advance_rows(user, start, end, ",".join(ids) if ids else None):
+            if row["site_id"] in names:
+                rows.append({"source": "Advance not yet adjusted", "source_id": row["source_id"], "date": row["date"], "category": row["category"],
+                    "site": names[row["site_id"]], "entry_count": 1, "total_amount": row["amount"], "basis": row["basis"]})
     if field == "total_expense":
         await add("bills", "bill_date", "grand_total", "External invoice cost", {"bill_type": {"$ne": "site_transfer_bill"}})
     if field in {"other_cost", "total_cost", "total_expense"}:
@@ -59,7 +62,7 @@ async def source_cost_detail(user, field, start, end, site_id=None):
                 "category": row["event"], "site": names.get(row["site_id"], "Unallocated"),
                 "entry_count": 1, "total_amount": row["commission_amount"], "basis": row["basis"]})
         await add("bg_expenses", "expense_date", "amount", "BG charges")
-        await add("govt_receipts", "receipt_date", "deduction_expense", "Source-classified government deduction")
+        await add("govt_receipts", "receipt_date", "deduction_expense", "Government deduction (TDS / GST / other)")
     rows.sort(key=lambda row: (row["date"] or "", row["source_id"], row["site"]))
     total = money(sum(row["total_amount"] for row in rows))
     return {"rows": rows, "count": len(rows), "meta": {"field": field, "label": field.replace("_", " ").title(),

@@ -3,35 +3,49 @@ import { receiptAPI, bankAPI } from '../services/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { LABEL, lastDate, num, rupee } from './receipts/receiptMath';
 
-export const ReceiptAction = ({ receipt, action, asOf, onClose, onSaved }) => {
-  const [form, setForm] = useState({ date: asOf, reason: '', reference: '', component: 'retention', kind: 'collection', amount: '', bank_account_id: receipt.bank_account_id || '' });
+// Owner rule: money that comes back (retention / refund) is income on its date; an income-tax adjustment or write-off changes no profit.
+const MODES = {
+  retention: { title: 'Retention Received', note: 'Counts as income on this date. Part payment is fine — the rest stays pending for next time.', kind: 'collection', parts: ['retention'] },
+  refund: { title: 'Refund Received (TDS / GST / Other)', note: 'Counts as income on this date — the deduction was already kharcha on the receipt date.', kind: 'collection', parts: ['tds', 'gst', 'other'] },
+  writeoff: { title: 'Adjusted in IT / Will not come', note: 'Closes the pending amount. Profit does not change: the deduction was already kharcha, retention was never income.', kind: 'writeoff', parts: ['tds', 'gst', 'other', 'retention'] },
+};
+
+export const ReceiptAction = ({ receipt, action, asOf, events = [], pending = {}, onClose, onSaved }) => {
+  const mode = MODES[action.mode];
+  const parts = mode ? mode.parts.filter(k => num(pending[k]) > 0) : [];
+  const first = parts[0] || 'retention';
+  const minDate = lastDate(receipt, events);
+  const [form, setForm] = useState({ date: asOf < minDate ? minDate : asOf, reason: '', reference: '', component: first, amount: mode ? String(pending[first] || '') : '', bank_account_id: receipt.bank_account_id || '' });
   const [banks, setBanks] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (key, value) => setForm(p => ({ ...p, [key]: value }));
   useEffect(() => { bankAPI.getBankAccounts().then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => setError('Banks could not be loaded')); }, []);
+  const left = Math.round((num(pending[form.component]) - num(form.amount)) * 100) / 100;
   const submit = async e => {
     e.preventDefault(); setBusy(true); setError('');
     const dated = { date: form.date, reason: form.reason, reference: form.reference };
     try {
-      if (action.kind === 'settle') await receiptAPI.settle(receipt.id, { ...dated, component: form.component, kind: form.kind, amount: Number(form.amount), bank_account_id: form.kind === 'collection' ? form.bank_account_id : null });
+      if (mode) await receiptAPI.settle(receipt.id, { ...dated, component: form.component, kind: mode.kind, amount: Number(form.amount), bank_account_id: mode.kind === 'collection' ? form.bank_account_id : null });
       else if (action.event) await receiptAPI.reverseEvent(receipt.id, action.event.id, dated);
       else await receiptAPI.reverse(receipt.id, dated);
       onSaved(form.date); onClose();
     } catch (e) { setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Check the date, amount and reference.'); } finally { setBusy(false); }
   };
   const input = (key, title, type = 'text', extra = {}) => <label className="block space-y-1 text-sm" key={key}>{title}<Input data-testid={`receipt-action-${key}`} required value={form[key]} type={type} onChange={e => set(key, e.target.value)} {...extra} /></label>;
-  return <Dialog open onOpenChange={open => !open && !busy && onClose()}><DialogContent className="max-h-[90dvh] overflow-y-auto" data-testid="receipt-action-dialog"><DialogHeader><DialogTitle>{action.kind === 'settle' ? 'Settle a recoverable deduction' : 'Dated reversal'}</DialogTitle></DialogHeader><form onSubmit={submit} data-access-permission={`finance.receipt.${action.kind === 'settle' ? 'create' : 'edit'}`} className="space-y-4">
-    {input('date', 'Effective date', 'date', { min: receipt.receipt_date })}
-    {action.kind === 'settle' && <>
-      <label className="block text-sm">Deduction<select className="w-full border rounded bg-white p-2" data-testid="receipt-action-component" value={form.component} onChange={e => set('component', e.target.value)}>{['retention', 'tds', 'gst', 'other'].map(k => <option key={k} value={k}>{k.toUpperCase()}</option>)}</select></label>
-      <label className="block text-sm">Settlement<select className="w-full border rounded bg-white p-2" data-testid="receipt-action-kind" value={form.kind} onChange={e => set('kind', e.target.value)}><option value="collection">Bank collection / tax refund</option><option value="writeoff">Approved write-off</option></select></label>
-      {input('amount', 'Amount (₹)', 'number', { min: 0.01, step: '0.01' })}
-      {form.kind === 'collection' && <label className="block text-sm">Receiving bank<select className="w-full min-w-0 border rounded bg-white p-2" data-testid="receipt-action-bank" required value={form.bank_account_id} onChange={e => set('bank_account_id', e.target.value)}><option value="">Select bank</option>{banks.map(b => <option key={b.id} value={b.id}>{b.bank_name} · {(b.account_no || '').slice(-4)}</option>)}</select></label>}
+  return <Dialog open onOpenChange={open => !open && !busy && onClose()}><DialogContent className="max-h-[90dvh] overflow-y-auto" data-testid="receipt-action-dialog"><DialogHeader><DialogTitle data-testid="receipt-action-title">{mode ? mode.title : action.event ? 'Reverse this entry' : 'Reverse the whole receipt'}</DialogTitle></DialogHeader><form onSubmit={submit} data-access-permission={`finance.receipt.${mode ? 'create' : 'edit'}`} className="space-y-4">
+    <p className="text-sm text-slate-600 rounded-lg bg-slate-50 border p-3" data-testid="receipt-action-note">{mode ? mode.note : 'A dated minus entry is added; the original stays in history.'}</p>
+    {input('date', 'Date it happened', 'date', { min: minDate })}
+    {mode && <>
+      {parts.length > 1 && <label className="block text-sm">Which deduction<select className="w-full border rounded bg-white p-2" data-testid="receipt-action-component" value={form.component} onChange={e => { set('component', e.target.value); set('amount', String(pending[e.target.value] || '')); }}>{parts.map(k => <option key={k} value={k}>{LABEL[k]} · pending {rupee(pending[k])}</option>)}</select></label>}
+      {input('amount', `${LABEL[form.component]} amount (₹) — pending ${rupee(pending[form.component])}`, 'number', { min: 0.01, step: '0.01', max: pending[form.component] || undefined })}
+      <p className={`text-xs ${left < 0 ? 'text-red-700' : 'text-slate-500'}`} data-testid="receipt-action-left">{left < 0 ? 'More than what is pending' : `Still pending after this: ${rupee(left)}`}</p>
+      {mode.kind === 'collection' && <label className="block text-sm">Received in bank<select className="w-full min-w-0 border rounded bg-white p-2" data-testid="receipt-action-bank" required value={form.bank_account_id} onChange={e => set('bank_account_id', e.target.value)}><option value="">Select bank</option>{banks.map(b => <option key={b.id} value={b.id}>{b.bank_name} · {(b.account_no || '').slice(-4)}</option>)}</select></label>}
     </>}
-    {input('reference', 'Bank / approval reference')}{input('reason', 'Reason', 'text', { minLength: 3 })}
+    {input('reference', mode?.kind === 'collection' ? 'Bank / UTR reference' : 'Reference (order / ITR no.)')}{input('reason', 'Note', 'text', { minLength: 3 })}
     {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="receipt-action-error">{error}</p>}
-    <div className="flex gap-2 justify-end"><Button variant="outline" type="button" onClick={onClose} disabled={busy} data-testid="receipt-action-cancel">Cancel</Button><Button type="submit" disabled={busy} data-testid="receipt-action-save">{busy ? 'Saving…' : 'Save'}</Button></div>
+    <div className="flex gap-2 justify-end"><Button variant="outline" type="button" onClick={onClose} disabled={busy} data-testid="receipt-action-cancel">Cancel</Button><Button type="submit" disabled={busy || left < 0} data-testid="receipt-action-save">{busy ? 'Saving…' : 'Save'}</Button></div>
   </form></DialogContent></Dialog>;
 };

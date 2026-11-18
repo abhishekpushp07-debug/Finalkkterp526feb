@@ -12163,5 +12163,40 @@
     "line": 24,
     "code": "onClick={() => navigate('/insights/low-stock')}",
     "destination": "/insights/low-stock"
+  },
+  "components/ReceiptAction.jsx:ReceiptAction:select:ae9d6d04c834": {
+    "action": "local",
+    "file": "components/ReceiptAction.jsx",
+    "owner": "ReceiptAction",
+    "line": 42,
+    "code": "onChange={e => { set('component', e.target.value); set('amount', String(pending[e.target.value] || '')); }}"
+  },
+  "components/receipts/DeductionTracker.jsx:DeductionTracker:Button:a721bc2fbaa2": {
+    "action": "create",
+    "file": "components/receipts/DeductionTracker.jsx",
+    "owner": "DeductionTracker",
+    "line": 22,
+    "code": "onClick={() => onAction({ mode: 'refund' })}"
+  },
+  "components/receipts/DeductionTracker.jsx:DeductionTracker:Button:7f36e17b55c4": {
+    "action": "create",
+    "file": "components/receipts/DeductionTracker.jsx",
+    "owner": "DeductionTracker",
+    "line": 23,
+    "code": "onClick={() => onAction({ mode: 'writeoff' })}"
+  },
+  "components/receipts/ReceiptEvents.jsx:ReceiptEvents:Button:47313c5e3d0b": {
+    "action": "edit",
+    "file": "components/receipts/ReceiptEvents.jsx",
+    "owner": "ReceiptEvents",
+    "line": 28,
+    "code": "onClick={() => onReverse(e)}"
+  },
+  "components/receipts/RetentionTracker.jsx:RetentionTracker:Button:2398bb35cc7b": {
+    "action": "create",
+    "file": "components/receipts/RetentionTracker.jsx",
+    "owner": "RetentionTracker",
+    "line": 26,
+    "code": "onClick={() => onAction({ mode: 'retention' })}"
   }
 }

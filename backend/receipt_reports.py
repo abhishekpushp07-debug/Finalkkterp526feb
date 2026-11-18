@@ -2,6 +2,13 @@
 from financial_report_common import complete, scoped, group, period_bounds, inside, known_sum, report
 from receipt_service import calculate_receipt
 from supplier_settlement import money
+from profit_rules import CASH_IN, govt_income, govt_cost
+
+
+def rule_revenue(source, event):
+    if event["kind"] in CASH_IN:
+        return money(event.get("amount", 0))
+    return -govt_income(source) if event["kind"] == "receipt_reversal" else 0.0
 
 
 async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=None, minimum=None, maximum=None, keyword=None):
@@ -43,12 +50,12 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
                 "period_revenue_recognized": money(close["revenue_recognized"] - before["revenue_recognized"]),
                 "period_deduction_expense": money(close["expense_recognized"] - before["expense_recognized"]),
                 "recoverable_tds": close["balances"]["tds"], "recoverable_gst": close["balances"]["gst"],
-                "recoverable_other": close["balances"]["other"],
+                "recoverable_other": close["balances"]["other"], "refund_pending": money(sum(close["refund_pending"].values())),
                 "earned_retention": close["balances"]["retention"] if source.get("retention_basis") == "earned" else 0,
                 "deferred_retention": close["balances"]["retention"] if source.get("retention_basis") == "deferred" else 0})
             row["earned_receivable"] = money(row["recoverable_tds"] + row["recoverable_gst"] + row["recoverable_other"] + row["earned_retention"])
         else:
-            row.update({key: None for key in ("opening_recoverables", "period_revenue_recognized", "period_deduction_expense",
+            row.update({key: None for key in ("opening_recoverables", "period_revenue_recognized", "period_deduction_expense", "refund_pending",
                 "recoverable_tds", "recoverable_gst", "recoverable_other", "earned_retention", "deferred_retention", "earned_receivable")})
             row["period_cash_received"] = money(source.get("net_amount", 0)) if inside(source["receipt_date"], start, end) else 0
             row["cash_received_to_date"] = money(source.get("net_amount", 0))
@@ -58,8 +65,8 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
         if inside(source["receipt_date"], start, end):
             movements.append({"source_id": source["id"], "source_type": "receipt", "receipt_no": source.get("receipt_no", ""), "site": site_name(source),
                 "entry": "receipt", "date": source["receipt_date"], "type": "original_receipt", "gross": money(source.get("gross_amount", 0)),
-                "cash": money(source.get("net_amount", 0)), "revenue": source.get("recognized_revenue") if native else None,
-                "deduction_expense": source.get("deduction_expense") if native else None,
+                "cash": money(source.get("net_amount", 0)), "revenue": govt_income(source) if native else None,
+                "deduction_expense": govt_cost(source) if native else None,
                 **{f"recorded_{k}": money(source.get(f"{k}_deduction", 0)) for k in ("tds", "gst", "retention", "other")}})
         for event in actions:
             if inside(event["date"], start, end):
@@ -67,8 +74,8 @@ async def receipt_report(user, start=None, end=None, site_ids=None, *, checked=N
                     "entry": "reversal" if event["kind"].endswith("reversal") else "settlement", "reference": event.get("reference", ""),
                     "gross": -money(source.get("gross_amount", 0)) if event["kind"] == "receipt_reversal" else 0.0, "event_id": event["id"], "date": event["date"],
                     "type": event["kind"], "component": event.get("component"), "amount": event.get("amount", 0),
-                    "cash": event.get("cash_amount", 0), "revenue": event.get("revenue_amount", 0), "deduction_expense": event.get("expense_amount", 0)})
-    keys = ("period_gross_net", "period_cash_received", "period_revenue_recognized", "period_deduction_expense", "earned_receivable",
+                    "cash": event.get("cash_amount", 0), "revenue": rule_revenue(source, event), "deduction_expense": -govt_cost(source) if event["kind"] == "receipt_reversal" else 0.0})
+    keys = ("period_gross_net", "period_cash_received", "period_revenue_recognized", "period_deduction_expense", "earned_receivable", "refund_pending",
             "recoverable_tds", "recoverable_gst", "recoverable_other", "earned_retention", "deferred_retention", "opening_recoverables")
     counts = {"receipt_count": len(positions), "open_count": sum(r.get("status") == "open" for r in positions),
               "settled_count": sum(r.get("status") == "settled" for r in positions), "reversed_count": sum(r.get("status") == "reversed" for r in positions),

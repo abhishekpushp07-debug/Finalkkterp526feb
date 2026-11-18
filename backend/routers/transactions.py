@@ -1,4 +1,5 @@
 """Transactions router: Challans, Bills, Payments, Expenses, Govt Receipts, Checking, Ledgers"""
+from profit_rules import GOVT_INCOME_EXPR, GOVT_COST_EXPR
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from typing import List, Optional
@@ -907,11 +908,17 @@ async def receipt_summary(site_id: Optional[str] = None, checked_status: Optiona
     if to_date: q.setdefault("receipt_date", {})["$lte"] = to_date
     rows = await db.govt_receipts.aggregate([
         {"$match": q}, {"$group": {"_id": None, "count": {"$sum": 1}, "gross": {"$sum": "$gross_amount"}, "cash": {"$sum": "$net_amount"},
-            "revenue": {"$sum": {"$ifNull": ["$recognized_revenue", {"$subtract": ["$gross_amount", {"$ifNull": ["$retention_deduction", 0]}]}]}},
-            "expense": {"$sum": {"$ifNull": ["$deduction_expense", {"$add": [{"$ifNull": ["$tds_deduction", 0]}, {"$ifNull": ["$gst_deduction", 0]}, {"$ifNull": ["$other_deduction", 0]}]}]}}}},
+            "revenue": {"$sum": GOVT_INCOME_EXPR},
+            "expense": {"$sum": GOVT_COST_EXPR}, "retention_held": {"$sum": {"$ifNull": ["$retention_deduction", 0]}}}},
         {"$project": {"_id": 0}},
     ], maxTimeMS=10000).to_list(1)
-    return {"summary": rows[0] if rows else {"count": 0, "gross": 0, "cash": 0, "revenue": 0, "expense": 0}}
+    summary = rows[0] if rows else {"count": 0, "gross": 0, "cash": 0, "revenue": 0, "expense": 0, "retention_held": 0}
+    events = await db.govt_receipt_events.find({"company_id": user["company_id"], "component": "retention",
+        "kind": {"$in": ["collection", "collection_reversal"]}}, {"_id": 0, "mirror_receipt_id": 1}).to_list(None)
+    back = await db.govt_receipts.aggregate([{"$match": {**q, "id": {"$in": [e["mirror_receipt_id"] for e in events]}}},
+        {"$group": {"_id": None, "v": {"$sum": "$net_amount"}}}], maxTimeMS=10000).to_list(1)
+    summary["retention_received"] = round(back[0]["v"], 2) if back else 0
+    return {"summary": summary}
 
 
 @router.get("/govt-receipts/{receipt_id}")

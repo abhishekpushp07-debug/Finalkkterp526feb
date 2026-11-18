@@ -1,25 +1,30 @@
-"""Q21 Detailed Company Analysis: Company Insights figures kept as they are, with every difference to source net profit itemised (no plug)."""
+"""Q21 Detailed Company Analysis: Company Insights cards and source profit on the SAME owner rule, line by line; any line that still differs is itemised (no plug)."""
 from company_profit_report import operands, population
 from expense_report_sources import FAMILY
 from financial_report_common import report
 from supplier_settlement import money
 
-# (line, insights component keys, source family, kind, why the two figures differ)
-LINES = [("Govt revenue", ("revenue",), "rg", "income", "Insights: gross − retention. Source: recognised revenue (earned retention counts)."),
-         ("Other income", ("other_income",), "oi", "income", "Source also adds actual FD interest."),
-         ("Supplier / contractor bills", ("supplier_bills",), "supplier_bills", "cost", "Insights: bills of active sites. Source: every external bill."),
-         ("Independent payments", ("payments",), "payments", "cost", "Insights: all non-payable-party payments. Source: only those that are cost "
-          "(salary / loan / advance mirrors and settlements are not)."),
-         ("Daily kharch", ("daily_kharch",), "daily_kharch", "cost", "Same entries; Insights counts active sites only."),
-         ("Salary", ("salary", "salary_company_level"), "salary", "cost", "Insights: salary PAID in the period. Source: salary EARNED (slip date)."),
-         ("Wallet / site cash spend", ("wallet",), "wallet", "cost", "Same dated entries; Insights counts active sites only. "
-          "(The Insights card 'Wallet / Roznamcha Expenses' is all-time, not dated, so it can show more.)"),
-         ("P2 commission", ("commission",), "commission", "cost", "Same dated commission postings."),
-         ("BG charges", ("bg_charges",), "bg_charges", "cost", "Same dated BG charge costs."),
-         ("Govt deductions", ("government",), "government", "cost", "Insights: TDS + GST + other deducted. Source: only the part booked as cost "
-          "(TDS / GST to recover are receivables)."),
-         ("Loan interest", ("interest",), "interest", "cost", "Insights: schedule interest of active loans. Source: interest earned day by day on every loan."),
-         ("FD principal loss", (), "fd_loss", "cost", "Only in source profit.")]
+# (line, insights component keys, source family, kind, the owner's rule, why the two can still differ)
+LINES = [("Govt income", ("revenue",), "rg", "income", "Gross − retention on the receipt date; retention / refund counts on the day it comes.",
+          "Insights counts active sites only."),
+         ("Other income + FD interest", ("other_income",), "oi", "income", "On its own date; actual FD interest included.", "Insights counts active sites only."),
+         ("Supplier / contractor bills", ("supplier_bills",), "supplier_bills", "cost", "Bill raised = kharcha; paying it is only a process.",
+          "Insights counts active sites only."),
+         ("Independent payments", ("payments",), "payments", "cost", "Money paid with no bill / salary behind it (fees, charges).",
+          "Insights counts active sites only."),
+         ("Advances (not yet adjusted)", ("advance",), "advance", "cost", "Kharcha on the day given until a bill / salary absorbs it.",
+          "Insights counts active sites only."),
+         ("Daily kharch", ("daily_kharch",), "daily_kharch", "cost", "Entry date.", "Insights counts active sites only."),
+         ("Salary (earned)", ("salary", "salary_company_level"), "salary", "cost", "Earned on the slip date, paid or not.",
+          "Insights counts active sites only."),
+         ("Wallet / site cash spend", ("wallet",), "wallet", "cost", "Entry date.", "Insights counts active sites only."),
+         ("P2 commission", ("commission",), "commission", "cost", "Dated commission postings (P2 keeps its own logic).", "Insights counts active sites only."),
+         ("BG charges", ("bg_charges",), "bg_charges", "cost", "Charge date.", "Insights counts active sites only."),
+         ("Govt deductions", ("government",), "government", "cost", "TDS / GST / other deducted = kharcha on the receipt date.",
+          "Insights counts active sites only."),
+         ("Loan interest (earned)", ("interest",), "interest", "cost", "Earned day by day on every loan, paid or not; principal is never kharcha.",
+          "Old loans without a dated interest contract: Insights uses their schedule, source profit lists them under Needs review."),
+         ("FD principal loss", ("fd_loss",), "fd_loss", "cost", "On the FD close date.", "Insights counts active sites only.")]
 
 
 async def analysis_report(user, date_from=None, date_to=None, site_ids=None, include_office="true"):
@@ -34,10 +39,11 @@ async def analysis_report(user, date_from=None, date_to=None, site_ids=None, inc
     for family in FAMILY:
         source[family] = money(sum(r["amount"] for r in rows if r["kind"] == "cost" and r["family"] == family))
     bridge = []
-    for line, keys, family, kind, why in LINES:
+    for line, keys, family, kind, rule, differs in LINES:
         old, new = money(sum(comp[k] for k in keys)), source[family]
         effect = money(new - old) if kind == "income" else money(old - new)
-        bridge.append({"line": line, "kind": kind, "insights": old, "source": new, "effect": effect, "why": why, "entry": "differs" if effect else "same"})
+        bridge.append({"line": line, "kind": kind, "insights": old, "source": new, "effect": effect, "why": f"{rule} {differs}" if effect else rule,
+                       "entry": "differs" if effect else "same"})
     s = operands(rows)
     explained = money(sum(r["effect"] for r in bridge))
     rest = money(s["net_profit"] - comp["net_profit"] - explained)
@@ -51,8 +57,9 @@ async def analysis_report(user, date_from=None, date_to=None, site_ids=None, inc
     cards = [{"no": k.get("no"), "group": k.get("group"), "label": k.get("label"), "value": k.get("value"), "type": k.get("type")} for k in insights["kpis"]]
     sites = [{"site": r["site_name"], "source_id": r["site_id"], "source_type": None, "revenue": r["effective_revenue"], "other_income": r["income_from_source"],
               "bills": r["total_bill_value"], "payments": r["non_supplier_cost"], "other_cost": r["other_cost"], "total_expense": r["total_expense"],
-              "status_value": r["status_value"], "status": r["status_label"]} for r in insights["site_table"]]
+              "status_value": r["status_value"], "status": "Break-even" if not r["status_value"] else r["status_label"]} for r in insights["site_table"]]
     return report("Detailed Company Analysis", start, end, summary,
-                  basis="Company Insights cards keep their own formulas (unchanged). Source net profit = recognised revenue + other income − every source cost "
-                  "(earned salary, accrued interest). Each line below shows both figures and how much it moves profit; the lines add up exactly to the difference.",
+                  basis="Owner's rule everywhere: kharcha = what was raised / earned (bills, earned salary, earned interest), never what was paid; "
+                  "advances count until adjusted; govt income = gross − retention, deductions are kharcha that day, retention / refund is income when it comes. "
+                  "Each line shows the Insights card figure and the source-profit figure; they normally match. The lines add up exactly to any difference.",
                   bridge=bridge, cards=cards, sites=sites, missing_history=p["missing"])

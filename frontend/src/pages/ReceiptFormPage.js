@@ -11,7 +11,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 
 const ReceiptFormPage = () => {
   const navigate = useNavigate();
@@ -22,8 +22,7 @@ const ReceiptFormPage = () => {
     receipt_date: new Date().toISOString().split('T')[0],
     site_id: '', ra_bill_no: '', gross_amount: 0,
     tds_deduction: 0, gst_deduction: 0, retention_deduction: 0, other_deduction: 0,
-    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: '',
-    tds_treatment: 'expense', gst_treatment: 'expense', other_treatment: 'expense', retention_basis: 'deferred'
+    net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''
   });
 
   useEffect(() => {
@@ -43,6 +42,7 @@ const ReceiptFormPage = () => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Please select a site'); return; }
     if (formData.gross_amount <= 0) { toast.error('Please enter gross amount'); return; }
+    if (formData.net_amount < 0) { toast.error('Cuts are more than the gross amount'); return; }
 
     setLoading(true);
     try {
@@ -97,7 +97,7 @@ const ReceiptFormPage = () => {
         </div>
 
         <div className="glass-card p-6">
-          <h2 className="text-lg font-semibold text-slate-800 mb-4">Deductions</h2>
+          <h2 className="text-lg font-semibold text-slate-800 mb-1">Cut by government (cross)</h2><p className="text-xs text-slate-500 mb-4">TDS / GST / Other are kharcha on this date. Retention is held — income only when it comes back.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>TDS Deduction</Label>
@@ -108,7 +108,7 @@ const ReceiptFormPage = () => {
               <Input type="number" step="0.01" value={formData.gst_deduction} onChange={(e) => setFormData({ ...formData, gst_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-gst" />
             </div>
             <div className="space-y-2">
-              <Label>Retention</Label>
+              <Label>Retention (held by govt)</Label>
               <Input type="number" step="0.01" value={formData.retention_deduction} onChange={(e) => setFormData({ ...formData, retention_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-retention" />
             </div>
             <div className="space-y-2">
@@ -116,14 +116,11 @@ const ReceiptFormPage = () => {
               <Input type="number" step="0.01" value={formData.other_deduction} onChange={(e) => setFormData({ ...formData, other_deduction: parseFloat(e.target.value) || 0 })} className="input-glossy" data-testid="receipt-other" />
             </div>
           </div>
-          <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-200">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">{['tds', 'gst', 'other'].map(key => <label className="text-sm space-y-1" key={key}>{key.toUpperCase()} classification<select className="w-full min-w-0 rounded border bg-white p-2" data-testid={`receipt-${key}-treatment`} value={formData[`${key}_treatment`]} onChange={e => setFormData(p => ({ ...p, [`${key}_treatment`]: e.target.value }))}><option value="expense">Permanent deduction / expense</option><option value="recoverable">Recoverable deduction / tax credit</option></select></label>)}<label className="text-sm space-y-1">Retention revenue basis<select className="w-full min-w-0 rounded border bg-white p-2" data-testid="receipt-retention-basis" value={formData.retention_basis} onChange={e => setFormData(p => ({ ...p, retention_basis: e.target.value }))}><option value="deferred">Recognise when retention is collected</option><option value="earned">Already earned in this certified gross</option></select></label></div>
-            <div className="flex justify-between items-center">
-              <span className="text-lg font-semibold text-slate-700">Net Amount</span>
-              <span className="text-2xl font-bold text-emerald-700" data-testid="receipt-net">₹{(formData.net_amount || 0).toLocaleString('en-IN')}</span>
-            </div>
-          </div>
+          {formData.net_amount < 0 && <p role="alert" className="mt-4 text-sm text-red-700" data-testid="receipt-net-negative">Cuts are more than the gross amount — please check the figures.</p>}
+          <p className="sr-only" data-testid="receipt-net">{formData.net_amount}</p>
         </div>
+
+        <ReceiptBreakdown source={formData} />
 
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Payment Info</h2>

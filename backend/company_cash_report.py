@@ -39,12 +39,12 @@ def payment_purpose(p):
 
 
 def cost_family(p, payable):
-    """Which expense family a payment's cash settles (same rule as the expense population); None = not cost (advance)."""
+    """Which expense family a payment's cash settles (same rule as the expense population)."""
     module = p.get("source_module") or ""
     if module in SALARY or p.get("payment_type") == "staff_salary":
         return "salary"
     if module in ADVANCE or p.get("payment_type") == "staff_advance":
-        return None
+        return "advance"
     if p.get("source_expense_id"):
         return "daily_kharch"
     if p.get("party_type") in payable or p.get("cost_basis") == "liability_settlement":

@@ -16,7 +16,7 @@ const STATUS = { paid: GOOD, settled: GOOD, checked: GOOD, billed: GOOD, payment
   unpaid: BAD, dues: BAD, rejected: BAD, reversal: 'bg-rose-100 text-rose-800 border-rose-300', overpaid: INFO, part_billed: INFO,
   open: WAIT, settlement: INFO, receipt: GOOD, reversed: 'bg-rose-100 text-rose-800 border-rose-300', not_yet_effective: MUTED,
   unbilled: MUTED, internal: MUTED, internal_transfer: MUTED, cancelled: 'bg-slate-200 text-slate-600 border-slate-300 line-through',
-  differs: 'bg-amber-100 text-amber-800 border-amber-300', same: GOOD };
+  differs: 'bg-amber-100 text-amber-800 border-amber-300', same: GOOD, surplus: GOOD, deficit: BAD, 'break-even': MUTED };
 const MINUS_ROW = new Set(['reversal', 'refund']);
 
 const StatusChip = ({ value, testId }) => <span data-testid={testId}
