@@ -12487,5 +12487,12 @@
     "owner": "LoansPage",
     "line": 638,
     "code": "onClick={() => navigate('/loans/statements')}"
+  },
+  "components/backups/BackupDetailSheet.jsx:ModuleRow:button:788771695aa8": {
+    "action": "local",
+    "file": "components/backups/BackupDetailSheet.jsx",
+    "owner": "ModuleRow",
+    "line": 21,
+    "code": "onClick={() => setOpen(o => !o)}"
   }
 }

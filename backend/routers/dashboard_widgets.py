@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from deps import db, get_current_user, get_payable_party_types
 from feature_flags import flag_enabled
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from typing import Optional
 from collections import defaultdict
 from ledger_periods import validate_period
@@ -397,7 +398,7 @@ async def dashboard_current_status_v1(
     # scaffold. Existing feature-flag settings are not rewritten.
 
     cid = user["company_id"]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
     fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
     df = from_date or fy_start
     dt = to_date or now.strftime("%Y-%m-%d")

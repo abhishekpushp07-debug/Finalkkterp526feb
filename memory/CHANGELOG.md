@@ -88,3 +88,6 @@
 ## Batch 14 (2026-11-18) — Work Programme / material / progress reports
 - 19 reports wired (WP S1–S5, T1–T2, M1–M3; Reports Center J28–J36); new Reports-page section; fark columns highlighted (red over target, amber under, amber row WP ≠ stock; progress gap green ahead / red behind).
 - TEST journey on Site B through normal APIs (programme, 2 stages, plan/achieved %, 3 stage materials, 2 issues + 1 return, 1 manual executed) → check.py 76/76 → iteration_220 100% → cleanup.py apply (FU1750 back to snapshot).
+
+## 2026-11-19 — Backups, Monthly Lender Statements, Site Card Trace (UI live)
+- Frontend built for the three parked features (see PRD section of same date). Iteration 221 + self-verified fixes: lender preview mobile overflow (grid min-w-0), backup comparison as a responsive grid, sidebar backup item admin-only, styled access-denied, no_backup / first_run health states, site_live banner for site-scoped users, IST timestamps, "Sep" month label.

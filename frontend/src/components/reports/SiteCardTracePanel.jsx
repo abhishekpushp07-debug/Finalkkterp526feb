@@ -5,6 +5,7 @@ import api from '../../services/managedAxios';
 import { downloadFile, errorMessage } from '../../services/fileDownload';
 import { formatReportMoney as money } from '../../services/reportMoney';
 import { ScopedControl } from '../access/ScopedControl';
+import { fmtWhen } from '../backups/backupFormat';
 
 const GROUPS = [
   ['cost', 'Cost side', 'text-rose-700'], ['transfer', 'Site transfers', 'text-sky-700'],
@@ -109,7 +110,7 @@ export const SiteCardTracePanel = ({ siteId, siteName, period, onClose, onDrill 
           </>}
         </div>
         {trace && <div className="flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-3">
-          <p className="text-[11px] text-slate-500">Checked {new Date(trace.checked_at).toLocaleString('en-IN')}</p>
+          <p className="text-[11px] text-slate-500">Checked {fmtWhen(trace.checked_at)}</p>
           <ScopedControl as="button" resource="reports.dashboard" action="export" type="button" onClick={exportPack} disabled={busy} data-testid="site-trace-download-excel-btn"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-sm font-bold text-white shadow-[0_6px_16px_rgba(13,148,136,0.3)] disabled:opacity-60">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Download trace pack (Excel)

@@ -15,7 +15,7 @@ const Box = ({ label, value, sub, tone = 'text-slate-900', testId }) => (
 const Th = ({ children, left }) => <th className={`px-3 py-2 ${left ? 'text-left' : 'text-right'}`}>{children}</th>;
 const Td = ({ children, left, className = '' }) => <td className={`whitespace-nowrap px-3 py-2 ${left ? 'text-left' : 'text-right font-mono tabular-nums'} ${className}`}>{children}</td>;
 const Table = ({ testId, head, children }) => (
-  <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+  <div className="max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-white">
     <table className="w-full text-xs" data-testid={testId}>
       <thead className="bg-teal-50/70 text-[10px] font-extrabold uppercase tracking-wider text-teal-800"><tr>{head}</tr></thead>
       <tbody className="divide-y divide-slate-100">{children}</tbody>
@@ -66,7 +66,7 @@ const Bridge = ({ loan }) => {
   return (
     <div className={`rounded-xl border px-4 py-3 ${ok ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`} data-testid="lender-preview-seal">
       <p className={`flex items-center gap-2 text-sm font-extrabold ${ok ? 'text-emerald-800' : 'text-amber-800'}`}>{ok ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}{ok ? 'Principal and total owed tie exactly to the paise' : 'Does not tie — please review'}</p>
-      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-slate-700">
+      <p className="mt-2 flex min-w-0 flex-wrap gap-x-3 gap-y-1 break-all font-mono text-[11px] text-slate-700">
         {parts.filter(([, v], i) => i === 0 || v).map(([l, v]) => <span key={l}>{l} {money(Math.abs(v))}</span>)}
         <span className="font-bold">= Closing owed {money(loan.closing.owed)}</span>
       </p>
@@ -76,14 +76,14 @@ const Bridge = ({ loan }) => {
 
 export const LenderPreviewDialog = ({ loan, month, onClose, onDownload }) => (
   <Dialog open={!!loan} onOpenChange={open => !open && onClose()}>
-    <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto bg-slate-50 p-0 [&>button]:text-white" data-testid="lender-statement-preview-modal">
+    <DialogContent className="max-h-[92vh] max-w-4xl overflow-y-auto overflow-x-hidden bg-slate-50 p-0 [&>*]:min-w-0 [&>button]:text-white" data-testid="lender-statement-preview-modal">
       {loan && <>
-        <div className="bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-700 px-6 pb-5 pt-6 text-white">
+        <div className="min-w-0 bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-700 px-4 pb-5 pt-6 pr-12 text-white sm:px-6">
           <p className="text-[11px] font-bold uppercase tracking-wider text-teal-100">Lender statement · {month.label}</p>
           <DialogTitle className="mt-1 text-xl font-black text-white" data-testid="lender-preview-title">{loan.lender}</DialogTitle>
-          <DialogDescription className="text-teal-50">{loan.loan_no} · {loan.loan_name}{loan.site ? ` · ${loan.site}` : ''} · {fmtDate(month.period.from)} → {fmtDate(month.period.to)}</DialogDescription>
+          <DialogDescription className="break-words text-teal-50">{loan.loan_no} · {loan.loan_name}{loan.site ? ` · ${loan.site}` : ''} · {fmtDate(month.period.from)} → {fmtDate(month.period.to)}</DialogDescription>
         </div>
-        <div className="space-y-5 p-6">
+        <div className="min-w-0 space-y-5 p-4 sm:p-6">
           {!loan.verified && <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{loan.reason}</p>}
           {loan.verified && <>
             <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

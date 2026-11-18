@@ -2,9 +2,11 @@ import { formatReportMoney } from '../../services/reportMoney';
 
 export const money = formatReportMoney;
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export const shortMonth = month => {
   const [y, m] = month.split('-').map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+  return `${MONTHS[m - 1]} ${y}`;
 };
 
 export const dayBase = dayCount => (String(dayCount || '').includes('360') ? 360 : 365);

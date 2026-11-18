@@ -3,6 +3,7 @@ the bridges that join them (Total cost, Total expense, Status), and a downloadab
 import asyncio
 import io
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from typing import Optional
 
 import xlsxwriter
@@ -27,7 +28,7 @@ GRAND_ONLY = [("p2_receivables", "p2_receivables", "P2 Receivables", "info"), ("
 
 
 def period(date_from, date_to):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
     return date_from or f"{now.year if now.month >= 4 else now.year - 1}-04-01", date_to or now.strftime("%Y-%m-%d")
 
 

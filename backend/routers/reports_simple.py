@@ -1651,8 +1651,9 @@ async def partb_drilldown(
     cid = user["company_id"]
 
     # Date range — default to current FY
-    from datetime import datetime, timezone
-    now = datetime.now(timezone.utc)
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
     fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
     df = date_from or fy_start
     dt = date_to   or now.strftime("%Y-%m-%d")

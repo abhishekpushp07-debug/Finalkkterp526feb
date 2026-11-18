@@ -10,13 +10,17 @@ const Remake = ({ busy, onRegenerate, label }) => (
   </ScopedControl>
 );
 
-export const LenderStatusBanner = ({ data, schedule, busy, onRegenerate, onAsMade }) => {
+export const LenderStatusBanner = ({ data, schedule, fullCompany, busy, onRegenerate, onAsMade }) => {
   const saved = data.saved;
   let tone = 'border-emerald-200 bg-emerald-50 text-emerald-900', Icon = CheckCircle2, title, text, action = null;
   if (data.in_progress) {
     tone = 'border-amber-200 bg-amber-50 text-amber-900'; Icon = Clock;
     title = 'This month is still running';
     text = `Figures are up to today. ${schedule}.`;
+  } else if (!fullCompany) {
+    tone = 'border-sky-200 bg-sky-50 text-sky-900'; Icon = CheckCircle2;
+    title = 'Live figures for your sites';
+    text = `${schedule}. This view always shows today’s figures for the loans of your sites.`;
   } else if (saved && saved.changed_since) {
     tone = 'border-rose-200 bg-rose-50 text-rose-900'; Icon = AlertTriangle;
     title = 'Entries changed after this statement was made';
@@ -36,7 +40,7 @@ export const LenderStatusBanner = ({ data, schedule, busy, onRegenerate, onAsMad
     action = data.can_regenerate && data.loans.length > 0 ? <Remake busy={busy} onRegenerate={onRegenerate} label="Make & save now" /> : null;
   }
   return (
-    <div role="status" data-testid="lender-statement-status-banner" data-state={data.in_progress ? 'running' : saved?.changed_since ? 'stale' : saved ? 'up_to_date' : 'not_saved'}
+    <div role="status" data-testid="lender-statement-status-banner" data-state={data.in_progress ? 'running' : !fullCompany ? 'site_live' : saved?.changed_since ? 'stale' : saved ? 'up_to_date' : 'not_saved'}
       className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${tone}`}>
       <div className="flex min-w-0 items-start gap-3">
         <Icon className="mt-0.5 h-5 w-5 shrink-0" />

@@ -26,8 +26,8 @@ const Stepper = ({ step, done }) => (
 const Result = ({ result, onUndo, onClose }) => (
   <div className="space-y-4" data-testid="restore-result">
     <div className={`rounded-xl border px-4 py-3 ${result.check_passed ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
-      <p className="flex items-center gap-2 font-extrabold" data-testid="restore-result-title"><CheckCircle2 className="h-5 w-5" />Restored · {fmtCount(result.records_restored)} records</p>
-      <p className="mt-1 text-xs">Backup of {fmtWhen(result.restored_from.created_at)} is now your live data (opened from {result.opened_from} copy). {result.check_passed ? 'Every list was counted again and matches ✓' : `Count differs for: ${result.mismatch.join(', ')}`}</p>
+      <p className="flex items-center gap-2 font-extrabold" data-testid="restore-result-title"><CheckCircle2 className="h-5 w-5" />Restored · {fmtCount(result.records_restored)} entries put back</p>
+      <p className="mt-1 text-xs">Backup of {fmtWhen(result.restored_from.created_at)} is now your live data (opened from {result.opened_from} copy). Logins, roles, designations and history were kept as they are, so they are not in this count. {result.check_passed ? 'Every list was counted again and matches ✓' : `Count differs for: ${result.mismatch.join(', ')}`}</p>
       <p className="mt-1 text-xs">Safety copy of the data before this restore: {fmtWhen(result.safety_backup.created_at)}.</p>
     </div>
     <div className="flex flex-wrap justify-end gap-2">

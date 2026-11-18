@@ -1,0 +1,49 @@
+{
+  "summary": "Tested the three features end to end on preview FU1750, through the API and the UI. 1) Backups: health strip, Back up now, filters, detail sheet (facts, comparison table with expandable modules, kept chips, Check backup passed, single-backup Excel), header Excel of all data, and the REAL RESTORE + UNDO of a fresh backup (4adf591b-03c4-4fa9-b70f-9f648772da1b). The restore took 3.1s: 1,258 records, check passed. The undo gave 1,259 records, check passed. After the flow, the API comparison shows change 0 for every business module; only History & system grew (audit_logs +3, business_commands +2). Grand status (-₹1,00,436.73) and lender closing owed (₹75,840.55) are unchanged. Non-owner gets 403 everywhere, other companies are isolated, cron endpoints return 401 without the secret. 2) Lender Statements: all Oct 2026 KPIs match the spec exactly. The LOAN00002 preview shows opening 50,478.63, repayment 5,000 + 1,500, interest 45,000 × 10% × 31/365 = 382.19, closing 44,360.82. Banners work: running for Nov, not_saved → 'Make & save now' → up_to_date for Sep 2026. All 8 PDF/Excel downloads have the correct names. No -₹0.00 shown. All 3 links work (Loans header, Reports LS01, sidebar); only Lender Statements is highlighted and Back returns to /loans. The site viewer and read_only users see only the 2 Site A loans and get 403 on regenerate. 3) Site Trace: 5 Trace buttons. Site A -₹54,008.47 and grand -₹1,00,436.73, every line Matches and all 3 bridges add up. The card values equal the site card (also checked with the From filter set to 2026-08-01: card -₹57,603.72 = trace). A line tap opens the drilldown on top, and Escape returns to the trace. The Excel trace pack downloads. With a site filter, the grand card shows the filter note. Mobile 390 / desktop 1920: no page-level horizontal overflow, and the sheet, preview and trace scroll. One real mobile layout bug in the lender preview modal (below).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/admin/backups (health)", "issue": "A company with ZERO backups (JO2026) gets status 'attention' and the message 'The latest backup needs attention — see the list below or take a backup now', but the list is empty. Line 73 of routers/backup.py: when latest is None, ok=False → attention. It should use first_run or a 'no_backup_yet' state with a 'take your first backup' message."},
+      {"endpoint": "GET /api/simple-reports/company/site-trace (and Part B default period)", "issue": "The default date_to is datetime.now(timezone.utc). Between 00:00 and 05:30 IST the period ends 'yesterday' (seen live: IST 19 Nov, trace shows 2026-04-01 → 2026-11-18). The cards use the same default, so values still match, but it should use IST today."},
+      {"endpoint": "GET /api/lender-statements/{month} for site-scoped users", "issue": "saved is always None for non-full-scope users, so the banner says 'Not saved yet' for Oct 2026 even though the company statement is saved. It should show a neutral 'Live figures for your sites' state."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LenderPreviewDialog (mobile 390px)", "issue": "Modal content is 636px wide inside a 369px dialog (scrollWidth 656 vs clientWidth 369). The KPI boxes, header description and tables push the whole modal sideways. It scrolls horizontally, the right side is cut off ('AMOUNT'/'WORKING' columns and the seal line), and once scrolled, the left padding is gone. Cause: shadcn DialogContent is a CSS grid and its children have min-width:auto, so the inner tables' whitespace-nowrap widens the grid track and the per-table overflow-x-auto wrapper never engages. Fix: add min-w-0 to the header and to the 'space-y-5 p-6' children (or add [&>*]:min-w-0 to the DialogContent className) in components/lender/LenderPreviewDialog.jsx, then run yarn build.", "selector": "[data-testid=lender-statement-preview-modal]", "priority": "MEDIUM"},
+      {"component": "Sidebar 'Backup & Restore'", "issue": "Layout.js line 240 has permission: null and no ownerOnly/admin gate, so non-admin users (site viewer 9017532602, read_only 9017532604) see the menu item. Clicking it lands on a bare 'Company administrator access required.' page. Hide it for non-admins (is_owner/is_admin).", "selector": "a[href='/settings/backups']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/settings/backups access denied", "issues": ["Plain unstyled text 'Company administrator access required.' with no icon, card or back link. Inconsistent with the polished page."]},
+      {"screen": "Backup detail sheet (mobile)", "issues": ["The comparison table has min-w-[30rem] inside a 320px scroll wrapper, so the CHANGE / ON RESTORE columns are hidden until the user swipes sideways, with no hint that it scrolls. Consider stacked rows on mobile."]},
+      {"screen": "Restore result", "issues": ["'Restored · 1,258 records' while the backup shows 4,706 records. The gap (kept audit logs etc.) is not explained in the result, which may confuse the owner. Add 'entries restored (history & logins kept)'."]},
+      {"screen": "Site trace footer", "issues": ["'Checked 18/11/2026, 6:49:43 pm' uses browser locale/timezone, while the rest of the app shows IST '19 Nov 2026, 12:19 am IST'."]},
+      {"screen": "Current Status grand card with site filter", "issues": ["The site-trace-grand-filter-note text is 9px in #94a3b8 on a light background: low contrast and tiny."]},
+      {"screen": "Lender month chips", "issues": ["The September chip reads 'Sept 2026' (en-IN locale) while the other months use 3 letters."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_backups_lender_trace.py", "/app/test_reports/pytest/backups_lender_trace.xml"],
+  "action_items": [
+    "Fix the mobile horizontal overflow of the lender preview modal: add min-w-0 to the DialogContent children in LenderPreviewDialog.jsx, then yarn build.",
+    "Hide the 'Backup & Restore' sidebar item for non-admin users, and style the access-denied state.",
+    "Backup health: give companies with no backups a 'no backup yet' / first_run state instead of 'attention'.",
+    "Lender statements for site-scoped users: don't show 'Not saved yet'; show a neutral live-figures state.",
+    "Use IST 'today' for the default period end in the site trace and Part B.",
+    "Consider a per-company restore lock (see code review)."
+  ],
+  "critical_code_review_comments": [
+    "backup_service.restore: there is no per-company mutex or lock. Two concurrent restores (double tap, two tabs, restore during the nightly backup) could interleave _replace delete_many/insert_many across collections. The confirm button is disabled during the request in the UI, but the backend should guard with a lock document (e.g. findOneAndUpdate on backup_locks with a TTL) and return 409.",
+    "backup_service._replace is not transactional: delete_many then insert per collection. The rollback replays 'current' on exception, but a process crash mid-restore leaves partial data. The safety copy covers recovery, but consider a 'restore_in_progress' marker so startup can detect and alert.",
+    "routers/site_trace.py: the trace ignores the page's party_type (vendor type) filter. CompanyReportPage passes only data.period, while fetchData sends party_type to current_status. If a vendor-type filter changes the Part B cards, the trace's card values will not equal the visible card. Pass party_type through, or show a note.",
+    "routers/lender_statements.py month_view/deliver only use get_current_user. Page access relies on the frontend PermissionGate loan_view plus site_scope. Verify that a user without loan_view gets 403 from the API too (not tested: the only no-access actor is the JO2026 no-role employee).",
+    "backup.py live_excel loads the whole company into memory (read_company) for each download. Fine for FU1750 (4.7k docs), but heavy for big companies; consider streaming or a background job."
+  ],
+  "updated_files": ["/app/backend/tests/test_backups_lender_trace.py"],
+  "success_rate": {"backend": "100% (20/20 after fixing the test's loan_no match)", "frontend": "~93% (all flows work; 1 mobile layout bug, 1 sidebar visibility issue)"},
+  "seed_data_creation": "No business entries were created. Backups created on FU1750: 3 manual (5d3ceafc..., 4adf591b..., plus 1 from pytest), 1 'Safety before restore' and 1 'Safety before undo' (from the real restore + undo of 4adf591b, which the user approved). Lender statement for 2026-09 was saved (v1) via 'Make & save now', as the spec required. Several Excel/PDF exports were logged in the audit log.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Regression: pytest /app/backend/tests/test_backups_lender_trace.py -p no:xdist (writes 1 manual backup). Sep 2026 lender statement is now saved, so the not_saved state no longer exists for 2026-09; use 2026-08 or older. Live FU1750 data after restore+undo equals the pre-restore state (verified). The newest FU1750 backup is 'Safety before undo', so the undo banner shows. Trace values: Site A -54,008.47, grand -1,00,436.73 for 2026-04-01→today; with from 2026-08-01, Site A = -57,603.72.",
+  "rca of the issue": "Lender preview mobile overflow: Radix/shadcn DialogContent uses display:grid. Grid items default to min-width:auto, so the widest nowrap table row sets the track width (636px). overflow-x-auto on the table wrappers never activates because the wrapper itself is as wide as its content, so the DialogContent (overflow-y-auto → overflow-x auto) scrolls sideways as a whole. Repro: 390x844 viewport → /loans/statements → lender-m-view-{loan} → evaluate modal.scrollWidth (656) vs clientWidth (369). Mitigation: min-w-0 on the grid children."
+}

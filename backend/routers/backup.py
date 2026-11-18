@@ -70,9 +70,11 @@ async def backup_health(user: dict = Depends(get_current_user)):
     late = not daily or datetime.fromisoformat(daily["created_at"]) < svc.now_utc() - timedelta(hours=26)
     ready = bool(key_fingerprint())
     ok = bool(latest and latest["status"] == "ready")
-    status = "setup_required" if not ready else "protected" if ok and not late else "first_run" if ok and not daily else "attention"
+    status = ("setup_required" if not ready else "no_backup" if not latest else "protected" if ok and not late
+              else "first_run" if ok and not daily else "attention")
     message = {"setup_required": "Backup encryption key is missing on this server; backups are paused.",
                "protected": "Your data is copied every night and kept safely on the server and off-server.",
+               "no_backup": "No backup yet. Take your first backup now; automatic nightly copies run every night at 2:00 AM IST.",
                "first_run": "The first automatic nightly backup runs at 2:00 AM IST. Until then your latest backup below is your recovery point.",
                "attention": "The latest backup needs attention — see the list below or take a backup now."}[status]
     return {"status": status, "message": message, "automated_daily_backup": ready, "schedule": "Every night at 2:00 AM IST",

@@ -2597,7 +2597,7 @@ const CompanyReportPage = () => {
                             color: gSt2>=0 ? '#059669' : '#dc2626',
                           }} data-testid="company-grand-net-status">{formatCurrency(gSt2)}</div>
                           {data.applied_sites?.length
-                            ? <p data-testid="site-trace-grand-filter-note" style={{ fontSize: 9, color: '#94a3b8', marginTop: 6 }}>Trace: open a site card below</p>
+                            ? <p data-testid="site-trace-grand-filter-note" style={{ fontSize: 11, fontWeight: 600, color: '#475569', marginTop: 6 }}>Trace: open a site card below</p>
                             : <TraceButton testId="site-trace-btn-grand" onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })} />}
                         </div>
                       </div>

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { DatabaseBackup, Download, Loader2, LockKeyhole, RefreshCw, Undo2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/managedAxios';
@@ -15,6 +16,17 @@ const UndoBanner = ({ safety, onUndo }) => (
   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3" data-testid="backup-undo-banner">
     <p className="min-w-0 text-sm text-sky-900"><span className="font-bold">Last restore: {fmtWhen(safety.created_at)}.</span> Your data from just before it is saved as a safety copy.</p>
     <Button variant="outline" size="sm" onClick={() => onUndo(safety)} data-testid="backup-undo-last-restore-btn"><Undo2 className="mr-2 h-4 w-4" />Undo last restore</Button>
+  </div>
+);
+
+const AccessDenied = () => (
+  <div className="flex min-h-[60vh] items-center justify-center px-4">
+    <div role="alert" data-testid="backup-access-denied" className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50"><LockKeyhole className="h-6 w-6 text-teal-700" /></span>
+      <h1 className="mt-4 text-lg font-extrabold text-slate-900">Owner & admins only</h1>
+      <p className="mt-1 text-sm text-slate-500">Backups and restore are kept for the company owner. Ask your owner if you need an old copy of the data.</p>
+      <Link to="/dashboard" data-testid="backup-access-denied-home" className="mt-5 inline-flex rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800">Go to dashboard</Link>
+    </div>
   </div>
 );
 
@@ -74,7 +86,7 @@ export default function BackupPage() {
     catch (e) { toast.error(await errorMessage(e, 'Excel could not be made')); } finally { setBusy(''); }
   };
 
-  if (!allowed) return <div role="alert" data-testid="backup-access-denied" className="p-6 text-slate-700">Company administrator access required.</div>;
+  if (!allowed) return <AccessDenied />;
   const all = segments.flatMap(s => s.backups);
   const newest = all[0];
   const undoable = newest && SAFETY_KINDS.includes(newest.kind) && newest.undo_for ? newest : null;

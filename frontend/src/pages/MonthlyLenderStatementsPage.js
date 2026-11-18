@@ -88,7 +88,7 @@ export default function MonthlyLenderStatementsPage() {
         {meta?.months.length > 0 && <LenderMonthBar months={meta.months} month={month} onChange={setMonth} />}
         {loading && <p className="flex items-center gap-2 text-sm text-slate-500" data-testid="lender-loading"><Loader2 className="h-4 w-4 animate-spin" />Working out the month…</p>}
         {data && !loading && <>
-          <LenderStatusBanner data={data} schedule={meta?.schedule} busy={busy === 'regen'} onRegenerate={regenerate} onAsMade={() => download('pdf', null, true)} />
+          <LenderStatusBanner data={data} schedule={meta?.schedule} fullCompany={meta?.full_company !== false} busy={busy === 'regen'} onRegenerate={regenerate} onAsMade={() => download('pdf', null, true)} />
           {noLoans ? <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500" data-testid="lender-month-empty">No loan was running in {data.label}.</p> : <>
             <LenderKpiStrip totals={data.totals} />
             <LenderStatementTable loans={data.loans} onView={setPreview} onDownload={download} />

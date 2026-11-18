@@ -82,3 +82,6 @@ credentials.json
 *.key
 .credentials
 .cleanup-snapshots/
+
+backups/companies/
+backups/statements/

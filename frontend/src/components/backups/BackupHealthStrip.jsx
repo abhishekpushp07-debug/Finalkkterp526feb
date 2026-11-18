@@ -4,6 +4,7 @@ import { ago, fmtBytes, fmtCount, fmtWhen } from './backupFormat';
 
 const STATUS = {
   protected: { icon: ShieldCheck, label: 'Protected', tone: 'border-emerald-200 bg-emerald-50/80 text-emerald-900', dot: 'bg-emerald-500' },
+  no_backup: { icon: ShieldAlert, label: 'No backup yet', tone: 'border-amber-200 bg-amber-50/80 text-amber-900', dot: 'bg-amber-500' },
   first_run: { icon: ShieldCheck, label: 'Safe · waiting for first nightly copy', tone: 'border-sky-200 bg-sky-50/80 text-sky-900', dot: 'bg-sky-500' },
   attention: { icon: ShieldAlert, label: 'Needs attention', tone: 'border-amber-200 bg-amber-50/80 text-amber-900', dot: 'bg-amber-500' },
   setup_required: { icon: ShieldX, label: 'Setup required', tone: 'border-rose-200 bg-rose-50/80 text-rose-900', dot: 'bg-rose-500' },

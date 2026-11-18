@@ -12,31 +12,34 @@ const Change = ({ value }) => {
   return <span className={`rounded px-1.5 py-0.5 font-bold ${value > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{value > 0 ? `+${fmtCount(value)}` : `−${fmtCount(-value)}`}</span>;
 };
 
+const GRID = 'grid grid-cols-[minmax(0,1fr)_3.75rem_3.75rem_3.5rem] items-center gap-1 sm:grid-cols-[minmax(0,1fr)_5rem_5rem_4.5rem] sm:gap-2';
+
 const ModuleRow = ({ row }) => {
   const [open, setOpen] = useState(false);
   return (
-    <>
-      <tr className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(o => !o)} data-testid={`backup-compare-${row.module.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
-        <td className="py-2 pl-3 pr-2 font-semibold text-slate-800">
-          <span className="flex items-center gap-1"><ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${open ? '' : '-rotate-90'}`} />{row.module}</span>
-        </td>
-        <td className="px-2 text-right tabular-nums">{fmtCount(row.in_backup)}</td>
-        <td className="px-2 text-right tabular-nums">{fmtCount(row.now)}</td>
-        <td className="px-2 text-right tabular-nums"><Change value={row.change} /></td>
-        <td className="pl-2 pr-3 text-right">
-          <span className={`text-[11px] font-bold ${row.restored ? 'text-teal-700' : 'text-slate-500'}`}>{row.restored ? 'Restored' : 'Kept as is'}</span>
-        </td>
-      </tr>
-      {open && row.collections.map(c => (
-        <tr key={c.collection} className="bg-slate-50/70 text-xs text-slate-600">
-          <td className="py-1.5 pl-8 pr-2 font-mono">{c.collection}</td>
-          <td className="px-2 text-right tabular-nums">{fmtCount(c.in_backup)}</td>
-          <td className="px-2 text-right tabular-nums">{fmtCount(c.now)}</td>
-          <td className="px-2 text-right tabular-nums"><Change value={c.change} /></td>
-          <td className="pl-2 pr-3 text-right text-[11px]">{c.restored ? 'Restored' : 'Kept'}</td>
-        </tr>
-      ))}
-    </>
+    <li>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} data-testid={`backup-compare-${row.module.toLowerCase().replace(/[^a-z]+/g, '-')}`}
+        className={`${GRID} w-full px-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 sm:text-sm`}>
+        <span className="flex min-w-0 items-start gap-1">
+          <ChevronDown className={`mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${open ? '' : '-rotate-90'}`} />
+          <span className="min-w-0">
+            <span className="block font-semibold text-slate-800">{row.module}</span>
+            <span className={`block text-[10px] font-bold ${row.restored ? 'text-teal-700' : 'text-slate-500'}`}>{row.restored ? 'Restored' : 'Kept as is'}</span>
+          </span>
+        </span>
+        <span className="text-right tabular-nums">{fmtCount(row.in_backup)}</span>
+        <span className="text-right tabular-nums">{fmtCount(row.now)}</span>
+        <span className="text-right tabular-nums"><Change value={row.change} /></span>
+      </button>
+      {open && <ul className="bg-slate-50/70">{row.collections.map(c => (
+        <li key={c.collection} className={`${GRID} px-3 py-1.5 text-[11px] text-slate-600`}>
+          <span className="min-w-0 break-all pl-5 font-mono">{c.collection}{c.restored ? '' : ' · kept'}</span>
+          <span className="text-right tabular-nums">{fmtCount(c.in_backup)}</span>
+          <span className="text-right tabular-nums">{fmtCount(c.now)}</span>
+          <span className="text-right tabular-nums"><Change value={c.change} /></span>
+        </li>
+      ))}</ul>}
+    </li>
   );
 };
 
@@ -81,7 +84,7 @@ export const BackupDetailSheet = ({ backupId, canManage, onClose, onRestore, onC
   const b = detail?.backup;
   return (
     <Sheet open={!!backupId} onOpenChange={open => !open && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-2xl [&>button]:text-white" data-testid="backup-detail-panel">
+      <SheetContent side="right" className="w-full overflow-y-auto overflow-x-hidden p-0 sm:max-w-2xl [&>button]:text-white" data-testid="backup-detail-panel">
         <div className="bg-gradient-to-br from-teal-700 to-cyan-700 px-6 pb-5 pt-6 text-white">
           <SheetHeader className="text-left">
             <SheetTitle className="text-white">Backup inspection</SheetTitle>
@@ -91,7 +94,7 @@ export const BackupDetailSheet = ({ backupId, canManage, onClose, onRestore, onC
           {b?.note && <p className="mt-2 text-xs text-teal-50">{b.note}</p>}
         </div>
         {!detail && <div className="flex items-center gap-2 p-6 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Opening backup…</div>}
-        {detail && <div className="space-y-5 p-6">
+        {detail && <div className="space-y-5 p-4 sm:p-6">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Fact label="Records" value={fmtCount(b.total_records)} testId="backup-detail-records" />
             <Fact label="Size" value={fmtBytes(b.size_bytes)} testId="backup-detail-size" />
@@ -116,13 +119,11 @@ export const BackupDetailSheet = ({ backupId, canManage, onClose, onRestore, onC
           <div>
             <h3 className="text-sm font-extrabold text-slate-900">In backup vs now</h3>
             <p className="text-xs text-slate-500">Tap a module to see each list. “Restored” lists are put back exactly as in this backup.</p>
-            <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full min-w-[30rem] text-sm" data-testid="backup-compare-table">
-                <thead className="bg-teal-50/70 text-[10px] font-extrabold uppercase tracking-wider text-teal-800">
-                  <tr><th className="py-2 pl-3 text-left">Module</th><th className="px-2 text-right">In backup</th><th className="px-2 text-right">Now</th><th className="px-2 text-right">Change</th><th className="pl-2 pr-3 text-right">On restore</th></tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">{detail.comparison.map(row => <ModuleRow key={row.module} row={row} />)}</tbody>
-              </table>
+            <div className="mt-2 overflow-hidden rounded-xl border border-slate-200" data-testid="backup-compare-table">
+              <div className={`${GRID} bg-teal-50/70 px-3 py-2 text-[10px] font-extrabold uppercase tracking-wider text-teal-800`}>
+                <span>Module</span><span className="text-right">Backup</span><span className="text-right">Now</span><span className="text-right">Change</span>
+              </div>
+              <ul className="divide-y divide-slate-100">{detail.comparison.map(row => <ModuleRow key={row.module} row={row} />)}</ul>
             </div>
           </div>
           <div data-testid="backup-kept-on-restore">
