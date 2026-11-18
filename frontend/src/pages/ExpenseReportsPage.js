@@ -85,8 +85,7 @@ const ExpenseReportsPage = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    api.get('/api/expense-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load'));
-    api.get('/api/masters/expense-categories').then(r => setCategories(r.data?.categories || [])).catch(() => {});
+    api.get('/api/expense-reports/catalog').then(r => { setCatalog(r.data); setCategories(r.data?.categories || []); }).catch(() => toast.error('Failed to load'));
   }, []);
 
   const loadReport = useCallback(async (rpt) => {

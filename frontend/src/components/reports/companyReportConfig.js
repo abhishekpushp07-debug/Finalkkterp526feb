@@ -6,7 +6,7 @@ const amount = (key, label) => ({ key, label, money: true }); // never summed: t
 const text = (key, label, extra = {}) => ({ key, label, ...extra });
 const count = (key, label) => ({ key, label, count: true, total: 'sum' });
 const chip = (key, label) => ({ key, label, status: true });
-const pct = key => ({ key, label: 'Margin', get: r => (r[key] == null ? 'No revenue' : `${r[key]}%`) });
+const pct = key => ({ key, label: 'Margin', signed: true, get: r => (r[key] == null ? 'No revenue' : `${Number(r[key]).toFixed(2)}%`) });
 
 // ── Expense families (one exclusive cost population: E01 = sum of these) ──
 const FAMILIES = [['supplier_bills', 'Bills'], ['payments', 'Independent payments'], ['daily_kharch', 'Daily kharch'], ['salary', 'Salary (earned)'],
@@ -100,7 +100,7 @@ const analysis = { hero: true, sticky: true, tables: ['bridge', 'cards', 'sites'
       text('why', 'Why', { wrap: true })],
     cards: [text('group', 'Group'), text('label', 'Card', { wrap: true }), { key: 'value', label: 'Value', get: cardValue }],
     sites: [text('site', 'Site'), money('revenue', 'Revenue'), money('other_income', 'Other income'), money('bills', 'Bills'), money('payments', 'Payments'),
-      money('other_cost', 'Other cost'), money('total_expense', 'Total expense'), money('status_value', 'Status'), chip('status', 'Result')] },
+      money('other_cost', 'Other cost'), money('total_expense', 'Total expense'), money('status_value', 'Profit / loss'), chip('status', 'Result')] },
   tiles: [['insights_net_profit', 'Insights net profit'], ['source_net_profit', 'Source net profit'], ['difference', 'Difference (source − Insights)'],
     ['differing_lines', 'Lines that differ', 'count'],
     ['insights_total_expense', 'Insights total expense'], ['source_total_cost', 'Source total cost'], ['insights_revenue', 'Insights income'],
@@ -136,12 +136,13 @@ export const PROFIT_VIEWS = {
   'Cash vs Accrual Split': expense(['family_bridge', 'cash_not_cost', 'cash_lines', 'sources'], [], [['total_expense', 'Total cost (accrual)'],
     ['cash_for_costs', 'Money out for costs'], ['cost_minus_cash', 'Cost − cash'], ['noncash_cost', 'Cost with no cash (P2, govt, FD loss)'],
     ['cash_not_cost', 'Money out that is not cost'], ['total_money_out', 'Total money out'], ['missing_history_count', 'Needs review', 'count']]),
-  'Top Expenses': expense(['top_expenses', 'by_family'], [], [['total_expense', 'Total cost'], ['top_amount', 'Top entries'], ['remaining_amount', 'All other entries'],
+  'Top Expenses': expense(['top_expenses', 'by_family'], [], [['total_expense', 'Total cost'], ['top_amount', 'Largest entries (by size)'],
+    ['remaining_amount', 'All other entries (incl. minus rows)'],
     ['shown_count', 'Shown', 'count'], ['entry_count', 'Cost entries', 'count']]),
   'Party-wise Expense': expense(['by_party', 'by_family', 'sources'], [['party_count', 'Parties', 'count'], ['unlinked_amount', 'Not linked to a party']]),
   'Verification Status': expense(['by_status', 'sources'], [], [['total_expense', 'Total cost'], ['checked_amount', 'Checked'], ['unchecked_amount', 'Not yet checked'],
     ['rejected_amount', 'Rejected (still cost)'], ['entry_count', 'Cost entries', 'count']]),
-  'Daily Report': expense(['daily', 'sources']),
+  'Daily Report': expense(['daily', 'sources'], [], expenseTiles.map(t => (t[0] === 'entry_count' ? ['entry_count', 'Day rows (interest split per day)', 'count'] : t))),
   'Expenses Analysis': expense(['by_family', 'by_site', 'monthly', 'top_expenses', 'sources']),
   'Other Expenses': expense(['sources', 'by_family', 'by_site']),
   'Expense Register': expense(['sources', 'by_family', 'by_site']),

@@ -102,6 +102,9 @@ const LOAN_STATUSES    = [{ value:'active',label:'Active' },{ value:'closed',lab
 const FD_STATUSES      = [{ value:'ACTIVE',label:'Active' },{ value:'MATURED',label:'Matured' },{ value:'CLOSED',label:'Closed' }];
 const BG_STATUSES      = [{ value:'ACTIVE',label:'Active' },{ value:'EXPIRED',label:'Expired' },{ value:'ENCASHED',label:'Encashed' }];
 const FD_BG_TYPES      = [{ value:'all',label:'FD + BG (All)' },{ value:'fd',label:'Fixed Deposits only' },{ value:'bg',label:'Bank Guarantees only' }];
+const EXPENSE_REPORT_IDS = new Set(['other-expenses', 'total-expense']); // D05 catalog id + its old alias
+// Elite source reports count their entries; D05's `total` key is its money total (kept for old readers).
+const recordCount = d => d.sections?.summary?.entry_count ?? d.total ?? 0;
 const EXPENSE_TYPES    = [
   { value:'supplier_bills', label:'Bills' },
   { value:'payments',     label:'Independent payments' },
@@ -277,7 +280,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
           const r = await api.get('/api/detailed-reports/filter-options/party-types');
           setParties(r.data.parties || []);
         }
-        if (reportId === 'total-expense') {
+        if (EXPENSE_REPORT_IDS.has(reportId)) {
           const r = await api.get('/api/detailed-reports/filter-options/expense-categories');
           setCategories(r.data.categories || []);
         }
@@ -421,8 +424,8 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
             </div>
           )}
 
-          {/* Expense Type (total-expense) */}
-          {reportId === 'total-expense' && (
+          {/* Expense Type (D05 Other Expenses) */}
+          {EXPENSE_REPORT_IDS.has(reportId) && (
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Expense Type</label>
               <MultiSelectDropdown
@@ -690,7 +693,7 @@ const buildParams = (reportId, filters, page) => {
     if (filters.party_types?.length)  p.party_types   = filters.party_types.join(',');
     if (filters.payment_modes?.length)p.payment_modes = filters.payment_modes.join(',');
   }
-  if (reportId === 'total-expense')   p.expense_types = filters.expense_types?.join(',') || '';
+  if (EXPENSE_REPORT_IDS.has(reportId)) { if (filters.expense_types?.length) p.expense_types = filters.expense_types.join(','); }
   if (reportId === 'roznamcha')       { if (filters.categories?.length) p.categories = filters.categories.join(','); }
   if (reportId === 'salary-payments') {
     if (filters.staff_ids?.length)    p.staff_ids     = filters.staff_ids.join(',');
@@ -754,7 +757,7 @@ const DetailedReportsPage = () => {
       setLoadedView(params.txn_type || 'deals');
       setSourceReport(res.data.report_contract === 'source-positions-v165' ? res.data : null);
       setSummary(res.data.summary || null);
-      setPagination({ page: res.data.page||1, total: res.data.total||0, pages: res.data.pages||1 });
+      setPagination({ page: res.data.page||1, total: recordCount(res.data), pages: res.data.pages||1 });
     } catch (error) {
       setCards([]); setSummary(null); setSourceReport(null); setPagination({ page: 1, total: 0, pages: 0 });
       toast.error(error.response?.data?.detail || 'Failed to load report');
@@ -777,7 +780,7 @@ const DetailedReportsPage = () => {
         setCards(res.data.cards||[]);
         setSourceReport(res.data.report_contract === 'source-positions-v165' ? res.data : null);
         setSummary(res.data.summary||null);
-        setPagination({ page:res.data.page||1, total:res.data.total||0, pages:res.data.pages||1 });
+        setPagination({ page:res.data.page||1, total:recordCount(res.data), pages:res.data.pages||1 });
       }).catch(()=>toast.error('Failed')).finally(()=>setLoading(false));
     }, 50);
   };

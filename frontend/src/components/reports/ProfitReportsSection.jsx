@@ -9,7 +9,7 @@ const GROUPS = [
     ['Q18', 'Net Profit', 'Revenue + other income − every cost', '/reports?open=company/net-profit'],
     ['F07', 'Profitability', 'Profit and margin by site and month', '/reports/advanced?open=financial/7'],
     ['F01', 'Financial Summary', 'Profit, money and positions side by side', '/reports/advanced?open=financial/1'],
-    ['Q21', 'Detailed Company Analysis', 'Insights cards + why they differ from profit', '/reports?open=company/detailed-analysis']] },
+    ['Q21', 'Detailed Company Analysis', 'Insights cards + why they differ from profit', '/reports?open=company/detailed-analysis', { companyWide: true }]] },
   { id: 'expenses', title: 'Kharcha (Expenses)', icon: Receipt, accent: 'text-orange-700 bg-orange-50 border-orange-200', reports: [
     ['E01', 'Total Expense Summary', 'Every cost type, one total', '/reports/expenses?open=1'],
     ['E02', 'Site-wise Comparison', 'Cost by original site', '/reports/expenses?open=2'],

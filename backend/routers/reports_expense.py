@@ -69,6 +69,8 @@ async def expense_report_catalog(user=Depends(get_current_user)):
         ("by-category", "Category Breakdown"), ("monthly-trend", "Monthly Trend"),
         ("cash-vs-accrual", "Cash vs Accrual Split"), ("top-expenses", "Top Expenses"),
         ("by-party", "Party-wise Expense"), ("checking-status", "Verification Status"), ("daily", "Daily Report")]
+    from expense_report_sources import expense_sources
+    rows = (await expense_sources(user))["rows"]  # category filter options = categories really used by the cost entries in scope
     return {"total_reports": len(names), "section_name": "Expense Reports", "reports": [
         {"id": i + 1, "name": name, "endpoint": "/" + path, "description": "Dated source cost · cash movements separate"}
-        for i, (path, name) in enumerate(names)]}
+        for i, (path, name) in enumerate(names)], "categories": [{"name": c} for c in sorted({r["category"] for r in rows if r.get("category")})]}

@@ -19,9 +19,13 @@ const ReportRow = ({ code, name, hint, to, prefix }) => (
   </li>
 );
 
+// A report marked { companyWide: true } needs company-wide access; site-scoped users never see its link.
+const siteScoped = user => !user?.is_owner && !user?.is_admin && user?.assigned_site_ids?.length > 0;
+
 export const ReportLinksSection = ({ prefix, eyebrow, title, note, groups: all }) => {
   const { user } = useAuth();
-  const groups = all.map(g => ({ ...g, reports: g.reports.filter(r => canVisitPage(user, r[3])) })).filter(g => g.reports.length);
+  const visible = r => canVisitPage(user, r[3]) && !(r[4]?.companyWide && siteScoped(user));
+  const groups = all.map(g => ({ ...g, reports: g.reports.filter(visible) })).filter(g => g.reports.length);
   if (!groups.length) return null;
   return (
     <section className="my-5 bg-white border border-slate-200/90 rounded-2xl overflow-hidden" data-testid={`${prefix}-reports-section`}>

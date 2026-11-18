@@ -29,7 +29,7 @@ const cellValue = (col, value) => {
   if (col.components) return value ? Object.entries(value).map(([k, v]) => `${k} ${formatLedgerMoney(v).replace('₹', '')}`).join(' · ') : '—';
   return value == null || value === '' ? '—' : String(value);
 };
-const minus = (col, value) => col.money && Number(value) < 0;
+const minus = (col, value) => (col.money || col.signed) && Number(value) < 0;
 const tone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]'
   : row.entry === 'differs' ? 'bg-amber-50/60 hover:bg-amber-50 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b]' : 'hover:bg-slate-50');
 const cardTone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : row.entry === 'differs' ? 'bg-amber-50/60 border-l-4 !border-l-amber-500' : '');

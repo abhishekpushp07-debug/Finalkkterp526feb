@@ -12,7 +12,8 @@ LINES = [("Govt revenue", ("revenue",), "rg", "income", "Insights: gross − ret
           "(salary / loan / advance mirrors and settlements are not)."),
          ("Daily kharch", ("daily_kharch",), "daily_kharch", "cost", "Same entries; Insights counts active sites only."),
          ("Salary", ("salary", "salary_company_level"), "salary", "cost", "Insights: salary PAID in the period. Source: salary EARNED (slip date)."),
-         ("Wallet / site cash spend", ("wallet",), "wallet", "cost", "Same entries; Insights counts active sites only."),
+         ("Wallet / site cash spend", ("wallet",), "wallet", "cost", "Same dated entries; Insights counts active sites only. "
+          "(The Insights card 'Wallet / Roznamcha Expenses' is all-time, not dated, so it can show more.)"),
          ("P2 commission", ("commission",), "commission", "cost", "Same dated commission postings."),
          ("BG charges", ("bg_charges",), "bg_charges", "cost", "Same dated BG charge costs."),
          ("Govt deductions", ("government",), "government", "cost", "Insights: TDS + GST + other deducted. Source: only the part booked as cost "

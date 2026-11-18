@@ -85,7 +85,8 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
             amount = sum(g.get(k, 0) or 0 for k in ("tds_deduction", "gst_deduction", "other_deduction"))
         rows.append(row(g, g["receipt_date"], amount, "government", "receipt"))
     for f in await complete("fd_cash_movements", {**scope, "movement_date": date_query}):
-        rows.append({**row(f, f["movement_date"], f.get("principal_loss", 0), "fd_loss", "fd", source_id=f.get("fd_id")), "ref": f.get("fd_number") or ""})
+        rows.append({**row(f, f["movement_date"], f.get("principal_loss", 0), "fd_loss", "fd", category="FD principal loss", source_id=f.get("fd_id")),
+                     "ref": f.get("fd_number") or ""})
     interest, unknown = await interest_rows(user, start, end, sites, daily)
     rows.extend(interest)
     missing.extend(unknown)
