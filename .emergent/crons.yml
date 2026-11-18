@@ -1,0 +1,17 @@
+crons:
+  - name: nightly-backup
+    description: "Backs up every company at 2:00 AM IST (server + off-server copy) and prunes old backups"
+    cron: "0 2 * * *"
+    timezone: "Asia/Kolkata"
+    endpoint: "{{BASE_URL}}/api/cron/daily-backup"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true
+  - name: lender-statements
+    description: "Makes last month's lender interest statements (PDF + Excel); runs nightly, works only once per month"
+    cron: "30 2 * * *"
+    timezone: "Asia/Kolkata"
+    endpoint: "{{BASE_URL}}/api/cron/lender-statements"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true

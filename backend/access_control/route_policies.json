@@ -165,14 +165,41 @@
     "action": "view",
     "endpoint": "routers.backup.backup_health"
   },
-  "GET /api/admin/backups/history": {
+  "GET /api/admin/backups/list": {
     "kind": "business",
     "permission": "operations.admin.view",
     "legacy_permissions": [],
     "module": "operations",
     "feature": "admin",
     "action": "view",
-    "endpoint": "routers.backup.backup_history"
+    "endpoint": "routers.backup.backup_list"
+  },
+  "GET /api/admin/backups/live/excel": {
+    "kind": "business",
+    "permission": "operations.admin.view",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "admin",
+    "action": "view",
+    "endpoint": "routers.backup.live_excel"
+  },
+  "GET /api/admin/backups/{backup_id}": {
+    "kind": "business",
+    "permission": "operations.admin.view",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "admin",
+    "action": "view",
+    "endpoint": "routers.backup.backup_detail"
+  },
+  "GET /api/admin/backups/{backup_id}/excel": {
+    "kind": "business",
+    "permission": "operations.admin.view",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "admin",
+    "action": "view",
+    "endpoint": "routers.backup.backup_excel"
   },
   "GET /api/admin/company-reset/preview": {
     "kind": "business",
@@ -326,6 +353,10 @@
   "GET /api/ceo/audit-log": {
     "kind": "platform",
     "endpoint": "routers.ceo.ceo_audit_log"
+  },
+  "GET /api/ceo/backups": {
+    "kind": "platform",
+    "endpoint": "routers.backup.ceo_backup_overview"
   },
   "GET /api/ceo/broadcasts": {
     "kind": "platform",
@@ -1544,6 +1575,50 @@
     "feature": "ledgers",
     "action": "export",
     "endpoint": "routers.transactions.party_statement"
+  },
+  "GET /api/lender-statements/months": {
+    "kind": "business",
+    "permission": "finance.loan.view",
+    "legacy_permissions": [
+      "loan_view"
+    ],
+    "module": "finance",
+    "feature": "loan",
+    "action": "view",
+    "endpoint": "routers.lender_statements.months"
+  },
+  "GET /api/lender-statements/{month}": {
+    "kind": "business",
+    "permission": "finance.loan.view",
+    "legacy_permissions": [
+      "loan_view"
+    ],
+    "module": "finance",
+    "feature": "loan",
+    "action": "view",
+    "endpoint": "routers.lender_statements.month_view"
+  },
+  "GET /api/lender-statements/{month}/excel": {
+    "kind": "business",
+    "permission": "finance.loan.view",
+    "legacy_permissions": [
+      "loan_view"
+    ],
+    "module": "finance",
+    "feature": "loan",
+    "action": "view",
+    "endpoint": "routers.lender_statements.month_excel"
+  },
+  "GET /api/lender-statements/{month}/pdf": {
+    "kind": "business",
+    "permission": "finance.loan.view",
+    "legacy_permissions": [
+      "loan_view"
+    ],
+    "module": "finance",
+    "feature": "loan",
+    "action": "view",
+    "endpoint": "routers.lender_statements.month_pdf"
   },
   "GET /api/livez": {
     "kind": "business",
@@ -3585,6 +3660,28 @@
     "action": "view",
     "endpoint": "routers.reports_simple.party_individual_aggregate"
   },
+  "GET /api/simple-reports/company/site-trace": {
+    "kind": "business",
+    "permission": "reports.simple_reports.view",
+    "legacy_permissions": [
+      "report_view"
+    ],
+    "module": "reports",
+    "feature": "simple_reports",
+    "action": "view",
+    "endpoint": "routers.site_trace.site_trace"
+  },
+  "GET /api/simple-reports/company/site-trace/excel": {
+    "kind": "business",
+    "permission": "reports.simple_reports.view",
+    "legacy_permissions": [
+      "report_view"
+    ],
+    "module": "reports",
+    "feature": "simple_reports",
+    "action": "view",
+    "endpoint": "routers.site_trace.site_trace_excel"
+  },
   "GET /api/simple-reports/company/supplier-aggregate": {
     "kind": "business",
     "permission": "reports.simple_reports.view",
@@ -4866,33 +4963,6 @@
     "action": "create",
     "endpoint": "routers.access_control.create_role"
   },
-  "POST /api/admin/backups/cleanup": {
-    "kind": "business",
-    "permission": "operations.admin.create",
-    "legacy_permissions": [],
-    "module": "operations",
-    "feature": "admin",
-    "action": "create",
-    "endpoint": "routers.backup.run_cleanup"
-  },
-  "POST /api/admin/backups/restore": {
-    "kind": "business",
-    "permission": "operations.admin.create",
-    "legacy_permissions": [],
-    "module": "operations",
-    "feature": "admin",
-    "action": "create",
-    "endpoint": "routers.backup.disabled_recovery"
-  },
-  "POST /api/admin/backups/restore-yesterday": {
-    "kind": "business",
-    "permission": "operations.admin.create",
-    "legacy_permissions": [],
-    "module": "operations",
-    "feature": "admin",
-    "action": "create",
-    "endpoint": "routers.backup.disabled_recovery"
-  },
   "POST /api/admin/backups/run": {
     "kind": "business",
     "permission": "operations.admin.create",
@@ -4902,14 +4972,23 @@
     "action": "create",
     "endpoint": "routers.backup.run_backup_now"
   },
-  "POST /api/admin/backups/wipe": {
+  "POST /api/admin/backups/{backup_id}/restore": {
+    "kind": "business",
+    "permission": "admin.access_control.delete",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "access_control",
+    "action": "delete",
+    "endpoint": "routers.backup.restore_backup"
+  },
+  "POST /api/admin/backups/{backup_id}/verify": {
     "kind": "business",
     "permission": "operations.admin.create",
     "legacy_permissions": [],
     "module": "operations",
     "feature": "admin",
     "action": "create",
-    "endpoint": "routers.backup.disabled_recovery"
+    "endpoint": "routers.backup.verify_backup"
   },
   "POST /api/admin/company-reset": {
     "kind": "business",
@@ -5144,6 +5223,14 @@
     "action": "create",
     "endpoint": "server.client_error_report"
   },
+  "POST /api/cron/daily-backup": {
+    "kind": "public",
+    "endpoint": "routers.cron_jobs.daily_backup"
+  },
+  "POST /api/cron/lender-statements": {
+    "kind": "public",
+    "endpoint": "routers.cron_jobs.lender_statements"
+  },
   "POST /api/designations": {
     "kind": "business",
     "permission": "masters.designation.create",
@@ -5364,6 +5451,17 @@
     "feature": "item",
     "action": "create",
     "endpoint": "routers.settings.create_item"
+  },
+  "POST /api/lender-statements/{month}/regenerate": {
+    "kind": "business",
+    "permission": "finance.loan.edit",
+    "legacy_permissions": [
+      "loan_manage"
+    ],
+    "module": "finance",
+    "feature": "loan",
+    "action": "edit",
+    "endpoint": "routers.lender_statements.regenerate"
   },
   "POST /api/loans": {
     "kind": "business",

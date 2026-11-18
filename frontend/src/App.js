@@ -100,6 +100,7 @@ const StaffLedgerPage        = React.lazy(() => import('./pages/SalaryModulePage
 const SalaryReportsPage      = React.lazy(() => import('./pages/SalaryModulePage').then(m => ({ default: m.SalaryReportsPage })));
 const SalaryPaymentsPage     = React.lazy(() => import('./pages/SalaryModulePage').then(m => ({ default: m.SalaryPaymentsPage })));
 const BackupPage             = React.lazy(() => import('./pages/BackupPage'));
+const MonthlyLenderStatementsPage = React.lazy(() => import('./pages/MonthlyLenderStatementsPage'));
 const OtherIncomePage        = React.lazy(() => import('./pages/OtherIncomePage'));
 const OtherExpensesPage      = React.lazy(() => import('./pages/OtherExpensesPage'));
 const CompanyReportPage      = React.lazy(() => import('./pages/CompanyReportPage'));
@@ -362,6 +363,7 @@ function AppRoutes() {
         
         {/* Loans & Advances */}
         <Route path="loans" element={<PermissionGate permission="loan_view"><LoansPage /></PermissionGate>} />
+        <Route path="loans/statements" element={<PermissionGate permission="loan_view"><MonthlyLenderStatementsPage /></PermissionGate>} />
         <Route path="advances" element={<PermissionGate permission="advance_view"><StaffAdvancesPage /></PermissionGate>} />
         <Route path="audit-trail" element={<PermissionGate permission="audit_view"><AuditTrailPage /></PermissionGate>} />
         

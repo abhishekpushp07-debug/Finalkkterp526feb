@@ -8,13 +8,14 @@ import { Filter, Calendar as CalIcon } from 'lucide-react';
 import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
          Calendar, Shield, X, Info, Database, Layers, TrendingUp, TrendingDown,
          ChevronRight, Receipt, CreditCard, Wallet, IndianRupee, ArrowLeftRight,
-         Search } from 'lucide-react';
+         Search, ScanSearch } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { SalaryBasisBridge } from '../components/reports/SalaryBasisBridge';
 import { currentStatusCSV } from '../services/currentStatusExport';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { SourceRecordLink } from '../components/reports/SourcePositionReport';
+import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1446,6 +1447,14 @@ const FIELD_COLORS = {
   total_expense: { accent: '#7f1d1d', shadow: '127,29,29', grad: 'linear-gradient(135deg,#7f1d1d,#991b1b)' },
 };
 
+const TraceButton = ({ testId, onClick }) => (
+  <div><button type="button" data-testid={testId} onClick={onClick} title="Check every number on this card against its entries"
+    style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, fontSize: 10, fontWeight: 800,
+      color: '#0f766e', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', cursor: 'pointer' }}>
+    <ScanSearch style={{ width: 12, height: 12 }} />Trace
+  </button></div>
+);
+
 const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1741,6 +1750,8 @@ const CompanyReportPage = () => {
   const [loanAggKpi, setLoanAggKpi] = useState(null);
   const [expenseAggKpi, setExpenseAggKpi] = useState(null);
   const [showSiteSummary, setShowSiteSummary] = useState(false);  // Part B modal
+  const [trace, setTrace] = useState(null);  // { siteId, siteName } — site card trace panel
+  const closeTrace = useCallback(() => setTrace(null), []);
   const companyName = company?.name || 'Company';
 
   // ── Advanced Filters ─────────────────────────────────────────────────────
@@ -1798,6 +1809,7 @@ const CompanyReportPage = () => {
         kpis: [],
         drilldown_fields: d.drilldown_fields || [],
         drilldown_base: d.drilldown_base || '',
+        applied_sites: siteIds,
       });
     } else {
       toast.error('Unable to load. Try again.');
@@ -2584,6 +2596,9 @@ const CompanyReportPage = () => {
                             fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap',
                             color: gSt2>=0 ? '#059669' : '#dc2626',
                           }} data-testid="company-grand-net-status">{formatCurrency(gSt2)}</div>
+                          {data.applied_sites?.length
+                            ? <p data-testid="site-trace-grand-filter-note" style={{ fontSize: 9, color: '#94a3b8', marginTop: 6 }}>Trace: open a site card below</p>
+                            : <TraceButton testId="site-trace-btn-grand" onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })} />}
                         </div>
                       </div>
 
@@ -2651,6 +2666,7 @@ const CompanyReportPage = () => {
                                   fontSize: 13, fontWeight: 900,
                                   color: st>=0 ? '#059669' : '#dc2626',
                                 }}>{formatCurrency(st)}</div>
+                                <TraceButton testId={`site-trace-btn-${s.site_id}`} onClick={() => setTrace({ siteId: s.site_id, siteName: s.site_name })} />
                               </div>
                             </div>
 
@@ -2707,6 +2723,10 @@ const CompanyReportPage = () => {
             </div>
           );
         })()}
+        {trace && (
+          <SiteCardTracePanel siteId={trace.siteId} siteName={trace.siteName} period={data?.period} onClose={closeTrace}
+            onDrill={field => setPartBDrill({ field, siteId: trace.siteId, siteName: trace.siteName })} />
+        )}
 
 
         <p style={{ textAlign: 'center', fontSize: 9, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.15em', paddingBottom: 8 }}>

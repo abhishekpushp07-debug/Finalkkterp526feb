@@ -1,4 +1,4 @@
-"""Owner-only, irreversible reset of one company's entries and masters (user request 2026-11-15, no backup).
+"""Owner-only reset of one company's entries and masters (user request 2026-11-15). A safety backup is taken first (Backups & Restore).
 
 Kept: the company, logins, roles/permissions/designations, settings, type masters (party/payment/bill types),
 templates, the OFFICE site with its project, and support/platform records. Everything else stored under the
@@ -21,7 +21,7 @@ KEEP = {
     "companies", "users", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions",
     "permissions", "designations", "user_settings", "profit_settings", "party_types", "payment_types", "bill_types",
     "salary_templates", "wp_templates", "business_locks", "business_read_versions", "report_versions",
-    "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs", "backup_logs", "ci_runs", "company_reset_attempts",
+    "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs", "backup_logs", "backup_records", "ci_runs", "company_reset_attempts",
 }
 CONFIRM_WORD = "DELETE"
 MAX_PIN_FAILURES, PIN_LOCK_MINUTES = 5, 30
@@ -117,6 +117,12 @@ async def reset_company(req: ResetRequest, user: dict = Depends(get_current_user
     await check_pin(cid, req.pin)
     from business_commands.context import request_context
     command_id = (request_context.get() or {}).get("command_id")
+    from backup_service import create_backup
+    try:  # safety copy first (restorable from Backups & Restore); the owner's reset still runs if it cannot be saved
+        safety = await create_backup(cid, "pre_reset", user, own_command=command_id, note="Taken automatically before Reset Company Data")
+        safety_note = {"safety_backup_id": safety["id"], "safety_backup_status": safety["status"]}
+    except Exception as error:
+        safety_note = {"safety_backup_id": None, "safety_backup_status": f"failed: {getattr(error, 'detail', error)}"}
     queries, keep_sites = await plan(cid)
     if command_id and "business_commands" in queries:
         queries["business_commands"]["_id"] = {"$ne": command_id}
@@ -136,5 +142,5 @@ async def reset_company(req: ResetRequest, user: dict = Depends(get_current_user
     total = sum(deleted.values())
     await create_audit_log(cid, "company", cid, "company_data_reset", user["id"], user.get("name", ""),
                            after_data={"deleted_total": total, "deleted": deleted})
-    return {"status": "reset", "company": company, "deleted": deleted, "deleted_total": total,
+    return {"status": "reset", "company": company, "deleted": deleted, "deleted_total": total, **safety_note,
             "finished_at": datetime.now(timezone.utc).isoformat()}

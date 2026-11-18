@@ -459,8 +459,15 @@ app.include_router(salary_router)
 from routers.salary_v2 import router as salary_v2_router
 app.include_router(salary_v2_router)
 
-from routers.backup import router as backup_router
+from routers.backup import router as backup_router, ceo_router as ceo_backup_router
 app.include_router(backup_router)
+app.include_router(ceo_backup_router)
+from routers.cron_jobs import router as cron_router
+app.include_router(cron_router)
+from routers.lender_statements import router as lender_statements_router
+app.include_router(lender_statements_router)
+from routers.site_trace import router as site_trace_router
+app.include_router(site_trace_router)
 
 from routers.work_programme import router as wp_router
 app.include_router(wp_router)

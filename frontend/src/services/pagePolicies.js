@@ -10,7 +10,7 @@ const specs = [
   ['expenses|expenses/:id', 'finance.expense'], ['expenses/new', 'finance.expense', 'create'], ['expenses/:id/edit', 'finance.expense', 'edit'],
   ['receipts|receipts/:id', 'finance.receipt'], ['receipts/new', 'finance.receipt', 'create'],
   ['checking', 'workflow.checking'], ['ledgers', 'operations.ledgers'],
-  ['loans', 'finance.loan'], ['advances', 'finance.advance'], ['audit-trail', 'operations.audit_logs'],
+  ['loans|loans/statements', 'finance.loan'], ['advances', 'finance.advance'], ['audit-trail', 'operations.audit_logs'],
   ['site-transfers|site-transfers/:id', 'operations.site_transfer'], ['site-transfers/new', 'operations.site_transfer', 'create'],
   ['site-transfers/kpi', 'operations.site_transfer_kpi'],
   ['outstanding/payables|outstanding/receivables', 'operations.outstanding'],

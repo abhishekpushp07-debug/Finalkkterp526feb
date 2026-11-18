@@ -12254,5 +12254,238 @@
     "owner": "WP_ReportsPage",
     "line": 107,
     "code": "onClick={() => loadReport(activeReport)}"
+  },
+  "pages/BackupPage.js:UndoBanner:Button:c66407bc23fe": {
+    "action": "explicit",
+    "file": "pages/BackupPage.js",
+    "owner": "UndoBanner",
+    "line": 17,
+    "code": "onClick={() => onUndo(safety)}"
+  },
+  "pages/BackupPage.js:Header:Button:269738ce7abb": {
+    "action": "local",
+    "file": "pages/BackupPage.js",
+    "owner": "Header",
+    "line": 29,
+    "code": "onClick={onRefresh}"
+  },
+  "pages/BackupPage.js:Header:Button:8af490dce236": {
+    "action": "explicit",
+    "file": "pages/BackupPage.js",
+    "owner": "Header",
+    "line": 31,
+    "code": "onClick={onExcel}"
+  },
+  "pages/BackupPage.js:Header:Button:e08a40ffb03a": {
+    "action": "explicit",
+    "file": "pages/BackupPage.js",
+    "owner": "Header",
+    "line": 34,
+    "code": "onClick={onRun}"
+  },
+  "pages/BackupPage.js:BackupPage:BackupTimeline:fa9d0de7be6e": {
+    "action": "local",
+    "file": "pages/BackupPage.js",
+    "owner": "BackupPage",
+    "line": 93,
+    "code": "onSelect={setSelected}"
+  },
+  "pages/MonthlyLenderStatementsPage.js:MonthlyLenderStatementsPage:button:ff0d1fc5e9d2": {
+    "action": "navigate",
+    "destination": "/loans",
+    "file": "pages/MonthlyLenderStatementsPage.js",
+    "owner": "MonthlyLenderStatementsPage",
+    "line": 75,
+    "code": "onClick={() => navigate('/loans')}"
+  },
+  "pages/MonthlyLenderStatementsPage.js:MonthlyLenderStatementsPage:AllButton:678f5686a279": {
+    "action": "local",
+    "file": "pages/MonthlyLenderStatementsPage.js",
+    "owner": "MonthlyLenderStatementsPage",
+    "line": 83,
+    "code": "onClick={() => download('pdf')}"
+  },
+  "pages/MonthlyLenderStatementsPage.js:MonthlyLenderStatementsPage:AllButton:0c8f64eeaaca": {
+    "action": "local",
+    "file": "pages/MonthlyLenderStatementsPage.js",
+    "owner": "MonthlyLenderStatementsPage",
+    "line": 84,
+    "code": "onClick={() => download('excel')}"
+  },
+  "pages/MonthlyLenderStatementsPage.js:MonthlyLenderStatementsPage:LenderMonthBar:afcf9556d629": {
+    "action": "local",
+    "file": "pages/MonthlyLenderStatementsPage.js",
+    "owner": "MonthlyLenderStatementsPage",
+    "line": 88,
+    "code": "onChange={setMonth}"
+  },
+  "components/backups/BackupDetailSheet.jsx:ModuleRow:tr:788771695aa8": {
+    "action": "local",
+    "file": "components/backups/BackupDetailSheet.jsx",
+    "owner": "ModuleRow",
+    "line": 19,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/backups/BackupDetailSheet.jsx:BackupDetailSheet:Button:41bd615b2d40": {
+    "action": "explicit",
+    "file": "components/backups/BackupDetailSheet.jsx",
+    "owner": "BackupDetailSheet",
+    "line": 105,
+    "code": "onClick={runCheck}"
+  },
+  "components/backups/BackupDetailSheet.jsx:BackupDetailSheet:Button:6aabcb07f4fd": {
+    "action": "explicit",
+    "file": "components/backups/BackupDetailSheet.jsx",
+    "owner": "BackupDetailSheet",
+    "line": 108,
+    "code": "onClick={download}"
+  },
+  "components/backups/BackupDetailSheet.jsx:BackupDetailSheet:Button:fa0c2b3ecbf8": {
+    "action": "explicit",
+    "file": "components/backups/BackupDetailSheet.jsx",
+    "owner": "BackupDetailSheet",
+    "line": 111,
+    "code": "onClick={() => onRestore(b)}"
+  },
+  "components/backups/BackupTimeline.jsx:BackupRow:button:937b6802d3bf": {
+    "action": "local",
+    "file": "components/backups/BackupTimeline.jsx",
+    "owner": "BackupRow",
+    "line": 21,
+    "code": "onClick={() => onSelect(backup.id)}"
+  },
+  "components/backups/BackupTimeline.jsx:BackupTimeline:button:deecbd57cc97": {
+    "action": "local",
+    "file": "components/backups/BackupTimeline.jsx",
+    "owner": "BackupTimeline",
+    "line": 58,
+    "code": "onClick={() => setFilter(id)}"
+  },
+  "components/backups/BackupTimeline.jsx:BackupTimeline:BackupRow:05edafed17c4": {
+    "action": "local",
+    "file": "components/backups/BackupTimeline.jsx",
+    "owner": "BackupTimeline",
+    "line": 70,
+    "code": "onSelect={onSelect}"
+  },
+  "components/backups/RestoreDialog.jsx:Result:Button:a5241b3b391a": {
+    "action": "explicit",
+    "file": "components/backups/RestoreDialog.jsx",
+    "owner": "Result",
+    "line": 34,
+    "code": "onClick={() => onUndo(result.safety_backup)}"
+  },
+  "components/backups/RestoreDialog.jsx:Result:Button:fdcae882963c": {
+    "action": "local",
+    "file": "components/backups/RestoreDialog.jsx",
+    "owner": "Result",
+    "line": 35,
+    "code": "onClick={() => window.location.reload()}"
+  },
+  "components/backups/RestoreDialog.jsx:Result:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/backups/RestoreDialog.jsx",
+    "owner": "Result",
+    "line": 36,
+    "code": "onClick={onClose}"
+  },
+  "components/backups/RestoreDialog.jsx:RestoreDialog:Input:952b040e5911": {
+    "action": "local",
+    "file": "components/backups/RestoreDialog.jsx",
+    "owner": "RestoreDialog",
+    "line": 79,
+    "code": "onChange={e => setText(e.target.value.toUpperCase())}"
+  },
+  "components/backups/RestoreDialog.jsx:RestoreDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/backups/RestoreDialog.jsx",
+    "owner": "RestoreDialog",
+    "line": 89,
+    "code": "onClick={onClose}"
+  },
+  "components/backups/RestoreDialog.jsx:RestoreDialog:Button:e641aee2a164": {
+    "action": "explicit",
+    "file": "components/backups/RestoreDialog.jsx",
+    "owner": "RestoreDialog",
+    "line": 82,
+    "code": "onClick={restore}"
+  },
+  "components/lender/LenderMonthBar.jsx:LenderMonthBar:button:1af3dcd5edf4": {
+    "action": "local",
+    "file": "components/lender/LenderMonthBar.jsx",
+    "owner": "LenderMonthBar",
+    "line": 11,
+    "code": "onClick={() => onChange(m.month)}"
+  },
+  "components/lender/LenderMonthBar.jsx:LenderMonthBar:Select:53dcf694670d": {
+    "action": "local",
+    "file": "components/lender/LenderMonthBar.jsx",
+    "owner": "LenderMonthBar",
+    "line": 19,
+    "code": "onValueChange={onChange}"
+  },
+  "components/lender/LenderStatementTable.jsx:Actions:button:5aa02ca77b4c": {
+    "action": "local",
+    "file": "components/lender/LenderStatementTable.jsx",
+    "owner": "Actions",
+    "line": 17,
+    "code": "onClick={() => onView(loan)}"
+  },
+  "components/reports/SiteCardTracePanel.jsx:Line:button:317aed62f83a": {
+    "action": "local",
+    "file": "components/reports/SiteCardTracePanel.jsx",
+    "owner": "Line",
+    "line": 23,
+    "code": "onClick={() => onDrill(line.field)}"
+  },
+  "components/reports/SiteCardTracePanel.jsx:Head:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/reports/SiteCardTracePanel.jsx",
+    "owner": "Head",
+    "line": 58,
+    "code": "onClick={onClose}"
+  },
+  "components/reports/SiteCardTracePanel.jsx:SiteCardTracePanel:div:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/reports/SiteCardTracePanel.jsx",
+    "owner": "SiteCardTracePanel",
+    "line": 85,
+    "code": "onClick={onClose}"
+  },
+  "components/reports/SiteCardTracePanel.jsx:SiteCardTracePanel:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/reports/SiteCardTracePanel.jsx",
+    "owner": "SiteCardTracePanel",
+    "line": 86,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "pages/CompanyReportPage.js:TraceButton:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "TraceButton",
+    "line": 1451,
+    "code": "onClick={onClick}"
+  },
+  "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:c74c50908634": {
+    "action": "local",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "line": 2601,
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
+  },
+  "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
+    "action": "local",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "line": 2669,
+    "code": "onClick={() => setTrace({ siteId: s.site_id, siteName: s.site_name })}"
+  },
+  "pages/LoansPage.js:LoansPage:button:8d3188dd17c0": {
+    "action": "navigate",
+    "destination": "/loans/statements",
+    "file": "pages/LoansPage.js",
+    "owner": "LoansPage",
+    "line": 638,
+    "code": "onClick={() => navigate('/loans/statements')}"
   }
 }

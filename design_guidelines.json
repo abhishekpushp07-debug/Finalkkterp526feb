@@ -1,158 +1,192 @@
 {
-  "project_info": {
-    "app_name": "SitePe ERP",
-    "pages_in_scope": [
-      "/dashboard (Home Page)",
-      "/dashboard?insights=1 (Company Insights Page)"
-    ],
-    "scope_rule": "Apply dark/light scoped styling strictly to Home and Company Insights pages. The rest of the ERP layout, sidebar, top header, drilldown modals, and other routes remain completely intact to avoid breaking ERP functionality.",
-    "theme_mode": "Dark mode by default on Home & Company Insights, with a dedicated toggle button scoped only to these two pages."
-  },
-  "persona_and_philosophy": {
-    "designer": "E1 - Anti-AI Designer",
-    "aesthetic_direction": "Elite Dark Brushed Metal x Architectural Precision",
-    "inspiration_fusion": [
-      "Tactical dark 'customers.' layout (near-black navy background, large bold lowercase headers with trailing period, pill filter chips, top-left group pill with live dot, top-right № index, 3-cell stat strip, progress ring, solid CTA button)",
-      "Elite brushed-metal membership card (fine horizontal hairline texture, subtle diagonal sheen sweep on hover/touch, silver chrome gradient headings, deep royal blue accent line + widely letter-spaced caps)",
-      "Jeelive app card structure (accent eyebrows, progress rings, clean stat breakdown)"
-    ],
-    "core_principles": [
-      "Contrast & Depth over Flat Monotony",
-      "Brushed Metal Micro-Texture with Fluid Micro-Sheen Interactions",
-      "Preserve 100% Feature Logic and data-testid attributes",
-      "Mobile-First Optical Alignment"
-    ]
+  "theme": {
+    "type": "light",
+    "background": "linear-gradient(160deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%)",
+    "primary": "#0d9488",
+    "primary_dark": "#0f766e",
+    "accent_cyan": "#0891b2",
+    "accent_indigo": "#4f46e5",
+    "accent_amber": "#d97706",
+    "accent_emerald": "#059669",
+    "accent_rose": "#e11d48",
+    "neutral_card": "#ffffff",
+    "neutral_subtle": "#f8fafc",
+    "border_subtle": "rgba(13, 148, 136, 0.14)",
+    "text_primary": "#0f172a",
+    "text_secondary": "#475569",
+    "text_muted": "#94a3b8"
   },
   "typography": {
-    "font_family_heading": "Plus Jakarta Sans, sans-serif",
-    "font_family_display_metal": "Barlow Condensed, sans-serif",
-    "font_family_serif_numerals": "Cormorant Garamond, serif",
-    "font_family_mono": "JetBrains Mono, monospace",
-    "font_family_body": "Plus Jakarta Sans, sans-serif",
-    "hierarchy": {
-      "page_title": "text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight",
-      "section_title": "text-xl sm:text-2xl font-bold tracking-tight",
-      "card_title": "text-lg sm:text-xl font-bold tracking-tight",
-      "kpi_value": "text-2xl sm:text-3xl font-black tracking-tight",
-      "eyebrow_label": "text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em]",
-      "mono_index": "text-[11px] font-mono tracking-widest uppercase",
-      "body": "text-xs sm:text-sm font-normal leading-relaxed"
-    }
+    "font_family_headings": "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_body": "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_mono": "'JetBrains Mono', monospace",
+    "h1_scale": "text-2xl sm:text-3xl font-black tracking-tight",
+    "h2_scale": "text-xl sm:text-2xl font-bold tracking-tight",
+    "h3_scale": "text-lg sm:text-xl font-bold",
+    "h4_scale": "text-base sm:text-lg font-semibold",
+    "body_scale": "text-sm text-slate-700 leading-relaxed",
+    "caption_scale": "text-xs text-slate-500 font-medium",
+    "currency_format": "tabular-nums font-semibold font-mono tracking-tight"
   },
-  "colors": {
-    "dark_theme": {
-      "bg_canvas": "#07090E",
-      "bg_surface": "#0E131F",
-      "bg_card_base": "#121826",
-      "bg_card_metal": "linear-gradient(135deg, #181F30 0%, #0F1420 50%, #0A0D15 100%)",
-      "border_default": "rgba(255, 255, 255, 0.08)",
-      "border_highlight": "rgba(255, 255, 255, 0.18)",
-      "text_primary": "#F8FAFC",
-      "text_secondary": "#94A3B8",
-      "text_muted": "#64748B",
-      "accents": {
-        "ember_red": {
-          "primary": "#EF4444",
-          "gradient": "from-red-500/20 via-red-900/10 to-transparent",
-          "border": "rgba(239, 68, 68, 0.3)",
-          "badge_bg": "rgba(239, 68, 68, 0.12)"
+  "surfaces_and_cards": {
+    "float_card_protocol": "FloatCard with layered box-shadow (0 2px 4px + 0 8px 20px + 0 20px 48px), 16px-18px radius, borderTop 1.5px white/95%, borderBottom 3px solid tinted shadow, top gloss streak.",
+    "kpi_strip_protocol": "Grid of rounded-xl tiles with 1px border, tinted background, uppercase 9px tracking-wider label, bold 16px-20px value.",
+    "table_protocol": "Sticky header with linear-gradient(90deg, rgba(13,148,136,0.06), rgba(13,148,136,0.03)), uppercase 9px 800-weight teal headers, 12px tabular numbers with right alignment for currency, zebra hover row highlights.",
+    "modal_protocol": "Fixed backdrop blur (rgba(15,23,42,0.6)), sliding sheet or centered rounded-24px dialog with top teal gradient header band and X close affordance."
+  },
+  "modules_blueprint": {
+    "module_1_backup_and_restore": {
+      "route": "/settings/backups",
+      "owner_only": true,
+      "layout": {
+        "header": {
+          "title": "Backups & Data Protection",
+          "subtitle": "Super Admin Section · Automated nightly archives & instant company recovery",
+          "actions": [
+            { "id": "back-up-now-btn", "label": "Back Up Now", "variant": "teal_gradient", "test_id": "backup-run-now-button" },
+            { "id": "download-excel-btn", "label": "Download All Data (Excel)", "variant": "outline", "test_id": "backup-download-excel-button" }
+          ]
         },
-        "royal_blue": {
-          "primary": "#3B82F6",
-          "gradient": "from-blue-500/20 via-blue-900/10 to-transparent",
-          "border": "rgba(59, 130, 246, 0.3)",
-          "badge_bg": "rgba(59, 130, 246, 0.12)"
+        "health_strip": {
+          "test_id": "backup-health-strip",
+          "metrics": [
+            { "label": "Automatic Daily Backup", "value": "2:00 AM IST · Active", "badge": "On", "badge_color": "emerald" },
+            { "label": "Last Backup Completed", "value": "Today, 02:00 AM IST", "sub": "42.8 MB · 2,418 records" },
+            { "label": "Server & Off-Server Copy", "value": "Dual Synced ✓", "badge": "Verified", "badge_color": "teal" },
+            { "label": "Last Recovery Test", "value": "Passed (Yesterday)", "badge": "Healthy", "badge_color": "sky" }
+          ]
         },
-        "emerald_green": {
-          "primary": "#10B981",
-          "gradient": "from-emerald-500/20 via-emerald-900/10 to-transparent",
-          "border": "rgba(16, 185, 129, 0.3)",
-          "badge_bg": "rgba(16, 185, 129, 0.12)"
+        "segmented_timeline": {
+          "segments": ["Today", "Yesterday", "This Week", "Older Months"],
+          "row_fields": [
+            "Time & Date", "Kind Badge (Daily / Manual / Safety before Restore / Safety before Reset)",
+            "Size (MB)", "Storage Badges (Server ✓, Off-server ✓)",
+            "Integrity Status ('Verified' green seal)",
+            "Module Breakdown Chips (Bills, Payments, Stock, Salary, Loans, Masters)",
+            "Selectable row triggering Detail Panel"
+          ]
         },
-        "amber_gold": {
-          "primary": "#F59E0B",
-          "gradient": "from-amber-500/20 via-amber-900/10 to-transparent",
-          "border": "rgba(245, 158, 11, 0.3)",
-          "badge_bg": "rgba(245, 158, 11, 0.12)"
+        "detail_panel": {
+          "title": "Backup Inspection & Verification",
+          "test_id": "backup-detail-panel",
+          "comparison_table": "Module-by-module 'In Backup vs Current Live' with + / - change badges",
+          "actions": [
+            { "id": "restore-btn", "label": "Restore Backup", "variant": "destructive", "test_id": "backup-restore-action-btn" },
+            { "id": "check-btn", "label": "Check Backup (Dry-run)", "variant": "outline", "test_id": "backup-verify-dryrun-btn" },
+            { "id": "download-btn", "label": "Download as Excel", "variant": "outline", "test_id": "backup-download-single-excel-btn" }
+          ]
         },
-        "purple_violet": {
-          "primary": "#8B5CF6",
-          "gradient": "from-purple-500/20 via-purple-900/10 to-transparent",
-          "border": "rgba(139, 92, 246, 0.3)",
-          "badge_bg": "rgba(139, 92, 246, 0.12)"
+        "restore_flow_dialog": {
+          "test_id": "backup-restore-confirmation-modal",
+          "safety_notice": "A fresh safety snapshot of today's live state is automatically taken prior to restore, allowing 1-click Undo.",
+          "typing_confirmation": "User must type 'RESTORE' in input field `data-testid='restore-confirmation-input'`",
+          "progress_stepper": [
+            "1. Capturing pre-restore safety snapshot...",
+            "2. Restoring collections (bills, payments, ledgers, masters)...",
+            "3. Validating cryptographic checksums and balances..."
+          ],
+          "completion_state": "Success banner with 'Undo Restore' link and timestamp."
         },
-        "teal_cyan": {
-          "primary": "#14B8A6",
-          "gradient": "from-teal-500/20 via-teal-900/10 to-transparent",
-          "border": "rgba(20, 184, 166, 0.3)",
-          "badge_bg": "rgba(20, 184, 166, 0.12)"
+        "non_owner_view": "Read-only status card explaining Super Admin privileges required to trigger backup or restore."
+      }
+    },
+    "module_2_monthly_lender_statements": {
+      "route": "/loans/statements",
+      "navigation_hook": "Linked from Loans page header (/loans) via 'Monthly Lender Statements' button",
+      "layout": {
+        "header": {
+          "title": "Monthly Lender Statements",
+          "subtitle": "Consolidated borrower debt & interest working statements · Auto-generated on the 1st of every month",
+          "month_selector": {
+            "chips": ["Current Month", "Last Month", "Oct 2026", "Sep 2026"],
+            "picker_test_id": "lender-month-select"
+          },
+          "actions": [
+            { "id": "all-loans-pdf-btn", "label": "All Loans PDF", "test_id": "lender-all-loans-pdf-button" },
+            { "id": "all-loans-excel-btn", "label": "All Loans Excel", "test_id": "lender-all-loans-excel-button" }
+          ]
+        },
+        "status_banner": {
+          "test_id": "lender-statement-status-banner",
+          "states": {
+            "up_to_date": "Made automatically on 1st of month, 2:30 AM IST · Up to date ✓",
+            "stale_entries": "Entries changed since 1st · Regenerate button displayed"
+          }
+        },
+        "kpi_strip": {
+          "test_id": "lender-statement-kpi-strip",
+          "cards": [
+            { "label": "Total Active Loans", "key": "active_loans_count" },
+            { "label": "Opening Owed", "key": "opening_owed_total", "color": "#0f172a" },
+            { "label": "Interest This Month", "key": "interest_accrued_month", "color": "#b45309" },
+            { "label": "Interest Paid", "key": "interest_paid_month", "color": "#059669" },
+            { "label": "Closing Owed", "key": "closing_owed_total", "color": "#dc2626" }
+          ]
+        },
+        "loans_statement_table": {
+          "test_id": "lender-statement-table",
+          "columns": [
+            "Lender Name", "Loan No", "Rate (% p.a.)", "Opening Principal (₹)",
+            "Drawn (₹)", "Repaid (₹)", "Interest This Month (₹)", "Interest Paid (₹)",
+            "Closing Owed (₹)", "Status Chip", "Actions (View Preview, PDF, Excel)"
+          ]
+        },
+        "statement_preview_modal": {
+          "test_id": "lender-statement-preview-modal",
+          "header_band": "Branded teal-indigo gradient with lender name, loan code, and statement date window",
+          "facts_grid": "4 summary metric boxes: Principal Base, Current Rate, Accrued Interest, Settled Cash",
+          "movements_table": "Dated chronological disbursements and repayments table",
+          "daywise_interest_working": "Day-by-day table showing: From Date → To Date × Days Elapsed × Principal × Annual Rate / 365 = Interest Accrued",
+          "verification_seal": "Checks ✓ Principal ties, Interest ties exact to paise"
         }
       }
     },
-    "light_theme": {
-      "bg_canvas": "#F1F5F9",
-      "bg_surface": "#FFFFFF",
-      "bg_card_base": "#F8FAFC",
-      "border_default": "#E2E8F0",
-      "text_primary": "#0F172A",
-      "text_secondary": "#475569",
-      "text_muted": "#94A3B8"
+    "module_3_site_card_trace_view": {
+      "container": "Inside Current Status modal ('Part B · Site Summary' modal on /company-report)",
+      "trigger": "'Trace' button on each site card (and Grand Total card) with `data-testid='site-trace-btn-${siteId}'`",
+      "trace_panel": {
+        "test_id": "site-card-trace-panel",
+        "title": "Site Financial Trace & Water-tight Waterfall",
+        "bridge_lines": [
+          { "key": "total_bill_value", "label": "Bill Value", "sign": "+ Cost" },
+          { "key": "non_supplier_cost", "label": "Non-Supplier Payments", "sign": "+ Cost" },
+          { "key": "other_cost", "label": "Other Expenses", "sign": "+ Cost" },
+          { "key": "transfer_net_effect", "label": "Transfer Net Effect", "sign": "± Balance" },
+          { "key": "total_cost", "label": "Total Cost Bridge", "sign": "= Sum" },
+          { "key": "total_expense", "label": "Total Expense", "sign": "+ Outflow" },
+          { "key": "gross_received", "label": "Gross Received", "sign": "- Inflow" },
+          { "key": "income_from_source", "label": "Income from Other Sources", "sign": "- Inflow" },
+          { "key": "cheque_received", "label": "Cheque Received", "sign": "Cash Info" },
+          { "key": "retention_money", "label": "Retention Held / Outstanding", "sign": "Contract Info" },
+          { "key": "status_value", "label": "Net Site Status", "sign": "= Final Net" }
+        ],
+        "line_details": [
+          "Card Value (₹)", "Sum of Source Entries (₹)", "Entry Count", "Tie Seal ('✓ Matches' in green or '✗ Differs by ₹x' in red badge)",
+          "Tap line to trigger direct existing drilldown modal (`PartBDrillModal`)"
+        ],
+        "download_action": {
+          "label": "Download Trace Pack (Excel)",
+          "test_id": "site-trace-download-excel-btn",
+          "spec": "Multi-sheet Excel workbook with one dedicated sheet per waterfall line and a master reconciliation bridge sheet"
+        }
+      }
     }
   },
-  "metallic_css_texture": {
-    "brushed_metal_bg": "repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 4px), linear-gradient(145deg, #182032 0%, #0D121D 60%, #080B12 100%)",
-    "hover_sheen_overlay": "linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.08) 55%, transparent 80%)",
-    "silver_chrome_text": "linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 60%, #94A3B8 100%)",
-    "gold_metal_text": "linear-gradient(180deg, #FDE68A 0%, #F59E0B 60%, #B45309 100%)"
-  },
-  "card_anatomy": {
-    "home_kpi_card": {
-      "border_radius": "rounded-3xl (24px)",
-      "top_header": {
-        "left_pill": "Pill with colored status dot, e.g. '● SITEPE · OVERVIEW'",
-        "right_index": "Spaced monospace label e.g. '№ 01 / 05'"
-      },
-      "eyebrow": "Spaced uppercase accent text (e.g. 'TOTAL CHALLANS BILLEDS')",
-      "main_title_and_value": "Big bold white title and numerical value",
-      "ring_progress": "Circular SVG progress indicator showing verified/checked percentage",
-      "stat_strip": "3-cell bordered box containing key breakdown stats (e.g. Total | Entries | Unchecked)",
-      "divider": "Subtle 1px border line",
-      "footnote": "Footnote label on left + outlined chip button on right ('VERIFY NOW')",
-      "cta_button": "Full-width solid accent button with subtle shine and right arrow ('Explore Details ›')"
-    },
-    "elite_metallic_insights_card": {
-      "border_radius": "rounded-3xl (24px)",
-      "texture": "Dark brushed metal with fine hairline horizontal rules and soft ambient diagonal glow",
-      "top_header": {
-        "left_group_pill": "Dark glass pill with dot '● REVENUE GROUP'",
-        "right_index": "Mono serif index '№ 01 / 38'"
-      },
-      "branding": "Silver chrome serif 'ELITE KPI' badge + widely letter-spaced blue accent line",
-      "value_display": "Large high-contrast numerical figure",
-      "stat_strip": "High density 3-column metric breakdown with subtle borders",
-      "micro_interaction": "Hover/touch triggers a subtle diagonal sheen sweep across the metal surface"
-    }
-  },
-  "charts_and_widgets": {
-    "recharts_theme": {
-      "dark_grid": "rgba(255, 255, 255, 0.05)",
-      "dark_axis_text": "#94A3B8",
-      "dark_tooltip_bg": "#121826",
-      "dark_tooltip_border": "rgba(255, 255, 255, 0.12)"
-    },
-    "alert_bar": "Near-black surface with warning amber accent glow and interactive action link",
-    "filter_drawer": "Dark glass drawer overlay with clean segmented controls and dark input fields"
-  },
-  "layout_and_responsive": {
-    "desktop": "12-column grid layout with ample horizontal padding and clean vertical rhythm",
-    "mobile": "Single column fluid layout (390px support) with touch-friendly 44px tap targets",
-    "theme_toggle": "Pill toggle positioned conveniently at top header of Home and Company Insights"
+  "component_paths": {
+    "backup_page": "/app/frontend/src/pages/BackupPage.js",
+    "monthly_lender_statements_page": "/app/frontend/src/pages/MonthlyLenderStatementsPage.js",
+    "site_card_trace_panel": "/app/frontend/src/components/reports/SiteCardTracePanel.js",
+    "company_report_page": "/app/frontend/src/pages/CompanyReportPage.js",
+    "loans_page": "/app/frontend/src/pages/LoansPage.js"
   },
   "instructions_to_main_agent": [
-    "Redesign Home (/dashboard) and Company Insights (/dashboard?insights=1) according to the specs in this guideline file.",
-    "Do NOT modify any backend routes, state management logic, or existing data-testid attributes.",
-    "Ensure dark mode is applied by default on both scope pages, with the scoped Light/Dark toggle working smoothly.",
-    "Verify all 38 Company Insights cards render with the Elite brushed metal aesthetic and sheen hover effects.",
-    "Ensure responsiveness on mobile viewport (390px) and full HD desktop (1920px)."
+    "Retain the existing light teal/cyan Theme and FloatCard design language without breaking existing routes or test suites.",
+    "Do NOT use pure transparent headers, dropdowns, or modals. Use opaque or heavy backdrop-blur crystal cards (bg-white or bg-white/95).",
+    "Use formatCurrency / formatReportMoney for all monetary figures; support negative signs and paise formatting (e.g. ₹1,24,500.00).",
+    "Ensure every interactive element has a distinct `data-testid` matching the conventions listed in the blueprint.",
+    "For /settings/backups, provide both the health overview, segmented chronological timeline, detail comparison panel, and a realistic safe restore simulation modal.",
+    "For /loans/statements, provide the top month selector chips, KPI summary strip, table of loan statements with action buttons, and full preview dialog showing day-wise interest formula math.",
+    "For Part B Site Card Trace, add the 'Trace' button alongside each card header, opening the waterfall trace drawer/modal with tie seals and export pack.",
+    "Always run `yarn build` inside `/app/frontend` to ensure zero compilation or syntax errors before finishing."
   ]
 }

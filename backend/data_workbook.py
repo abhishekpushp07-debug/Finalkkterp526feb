@@ -1,0 +1,227 @@
+"""Readable Excel of every company entry (live data or any backup): one sheet per module, names instead of ids, IST dates,
+₹ amounts, line items on their own sheets. Secrets (passwords, PINs, tokens, hashes) are never written."""
+import io
+import re
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+
+import xlsxwriter
+
+IST = ZoneInfo("Asia/Kolkata")
+SKIP = {"business_commands", "daily_summary", "number_series", "business_read_versions", "report_versions", "permissions",
+        "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "companies", "perf_guard_docs"}
+SHEETS = [
+    ("bills", "Bills"), ("challans", "Challans"), ("payments", "Payments"), ("govt_receipts", "Govt Receipts"),
+    ("govt_receipt_events", "Govt Receipt Events"), ("other_income", "Other Income"), ("expenses", "Expenses"),
+    ("roznamcha_entries", "Wallet Entries"), ("roznamcha_expenses", "Roznamcha Expenses"), ("roznamcha_wallets", "Cash Wallets"),
+    ("staff_advances", "Staff Advances"), ("staff_advance_settlements", "Advance Settlements"),
+    ("stock_transactions", "Stock Movements"), ("inventory_stock", "Stock On Hand"), ("stock_counts", "Stock Counts"),
+    ("salary_staff", "Salary Staff"), ("salary_slips", "Salary Slips"), ("salary_payments", "Salary Payments"),
+    ("loans_v2", "Loans"), ("loan_disbursements_v2", "Loan Drawdowns"), ("loan_payments_v2", "Loan Repayments"),
+    ("loan_rate_events", "Loan Rate Changes"), ("loan_schedule_v2", "Loan Interest Periods"),
+    ("fd_master", "Fixed Deposits"), ("fd_income", "FD Interest"), ("bg_master", "Bank Guarantees"),
+    ("p2_deals", "P2 Deals"), ("p2_receipts", "P2 Receipts"), ("p2_expenses", "P2 Expenses"),
+    ("site_transfers_v2", "Site Transfers"), ("wp_site_config", "Work Programme"), ("wp_stage", "WP Stages"),
+    ("wp_stage_plan_monthly", "WP Monthly Plan"), ("wp_stage_achieved_monthly", "WP Monthly Achieved"),
+    ("wp_stage_material_plan", "WP Stage Materials"), ("wp_stage_material_exec", "WP Material Executed"),
+    ("sites", "Sites"), ("projects", "Projects"), ("parties", "Parties"), ("items", "Items"), ("bank_accounts", "Bank Accounts"),
+    ("units", "Units"), ("opening_balances", "Opening Balances"), ("party_types", "Party Types"), ("payment_types", "Payment Types"),
+    ("bill_types", "Bill Types"), ("designations", "Designations"), ("users", "Team"), ("roles", "Roles"), ("audit_logs", "History"),
+]
+NAMED = {"sites": "name", "projects": "name", "parties": "name", "items": "name", "bank_accounts": "account_name", "salary_staff": "name",
+         "roznamcha_wallets": "name", "loans_v2": "loan_no", "users": "name", "wp_stage": "stage_name", "units": "name",
+         "bills": "bill_no", "payments": "payment_no", "govt_receipts": "receipt_no", "challans": "challan_no", "p2_deals": "deal_no",
+         "designations": "name", "fd_master": "fd_no", "bg_master": "bg_no"}
+SECRET = re.compile(r"(password|passwd|(^|_)hash$|^hash|token|secret|(^|_)pin($|_)|otp|salt)", re.I)
+DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+ACRONYMS = {"gst": "GST", "tds": "TDS", "upi": "UPI", "id": "ID", "no": "No.", "fd": "FD", "bg": "BG", "p2": "P2", "wp": "WP", "ifsc": "IFSC",
+            "pan": "PAN", "hsn": "HSN", "grn": "GRN", "qty": "Qty", "amt": "Amount", "pct": "%", "uom": "Unit"}
+MAX_ROWS = 1_000_000
+
+
+def header(key):
+    words = [w for w in re.split(r"[_\.]+", key) if w]
+    return " ".join(ACRONYMS.get(w.lower(), w.capitalize()) for w in words) or key
+
+
+def names_from(docs):
+    names = {}
+    for collection, field in NAMED.items():
+        for d in docs.get(collection, []):
+            label = d.get(field) or d.get("name")
+            if d.get("id") and label:
+                names[d["id"]] = str(label)
+    return names
+
+
+def cell(value, names, key):
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    if isinstance(value, datetime):
+        return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).astimezone(IST).replace(tzinfo=None)
+    if isinstance(value, str):
+        if key.endswith("_id") or key in ("created_by", "updated_by", "approved_by", "checked_by"):
+            return names.get(value, value)
+        if DAY.match(value):
+            try:
+                return date.fromisoformat(value)
+            except ValueError:
+                return value
+        if STAMP.match(value):
+            try:
+                return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(IST).replace(tzinfo=None)
+            except ValueError:
+                return value
+        return value
+    if isinstance(value, (int, float)) or value is None:
+        return value
+    if isinstance(value, list):
+        return ", ".join(str(names.get(v, v)) if not isinstance(v, (dict, list)) else "…" for v in value)
+    text = str(value)
+    return text if len(text) <= 300 else text[:297] + "…"
+
+
+def flatten(doc, names):
+    row, children = {}, {}
+    for key, value in doc.items():
+        if key in ("_id", "company_id") or SECRET.search(key):
+            continue
+        if isinstance(value, dict):
+            for sub, v in value.items():
+                if not SECRET.search(sub) and not isinstance(v, (dict, list)):
+                    row[f"{key}.{sub}"] = cell(v, names, sub)
+        elif isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
+            children[key] = value
+        else:
+            row[key] = cell(value, names, key)
+    return row, children
+
+
+PRIMARY_REFS = ("site_id", "from_site_id", "to_site_id", "project_id", "party_id", "lender_party_id", "supplier_id", "staff_id", "item_id",
+                "bank_account_id", "wallet_id", "loan_id", "wp_stage_id", "stage_id")
+
+
+def ordered_columns(rows):
+    seen = {}
+    for r in rows:
+        for k in r:
+            seen.setdefault(k, None)
+    cols = list(seen)
+    primary = [c for c in PRIMARY_REFS if c in seen]
+    refs = [c for c in cols if c.endswith("_id") and c not in primary]
+    plain = [c for c in cols if c not in refs and c not in primary and c != "id"]
+    return plain[:2] + primary + plain[2:] + refs + (["id"] if "id" in seen else [])
+
+
+def label_of(key):
+    if key == "id":
+        return "Record ID"
+    if key.endswith("_id"):
+        return header(key[:-3])
+    return header(key)
+
+
+class Book:
+    def __init__(self):
+        self.buffer = io.BytesIO()
+        self.wb = xlsxwriter.Workbook(self.buffer, {"in_memory": True, "strings_to_numbers": False, "strings_to_formulas": False,
+                                                    "strings_to_urls": False})
+        self.f_head = self.wb.add_format({"bold": True, "font_color": "#FFFFFF", "bg_color": "#0F766E", "border": 1, "border_color": "#0D9488",
+                                          "text_wrap": True, "valign": "vcenter", "font_size": 10})
+        self.f_date = self.wb.add_format({"num_format": "dd-mmm-yyyy"})
+        self.f_stamp = self.wb.add_format({"num_format": "dd-mmm-yyyy hh:mm"})
+        self.f_money = self.wb.add_format({"num_format": "#,##0.00"})
+        self.f_title = self.wb.add_format({"bold": True, "font_size": 16, "font_color": "#0F172A"})
+        self.f_muted = self.wb.add_format({"font_color": "#64748B", "font_size": 10})
+        self.f_bold = self.wb.add_format({"bold": True})
+        self.names_used = set()
+        self.index = []
+
+    def sheet_name(self, title):
+        base = re.sub(r"[\[\]:*?/\\]", " ", title)[:31].strip() or "Sheet"
+        name, n = base, 2
+        while name.lower() in self.names_used:
+            name = f"{base[:27]} ({n})"
+            n += 1
+        self.names_used.add(name.lower())
+        return name
+
+    def table(self, title, rows):
+        if not rows:
+            return
+        cols = ordered_columns(rows)
+        for start in range(0, len(rows), MAX_ROWS):
+            chunk = rows[start:start + MAX_ROWS]
+            ws = self.wb.add_worksheet(self.sheet_name(title if not start else f"{title} {start // MAX_ROWS + 1}"))
+            self.index.append((ws.get_name(), len(chunk)))
+            widths = [min(max(len(label_of(c)) + 2, 10), 45) for c in cols]
+            ws.set_row(0, 30)
+            for ci, c in enumerate(cols):
+                ws.write(0, ci, label_of(c), self.f_head)
+            for ri, row in enumerate(chunk, start=1):
+                for ci, c in enumerate(cols):
+                    v = row.get(c)
+                    if v is None or v == "":
+                        continue
+                    if isinstance(v, datetime):
+                        ws.write_datetime(ri, ci, v, self.f_stamp)
+                        widths[ci] = max(widths[ci], 17)
+                    elif isinstance(v, date):
+                        ws.write_datetime(ri, ci, datetime(v.year, v.month, v.day), self.f_date)
+                        widths[ci] = max(widths[ci], 12)
+                    elif isinstance(v, float):
+                        ws.write_number(ri, ci, v, self.f_money)
+                        widths[ci] = max(widths[ci], min(len(f"{v:,.2f}") + 2, 20))
+                    elif isinstance(v, int):
+                        ws.write_number(ri, ci, v)
+                    else:
+                        text = str(v)
+                        ws.write_string(ri, ci, text)
+                        widths[ci] = max(widths[ci], min(len(text) + 2, 45))
+            for ci, w in enumerate(widths):
+                ws.set_column(ci, ci, w)
+            ws.freeze_panes(1, 0)
+            ws.autofilter(0, 0, len(chunk), len(cols) - 1)
+
+
+def build(docs, company, source_label):
+    """docs: {collection: [raw documents]} for one company. Returns xlsx bytes."""
+    names = names_from(docs)
+    book = Book()
+    cover = book.wb.add_worksheet(book.sheet_name("Read Me"))
+    known = [c for c, _ in SHEETS]
+    plan = [(c, t) for c, t in SHEETS if docs.get(c)] + [(c, header(c)) for c in sorted(docs) if c not in known and c not in SKIP and docs[c]]
+    for collection, title in plan:
+        rows, child_rows = [], {}
+        parent_field = NAMED.get(collection)
+        for d in docs[collection]:
+            row, children = flatten(d, names)
+            rows.append(row)
+            for field, items in children.items():
+                parent = d.get(parent_field) or d.get("id")
+                for i, item in enumerate(items, start=1):
+                    child, _ = flatten(item, names)
+                    child_rows.setdefault(field, []).append({"parent": parent, "line": i, **child})
+        book.table(title, rows)
+        for field, items in child_rows.items():
+            book.table(f"{title} · {header(field)}", items)
+    cover.set_column(0, 0, 34)
+    cover.set_column(1, 1, 60)
+    cover.write(0, 0, f"{company.get('name') or 'Company'} — all entries", book.f_title)
+    cover.write(2, 0, "Company code", book.f_bold)
+    cover.write(2, 1, company.get("code") or "")
+    cover.write(3, 0, "Data", book.f_bold)
+    cover.write(3, 1, source_label)
+    cover.write(4, 0, "File made", book.f_bold)
+    cover.write(4, 1, datetime.now(IST).strftime("%d %b %Y, %I:%M %p IST"))
+    cover.write(5, 0, "How to read", book.f_bold)
+    cover.write(5, 1, "One sheet per module. Amounts in ₹, dates in IST. Line items are on their own '· Items' sheets. "
+                      "Record ID helps support find an entry. Passwords and PINs are never included.")
+    cover.write(7, 0, "Sheet", book.f_head)
+    cover.write(7, 1, "Rows", book.f_head)
+    for i, (sheet, count) in enumerate(book.index, start=8):
+        cover.write_url(i, 0, f"internal:'{sheet}'!A1", string=sheet)
+        cover.write_number(i, 1, count)
+    book.wb.close()
+    return book.buffer.getvalue()

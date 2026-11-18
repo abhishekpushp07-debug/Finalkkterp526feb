@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { loanAPI, formatCurrency, formatDate } from '../services/api';
 import {
@@ -585,6 +585,7 @@ const LoanDetail = ({ loanId, onBack }) => {
 // ── Main Loans Page ────────────────────────────────────────────────────────
 const LoansPage = () => {
   const [sourceParams, setSourceParams] = useSearchParams();
+  const navigate = useNavigate();
   const requestedSource = sourceParams.get('source');
   const { hasPermission } = useAuth();
   const [loans, setLoans] = useState([]);
@@ -633,12 +634,18 @@ const LoansPage = () => {
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Auto-scheduled interest · {filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
               </div>
             </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button type="button" onClick={() => navigate('/loans/statements')} data-testid="loans-statements-btn"
+              style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0f766e', borderRadius: 10, cursor: 'pointer', background: '#fff', border: '1px solid rgba(13,148,136,0.3)' }}>
+              <FileText style={{ width: 13, height: 13 }} />Monthly Lender Statements
+            </button>
             {hasPermission('finance.loan.create') && (
               <button onClick={() => setShowCreate(true)} data-testid="new-loan-btn"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none', boxShadow: '0 4px 12px rgba(13,148,136,0.3)' }}>
                 <Plus style={{ width: 13, height: 13 }} />New Loan
               </button>
             )}
+            </div>
           </div>
         </FloatCard>
 
