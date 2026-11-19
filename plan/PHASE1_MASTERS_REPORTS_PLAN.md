@@ -28,11 +28,15 @@ Owner language: Hinglish. Owner will not test himself: every step ends with revi
 | Extra | While creating a unit always ask item categories. All item categories must come from one database everywhere. |
 | Site-inactive fixes and photo deletion | Moved to Phase 2 (after this). |
 | Deploy to live | Not answered. Default: nothing is deployed until the owner asks. |
+| Old Mappings (second message, 2026-11-19) | "Purani mappings hata do. Main sab zero se shuru karunga." Remove the Mappings (Rates) screen and its data; nothing is carried over. |
+| Who gets item categories (second message) | Every party ("individuals"), not only suppliers. Service-type categories (per-contract services, consultancy, etc.) attach to individuals too. My earlier supplier-only assumption was wrong. |
+| Order | Item chain first; report date range / export (KPI 38 and the like) after it. |
 
 Assumptions made (say so to the owner, change if he objects):
 - One item belongs to exactly one category.
-- Item categories attach to parties of type Supplier. Other party types keep today's behaviour for service lines (free text).
-- Old "Mappings (Rates)" screen stays for now but only as last-rate memory; its Item-Unit tab becomes unused. Removing it needs owner approval.
+- Each category is marked Material (keeps stock) or Service (no stock), so Consultancy or per-contract service items never create stock. NOT yet confirmed by the owner.
+- "Zero se shuru" = old mapping links are deleted and not carried over. Existing items, units and categories are NOT deleted unless the owner says so, because old bills, challans and stock refer to them. ASKED on 2026-11-19, answer pending.
+- Site-party mappings and rate contracts are not on the Mappings screen and are left untouched.
 
 ## 2. What was verified (read-only) and what was not
 
@@ -80,18 +84,18 @@ Assumptions made (say so to the owner, change if he objects):
 ## 4. Target data model
 
 ```
-item_categories   id, name, code, status                      (single source, used everywhere)
+item_categories   id, name, code, status, kind (material | service)   (single source, used everywhere)
 units             + item_category_ids: [category_id]           (many categories per unit)
                     unit_type, base_unit_id, conversion_factor  (already exist; define "1 Tonne = 1000 Kg")
 items             + category_id (required for new items)       category (name) kept in sync for old reports
                     unit -> optional, legacy only
-parties (supplier)+ item_category_ids: [category_id]
+parties (any type)+ item_category_ids: [category_id]
 inventory_stock   + stock_unit                                 (part of the position key, see A3)
 ```
-Kept as is: `item_supplier_mappings` (only as last-rate memory, no longer a gate), `item_unit_mappings` (unused).
+Removed (owner decision): `item_supplier_mappings`, `item_unit_mappings` and the Mappings (Rates) screen. See A5.
 
 Lookup chain used by every entry form:
-supplier -> supplier.item_category_ids -> items where category_id in that list -> units where item.category_id in unit.item_category_ids.
+party -> party.item_category_ids -> items where category_id in that list -> units where item.category_id in unit.item_category_ids.
 
 Unit families for stock ("pakka hisaab"): units joined by `base_unit_id` + `conversion_factor` form one family and stock is kept in the family's base unit (tonne, quintal, gram -> kg). A unit with no base (pieces, bag, bundle, nos, trip) is its own family and its stock is a separate line.
 
@@ -107,7 +111,9 @@ Unit families for stock ("pakka hisaab"): units joined by `base_unit_id` + `conv
 - Item categories: fix the activate/deactivate early return (F6); list can include inactive for the masters screen; each category returns counts of items, units, suppliers; block duplicate names.
 - Units: accept and validate `item_category_ids` (at least one for a new unit); one unit-type list shared by screen and server (add lumpsum, pack, other) (F7); `base_unit_id` must be same type, no loops, factor > 0.
 - Items: `category_id` required for new items, `unit` optional; keep `category` name in sync; case-insensitive duplicate check inside a category.
-- Parties: `item_category_ids` accepted for supplier type; ignored for others.
+- Parties: `item_category_ids` accepted for every party type.
+- Item categories: `kind` = material or service; items of a service category never post stock.
+- Rate suggestion (`smart/rate`, `smart/suggested-rate`) reads the last actual bill/challan line of that party + item instead of the mapping table.
 - Smart lookups, same routes: `smart/items?supplier_id=` filters by the supplier's categories and returns the list without typing (F1, F9), each item carrying `category_id`, `category_name`, `valid_units` from its category; `smart/units-for-item/{id}` returns the category's units. Supplier with no categories returns an empty list plus a reason code.
 - If the live diagnosis confirms suspect (a): stop sending the 60-second cache header on `/api/masters/*`.
 - Test (pytest, API only): Iron + Electricals; pcs in both, kg and tonne in Iron only; Iron 8 mm, Wire 2.5 mm; Rakesh (both), supplier B (Electricals), supplier C (none). Assert exact item and unit lists per supplier; inactive category drops out; unknown or other-company ids rejected; switch OFF gives today's responses byte-for-byte.
@@ -116,7 +122,8 @@ Unit families for stock ("pakka hisaab"): units joined by `base_unit_id` + `conv
 - Item Categories: add, edit, activate/deactivate; each card shows "N items, N units, N suppliers"; opening a category lists its items and units with "Add item here".
 - Units: the form asks "Kin item categories mein?" (multi-select, required) and optional "1 [this unit] = __ [base unit]"; cards show category chips.
 - Items: category from the master (required), no unit field; category filter from the master (remove hard-coded lists, F2); a "Bina category" tab for old items with bulk assign.
-- Supplier form: "Item categories" multi-select; chips on the supplier row.
+- Party form (every party type): "Item categories" multi-select; chips on the party row.
+- Category form: Material / Service choice.
 - Test (UI, 390 and 1920): create each record, see it in the list at once, edit it, deactivate/reactivate a category; no horizontal overflow.
 
 **A3. Stock by unit family behind `STOCK_UNIT_FAMILY_V1`. Most delicate step.**
@@ -129,13 +136,21 @@ Unit families for stock ("pakka hisaab"): units joined by `base_unit_id` + `conv
 **A4. Entry forms: Challan, Bill (stock lines), GRN.**
 - After the supplier is picked: item dropdown opens with that supplier's items, grouped by category, searchable; unit dropdown shows only the item's category units, none forced.
 - Supplier without categories: "Is supplier par koi item category nahi lagi" + one-tap "Category jodo" (only for users allowed to edit suppliers).
-- Changing the supplier clears lines that are no longer allowed, after a confirmation.
+- Bill "Service / work" line (free text today): pick a service item from the party's service categories; works for every party type (labour, contractor, consultant, etc.). Saved fields stay `item_name` + `unit`, with `item_id` now filled.
+- Changing the party clears lines that are no longer allowed, after a confirmation.
 - Old entries open and save with their stored item and unit untouched.
 - Consumption / transfer / adjustment keep "all stocked items"; their unit list follows the stock line (A3).
 - Saved fields and save logic of bills/challans are not changed.
 - Test: full journey with Rakesh: challan in pcs, kg, tonne -> stock -> bill -> payment; supplier B cannot see Iron; supplier C sees the message; edit an old challan.
 
-**A5. Old data helper.** "Bina category" items list with suggestions; suppliers without categories list. Nothing is auto-assigned without the owner's tap.
+**A5. Remove old Mappings (owner decision).**
+- Remove the sidebar link "Mappings (Rates)", route `settings/mappings`, `MappingsPage.js` and its entries in `pagePolicies.js` / control manifest.
+- Smart lookups stop reading `item_supplier_mappings` and `item_unit_mappings` (masters.py ~1119, 1164, 1181, 1211, 1262, 1392, 1424, 1489).
+- Bill save has a hook that updates `last_rate` in the mapping table (`transactions.py` ~537-544, frozen file). Turn its switch `FF_AUTO_UPDATE_LAST_RATE_V1` off instead of editing the frozen file.
+- Data: backup, then delete the two mapping collections' rows per company through an idempotent in-app step (so it also runs on live after deploy). Destructive: confirm with the owner once more right before running.
+- Mapping API routes return 410 Gone. `site_party_mappings` and `rate_contracts` untouched.
+- Test: no code path reads the two collections; challan/bill save and rate suggestion still work; mobile client lookups unchanged in shape.
+- If the owner keeps old items: a "Bina category" list to assign categories by tap. If he wants masters wiped too, that is a separate, confirmed step that must first check no bill, challan or stock row refers to them.
 
 **A6. Gate.** Code review agent, then testing agent (backend + frontend, desktop + mobile), fix everything, TEST journey cleanup, counts back to snapshot.
 

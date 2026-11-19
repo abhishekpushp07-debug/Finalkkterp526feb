@@ -5,7 +5,9 @@ Updated 2026-11-19. Owner language: Hinglish. Owner does not test himself: revie
 ## NOW: Phase 1 (owner: "far more important"). PLAN ONLY so far, no code written
 Full plan, findings and owner decisions: `/app/plan/PHASE1_MASTERS_REPORTS_PLAN.md`. Wait for the owner's "start" before coding.
 
-- P0 Part A: Item identity chain. Item Categories -> Units (ask categories while adding a unit) -> Items (inside a category, no unit) -> Supplier (many categories) -> challan/bill shows only that supplier's items and that category's units. One item-category database everywhere.
+- P0 Part A: Item identity chain. Item Categories -> Units (ask categories while adding a unit) -> Items (inside a category, no unit) -> Party of ANY type (many categories; owner corrected "supplier only": service categories such as per-contract services and consultancy attach to individuals too) -> challan/bill shows only that party's items and that category's units. One item-category database everywhere.
+- P0 Part A5: Remove old Mappings (Rates) screen and its data. Owner: "Purani mappings hata do, main sab zero se shuru karunga." Pending answer: delete only mapping links, or old items/units/categories as well.
+- Unconfirmed assumption: each category marked Material (stock) or Service (no stock).
 - P0 Part A3: Stock by unit family. Owner chose "Jahan pakka hisaab ho wahi jodo" (kg/quintal/tonne add up; pieces/bags stay separate).
 - P1 Part B: Excel/PDF export + date options on every report, KPI popup and Company Insights (KPI #38 Aggregate Expense confirmed missing both).
 - P1 Part C: Drill-down popups much bigger, larger text, wide easy scrolling.
@@ -27,6 +29,17 @@ Employee tracking ("proper deep tracking"):
 3. Har employee roz website par kitni der raha, aur kis screen par kitni der.
 4. Red alert when an employee's total time in a day is under 7 hours.
 Ask the owner for details (who sees it, idle-time rule, working days) before designing.
+
+Budget rework (owner, 2026-11-19, "future ke liye memory me daal lo"). Not planned or designed yet:
+1. Budget has no date range. Add it.
+2. Owner cannot find where to give a budget per head; today he only sees the daily edit boxes (till yesterday / today overrides on `/budget`).
+3. His idea: a "Provide Budget" place: select month -> the whole list of heads opens -> he types the budget for each.
+4. Spend then comes automatically for heads whose feature exists; for heads with no feature he enters the spend right there.
+5. All such manually entered spend flows daily, category-wise, into a scope named "Special Expense".
+6. It counts as expense at COMPANY level (not site) in every related report.
+Current state for whoever picks this up: `frontend/src/pages/BudgetPage.js`, `backend/routers/budget.py`, `budget_actuals.py`; heads = Salaries, Interest, FD, BG, Land, PC, Agreement, Daily Kharch, P2 Amount Sent, P2 Commissions + per-site heads; auto spend only for salaries, daily_kharch, p2_commission and site heads; collections `budget_categories`, `monthly_budgets`, `budget_audit`.
+Caution: point 6 changes company expense totals, which touches frozen Company Report KPI logic and the owner's kharcha rule (PRD Batch 13). Get explicit approval and a before/after proof when designing.
+Note: Budget already has a head called "PC". Ask the owner whether the new site-wise "PC" feature is the same thing.
 
 ## Standing notes
 - Nothing is deployed to live unless the owner asks.
