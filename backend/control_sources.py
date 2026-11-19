@@ -129,7 +129,7 @@ async def control_rows(user, start=None, end=None, site_ids=None, modules=tuple(
         party = parties.get(party_id) or d.get("staff_name") or d.get("paid_to") or ("Government" if module == "govt_receipts" else "")
         status = d.get("checked_status") or "unchecked"
         rows.append({"module": module, "kind": label, "source_type": link, "source_id": d.get("wallet_id") if module == "roznamcha_expenses" else d["id"],
-                     "entry_id": d["id"], "ref": ref_of(module, d), "party_id": party_id, "party": party, "party_type": d.get("party_type") or "",
+                     "entry_id": d["id"], "source_entry_id": d["id"] if module == "roznamcha_expenses" else None, "ref": ref_of(module, d), "party_id": party_id, "party": party, "party_type": d.get("party_type") or "",
                      "site_id": d.get("site_id"), "site": sites.get(d.get("site_id")) or "Unassigned", "date": d.get(field),
                      "entered_on": ist(d.get("created_at")), "entered_by": people.get(d.get("created_by")) or "",
                      "amount": amount_of(module, d), "checked_status": status, "checked_by": people.get(d.get("checked_by") or d.get("flagged_by")) or "",

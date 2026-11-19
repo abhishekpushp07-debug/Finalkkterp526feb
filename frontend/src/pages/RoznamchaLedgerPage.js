@@ -45,7 +45,9 @@ const RoznamchaLedgerPage = () => {
   const [summary, setSummary] = useState({});
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, total: 0, pages: 0 });
-  const [filters, setFilters] = useState({ date_from: '', date_to: '' });
+  // ?entry=<roznamcha expense id>&date=<day> (from a report) shows that day and highlights the entry.
+  const focus = searchParams.get('entry'), focusDate = searchParams.get('date') || '';
+  const [filters, setFilters] = useState({ date_from: focusDate, date_to: focusDate });
   const [wallets, setWallets] = useState([]);
 
   // Modal state
@@ -77,6 +79,9 @@ const RoznamchaLedgerPage = () => {
  // eslint-disable-next-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (focus && entries.length) document.querySelector('[data-focus="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [entries, focus]);
 
   useEffect(() => {
     api.get('/api/roznamcha/wallets').then(r => setWallets(r.data.wallets || [])).catch(() => {});
@@ -190,6 +195,11 @@ const RoznamchaLedgerPage = () => {
         <Button size="sm" className="h-9" onClick={() => { setPagination(p => ({ ...p, page: 1 })); load(); }} data-testid="apply-filter-btn"><Filter className="w-4 h-4 mr-1" />Apply</Button>
       </div>
 
+      {focus && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm text-amber-900" data-testid="ledger-focus-banner">
+        <span>Highlighted: the entry opened from the report{focusDate ? ` (${formatDate(focusDate)})` : ''}.</span>
+        {(filters.date_from || filters.date_to) && <button type="button" onClick={() => { setPagination(p => ({ ...p, page: 1 })); setFilters({ date_from: '', date_to: '' }); }} className="font-semibold text-amber-800 underline hover:text-amber-950" data-testid="ledger-focus-show-all">Show all dates</button>}
+      </div>}
+
       {/* Ledger Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
@@ -209,7 +219,7 @@ const RoznamchaLedgerPage = () => {
               {entries.length === 0 ? (
                 <tr><td colSpan={7} className="py-8 text-center text-slate-400">No entries yet</td></tr>
               ) : entries.map((e, i) => (
-                <tr key={e.id} className={`border-b border-slate-100 hover:bg-slate-50 ${e.is_expense ? 'bg-red-50/30' : ''}`} data-testid={`ledger-row-${i}`}>
+                <tr key={e.id} data-focus={Boolean(focus && (e.expense_id === focus || e.id === focus))} className={`border-b border-slate-100 hover:bg-slate-50 ${focus && (e.expense_id === focus || e.id === focus) ? 'bg-amber-100 ring-2 ring-inset ring-amber-400' : e.is_expense ? 'bg-red-50/30' : ''}`} data-testid={`ledger-row-${i}`}>
                   <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.entry_date)}</td>
                   <td className="py-2.5 px-3 font-mono text-xs text-slate-500">{e.entry_no}</td>
                   <td className="py-2.5 px-3 text-slate-700 max-w-[280px] truncate">

@@ -34,10 +34,12 @@ const titleParts = row => {
 const rowTitle = row => [...titleParts(row), row.date || row.start_date || String(row.source_id || '').slice(0, 8)].filter(Boolean).join(' · ');
 
 const SOURCE_PATHS = { opening: '/settings/opening-balances?source_id=', wallet: '/roznamcha/ledger/', transfer: '/site-transfers/', salary_slip: '/salary/slips?source=', staff_advance: '/advances?source=', expense: '/expenses/', challan: '/challans/', bill: '/bills/', payment: '/payments/', receipt: '/receipts/', p2_deal: '/p2/', loan: '/loans?source=', fd: '/fd?source=', bg: '/bg?source=' };
-export const sourcePath = (type, id) => (id && SOURCE_PATHS[type] ? SOURCE_PATHS[type] + encodeURIComponent(id) : null);
+// focus = { entry, date } points a wallet ledger at one Roznamcha entry.
+export const sourcePath = (type, id, focus) => (id && SOURCE_PATHS[type] ? SOURCE_PATHS[type] + encodeURIComponent(id)
+  + (type === 'wallet' && focus?.entry ? `?${new URLSearchParams({ entry: focus.entry, ...(focus.date ? { date: focus.date } : {}) })}` : '') : null);
 
-export const SourceRecordLink = ({ type, id, testId }) => {
-  const target = sourcePath(type, id);
+export const SourceRecordLink = ({ type, id, focus, testId }) => {
+  const target = sourcePath(type, id, focus);
   if (!target) return null;
   return <ScopedControl as={Link} policy={{ action: 'navigate' }} navigationTarget={target} to={target} target="_blank" rel="noopener noreferrer"
     data-testid={testId} className="inline-flex items-center gap-1 text-xs text-teal-700 hover:text-teal-900 transition-colors" title={`Open original ${type} in a new tab`}>

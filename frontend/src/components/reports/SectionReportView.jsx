@@ -30,7 +30,7 @@ const STATUS = { paid: GOOD, settled: GOOD, checked: GOOD, billed: GOOD, payment
   'not recorded': WAIT, 'logged in only': INFO, 'no activity': MUTED, approved: GOOD, pending: WAIT, created: GOOD, edited: INFO,
   'cancelled / reversed': 'bg-rose-100 text-rose-800 border-rose-300', 'data exported': INFO, 'backup restored': WAIT, checking: WAIT, 'senior review': WAIT,
   correction: BAD, billing: INFO, 'transfer approval': INFO, 'transfer dispatch': INFO, 'transfer receipt': INFO, 'transfer close': INFO, 'stock count': INFO,
-  'stock transfer': INFO, opening: INFO, 'new user': WAIT };
+  'stock transfer': INFO, opening: INFO, 'new user': WAIT, 'act now': BAD, 'look today': WAIT, 'for info': MUTED, 'good to have': MUTED };
 const MINUS_ROW = new Set(['reversal', 'refund']);
 
 const StatusChip = ({ value, testId }) => <span data-testid={testId}
@@ -90,13 +90,14 @@ const footerText = (c, rows, summary) => {
   return c.money ? formatLedgerMoney(value) : value == null ? '—' : qtyText(value);
 };
 
-const linkOf = row => ({ type: row.original_source_type || row.source_type, id: row.original_source_id || row.source_id });
+const linkOf = row => ({ type: row.original_source_type || row.source_type, id: row.original_source_id || row.source_id,
+  focus: row.source_entry_id ? { entry: row.source_entry_id, date: row.source_date || row.date } : null });
 
 // Tap a linked row (or reversal) to open its original bill / payment / challan in a new tab; inner links/buttons keep their own action.
 const useOpener = enabled => {
   const access = useContext(ActionAccessContext);
   return row => {
-    const { type, id } = linkOf(row), target = enabled && sourcePath(type, id), user = access?.user;
+    const { type, id, focus } = linkOf(row), target = enabled && sourcePath(type, id, focus), user = access?.user;
     if (!target || (access && !user?.is_owner && !user?.is_super_admin && !canVisitPage(user, target.split('?')[0]))) return {};
     const open = event => { if (!event.target.closest('a,button')) window.open(target, '_blank', 'noopener,noreferrer'); };
     return { onClick: open, onKeyDown: event => event.key === 'Enter' && open(event), tabIndex: 0, role: 'link', title: `Open original ${type}`,
@@ -116,9 +117,11 @@ const useWide = () => {
   return wide;
 };
 
-// Phones read each row as a card.
-const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data }) => {
+// Phones read each row as a card; long lists (view.mobilePage) show a page at a time, totals always cover every row.
+const MobileCards = ({ name, rows: all, columns, summary, link, prefix, action, data, page }) => {
   const opener = useOpener(link);
+  const [limit, setLimit] = useState(page || all.length);
+  const rows = all.slice(0, limit);
   const [head, sub, ...rest] = columns.filter(c => !isNum(c) && !c.status && !c.components);
   const numbers = columns.filter(isNum);
   const chips = columns.filter(c => c.status);
@@ -135,23 +138,25 @@ const MobileCards = ({ name, rows, columns, summary, link, prefix, action, data 
       <dl className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2">{numbers.map(c => <div key={c.key} className="min-w-0">
         <dt className="text-[10px] uppercase tracking-wide text-slate-400">{c.label}</dt>
         <dd className={`text-sm font-medium tabular-nums ${valueTone(c, row[c.key]) ? `${valueTone(c, row[c.key])} rounded px-1 -mx-1 w-fit` : 'text-slate-800'}`} data-testid={`${prefix}-mcard-${name}-${i}-${c.key}`}>{cellValue(c, row[c.key])}</dd></div>)}</dl>
-      {link && <SourceRecordLink type={linkOf(row).type} id={linkOf(row).id} testId={`${prefix}-mcard-${name}-${i}-source`} />}
+      {link && <SourceRecordLink {...linkOf(row)} testId={`${prefix}-mcard-${name}-${i}-source`} />}
       {action && action(row, data, `${prefix}-mcard-${name}-${i}-action`)}
     </article>; })}
-    {numbers.some(c => footerText(c, rows, summary) !== '') && <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, rows, summary) !== '').map(c => <div key={c.key} className="min-w-0">
+    {limit < all.length && <button type="button" onClick={() => setLimit(n => n + page)} data-testid={`${prefix}-mobile-more-${name}`}
+      className="w-full p-3 text-sm font-semibold text-teal-700 hover:bg-teal-50 transition-colors">Show {Math.min(page, all.length - limit)} more · {limit} of {all.length}</button>}
+    {numbers.some(c => footerText(c, all, summary) !== '') && <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, all, summary) !== '').map(c => <div key={c.key} className="min-w-0">
       <dt className="text-[10px] uppercase tracking-wide text-slate-500">{/^total\b/i.test(c.label) ? c.label : `Total ${c.label}`}</dt>
-      <dd className="text-sm font-bold tabular-nums">{footerText(c, rows, summary)}</dd></div>)}</dl>}
+      <dd className="text-sm font-bold tabular-nums">{footerText(c, all, summary)}</dd></div>)}</dl>}
   </div>;
 };
 
-const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky, action, data }) => {
+const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky, action, data, page }) => {
   const wide = useWide();
   const opener = useOpener(link);
   const th = `p-2 whitespace-nowrap font-semibold ${sticky ? 'sticky top-0 z-10 bg-slate-800' : ''}`;
   return <section className="bg-white border border-slate-200 rounded-xl min-w-0 overflow-hidden" data-testid={`${prefix}-table-${name}`}>
   <h3 className="px-4 py-2 bg-slate-50 border-b text-xs font-semibold uppercase text-slate-700">{title || label(name)} <span className="text-slate-400" data-testid={`${prefix}-table-${name}-count`}>({rows.length})</span></h3>
   {!rows.length ? <p className="p-4 text-sm text-slate-500" data-testid={`${prefix}-table-${name}-empty`}>No entries in this scope.</p> : <>
-  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} action={action} data={data} /> :
+  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} action={action} data={data} page={page} /> :
   <div className={`max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
     <table className="w-full text-xs">
       <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${isNum(c) ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
@@ -159,7 +164,7 @@ const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky
       <tbody>{rows.map((row, i) => { const tap = opener(row); return <tr key={`${row.source_id || i}-${i}`} {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${tap.className || ''}`} data-testid={`${prefix}-row-${name}-${i}`}>
         {columns.map(c => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${isNum(c) ? 'text-right tabular-nums' : ''} ${valueTone(c, row[c.key])}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
           {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}</td>)}
-        {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink type={linkOf(row).type} id={linkOf(row).id} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
+        {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink {...linkOf(row)} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
         {action && <td className="p-2 whitespace-nowrap">{action(row, data, `${prefix}-row-${name}-${i}-action`)}</td>}
       </tr>; })}</tbody>
       {columns.some(c => footerText(c, rows, summary) !== '') && <tfoot><tr className={`bg-slate-100 font-bold ${sticky ? 'sticky bottom-0' : ''}`}>{columns.map((c, i) => <td key={c.key} className={`p-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}`} data-testid={`${prefix}-total-${name}-${c.key}`}>
@@ -197,7 +202,7 @@ export const SectionReportView = ({ view, data, prefix, bridge = null, showExpor
     {bridge}
     {view.tables.map(name => <ReportTable key={name} name={name} title={view.titles?.[name]} rows={sections[name] || []} columns={view.tableColumns?.[name] || view.columns}
       summary={name === view.tables[0] && !bridge ? summary : null} link={view.tableLinks ? view.tableLinks.includes(name) : view.link} prefix={prefix} sticky={view.sticky}
-      action={view.actions?.[name]} data={data} />)}
+      action={view.actions?.[name]} data={data} page={view.mobilePage} />)}
     {sources.length > 0 && <details className="bg-white border border-slate-200 rounded-xl p-4 min-w-0" data-testid={`${prefix}-sources`}>
       <summary className="cursor-pointer text-sm font-semibold text-teal-700" data-testid={`${prefix}-sources-toggle`}>Source entries behind these figures</summary>
       <div className="mt-4 space-y-6">{sources.map(name => <SourceSection key={name} name={name} rows={sections[name]} id={`${prefix}-source-${name.replace(/_/g, '-')}`} />)}</div>

@@ -45,7 +45,7 @@ def inr(value):
     return f"{sign}Rs {','.join(groups + [tail]) if head else tail}.{paise}"
 
 
-READABLE_HIDDEN = re.compile(r"(^|_)ids?$|^(source_type|original_source_type|line_index)$")
+READABLE_HIDDEN = re.compile(r"(^|_)ids?$|^(source_type|source_date|original_source_type|line_index)$")
 READABLE_MONEY = re.compile(r"(value|impact|amount|commission|receivable|received|pending|excess_collection|receipt|entitlement|adjustments|collections|position|cash_effect|bill)$"
                             r"|^period_(dispatched|received|returned)$|^commission_(period|ytd)$")
 READABLE_COUNT = re.compile(r"count|days|deals$|_pct$|rate|_index$|quantity|qty")

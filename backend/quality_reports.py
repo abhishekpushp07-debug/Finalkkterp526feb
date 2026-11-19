@@ -16,8 +16,10 @@ def check(name, severity, rows, fix):
     return {"check": name, "severity": severity, "count": len(rows), "fix": fix, "_rows": rows}
 
 
-def item(what, detail, source_type=None, source_id=None, amount=None):
-    return {"what": what, "detail": detail, "amount": amount, "source_type": source_type, "source_id": source_id}
+def item(what, detail, source_type=None, source_id=None, amount=None, row=None):
+    """row = the control row behind the item; Roznamcha items also carry the entry id + date so the ledger can point at it."""
+    focus = {"source_entry_id": row["source_entry_id"], "source_date": row["date"]} if row and row.get("source_entry_id") else {}
+    return {"what": what, "detail": detail, "amount": amount, "source_type": source_type, "source_id": source_id, **focus}
 
 
 def party_checks(parties):
@@ -48,13 +50,13 @@ def entry_checks(rows, today):
     normal = [r for r in rows if not r["reversal"]]
     ref = lambda r: f"{r['kind']} {r['ref']}".strip()  # noqa: E731
     return [
-        check("Bill / challan with zero or minus value", "high", [item(ref(r), f"{r['party']} · {r['date']}", r["source_type"], r["source_id"], r["amount"])
+        check("Bill / challan with zero or minus value", "high", [item(ref(r), f"{r['party']} · {r['date']}", r["source_type"], r["source_id"], r["amount"], r)
                                                                 for r in normal if r["module"] in ("bills", "challans") and r["amount"] <= 0], "Open the entry and correct its lines / value"),
-        check("Entry without a party", "high", [item(ref(r), f"{r['site']} · {r['date']}", r["source_type"], r["source_id"], r["amount"])
+        check("Entry without a party", "high", [item(ref(r), f"{r['site']} · {r['date']}", r["source_type"], r["source_id"], r["amount"], r)
                                                for r in normal if r["module"] in ("bills", "challans") and not r["party_id"]], "Open the entry and choose the party"),
-        check("Entry without a site", "high", [item(ref(r), f"{r['party']} · {r['date']}", r["source_type"], r["source_id"], r["amount"])
+        check("Entry without a site", "high", [item(ref(r), f"{r['party']} · {r['date']}", r["source_type"], r["source_id"], r["amount"], r)
                                               for r in rows if not r["site_id"] and r["module"] != "salary_slips"], "Open the entry and choose the site"),
-        check("Entry dated in the future", "medium", [item(ref(r), f"Dated {r['date']} (today {today})", r["source_type"], r["source_id"], r["amount"])
+        check("Entry dated in the future", "medium", [item(ref(r), f"Dated {r['date']} (today {today})", r["source_type"], r["source_id"], r["amount"], r)
                                                      for r in rows if (r["date"] or "") > today], "Check the date — it is after today"),
     ]
 
@@ -145,9 +147,9 @@ async def compliance_checklist(user, start=None, end=None, site_ids=None):
         line("TDS deducted by govt on receipts (claim in income tax)", "info", sum(1 for r in receipts if r.get("tds_deduction")), tds, "Match with Form 26AS before filing"),
         line("GST TDS deducted by govt on receipts (claim in GST)", "info", sum(1 for r in receipts if r.get("gst_deduction")), gst_tds, "Match with GSTR-2X before filing"),
         line("Entries waiting for checking for over 30 days", "attention" if stale else "ok", len(stale), sum(r["amount"] for r in stale), "Ask the checker to clear the oldest first",
-             [item(ref(r), f"{r['party']} · {r['site']} · entered {r['entered_on']}", r["source_type"], r["source_id"], r["amount"]) for r in stale]),
+             [item(ref(r), f"{r['party']} · {r['site']} · entered {r['entered_on']}", r["source_type"], r["source_id"], r["amount"], r) for r in stale]),
         line("Rejected entries not corrected yet", "attention" if rejected else "ok", len(rejected), sum(r["amount"] for r in rejected), "Operator must correct and send again",
-             [item(ref(r), f"{r['party']} · {r['site']} · rejected {r['checked_on'] or ''}", r["source_type"], r["source_id"], r["amount"]) for r in rejected]),
+             [item(ref(r), f"{r['party']} · {r['site']} · rejected {r['checked_on'] or ''}", r["source_type"], r["source_id"], r["amount"], r) for r in rejected]),
     ]
     if company_wide:
         when, hours = backup

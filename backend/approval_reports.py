@@ -27,11 +27,11 @@ TRANSFER_STAGE = {"requested": "transfer_approval", "approved": "transfer_dispat
                   "in_transit": "transfer_receipt", "partially_received": "transfer_receipt", "received": "transfer_close"}
 
 
-def row(stage, ref, party, site, day, end, amount, source_type=None, source_id=None, since=None):
+def row(stage, ref, party, site, day, end, amount, source_type=None, source_id=None, since=None, entry=None):
     step, who = STEPS[stage]
     return {"stage": stage.replace("_", " "), "step": step, "decider": who, "ref": ref or "", "party": party or "", "site": site or "",
             "date": day, "waiting_days": max(0, days(since or day, end) or 0), "amount": money(amount or 0),
-            "source_type": source_type, "source_id": source_id}
+            "source_type": source_type, "source_id": source_id, **({"source_entry_id": entry} if entry else {})}
 
 
 async def checking_items(user, end, site_ids):
@@ -44,7 +44,7 @@ async def checking_items(user, end, site_ids):
         else:
             continue
         since = r["checked_on"] if stage == "correction" else r["entered_on"]
-        out.append(row(stage, f"{r['kind']} {r['ref']}".strip(), r["party"], r["site"], r["date"], end, r["amount"], r["source_type"], r["source_id"], since))
+        out.append(row(stage, f"{r['kind']} {r['ref']}".strip(), r["party"], r["site"], r["date"], end, r["amount"], r["source_type"], r["source_id"], since, r["source_entry_id"]))
     return out
 
 

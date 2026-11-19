@@ -18,7 +18,7 @@ REF = ["bill_no", "payment_no", "challan_no", "receipt_no", "expense_no", "advan
 def hit(rule, r, reason, **extra):
     return {"rule": rule, "kind": r["kind"], "ref": r["ref"], "party": r["party"], "site": r["site"], "date": r["date"], "entered_on": r["entered_on"],
             "days_late": None, "amount": r["amount"], "checked_status": r["checked_status"], "reason": reason, "source_type": r["source_type"],
-            "source_id": r["source_id"], "_entry": r["entry_id"], **extra}
+            "source_id": r["source_id"], "_entry": r["entry_id"], **({"source_entry_id": r["source_entry_id"]} if r["source_entry_id"] else {}), **extra}
 
 
 def late(rows):

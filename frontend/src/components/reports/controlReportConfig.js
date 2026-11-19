@@ -8,7 +8,10 @@ const chip = (key, label) => ({ key, label, status: true });
 // Day counts are never added up; `over` paints the cell red above that many days.
 const days = (key, label, over) => count(key, label, null, over == null ? {} : { over });
 const loose = { total: null };
-const base = (tables, titles, tableColumns, tiles, extra = {}) => ({ hero: true, sticky: true, tables, titles, tableColumns, tiles, ...extra });
+// Hero (first) tile is never alert-toned; phones show 50 cards at a time.
+const base = (tables, titles, tableColumns, tiles, extra = {}) => ({ hero: true, sticky: true, mobilePage: 50, tables, titles, tableColumns, tiles, ...extra });
+const severity = (label, words) => ({ key: 'severity', label, status: true, get: r => words[r.severity] || r.severity });
+const ALERT_WORDS = { high: 'act now', medium: 'look today', low: 'for info' }, PRIORITY = { high: 'high', medium: 'medium', low: 'good to have' };
 
 // ── Checking ──
 const statusCols = (key, name) => [text(key, name), count('count', 'Entries'), count('checked', 'Passed'), count('unchecked', 'Unchecked'), count('flagged', 'Flagged'),
@@ -97,7 +100,7 @@ export const CONTROL_VIEWS = {
   // ── Control desk ──
   'Operations Summary': base(['alerts', 'approvals', 'exceptions', 'by_module', 'by_site'],
     { alerts: 'Alerts — red = act now, amber = look today', approvals: 'Waiting for a decision', exceptions: 'Exceptions by rule', by_module: 'Entries by type (period)', by_site: 'By site' },
-    { alerts: [text('alert', 'Alert', { wrap: true }), text('area', 'Area'), count('count', 'Items', null), chip('severity', 'Severity')], approvals: stageCols,
+    { alerts: [text('alert', 'Alert', { wrap: true }), text('area', 'Area'), count('count', 'Items', null), severity('Severity', ALERT_WORDS)], approvals: stageCols,
       exceptions: [chip('rule', 'Rule'), count('count', 'Hits', null)], by_module: statusCols('kind', 'Type'),
       by_site: [...statusCols('site', 'Site'), days('oldest_pending_days', 'Oldest waiting (days)', 30)] },
     [['alert_count', 'Alerts', 'count'], ['waiting_count', 'Waiting for a decision', 'count', 'warn'], ['pending_count', 'Waiting for checker', 'count', 'warn'],
@@ -140,8 +143,8 @@ export const CONTROL_VIEWS = {
       ['party_count', 'Parties', 'count'], ['gstin_missing_count', 'GSTIN missing', 'count', 'warn'], ['gstin_invalid_count', 'GSTIN wrong format', 'count', 'bad'],
       ['pan_missing_count', 'PAN missing', 'count', 'warn'], ['pan_invalid_count', 'PAN wrong format', 'count', 'bad'], ['mismatch_count', 'GSTIN–PAN mismatch', 'count', 'bad']]),
   'Data Quality': base(['checks', 'problems'], { checks: 'Checks — red = high, amber = medium', problems: 'Every problem — tap a row to open the entry' },
-    { checks: [text('check', 'Check'), chip('severity', 'Severity'), count('count', 'Problems'), text('fix', 'How to fix', { wrap: true }), chip('result', 'Result')],
-      problems: [text('what', 'Where'), text('check', 'Problem'), text('detail', 'Detail', { wrap: true }), money('amount', 'Amount', loose), chip('severity', 'Severity')] },
+    { checks: [text('check', 'Check'), severity('Priority', PRIORITY), count('count', 'Problems'), text('fix', 'How to fix', { wrap: true }), chip('result', 'Result')],
+      problems: [text('what', 'Where'), text('check', 'Problem'), text('detail', 'Detail', { wrap: true }), money('amount', 'Amount', loose), severity('Priority', PRIORITY)] },
     [['issue_count', 'Problems found', 'count'], ['high_count', 'High', 'count', 'bad'], ['medium_count', 'Medium', 'count', 'warn'], ['low_count', 'Low', 'count'],
       ['check_count', 'Checks run', 'count'], ['clean_count', 'Checks clean', 'count'], ['party_count', 'Parties checked', 'count'], ['entry_count', 'Entries checked', 'count']],
     { tableLinks: ['problems'] }),

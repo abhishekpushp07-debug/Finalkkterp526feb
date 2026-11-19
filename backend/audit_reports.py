@@ -114,6 +114,10 @@ async def audit_trail(user, start=None, end=None, site_ids=None):
         u["count"] += g["count"]
         u["last"] = max(u["last"], g["last"])
         u[g["_id"]["action"]] = u.get(g["_id"]["action"], 0) + g["count"]
+    for s in special:  # exports / restores are a person's action too, so per-user counts add up to the total
+        u = users[s["user"] or "Unknown"]
+        u["count"] += 1
+        u["last"] = max(u["last"], s["_at"])
     by_user = sorted(({"user": k, "actions": v["count"], "created": v.get("Created", 0), "edited": v.get("Edited", 0), "deleted": v.get("Deleted", 0),
                        "checked": v.get("Checked", 0) + v.get("Rejected", 0) + v.get("Flagged", 0), "last_action": ist(v["last"], True)} for k, v in users.items()),
                      key=lambda r: -r["actions"])

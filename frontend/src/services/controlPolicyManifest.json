@@ -12683,5 +12683,17 @@
     "owner": "ExpenseReviewPage",
     "line": 150,
     "code": "onChange={load}"
+  },
+  "components/reports/SectionReportView.jsx:MobileCards:button:a026c822238c": {
+    "action": "local",
+    "file": "components/reports/SectionReportView.jsx",
+    "owner": "MobileCards",
+    "code": "onClick={() => setLimit(n => n + page)}"
+  },
+  "pages/RoznamchaLedgerPage.js:RoznamchaLedgerPage:button:4ce8249b373d": {
+    "action": "local",
+    "file": "pages/RoznamchaLedgerPage.js",
+    "owner": "RoznamchaLedgerPage",
+    "code": "onClick={() => { setPagination(p => ({ ...p, page: 1 })); setFilters({ date_from: '', date_to: '' }); }}"
   }
 }

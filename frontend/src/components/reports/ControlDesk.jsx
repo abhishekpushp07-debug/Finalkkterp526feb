@@ -33,8 +33,8 @@ const Card = ({ field, name, to, kind, sub, summary, i }) => {
       {tone === 'bad' && <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden="true" />}{name}</span>
     <span className={`mt-2 text-2xl sm:text-3xl font-black tracking-tight tabular-nums ${ink}`} data-testid={`control-card-${field}-value`}>
       {kind === 'pct' ? (value == null ? '—' : `${Number(value).toFixed(1)}%`) : Number(value ?? 0).toLocaleString('en-IN')}</span>
-    <span className="mt-1 flex items-center justify-between gap-2 text-xs text-slate-500 min-w-0">
-      <span className="truncate">{sub(summary)}</span><ChevronRight size={14} className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" /></span>
+    <span className="mt-1 flex items-end justify-between gap-2 text-xs text-slate-500 min-w-0">
+      <span className="line-clamp-2 [overflow-wrap:anywhere]">{sub(summary)}</span><ChevronRight size={14} className="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" /></span>
   </Link>;
 };
 
@@ -46,7 +46,7 @@ const Alerts = ({ alerts }) => (!alerts.length
       <Link to={alertLink(a)} data-testid={`control-alert-${i}`} data-severity={a.severity}
         className="group flex items-center gap-3 pr-4 min-w-0 hover:bg-slate-50 transition-colors duration-150">
         <span className={`self-stretch w-1 shrink-0 ${bar}`} aria-hidden="true" />
-        <span className={`hidden sm:inline-block shrink-0 w-[84px] text-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${pill}`}>{word}</span>
+        <span className={`hidden sm:inline-block shrink-0 w-[96px] whitespace-nowrap text-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${pill}`}>{word}</span>
         <span className="min-w-0 flex-1 py-3">
           <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{a.area}</span>
           <span className="block text-sm font-semibold text-slate-800 [overflow-wrap:anywhere]">{a.alert}</span>
