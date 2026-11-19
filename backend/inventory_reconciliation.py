@@ -12,6 +12,7 @@ class ReceiptReconcileRequest(BaseModel):
     site_id: str
     item_id: str
     wp_stage_id: str | None = None
+    unit: str | None = None
     reason: str = Field(min_length=5)
 
 
@@ -20,13 +21,19 @@ async def reconcile_receipts(request, user):
         raise HTTPException(403, "Only an administrator can reconcile stock values")
     key = {"company_id": user["company_id"], "site_id": request.site_id,
            "item_id": request.item_id, "wp_stage_id": request.wp_stage_id}
-    before = await db.inventory_stock.find_one(key, {"_id": 0})
-    if not before:
+    rows = await db.inventory_stock.find(key, {"_id": 0}).to_list(50)
+    if request.unit:
+        rows = [r for r in rows if r["unit"].strip().lower() == request.unit.strip().lower()]
+    if not rows:
         raise HTTPException(404, "Stock not found")
+    if len(rows) > 1:
+        raise HTTPException(409, "This material is stocked in more than one unit; choose the unit")
+    before = rows[0]
+    key["unit"] = before["unit"]
     result = await db.stock_transactions.aggregate([
         {"$match": {"company_id": user["company_id"], "site_id": request.site_id, "items.item_id": request.item_id}},
         {"$unwind": "$items"},
-        {"$match": {"items.item_id": request.item_id, "items.wp_stage_id": request.wp_stage_id}},
+        {"$match": {"items.item_id": request.item_id, "items.wp_stage_id": request.wp_stage_id, "items.unit": before["unit"]}},
         {"$group": {"_id": None, "quantity": {"$sum": "$items.quantity"},
                     "value": {"$sum": {"$ifNull": ["$items.amount", {"$multiply": ["$items.quantity", "$items.rate"]}]}},
                     "types": {"$addToSet": "$txn_type"}, "source_rows": {"$sum": 1}}},

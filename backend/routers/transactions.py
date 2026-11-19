@@ -14,6 +14,8 @@ from routers.site_lifecycle import guard_site_active
 from transaction_validation import NonNegativeAmounts, validate_invoice
 from transaction_queries import transaction_page, site_scope, assert_site_access
 from stock_receipts import sync_stock_receipt, apply_receipt_change
+from stock_units import unit_table, stock_line
+from item_identity import reject_service_items, service_item_ids
 from payment_reversals import PaymentReversalRequest, reverse_payment
 from materialized_changes import on_source_change
 from conversion_models import ChallanConversionRequest
@@ -29,6 +31,14 @@ from corrections import correction_reason, protect_invoiced_receipt, protect_lin
 from receipt_models import GovtReceiptRequest, ReceiptResult
 
 router = APIRouter(prefix="/api", tags=["Transactions"])
+
+
+async def services_keep_no_stock(company_id, lines):
+    """A bill line of a service item is a cost only: it never posts stock, whatever the screen sent."""
+    services = await service_item_ids(company_id, [line.item_id for line in lines])
+    for line in lines:
+        if line.item_id in services:
+            line.track_inventory = False
 
 # ── Request Models ──
 
@@ -184,6 +194,7 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
 @router.post("/challans")
 async def create_challan(request: ChallanRequest, user: dict = Depends(require_permission("challan_create"))):
     validate_invoice(request)
+    await reject_service_items(user["company_id"], [line.item_id for line in request.line_items])
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     assert_site_access(user, request.site_id)
     # FIX D001, D050: Validate party_type against party_types collection
@@ -256,13 +267,14 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
             )
     # Create stock transaction record for traceability (with stage tagging)
     if request.line_items:
+        unit_tbl = await unit_table(user["company_id"])
         stock_txn = {
             "id": str(uuid.uuid4()), "company_id": user["company_id"],
             "txn_no": challan_no, "txn_type": "grn_receive",
             "txn_date": request.challan_date, "site_id": request.site_id,
             "project_id": site.get("project_id"), "party_id": request.party_id,
             "source_challan_id": challan["id"],
-            "items": [{"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount, "wp_stage_id": li.wp_stage_id} for li in request.line_items if li.quantity > 0],
+            "items": [stock_line(unit_tbl, {"item_id": li.item_id or "", "item_name": li.item_name, "unit": li.unit, "quantity": li.quantity, "rate": li.rate, "amount": li.amount, "wp_stage_id": li.wp_stage_id}) for li in request.line_items if li.quantity > 0],
             "total_amount": total_amount, "remarks": f"Auto from Challan {challan_no}",
             "checked_status": "unchecked", "created_by": user["id"],
             "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
@@ -279,6 +291,7 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
 @router.put("/challans/{challan_id}")
 async def update_challan(challan_id: str, request: ChallanRequest, user: dict = Depends(require_permission("challan_edit"))):
     validate_invoice(request)
+    await reject_service_items(user["company_id"], [line.item_id for line in request.line_items])
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     before = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(status_code=404, detail="Challan not found")
@@ -414,6 +427,7 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
 
 @router.post("/bills")
 async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
+    await services_keep_no_stock(user["company_id"], request.line_items)
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     if request.adjustment_of_bill_id:
         request.line_items = [line for line in request.line_items if line.quantity != 0]
@@ -564,6 +578,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
 
 @router.put("/bills/{bill_id}")
 async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(require_permission("bill_edit"))):
+    await services_keep_no_stock(user["company_id"], request.line_items)
     validate_invoice(request, is_bill=True)
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     before = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"]}, {"_id": 0})
@@ -847,6 +862,9 @@ async def get_expense(expense_id: str, user: dict = Depends(require_permission("
     assert_site_access(user, expense["site_id"])
     site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
     expense["site_name"] = site["name"] if site else None
+    if expense.get("party_id"):
+        party = await db.parties.find_one({"id": expense["party_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
+        expense["party_name"] = party["name"] if party else None
     if expense.get("cash_wallet_id"):
         wallet = await db.roznamcha_wallets.find_one({"id": expense["cash_wallet_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
         expense["cash_wallet_name"] = wallet["name"] if wallet else None

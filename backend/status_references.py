@@ -8,13 +8,15 @@ from loan_reports import loan_report
 from instrument_reports import instrument_report
 from p2_reporting import sources, position
 from supplier_settlement import money
+from site_status import counted_sites
 
 
 async def reference_sources(user, start, end, site_ids=None):
     if site_ids == []:
         return {k: [] for k in ("p2_receivables", "bg_amount", "interest_accrued", "retention_outstanding")}
     selected = ",".join(site_ids) if isinstance(site_ids, list) else site_ids
-    query = {"company_id": user["company_id"], "status": "active"}
+    # Owner rule: a site's status never hides its money (flag off = active sites only, as before).
+    query = counted_sites({"company_id": user["company_id"]})
     scope = site_scope(user, selected)
     if scope:
         query["id"] = scope["site_id"]

@@ -95,11 +95,13 @@ async def post_native(user, entry, source):
         await db[KINDS[kind]["collection"]].update_one({"company_id": cid, "id": source["id"]}, {"$set": fields})
     elif kind == "stock":
         from material_movements import record_movement, move_lines
+        from item_identity import reject_service_items
+        await reject_service_items(user["company_id"], [source["id"]])
         line = {"item_id": source["id"], "item_name": source["name"],
-            "unit": source.get("base_unit") or source.get("unit"), "quantity": entry["quantity"],
+            "unit": entry.get("unit") or source.get("base_unit") or source.get("unit"), "quantity": entry["quantity"],
             "rate": entry["amount"] / entry["quantity"], "amount": entry["amount"], "wp_stage_id": entry.get("wp_stage_id")}
         if not line["unit"]:
-            raise HTTPException(409, "Set the item's base unit before entering opening stock")
+            raise HTTPException(409, "Choose the unit for this opening stock")
         movement = await record_movement(user, entry["site_id"], "opening_stock", entry["effective_date"], [line], source_opening_balance_id=entry["id"])
         await move_lines(user, entry["site_id"], [line], 1)
         fields["native_source_id"] = movement["id"]

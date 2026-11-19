@@ -6872,5 +6872,16 @@
     "feature": "site",
     "action": "edit",
     "endpoint": "routers.site_inactive.reactivate"
+  },
+  "PATCH /api/parties/{party_id}/item-categories": {
+    "kind": "business",
+    "permission": "masters.party.edit",
+    "legacy_permissions": [
+      "master_party"
+    ],
+    "module": "masters",
+    "feature": "party",
+    "action": "edit",
+    "endpoint": "routers.settings.set_party_item_categories"
   }
 }

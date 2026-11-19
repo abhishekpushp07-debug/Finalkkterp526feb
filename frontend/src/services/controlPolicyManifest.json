@@ -10658,7 +10658,7 @@
     "file": "components/PeriodDropdown.js",
     "owner": "CustomRange",
     "line": 185,
-    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}"
+    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} \u2192 ${to||'Today'}` }); }}"
   },
   "components/PeriodDropdown.js:PeriodDropdown:button:d8e9fc99e61d": {
     "action": "local",
@@ -12471,7 +12471,7 @@
     "file": "pages/CompanyReportPage.js",
     "owner": "CompanyReportPage",
     "line": 2601,
-    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites \u00b7 Grand Total' })}"
   },
   "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
     "action": "local",
@@ -12779,5 +12779,300 @@
     "owner": "HistoryList",
     "line": 70,
     "code": "onClick={() => onProof(event.id)}"
+  },
+  "pages/GRNFormPage.js:GRNFormPage:SmartSupplierSelector:1c35f6981339": {
+    "action": "local",
+    "file": "pages/GRNFormPage.js",
+    "owner": "GRNFormPage",
+    "line": 114,
+    "code": "onChange={(id) => setForm(prev => ({ ...prev, party_id: id || '' }))}"
+  },
+  "pages/ItemsPage.js:ItemsPage:Select:b80dc272b9ad": {
+    "action": "local",
+    "file": "pages/ItemsPage.js",
+    "owner": "ItemsPage",
+    "line": 187,
+    "code": "onValueChange={setBulkCategory}"
+  },
+  "pages/ItemsPage.js:ItemsPage:Button:5056eb41a5b5": {
+    "action": "edit",
+    "file": "pages/ItemsPage.js",
+    "owner": "ItemsPage",
+    "line": 191,
+    "code": "onClick={assignCategory}"
+  },
+  "pages/ItemsPage.js:ItemsPage:input:d4fea1326699": {
+    "action": "local",
+    "file": "pages/ItemsPage.js",
+    "owner": "ItemsPage",
+    "line": 222,
+    "code": "onChange={(e) => setPicked(e.target.checked ? [...picked, item.id] : picked.filter(id => id !== item.id))}"
+  },
+  "pages/ItemsPage.js:ItemsPage:Button:aab535517859": {
+    "action": "local",
+    "file": "pages/ItemsPage.js",
+    "owner": "ItemsPage",
+    "line": 248,
+    "code": "onClick={() => loadItems(nextCursor, false)}"
+  },
+  "pages/ItemsPage.js:ItemsPage:Select:37410f12571e": {
+    "action": "local",
+    "file": "pages/ItemsPage.js",
+    "owner": "ItemsPage",
+    "line": 262,
+    "code": "onValueChange={(v) => setForm({ ...form, category_id: v })}"
+  },
+  "pages/AdjustmentFormPage.js:AdjustmentFormPage:Select:db6b416309dc": {
+    "action": "local",
+    "file": "pages/AdjustmentFormPage.js",
+    "owner": "AdjustmentFormPage",
+    "line": 60,
+    "code": "onValueChange={(v) => setForm({ ...form, adjustment_type: v, items: form.items.map(line => ({ ...line, unit: '' })) })}"
+  },
+  "pages/AdjustmentFormPage.js:AdjustmentFormPage:SmartItemSelector:5982ff52735c": {
+    "action": "local",
+    "file": "pages/AdjustmentFormPage.js",
+    "owner": "AdjustmentFormPage",
+    "line": 72,
+    "code": "onChange={(id) => handleLineChange(i, 'item_id', id || '')}"
+  },
+  "pages/AdjustmentFormPage.js:AdjustmentFormPage:StockUnitSelect:1bd3b0a989aa": {
+    "action": "local",
+    "file": "pages/AdjustmentFormPage.js",
+    "owner": "AdjustmentFormPage",
+    "line": 77,
+    "code": "onChange={(v) => handleLineChange(i, 'unit', v)}"
+  },
+  "pages/AdjustmentFormPage.js:AdjustmentFormPage:SmartUnitSelector:1bd3b0a989aa": {
+    "action": "local",
+    "file": "pages/AdjustmentFormPage.js",
+    "owner": "AdjustmentFormPage",
+    "line": 78,
+    "code": "onChange={(v) => handleLineChange(i, 'unit', v)}"
+  },
+  "pages/ConsumptionFormPage.js:ConsumptionFormPage:StockUnitSelect:872d322636c9": {
+    "action": "local",
+    "file": "pages/ConsumptionFormPage.js",
+    "owner": "ConsumptionFormPage",
+    "line": 201,
+    "code": "onChange={(val) => handleLineChange(i, 'unit', val)}"
+  },
+  "pages/ExpenseFormPage.js:ExpenseFormPage:SmartPartySelector:6c501a38d093": {
+    "action": "local",
+    "file": "pages/ExpenseFormPage.js",
+    "owner": "ExpenseFormPage",
+    "line": 101,
+    "code": "onChange={(partyId) => setFormData(prev => ({ ...prev, party_id: partyId || '', party_name: '', category: '' }))}"
+  },
+  "pages/BillFormPage.js:BillFormPage:SmartPartySelector:fcbe7a195aba": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 312,
+    "code": "onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '' }))}"
+  },
+  "pages/TransferFormPage.js:TransferFormPage:StockUnitSelect:872d322636c9": {
+    "action": "local",
+    "file": "pages/TransferFormPage.js",
+    "owner": "TransferFormPage",
+    "line": 152,
+    "code": "onChange={(val) => handleLineChange(i, 'unit', val)}"
+  },
+  "pages/PartiesPage.js:PartiesPage:CategoryChips:f1105b2ae331": {
+    "action": "local",
+    "file": "pages/PartiesPage.js",
+    "owner": "PartiesPage",
+    "line": 373,
+    "code": "onChange={(ids) => setFormData({ ...formData, item_category_ids: ids })}"
+  },
+  "pages/MastersPage.js:UnitsTab:CategoryChips:b4db6f1750c4": {
+    "action": "local",
+    "resource": "masters.unit",
+    "file": "pages/MastersPage.js",
+    "owner": "UnitsTab",
+    "line": 187,
+    "code": "onChange={(ids) => setForm({ ...form, item_category_ids: ids })}"
+  },
+  "pages/MastersPage.js:UnitsTab:Select:7d7e11bd40b9": {
+    "action": "local",
+    "resource": "masters.unit",
+    "file": "pages/MastersPage.js",
+    "owner": "UnitsTab",
+    "line": 194,
+    "code": "onValueChange={(v) => setForm({ ...form, unit_type: v, base_unit_id: '' })}"
+  },
+  "pages/MastersPage.js:UnitsTab:Input:f40f044dfa47": {
+    "action": "local",
+    "resource": "masters.unit",
+    "file": "pages/MastersPage.js",
+    "owner": "UnitsTab",
+    "line": 205,
+    "code": "onChange={(e) => setForm({ ...form, conversion_factor: e.target.value })}"
+  },
+  "pages/MastersPage.js:UnitsTab:Select:93832e4c9998": {
+    "action": "local",
+    "resource": "masters.unit",
+    "file": "pages/MastersPage.js",
+    "owner": "UnitsTab",
+    "line": 206,
+    "code": "onValueChange={(v) => setForm({ ...form, base_unit_id: v === 'none' ? '' : v })}"
+  },
+  "pages/MastersPage.js:ItemCategoriesTab:Button:6d338e318ebc": {
+    "action": "edit",
+    "resource": "masters.item_category",
+    "file": "pages/MastersPage.js",
+    "owner": "ItemCategoriesTab",
+    "line": 301,
+    "code": "onClick={() => openEdit(cat)}"
+  },
+  "pages/MastersPage.js:ItemCategoriesTab:Switch:13bfb5bc43cc": {
+    "action": "edit",
+    "resource": "masters.item_category",
+    "file": "pages/MastersPage.js",
+    "owner": "ItemCategoriesTab",
+    "line": 307,
+    "code": "onCheckedChange={() => toggleStatus(cat)}"
+  },
+  "pages/MastersPage.js:ItemCategoriesTab:button:ddd967d8cb4c": {
+    "action": "local",
+    "resource": "masters.item_category",
+    "file": "pages/MastersPage.js",
+    "owner": "ItemCategoriesTab",
+    "line": 324,
+    "code": "onClick={() => setForm({ ...form, kind: value })}"
+  },
+  "components/masters/ItemIdentity.jsx:CategoryChips:button:c7fca5b715ac": {
+    "action": "local",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "CategoryChips",
+    "line": 52,
+    "code": "onClick={() => onChange(on ? value.filter(v => v !== c.id) : [...value, c.id])}"
+  },
+  "components/masters/ItemIdentity.jsx:PartyIdentityNotice:Button:e21f247ff456": {
+    "permission": "masters.party.edit",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "PartyIdentityNotice",
+    "line": 126,
+    "code": "onClick={onAttach}"
+  },
+  "components/masters/ItemIdentity.jsx:PartyIdentityNotice:Button:3be8d047a4ac": {
+    "action": "navigate",
+    "destination": "/settings/items",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "PartyIdentityNotice",
+    "line": 130,
+    "code": "onClick={onOpenItems}"
+  },
+  "components/masters/ItemIdentity.jsx:PartyCategoryDialog:CategoryChips:a7f32023b68e": {
+    "action": "local",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "PartyCategoryDialog",
+    "line": 167,
+    "code": "onChange={setSelected}"
+  },
+  "components/masters/ItemIdentity.jsx:PartyCategoryDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "PartyCategoryDialog",
+    "line": 169,
+    "code": "onClick={onClose}"
+  },
+  "components/masters/ItemIdentity.jsx:PartyCategoryDialog:Button:a55d91551087": {
+    "permission": "masters.party.edit",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "PartyCategoryDialog",
+    "line": 170,
+    "code": "onClick={saveCategories}"
+  },
+  "components/SmartSelectors.js:SmartItemSelector:Button:feab5e00ae50": {
+    "permission": "masters.party.edit",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartItemSelector",
+    "line": 182,
+    "code": "onClick={onNeedCategories}"
+  },
+  "components/SmartSelectors.js:StockUnitSelect:select:550b6e43c23f": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "StockUnitSelect",
+    "line": 833,
+    "code": "onChange={(e) => onChange(e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:form:8b7df9cd4cbc": {
+    "permission": "finance.roznamcha.create",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 52,
+    "code": "onSubmit={submit}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:SmartPartySelector:70256f22dfab": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 55,
+    "code": "onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '', category: '' }))}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Select:5a1a0617a2a5": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 72,
+    "code": "onValueChange={v => set('category', v)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Select:84f504bd55c3": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 79,
+    "code": "onValueChange={v => set('site_id', v)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Input:708b7477608c": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 86,
+    "code": "onChange={e => set('amount', e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Input:34a7d9027802": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 87,
+    "code": "onChange={e => set('entry_date', e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Input:793a4442f890": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 89,
+    "code": "onChange={e => set('remarks', e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Input:8530d2f8b9ae": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 91,
+    "code": "onChange={e => set('bill_ref', e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Input:6bac68b7b3cf": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 92,
+    "code": "onChange={e => set('challan_ref', e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Button:2cd3e7beb51e": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 97,
+    "code": "onClick={onCancel}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 98,
+    "code": "SUBMIT"
   }
 }

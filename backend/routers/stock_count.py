@@ -63,7 +63,7 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
     from ledger_periods import validate_period
     site = await valid_site(user, request.site_id)
     validate_period(None, request.count_date)
-    if not request.items or len({i.item_id for i in request.items}) != len(request.items):
+    if not request.items or len({(i.item_id, i.unit.strip().lower()) for i in request.items}) != len(request.items):
         raise HTTPException(400, "Count each material once")
     if any(not (i.physical_qty >= 0) or round(i.physical_qty, 4) != i.physical_qty for i in request.items):
         raise HTTPException(400, "Physical quantity must be zero or more with at most4 decimal places")
@@ -76,12 +76,17 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
         {"company_id": user["company_id"], "site_id": request.site_id, "item_id": {"$in": _sc_item_ids}, "wp_stage_id": None},
         {"_id": 0}
     ).to_list(None)
-    _sc_stock_map = {s["item_id"]: s for s in _sc_stocks}
+    _sc_stock_map = {(s["item_id"], s["unit"].strip().lower()): s for s in _sc_stocks}
+    _sc_only = {}
+    for s in _sc_stocks:
+        _sc_only.setdefault(s["item_id"], []).append(s)
 
     items = []
     total_variance_value = 0
     for req_item in request.items:
-        stock = _sc_stock_map.get(req_item.item_id)
+        stock = _sc_stock_map.get((req_item.item_id, req_item.unit.strip().lower()))
+        if not stock and len(_sc_only.get(req_item.item_id, [])) == 1 and not req_item.unit.strip():
+            stock = _sc_only[req_item.item_id][0]
         system_qty = stock.get("quantity", 0) if stock else 0
         avg_rate = stock.get("avg_rate", 0) if stock else 0
         variance_qty = round(req_item.physical_qty - system_qty, 4)
@@ -157,8 +162,9 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
                  "reason": i.get("remarks") or "physical count"} for i in variance_items if i["variance_qty"] < 0]
     increase = []
     for i in (i for i in variance_items if i["variance_qty"] > 0):
-        stock = await db.inventory_stock.find_one({"company_id": user["company_id"], "site_id": session["site_id"],
-            "item_id": i["item_id"], "wp_stage_id": None}, {"_id": 0}) or {}
+        rows = await db.inventory_stock.find({"company_id": user["company_id"], "site_id": session["site_id"],
+            "item_id": i["item_id"], "wp_stage_id": None}, {"_id": 0}).to_list(50)
+        stock = next((r for r in rows if r["unit"].strip().lower() == (i.get("unit") or "").strip().lower()), rows[0] if len(rows) == 1 else {})
         rate = stock["value"] / stock["quantity"] if stock.get("quantity", 0) > 0 else stock.get("avg_rate", 0) or 0
         increase.append({"item_id": i["item_id"], "item_name": stock.get("item_name") or i["item_name"], "unit": stock.get("unit") or i["unit"],
                          "quantity": i["variance_qty"], "rate": rate, "amount": money(i["variance_qty"] * rate), "wp_stage_id": None,

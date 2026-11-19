@@ -4,9 +4,11 @@ The owner's own reports are read through the app itself just before and just aft
 and every entry of the site is fingerprinted. If one number differs, the caller puts the site back.
 """
 import asyncio
+import secrets
 
 import httpx
 
+from business_commands.context import inner_reads, request_context
 from site_inactive_facts import site_ledger
 
 # (name on the proof card, route, params) — the money screens an owner trusts.
@@ -80,12 +82,24 @@ async def _read(client, gate, label, path, params):
 async def snapshot(app, auth, company_id, site_id):
     gate = asyncio.Semaphore(4)
     transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://site-proof", headers={"Authorization": auth}, timeout=180) as client:
-        # gather() runs each read as its own task, so the nested requests cannot disturb this request's context.
-        reports, ledger = await asyncio.gather(
-            asyncio.gather(*(_read(client, gate, *spec) for spec in REPORTS)),
-            site_ledger(company_id, site_id, fingerprint=True))
+    # The status change holds the company save lock; this token lets its own report reads through (and only those).
+    token = secrets.token_urlsafe(24)
+    inner_reads[token] = (request_context.get() or {}).get("command_id")
+    try:
+        async with httpx.AsyncClient(transport=transport, base_url="http://site-proof", timeout=180,
+                                     headers={"Authorization": auth, "X-Inner-Read": token}) as client:
+            # gather() runs each read as its own task, so the nested requests cannot disturb this request's context.
+            reports, ledger = await asyncio.gather(
+                asyncio.gather(*(_read(client, gate, *spec) for spec in REPORTS)),
+                site_ledger(company_id, site_id, fingerprint=True))
+    finally:
+        inner_reads.pop(token, None)
     return {"reports": dict(reports), "ledger": ledger}
+
+
+def unread(snap):
+    """Reports that did not answer: a proof built on them would prove nothing."""
+    return [label for label, row in snap["reports"].items() if row["status"] != 200]
 
 
 def _headline(before, after, site_id):
@@ -106,10 +120,10 @@ def build_proof(before, after, site_id):
     for label, _, _ in REPORTS:
         b, a = before["reports"][label], after["reports"][label]
         row = {"label": label, "numbers": 0, "equal": True, "available": b["status"] == 200}
-        if b["status"] != a["status"]:
+        if b["status"] != a["status"] or b["status"] != 200:
             row["equal"] = False
             differences.append({"where": label, "label": "report answered", "before": b["status"], "after": a["status"]})
-        elif b["status"] == 200:
+        else:
             nb, na = numbers(b["body"]), numbers(a["body"])
             row["numbers"] = sum(len(pool) for pool in nb.values())
             for key in sorted(set(nb) | set(na)):

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useItemCategories } from '../components/masters/ItemIdentity';
 import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -11,8 +12,6 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 
-const EXPENSE_CATEGORIES = ['Fuel & Transport','Site Consumables','Office Supplies','Repairs & Maintenance','Food & Refreshments','Utilities','Travel','Miscellaneous','Labour Charges','Equipment Hire','Safety Equipment'];
-const CAT_OPTS = EXPENSE_CATEGORIES.map(c => ({ value: c, label: c }));
 
 const today = () => new Date().toISOString().slice(0, 10);
 const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
@@ -24,6 +23,8 @@ const DATE_PRESETS = [
 ];
 
 const ExpensesPage = () => {
+  const { categories: itemCategories } = useItemCategories(true);
+  const CAT_OPTS = itemCategories.map(c => ({ value: c.name, label: c.name }));
   const navigate = useNavigate();
   const { sites } = useSite();
   const { hasPermission } = useAuth();

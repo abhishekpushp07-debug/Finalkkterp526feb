@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
+import { useAuth } from '../context/AuthContext';
 import { inventoryAPI } from '../services/api';
 import { ArrowLeft, ArrowDownToLine, Plus, Trash2, Loader2, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -10,15 +11,16 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
-import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-
-const API = `/api/masters`;
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
 
 const GRNFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
+  const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [partyName, setPartyName] = useState('');
   const [form, setForm] = useState({
     grn_date: new Date().toISOString().split('T')[0], 
     site_id: '', 
@@ -28,62 +30,33 @@ const GRNFormPage = () => {
     items: [{ item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 }]
   });
 
-  // Handle item selection with smart auto-fill
-  const handleItemSelect = async (index, item) => {
-    const lines = [...form.items];
-    if (item) {
-      lines[index].item_id = item.id;
-      lines[index].item_name = item.name;
-      
-      // Auto-select primary unit
-      if (item.valid_units?.length > 0) {
-        const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
-        lines[index].unit = primaryUnit.symbol;
-      }
-      
-      // Auto-fill rate if supplier is selected
-      if (form.party_id) {
-        try {
-          const rateRes = await axios.get(`${API}/smart/rate`, {
-            params: { item_id: item.id, supplier_id: form.party_id }
-          });
-          if (rateRes.data.rate) {
-            lines[index].rate = rateRes.data.rate;
-            lines[index].amount = (parseFloat(lines[index].quantity) || 0) * rateRes.data.rate;
-          }
-        } catch (err) {}
-      } else if (item.last_rate) {
-        lines[index].rate = item.last_rate;
-        lines[index].amount = (parseFloat(lines[index].quantity) || 0) * item.last_rate;
-      }
-    } else {
-      lines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 };
-    }
-    setForm({ ...form, items: lines });
-  };
+  const identity = usePartyIdentity(form.party_id, 'material');
+  const canAttach = hasPermission('masters.party.edit');
+  const blocked = blocksEntry(identity.reason);
+  const showLines = Boolean(form.party_id) && !identity.loading && !blocked;
 
-  // Handle supplier selection - update rates
-  const handleSupplierSelect = async (supplier) => {
-    if (supplier) {
-      const lines = [...form.items];
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].item_id) {
-          try {
-            const rateRes = await axios.get(`${API}/smart/rate`, {
-              params: { item_id: lines[i].item_id, supplier_id: supplier.id }
-            });
-            if (rateRes.data.rate) {
-              lines[i].rate = rateRes.data.rate;
-              lines[i].amount = (parseFloat(lines[i].quantity) || 0) * rateRes.data.rate;
-            }
-          } catch (err) {}
-        }
-      }
-      setForm(prev => ({ ...prev, party_id: supplier.id, items: lines }));
-    } else {
-      setForm(prev => ({ ...prev, party_id: '' }));
+  // A receipt carries only what its supplier deals in: lines of another supplier's items are dropped.
+  useEffect(() => {
+    if (!identity.itemIds) return;
+    const kept = form.items.filter(line => !line.item_id || identity.itemIds.has(line.item_id));
+    if (kept.length === form.items.length) return;
+    toast.warning(`${form.items.length - kept.length} line hata di gayi: yeh supplier woh item nahi deta`);
+    setForm(prev => ({ ...prev, items: kept.length ? kept : [{ item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 }] }));
+  }, [identity.itemIds]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Unit: the one this supplier last used for the item, else the only unit of the category; never a guess.
+  const handleItemSelect = (index, item) => setForm(prev => {
+    const lines = prev.items.map(line => ({ ...line }));
+    if (!item) { lines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0 }; return { ...prev, items: lines }; }
+    const symbols = (item.valid_units || []).map(u => u.symbol);
+    const lastUnit = symbols.includes(item.last_rate_unit) ? item.last_rate_unit : '';
+    Object.assign(lines[index], { item_id: item.id, item_name: item.name, unit: lastUnit || (symbols.length === 1 ? symbols[0] : '') });
+    if (item.last_rate && lastUnit) {
+      lines[index].rate = item.last_rate;
+      lines[index].amount = (parseFloat(lines[index].quantity) || 0) * item.last_rate;
     }
-  };
+    return { ...prev, items: lines };
+  });
 
   const handleLineChange = (i, field, value) => {
     const lines = [...form.items];
@@ -100,7 +73,10 @@ const GRNFormPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.site_id) { toast.error('Select a site'); return; }
-    if (!form.items.some(i => i.item_name && i.quantity > 0)) { toast.error('Add at least one item'); return; }
+    if (!form.party_id) { toast.error('Supplier chuniye'); return; }
+    if (blocked) { toast.error('Is supplier par pehle item category jodiye'); return; }
+    const badLine = form.items.findIndex(line => !line.item_id || !line.unit || !(parseFloat(line.quantity) > 0));
+    if (badLine >= 0) { toast.error(`Line ${badLine + 1}: item, unit aur quantity teeno bhariye`); return; }
     setLoading(true);
     try {
       await inventoryAPI.createGRN(form);
@@ -136,16 +112,17 @@ const GRNFormPage = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Supplier</Label>
+              <Label>Supplier *</Label>
               <SmartSupplierSelector
                 value={form.party_id}
-                onChange={(id) => setForm({ ...form, party_id: id })}
-                onSupplierSelect={handleSupplierSelect}
+                onChange={(id) => setForm(prev => ({ ...prev, party_id: id || '' }))}
+                onSupplierSelect={supplier => setPartyName(supplier?.name || '')}
                 siteId={form.site_id}
                 placeholder="Search supplier..."
-                data-testid="grn-party"
+                flagNoCategories
+                testId="grn-party"
               />
-              <p className="text-xs text-slate-400">Type to search, auto-fills rates</p>
+              <p className="text-xs text-slate-500">Supplier chunte hi sirf uski categories ke items dikhenge</p>
             </div>
             <div className="space-y-2">
               <Label>Vehicle No</Label>
@@ -161,8 +138,12 @@ const GRNFormPage = () => {
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Items Received</h2>
-            <Button type="button" variant="outline" size="sm" onClick={addLine}><Plus className="w-4 h-4 mr-2" />Add Item</Button>
+            {showLines && <Button type="button" variant="outline" size="sm" onClick={addLine} data-testid="grn-add-line"><Plus className="w-4 h-4 mr-2" />Add Item</Button>}
           </div>
+          {!form.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="grn-choose-party-first">Pehle supplier chuniye. Uski categories ke items yahan dikhenge.</p>}
+          {identity.loading && <div className="flex justify-center py-8" data-testid="grn-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
+          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={() => setAttachOpen(true)} onOpenItems={() => navigate('/settings/items')} testId="grn-party-identity-notice" />}
+          {showLines && <>
           <div className="space-y-4">
             {form.items.map((line, i) => (
               <div key={i} className="p-4 bg-slate-50 rounded-xl">
@@ -176,8 +157,11 @@ const GRNFormPage = () => {
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       supplierId={form.party_id}
                       siteId={form.site_id}
-                      placeholder="Search items..."
-                      data-testid={`grn-item-${i}`}
+                      kind="material"
+                      requireParty
+                      refreshKey={identity.version}
+                      placeholder="Item chuniye..."
+                      testId={`grn-item-${i}`}
                     />
                   </div>
 
@@ -188,6 +172,8 @@ const GRNFormPage = () => {
                       value={line.unit}
                       onChange={(val) => handleLineChange(i, 'unit', val)}
                       itemId={line.item_id}
+                      strict
+                      testId={`grn-unit-${i}`}
                     />
                   </div>
 
@@ -227,10 +213,13 @@ const GRNFormPage = () => {
           <div className="mt-4 pt-4 border-t flex justify-end">
             <div className="text-right">
               <span className="text-slate-500">Total Value</span>
-              <p className="text-2xl font-bold text-emerald-600">₹{total.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-emerald-600" data-testid="grn-total">₹{total.toLocaleString('en-IN')}</p>
             </div>
           </div>
+          </>}
         </div>
+
+        <PartyCategoryDialog open={attachOpen} partyId={form.party_id} partyName={partyName} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         <div className="glass-card p-6">
           <Label>Remarks</Label>
@@ -239,7 +228,7 @@ const GRNFormPage = () => {
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/inventory')}>Cancel</Button>
-          <Button type="submit" className="btn-glossy-primary" disabled={loading} data-testid="submit-grn">
+          <Button type="submit" className="btn-glossy-primary" disabled={loading || !showLines} data-testid="submit-grn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><ArrowDownToLine className="w-5 h-5 mr-2" />Receive Stock</>}
           </Button>
         </div>

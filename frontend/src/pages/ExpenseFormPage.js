@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { EquipmentChargeField } from '../components/access/SourceFields';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
+import { useAuth } from '../context/AuthContext';
 import { expenseAPI, bankAPI } from '../services/api';
 import { ArrowLeft, Save, Loader2, Banknote } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -11,40 +12,45 @@ import { Textarea } from '../components/ui/textarea';
 import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
-import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
-
-const CATEGORIES = [
-  'Fuel & Transport', 'Site Consumables', 'Office Supplies', 'Repairs & Maintenance',
-  'Food & Refreshments', 'Utilities', 'Travel', 'Miscellaneous', 'Labour Charges',
-  'Equipment Hire', 'Safety Equipment', 'Water Supply', 'Communication', 'Legal & Professional'
-];
+import { SmartPartySelector } from '../components/SmartSelectors';
+import { usePartyIdentity, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
 
 const ExpenseFormPage = () => {
   const { id } = useParams();
   const isEdit = !!id;
   const navigate = useNavigate();
   const { sites } = useSite();
+  const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
   const [banks, setBanks] = useState([]);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [savedCategory, setSavedCategory] = useState('');
   const [formData, setFormData] = useState({
     expense_date: new Date().toISOString().split('T')[0], site_id: '', category: '',
-    description: '', party_id: null, bank_account_id: '', is_cash: true, amount: 0, remarks: ''
+    description: '', party_id: '', party_name: '', bank_account_id: '', is_cash: true, amount: 0, remarks: ''
   });
+  const identity = usePartyIdentity(formData.party_id);
+  // An old expense saved without a party opens as it was saved; every new one starts from the party.
+  const legacy = isEdit && !formData.party_id;
+  const blocked = Boolean(formData.party_id) && !identity.loading && !identity.categories.length;
+  const ready = legacy || (Boolean(formData.party_id) && identity.categories.length > 0);
+  const categoryNames = [...new Set([...identity.categories.map(c => c.name), ...(savedCategory ? [savedCategory] : [])])];
 
   useEffect(() => {
     bankAPI.getBankAccounts().then(r => setBanks(r.data.bank_accounts || [])).catch(() => {});
     if (isEdit) loadExpense();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadExpense = async () => {
     try {
       const res = await expenseAPI.getExpense(id);
       const e = res.data.expense;
+      setSavedCategory(e.category || '');
       setFormData({
         expense_date: e.expense_date || '', site_id: e.site_id || '', category: e.category || '',
-        description: e.description || '', party_id: e.party_id || null,
+        description: e.description || '', party_id: e.party_id || '', party_name: e.party_name || '',
         bank_account_id: e.bank_account_id || '', is_cash: e.is_cash !== false,
         amount: e.amount || 0, remarks: e.remarks || '', equipment_id: e.equipment_id || null
       });
@@ -55,14 +61,17 @@ const ExpenseFormPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Select a site'); return; }
+    if (!legacy && !formData.party_id) { toast.error('Party chuniye'); return; }
+    if (blocked) { toast.error('Is party par pehle item category jodiye'); return; }
     if (!formData.category) { toast.error('Select a category'); return; }
     if (!formData.description) { toast.error('Enter a description'); return; }
     if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
     if (!formData.is_cash && !formData.bank_account_id) { toast.error('Select a bank account'); return; }
     setLoading(true);
     try {
-      if (isEdit) { await expenseAPI.updateExpense(id, formData); toast.success('Expense updated!'); }
-      else { await expenseAPI.createExpense(formData); toast.success('Expense created!'); }
+      const { party_name, ...payload } = { ...formData, party_id: formData.party_id || null };
+      if (isEdit) { await expenseAPI.updateExpense(id, payload); toast.success('Expense updated!'); }
+      else { await expenseAPI.createExpense(payload); toast.success('Expense created!'); }
       navigate('/expenses');
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
     finally { setLoading(false); }
@@ -82,21 +91,40 @@ const ExpenseFormPage = () => {
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Expense Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <EquipmentChargeField value={formData.equipment_id} onEquipmentChange={value => setFormData(f => ({ ...f, equipment_id: value }))} />
             <div className="space-y-2"><Label>Expense Date *</Label><Input type="date" value={formData.expense_date} onChange={(e) => setFormData({ ...formData, expense_date: e.target.value })} className="input-glossy" required data-testid="expense-date" /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="expense-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select></div>
-            <div className="space-y-2"><Label>Category *</Label>
-              <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}><SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select category" /></SelectTrigger>
-                <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-              </Select></div>
-            <div className="space-y-2"><Label>Amount *</Label><div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span><Input type="number" step="0.01" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy !pl-8 text-xl font-bold" required data-testid="expense-amount" /></div></div>
-            <div className="md:col-span-2 space-y-2"><Label>Description *</Label><Input value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Describe the expense" required data-testid="expense-description" /></div>
+            <div className="md:col-span-2 space-y-2">
+              <Label>Party (kisko diya) *</Label>
+              <SmartPartySelector
+                value={formData.party_id}
+                initialLabel={formData.party_name}
+                onChange={(partyId) => setFormData(prev => ({ ...prev, party_id: partyId || '', party_name: '', category: '' }))}
+                onPartySelect={party => setFormData(prev => ({ ...prev, party_name: party?.name ?? '' }))}
+                placeholder="Party chuniye..."
+                flagNoCategories
+                testId="expense-party"
+              />
+              <p className="text-xs text-slate-500">Party chunte hi sirf uski categories dikhengi</p>
+            </div>
+            {identity.loading && <div className="md:col-span-2 flex justify-center py-4" data-testid="expense-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
+            {!legacy && !formData.party_id && <p className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="expense-choose-party-first">Pehle party chuniye. Uski categories yahan dikhengi.</p>}
+            {blocked && <div className="md:col-span-2"><PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={() => setAttachOpen(true)} testId="expense-party-identity-notice" /></div>}
+            {ready && <>
+              <div className="space-y-2"><Label>Category *</Label>
+                <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}><SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select category" /></SelectTrigger>
+                  <SelectContent>{categoryNames.map(c => <SelectItem key={c} value={c} data-testid={`expense-category-option-${c}`}>{c}</SelectItem>)}</SelectContent>
+                </Select></div>
+              <div className="space-y-2"><Label>Amount *</Label><div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span><Input type="number" step="0.01" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy !pl-8 text-xl font-bold" required data-testid="expense-amount" /></div></div>
+              <div className="md:col-span-2 space-y-2"><Label>Description *</Label><Input value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Describe the expense" required data-testid="expense-description" /></div>
+              <EquipmentChargeField value={formData.equipment_id} onEquipmentChange={value => setFormData(f => ({ ...f, equipment_id: value }))} />
+            </>}
           </div>
         </div>
 
+        {ready && <>
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Payment Mode</h2>
           <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl mb-4">
@@ -113,10 +141,13 @@ const ExpenseFormPage = () => {
         </div>
 
         <div className="glass-card p-6"><Label>Remarks</Label><Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Notes..." rows={3} className="mt-2" data-testid="expense-remarks" /></div>
+        </>}
+
+        <PartyCategoryDialog open={attachOpen} partyId={formData.party_id} partyName={formData.party_name} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         <div className="flex items-center justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => navigate('/expenses')}>Cancel</Button>
-          <Button type="submit" className="btn-glossy-accent" disabled={loading} data-testid="submit-expense-btn">
+          <Button type="button" variant="outline" onClick={() => navigate('/expenses')} data-testid="cancel-expense-btn">Cancel</Button>
+          <Button type="submit" className="btn-glossy-accent" disabled={loading || !ready} data-testid="submit-expense-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Expense' : 'Create Expense'}</>}
           </Button>
         </div>

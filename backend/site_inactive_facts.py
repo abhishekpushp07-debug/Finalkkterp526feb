@@ -43,7 +43,7 @@ CHECKED = ("bills", "challans", "payments", "expenses", "govt_receipts", "roznam
 PHOTO_MODULES = ("bills", "challans", "payments", "expenses", "roznamcha_expenses")
 # Logs, caches and derived tables are not entries: they may be rebuilt at any time.
 NOT_ENTRIES = {
-    "sites", "site_status_events", "companies", "users", "user_settings", "saved_filters",
+    "sites", "site_status_events", "site_status_claims", "companies", "users", "user_settings", "saved_filters",
     "audit_logs", "master_audit_trails", "budget_audit", "loan_interest_audit", "verification_audit", "backup_logs", "backup_records",
     "business_commands", "business_locks", "business_read_versions", "upload_sessions", "upload_chunks", "uploaded_files",
     "daily_summary", "report_jobs_v1", "report_snapshots_daily_v1", "report_snapshots_monthly_v1", "report_versions", "export_jobs", "ci_runs",
@@ -154,3 +154,21 @@ async def entries_since(company_id, site_id, since):
             return await raw_db[name].count_documents({**site_match(name, company_id, site_id), "created_at": {"$gte": since}})
 
     return sum(await asyncio.gather(*(count(n) for n in await entry_collections())))
+
+
+NUMBER_FIELDS = ("bill_no", "challan_no", "payment_no", "expense_no", "receipt_no", "entry_no")
+
+
+async def pending_entries(company_id, site_id, limit=50):
+    """Entries of this site still waiting in Checking, newest first."""
+    async def read(name):
+        label, date_field, amount_field = ENTRY_TYPES[name]
+        match = {**site_match(name, company_id, site_id), "checked_status": {"$ne": "checked"}}
+        async with _gate:
+            docs = await raw_db[name].find(match, {"_id": 0}).sort(date_field, -1).limit(limit).to_list(limit)
+        return [{"type": label, "id": d.get("id"), "number": next((d[f] for f in NUMBER_FIELDS if d.get(f)), ""),
+                 "date": d.get(date_field), "party": d.get("party_name") or d.get("paid_to_name") or "",
+                 "amount": d.get(amount_field)} for d in docs]
+
+    rows = [row for group in await asyncio.gather(*(read(name) for name in CHECKED)) for row in group]
+    return sorted(rows, key=lambda row: str(row["date"] or ""), reverse=True)[:limit]

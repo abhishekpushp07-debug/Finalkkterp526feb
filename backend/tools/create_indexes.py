@@ -181,9 +181,9 @@ INDEXES = {
     # INVENTORY STOCK — most write-heavy (upsert on every bill/challan save)
     # ──────────────────────────────────────────────────────────────────────
     "inventory_stock": [
-        {"keys": [("company_id",ASC),("site_id",ASC),("item_id",ASC),("wp_stage_id",ASC)],
+        {"keys": [("company_id",ASC),("site_id",ASC),("item_id",ASC),("wp_stage_id",ASC),("unit",ASC)],
          "unique": True,
-         "name": "stock_identity_stage",
+         "name": "stock_identity_stage_unit",
          "comment": "CRITICAL: upsert on every bill+challan save — must be unique compound"},
 
         {"keys": [("company_id",ASC),("site_id",ASC),("quantity",DESC)],

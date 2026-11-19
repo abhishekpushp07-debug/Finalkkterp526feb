@@ -13,20 +13,15 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { useItemCategories } from '../components/masters/ItemIdentity';
 
 const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-const CATEGORIES = [
-  "Supplier Payment", "Labour Payment", "Staff Payment", "Transport",
-  "Food", "Fuel", "Tools", "Daily Expense", "Repair",
-  "Rent", "Equipment Hire", "Vehicle Hire", "Insurance",
-  "Govt Fee", "Miscellaneous", "Other"
-];
-
 const ExpenseReviewPage = () => {
   const { sites } = useSite();
+  const { categories: itemCategories } = useItemCategories(true);
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -97,7 +92,7 @@ const ExpenseReviewPage = () => {
         </div>
         <div style={{ minWidth: 160 }}>
           <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Category</label>
-          <MultiSelectDropdown options={CATEGORIES.map(c => ({ value: c, label: c }))} selected={filters.category ? [filters.category] : []} onChange={v => setFilters(f => ({ ...f, category: v.length === 1 ? v[0] : '' }))} placeholder="All Categories" allLabel="All" data-testid="filter-category" />
+          <MultiSelectDropdown options={itemCategories.map(c => ({ value: c.name, label: c.name }))} selected={filters.category ? [filters.category] : []} onChange={v => setFilters(f => ({ ...f, category: v.length === 1 ? v[0] : '' }))} placeholder="All Categories" allLabel="All" data-testid="filter-category" />
         </div>
         <div>
           <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>

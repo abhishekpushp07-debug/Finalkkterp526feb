@@ -31,6 +31,7 @@ class OpeningDraft(BaseModel):
     direction: Literal["credit", "debit"] = "credit"
     quantity: Optional[float] = Field(default=None, gt=0, allow_inf_nan=False)
     wp_stage_id: Optional[str] = None
+    unit: Optional[str] = Field(default=None, max_length=40)
     component: Literal["retention", "tds", "gst", "other"] = "other"
     retention_basis: Literal["earned", "deferred"] = "earned"
     reference: str = Field(min_length=1, max_length=200)

@@ -51,6 +51,49 @@ const CheckStep = ({ check }) => (
   </div>
 );
 
+const RESUME_RULES = [
+  [RotateCcw, 'Resumes exactly where it stopped', 'Every entry, stock balance and ledger of this site is as it was left. New entries simply continue from there.'],
+  [Power, 'Behaves like any active site', 'Once active, there is no difference from a site that was never made inactive.'],
+  [CameraOff, 'Deleted photos never come back', 'Photos removed after 7 days of inactivity stay removed for ever. New photos can be added to new entries.'],
+];
+
+const ReviewStep = ({ check }) => (
+  <div className="space-y-3" data-testid="site-review-step">
+    <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(4,minmax(0,1fr))]">
+      <Fact label="Inactive since" value={`${fmtDay(check.since?.inactivated_at)} · ${fmtCount(check.since?.days_inactive)} d`} testId="site-review-since" />
+      <Fact label="Entries" value={fmtCount(check.facts.total_entries)} testId="site-review-entries" />
+      <Fact label="Added while inactive" value={fmtCount(check.since?.entries_after_inactive)} testId="site-review-after" />
+      <Fact label="Photos held" value={`${fmtCount(check.facts.photos.count)} · ${fmtBytes(check.facts.photos.bytes)}`} testId="site-review-photos" />
+    </div>
+    {check.blockers.map(blocker => (
+      <p key={blocker.code} role="alert" data-testid={`site-review-blocker-${blocker.code}`}
+        className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{blocker.text}</p>))}
+    <ul className="space-y-2">{RESUME_RULES.map(([Icon, title, text]) => (
+      <li key={title} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50"><Icon className="h-4 w-4 text-teal-700" /></span>
+        <span className="min-w-0"><span className="block text-sm font-bold text-slate-900">{title}</span><span className="block text-xs text-slate-500">{text}</span></span>
+      </li>))}</ul>
+    <div className="rounded-xl border border-slate-200" data-testid="site-review-pending">
+      <p className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+        <span>Still waiting in Checking</span><span className="tabular-nums" data-testid="site-review-pending-count">{fmtCount(check.facts.unchecked)}</span></p>
+      {check.pending.length === 0
+        ? <p className="px-3 py-4 text-center text-sm text-slate-500" data-testid="site-review-pending-empty">Nothing is waiting. Every entry of this site is checked.</p>
+        : <div className="max-h-44 overflow-auto">
+          <table className="w-full text-xs" data-testid="site-review-pending-table">
+            <tbody>{check.pending.map(row => (
+              <tr key={`${row.type}-${row.id}`} className="border-t border-slate-100 first:border-t-0">
+                <td className="px-3 py-1.5 font-semibold text-slate-800">{row.type}</td>
+                <td className="px-3 py-1.5 font-mono text-slate-600">{row.number || '—'}</td>
+                <td className="whitespace-nowrap px-3 py-1.5 text-slate-600">{fmtDay(row.date)}</td>
+                <td className="px-3 py-1.5 text-right font-mono tabular-nums">{row.amount == null ? '—' : fmtNumber(row.amount)}</td></tr>))}</tbody>
+          </table>
+        </div>}
+      {check.facts.unchecked > check.pending.length && <p className="border-t border-slate-100 px-3 py-1.5 text-xs text-slate-500">Showing the latest {fmtCount(check.pending.length)}. The rest are in Checking.</p>}
+    </div>
+  </div>
+);
+
 const ConfirmStep = ({ site, toInactive, reason, setReason, typed, setTyped }) => (
   <div className="space-y-3" data-testid="site-confirm-step">
     {!toInactive && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
@@ -65,7 +108,7 @@ const ConfirmStep = ({ site, toInactive, reason, setReason, typed, setTyped }) =
 );
 
 export const StatusChangeDialog = ({ site, toInactive, onClose, onChanged }) => {
-  const [step, setStep] = useState(toInactive ? 'loading' : 'confirm');
+  const [step, setStep] = useState('loading');
   const [check, setCheck] = useState(null);
   const [reason, setReason] = useState('');
   const [typed, setTyped] = useState('');
@@ -73,13 +116,12 @@ export const StatusChangeDialog = ({ site, toInactive, onClose, onChanged }) => 
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!toInactive) return undefined;
     let live = true;
     api.get(`/api/site-inactive/${site.id}/precheck`)
       .then(r => { if (live) { setCheck(r.data); setStep('check'); } })
       .catch(e => { if (live) { setError(apiError(e, 'The check could not be loaded.')); setStep('error'); } });
     return () => { live = false; };
-  }, [site.id, toInactive]);
+  }, [site.id]);
 
   const nameMatches = typed.trim().toLowerCase() === site.name.trim().toLowerCase();
   const canSubmit = reason.trim().length >= 3 && (!toInactive || nameMatches);
@@ -105,8 +147,8 @@ export const StatusChangeDialog = ({ site, toInactive, onClose, onChanged }) => 
           <DialogTitle className="flex items-center gap-2 text-lg font-black tracking-tight text-white" data-testid="site-status-dialog-title">
             {toInactive ? <Power className="h-5 w-5" /> : <RotateCcw className="h-5 w-5" />}{toInactive ? 'Make site inactive' : 'Reactivate site'} · {site.name}</DialogTitle>
           <DialogDescription className="text-xs text-white/75">
-            {step === 'check' && 'Step 1 of 3 · Check — nothing changes yet'}{step === 'confirm' && (toInactive ? 'Step 2 of 3 · Confirm' : 'Confirm')}
-            {step === 'working' && 'Comparing every number before and after…'}{step === 'done' && (toInactive ? 'Step 3 of 3 · Proof' : 'Proof')}
+            {step === 'check' && `Step 1 of 3 · ${toInactive ? 'Check' : 'Review'} — nothing changes yet`}{step === 'confirm' && 'Step 2 of 3 · Confirm'}
+            {step === 'working' && 'Comparing every number before and after…'}{step === 'done' && 'Step 3 of 3 · Proof'}
             {step === 'stopped' && 'Stopped safely'}{step === 'loading' && 'Reading live numbers…'}{step === 'error' && 'Could not load'}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 px-5 pb-5">
@@ -116,7 +158,7 @@ export const StatusChangeDialog = ({ site, toInactive, onClose, onChanged }) => 
             <p className="text-sm font-semibold text-slate-700">{busy ? 'Comparing every number before and after…' : 'Reading live numbers…'}</p>
             {busy && <p className="max-w-sm text-xs text-slate-500">If even one number moves, the site goes straight back and nothing is changed.</p>}
           </div>}
-          {step === 'check' && check && <CheckStep check={check} />}
+          {step === 'check' && check && (toInactive ? <CheckStep check={check} /> : <ReviewStep check={check} />)}
           {step === 'confirm' && <ConfirmStep site={site} toInactive={toInactive} reason={reason} setReason={setReason} typed={typed} setTyped={setTyped} />}
           {step === 'done' && result && <>
             <p className="flex items-center gap-2 text-sm font-bold text-emerald-800" data-testid="site-status-done"><Check className="h-4 w-4" />{site.name} is now {toInactive ? 'inactive' : 'active'}.</p>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
@@ -8,7 +8,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { ServerSelect } from '../components/ServerSelect';
+import { SmartItemSelector, SmartUnitSelector, StockUnitSelect, useSiteStock } from '../components/SmartSelectors';
 import { toast } from 'sonner';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
@@ -18,23 +18,23 @@ const AdjustmentFormPage = () => {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     adjustment_date: new Date().toISOString().split('T')[0], site_id: '', adjustment_type: 'increase', remarks: '',
-    items: [{ item_id: '', item_name: '', unit: 'nos', quantity: 0, reason: '' }]
+    items: [{ item_id: '', item_name: '', unit: '', quantity: 0, reason: '' }]
   });
+  const positions = useSiteStock(form.site_id);
+  const shortage = form.adjustment_type === 'decrease';
 
-  useEffect(() => {}, []);
+  const handleLineChange = (i, field, value) => setForm(prev => ({ ...prev, items: prev.items.map((line, idx) => idx === i ? { ...line, [field]: value } : line) }));
+  const handleItemSelect = (i, item) => setForm(prev => ({ ...prev, items: prev.items.map((line, idx) => idx === i
+    ? { ...line, item_id: item?.id || '', item_name: item?.name || '', unit: '' } : line) }));
 
-  const handleLineChange = (i, field, value) => {
-    const lines = [...form.items];
-    lines[i][field] = value;
-    setForm({ ...form, items: lines });
-  };
-
-  const addLine = () => setForm({ ...form, items: [...form.items, { item_id: '', item_name: '', unit: 'nos', quantity: 0, reason: '' }] });
+  const addLine = () => setForm({ ...form, items: [...form.items, { item_id: '', item_name: '', unit: '', quantity: 0, reason: '' }] });
   const removeLine = (i) => { if (form.items.length > 1) setForm({ ...form, items: form.items.filter((_, idx) => idx !== i) }); };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.site_id) { toast.error('Select a site'); return; }
+    const badLine = form.items.findIndex(line => !line.item_id || !line.unit || !(parseFloat(line.quantity) > 0));
+    if (badLine >= 0) { toast.error(`Line ${badLine + 1}: item, unit aur quantity teeno bhariye`); return; }
     setLoading(true);
     try { await inventoryAPI.createAdjustment(form); toast.success('Adjustment recorded!'); navigate('/inventory'); }
     catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
@@ -57,7 +57,7 @@ const AdjustmentFormPage = () => {
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Type *</Label>
-              <Select value={form.adjustment_type} onValueChange={(v) => setForm({ ...form, adjustment_type: v })}>
+              <Select value={form.adjustment_type} onValueChange={(v) => setForm({ ...form, adjustment_type: v, items: form.items.map(line => ({ ...line, unit: '' })) })}>
                 <SelectTrigger data-testid="adj-type"><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="increase">Increase (Found Extra)</SelectItem><SelectItem value="decrease">Decrease (Shortage)</SelectItem></SelectContent>
               </Select></div>
@@ -67,19 +67,17 @@ const AdjustmentFormPage = () => {
           <div className="flex items-center justify-between mb-4"><h2 className="text-lg font-semibold text-slate-800">Items</h2><Button type="button" variant="outline" size="sm" onClick={addLine}><Plus className="w-4 h-4 mr-2" />Add</Button></div>
           <div className="space-y-3">
             {form.items.map((line, i) => (
-              <div key={i} className="p-4 bg-slate-50 rounded-xl grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
-                <div className="md:col-span-2 space-y-2"><Label>Item</Label>
-                  <ServerSelect
-                    endpoint="/api/masters/smart/items"
-                    responseKey="items"
-                    value={line.item_id}
-                    onValueChange={(v) => handleLineChange(i, 'item_id', v)}
-                    placeholder="Search item..."
-                    testId={`adj-item-${i}`}
-                  />
-                  {!line.item_id && <Input value={line.item_name} onChange={(e) => handleLineChange(i, 'item_name', e.target.value)} placeholder="Name" className="mt-1" />}
+              <div key={i} className="p-4 bg-slate-50 rounded-xl grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+                <div className="md:col-span-2 space-y-2"><Label>Item *</Label>
+                  <SmartItemSelector value={line.item_id} initialLabel={line.item_name} onChange={(id) => handleLineChange(i, 'item_id', id || '')}
+                    onItemSelect={(item) => handleItemSelect(i, item)} siteId={form.site_id} kind="material" placeholder="Item chuniye..." testId={`adj-item-${i}`} />
                 </div>
-                <div className="space-y-2"><Label>Qty *</Label><Input type="number" step="0.01" value={line.quantity} onChange={(e) => handleLineChange(i, 'quantity', e.target.value)} /></div>
+                <div className="space-y-2"><Label>Unit *</Label>
+                  {shortage
+                    ? <StockUnitSelect value={line.unit} onChange={(v) => handleLineChange(i, 'unit', v)} itemId={line.item_id} positions={positions} testId={`adj-unit-${i}`} />
+                    : <SmartUnitSelector value={line.unit} onChange={(v) => handleLineChange(i, 'unit', v)} itemId={line.item_id} strict testId={`adj-unit-${i}`} />}
+                </div>
+                <div className="space-y-2"><Label>Qty *</Label><Input type="number" step="0.01" value={line.quantity} onChange={(e) => handleLineChange(i, 'quantity', e.target.value)} data-testid={`adj-qty-${i}`} /></div>
                 <div className="space-y-2"><Label>Reason</Label><Input value={line.reason} onChange={(e) => handleLineChange(i, 'reason', e.target.value)} placeholder="Reason" /></div>
                 <div>{form.items.length > 1 && <Button type="button" variant="ghost" size="sm" onClick={() => removeLine(i)} className="text-red-500"><Trash2 className="w-4 h-4" /></Button>}</div>
               </div>

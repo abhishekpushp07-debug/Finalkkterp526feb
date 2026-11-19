@@ -44,6 +44,15 @@ async def real_stock_status(
     stock_q = {"company_id": cid, "site_id": {"$in": filter_site_ids}}
     stocks = await db.inventory_stock.find(stock_q, {"_id": 0}).to_list(None)
 
+    # A material stocked in more than one unit (kg and pieces) is shown as one line per unit; quantities are never mixed.
+    _units_seen = defaultdict(set)
+    for s in stocks:
+        _units_seen[s.get("item_name", "") or s.get("item_id", "")].add((s.get("unit") or "").strip().lower())
+    _multi_unit = {name for name, seen in _units_seen.items() if len(seen) > 1}
+
+    def unit_label(name, unit):
+        return f"{name} ({unit})" if name in _multi_unit and unit else name
+
     # Aggregate stock by item
     item_stock = defaultdict(lambda: {"total_qty": 0, "total_value": 0, "unit": "nos", "sites": {}})
     for s in stocks:
@@ -55,7 +64,7 @@ async def real_stock_status(
         val = s.get("value", 0)
         if only_positive and qty <= 0:
             continue
-        key = iname or iid
+        key = unit_label(iname or iid, s.get("unit"))
         item_stock[key]["total_qty"] += qty
         item_stock[key]["total_value"] += val
         item_stock[key]["unit"] = s.get("unit", "nos")
@@ -89,7 +98,7 @@ async def real_stock_status(
             iid_check = li.get("item_id", "")
             if i_ids and iid_check not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
                 continue
-            key = iname or iid_check
+            key = unit_label(iname or iid_check, li.get("unit"))
             qty = abs(li.get("quantity", 0))
             rate = li.get("rate", 0)
             val = qty * rate
@@ -127,6 +136,7 @@ async def real_stock_status(
                     iid_check = li.get("item_id", "")
                     if iid_check not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
                         continue
+                iname = unit_label(iname, li.get("unit"))
                 transfer_sent[iname]["qty"] += li.get("quantity", 0)
                 transfer_sent[iname]["value"] += li.get("amount", 0)
                 transfer_sent[iname]["to_sites"][dest_name]["qty"] += li.get("quantity", 0)
@@ -143,6 +153,7 @@ async def real_stock_status(
                     iid_check = li.get("item_id", "")
                     if iid_check not in i_ids and iname not in [item_map.get(x, {}).get("name", "") for x in i_ids]:
                         continue
+                iname = unit_label(iname, li.get("unit"))
                 transfer_received[iname]["qty"] += li.get("quantity", 0)
                 transfer_received[iname]["value"] += li.get("amount", 0)
                 transfer_received[iname]["from_sites"][src_name]["qty"] += li.get("quantity", 0)

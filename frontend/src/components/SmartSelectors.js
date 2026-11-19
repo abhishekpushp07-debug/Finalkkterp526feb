@@ -4,6 +4,7 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import axios from '../services/managedAxios';
 import { cn } from '../lib/utils';
+import { reasonText } from './masters/ItemIdentity';
 
 const API = `/api/masters`;
 
@@ -21,6 +22,10 @@ export const SmartItemSelector = ({
   categoryId,
   supplierId,
   siteId,
+  kind,                // 'material' | 'service': only items of categories of that kind
+  requireParty = false, // entry forms: nothing is offered until a party is chosen
+  refreshKey = 0,      // bump to reload after the party's categories change
+  onNeedCategories,    // optional: one-tap "attach categories to this party"
   initialLabel = '',   // Used when value is pre-set (edit mode) but item not in search results
   placeholder = "Search items...",
   disabled = false,
@@ -34,11 +39,13 @@ export const SmartItemSelector = ({
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
+  const [reason, setReason] = useState(null);
   const inputRef = useRef(null);
   const dropdownRef = useRef(null);
 
   // Load selected item details
   useEffect(() => {
+    if (!value && selectedItem) setSelectedItem(null);
     if (value && !selectedItem) {
       // Try to find from already loaded items
       const found = items.find(i => i.id === value);
@@ -52,33 +59,44 @@ export const SmartItemSelector = ({
 
   // Search items
   const searchItems = useCallback(async (query) => {
-    if (!query || query.length < 1) {
+    if (requireParty && !supplierId) {
       setItems([]);
+      setReason('choose_party');
       return;
     }
     setLoading(true);
     try {
-      const params = { search: query, limit: 20 };
+      const params = { limit: 50 };
+      if (query) params.search = query;
       if (categoryId) params.category_id = categoryId;
       if (supplierId) params.supplier_id = supplierId;
       if (siteId) params.site_id = siteId;
-      
+      if (kind) params.kind = kind;
+
       const res = await axios.get(`${API}/smart/items`, { params });
-      setItems(res.data.items || []);
+      const rows = res.data.items || [];
+      setItems(rows);
+      setReason(res.data.reason || (supplierId && !query && !rows.length ? 'no_items_in_categories' : null));
     } catch (err) {
       console.error('Failed to search items:', err);
     } finally {
       setLoading(false);
     }
-  }, [categoryId, supplierId, siteId]);
+  }, [categoryId, supplierId, siteId, kind, requireParty]);
 
-  // Debounced search (≥300ms per WEB6P)
+  // The list opens at once; typing narrows it (debounced ≥300ms per WEB6P)
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (open && search) searchItems(search);
-    }, 300);
+    if (!open) return undefined;
+    const timeout = setTimeout(() => searchItems(search), search ? 300 : 0);
     return () => clearTimeout(timeout);
-  }, [search, open, searchItems]);
+  }, [search, open, searchItems, refreshKey]);
+
+  const groups = items.reduce((acc, item) => {
+    const name = item.category_name || 'Bina category';
+    const group = acc.find(g => g.name === name) || acc[acc.push({ name, kind: item.category_kind, items: [] }) - 1];
+    group.items.push(item);
+    return acc;
+  }, []);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -158,36 +176,44 @@ export const SmartItemSelector = ({
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : items.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-sm">
-                {search ? 'No items found' : 'Start typing to search'}
+              <div className="px-4 py-6 text-center text-sm text-slate-500" data-testid={`${tid}-empty`}>
+                {reason ? <p className="font-medium text-amber-800">{reasonText(reason)}</p> : <p>{search ? 'No items found' : 'No items yet'}</p>}
+                {onNeedCategories && reason && !['choose_party', 'no_items_in_categories'].includes(reason) && (
+                  <Button type="button" size="sm" className="mt-3 bg-amber-600 text-white hover:bg-amber-700" data-testid={`${tid}-attach-categories`} onClick={onNeedCategories}>Category jodo</Button>
+                )}
               </div>
             ) : (
-              items.map(item => (
-                <div
-                  key={item.id}
-                  data-testid={`${tid}-option-${item.id}`} role="option" aria-selected={value === item.id}
-                  className={cn(
-                    "px-3 py-2 cursor-pointer hover:bg-slate-50 border-b border-slate-50 last:border-0",
-                    value === item.id && "bg-sky-50"
-                  )}
-                  onClick={() => handleSelect(item)}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-medium text-slate-800">{item.name}</span>
-                      {item.code && <span className="ml-2 text-xs text-slate-500">({item.code})</span>}
+              groups.map(group => (
+                <div key={group.name} role="group" aria-label={group.name}>
+                  <div className="sticky top-0 z-10 flex items-center justify-between bg-slate-100 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-600" data-testid={`${tid}-group-${group.name}`}>
+                    <span>{group.name}</span>
+                    <span className={group.kind === 'service' ? 'text-sky-700' : 'text-emerald-700'}>{group.kind === 'service' ? 'Service' : 'Material'}</span>
+                  </div>
+                  {group.items.map(item => (
+                    <div
+                      key={item.id}
+                      data-testid={`${tid}-option-${item.id}`} role="option" aria-selected={value === item.id}
+                      className={cn(
+                        "px-3 py-2 cursor-pointer hover:bg-slate-50 border-b border-slate-50 last:border-0",
+                        value === item.id && "bg-sky-50"
+                      )}
+                      onClick={() => handleSelect(item)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-medium text-slate-800">{item.name}</span>
+                          {item.code && <span className="ml-2 text-xs text-slate-500">({item.code})</span>}
+                        </div>
+                        {value === item.id && <Check className="w-4 h-4 text-sky-500" />}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
+                        {item.valid_units?.length > 0
+                          ? <span className="text-xs text-slate-500">Units: {item.valid_units.map(u => u.symbol).join(', ')}</span>
+                          : <span className="text-xs text-amber-700">Is category mein koi unit nahi</span>}
+                        {item.last_rate && <span className="text-xs text-green-600">Last ₹{item.last_rate}{item.last_rate_unit ? ` / ${item.last_rate_unit}` : ''}</span>}
+                      </div>
                     </div>
-                    {value === item.id && <Check className="w-4 h-4 text-sky-500" />}
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    {item.category && <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-700">{item.category}</span>}
-                    {item.valid_units?.length > 0 && (
-                      <span className="text-xs text-slate-500">
-                        Units: {item.valid_units.map(u => u.symbol).join(', ')}
-                      </span>
-                    )}
-                    {item.last_rate && <span className="text-xs text-green-600">₹{item.last_rate}</span>}
-                  </div>
+                  ))}
                 </div>
               ))
             )}
@@ -214,8 +240,12 @@ export const SmartSupplierSelector = ({
   initialLabel = '',   // supplier name for edit mode display
   placeholder = "Search suppliers...",
   disabled = false,
+  flagNoCategories = false, // entry forms: mark suppliers that have no item category yet
+  testId,
   className
 }) => {
+  const uniqueId = useId();
+  const tid = testId || `smart-supplier-${uniqueId.replaceAll(':', '')}`;
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [suppliers, setSuppliers] = useState([]);
@@ -228,13 +258,10 @@ export const SmartSupplierSelector = ({
 
   // Search suppliers
   const searchSuppliers = useCallback(async (query) => {
-    if (!query || query.length < 1) {
-      setSuppliers([]);
-      return;
-    }
     setLoading(true);
     try {
-      const params = { search: query, limit: 20 };
+      const params = { limit: 50 };
+      if (query) params.search = query;
       if (itemId) params.item_id = itemId;
       if (siteId) params.site_id = siteId;
       
@@ -247,10 +274,10 @@ export const SmartSupplierSelector = ({
     }
   }, [itemId, siteId]);
 
+  // The universal supplier list opens at once; typing narrows it.
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (open && search) searchSuppliers(search);
-    }, 300);
+    if (!open) return undefined;
+    const timeout = setTimeout(() => searchSuppliers(search), search ? 300 : 0);
     return () => clearTimeout(timeout);
   }, [search, open, searchSuppliers]);
 
@@ -282,6 +309,7 @@ export const SmartSupplierSelector = ({
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
       <div 
+        data-testid={tid} role="combobox" aria-expanded={open}
         className={cn(
           "flex items-center border rounded-md px-3 py-2 cursor-pointer",
           open ? "ring-2 ring-sky-500 border-sky-500" : "border-slate-200 hover:border-slate-300",
@@ -296,7 +324,7 @@ export const SmartSupplierSelector = ({
               {displaySupplier.is_preferred && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
             </div>
             {!disabled && (
-              <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
+              <Button type="button" data-testid={`${tid}-clear`} size="icon" variant="ghost" className="h-6 w-6" onClick={handleClear}>
                 <X className="w-4 h-4" />
               </Button>
             )}
@@ -314,7 +342,7 @@ export const SmartSupplierSelector = ({
         <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
           <div className="p-2 border-b">
             <Input
-              value={search}
+              data-testid={`${tid}-search`} value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Type to search..."
               autoFocus
@@ -327,13 +355,14 @@ export const SmartSupplierSelector = ({
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : suppliers.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-sm">
-                {search ? 'No suppliers found' : 'Start typing to search'}
+              <div className="text-center py-6 text-slate-400 text-sm" data-testid={`${tid}-empty`}>
+                {search ? 'No suppliers found' : 'Parties Master mein abhi koi supplier nahi'}
               </div>
             ) : (
               suppliers.map(supplier => (
                 <div
                   key={supplier.id}
+                  data-testid={`${tid}-option-${supplier.id}`} role="option" aria-selected={value === supplier.id}
                   className={cn(
                     "px-3 py-2 cursor-pointer hover:bg-slate-50 border-b border-slate-50 last:border-0",
                     value === supplier.id && "bg-sky-50"
@@ -345,6 +374,7 @@ export const SmartSupplierSelector = ({
                       <span className="font-medium text-slate-800">{supplier.name}</span>
                       {supplier.is_preferred && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
                       {supplier.is_site_associated && <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700">Site</span>}
+                      {flagNoCategories && !supplier.item_category_ids?.length && <span className="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Category nahi lagi</span>}
                     </div>
                     {value === supplier.id && <Check className="w-4 h-4 text-sky-500" />}
                   </div>
@@ -373,6 +403,7 @@ export const SmartPartySelector = ({
   initialLabel = '',   // party name for edit mode display
   placeholder = "Search parties...",
   disabled = false,
+  flagNoCategories = false, // entry forms: mark parties that have no item category yet
   testId,
   className
 }) => {
@@ -389,13 +420,10 @@ export const SmartPartySelector = ({
   const displayParty = selectedParty || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   const searchParties = useCallback(async (query) => {
-    if (!query || query.length < 1) {
-      setParties([]);
-      return;
-    }
     setLoading(true);
     try {
-      const params = { search: query, limit: 20 };
+      const params = { limit: 50 };
+      if (query) params.search = query;
       if (partyType) params.party_type = partyType;
       if (siteId) params.site_id = siteId;
       
@@ -408,10 +436,10 @@ export const SmartPartySelector = ({
     }
   }, [partyType, siteId]);
 
+  // The universal party list opens at once; typing narrows it.
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (open && search) searchParties(search);
-    }, 300);
+    if (!open) return undefined;
+    const timeout = setTimeout(() => searchParties(search), search ? 300 : 0);
     return () => clearTimeout(timeout);
   }, [search, open, searchParties]);
 
@@ -486,8 +514,8 @@ export const SmartPartySelector = ({
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : parties.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-sm">
-                {search ? 'No parties found' : 'Start typing to search'}
+              <div className="text-center py-6 text-slate-400 text-sm" data-testid={`${tid}-empty`}>
+                {search ? 'No parties found' : 'Parties Master mein abhi koi party nahi'}
               </div>
             ) : (
               parties.map(party => (
@@ -510,6 +538,7 @@ export const SmartPartySelector = ({
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 capitalize">{party.party_type?.replace('_', ' ')}</span>
                     {party.is_site_associated && <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 text-green-700">Site</span>}
+                    {flagNoCategories && !party.item_category_ids?.length && <span className="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Category nahi lagi</span>}
                   </div>
                 </div>
               ))
@@ -681,6 +710,7 @@ export const SmartUnitSelector = ({
   value, 
   onChange, 
   itemId,
+  strict = false,   // entry forms: only the units of the item's category, never the whole list
   disabled = false,
   testId,
   className
@@ -689,15 +719,23 @@ export const SmartUnitSelector = ({
   const tid = testId || `smart-unit-${uniqueId.replaceAll(':', '')}`;
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [bound, setBound] = useState(false);
 
   useEffect(() => {
     const loadUnits = async () => {
       setLoading(true);
       try {
+        setBound(false);
         if (itemId) {
-          // Try loading item-specific units first
+          // Units of the item's category
           const res = await axios.get(`${API}/smart/units-for-item/${itemId}`);
           const itemUnits = res.data.units || [];
+          if (strict && res.data.source === 'category') {
+            setUnits(itemUnits);
+            setBound(true);
+            if (!value && itemUnits.length === 1) onChange(itemUnits[0].symbol);
+            return;
+          }
           if (itemUnits.length > 0) {
             setUnits(itemUnits);
             // Auto-select primary unit if none selected
@@ -708,8 +746,11 @@ export const SmartUnitSelector = ({
             }
             return;
           }
+        } else if (strict) {
+          setUnits([]);
+          return;
         }
-        // Fallback: Load all units (no item or no mappings found)
+        // Fallback: Load all units (no item, or an old item without a category)
         const res = await axios.get(`${API}/units`);
         setUnits(res.data.units || []);
       } catch (err) {
@@ -744,14 +785,14 @@ export const SmartUnitSelector = ({
         className
       )}
     >
-      <option value="">Select unit</option>
+      <option value="">{strict && !itemId ? 'Pehle item chuniye' : bound && !units.length ? 'Is category mein koi unit nahi' : 'Select unit'}</option>
       {/* Fallback: show pre-set unit while list loads — prevents blank display in edit mode */}
       {value && !units.find(u => u.symbol === value) && (
         <option value={value}>{value}</option>
       )}
       {units.map(unit => (
         <option key={unit.id || unit.symbol} value={unit.symbol}>
-          {unit.symbol} - {unit.name} {unit.is_primary && '★'}
+          {unit.symbol} - {unit.name}{unit.base_unit_symbol ? ` (1 = ${unit.conversion_factor} ${unit.base_unit_symbol})` : ''} {unit.is_primary && '★'}
         </option>
       ))}
     </select>
@@ -764,4 +805,41 @@ export default {
   SmartPartySelector,
   SmartVehicleSelector,
   SmartUnitSelector
+};
+
+// Stock positions of one site (item, unit, quantity): what an outward move can draw from.
+export const useSiteStock = (siteId) => {
+  const [positions, setPositions] = useState([]);
+  useEffect(() => {
+    if (!siteId) { setPositions([]); return undefined; }
+    let live = true;
+    axios.get('/api/inventory/stock', { params: { site_id: siteId } })
+      .then(res => live && setPositions(res.data.stock || [])).catch(() => live && setPositions([]));
+    return () => { live = false; };
+  }, [siteId]);
+  return positions;
+};
+
+/**
+ * StockUnitSelect - outward moves (issue, transfer, shortage): only the units this item is stocked in at the site.
+ */
+export const StockUnitSelect = ({ value, onChange, itemId, positions = [], disabled = false, testId, className }) => {
+  const units = [...new Set(positions.filter(p => p.item_id === itemId && p.quantity > 0 && p.unit).map(p => p.unit))];
+  const only = units.length === 1 ? units[0] : '';
+  useEffect(() => {
+    if (itemId && only && value !== only) onChange(only);
+  }, [itemId, only]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <select
+      data-testid={testId} aria-label="Stock unit"
+      value={value || ''}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={disabled || !itemId}
+      className={cn("w-full h-10 px-3 border rounded-md bg-white text-sm", "focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500", (disabled || !itemId) && "opacity-60 cursor-not-allowed", className)}
+    >
+      <option value="">{!itemId ? 'Pehle item chuniye' : units.length ? 'Select unit' : 'Is site par stock nahi'}</option>
+      {value && !units.includes(value) && <option value={value}>{value}</option>}
+      {units.map(unit => <option key={unit} value={unit}>{unit}</option>)}
+    </select>
+  );
 };

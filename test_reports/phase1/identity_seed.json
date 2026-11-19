@@ -1,0 +1,70 @@
+{
+ "categories": {
+  "T1 Iron": "c4e17592-4fb4-469e-bec0-9420d5e0b16f",
+  "T1 Electricals": "a64d579f-fa9e-4a17-b672-6a6fff59ab69",
+  "T1 Consultancy": "63134e87-350a-46d2-bb6d-cdb115dedaad"
+ },
+ "units": {
+  "T1 Kilogram": "9560f9f8-b0c4-450e-9b29-4f91264dbaeb",
+  "T1 Tonne": "d5b0b481-583f-409f-b071-1b6f3806ee6a",
+  "T1 Pieces": "8968faaa-50ff-47fa-83fa-87f35e557554",
+  "T1 Job": "4a1cd953-64f9-480b-9631-808f25444a39"
+ },
+ "items": {
+  "T1 Iron 8mm": "327fb74a-9d6c-4774-a5ab-04180b260b3e",
+  "T1 Wire 2.5mm": "7cdfeb74-d901-4079-8ff6-30149e6a0cd9",
+  "T1 Site Survey": "51053f39-1981-4b76-a45d-34d2d10a330e"
+ },
+ "parties": {
+  "T1 Rakesh Traders": "b6d6a951-0bf5-4f65-b70a-b09c9478f7b5",
+  "T1 Bijli Store": "43aff4aa-83ec-4536-bb00-c627eefacea2",
+  "T1 No Category Supplier": "9420efd7-d6b6-4780-8fc7-e4e8b705605a",
+  "T1 Survey Consultant": "090f1b13-6130-4a17-879a-9f1f92f03f40"
+ },
+ "checks": [
+  {
+   "check": "Rakesh sees Iron + Electricals items without typing",
+   "pass": true
+  },
+  {
+   "check": "Iron 8mm offers kg, tonne, pcs (its category's units)",
+   "pass": true
+  },
+  {
+   "check": "Iron 8mm carries category name + kind",
+   "pass": true
+  },
+  {
+   "check": "Bijli Store sees Electricals only",
+   "pass": true
+  },
+  {
+   "check": "Supplier without category: no items + reason",
+   "pass": true
+  },
+  {
+   "check": "Consultant sees the service item",
+   "pass": true
+  },
+  {
+   "check": "Consultant on a material screen: no items + reason",
+   "pass": true
+  },
+  {
+   "check": "Wire units = pcs only, from its category",
+   "pass": true
+  },
+  {
+   "check": "Masters list is never cached",
+   "pass": true
+  },
+  {
+   "check": "Duplicate item in the same category is refused",
+   "pass": true
+  },
+  {
+   "check": "A unit without an item category is refused",
+   "pass": true
+  }
+ ]
+}

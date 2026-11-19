@@ -132,7 +132,8 @@ FLAG_REGISTRY: dict = {
     "FF_PROJECT_LIFECYCLE_V1":              ("ENABLED",  "A016/F002: Project lifecycle management (active/completed/on_hold/archived). Rollback=disable flag.", "2026-03-01"),
     "FF_VALIDATE_FORMAT_V1":                ("ENABLED",  "A036-A040: Format validation for IFSC/GSTIN/PAN/account_no/phone. Rollback=disable flag.", "2026-03-01"),
     "FF_VALIDATE_UNIQUENESS_V1":            ("ENABLED",  "A033-A035: Unique code enforcement for projects/sites/items. Rollback=disable flag.", "2026-03-01"),
-    "FF_AUTO_UPDATE_LAST_RATE_V1":          ("ENABLED",  "E037: Auto-update item_supplier_mappings.last_rate on challan/bill create. Rollback=disable flag.", "2026-03-01"),
+    "FF_AUTO_UPDATE_LAST_RATE_V1":          ("DISABLED", "E037 retired 2026-11-19: item_supplier_mappings removed; last rate now read from the party's own bills/challans.", "2026-03-01"),
+    "FF_STOCK_UNIT_FAMILY_V1":              ("ENABLED",  "Stock kept in the unit family's base unit (kg/quintal/tonne add up); units without a base are separate stock lines. Rollback=disable flag.", "2026-11-19"),
 
     # ── Performance V2 flags (Feb 2026) — MASTER PROMPT Stage Gates ──
     "perf_v2_shell":               ("ENABLED",  "Stage 1: route-level lazy loading + skeleton shells", "2026-02-26"),

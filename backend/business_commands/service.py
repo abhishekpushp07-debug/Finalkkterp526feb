@@ -12,7 +12,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.routing import APIRoute
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
-from .context import active_journal, is_command_path, request_context
+from .context import active_journal, inner_reads, is_command_path, request_context
 from .journal import Journal
 
 logger = logging.getLogger("erp.commands")
@@ -43,6 +43,10 @@ async def guard_company_access(raw_db, user):
         lock = await raw_db.business_locks.find_one(
             {"_id": user["company_id"]}, {"_id": 0, "command_id": 1})
     if not lock:
+        return
+    if context.get("inner_read") and inner_reads.get(context["inner_read"]) == lock["command_id"]:
+        # The save that holds the lock is reading its own company: nothing else can change it meanwhile.
+        context["own_lock"] = True
         return
     command = await raw_db.business_commands.find_one(
         {"_id": lock["command_id"]}, {"_id": 0, "state": 1})

@@ -163,7 +163,7 @@ export const paymentTypeAPI = {
 
 // Item API
 export const itemAPI = {
-  getItems: (category, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/items`, { params: { category, search, limit, cursor, sort_by, sort_dir } }),
+  getItems: (categoryId, search, { limit = 50, cursor, sort_by, sort_dir } = {}) => api.get(`${API}/items`, { params: { category_id: categoryId, search, limit, cursor, sort_by, sort_dir } }),
   createItem: (data) => api.post(`${API}/items`, data),
   updateItem: (id, data) => api.put(`${API}/items/${id}`, data),
 };

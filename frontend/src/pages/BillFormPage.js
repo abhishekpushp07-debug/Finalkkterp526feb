@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
+import { useAuth } from '../context/AuthContext';
 import { billAPI, partyTypeAPI } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { BillLineIdentity } from '../components/ledger/BillLineIdentity';
@@ -19,8 +20,9 @@ import { toast } from 'sonner';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
 
-const API = `/api/masters`;
+const blankLine = () => ({ item_id: '', item_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
 const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
@@ -32,6 +34,8 @@ const BillFormPage = () => {
   const adjustmentOf = !isEdit ? searchParams.get('adjustment_of') : null;
   const navigate = useNavigate();
   const { sites } = useSite();
+  const { hasPermission } = useAuth();
+  const existing = isEdit || !!adjustmentOf; // a saved bill keeps its lines exactly as they were entered
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit || !!adjustmentOf);
   const [formData, setFormData] = useState({
@@ -51,8 +55,22 @@ const BillFormPage = () => {
     withholding_amount: 0,
     gst_percent: 0,
     is_audit: false,
-    line_items: [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
+    line_items: [blankLine()]
   });
+  const [attachOpen, setAttachOpen] = useState(false);
+  const identity = usePartyIdentity(formData.party_id);
+  const canAttach = hasPermission('masters.party.edit');
+  const blocked = !existing && blocksEntry(identity.reason);
+  const showLines = existing || (Boolean(formData.party_id) && !identity.loading && !blocked);
+
+  // A bill carries only what its party deals in: lines of another party's items are dropped.
+  useEffect(() => {
+    if (existing || !identity.itemIds) return;
+    const kept = formData.line_items.filter(line => !line.item_id || identity.itemIds.has(line.item_id));
+    if (kept.length === formData.line_items.length) return;
+    toast.warning(`${formData.line_items.length - kept.length} line hata di gayi: yeh party woh item nahi deti`);
+    setFormData(prev => ({ ...prev, line_items: kept.length ? kept : [blankLine()] }));
+  }, [identity.itemIds]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wpStages, setWpStages] = useState([]);
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total }
@@ -94,6 +112,7 @@ const BillFormPage = () => {
           item_id: l.item_id ?? '',
           item_name: l.item_name ?? '',
           track_inventory: l.track_inventory ?? Boolean(l.item_id),
+          legacy_text: !l.item_id && Boolean(l.item_name),
           description: l.description ?? '',
           unit: l.unit ?? '',
           quantity: adjustmentOf ? 0 : l.quantity ?? 0,
@@ -103,7 +122,7 @@ const BillFormPage = () => {
           tax_amount: adjustmentOf ? 0 : l.tax_amount ?? 0,
           total_amount: adjustmentOf ? 0 : l.total_amount ?? l.amount ?? 0,
           wp_stage_id: l.wp_stage_id ?? ''
-        })) : [{ item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' }]
+        })) : [blankLine()]
       });
     } catch { toast.error('Failed to load bill'); navigate('/bills'); }
     finally { setLoadingData(false); }
@@ -126,9 +145,7 @@ const BillFormPage = () => {
 
   const handleBillTypeChange = (type) => {
     const pt = getPartyTypeForBillType(type);
-    setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '',
-      line_items: formData.line_items.map(line => !line.item_id && !line.item_name
-        ? { ...line, track_inventory: !['labour', 'labour_contractor', 'subcontractor'].includes(pt) } : line) });
+    setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '', party_name: '' });
   };
 
   // Fetch WP stages when site changes — auto-select Unstaged as default
@@ -149,81 +166,27 @@ const BillFormPage = () => {
     } else { setWpStages([]); }
   }, [formData.site_id]);
 
-  // Handle item selection with smart auto-fill
-  const handleItemSelect = async (index, item) => {
-    const lines = [...formData.line_items];
-    if (item) {
-      lines[index].item_id = item.id;
-      lines[index].item_name = item.name;
-      lines[index].track_inventory = true;
-      
-      // Auto-select primary unit
-      if (item.valid_units?.length > 0) {
-        const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
-        lines[index].unit = primaryUnit.symbol;
-      }
-      
-      // Auto-fill rate if party is selected
-      if (formData.party_id) {
-        try {
-          const rateRes = await api.get(`${API}/smart/rate`, {
-            params: { item_id: item.id, supplier_id: formData.party_id }
-          });
-          if (rateRes.data.rate) {
-            lines[index].rate = rateRes.data.rate;
-            recalculateLine(lines, index);
-          }
-        } catch (err) {}
-      } else if (item.last_rate) {
-        lines[index].rate = item.last_rate;
-        recalculateLine(lines, index);
-      }
-    } else {
-      lines[index] = { item_id: '', item_name: '', description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0 };
-    }
-    setFormData({ ...formData, line_items: lines });
-  };
-
-  // Handle party selection - update rates for all items
-  const handlePartySelect = async (party) => {
-    if (party) {
-      const lines = [...formData.line_items];
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].item_id) {
-          try {
-            const rateRes = await api.get(`${API}/smart/rate`, {
-              params: { item_id: lines[i].item_id, supplier_id: party.id }
-            });
-            if (rateRes.data.rate) {
-              lines[i].rate = rateRes.data.rate;
-              recalculateLine(lines, i);
-            }
-          } catch (err) {}
-        }
-      }
-      setFormData(prev => ({ ...prev, party_id: party.id, line_items: lines }));
-    } else {
-      setFormData(prev => ({ ...prev, party_id: '' }));
-    }
-  };
-
-  const recalculateLine = (lines, index) => {
-    Object.assign(lines[index], priceBillLine(lines[index]));
-  };
-
-  const handleLineChange = (index, field, value) => {
-    const lines = [...formData.line_items];
-    lines[index][field] = value;
-    if (['quantity', 'rate', 'tax_percent'].includes(field)) {
-      recalculateLine(lines, index);
-    }
-    setFormData({ ...formData, line_items: lines });
-  };
-
-  const addLine = () => setFormData({ 
-    ...formData, 
-    line_items: [...formData.line_items, { item_id: '', item_name: '', track_inventory: !['labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type), description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0 }] 
+  // The item decides the line: a service item never keeps stock; the unit is the one this party last used, else the category's only unit.
+  const handleItemSelect = (index, item) => setFormData(prev => {
+    const lines = [...prev.line_items];
+    if (!item) { lines[index] = { ...blankLine(), wp_stage_id: lines[index].wp_stage_id || '' }; return { ...prev, line_items: lines }; }
+    const symbols = (item.valid_units || []).map(u => u.symbol);
+    const lastUnit = symbols.includes(item.last_rate_unit) ? item.last_rate_unit : '';
+    const line = { ...lines[index], item_id: item.id, item_name: item.name, legacy_text: false,
+      track_inventory: item.category_kind !== 'service', unit: lastUnit || (symbols.length === 1 ? symbols[0] : '') };
+    if (item.last_rate && lastUnit) line.rate = item.last_rate;
+    lines[index] = { ...line, ...priceBillLine(line) };
+    return { ...prev, line_items: lines };
   });
+
+  const handleLineChange = (index, field, value) => setFormData(prev => {
+    const lines = prev.line_items.map(line => ({ ...line }));
+    lines[index][field] = value;
+    if (['quantity', 'rate', 'tax_percent'].includes(field)) Object.assign(lines[index], priceBillLine(lines[index]));
+    return { ...prev, line_items: lines };
+  });
+
+  const addLine = () => setFormData(prev => ({ ...prev, line_items: [...prev.line_items, { ...blankLine(), wp_stage_id: wpStages.find(st => st.is_default)?.id || '' }] }));
 
   const removeLine = (i) => { 
     if (formData.line_items.length > 1) {
@@ -243,12 +206,12 @@ const BillFormPage = () => {
     e.preventDefault();
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
-    if (formData.line_items.some(line => !line.item_name.trim() || (line.track_inventory !== false && !line.item_id))) {
-      toast.error('Choose a stock item or enter service/work for every line'); return;
-    }
+    if (blocked) { toast.error('Is party par pehle item category jodiye'); return; }
+    const badLine = formData.line_items.findIndex(line => !line.item_name.trim() || (!line.legacy_text && (!line.item_id || !line.unit)));
+    if (badLine >= 0) { toast.error(`Line ${badLine + 1}: item aur unit dono chuniye`); return; }
     setLoading(true);
     try {
-      const payload = { ...formData, line_items: formData.line_items.map(line => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
+      const payload = { ...formData, line_items: formData.line_items.map(({ legacy_text, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
       if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
@@ -349,13 +312,14 @@ const BillFormPage = () => {
               <SmartPartySelector
                 value={formData.party_id}
                 initialLabel={formData.party_name}
-                onChange={(id) => setFormData({ ...formData, party_id: id, party_name: '' })}
-                onPartySelect={p => { handlePartySelect(p); setFormData(prev => ({ ...prev, party_name: p?.name ?? '' })); }}
+                onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '' }))}
+                onPartySelect={p => setFormData(prev => ({ ...prev, party_name: p?.name ?? '' }))}
                 partyType={formData.party_type}
                 placeholder={`Search ${formData.party_type.replace('_', ' ')}...`}
+                flagNoCategories
                 testId="bill-party"
               />
-              <p className="text-xs text-slate-400">Type to search, auto-fills rates when selected</p>
+              <p className="text-xs text-slate-500">Party chunte hi sirf uski categories ke items aur services dikhenge</p>
             </div>
 
             <div className="space-y-2">
@@ -389,19 +353,22 @@ const BillFormPage = () => {
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Line Items</h2>
-            <Button type="button" variant="outline" size="sm" onClick={addLine} data-testid="add-line-btn">
+            {showLines && <Button type="button" variant="outline" size="sm" onClick={addLine} data-testid="add-line-btn">
               <Plus className="w-4 h-4 mr-2" />Add Item
-            </Button>
+            </Button>}
           </div>
 
+          {!existing && !formData.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="bill-choose-party-first">Pehle party chuniye. Uski categories ke items aur services yahan dikhenge.</p>}
+          {!existing && identity.loading && <div className="flex justify-center py-8" data-testid="bill-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
+          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={() => setAttachOpen(true)} onOpenItems={() => navigate('/settings/items')} testId="bill-party-identity-notice" />}
+          {showLines && <>
           <div className="space-y-4">
             {formData.line_items.map((line, i) => (
               <div key={i} className="p-4 bg-slate-50 rounded-xl space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   <ScopedControl as={BillLineIdentity} policy={{ action: 'local' }} line={line} index={i} partyId={formData.party_id} siteId={formData.site_id}
-                    onChange={(field, value) => handleLineChange(i, field, value)} onItem={item => handleItemSelect(i, item)}
-                    onMode={stock => setFormData(prev => ({ ...prev, line_items: prev.line_items.map((row, idx) => idx === i
-                      ? { ...row, track_inventory: stock, item_id: '', item_name: '', unit: '' } : row) }))} />
+                    refreshKey={identity.version} onNeedCategories={canAttach ? () => setAttachOpen(true) : undefined}
+                    onChange={(field, value) => handleLineChange(i, field, value)} onItem={item => handleItemSelect(i, item)} />
 
                   {/* Construction Stage */}
                   {wpStages.length > 0 && (
@@ -525,7 +492,10 @@ const BillFormPage = () => {
               <div className="flex justify-end gap-8 pt-2 border-t"><span className="text-slate-700 font-semibold">Grand Total</span><span className="text-2xl font-bold text-pink-600" data-testid="bill-total">₹{grandTotal.toLocaleString('en-IN')}</span></div>
             </div>
           </div>
+          </>}
         </div>
+
+        <PartyCategoryDialog open={attachOpen} partyId={formData.party_id} partyName={formData.party_name} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         {/* Pre-submit Attachments */}
         {!isEdit && (
@@ -550,7 +520,7 @@ const BillFormPage = () => {
 
         <div className="flex items-center justify-end gap-4">
           <Button data-testid="cancel-bill-button" type="button" variant="outline" onClick={() => navigate('/bills')}>Cancel</Button>
-          <Button type="submit" className="btn-glossy-secondary" disabled={loading} data-testid="submit-bill-btn">
+          <Button type="submit" className="btn-glossy-secondary" disabled={loading || !showLines} data-testid="submit-bill-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Bill' : 'Create Bill'}</>}
           </Button>
         </div>

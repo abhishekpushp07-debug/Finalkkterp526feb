@@ -17,6 +17,8 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { Switch } from '../components/ui/switch';
+import { useItemCategories, CategoryChips, CategoryNames, KindBadge } from '../components/masters/ItemIdentity';
 
 const API = `/api/masters`;
 
@@ -28,7 +30,7 @@ const mastersAPI = {
   updateUnit: (id, data) => axios.put(`${API}/units/${id}`, data),
   deleteUnit: (id) => axios.delete(`${API}/units/${id}`),
   // Item Categories
-  getItemCategories: () => axios.get(`${API}/item-categories`),
+  toggleItemCategory: (id) => axios.patch(`${API}/item-categories/${id}/status`),
   createItemCategory: (data) => axios.post(`${API}/item-categories`, data),
   updateItemCategory: (id, data) => axios.put(`${API}/item-categories/${id}`, data),
   // Expense Categories
@@ -51,14 +53,6 @@ const mastersAPI = {
   // Departments
   getDepartments: () => axios.get(`${API}/departments`),
   createDepartment: (data) => axios.post(`${API}/departments`, data),
-  // Item-Unit Mappings
-  getItemUnitMappings: (itemId) => axios.get(`${API}/item-unit-mappings`, { params: { item_id: itemId } }),
-  createItemUnitMapping: (data) => axios.post(`${API}/item-unit-mappings`, data),
-  deleteItemUnitMapping: (id) => axios.delete(`${API}/item-unit-mappings/${id}`),
-  // Item-Supplier Mappings
-  getItemSupplierMappings: (itemId, supplierId) => axios.get(`${API}/item-supplier-mappings`, { params: { item_id: itemId, supplier_id: supplierId } }),
-  createItemSupplierMapping: (data) => axios.post(`${API}/item-supplier-mappings`, data),
-  updateItemSupplierMapping: (id, data) => axios.put(`${API}/item-supplier-mappings/${id}`, data),
   // Site-Party Mappings
   getSitePartyMappings: (siteId, partyId) => axios.get(`${API}/site-party-mappings`, { params: { site_id: siteId, party_id: partyId } }),
   createSitePartyMapping: (data) => axios.post(`${API}/site-party-mappings`, data),
@@ -68,12 +62,12 @@ const mastersAPI = {
   createRateContract: (data) => axios.post(`${API}/rate-contracts`, data),
 };
 
-const UNIT_TYPES = ['weight', 'volume', 'count', 'length', 'area', 'time', 'lumpsum'];
+const UNIT_TYPES = ['weight', 'volume', 'count', 'length', 'area', 'time', 'pack', 'lumpsum', 'other'];
 const VEHICLE_TYPES = ['truck', 'tipper', 'jcb', 'mixer', 'crane', 'dumper', 'car', 'bike', 'auto'];
 const EQUIPMENT_TYPES = ['heavy', 'light', 'tools'];
 const OWNER_TYPES = ['own', 'hired'];
 
-// Units Tab Component
+// Units Tab Component: a unit always says which item categories it belongs to
 const UnitsTab = ({ hasPermission }) => {
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +76,9 @@ const UnitsTab = ({ hasPermission }) => {
   const [editItem, setEditItem] = useState(null);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
-  const [form, setForm] = useState({ name: '', symbol: '', unit_type: 'count', conversion_factor: 1.0 });
+  const { categories } = useItemCategories(true);
+  const emptyForm = { name: '', symbol: '', unit_type: 'count', conversion_factor: 1, base_unit_id: '', item_category_ids: [] };
+  const [form, setForm] = useState(emptyForm);
 
   const loadUnits = useCallback(async () => {
     setLoading(true);
@@ -97,25 +93,29 @@ const UnitsTab = ({ hasPermission }) => {
 
   const openCreate = () => {
     setEditItem(null);
-    setForm({ name: '', symbol: '', unit_type: 'count', conversion_factor: 1.0 });
+    setForm(emptyForm);
     setDialogOpen(true);
   };
 
   const openEdit = (item) => {
     setEditItem(item);
-    setForm({ name: item.name, symbol: item.symbol, unit_type: item.unit_type, conversion_factor: item.conversion_factor });
+    setForm({ name: item.name, symbol: item.symbol, unit_type: item.unit_type, conversion_factor: item.conversion_factor || 1,
+      base_unit_id: item.base_unit_id || '', item_category_ids: item.item_category_ids || [] });
     setDialogOpen(true);
   };
 
   const handleSave = async () => {
     if (!form.name || !form.symbol) { toast.error('Name and Symbol are required'); return; }
+    if (!form.item_category_ids.length) { toast.error('Kam se kam ek item category chuniye'); return; }
+    if (form.base_unit_id && !(Number(form.conversion_factor) > 0)) { toast.error('Conversion zero se bada hona chahiye'); return; }
     setSaving(true);
     try {
+      const payload = { ...form, base_unit_id: form.base_unit_id || null, conversion_factor: form.base_unit_id ? Number(form.conversion_factor) : 1 };
       if (editItem) {
-        await mastersAPI.updateUnit(editItem.id, form);
+        await mastersAPI.updateUnit(editItem.id, payload);
         toast.success('Unit updated');
       } else {
-        await mastersAPI.createUnit(form);
+        await mastersAPI.createUnit(payload);
         toast.success('Unit created');
       }
       setDialogOpen(false);
@@ -125,6 +125,8 @@ const UnitsTab = ({ hasPermission }) => {
   };
 
   const filtered = units.filter(u => !search || u.name.toLowerCase().includes(search.toLowerCase()) || u.symbol.toLowerCase().includes(search.toLowerCase()));
+  const baseChoices = units.filter(u => u.unit_type === form.unit_type && !u.base_unit_id && u.id !== editItem?.id);
+  const baseSymbol = units.find(u => u.id === form.base_unit_id)?.symbol;
 
   return (
     <div className="space-y-4">
@@ -152,16 +154,20 @@ const UnitsTab = ({ hasPermission }) => {
       {loading ? (
         <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12"><Scale className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No units found</p></div>
+        <div className="text-center py-12" data-testid="units-empty"><Scale className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No units yet. Pehle Item Category banaiye, phir unit jodiye.</p></div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {filtered.map(unit => (
             <div key={unit.id} className="bg-white rounded-lg border p-3 hover:shadow-md transition-shadow" data-testid={`unit-card-${unit.id}`}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-bold text-lg text-sky-600">{unit.symbol}</span>
-                  <p className="text-sm text-slate-600">{unit.name}</p>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-500 capitalize">{unit.unit_type}</span>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-1.5">
+                  <p><span className="font-bold text-lg text-sky-600">{unit.symbol}</span><span className="ml-2 text-sm text-slate-600">{unit.name}</span></p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-500 capitalize">{unit.unit_type}</span>
+                    {unit.base_unit_symbol && <span className="text-xs font-medium text-slate-700" data-testid={`unit-conversion-${unit.id}`}>1 {unit.symbol} = {unit.conversion_factor} {unit.base_unit_symbol}</span>}
+                  </div>
+                  <CategoryNames ids={unit.item_category_ids} categories={categories} testId={`unit-categories-${unit.id}`} />
+                  {!unit.item_category_ids?.length && <p className="text-xs font-medium text-amber-700">Koi category nahi lagi</p>}
                 </div>
                 {hasPermission('masters.unit.edit') && (
                   <Button data-access-action="edit" data-testid={`edit-unit-${unit.id}`} aria-label="Edit unit" size="icon" variant="ghost" onClick={() => openEdit(unit)}><Edit className="w-4 h-4" /></Button>
@@ -176,17 +182,36 @@ const UnitsTab = ({ hasPermission }) => {
           <DialogHeader><DialogTitle>{editItem ? 'Edit Unit' : 'New Unit'}</DialogTitle></DialogHeader>
           {editItem && <GlobalHistoryButton module="units" recordId={editItem.id} testId="unit-edit-history" />}
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Kin item categories mein? *</Label>
+              <CategoryChips categories={categories} value={form.item_category_ids} onChange={(ids) => setForm({ ...form, item_category_ids: ids })} testId="unit-categories" />
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Kilogram" data-testid="unit-name" /></div>
               <div className="space-y-2"><Label>Symbol *</Label><Input value={form.symbol} onChange={(e) => setForm({ ...form, symbol: e.target.value })} placeholder="Kg" data-testid="unit-symbol" /></div>
-              <div className="space-y-2">
+              <div className="col-span-2 space-y-2">
                 <Label>Type</Label>
-                <Select value={form.unit_type} onValueChange={(v) => setForm({ ...form, unit_type: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                <Select value={form.unit_type} onValueChange={(v) => setForm({ ...form, unit_type: v, base_unit_id: '' })}>
+                  <SelectTrigger data-testid="unit-type"><SelectValue /></SelectTrigger>
                   <SelectContent>{UNIT_TYPES.map(t => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2"><Label>Conversion Factor</Label><Input type="number" step="0.001" value={form.conversion_factor} onChange={(e) => setForm({ ...form, conversion_factor: parseFloat(e.target.value) || 1 })} /></div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+              <Label>Pakka hisaab (optional)</Label>
+              <p className="text-xs text-slate-500">Jaise 1 Tonne = 1000 Kg. Aisi units ka stock ek saath judta hai. Pieces ya bag jaisi unit ko khali chhodiye: uska stock alag line mein rahega.</p>
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="font-medium text-slate-700">1 {form.symbol || 'unit'} =</span>
+                <Input type="number" step="0.0001" min="0" className="w-28" disabled={!form.base_unit_id} value={form.conversion_factor} onChange={(e) => setForm({ ...form, conversion_factor: e.target.value })} data-testid="unit-conversion-factor" />
+                <Select value={form.base_unit_id || 'none'} onValueChange={(v) => setForm({ ...form, base_unit_id: v === 'none' ? '' : v })}>
+                  <SelectTrigger className="w-44" data-testid="unit-base"><SelectValue placeholder="Base unit" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Koi base nahi</SelectItem>
+                    {baseChoices.map(u => <SelectItem key={u.id} value={u.id}>{u.symbol} - {u.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                {baseSymbol && <span className="text-xs text-slate-500">Stock {baseSymbol} mein rahega</span>}
+              </div>
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-2">
@@ -200,35 +225,23 @@ const UnitsTab = ({ hasPermission }) => {
   );
 };
 
-// Item Categories Tab Component
+// Item Categories Tab Component: the first master. Material keeps stock, Service does not.
 const ItemCategoriesTab = ({ hasPermission }) => {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { categories, loading, reload: loadCategories } = useItemCategories(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editItem, setEditItem] = useState(null);
-  const [form, setForm] = useState({ name: '', code: '', description: '' });
-
-  const loadCategories = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await mastersAPI.getItemCategories();
-      setCategories(res.data.categories || []);
-    } catch { toast.error('Failed to load categories'); }
-    finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => { loadCategories(); }, [loadCategories]);
+  const [form, setForm] = useState({ name: '', code: '', description: '', kind: 'material' });
 
   const openCreate = () => {
     setEditItem(null);
-    setForm({ name: '', code: '', description: '' });
+    setForm({ name: '', code: '', description: '', kind: 'material' });
     setDialogOpen(true);
   };
 
   const openEdit = (item) => {
     setEditItem(item);
-    setForm({ name: item.name, code: item.code || '', description: item.description || '' });
+    setForm({ name: item.name, code: item.code || '', description: item.description || '', kind: item.kind || 'material' });
     setDialogOpen(true);
   };
 
@@ -249,10 +262,20 @@ const ItemCategoriesTab = ({ hasPermission }) => {
     finally { setSaving(false); }
   };
 
+  const toggleStatus = async (cat) => {
+    try {
+      const res = await mastersAPI.toggleItemCategory(cat.id);
+      if (res.data.warning) toast.warning(res.data.warning); else toast.success(res.data.status === 'active' ? 'Category activated' : 'Category deactivated');
+      loadCategories();
+    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to change status'); }
+  };
+
+  const kindLocked = Boolean(editItem?.counts?.items);
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">{categories.length} categories</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-slate-500" data-testid="item-category-count">{categories.filter(c => c.status === 'active').length} active · {categories.length} total</p>
         {hasPermission('masters.item_category.create') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-item-category-btn">
             <Plus className="w-4 h-4 mr-1" />Add Category
@@ -263,17 +286,26 @@ const ItemCategoriesTab = ({ hasPermission }) => {
       {loading ? (
         <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
       ) : categories.length === 0 ? (
-        <div className="text-center py-12"><Folder className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-500">No categories found</p></div>
+        <div className="text-center py-12" data-testid="item-categories-empty"><Folder className="w-12 h-12 mx-auto text-slate-300 mb-2" /><p className="text-slate-600 font-medium">Yahan se shuru kijiye</p><p className="text-sm text-slate-500">Pehle item category banaiye (jaise Iron, Cement, Labour Work). Unit, item aur party isi se judte hain.</p></div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {categories.map(cat => (
-            <div key={cat.id} className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg border border-amber-200 p-3 hover:shadow-md transition-shadow" onClick={() => hasPermission('masters.item_category.edit') && openEdit(cat)} data-testid={`category-card-${cat.id}`}>
-              <div className="flex items-center gap-2">
-                <Package className="w-5 h-5 text-amber-500" />
-                <div>
-                  <p className="font-medium text-slate-800">{cat.name}</p>
-                  {cat.code && <p className="text-xs text-slate-500">{cat.code}</p>}
+            <div key={cat.id} className={`rounded-xl border p-4 transition-shadow hover:shadow-md ${cat.status === 'active' ? 'bg-white border-slate-200' : 'bg-slate-50 border-dashed border-slate-300'}`} data-testid={`category-card-${cat.id}`}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-1.5">
+                  <p className={`font-semibold truncate ${cat.status === 'active' ? 'text-slate-900' : 'text-slate-500'}`}>{cat.name}{cat.code && <span className="ml-2 text-xs font-normal text-slate-500">{cat.code}</span>}</p>
+                  <KindBadge kind={cat.kind} />
+                  <p className="text-xs text-slate-600" data-testid={`category-counts-${cat.id}`}>{cat.counts?.items || 0} items · {cat.counts?.units || 0} units · {cat.counts?.parties || 0} parties</p>
                 </div>
+                {hasPermission('masters.item_category.edit') && (
+                  <Button data-testid={`edit-item-category-${cat.id}`} aria-label="Edit item category" size="icon" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>
+                )}
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                <span className={`text-xs font-semibold ${cat.status === 'active' ? 'text-emerald-700' : 'text-slate-500'}`} data-testid={`category-status-${cat.id}`}>{cat.status === 'active' ? 'Active' : 'Inactive'}</span>
+                {hasPermission('masters.item_category.edit') && (
+                  <Switch checked={cat.status === 'active'} onCheckedChange={() => toggleStatus(cat)} aria-label="Category active" data-testid={`toggle-item-category-${cat.id}`} />
+                )}
               </div>
             </div>
           ))}
@@ -285,6 +317,20 @@ const ItemCategoriesTab = ({ hasPermission }) => {
           {editItem && <GlobalHistoryButton module="item_categories" recordId={editItem.id} testId="item-category-history" />}
           <div className="space-y-4">
             <div className="space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Category name" data-testid="category-name" /></div>
+            <div className="space-y-2">
+              <Label>Type *</Label>
+              <div className="grid grid-cols-2 gap-2">
+                {[['material', 'Material', 'Stock banta hai'], ['service', 'Service', 'Stock nahi banta']].map(([value, label, hint]) => (
+                  <button type="button" key={value} disabled={kindLocked} aria-pressed={form.kind === value} data-testid={`category-kind-${value}`}
+                    onClick={() => setForm({ ...form, kind: value })}
+                    className={`rounded-xl border px-3 py-2.5 text-left transition-colors duration-150 disabled:opacity-60 ${form.kind === value ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'}`}>
+                    <span className="block text-sm font-semibold">{label}</span>
+                    <span className="block text-xs opacity-80">{hint}</span>
+                  </button>
+                ))}
+              </div>
+              {kindLocked && <p className="text-xs text-amber-700">Is category mein items hain, isliye type badal nahi sakte.</p>}
+            </div>
             <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="CEM" data-testid="category-code" /></div>
             <div className="space-y-2"><Label>Description</Label><Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Optional" /></div>
           </div>
@@ -814,8 +860,8 @@ const HSNCodesTab = ({ hasPermission }) => {
 // Main Masters Page Component
 const MastersPage = () => {
   const { hasPermission } = useAuth();
-  const [activeTab, setActiveTab] = useState('units');
-  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['expense-categories','expense_category','Expense Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
+  const [activeTab, setActiveTab] = useState('item-categories');
+  const tabs = [['item-categories','item_category','Item Categories',Folder],['units','unit','Units',Scale],['expense-categories','expense_category','Expense Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
   const allowedTabs = tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`));
   const visibleTab = allowedTabs.some(([value]) => value === activeTab) ? activeTab : allowedTabs[0]?.[0];
 
@@ -832,7 +878,7 @@ const MastersPage = () => {
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="masters-title">Data Masters</h1>
                 {hasPermission('masters.opening_balance.view') && <Link to="/settings/opening-balances" data-testid="masters-opening-balances-link" className="text-sm font-semibold text-teal-700 underline">Opening Balances →</Link>}
-                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Manage all master data for smart selections</p>
+                <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Item Category → Unit → Item → Party: ek hi database, har jagah</p>
               </div>
             </div>
           </div>

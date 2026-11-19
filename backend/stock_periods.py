@@ -10,7 +10,7 @@ IN_TYPES = ["grn_receive", "transfer_in", "adjustment_plus", "opening_stock", "r
 OUT_TYPES = ["consumption", "transfer_out", "adjustment_minus", "return_out", "issue"]
 
 
-async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id):
+async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id, unit=None):
     validate_period(from_date, to_date)
     item = await db.items.find_one({"id": item_id, "company_id": user["company_id"]}, {"_id": 0})
     if not item:
@@ -18,7 +18,16 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
     scope = {"company_id": user["company_id"], **site_scope(user, site_id)}
     match_item = {"$or": [{"items.item_id": item_id},
         {"items.item_id": {"$in": [None, ""]}, "items.item_name": item["name"]}]}
-    base = {**scope, "$or": match_item["$or"]}
+    # One material may be stocked in more than one unit (kg and pieces): quantities of different units are never added.
+    units = sorted({u for u in [row["_id"] for row in await db.stock_transactions.aggregate([
+        {"$match": {**scope, "$or": match_item["$or"]}}, {"$unwind": "$items"}, {"$match": match_item},
+        {"$group": {"_id": "$items.unit"}}], maxTimeMS=10000).to_list(200)] if u})
+    if unit and unit not in units:
+        raise HTTPException(400, "This material has no movements in the chosen unit")
+    unit = unit or (units[0] if len(units) > 1 else None)
+    if unit:
+        match_item = {"$and": [match_item, {"items.unit": unit}]}
+    base = {**scope, **match_item}
     period = dict(base)
     if from_date: period["txn_date"] = {"$gte": from_date}
     if to_date: period.setdefault("txn_date", {})["$lte"] = to_date
@@ -59,6 +68,8 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
         for line in doc.get("items", []):
             if not (line.get("item_id") == item_id or (not line.get("item_id") and line.get("item_name") == item["name"])):
                 continue
+            if unit and line.get("unit") != unit:
+                continue
             qty = line.get("quantity", 0)
             inbound, outbound = (qty if doc["txn_type"] in IN_TYPES else 0), (qty if doc["txn_type"] in OUT_TYPES else 0)
             running += inbound - outbound
@@ -73,9 +84,10 @@ async def stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, lim
                 "source_challan_id": doc.get("source_challan_id"), "source_bill_id": doc.get("source_bill_id"),
                 "source_consumption_id": doc.get("source_consumption_id"), "transfer_id": doc.get("transfer_id")})
     current = await db.inventory_stock.aggregate([
-        {"$match": {**scope, "item_id": item_id}}, {"$group": {"_id": None, "quantity": {"$sum": "$quantity"}}},
+        {"$match": {**scope, "item_id": item_id, **({"unit": unit} if unit else {})}}, {"$group": {"_id": None, "quantity": {"$sum": "$quantity"}}},
     ]).to_list(1)
-    return {"item": {"id": item_id, "name": item["name"], "unit": item.get("unit", "nos"),
+    return {"units": units, "unit": unit or (units[0] if units else None),
+        "item": {"id": item_id, "name": item["name"], "unit": unit or (units[0] if units else None) or item.get("unit") or "nos",
                      "total_stock": current[0]["quantity"] if current else 0},
         "ledger": entries, "opening_qty": round(opening, 4), "page_opening_qty": round(page_opening, 4),
         "closing_qty": round(opening + movement["in"] - movement["out"], 4),

@@ -55,14 +55,16 @@ class PartyRequest(BaseModel):
     opening_balance_type: str = "cr"
     assigned_site_id: Optional[str] = None
     security_deposit_amount: float = 0.0
+    item_category_ids: Optional[list[str]] = None
 
 
 class ItemRequest(BaseModel):
     name: str
     code: Optional[str] = None
-    unit: str
+    unit: Optional[str] = None
     hsn_code: Optional[str] = None
     category: Optional[str] = None
+    category_id: Optional[str] = None
     description: Optional[str] = None
 
 
@@ -496,12 +498,37 @@ async def create_party(
     }
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
         party["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
+    from item_identity import category_links
+    party["item_category_ids"] = await category_links(user["company_id"], request.item_category_ids)
     await db.parties.insert_one(party)
     await create_audit_log(
         user["company_id"], "party", party["id"], "create",
         user["id"], user["name"], after_data=party,
     )
     return {"message": "Party created", "party": serialize_doc(party)}
+
+
+class PartyCategoriesRequest(BaseModel):
+    item_category_ids: list[str]
+
+
+@router.patch("/parties/{party_id}/item-categories")
+async def set_party_item_categories(
+    party_id: str,
+    request: PartyCategoriesRequest,
+    user: dict = Depends(require_permission("master_party")),
+):
+    """Attach item categories to a party: this alone decides which items its challans and bills may carry."""
+    from item_identity import category_links
+    before = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before:
+        raise HTTPException(status_code=404, detail="Party not found")
+    ids = await category_links(user["company_id"], request.item_category_ids, before.get("item_category_ids") or [])
+    changes = {"item_category_ids": ids, "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.parties.update_one({"id": party_id, "company_id": user["company_id"]}, {"$set": changes})
+    await create_audit_log(user["company_id"], "party", party_id, "update", user["id"], user["name"],
+                           {"item_category_ids": before.get("item_category_ids") or []}, {"item_category_ids": ids})
+    return {"message": "Item categories updated", "item_category_ids": ids}
 
 
 @router.put("/parties/{party_id}")
@@ -550,6 +577,10 @@ async def update_party(
     }
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
         update_data["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
+    if request.item_category_ids is not None:
+        from item_identity import category_links
+        update_data["item_category_ids"] = await category_links(
+            user["company_id"], request.item_category_ids, before.get("item_category_ids") or [])
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     await create_audit_log(
         user["company_id"], "party", party_id, "update",
@@ -610,6 +641,7 @@ async def get_staff_salary_site(
 async def get_items(
     request: Request,
     category: Optional[str] = None,
+    category_id: Optional[str] = None,
     search: Optional[str] = None,
     limit: int = 50,
     cursor: Optional[str] = None,
@@ -637,6 +669,9 @@ async def get_items(
     filters = {"company_id": user["company_id"]}
     if category:
         filters["category"] = category
+    if category_id:  # one id, several comma-separated ids, or "none" for items still without a category
+        wanted = [c.strip() for c in category_id.split(",") if c.strip()]
+        filters["category_id"] = None if wanted == ["none"] else {"$in": wanted}
     if search:
         filters["name_lower"] = {"$regex": re.escape(search.lower().strip()), "$options": "i"}
 
@@ -678,22 +713,11 @@ async def create_item(
     if flag_enabled("FF_VALIDATE_UNIQUENESS_V1") and request.code:
         from validators import check_unique_code
         await check_unique_code("items", user["company_id"], request.code)
-    if flag_enabled("FF_VALIDATE_MASTER_FK_V1"):
-        from validators import validate_unit_exists
-        await validate_unit_exists(user["company_id"], request.unit)
-    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.category:
-        from validators import validate_item_category_exists
-        await validate_item_category_exists(user["company_id"], request.category)
+    from item_identity import item_fields
     item = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
-        "name": request.name,
-        "name_lower": request.name.lower().strip(),
-        "code": request.code,
-        "unit": request.unit,
-        "hsn_code": request.hsn_code,
-        "category": request.category,
-        "description": request.description,
+        **await item_fields(user["company_id"], request),
         "status": "active",
         "created_by": user["id"],
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -718,14 +742,12 @@ async def update_item(
     )
     if not before:
         raise HTTPException(status_code=404, detail="Item not found")
+    if flag_enabled("FF_VALIDATE_UNIQUENESS_V1") and request.code and request.code != before.get("code"):
+        from validators import check_unique_code
+        await check_unique_code("items", user["company_id"], request.code, exclude_id=item_id)
+    from item_identity import item_fields
     update_data = {
-        "name": request.name,
-        "name_lower": request.name.lower().strip(),
-        "code": request.code,
-        "unit": request.unit,
-        "hsn_code": request.hsn_code,
-        "category": request.category,
-        "description": request.description,
+        **await item_fields(user["company_id"], request, before),
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.items.update_one({"id": item_id}, {"$set": update_data})

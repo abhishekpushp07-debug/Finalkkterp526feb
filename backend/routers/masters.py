@@ -10,6 +10,8 @@ import uuid
 import re
 
 from deps import db, get_current_user, require_permission, serialize_doc, create_audit_log
+from item_identity import (unit_fields, category_fields, category_counts, party_categories, describe_items,
+                           last_purchase, units_by_category, unit_choice)
 
 router = APIRouter(prefix="/api/masters", tags=["Masters"])
 
@@ -21,27 +23,15 @@ class UnitRequest(BaseModel):
     unit_type: str  # weight, volume, count, length, area
     conversion_factor: float = 1.0
     base_unit_id: Optional[str] = None
+    item_category_ids: Optional[List[str]] = None
+    status: Optional[str] = None
 
 class ItemCategoryRequest(BaseModel):
     name: str
     code: Optional[str] = None
     parent_id: Optional[str] = None
     description: Optional[str] = None
-
-class ItemUnitMappingRequest(BaseModel):
-    item_id: str
-    unit_id: str
-    is_primary: bool = False
-    conversion_factor: float = 1.0
-
-class ItemSupplierMappingRequest(BaseModel):
-    item_id: str
-    supplier_party_id: str
-    unit_id: Optional[str] = None
-    last_rate: float = 0.0
-    min_order_qty: float = 0.0
-    lead_time_days: int = 0
-    is_preferred: bool = False
+    kind: Optional[str] = None  # material (keeps stock) | service (no stock)
 
 class RateContractRequest(BaseModel):
     supplier_party_id: str
@@ -114,77 +104,57 @@ class DepartmentRequest(BaseModel):
 async def get_units(
     unit_type: Optional[str] = None,
     search: Optional[str] = None,
+    category_id: Optional[str] = None,
+    include_inactive: bool = False,
     user: dict = Depends(get_current_user)
 ):
-    """Get all units. FIX H021: DB-level search instead of in-memory."""
-    query = {"company_id": user["company_id"], "status": "active"}
+    """Units of the company; each carries the item categories it belongs to."""
+    query = {"company_id": user["company_id"]}
+    if not include_inactive:
+        query["status"] = "active"
     if unit_type:
         query["unit_type"] = unit_type
-    # FIX H021: DB-level search
+    if category_id:
+        query["item_category_ids"] = category_id
     if search:
         escaped = re.escape(search)
         query["$or"] = [
             {"name": {"$regex": escaped, "$options": "i"}},
             {"symbol": {"$regex": escaped, "$options": "i"}}
         ]
-    units = await db.units.find(query, {"_id": 0}).to_list(500)
-    # FIX C014: Enrich with base_unit name
+    units = await db.units.find(query, {"_id": 0}).sort("name", 1).to_list(500)
     base_ids = {u.get("base_unit_id") for u in units if u.get("base_unit_id")}
-    if base_ids:
-        base_map = {b["id"]: b["name"] for b in await db.units.find({"id": {"$in": list(base_ids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(100)}
-        for u in units:
-            if u.get("base_unit_id"):
-                u["base_unit_name"] = base_map.get(u["base_unit_id"])
+    base_map = {b["id"]: b for b in await db.units.find({"id": {"$in": list(base_ids)}}, {"_id": 0, "id": 1, "name": 1, "symbol": 1}).to_list(500)} if base_ids else {}
+    for u in units:
+        u.setdefault("item_category_ids", [])
+        base = base_map.get(u.get("base_unit_id"))
+        if base:
+            u["base_unit_name"], u["base_unit_symbol"] = base["name"], base["symbol"]
     return {"units": units}
 
 @router.post("/units")
 async def create_unit(request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
-    """Create new unit"""
-    # FIX C022: Validate unit_type
-    from validators import validate_enum_field, VALID_UNIT_TYPES
-    validate_enum_field(request.unit_type, VALID_UNIT_TYPES, "unit_type")
-    # FIX E021: conversion_factor must be > 0
-    if request.conversion_factor <= 0:
-        raise HTTPException(400, "conversion_factor must be > 0")
-    unit = {
-        "id": str(uuid.uuid4()),
-        "company_id": user["company_id"],
-        "name": request.name,
-        "symbol": request.symbol,
-        "unit_type": request.unit_type,
-        "conversion_factor": request.conversion_factor,
-        "base_unit_id": request.base_unit_id,
-        "status": "active",
-        "created_by": user["id"],
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "updated_at": datetime.now(timezone.utc).isoformat()
-    }
+    """Create a unit; it must say which item categories it belongs to."""
+    now = datetime.now(timezone.utc).isoformat()
+    unit = {"id": str(uuid.uuid4()), "company_id": user["company_id"],
+            **await unit_fields(user["company_id"], request), "status": "active",
+            "created_by": user["id"], "created_at": now, "updated_at": now}
     await db.units.insert_one(unit)
-    # FIX I010: Audit trail for unit creation
     await create_audit_log(user["company_id"], "unit", unit["id"], "create", user["id"], user["name"], after_data=unit)
     return {"message": "Unit created", "unit": {k: v for k, v in unit.items() if k != "_id"}}
 
 @router.put("/units/{unit_id}")
 async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
-    """Update unit"""
-    from validators import validate_enum_field, VALID_UNIT_TYPES
-    validate_enum_field(request.unit_type, VALID_UNIT_TYPES, "unit_type")
-    if request.conversion_factor <= 0:
-        raise HTTPException(400, "conversion_factor must be > 0")
-    result = await db.units.update_one(
-        {"id": unit_id, "company_id": user["company_id"]},
-        {"$set": {
-            "name": request.name,
-            "symbol": request.symbol,
-            "unit_type": request.unit_type,
-            "conversion_factor": request.conversion_factor,
-            "base_unit_id": request.base_unit_id,
-            "updated_at": datetime.now(timezone.utc).isoformat()
-        }}
-    )
-    if result.modified_count == 0:
+    """Update a unit; status 'active'/'inactive' switches it on or off."""
+    before = await db.units.find_one({"id": unit_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before:
         raise HTTPException(status_code=404, detail="Unit not found")
-    return {"message": "Unit updated"}
+    changes = {**await unit_fields(user["company_id"], request, before), "updated_at": datetime.now(timezone.utc).isoformat()}
+    if request.status in ("active", "inactive"):
+        changes["status"] = request.status
+    await db.units.update_one({"id": unit_id, "company_id": user["company_id"]}, {"$set": changes})
+    await create_audit_log(user["company_id"], "unit", unit_id, "update", user["id"], user["name"], before, {**before, **changes})
+    return {"message": "Unit updated", "unit": {**before, **changes}}
 
 @router.delete("/units/{unit_id}")
 async def delete_unit(unit_id: str, user: dict = Depends(require_permission("master_item"))):
@@ -193,7 +163,7 @@ async def delete_unit(unit_id: str, user: dict = Depends(require_permission("mas
         {"id": unit_id, "company_id": user["company_id"]},
         {"$set": {"status": "inactive", "updated_at": datetime.now(timezone.utc).isoformat()}}
     )
-    if result.modified_count == 0:
+    if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="Unit not found")
     return {"message": "Unit deleted"}
 
@@ -203,15 +173,23 @@ async def delete_unit(unit_id: str, user: dict = Depends(require_permission("mas
 async def get_item_categories(
     parent_id: Optional[str] = None,
     tree: bool = False,
+    include_inactive: bool = False,
+    with_counts: bool = False,
     user: dict = Depends(get_current_user)
 ):
-    """Get item categories. FIX C015: Support hierarchy tree building."""
-    query = {"company_id": user["company_id"], "status": "active"}
+    """Item categories: the single list used by items, units, parties and entry forms."""
+    query = {"company_id": user["company_id"]}
+    if not include_inactive:
+        query["status"] = "active"
     if parent_id and not tree:
         query["parent_id"] = parent_id
-    
-    categories = await db.item_categories.find(query, {"_id": 0}).to_list(500)
-    # FIX C015: Build tree structure if requested
+
+    categories = await db.item_categories.find(query, {"_id": 0}).sort("name", 1).to_list(500)
+    counts = await category_counts(user["company_id"]) if with_counts else {}
+    for c in categories:
+        c.setdefault("kind", "material")
+        if with_counts:
+            c["counts"] = counts.get(c["id"], {"items": 0, "units": 0, "parties": 0})
     if tree:
         cat_map = {c["id"]: {**c, "children": []} for c in categories}
         roots = []
@@ -226,228 +204,77 @@ async def get_item_categories(
 
 @router.post("/item-categories")
 async def create_item_category(request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
-    """Create item category"""
-    category = {
-        "id": str(uuid.uuid4()),
-        "company_id": user["company_id"],
-        "name": request.name,
-        "code": request.code,
-        "parent_id": request.parent_id,
-        "description": request.description,
-        "status": "active",
-        "created_by": user["id"],
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "updated_at": datetime.now(timezone.utc).isoformat()
-    }
+    """Create item category (material = keeps stock, service = no stock)."""
+    now = datetime.now(timezone.utc).isoformat()
+    category = {"id": str(uuid.uuid4()), "company_id": user["company_id"],
+                **await category_fields(user["company_id"], request), "status": "active",
+                "created_by": user["id"], "created_at": now, "updated_at": now}
     await db.item_categories.insert_one(category)
-    # FIX I010: Audit trail for category creation
     await create_audit_log(user["company_id"], "item_category", category["id"], "create", user["id"], user["name"], after_data=category)
     return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
 
 @router.put("/item-categories/{category_id}")
 async def update_item_category(category_id: str, request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
-    """Update item category"""
-    result = await db.item_categories.update_one(
-        {"id": category_id, "company_id": user["company_id"]},
-        {"$set": {
-            "name": request.name,
-            "code": request.code,
-            "parent_id": request.parent_id,
-            "description": request.description,
-            "updated_at": datetime.now(timezone.utc).isoformat()
-        }}
-    )
-    if result.modified_count == 0:
+    """Update item category; a new name follows through to its items."""
+    before = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before:
         raise HTTPException(status_code=404, detail="Category not found")
-    return {"message": "Category updated"}
+    changes = {**await category_fields(user["company_id"], request, before), "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.item_categories.update_one({"id": category_id, "company_id": user["company_id"]}, {"$set": changes})
+    if changes["name"] != before.get("name"):
+        await db.items.update_many({"company_id": user["company_id"], "category_id": category_id}, {"$set": {"category": changes["name"]}})
+    await create_audit_log(user["company_id"], "item_category", category_id, "update", user["id"], user["name"], before, {**before, **changes})
+    return {"message": "Category updated", "category": {**before, **changes}}
 
-# FIX F007: Item category lifecycle management
 @router.patch("/item-categories/{category_id}/status")
 async def toggle_item_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
     cat = await db.item_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
     if not cat:
         raise HTTPException(404, "Item category not found")
     new_status = "inactive" if cat.get("status") == "active" else "active"
-    # Check if any items use this category before deactivating
+    await db.item_categories.update_one({"id": category_id, "company_id": user["company_id"]},
+                                        {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "item_category", category_id, "status_change", user["id"], user["name"],
+                           {"status": cat.get("status")}, {"status": new_status})
+    result = {"message": f"Category status changed to {new_status}", "status": new_status}
     if new_status == "inactive":
-        item_count = await db.items.count_documents({"company_id": user["company_id"], "category": cat.get("name"), "status": "active"})
-        if item_count > 0:
-            return {"message": f"Warning: {item_count} active items use this category. Category deactivated.", "status": new_status, "warning": f"{item_count} items affected"}
-    await db.item_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
-    return {"message": f"Category status changed to {new_status}", "status": new_status}
+        item_count = await db.items.count_documents({"company_id": user["company_id"], "category_id": category_id, "status": {"$ne": "inactive"}})
+        if item_count:
+            result["warning"] = f"{item_count} items of this category will not show in new entries until it is activated again"
+    return result
 
-# ==================== Item-Unit Mapping Routes ====================
+# ==================== Retired Item Mapping Routes ====================
+# Item-unit and item-supplier mappings were replaced by item categories (owner decision 2026-11-19).
+
+MAPPINGS_RETIRED = "Mappings are retired: units and parties are linked through item categories now"
 
 @router.get("/item-unit-mappings")
-async def get_item_unit_mappings(
-    item_id: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    """Get item-unit mappings"""
-    query = {"company_id": user["company_id"], "status": "active"}
-    if item_id:
-        query["item_id"] = item_id
-    
-    mappings = await db.item_unit_mappings.find(query, {"_id": 0}).to_list(1000)
-    
-    # Enrich with names (bulk prefetch)
-    _iids = {m.get("item_id") for m in mappings if m.get("item_id")}
-    _uids = {m.get("unit_id") for m in mappings if m.get("unit_id")}
-    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _iids else {}
-    _um = {u["id"]: u for u in await db.units.find({"id": {"$in": list(_uids)}}, {"_id": 0, "id": 1, "name": 1, "symbol": 1}).to_list(500)} if _uids else {}
-    for m in mappings:
-        m["item_name"] = _im.get(m.get("item_id"))
-        _u = _um.get(m.get("unit_id"))
-        m["unit_name"] = _u["name"] if _u else None
-        m["unit_symbol"] = _u["symbol"] if _u else None
-    
-    return {"mappings": mappings}
+async def get_item_unit_mappings(user: dict = Depends(get_current_user)):
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
 @router.post("/item-unit-mappings")
-async def create_item_unit_mapping(request: ItemUnitMappingRequest, user: dict = Depends(require_permission("master_item"))):
-    """Create item-unit mapping"""
-    # FIX E021, E022, E039: Validate conversion_factor > 0 (zero causes division errors)
-    if request.conversion_factor <= 0:
-        raise HTTPException(400, "conversion_factor must be greater than 0")
-    # Check if mapping exists
-    existing = await db.item_unit_mappings.find_one({
-        "company_id": user["company_id"],
-        "item_id": request.item_id,
-        "unit_id": request.unit_id,
-        "status": "active"
-    })
-    if existing:
-        raise HTTPException(status_code=400, detail="Mapping already exists")
-    
-    # If primary, unset other primaries for this item
-    if request.is_primary:
-        await db.item_unit_mappings.update_many(
-            {"company_id": user["company_id"], "item_id": request.item_id},
-            {"$set": {"is_primary": False}}
-        )
-    
-    mapping = {
-        "id": str(uuid.uuid4()),
-        "company_id": user["company_id"],
-        "item_id": request.item_id,
-        "unit_id": request.unit_id,
-        "is_primary": request.is_primary,
-        "conversion_factor": request.conversion_factor,
-        "status": "active",
-        "created_by": user["id"],
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
-    # FIX E045: Auto-set primary if no primary exists for this item
-    if not request.is_primary:
-        existing_primary = await db.item_unit_mappings.find_one(
-            {"company_id": user["company_id"], "item_id": request.item_id, "is_primary": True, "status": "active"},
-            {"_id": 0, "id": 1}
-        )
-        if not existing_primary:
-            mapping["is_primary"] = True
-    await db.item_unit_mappings.insert_one(mapping)
-    return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
+async def create_item_unit_mapping(user: dict = Depends(require_permission("master_item"))):
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
 @router.delete("/item-unit-mappings/{mapping_id}")
 async def delete_item_unit_mapping(mapping_id: str, user: dict = Depends(require_permission("master_item"))):
-    """Delete item-unit mapping"""
-    result = await db.item_unit_mappings.update_one(
-        {"id": mapping_id, "company_id": user["company_id"]},
-        {"$set": {"status": "inactive"}}
-    )
-    if result.modified_count == 0:
-        raise HTTPException(status_code=404, detail="Mapping not found")
-    return {"message": "Mapping deleted"}
-
-# ==================== Item-Supplier Mapping Routes ====================
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
 @router.get("/item-supplier-mappings")
-async def get_item_supplier_mappings(
-    item_id: Optional[str] = None,
-    supplier_id: Optional[str] = None,
-    user: dict = Depends(get_current_user)
-):
-    """Get item-supplier mappings"""
-    query = {"company_id": user["company_id"], "status": "active"}
-    if item_id:
-        query["item_id"] = item_id
-    if supplier_id:
-        query["supplier_party_id"] = supplier_id
-    
-    mappings = await db.item_supplier_mappings.find(query, {"_id": 0}).to_list(1000)
-    
-    # Enrich with names (bulk prefetch)
-    _iids = {m.get("item_id") for m in mappings if m.get("item_id")}
-    _pids = {m.get("supplier_party_id") for m in mappings if m.get("supplier_party_id")}
-    _im = {i["id"]: i["name"] for i in await db.items.find({"id": {"$in": list(_iids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _iids else {}
-    _pm = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if _pids else {}
-    for m in mappings:
-        m["item_name"] = _im.get(m.get("item_id"))
-        m["supplier_name"] = _pm.get(m.get("supplier_party_id"))
-    
-    return {"mappings": mappings}
+async def get_item_supplier_mappings(user: dict = Depends(get_current_user)):
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
 @router.post("/item-supplier-mappings")
-async def create_item_supplier_mapping(request: ItemSupplierMappingRequest, user: dict = Depends(require_permission("master_item"))):
-    """Create item-supplier mapping"""
-    from feature_flags import flag_enabled
-    # FIX A029: Validate supplier_party_id is a valid supplier
-    if flag_enabled("FF_VALIDATE_MASTER_FK_V1"):
-        supplier = await db.parties.find_one(
-            {"id": request.supplier_party_id, "company_id": user["company_id"], "status": "active"},
-            {"_id": 0, "party_type": 1})
-        if not supplier:
-            raise HTTPException(400, f"Supplier party not found: '{request.supplier_party_id}'")
-        if supplier.get("party_type") != "supplier":
-            raise HTTPException(400, f"Party is not a supplier (type: {supplier.get('party_type')})")
-        # FIX A026: Validate item exists
-        item = await db.items.find_one({"id": request.item_id, "company_id": user["company_id"], "status": "active"}, {"_id": 0, "id": 1})
-        if not item:
-            raise HTTPException(400, f"Item not found: '{request.item_id}'")
-    mapping = {
-        "id": str(uuid.uuid4()),
-        "company_id": user["company_id"],
-        "item_id": request.item_id,
-        "supplier_party_id": request.supplier_party_id,
-        "unit_id": request.unit_id,
-        "last_rate": max(0.0, request.last_rate) if request.last_rate else 0.0,
-        "min_order_qty": max(0.0, request.min_order_qty) if request.min_order_qty else 0.0,
-        "lead_time_days": request.lead_time_days,
-        "is_preferred": request.is_preferred,
-        "status": "active",
-        "created_by": user["id"],
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "updated_at": datetime.now(timezone.utc).isoformat()
-    }
-    await db.item_supplier_mappings.insert_one(mapping)
-    return {"message": "Mapping created", "mapping": {k: v for k, v in mapping.items() if k != "_id"}}
+async def create_item_supplier_mapping(user: dict = Depends(require_permission("master_item"))):
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
 @router.put("/item-supplier-mappings/{mapping_id}")
-async def update_item_supplier_mapping(mapping_id: str, request: ItemSupplierMappingRequest, user: dict = Depends(require_permission("master_item"))):
-    """Update item-supplier mapping"""
-    result = await db.item_supplier_mappings.update_one(
-        {"id": mapping_id, "company_id": user["company_id"]},
-        {"$set": {
-            "last_rate": request.last_rate,
-            "min_order_qty": request.min_order_qty,
-            "lead_time_days": request.lead_time_days,
-            "is_preferred": request.is_preferred,
-            "updated_at": datetime.now(timezone.utc).isoformat()
-        }}
-    )
-    if result.modified_count == 0:
-        raise HTTPException(status_code=404, detail="Mapping not found")
-    return {"message": "Mapping updated"}
+async def update_item_supplier_mapping(mapping_id: str, user: dict = Depends(require_permission("master_item"))):
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
-# FIX F025: Item-supplier mapping deactivation
 @router.patch("/item-supplier-mappings/{mapping_id}/status")
 async def toggle_item_supplier_mapping_status(mapping_id: str, user: dict = Depends(require_permission("master_item"))):
-    mapping = await db.item_supplier_mappings.find_one({"id": mapping_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not mapping:
-        raise HTTPException(404, "Item-supplier mapping not found")
-    new_status = "inactive" if mapping.get("status") == "active" else "active"
-    await db.item_supplier_mappings.update_one({"id": mapping_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
-    return {"message": f"Mapping status changed to {new_status}", "status": new_status}
+    raise HTTPException(410, MAPPINGS_RETIRED)
 
 # ==================== Site-Party Mapping Routes ====================
 
@@ -1101,51 +928,44 @@ async def smart_item_search(
     category_id: Optional[str] = None,
     supplier_id: Optional[str] = None,
     site_id: Optional[str] = None,
+    kind: Optional[str] = None,
     limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
     """
-    Smart item search with relevance ranking.
-    Uses MongoDB regex for scalable search. Returns top N when no search query.
+    Items for an entry form. With supplier_id (any party) only the items of that party's
+    item categories are returned; the list opens without typing. kind = material | service.
     """
     cid = user["company_id"]
+    limit = max(1, min(limit, 200))
     base_query = {"company_id": cid, "status": "active"}
-    if category_id:
-        base_query["category"] = category_id
-
-    # If supplier filter, get item IDs this supplier provides
-    supplier_item_ids = None
+    wanted, attached = None, None
     if supplier_id:
-        mappings = await db.item_supplier_mappings.find(
-            {"company_id": cid, "supplier_party_id": supplier_id, "status": "active"},
-            {"_id": 0, "item_id": 1}
-        ).to_list(1000)
-        supplier_item_ids = {m["item_id"] for m in mappings}
-        if supplier_item_ids:
-            base_query["id"] = {"$in": list(supplier_item_ids)}
-        else:
-            return {"items": []}
+        attached = await party_categories(cid, supplier_id)
+        wanted = [c["id"] for c in attached if not kind or c["kind"] == kind]
+        if not wanted:
+            return {"items": [], "party_categories": attached,
+                    "reason": "party_has_no_categories" if not attached else f"party_has_no_{kind}_categories"}
+    elif kind:
+        cats = await db.item_categories.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "kind": 1}).to_list(2000)
+        wanted = [c["id"] for c in cats if c.get("kind", "material") == kind]
+    if category_id:
+        wanted = [c for c in wanted if c == category_id] if wanted is not None else None
+        if wanted is None:
+            base_query["$and"] = [{"$or": [{"category_id": category_id}, {"category": category_id}]}]
+    if wanted is not None:
+        base_query["category_id"] = {"$in": wanted}
 
     search_str = (search or "").strip()
     if not search_str:
-        # No search: return top N sorted by name
-        items = await db.items.find(base_query, {"_id": 0}).sort("name", 1).limit(limit).to_list(limit)
+        items = await db.items.find(base_query, {"_id": 0}).sort("name_lower", 1).limit(limit).to_list(limit)
     else:
-        # MongoDB regex search on name and code
-        import re
-        escaped = re.escape(search_str)
-        # name_lower + case-sensitive prefix = TRUE IXSCAN (B-tree index on name_lower field)
         search_lower = search_str.lower()
-        escaped_lower = re.escape(search_lower)
-        prefix_on_lower = {"$regex": f"^{escaped_lower}"}   # case-sensitive on stored lowercase
         base_query["$or"] = [
-            {"name_lower": prefix_on_lower},                                        # index-covered!
-            {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},    # code fallback
+            {"name_lower": {"$regex": re.escape(search_lower)}},
+            {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},
         ]
         items = await db.items.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
-
-        # Score and rank
-        search_lower = search_str.lower()
         for item in items:
             name_lower = item["name"].lower()
             code_lower = (item.get("code") or "").lower()
@@ -1158,35 +978,13 @@ async def smart_item_search(
         items.sort(key=lambda x: (-x.get("score", 0), x["name"]))
         items = items[:limit]
 
-    # Enrich with unit mappings (batch for efficiency)
-    item_ids = [i["id"] for i in items]
-    if item_ids:
-        all_unit_mappings = await db.item_unit_mappings.find(
-            {"company_id": cid, "item_id": {"$in": item_ids}, "status": "active"},
-            {"_id": 0}
-        ).to_list(500)
-        all_unit_ids = list({m["unit_id"] for m in all_unit_mappings})
-        all_units = {u["id"]: u for u in await db.units.find({"id": {"$in": all_unit_ids}}, {"_id": 0}).to_list(500)} if all_unit_ids else {}
-
-        for item in items:
-            mappings = [m for m in all_unit_mappings if m["item_id"] == item["id"]]
-            item["valid_units"] = [
-                {"id": all_units[m["unit_id"]]["id"], "name": all_units[m["unit_id"]]["name"],
-                 "symbol": all_units[m["unit_id"]]["symbol"], "is_primary": m.get("is_primary", False)}
-                for m in mappings if m["unit_id"] in all_units
-            ]
-            item["last_rate"] = None
-
-        if supplier_id and item_ids:
-            rate_mappings = await db.item_supplier_mappings.find(
-                {"company_id": cid, "item_id": {"$in": item_ids}, "supplier_party_id": supplier_id},
-                {"_id": 0}
-            ).to_list(500)
-            rate_map = {m["item_id"]: m.get("last_rate") for m in rate_mappings}
-            for item in items:
-                item["last_rate"] = rate_map.get(item["id"])
-
-    return {"items": items}
+    await describe_items(cid, items)
+    rates = await last_purchase(cid, supplier_id, [i["id"] for i in items]) if supplier_id else {}
+    for item in items:
+        last = rates.get(item["id"])
+        item["last_rate"] = last["rate"] if last else None
+        item["last_rate_unit"] = last["unit"] if last else None
+    return {"items": items} if attached is None else {"items": items, "party_categories": attached}
 
 @router.get("/smart/suppliers")
 async def smart_supplier_search(
@@ -1206,17 +1004,12 @@ async def smart_supplier_search(
     effective_type = party_type or "supplier"
     base_query = {"company_id": cid, "status": "active", "party_type": effective_type}
 
-    # If item filter, restrict to suppliers who provide this item
+    # If item filter, restrict to parties that deal in this item's category
     if item_id:
-        mappings = await db.item_supplier_mappings.find(
-            {"company_id": cid, "item_id": item_id, "status": "active"},
-            {"_id": 0, "supplier_party_id": 1}
-        ).to_list(1000)
-        supplier_ids = [m["supplier_party_id"] for m in mappings]
-        if supplier_ids:
-            base_query["id"] = {"$in": supplier_ids}
-        else:
+        item = await db.items.find_one({"id": item_id, "company_id": cid}, {"_id": 0, "category_id": 1})
+        if not item or not item.get("category_id"):
             return {"suppliers": []}
+        base_query["item_category_ids"] = item["category_id"]
 
     search_str = (search or "").strip()
     if not search_str:
@@ -1256,19 +1049,12 @@ async def smart_supplier_search(
         for s in suppliers:
             s["is_site_associated"] = s["id"] in site_party_ids
 
-    # Enrich with item rates if item_id
+    # Enrich with the rate each party last charged for this item
     if item_id:
-        s_ids = [s["id"] for s in suppliers]
-        rate_mappings = await db.item_supplier_mappings.find(
-            {"company_id": cid, "item_id": item_id, "supplier_party_id": {"$in": s_ids}},
-            {"_id": 0}
-        ).to_list(500)
-        rate_map = {m["supplier_party_id"]: m for m in rate_mappings}
         for s in suppliers:
-            m = rate_map.get(s["id"])
-            if m:
-                s["last_rate"] = m.get("last_rate")
-                s["is_preferred"] = m.get("is_preferred", False)
+            last = (await last_purchase(cid, s["id"], [item_id])).get(item_id)
+            if last:
+                s["last_rate"], s["last_rate_unit"] = last["rate"], last["unit"]
 
     return {"suppliers": suppliers}
 
@@ -1388,31 +1174,16 @@ async def get_units_for_item(
     item_id: str,
     user: dict = Depends(get_current_user)
 ):
-    """Get valid units for a specific item"""
-    mappings = await db.item_unit_mappings.find({
-        "company_id": user["company_id"],
-        "item_id": item_id,
-        "status": "active"
-    }, {"_id": 0}).to_list(50)
-    
-    units = []
-    _mu_ids = [m["unit_id"] for m in mappings]
-    _mu_map = {u["id"]: u for u in await db.units.find({"id": {"$in": _mu_ids}}, {"_id": 0}).to_list(500)} if _mu_ids else {}
-    for m in mappings:
-        unit = _mu_map.get(m["unit_id"])
-        if unit:
-            units.append({
-                "id": unit["id"],
-                "name": unit["name"],
-                "symbol": unit["symbol"],
-                "is_primary": m.get("is_primary", False),
-                "conversion_factor": m.get("conversion_factor", 1.0)
-            })
-    
-    # Sort primary first
+    """Units allowed for an item = the units of its item category. An old item without a category may use any unit."""
+    cid = user["company_id"]
+    item = await db.items.find_one({"id": item_id, "company_id": cid}, {"_id": 0, "id": 1, "unit": 1, "category_id": 1})
+    if not item:
+        return {"units": [], "source": "unknown_item"}
+    grouped, symbols, active = await units_by_category(cid)
+    source = "category" if item.get("category_id") else "all_units"
+    units = [unit_choice(u, symbols, item.get("unit")) for u in (grouped.get(item["category_id"], []) if item.get("category_id") else active)]
     units.sort(key=lambda x: (not x["is_primary"], x["name"]))
-    
-    return {"units": units}
+    return {"units": units, "source": source}
 
 @router.get("/smart/suppliers-for-item/{item_id}")
 async def get_suppliers_for_item(
@@ -1420,42 +1191,28 @@ async def get_suppliers_for_item(
     site_id: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Get suppliers who provide a specific item"""
-    mappings = await db.item_supplier_mappings.find({
-        "company_id": user["company_id"],
-        "item_id": item_id,
-        "status": "active"
-    }, {"_id": 0}).to_list(100)
-    
-    suppliers = []
-    _ms_ids = [m["supplier_party_id"] for m in mappings]
-    _ms_map = {p["id"]: p for p in await db.parties.find({"id": {"$in": _ms_ids}, "status": "active"}, {"_id": 0}).to_list(None)} if _ms_ids else {}
-    for m in mappings:
-        supplier = _ms_map.get(m["supplier_party_id"])
-        if supplier:
-            supplier = dict(supplier)  # copy to avoid mutation
-            supplier["last_rate"] = m.get("last_rate", 0)
-            supplier["is_preferred"] = m.get("is_preferred", False)
-            suppliers.append(supplier)
-    
-    # Check site association if site_id provided
+    """Parties that deal in this item's category, each with the last rate it charged for the item."""
+    cid = user["company_id"]
+    item = await db.items.find_one({"id": item_id, "company_id": cid}, {"_id": 0, "category_id": 1})
+    if not item or not item.get("category_id"):
+        return {"suppliers": []}
+    suppliers = await db.parties.find({"company_id": cid, "status": "active", "item_category_ids": item["category_id"]},
+                                      {"_id": 0}).sort("name", 1).to_list(500)
+    for s in suppliers:
+        last = (await last_purchase(cid, s["id"], [item_id])).get(item_id)
+        s["last_rate"] = last["rate"] if last else 0
+        s["last_rate_unit"] = last["unit"] if last else None
+        s["is_preferred"] = False
     if site_id:
         site_mappings = await db.site_party_mappings.find({
-            "company_id": user["company_id"],
+            "company_id": cid,
             "site_id": site_id,
             "is_active": True
         }, {"_id": 0}).to_list(1000)
         site_party_ids = {m["party_id"] for m in site_mappings}
         for s in suppliers:
             s["is_site_associated"] = s["id"] in site_party_ids
-    
-    # Sort: preferred first, then site-associated, then by name
-    suppliers.sort(key=lambda x: (
-        not x.get("is_preferred", False),
-        not x.get("is_site_associated", False),
-        x["name"]
-    ))
-    
+    suppliers.sort(key=lambda x: (not x.get("is_site_associated", False), x["name"]))
     return {"suppliers": suppliers}
 
 @router.get("/smart/rate")
@@ -1465,8 +1222,7 @@ async def get_smart_rate(
     unit_id: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """Get the best rate for item + supplier combination"""
-    # First check active rate contracts
+    """Best rate for item + party: an active rate contract, else what the party last charged."""
     now = datetime.now(timezone.utc).isoformat()
     contract = await db.rate_contracts.find_one({
         "company_id": user["company_id"],
@@ -1476,7 +1232,7 @@ async def get_smart_rate(
         "valid_from": {"$lte": now},
         "valid_to": {"$gte": now}
     }, {"_id": 0})
-    
+
     if contract:
         return {
             "rate": contract["rate"],
@@ -1484,21 +1240,11 @@ async def get_smart_rate(
             "contract_no": contract["contract_no"],
             "valid_to": contract["valid_to"]
         }
-    
-    # Fall back to last rate from mapping
-    mapping = await db.item_supplier_mappings.find_one({
-        "company_id": user["company_id"],
-        "item_id": item_id,
-        "supplier_party_id": supplier_id
-    }, {"_id": 0})
-    
-    if mapping and mapping.get("last_rate"):
-        return {
-            "rate": mapping["last_rate"],
-            "source": "last_transaction",
-            "updated_at": mapping.get("updated_at")
-        }
-    
+
+    last = (await last_purchase(user["company_id"], supplier_id, [item_id])).get(item_id)
+    if last:
+        return {"rate": last["rate"], "unit": last["unit"], "source": "last_transaction", "updated_at": last["date"]}
+
     return {"rate": None, "source": None}
 
 @router.get("/smart/expense-categories")

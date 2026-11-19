@@ -12,6 +12,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
+import { useItemCategories, CategoryChips, CategoryNames } from '../components/masters/ItemIdentity';
 
 const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
 const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
@@ -32,6 +33,7 @@ const PartiesPage = () => {
   const [showDialog, setShowDialog] = useState(false);
   const [editParty, setEditParty] = useState(null);
   const [partyTypes, setPartyTypes] = useState([]);
+  const { categories: itemCategories } = useItemCategories(true);
   const [showNewTypeDialog, setShowNewTypeDialog] = useState(false);
   const [newTypeForm, setNewTypeForm] = useState({ code: '', label: '' });
   const PAGE_SIZE = 50;
@@ -52,6 +54,7 @@ const PartiesPage = () => {
     opening_balance: 0,
     opening_balance_type: 'cr',
     assigned_site_id: null,
+    item_category_ids: [],
   });
 
   // Fetch dynamic party types
@@ -167,6 +170,7 @@ const PartiesPage = () => {
       opening_balance: party.opening_balance || 0,
       opening_balance_type: party.opening_balance_type || 'cr',
       assigned_site_id: party.assigned_site_id || null,
+      item_category_ids: party.item_category_ids || [],
     });
     setShowDialog(true);
   };
@@ -193,6 +197,7 @@ const PartiesPage = () => {
       opening_balance: 0,
       opening_balance_type: 'cr',
       assigned_site_id: null,
+      item_category_ids: [],
     });
   };
 
@@ -310,6 +315,10 @@ const PartiesPage = () => {
                       )}
                     </div>
                     <div className="space-y-1 text-sm text-slate-600">
+                      <CategoryNames ids={party.item_category_ids} categories={itemCategories} testId={`party-categories-${party.id}`} />
+                      {!party.item_category_ids?.length && party.party_type !== 'staff' && (
+                        <p className="text-xs font-medium text-amber-700" data-testid={`party-no-categories-${party.id}`}>Koi item category nahi: challan/bill mein item nahi dikhenge</p>
+                      )}
                       {party.phone && <p>{party.phone}</p>}
                       {party.gstin && <p>GSTIN: {party.gstin}</p>}
                       {party.party_type === 'staff' && (
@@ -357,6 +366,11 @@ const PartiesPage = () => {
                   required
                   data-testid="party-name"
                 />
+              </div>
+              <div className="col-span-2 space-y-2">
+                <Label>Item categories</Label>
+                <p className="text-xs text-slate-500">Yeh party kin categories ka maal ya kaam deti hai? Challan aur bill mein sirf inhi ke items dikhenge.</p>
+                <CategoryChips categories={itemCategories} value={formData.item_category_ids} onChange={(ids) => setFormData({ ...formData, item_category_ids: ids })} testId="party-item-categories" />
               </div>
               <div className="space-y-2">
                 <Label>Code</Label>

@@ -10,7 +10,7 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
-import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartItemSelector, StockUnitSelect } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { VehicleFuelFields } from '../components/VehicleFuelFields';
 import { ServerSelect } from '../components/ServerSelect';
@@ -67,12 +67,6 @@ const ConsumptionFormPage = () => {
         lines[index].source_wp_stage_id = available[0].wp_stage_id || null;
         lines[index].wp_stage_id = available[0].wp_stage_id || null;
         lines[index].unit = available[0].unit;
-      }
-      
-      // Auto-select primary unit
-      if (prev.usage_type !== 'vehicle_fuel' && !lines[index].unit && item.valid_units?.length > 0) {
-        const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
-        lines[index].unit = primaryUnit.symbol || primaryUnit.unit_symbol || '';
       }
     } else {
       lines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, purpose: '' };
@@ -196,18 +190,19 @@ const ConsumptionFormPage = () => {
                       onChange={(id) => handleLineChange(i, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       siteId={form.site_id}
-                      placeholder="Search items..."
-                      data-testid={`consume-item-${i}`}
+                      kind="material"
+                      placeholder="Item chuniye..."
                     />}
                   </div>
 
                   {/* Unit Selector */}
                   <div className="md:col-span-2 space-y-2">
                     <Label>Unit</Label>
-                    {form.usage_type === 'vehicle_fuel' ? <Input data-testid={`consume-unit-${i}`} value={line.unit || ''} readOnly aria-label="Fuel stock unit" placeholder="Select stocked fuel item" /> : <SmartUnitSelector testId={`consume-unit-${i}`}
+                    {form.usage_type === 'vehicle_fuel' ? <Input data-testid={`consume-unit-${i}`} value={line.unit || ''} readOnly aria-label="Fuel stock unit" placeholder="Select stocked fuel item" /> : <StockUnitSelect testId={`consume-unit-${i}`}
                       value={line.unit}
                       onChange={(val) => handleLineChange(i, 'unit', val)}
                       itemId={line.item_id}
+                      positions={positions}
                     />}
                   </div>
 

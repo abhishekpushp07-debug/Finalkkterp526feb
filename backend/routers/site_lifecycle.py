@@ -50,23 +50,10 @@ def guard_site_active(site: dict):
         )
 
 
-# ── Status transition endpoint ────────────────────────────────────────
-_VALID_TRANSITIONS = {
-    "active":   ["inactive"],
-    "inactive": ["active", "archived"],
-    "archived": ["inactive"],
-}
-
-
-class StatusChangeRequest(BaseModel):
-    new_status: str
-    reason: Optional[str] = None
-
-
+# ── Retired status endpoint: answers 410 for any payload ──────────────
 @router.put("/{site_id}/lifecycle")
 async def change_site_status(
     site_id: str,
-    request: StatusChangeRequest,
     user: dict = Depends(require_permission("master_site")),
 ):
     # One door only: routers/site_inactive.py checks every number before and after the change.

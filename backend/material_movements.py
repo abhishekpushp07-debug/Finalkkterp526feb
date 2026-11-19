@@ -31,16 +31,25 @@ async def carrying_lines(user, site_id, items, stage_field="wp_stage_id"):
             raise HTTPException(400, "Material quantity must be positive with at most4 decimal places")
         iid = item.get("item_id") or f"__name__{item.get('item_name', '')}"
         stage = item.get(stage_field) or None
-        key = (iid, stage)
+        # One material can be stocked in more than one unit (kg and pieces): the line's unit picks the position.
+        rows = await db.inventory_stock.find({"company_id": user["company_id"],
+            "site_id": site_id, "item_id": iid, "wp_stage_id": stage}, {"_id": 0}).to_list(50)
+        wanted = (item.get("unit") or "").strip().lower()
+        if wanted and rows:
+            rows = [r for r in rows if r["unit"].strip().lower() == wanted]
+            if not rows:
+                raise HTTPException(400, "Use the stock position's unit; an explicit unit conversion is required")
+        elif len(rows) > 1:
+            rows = [r for r in rows if r.get("quantity", 0) > 0] or rows[:1]
+            if len(rows) > 1:
+                raise HTTPException(400, "This material is stocked in more than one unit; choose the unit")
+        stock = rows[0] if rows else None
+        key = (iid, stage, stock["unit"] if stock else None)
         if key in seen:
             raise HTTPException(400, "Combine duplicate item/stage lines")
         seen.add(key)
-        stock = await db.inventory_stock.find_one({"company_id": user["company_id"],
-            "site_id": site_id, "item_id": iid, "wp_stage_id": stage}, {"_id": 0})
         if not stock or stock.get("quantity", 0) < qty:
             raise HTTPException(409, "Insufficient stock at the selected site/work-package stage")
-        if item.get("unit") and item["unit"].strip().lower() != stock["unit"].strip().lower():
-            raise HTTPException(400, "Use the stock position's unit; an explicit unit conversion is required")
         value = money(stock["value"] if qty == stock["quantity"] else stock["value"] * qty / stock["quantity"])
         result.append({**item, "item_id": stock["item_id"], "item_name": stock["item_name"],
             "unit": stock["unit"], "quantity": qty, "rate": value / qty, "amount": value,

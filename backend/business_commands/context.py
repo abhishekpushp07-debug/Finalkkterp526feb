@@ -2,6 +2,8 @@ from contextvars import ContextVar
 
 request_context = ContextVar("business_request", default=None)
 active_journal = ContextVar("business_journal", default=None)
+# {one-time token: command id}: reads a running save makes of its own company (the site status proof).
+inner_reads = {}
 
 WRITE_ROOTS = (
     "/api/source-actions",

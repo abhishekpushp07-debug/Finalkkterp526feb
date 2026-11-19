@@ -75,7 +75,11 @@ class ServiceIsolationMiddleware(BaseHTTPMiddleware):
             # STEP 9 + 9.1 patch: Cache headers (GET only, PRIVATE for multi-tenant security)
             if request.method == "GET":
                 path = request.url.path
-                if any(path.startswith(p) for p in ["/api/masters/", "/api/designations", "/api/feature-flags"]):
+                if path.startswith("/api/masters/"):
+                    # Masters must show a new unit/category the moment it is saved (live showed a 60s-old list).
+                    response.headers["Cache-Control"] = "private, no-store"
+                    response.headers["Vary"] = "Authorization, Cookie, X-Client"
+                elif any(path.startswith(p) for p in ["/api/designations", "/api/feature-flags"]):
                     response.headers["Cache-Control"] = "private, max-age=60, stale-while-revalidate=300"
                     response.headers["Vary"] = "Authorization, Cookie, X-Client"
                 elif path in ("/api/kpi/pack", "/api/dashboard/stats", "/api/reports/bank-book"):
@@ -819,11 +823,12 @@ async def command_and_settlement_indexes():
 @app.middleware("http")
 async def business_request_metadata(request, call_next):
     context = {"path": request.url.path, "method": request.method,
-               "key": request.headers.get("Idempotency-Key"), "request_id": str(__import__('uuid').uuid4()), "peer_ip": request.client.host if request.client else None}
+               "key": request.headers.get("Idempotency-Key"), "request_id": str(__import__('uuid').uuid4()), "peer_ip": request.client.host if request.client else None,
+               "inner_read": request.headers.get("X-Inner-Read")}
     token = request_context.set(context)
     try:
         response = await call_next(request)
-        if context.get("company_id") and context["method"] == "GET":
+        if context.get("company_id") and context["method"] == "GET" and not context.get("own_lock"):
             from business_commands.service import read_was_disturbed
             if await read_was_disturbed(raw_db, context):
                 from starlette.responses import JSONResponse

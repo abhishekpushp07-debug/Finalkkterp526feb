@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { formatDate } from '../services/api';
@@ -11,7 +10,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { ServerSelect } from '../components/ServerSelect';
+import { WalletExpenseForm } from '../components/wallet/WalletExpenseForm';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
@@ -20,13 +19,6 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
-
-const EXPENSE_CATEGORIES = [
-  "Supplier Payment", "Labour Payment", "Staff Payment", "Transport",
-  "Food", "Fuel", "Tools", "Daily Expense", "Repair",
-  "Rent", "Equipment Hire", "Vehicle Hire", "Insurance",
-  "Govt Fee", "Miscellaneous", "Other"
-];
 
 const TYPE_LABELS = { CASH_PAYMENT: 'Cash payment', CASH_PAYMENT_REVERSAL: 'Cash payment cancelled', WALLET_TRANSFER: 'Transfer out',
   P2_COLLECTION: 'P2 cash collection', EXPENSE_REVERSAL: 'Expense reversed' };
@@ -54,12 +46,6 @@ const RoznamchaLedgerPage = () => {
   const [showTransfer, setShowTransfer] = useState(false);
   const [showExpense, setShowExpense] = useState(false);
   const [transferForm, setTransferForm] = useState({ to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
-  const [expensePhotos, setExpensePhotos] = useState([]);
-  const [expenseForm, setExpenseForm] = useState({
-    amount: '', entry_date: new Date().toISOString().slice(0, 10), site_id: '',
-    paid_to_name: '', linked_party_id: '', linked_party_type: '', category: '',
-    purpose: '', payment_mode: 'cash', remarks: '', bill_ref: '', challan_ref: ''
-  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -108,33 +94,6 @@ const RoznamchaLedgerPage = () => {
       setTransferForm({ to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
       load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Transfer failed'); }
-  };
-
-  const handleExpense = async (e) => {
-    e.preventDefault();
-    if (!expenseForm.amount || !expenseForm.site_id || !expenseForm.paid_to_name || !expenseForm.category) {
-      toast.error('Fill all required fields'); return;
-    }
-    try {
-      const res = await api.post('/api/roznamcha/expense', {
-        wallet_id: walletId, amount: parseFloat(expenseForm.amount),
-        entry_date: expenseForm.entry_date, site_id: expenseForm.site_id,
-        paid_to_name: expenseForm.paid_to_name, linked_party_id: expenseForm.linked_party_id || null,
-        linked_party_type: expenseForm.linked_party_type || null, category: expenseForm.category,
-        purpose: expenseForm.purpose, payment_mode: expenseForm.payment_mode,
-        remarks: expenseForm.remarks, bill_ref: expenseForm.bill_ref, challan_ref: expenseForm.challan_ref,
-      });
-      toast.success(res.data.message);
-      if (expensePhotos.length && res.data.expense_id) {
-        const sent = await uploadQueuedFiles('roznamcha_expenses', res.data.expense_id, expensePhotos);
-        if (sent.failed) toast.warning(`${sent.success} photos saved, ${sent.failed} failed — add them again from Expense Review`);
-        else toast.success(`${sent.success} photo${sent.success === 1 ? '' : 's'} attached`);
-      }
-      setExpensePhotos([]);
-      setShowExpense(false);
-      setExpenseForm({ amount: '', entry_date: new Date().toISOString().slice(0, 10), site_id: '', paid_to_name: '', linked_party_id: '', linked_party_type: '', category: '', purpose: '', payment_mode: 'cash', remarks: '', bill_ref: '', challan_ref: '' });
-      load();
-    } catch (err) { toast.error(err.response?.data?.detail || 'Expense failed'); }
   };
 
   if (loading && !wallet) return <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>;
@@ -292,64 +251,7 @@ const RoznamchaLedgerPage = () => {
         size="md"
         testId="expense-modal"
       >
-            <form onSubmit={handleExpense} className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={expenseForm.amount} onChange={e => setExpenseForm(f => ({ ...f, amount: e.target.value }))} data-testid="expense-amount" /></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" value={expenseForm.entry_date} onChange={e => setExpenseForm(f => ({ ...f, entry_date: e.target.value }))} data-testid="expense-date" /></div>
-              </div>
-              <div><label className="text-xs text-slate-500 block mb-1">Paid To *</label><Input value={expenseForm.paid_to_name} onChange={e => setExpenseForm(f => ({ ...f, paid_to_name: e.target.value }))} placeholder="Name of person/shop..." data-testid="expense-paid-to" /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-slate-500 block mb-1">Category *</label>
-                  <Select value={expenseForm.category} onValueChange={v => setExpenseForm(f => ({ ...f, category: v }))}>
-                    <SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>{EXPENSE_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <label className="text-xs text-slate-500 block mb-1">Allocate to Site *</label>
-                  <Select value={expenseForm.site_id} onValueChange={v => setExpenseForm(f => ({ ...f, site_id: v }))}>
-                    <SelectTrigger data-testid="expense-site"><SelectValue placeholder="Select site..." /></SelectTrigger>
-                    <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs text-slate-500 block mb-1">Linked Party</label>
-                  <ServerSelect
-                    endpoint="/api/masters/smart/parties"
-                    responseKey="parties"
-                    subtitleKey="party_type"
-                    value={expenseForm.linked_party_id}
-                    onValueChange={v => setExpenseForm(f => ({ ...f, linked_party_id: v, linked_party_type: '' }))}
-                    placeholder="Optional..."
-                    testId="expense-party"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-slate-500 block mb-1">Payment Mode</label>
-                  <Select value={expenseForm.payment_mode} onValueChange={v => setExpenseForm(f => ({ ...f, payment_mode: v }))}>
-                    <SelectTrigger data-testid="expense-mode"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="cash">Cash</SelectItem>
-                      <SelectItem value="upi">UPI</SelectItem>
-                      <SelectItem value="bank">Bank Transfer</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <div><label className="text-xs text-slate-500 block mb-1">Purpose / Remarks</label><Input value={expenseForm.remarks} onChange={e => setExpenseForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Details..." data-testid="expense-remarks" /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-xs text-slate-500 block mb-1">Bill Ref</label><Input value={expenseForm.bill_ref} onChange={e => setExpenseForm(f => ({ ...f, bill_ref: e.target.value }))} placeholder="Optional" /></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Challan Ref</label><Input value={expenseForm.challan_ref} onChange={e => setExpenseForm(f => ({ ...f, challan_ref: e.target.value }))} placeholder="Optional" /></div>
-              </div>
-              <PreSubmitAttachments files={expensePhotos} setFiles={setExpensePhotos} siteId={expenseForm.site_id} />
-              <div className="flex justify-end gap-3 pt-2">
-                <Button type="button" variant="outline" onClick={() => setShowExpense(false)}>Cancel</Button>
-                <Button type="submit" className="bg-red-600 hover:bg-red-700" data-testid="submit-expense-btn">Record Expense</Button>
-              </div>
-            </form>
+            <WalletExpenseForm walletId={walletId} sites={sites} onCancel={() => setShowExpense(false)} onSaved={() => { setShowExpense(false); load(); }} />
       </ReportModal>
     </div>
       </div>

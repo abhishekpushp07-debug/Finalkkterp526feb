@@ -9,7 +9,7 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
-import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartItemSelector, StockUnitSelect, useSiteStock } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const TransferFormPage = () => {
@@ -23,6 +23,7 @@ const TransferFormPage = () => {
     remarks: '',
     items: [{ item_id: '', item_name: '', unit: '', quantity: 0 }]
   });
+  const positions = useSiteStock(form.from_site_id);
 
   // Handle item selection with smart auto-fill
   const handleItemSelect = (index, item) => {
@@ -30,12 +31,7 @@ const TransferFormPage = () => {
     if (item) {
       lines[index].item_id = item.id;
       lines[index].item_name = item.name;
-      
-      // Auto-select primary unit
-      if (item.valid_units?.length > 0) {
-        const primaryUnit = item.valid_units.find(u => u.is_primary) || item.valid_units[0];
-        lines[index].unit = primaryUnit.symbol;
-      }
+      lines[index].unit = '';
     } else {
       lines[index] = { item_id: '', item_name: '', unit: '', quantity: 0 };
     }
@@ -144,18 +140,21 @@ const TransferFormPage = () => {
                       onChange={(id) => handleLineChange(i, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       siteId={form.from_site_id}
-                      placeholder="Search items..."
-                      data-testid={`transfer-item-${i}`}
+                      kind="material"
+                      placeholder="Item chuniye..."
+                      testId={`transfer-item-${i}`}
                     />
                   </div>
 
                   {/* Unit Selector */}
                   <div className="md:col-span-2 space-y-2">
                     <Label>Unit</Label>
-                    <SmartUnitSelector
+                    <StockUnitSelect
                       value={line.unit}
                       onChange={(val) => handleLineChange(i, 'unit', val)}
                       itemId={line.item_id}
+                      positions={positions}
+                      testId={`transfer-unit-${i}`}
                     />
                   </div>
 

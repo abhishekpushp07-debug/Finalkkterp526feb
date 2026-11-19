@@ -10,11 +10,12 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
+from pymongo.errors import DuplicateKeyError
 
 from deps import create_audit_log, db, get_current_user, raw_db
 from hot_cache import cache_invalidate_company
-from site_inactive_facts import entries_since, site_ledger, site_photos, sites_summary
-from site_inactive_proof import build_proof, snapshot
+from site_inactive_facts import entries_since, pending_entries, site_ledger, site_photos, sites_summary
+from site_inactive_proof import build_proof, snapshot, unread
 
 router = APIRouter(prefix="/api/site-inactive", tags=["Site status"])
 OFFICE_NOTE = "The Office site can never be made inactive."
@@ -78,17 +79,29 @@ async def overview(user: dict = Depends(get_current_user)):
 
 @router.get("/{site_id}/precheck")
 async def precheck(site_id: str, user: dict = Depends(get_current_user)):
-    """Live numbers of the site. Nothing is changed here."""
+    """Live numbers of the site before it is made inactive or active again. Nothing is changed here."""
     owner_only(user)
     site = await load_site(site_id, user)
-    ledger, photos = await asyncio.gather(site_ledger(user["company_id"], site_id), site_photos(user["company_id"]))
+    cid, status = user["company_id"], site.get("status") or "active"
+    resuming = status == "inactive"
+    ledger, photos, after, pending = await asyncio.gather(
+        site_ledger(cid, site_id), site_photos(cid),
+        entries_since(cid, site_id, site.get("inactivated_at") if resuming else None),
+        pending_entries(cid, site_id) if resuming else asyncio.sleep(0, []))
     blockers = []
     if site.get("is_office"):
         blockers.append({"code": "office", "text": OFFICE_NOTE})
-    if (site.get("status") or "active") != "active":
-        blockers.append({"code": "status", "text": f"{site['name']} is already {site.get('status')}."})
+    if status not in ("active", "inactive"):
+        blockers.append({"code": "status", "text": f"{site['name']} is {status}."})
     dates = [str(r["last_date"]) for r in ledger if r.get("last_date")]
+    since = None
+    if resuming:
+        stopped = site.get("inactivated_at")
+        days = (datetime.now(timezone.utc) - datetime.fromisoformat(stopped)).days if stopped else None
+        since = {"inactivated_at": stopped, "days_inactive": days, "by_name": site.get("inactivated_by_name"),
+                 "reason": site.get("status_reason"), "entries_after_inactive": after}
     return {"site": {k: site.get(k) for k in ("id", "name", "code", "is_office", "status")}, "blockers": blockers,
+            "direction": "reactivate" if resuming else "inactivate", "since": since, "pending": pending,
             "facts": {"entries": ledger, "total_entries": sum(r["count"] for r in ledger),
                       "unchecked": sum(r["unchecked"] for r in ledger), "last_entry_date": max(dates) if dates else None,
                       "photos": photos.get(site_id, NO_PHOTOS)}}
@@ -102,12 +115,22 @@ async def write_status(site, user, fields):
     cache_invalidate_company(site["company_id"])
 
 
-async def record(site, user, kind, reason, stamp, proof, ledger):
+async def claim(site_id, company_id, stamp):
+    """One status change per site at a time. Kept off the site row, so a rolled-back change cannot leave the site claimed."""
+    stale = (datetime.now(timezone.utc) - timedelta(minutes=15)).isoformat()
+    await raw_db.site_status_claims.delete_one({"_id": site_id, "at": {"$lt": stale}})
+    try:
+        await raw_db.site_status_claims.insert_one({"_id": site_id, "company_id": company_id, "at": stamp})
+    except DuplicateKeyError:
+        raise HTTPException(409, "This site's status is being changed right now. Please try again in a minute.") from None
+
+
+async def record(site, user, kind, reason, stamp, proof, ledger, store=db):
     event = {"id": str(uuid.uuid4()), "company_id": site["company_id"], "site_id": site["id"], "site_name": site["name"],
              "kind": kind, "reason": reason, "by": user["id"], "by_name": user.get("name"), "at": stamp,
              "numbers_checked": proof["numbers_checked"], "difference_count": proof["difference_count"],
              "proof": proof, "statement": {"entries": ledger}}
-    await db.site_status_events.insert_one(dict(event))
+    await store.site_status_events.insert_one(dict(event))
     return event
 
 
@@ -124,13 +147,7 @@ async def change_status(request, site_id, body, user, target):
         if body.confirm_name.strip().lower() != site["name"].strip().lower():
             raise HTTPException(400, "Type the site name exactly to confirm.")
     stamp, reason = now(), body.reason.strip()
-    stale = (datetime.now(timezone.utc) - timedelta(minutes=15)).isoformat()
-    claimed = await raw_db.sites.find_one_and_update(
-        {"id": site_id, "company_id": cid, "status": source,
-         "$or": [{"status_change_at": {"$exists": False}}, {"status_change_at": None}, {"status_change_at": {"$lt": stale}}]},
-        {"$set": {"status_change_at": stamp}})
-    if not claimed:
-        raise HTTPException(409, "This site's status is being changed right now. Please try again in a minute.")
+    await claim(site_id, cid, stamp)
     previous = {field: site.get(field) for field in STATUS_FIELDS}
     fields = {"status": target, "status_reason": reason, "updated_by": user["id"], "updated_at": stamp,
               **({"inactivated_at": stamp, "inactivated_by": user["id"], "inactivated_by_name": user.get("name")} if target == "inactive"
@@ -139,6 +156,10 @@ async def change_status(request, site_id, body, user, target):
     try:
         for attempt in (1, 2, 3):
             before = await snapshot(request.app, auth, cid, site_id)
+            missing = unread(before)
+            if missing:
+                raise HTTPException(503, {"code": "PROOF_UNAVAILABLE", "reports": missing,
+                                          "message": f"{len(missing)} report(s) could not be read, so {site['name']} was kept {source}. Nothing was changed. Please try again."})
             await write_status(site, user, fields)
             try:
                 after = await snapshot(request.app, auth, cid, site_id)
@@ -155,11 +176,12 @@ async def change_status(request, site_id, body, user, target):
             again = await snapshot(request.app, auth, cid, site_id)
             # Numbers that stay moved after the site is put back were moved by another save, not by the status: try again.
             if attempt == 3 or not build_proof(after, again, site_id)["equal"]:
-                event = await record(site, user, f"{verb}_stopped", reason, stamp, proof, before["ledger"])
+                # raw_db: the stopped change is rolled back, its record must stay in History.
+                event = await record(site, user, f"{verb}_stopped", reason, stamp, proof, before["ledger"], store=raw_db)
                 raise HTTPException(409, {"code": "PROOF_FAILED", "event_id": event["id"], "proof": proof,
                                           "message": f"A number moved, so {site['name']} was kept {source}. Nothing was changed."})
     finally:
-        await raw_db.sites.update_one({"id": site_id, "company_id": cid}, {"$unset": {"status_change_at": ""}})
+        await raw_db.site_status_claims.delete_one({"_id": site_id, "at": stamp})
 
 
 @router.post("/{site_id}/deactivate")

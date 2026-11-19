@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from deps import db
 
 # ── FIX C022-C025, C021: Valid type lists for enum-like fields ──
-VALID_UNIT_TYPES = {"weight", "volume", "count", "length", "area", "time", "pack", "other"}
+VALID_UNIT_TYPES = {"weight", "volume", "count", "length", "area", "time", "pack", "lumpsum", "other"}
 VALID_VEHICLE_TYPES = {"truck", "tipper", "trailer", "tanker", "pickup", "car", "jcb", "crane", "tractor", "auto", "other"}
 VALID_OWNER_TYPES = {"own", "hired"}
 VALID_EQUIPMENT_TYPES = {"excavator", "crane", "loader", "compactor", "mixer", "pump", "generator", "welding", "drilling", "scaffolding", "other"}

@@ -38,13 +38,16 @@ async def fuel_links(request, user):
         if not item.get("item_id"):
             raise HTTPException(400, "Select a stocked fuel item")
         match = {"item_id": item["item_id"], "wp_stage_id": item.get("source_wp_stage_id", item.get("wp_stage_id")) or None}
-        stock = await db.inventory_stock.find_one({"company_id": user["company_id"], "site_id": request.site_id, **match}, {"_id": 0, "unit": 1})
+        rows = await db.inventory_stock.find({"company_id": user["company_id"], "site_id": request.site_id, **match}, {"_id": 0, "unit": 1}).to_list(50)
+        stock = next((r for r in rows if (item.get("unit") and r["unit"] == item["unit"]) or (not item.get("unit") and str(r.get("unit", "")).lower().strip() in LITRES)), rows[0] if len(rows) == 1 else None)
         if not stock or str(stock.get("unit", "")).lower().strip() not in LITRES:
             raise HTTPException(400, "Fuel issues require actual stock in litres; convert stock explicitly before issue")
         if item.get("unit") and item["unit"] != stock["unit"]:
             raise HTTPException(400, "Fuel unit must match the selected stock unit; explicit conversion is required")
         if not item.get("unit"):
             item["unit"] = stock["unit"]
+        if len(rows) > 1:
+            match["unit"] = stock["unit"]
         q = {"company_id": user["company_id"], "site_id": request.site_id, "items": {"$elemMatch": match}}
         if await db.stock_transactions.find_one({**q, "txn_date": {"$gt": request.consumption_date}}, {"_id": 0, "id": 1}):
             raise HTTPException(409, "Fuel issue precedes later stock movements; use a current dated issue to preserve carrying value")

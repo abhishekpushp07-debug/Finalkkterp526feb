@@ -134,7 +134,7 @@ async def items_with_stock(site_id: Optional[str] = None, search: Optional[str] 
     # Aggregate by item
     items_map = {}
     for s in stocks:
-        key = s.get("item_id") or s.get("item_name", "")
+        key = (s.get("item_id") or s.get("item_name", ""), s.get("unit", "nos"))
         if key not in items_map:
             items_map[key] = {"item_id": s.get("item_id", ""), "item_name": s.get("item_name", ""), "unit": s.get("unit", "nos"), "total_qty": 0}
         items_map[key]["total_qty"] += s.get("quantity", 0)
@@ -209,13 +209,14 @@ async def get_stock_ledger_multi(
     OUT_TYPES = {"consumption", "transfer_out", "adjustment_minus", "return_out", "issue"}
 
     # Build per-item running balances
-    running: dict = {}   # item_id -> running qty
+    running: dict = {}   # (item_id, stock unit) -> running qty; one material may be stocked in kg and in pieces
+    unit_names: dict = {}
     if from_date:
         prior_rows = await db.stock_transactions.aggregate([
             {"$match": {**base_query, "txn_date": {"$lt": from_date}}}, {"$unwind": "$items"},
             {"$match": {"$or": [{"items.item_id": {"$in": ids_list}},
                 {"items.item_id": {"$in": [None, ""]}, "items.item_name": {"$in": all_names}}]}},
-            {"$group": {"_id": {"id": "$items.item_id", "name": "$items.item_name"}, "quantity": {"$sum": {
+            {"$group": {"_id": {"id": "$items.item_id", "name": "$items.item_name", "unit": "$items.unit"}, "quantity": {"$sum": {
                 "$cond": [{"$in": ["$txn_type", list(IN_TYPES)]}, {"$abs": "$items.quantity"},
                     {"$cond": [{"$in": ["$txn_type", list(OUT_TYPES)]}, {"$multiply": [-1, {"$abs": "$items.quantity"}]}, 0]}]}}}},
         ], maxTimeMS=10000).to_list(1000)
@@ -224,7 +225,9 @@ async def get_stock_ledger_multi(
             if not identity:
                 identity = next((i for i in ids_list if id_to_name.get(i) == row["_id"].get("name")), None)
             if identity in ids_list:
-                running[identity] = running.get(identity, 0) + row["quantity"]
+                ukey = (identity, (row["_id"].get("unit") or "").strip().lower())
+                running[ukey] = running.get(ukey, 0) + row["quantity"]
+                unit_names.setdefault(ukey, row["_id"].get("unit") or "")
     opening_balances = dict(running)
     entries = []
 
@@ -243,14 +246,16 @@ async def get_stock_ledger_multi(
             is_out = t["txn_type"] in OUT_TYPES
             inbound  = qty if is_in  else 0
             outbound = qty if is_out else 0
-            running[matched_id] = running.get(matched_id, 0) + inbound - outbound
+            ukey = (matched_id, (line.get("unit") or "").strip().lower())
+            unit_names.setdefault(ukey, line.get("unit") or "")
+            running[ukey] = running.get(ukey, 0) + inbound - outbound
             if txn_type and t["txn_type"] != txn_type:
                 continue
             entries.append({
                 "id": t["id"],
                 "item_id":   matched_id,
                 "item_name": id_to_name.get(matched_id, lnm),
-                "item_unit": id_to_item.get(matched_id, {}).get("unit", line.get("unit", "nos")),
+                "item_unit": line.get("unit") or id_to_item.get(matched_id, {}).get("unit") or "nos",
                 "date":      t["txn_date"],
                 "txn_type":  t["txn_type"],
                 "txn_no":    t.get("txn_no", ""),
@@ -259,7 +264,7 @@ async def get_stock_ledger_multi(
                 "description": t.get("remarks", ""),
                 "qty_in":    round(inbound, 3),
                 "qty_out":   round(outbound, 3),
-                "running_balance": round(running[matched_id], 3),
+                "running_balance": round(running[ukey], 3),
                 "rate":      line.get("rate", 0),
                 "amount":    line.get("amount", round(qty * line.get("rate", 0), 2)),
                 "source_challan_id": t.get("source_challan_id"), "source_bill_id": t.get("source_bill_id"),
@@ -270,20 +275,23 @@ async def get_stock_ledger_multi(
     # Stock summary per item
     stock_agg = await db.inventory_stock.aggregate([
         {"$match": {"company_id": cid, "item_id": {"$in": ids_list}, **site_scope(user, site_id)}},
-        {"$group": {"_id": {"$ifNull": ["$item_id", "$item_name"]}, "total_qty": {"$sum": "$quantity"}, "unit": {"$first": "$unit"}}}
-    ]).to_list(500)
-    stock_map = {s["_id"]: s for s in stock_agg}
+        {"$group": {"_id": {"item": {"$ifNull": ["$item_id", "$item_name"]}, "unit": "$unit"}, "total_qty": {"$sum": "$quantity"}}}
+    ]).to_list(2000)
+    stock_map = {(s["_id"]["item"], (s["_id"].get("unit") or "").strip().lower()): s for s in stock_agg}
+    for s in stock_agg:
+        unit_names.setdefault((s["_id"]["item"], (s["_id"].get("unit") or "").strip().lower()), s["_id"].get("unit") or "")
 
     items_summary = [
         {
             "item_id":    iid,
             "item_name":  id_to_name.get(iid, iid),
-            "unit":       id_to_item.get(iid, {}).get("unit", stock_map.get(iid, {}).get("unit", "nos")),
-            "total_stock": round(stock_map.get(iid, {}).get("total_qty", 0), 3),
-            "opening_quantity": round(opening_balances.get(iid, 0), 4),
-            "closing_quantity": round(running.get(iid, 0), 4),
+            "unit":       unit_names.get(ukey) or id_to_item.get(iid, {}).get("unit") or "nos",
+            "total_stock": round(stock_map.get(ukey, {}).get("total_qty", 0), 3),
+            "opening_quantity": round(opening_balances.get(ukey, 0), 4),
+            "closing_quantity": round(running.get(ukey, 0), 4),
         }
         for iid in ids_list
+        for ukey in (sorted(k for k in unit_names if k[0] == iid) or [(iid, "")])
     ]
 
     return {
@@ -296,9 +304,9 @@ async def get_stock_ledger_multi(
 
 
 @router.get("/inventory/stock-ledger/{item_id}")
-async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, txn_type: Optional[str] = None, limit: int = Query(200, ge=1, le=200), cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, user: dict = Depends(require_permission("challan_view"))):
+async def get_stock_ledger(item_id: str, site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, txn_type: Optional[str] = None, unit: Optional[str] = None, limit: int = Query(200, ge=1, le=200), cursor_date: Optional[str] = None, cursor_id: Optional[str] = None, user: dict = Depends(require_permission("challan_view"))):
     from stock_periods import stock_ledger
-    return await stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id)
+    return await stock_ledger(item_id, site_id, from_date, to_date, txn_type, user, limit, cursor_date, cursor_id, unit)
 
 
 async def _retired_zero_opening_ledger(item_id, site_id, from_date, to_date, txn_type, user):
@@ -366,6 +374,8 @@ async def create_grn(request: GRNRequest, user: dict = Depends(require_permissio
             raise HTTPException(400, "Receipt quantity/rate is invalid")
         item["amount"] = round(quantity * rate, 2)
         item["quantity"], item["rate"] = quantity, rate
+    from item_identity import reject_service_items
+    await reject_service_items(user["company_id"], [item.get("item_id") for item in request.items])
     if request.source_challan_id:
         source = await db.challans.find_one({"company_id": user["company_id"], "id": request.source_challan_id}, {"_id": 0})
         if not source or source["site_id"] != request.site_id or source.get("party_id") != request.party_id:
@@ -386,6 +396,9 @@ async def create_grn(request: GRNRequest, user: dict = Depends(require_permissio
     guard_site_active(site)
     grn_no = await get_next_number(user["company_id"], "grn", "GRN")
     total = sum(i.get("amount", i.get("quantity", 0) * i.get("rate", 0)) for i in request.items)
+    from stock_units import unit_table, stock_line
+    unit_tbl = await unit_table(user["company_id"])
+    request.items = [stock_line(unit_tbl, i) for i in request.items]
     txn = {
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
         "txn_no": grn_no, "txn_type": "grn_receive", "txn_date": request.grn_date,
@@ -516,12 +529,15 @@ async def create_adjustment(request: AdjustmentRequest, user: dict = Depends(req
     if request.adjustment_type == "decrease":
         lines = await carrying_lines(user, request.site_id, request.items)
     else:
+        from item_identity import reject_service_items
+        await reject_service_items(user["company_id"], [item.get("item_id") for item in request.items])
         lines, seen = [], set()
         for item in request.items:
             quantity, rate = float(item.get("quantity", 0)), float(item.get("rate", 0))
             if not math.isfinite(quantity) or not math.isfinite(rate) or quantity <= 0 or rate < 0:
                 raise HTTPException(400, "Adjustment quantity/rate is invalid")
-            key = (item.get("item_id"), item.get("wp_stage_id"))
+            if not (item.get("unit") or "").strip(): raise HTTPException(400, "Choose the unit of the material being added")
+            key = (item.get("item_id"), item.get("wp_stage_id"), item["unit"].strip().lower())
             if key in seen: raise HTTPException(400, "Combine duplicate stock positions")
             seen.add(key)
             master = await db.items.find_one({"id": item.get("item_id"), "company_id": user["company_id"]}, {"_id": 0})
