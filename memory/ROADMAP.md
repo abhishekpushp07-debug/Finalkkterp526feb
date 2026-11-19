@@ -11,7 +11,7 @@ Full plan, findings and owner decisions: `/app/plan/PHASE1_MASTERS_REPORTS_PLAN.
 - P1 Part C: Drill-down popups much bigger, larger text, wide easy scrolling.
 - Parked Part D: "PC": site-wise, for individuals. Owner will explain. Ask before designing.
 
-Open item: live diagnosis of "unit / item category not saving on LIVE" requested from deployer (read-only) on 2026-11-19; result pending.
+Live diagnosis done (2026-11-19): unit `KG` and category `IRON` WERE saved on live (company EG9032); they looked missing because live caches master lists for 60 seconds. Item save fails with 400 (hard-coded form lists vs master names). No stuck lock. Live build does not yet contain the site-inactive feature. Empty duplicate company KK5528 exists on live: ask owner which one he uses.
 
 ## NEXT: Phase 2 (owner moved it here on 2026-11-19)
 - P0: Site-inactive pre-image proof falsely passes (compares two 423 Locked replies). Do not rely on it until fixed.

@@ -56,7 +56,13 @@ Assumptions made (say so to the owner, change if he objects):
 ### Not confirmed
 - Why adding a Unit and adding an Item Category "does not work" on LIVE. In preview the dialogs open, the buttons are enabled and the same endpoints have returned 200. I did not press Save in preview (plan-only, and preview data must stay clean).
   Suspects, in order: (a) live serves `Cache-Control: private, max-age=60, stale-while-revalidate=300` on `GET /api/masters/*` (set in `server.py` ServiceIsolationMiddleware; preview's edge overrides it to no-store), so the list shown after a save is the old one; (b) F7 Lumpsum type; (c) a stuck company save lock (`business_locks`) on live; (d) live running an older build.
-- A read-only live diagnosis was requested from the deployer on 2026-11-19 (job e3511c4f-3be1-4650-bb0d-aecdf979eee9). Result not received when this plan was written. Fold it into Step A0.
+- LIVE diagnosis received 2026-11-19 (deployer, read-only, live run 08bace87 deployed 19 Nov 11:39 UTC):
+  - Suspect (a) CONFIRMED. Unit and category saves returned 200 and the records exist (unit symbol `KG` / name KILOGRAM, category `IRON`, both active) in company "e.g. KKT Constructions" (code EG9032). Live passes `Cache-Control: private, max-age=60, stale-while-revalidate=300` on `GET /api/masters/*`, so the browser shows the old list for up to 60 seconds. Fix is in A1 (stop sending that header).
+  - F3 CONFIRMED on live: `POST /api/items` returned 400 four times (form sends `kg`/`nos`/`Cement`, masters hold `KG`/`IRON`).
+  - Suspect (c) REFUTED: `business_locks` empty, no running or recovery_required commands.
+  - Suspect (d): live build is slightly behind current code (`routers/site_inactive.py` absent), so the site-inactive feature is not on live yet.
+  - A second, empty company "KKT Constructions" (code KK5528) exists on live with zero units/categories. Ask the owner which one he uses.
+  - Suspect (b) Lumpsum type: not seen in live logs; still a code-level defect (F7).
 - The full list of reports missing export/date. Only the Insights popups above are confirmed. Step B1 produces the full list.
 
 ## 3. Rules of this codebase that shape the plan
