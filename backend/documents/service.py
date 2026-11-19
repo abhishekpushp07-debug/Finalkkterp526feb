@@ -19,6 +19,11 @@ MODULES = {
 PER_ENTRY = 30
 CHUNK_BYTES = 512 * 1024
 NEEDS = {"view": ("view",), "add": ("create", "edit"), "remove": ("edit",)}
+# Every photo is tagged with party, site and entry date (owner rule) so a finished site's photos can be found later.
+DATE_FIELD = {"bills": "bill_date", "challans": "challan_date", "payments": "payment_date",
+              "roznamcha_expenses": "expense_date", "expenses": "expense_date"}
+ENTITY_FIELDS = {"_id": 0, "id": 1, "site_id": 1, "checked_status": 1, "attachments": 1, "is_deleted": 1,
+                 "party_id": 1, "paid_to": 1, **{field: 1 for field in set(DATE_FIELD.values())}}
 
 
 def has(user, key):
@@ -41,13 +46,19 @@ async def load_entity(module, entity_id, user, need):
                                   "add": "You cannot add photos to this entry",
                                   "remove": "You cannot remove photos from this entry"}[need])
     entity = await db[MODULES[module][0]].find_one(
-        {"id": entity_id, "company_id": user["company_id"]},
-        {"_id": 0, "id": 1, "site_id": 1, "checked_status": 1, "attachments": 1, "is_deleted": 1})
+        {"id": entity_id, "company_id": user["company_id"]}, ENTITY_FIELDS)
     if not entity or entity.get("is_deleted"):
         raise HTTPException(404, "Entry not found")
     if entity.get("site_id"):
         assert_site_access(user, entity["site_id"])
     return entity
+
+
+async def tags_for(module, entity, company_id):
+    party = await db.parties.find_one({"id": entity.get("party_id"), "company_id": company_id}, {"_id": 0, "name": 1}) if entity.get("party_id") else None
+    site = await db.sites.find_one({"id": entity.get("site_id"), "company_id": company_id}, {"_id": 0, "name": 1}) if entity.get("site_id") else None
+    return {"party_id": entity.get("party_id"), "party_name": (party or {}).get("name") or entity.get("paid_to"),
+            "site_id": entity.get("site_id"), "site_name": (site or {}).get("name"), "entry_date": entity.get(DATE_FIELD[module])}
 
 
 def files_of(entity):

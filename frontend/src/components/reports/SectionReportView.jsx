@@ -22,7 +22,15 @@ const STATUS = { paid: GOOD, settled: GOOD, checked: GOOD, billed: GOOD, payment
   high: BAD, medium: WAIT, low: GOOD, short: BAD, enough: GOOD, excess: WAIT, 'on target': GOOD, unplanned: INFO, 'over budget': BAD, 'under budget': GOOD,
   'no value': MUTED, over: BAD, under: GOOD, 'no use recorded': MUTED, 'unplanned use': INFO, 'not in plan': WAIT, needed: GOOD, 'short in 30 days': BAD,
   'short in 60 days': BAD, 'short in 90 days': WAIT, 'part month': INFO, 'full month': MUTED, 'from stock': INFO, manual: WAIT, none: MUTED,
-  'all sites': GOOD, 'part of project': INFO, 'no work order': MUTED };
+  'all sites': GOOD, 'part of project': INFO, 'no work order': MUTED,
+  // Batch15 checking / approval / exception / audit / party-control words
+  flagged: WAIT, deleted: BAD, 'late entry': WAIT, 'possible duplicate': BAD, 'biggest 5%': INFO, watch: WAIT, 'no exposure': MUTED,
+  'in use': GOOD, 'no entry yet': WAIT, active: GOOD, inactive: WAIT, 'inactive · money open': BAD, 'never used': MUTED, 'never used · money open': BAD,
+  valid: GOOD, invalid: BAD, missing: WAIT, 'not needed': MUTED, match: GOOD, mismatch: BAD, 'gst risk': BAD, attention: WAIT, ok: GOOD, info: INFO,
+  'not recorded': WAIT, 'logged in only': INFO, 'no activity': MUTED, approved: GOOD, pending: WAIT, created: GOOD, edited: INFO,
+  'cancelled / reversed': 'bg-rose-100 text-rose-800 border-rose-300', 'data exported': INFO, 'backup restored': WAIT, checking: WAIT, 'senior review': WAIT,
+  correction: BAD, billing: INFO, 'transfer approval': INFO, 'transfer dispatch': INFO, 'transfer receipt': INFO, 'transfer close': INFO, 'stock count': INFO,
+  'stock transfer': INFO, opening: INFO, 'new user': WAIT };
 const MINUS_ROW = new Set(['reversal', 'refund']);
 
 const StatusChip = ({ value, testId }) => <span data-testid={testId}
@@ -45,19 +53,27 @@ const minus = (col, value) => (col.money || col.signed || col.pct || col.qty) &&
 const DIFF = { up: ['bg-emerald-50 text-emerald-700', 'bg-rose-50 text-rose-700'], down: ['bg-rose-50 text-rose-700', 'bg-amber-50 text-amber-800'],
   any: ['bg-amber-100 text-amber-800', 'bg-amber-100 text-amber-800'] };
 const valueTone = (col, value) => (col.diff && value != null && Number(value) ? `${DIFF[col.diff][Number(value) > 0 ? 0 : 1]} font-bold`
-  : minus(col, value) ? 'text-rose-700 font-bold' : '');
+  : col.over != null && Number(value) > col.over ? 'bg-rose-50 text-rose-700 font-bold' : minus(col, value) ? 'text-rose-700 font-bold' : '');
+// Alert rows (severity high / medium) are tinted red / amber unless their check came out ok.
+const SEVERE = { high: ['bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]', 'bg-rose-50/40 border-l-4 !border-l-rose-500'],
+  medium: ['bg-amber-50/50 hover:bg-amber-50 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b]', 'bg-amber-50/50 border-l-4 !border-l-amber-500'] };
+const severe = row => (row.result !== 'ok' && SEVERE[row.severity]) || null;
 const tone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 hover:bg-rose-50/70 [&>td:first-child]:shadow-[inset_4px_0_0_#f43f5e]'
-  : row.entry === 'differs' ? 'bg-amber-50/60 hover:bg-amber-50 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b]' : 'hover:bg-slate-50');
-const cardTone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : row.entry === 'differs' ? 'bg-amber-50/60 border-l-4 !border-l-amber-500' : '');
+  : row.entry === 'differs' ? 'bg-amber-50/60 hover:bg-amber-50 [&>td:first-child]:shadow-[inset_4px_0_0_#f59e0b]' : severe(row)?.[0] || 'hover:bg-slate-50');
+const cardTone = row => (MINUS_ROW.has(row.entry) ? 'bg-rose-50/40 border-l-4 !border-l-rose-500' : row.entry === 'differs' ? 'bg-amber-50/60 border-l-4 !border-l-amber-500' : severe(row)?.[1] || '');
 
+// A tile marked 'bad' / 'warn' turns red / amber while its count is above zero.
+const ALERT_TILE = { bad: ['bg-rose-50 border-rose-300 hover:border-rose-400', 'text-rose-700', 'bg-rose-500'],
+  warn: ['bg-amber-50 border-amber-300 hover:border-amber-400', 'text-amber-800', 'bg-amber-500'] };
 const Tiles = ({ tiles, summary, prefix, hero }) => <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(150px,1fr))]" data-testid={`${prefix}-report-tiles`}>
-  {tiles.filter(([key]) => key in summary).map(([key, name, kind], i) => {
-    const lead = hero && i === 0, value = summary[key];
-    const shown = kind === 'count' ? Number(value ?? 0).toLocaleString('en-IN') : kind === 'text' ? (value || '—') : kind === 'pct' ? pctText(value) : formatLedgerMoney(value);
-    return <div key={key} className={lead ? 'col-span-2 rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md min-w-0'
-      : 'bg-white border border-slate-200 rounded-xl p-3 min-w-0 transition-shadow hover:shadow-sm hover:border-slate-300'}>
-      <p className={`text-[10px] uppercase tracking-wide leading-tight [overflow-wrap:anywhere] ${lead ? 'font-bold text-slate-300' : 'text-slate-500'}`}>{name}</p>
-      <p className={`[overflow-wrap:anywhere] tabular-nums ${lead ? 'mt-1 text-xl sm:text-2xl font-black tracking-tight' : `text-sm sm:text-base font-bold ${kind !== 'count' && parseFloat(value) < 0 ? 'text-rose-700' : 'text-slate-900'}`}`}
+  {tiles.filter(([key]) => key in summary).map(([key, name, kind, alert], i) => {
+    const lead = hero && i === 0, value = summary[key], hot = !lead && Number(value) > 0 ? ALERT_TILE[alert] : null;
+    const shown = kind === 'count' ? Number(value ?? 0).toLocaleString('en-IN') : kind === 'text' ? (value || value === 0 ? value : '—') : kind === 'pct' ? pctText(value) : formatLedgerMoney(value);
+    return <div key={key} data-alert={hot ? alert : undefined} data-testid={`${prefix}-tilebox-${key}`} className={lead ? 'col-span-2 rounded-2xl border border-slate-700/80 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 text-white shadow-md min-w-0'
+      : `${hot ? hot[0] : 'bg-white border-slate-200 hover:border-slate-300'} border rounded-xl p-3 min-w-0 transition-shadow hover:shadow-sm`}>
+      <p className={`flex items-center gap-1.5 text-[10px] uppercase tracking-wide leading-tight [overflow-wrap:anywhere] ${lead ? 'font-bold text-slate-300' : hot ? `font-semibold ${hot[1]}` : 'text-slate-500'}`}>
+        {hot && <span className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${hot[2]} ${alert === 'bad' ? 'animate-pulse' : ''}`} aria-hidden="true" />}{name}</p>
+      <p className={`[overflow-wrap:anywhere] tabular-nums ${lead ? 'mt-1 text-xl sm:text-2xl font-black tracking-tight' : `text-sm sm:text-base font-bold ${hot ? hot[1] : kind !== 'count' && parseFloat(value) < 0 ? 'text-rose-700' : 'text-slate-900'}`}`}
         data-testid={`${prefix}-tile-${key}`}>{shown}</p>
     </div>;
   })}

@@ -113,30 +113,9 @@ async def a5_supplier_unchecked(
     site_ids: Optional[str] = None, supplier_ids: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
-    """A5: Supplier Unchecked List"""
-    cid = user["company_id"]
-    sites = parse_multi(site_ids)
-    suppliers = parse_multi(supplier_ids)
-    pm = await party_name_map(cid)
-    sm = await site_name_map(cid)
-
-    rows = []
-    for coll_name, date_field, type_label in [("challans", "challan_date", "Challan"), ("bills", "bill_date", "Bill"), ("payments", "payment_date", "Payment")]:
-        q = {"company_id": cid, "checked_status": {"$ne": "checked"}}
-        if suppliers: q["party_id"] = {"$in": suppliers}
-        if sites: q["site_id"] = {"$in": sites}
-        apply_date_range(q, date_field, date_from, date_to)
-        # CANONICAL FIX: exclude site_transfer_bill from unchecked list
-        # Reason: site transfers create no external dues — destination auto-records income
-        # Flag: A5_UNCHECKED_EXCLUDE_TRANSFERS_V2
-        if coll_name == "bills" and flag_enabled("A5_UNCHECKED_EXCLUDE_TRANSFERS_V2"):
-            q["bill_type"] = {"$ne": "site_transfer_bill"}
-        docs = await db[coll_name].find(q, {"_id": 0}).to_list(None)
-        for d in docs:
-            rows.append({"date": d.get(date_field, ""), "site": sm.get(d.get("site_id"), ""), "supplier": pm.get(d.get("party_id"), {}).get("name", ""), "type": type_label, "amount": d.get("grand_total", d.get("total_amount", d.get("amount", 0))), "status": d.get("checked_status", "unchecked")})
-
-    rows.sort(key=lambda x: x["date"] or "", reverse=True)
-    return {"table": rows[:500]}
+    """Q05: supplier / contractor entries not yet passed by the checker (Batch15 control population)."""
+    from checking_reports import supplier_unchecked
+    return await supplier_unchecked(user, date_from, date_to, site_ids, parse_multi(supplier_ids))
 
 
 # ══════════════════════════════════════════════════════════════
@@ -2209,7 +2188,7 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
                 {"id": "transactions", "name": "Supplier Transactions", "endpoint": "/suppliers/transactions", "hidden_filters": ["items", "checked"]},
                 {"id": "item-spend", "name": "Supplier Item Spend", "endpoint": "/suppliers/item-spend"},
                 {"id": "rate-compare", "name": "Supplier Rate Compare", "endpoint": "/suppliers/rate-compare"},
-                {"id": "unchecked", "name": "Supplier Unchecked List", "endpoint": "/suppliers/unchecked"},
+                {"id": "unchecked", "name": "Supplier Unchecked List", "endpoint": "/suppliers/unchecked", "description": "Challans, bills and payments the checker has not passed yet", "hidden_filters": ["checked", "items"]},
             ]},
             {"id": "sites", "name": "Sites / Projects", "icon": "building", "reports": [
                 {"id": "money-snapshot", "name": "Site Money Snapshot", "endpoint": "/sites/money-snapshot", "hidden_filters": ["items", "checked"]},

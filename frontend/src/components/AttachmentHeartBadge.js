@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { DOCS_EVENT } from '../hooks/useEntryDocuments';
 import { Heart, X } from 'lucide-react';
 import { EntryDocuments } from './documents/EntryDocuments';
 
@@ -7,6 +8,13 @@ const MODULE_OF = { bill: 'bills', challan: 'challans', payment: 'payments', roz
 /** Blue heart with photo count; tap opens the entry's photos. */
 export const AttachmentHeartBadge = ({ entityType, entityId, count, size = 'sm', onChange }) => {
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(count);
+  useEffect(() => setShown(count), [count]);
+  useEffect(() => {
+    const sync = e => { if (e.detail.module === MODULE_OF[entityType] && e.detail.entityId === entityId) setShown(e.detail.count); };
+    window.addEventListener(DOCS_EVENT, sync);
+    return () => window.removeEventListener(DOCS_EVENT, sync);
+  }, [entityType, entityId]);
   if (!entityId) return null;
   const iconSize = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
   return (
@@ -15,11 +23,11 @@ export const AttachmentHeartBadge = ({ entityType, entityId, count, size = 'sm',
         className="relative inline-flex items-center justify-center rounded-lg transition-all hover:scale-110"
         style={{ width: size === 'sm' ? 32 : 36, height: size === 'sm' ? 32 : 36, background: 'rgba(37,99,235,0.10)' }}
         data-testid={`heart-badge-${entityType}-${entityId}`} title="Photos & documents">
-        <Heart className={iconSize} style={{ color: '#2563eb', fill: count > 0 ? '#2563eb' : 'none' }} />
-        {count > 0 && (
+        <Heart className={iconSize} style={{ color: '#2563eb', fill: shown > 0 ? '#2563eb' : 'none' }} />
+        {shown > 0 && (
           <span className="absolute -top-1 -right-1 flex items-center justify-center rounded-full font-bold text-white"
             style={{ width: 16, height: 16, fontSize: 9, background: '#2563eb', boxShadow: '0 1px 3px rgba(37,99,235,0.4)' }}
-            data-testid={`heart-count-${entityType}-${entityId}`}>{count > 9 ? '9+' : count}</span>
+            data-testid={`heart-count-${entityType}-${entityId}`}>{shown > 9 ? '9+' : shown}</span>
         )}
       </button>
       {open && <AttachmentViewer entityType={entityType} entityId={entityId} onClose={() => setOpen(false)} onChange={onChange} />}

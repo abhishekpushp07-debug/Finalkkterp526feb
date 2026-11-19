@@ -59,7 +59,7 @@ const ReportsPage = () => {
         case 'expense-register': res = await reportsAPI.getExpenseRegister(params); break;
         case 'party-outstanding': res = await reportsAPI.getPartyOutstanding(params); break;
         case 'bank-book': res = await reportsAPI.getBankBook(params); break;
-        case 'checking-summary': res = await reportsAPI.getCheckingSummary(); break;
+        case 'checking-summary': res = await reportsAPI.getCheckingSummary({ site_id: params.site_id }); break;
         case 'challan-register': res = await reportsAPI.getChallanRegister(params); break;
         default: return;
       }
@@ -263,9 +263,9 @@ const ReportsPage = () => {
   };
 
   const needsDateFilter = !['checking-summary'].includes(activeReport);
-  const needsSiteFilter = !['checking-summary', 'bank-book', 'party-outstanding'].includes(activeReport);
+  const needsSiteFilter = !['bank-book', 'party-outstanding'].includes(activeReport);
   const needsPartyTypeFilter = ['dues-summary', 'party-outstanding', 'bill-register', 'payment-register'].includes(activeReport);
-  const canExport = ['bill-register', 'payment-register', 'challan-register', 'expense-register', 'dues-summary', 'party-outstanding', 'site-profit'].includes(activeReport);
+  const canExport = ['bill-register', 'payment-register', 'challan-register', 'expense-register', 'dues-summary', 'party-outstanding', 'site-profit', 'checking-summary'].includes(activeReport);
 
   const handleExport = async () => {
     try {

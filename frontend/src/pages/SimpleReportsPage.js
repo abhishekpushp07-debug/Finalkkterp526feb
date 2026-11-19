@@ -25,6 +25,7 @@ import { registerView } from '../components/reports/registerReportConfig';
 import { FinanceReportsSection } from '../components/reports/FinanceReportsSection';
 import { ProfitReportsSection } from '../components/reports/ProfitReportsSection';
 import { ProgressReportsSection } from '../components/reports/ProgressReportsSection';
+import { ControlReportsSection } from '../components/reports/ControlReportsSection';
 import { useOpenParam } from '../hooks/useOpenParam';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -437,10 +438,11 @@ const SimpleReportsPage = () => {
   }
 
   // ── Home ──
-  if (!catalog) return <div><FinanceReportsSection /><ProfitReportsSection /><ProgressReportsSection /><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
+  if (!catalog) return <div><ControlReportsSection /><FinanceReportsSection /><ProfitReportsSection /><ProgressReportsSection /><SourceReportLinks /><p className="text-sm text-slate-500" data-testid="report-categories-unavailable">Other report categories unavailable.</p></div>;
 
   return (
     <ReportShell inset title="Simple Reports" palette={PALETTE[0]} breadcrumbs={['Reports', 'Simple Reports']} icon={BarChart3} data-testid="simple-reports-home">
+      <ControlReportsSection />
       <FinanceReportsSection />
       <ProfitReportsSection />
       <ProgressReportsSection />

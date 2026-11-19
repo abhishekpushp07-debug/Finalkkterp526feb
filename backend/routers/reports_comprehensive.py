@@ -521,53 +521,24 @@ async def payment_history(party_id: str = None, period: str = "fy", from_date: s
 
 
 @router.get("/parties/credit-analysis")
-async def credit_analysis(from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    from liability_reports import balance_report
-    result = await balance_report(user, from_date, to_date)
-    result["report_name"] = "Counterparty Credit — Gross Obligations and Receivables"
-    return result
+async def credit_analysis(from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """V43: per counterparty what we owe / what they owe us on the date (gross native positions), with idle-party risk."""
+    from party_control_reports import credit_analysis as build
+    return await build(user, to_date, site_id)
 
 
 @router.get("/parties/new-parties")
-async def new_parties(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 44: New Parties"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    parties = await db.parties.find({"company_id": cid, "created_at": {"$gte": sd.isoformat(), "$lte": ed.isoformat()}}, {"_id": 0}).to_list(1000)
-
-    by_type = _group_by(parties, "party_type", "opening_balance")
-    return {
-        "report_name": "New Parties Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_new": len(parties)},
-            "by_type": [{"type": k, **v} for k, v in by_type.items()],
-            "parties": [{"name": p["name"], "type": p.get("party_type", ""), "phone": p.get("phone", ""), "gstin": p.get("gstin", ""), "created": p.get("created_at", "")[:10]} for p in parties],
-            "insights": [f"{len(parties)} new parties added in period"]
-        }
-    }
+async def new_parties(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """V44: parties added in the period and whether they are in use."""
+    from party_control_reports import new_parties as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/parties/inactive-parties")
-async def inactive_parties(user: dict = Depends(get_current_user)):
-    """Report 45: Inactive Parties"""
-    cid = user["company_id"]
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()[:10]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid, "bill_date": {"$gte": cutoff}}, {"_id": 0, "party_id": 1}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, "payment_date": {"$gte": cutoff}}, {"_id": 0, "party_id": 1}).to_list(None)
-
-    active_ids = set(b.get("party_id") for b in bills) | set(p.get("party_id") for p in payments)
-    inactive = [p for p in parties if p["id"] not in active_ids]
-
-    return {
-        "report_name": "Inactive Parties",
-        "sections": {
-            "summary": {"total_parties": len(parties), "inactive": len(inactive), "inactive_pct": _safe_div(len(inactive) * 100, len(parties))},
-            "parties": [{"name": p["name"], "type": p.get("party_type", ""), "last_updated": p.get("updated_at", "")[:10]} for p in inactive[:50]],
-            "insights": [f"{len(inactive)} parties with no transactions in 90 days"]
-        }
-    }
+async def inactive_parties(from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """V45: no entry for 180+ days (owner's rule) or never used, with money still open."""
+    from party_control_reports import inactive_parties as build
+    return await build(user, to_date, site_id)
 
 
 @router.get("/parties/rate-comparison")
@@ -580,23 +551,10 @@ async def rate_comparison(item_name: str = None, period: str = None, from_date: 
 
 
 @router.get("/parties/compliance-status")
-async def compliance_status(user: dict = Depends(get_current_user)):
-    """Report 47: Party Compliance Status"""
-    cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
-
-    gst_registered = [p for p in parties if p.get("gstin")]
-    no_gst = [p for p in parties if not p.get("gstin")]
-
-    return {
-        "report_name": "Party Compliance Status",
-        "sections": {
-            "summary": {"total_parties": len(parties), "gst_registered": len(gst_registered), "no_gst": len(no_gst), "compliance_pct": _safe_div(len(gst_registered) * 100, len(parties))},
-            "gst_registered": [{"name": p["name"], "gstin": p.get("gstin"), "type": p.get("party_type", "")} for p in gst_registered[:30]],
-            "non_compliant": [{"name": p["name"], "type": p.get("party_type", ""), "phone": p.get("phone", "")} for p in no_gst[:30]],
-            "insights": [f"{len(gst_registered)}/{len(parties)} parties have GSTIN registered"]
-        }
-    }
+async def compliance_status(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """V47: GSTIN / PAN / contact / bank per party + GST charged without a valid GSTIN."""
+    from party_control_reports import compliance_status as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/parties/transaction-summary")
@@ -662,233 +620,66 @@ async def challan_register(period: str = "fy", from_date: str = None, to_date: s
 
 
 @router.get("/operations/checking-status")
-async def checking_status(user: dict = Depends(get_current_user)):
-    """Report 50: Checking Status"""
-    cid = user["company_id"]
-    challans = await db.challans.find({"company_id": cid}, {"_id": 0, "checked_status": 1}).to_list(None)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0, "checked_status": 1}).to_list(None)
-    payments = await db.payments.find({"company_id": cid}, {"_id": 0, "checked_status": 1}).to_list(None)
-    expenses = await db.expenses.find({"company_id": cid}, {"_id": 0, "checked_status": 1}).to_list(None)
-
-    def stats(docs):
-        c = len([d for d in docs if d.get("checked_status") == "checked"])
-        return {"total": len(docs), "checked": c, "unchecked": len(docs) - c}
-
-    total = len(challans) + len(bills) + len(payments) + len(expenses)
-    total_checked = sum(1 for d in challans + bills + payments + expenses if d.get("checked_status") == "checked")
-
-    return {
-        "report_name": "Checking Status Report",
-        "sections": {
-            "summary": {"total_documents": total, "checked": total_checked, "unchecked": total - total_checked, "completion_pct": _safe_div(total_checked * 100, total)},
-            "by_type": {"challans": stats(challans), "bills": stats(bills), "payments": stats(payments), "expenses": stats(expenses)},
-            "insights": [f"{total - total_checked} documents pending verification ({_safe_div((total-total_checked)*100, total):.0f}%)"]
-        }
-    }
+async def checking_status(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O50: checking position of entries dated in the period (Checking-screen entries + Roznamcha)."""
+    from checking_reports import checking_status as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/approval-workflow")
-async def approval_workflow(user: dict = Depends(get_current_user)):
-    """Report 51: Approval Workflow Status"""
-    cid = user["company_id"]
-    challans = await db.challans.find({"company_id": cid}, {"_id": 0, "status": 1, "challan_no": 1, "challan_date": 1, "total_amount": 1}).to_list(None)
-
-    pending = [c for c in challans if c.get("status") == "pending"]
-    approved = len([c for c in challans if c.get("status") == "approved"])
-    rejected = len([c for c in challans if c.get("status") == "rejected"])
-
-    return {
-        "report_name": "Approval Workflow Status",
-        "sections": {
-            "summary": {"pending": len(pending), "approved": approved, "rejected": rejected, "total": len(challans)},
-            "pending_items": [{"challan_no": c.get("challan_no"), "date": c.get("challan_date"), "amount": c.get("total_amount", 0)} for c in pending[:20]],
-            "insights": [f"{len(pending)} items awaiting approval"]
-        }
-    }
+async def approval_workflow(from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O51: everything waiting for someone's decision on the date."""
+    from approval_reports import approval_workflow as build
+    return await build(user, to_date, site_id)
 
 
 @router.get("/operations/audit-trail")
-async def audit_trail(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 52: Audit Trail"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    logs = await db.audit_logs.find({"company_id": cid, "created_at": {"$gte": sd.isoformat(), "$lte": ed.isoformat()}}, {"_id": 0}).to_list(None)
-
-    by_action = _group_by(logs, "action", "id")
-    by_module = _group_by(logs, "module", "id")
-
-    # Sanitize logs for JSON serialization (remove any embedded ObjectIds)
-    def sanitize(doc):
-        clean = {}
-        for k, v in doc.items():
-            if k in ("before_data", "after_data"):
-                continue  # Skip nested data that may contain ObjectIds
-            clean[k] = str(v) if hasattr(v, '__str__') and not isinstance(v, (str, int, float, bool, list, dict, type(None))) else v
-        return clean
-
-    safe_recent = [sanitize(l) for l in logs[:30]]
-
-    return {
-        "report_name": "Audit Trail Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_actions": len(logs)},
-            "by_action": [{"action": k, "count": v["count"]} for k, v in by_action.items()],
-            "by_module": [{"module": k, "count": v["count"]} for k, v in by_module.items()],
-            "recent": safe_recent,
-            "insights": [f"{len(logs)} audit entries in period"]
-        }
-    }
+async def audit_trail(period: str = "month", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O52: every saved change (who, what, when) from the permanent change history."""
+    from audit_reports import audit_trail as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/user-activity")
-async def user_activity(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 53: User Activity"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    users = await db.users.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "phone": 1}).to_list(100)
-    logs = await db.audit_logs.find({"company_id": cid, "created_at": {"$gte": sd.isoformat(), "$lte": ed.isoformat()}}, {"_id": 0}).to_list(None)
-
-    user_map = {u["id"]: u["name"] for u in users}
-    by_user = defaultdict(int)
-    for l in logs:
-        uid = l.get("user_id", "unknown")
-        by_user[uid] += 1
-
-    return {
-        "report_name": "User Activity Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"total_users": len(users), "active_users": len(by_user)},
-            "by_user": sorted([{"user": user_map.get(k, "Unknown"), "actions": v} for k, v in by_user.items()], key=lambda x: x["actions"], reverse=True),
-            "insights": [f"{len(by_user)} users active in period"]
-        }
-    }
+async def user_activity(period: str = "month", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O53: logins, changes and checking decisions per user."""
+    from audit_reports import user_activity as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/data-quality")
-async def data_quality(user: dict = Depends(get_current_user)):
-    """Report 54: Data Quality"""
-    cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0, "party_id": 1, "bill_date": 1, "total_amount": 1}).to_list(None)
-
-    no_gstin = len([p for p in parties if not p.get("gstin")])
-    no_phone = len([p for p in parties if not p.get("phone")])
-    zero_bills = len([b for b in bills if b.get("total_amount", 0) == 0])
-
-    return {
-        "report_name": "Data Quality Report",
-        "sections": {
-            "summary": {"parties_without_gstin": no_gstin, "parties_without_phone": no_phone, "zero_amount_bills": zero_bills},
-            "issues": [{"type": "Missing GSTIN", "count": no_gstin, "severity": "medium"}, {"type": "Missing Phone", "count": no_phone, "severity": "low"}, {"type": "Zero Amount Bills", "count": zero_bills, "severity": "high"}],
-            "insights": [f"{no_gstin} parties missing GSTIN", f"{zero_bills} bills with zero amount"]
-        }
-    }
+async def data_quality(from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O54: what is missing or wrong in masters and entries, each with its rows."""
+    from quality_reports import data_quality as build
+    return await build(user, to_date, site_id)
 
 
 @router.get("/operations/document-aging")
-async def document_aging(user: dict = Depends(get_current_user)):
-    """Report 55: Document Aging"""
-    cid = user["company_id"]
-    now = datetime.now(timezone.utc).isoformat()[:10]
-    d30 = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()[:10]
-    d60 = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()[:10]
-    d90 = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()[:10]
-
-    unchecked_challans = await db.challans.find({"company_id": cid, "checked_status": {"$ne": "checked"}}, {"_id": 0, "challan_date": 1, "challan_no": 1}).to_list(None)
-    unchecked_bills = await db.bills.find({"company_id": cid, "checked_status": {"$ne": "checked"}}, {"_id": 0, "bill_date": 1, "bill_no": 1}).to_list(None)
-
-    def age_bucket(docs, date_key):
-        return {"0_30": len([d for d in docs if d.get(date_key, "") >= d30]), "31_60": len([d for d in docs if d60 <= d.get(date_key, "") < d30]), "61_90": len([d for d in docs if d90 <= d.get(date_key, "") < d60]), "over_90": len([d for d in docs if d.get(date_key, "") < d90])}
-
-    return {
-        "report_name": "Document Aging Report",
-        "sections": {
-            "summary": {"unchecked_challans": len(unchecked_challans), "unchecked_bills": len(unchecked_bills)},
-            "challan_aging": age_bucket(unchecked_challans, "challan_date"),
-            "bill_aging": age_bucket(unchecked_bills, "bill_date"),
-            "insights": [f"{len(unchecked_challans)} challans and {len(unchecked_bills)} bills pending verification"]
-        }
-    }
+async def document_aging(from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O55: entries waiting for the checker on the date, by days waiting."""
+    from checking_reports import document_aging as build
+    return await build(user, to_date, site_id)
 
 
 @router.get("/operations/exception-report")
-async def exception_report(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 56: Exception Report"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    # High value transactions (top 5%)
-    all_amounts = sorted([b.get("total_amount", 0) for b in bills] + [p.get("amount", 0) for p in payments], reverse=True)
-    threshold = all_amounts[max(0, len(all_amounts) // 20)] if all_amounts else 0
-
-    high_value_bills = [b for b in bills if b.get("total_amount", 0) >= threshold and threshold > 0]
-    high_value_payments = [p for p in payments if p.get("amount", 0) >= threshold and threshold > 0]
-
-    return {
-        "report_name": "Exception Report",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "summary": {"threshold": threshold, "high_value_bills": len(high_value_bills), "high_value_payments": len(high_value_payments)},
-            "high_value_transactions": [{"type": "Bill", "ref": b.get("bill_no"), "amount": b.get("total_amount", 0), "date": b.get("bill_date")} for b in high_value_bills[:10]] + [{"type": "Payment", "ref": p.get("payment_no"), "amount": p.get("amount", 0), "date": p.get("payment_date")} for p in high_value_payments[:10]],
-            "insights": [f"Threshold for exceptions: ₹{threshold:,.0f} (top 5%)"]
-        }
-    }
+async def exception_report(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O56: late, possible duplicate, biggest 5%, rejected / flagged, reversed / cancelled and deleted entries."""
+    from exception_reports import exception_report as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/compliance-checklist")
-async def compliance_checklist(user: dict = Depends(get_current_user)):
-    """Report 57: Compliance Checklist"""
-    cid = user["company_id"]
-    parties = await db.parties.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid}, {"_id": 0, "tax_amount": 1}).to_list(None)
-
-    gst_parties = len([p for p in parties if p.get("gstin")])
-    bills_with_tax = len([b for b in bills if b.get("tax_amount", 0) > 0])
-
-    return {
-        "report_name": "Compliance Checklist",
-        "sections": {
-            "gst_compliance": {"parties_with_gstin": gst_parties, "total_parties": len(parties), "bills_with_gst": bills_with_tax, "total_bills": len(bills)},
-            "checklist": [{"item": "GSTIN verification for all parties", "status": "partial" if gst_parties < len(parties) else "complete", "detail": f"{gst_parties}/{len(parties)} verified"}, {"item": "GST charged on bills", "status": "partial", "detail": f"{bills_with_tax}/{len(bills)} bills have GST"}],
-            "insights": [f"GST compliance: {_safe_div(gst_parties*100, len(parties)):.0f}% parties verified"]
-        }
-    }
+async def compliance_checklist(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O57: GST / TDS duties and internal controls needing action."""
+    from quality_reports import compliance_checklist as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/kpi-dashboard")
-async def kpi_dashboard(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 58: KPI Dashboard"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-
-    challans = await db.challans.find({"company_id": cid, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    expenses = await db.expenses.find({"company_id": cid, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(None)
-    receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    income = sum(r.get("net_amount", 0) for r in receipts)
-    # CANONICAL FIX: bills cost uses grand_total (includes tax/charges), excl salary from DK
-    # Flag: R88_KPI_DASHBOARD_GRAND_TOTAL_V2
-    bill_cost  = sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills)
-    dk_cost    = sum(e.get("amount", 0) for e in expenses if e.get("expense_type") != "salary")
-    cost = bill_cost + dk_cost
-    checked = sum(1 for d in challans + bills + payments + expenses if d.get("checked_status") == "checked")
-    total_docs = len(challans) + len(bills) + len(payments) + len(expenses)
-
-    return {
-        "report_name": "KPI Dashboard",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "financial_kpis": {"revenue": income, "cost": cost, "profit": income - cost, "margin_pct": _safe_div((income - cost) * 100, income)},
-            "operational_kpis": {"challans_created": len(challans), "bills_processed": len(bills), "payments_made": len(payments), "checking_rate": _safe_div(checked * 100, total_docs)},
-            "insights": [f"Profit margin: {_safe_div((income-cost)*100, income):.1f}%", f"Document checking: {_safe_div(checked*100, total_docs):.0f}%"]
-        }
-    }
+async def kpi_dashboard(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O58: owner-rule money KPIs + checking / exception KPIs, by month and site."""
+    from control_dashboards import kpi_dashboard as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 @router.get("/operations/mismatch-report")
@@ -900,32 +691,10 @@ async def mismatch_report(period: str = None, from_date: str = None, to_date: st
 
 
 @router.get("/operations/summary-dashboard")
-async def operations_summary(period: str = "month", from_date: str = None, to_date: str = None, user: dict = Depends(get_current_user)):
-    """Report 60: Operations Summary Dashboard"""
-    cid = user["company_id"]
-    sd, ed = get_date_range(period, from_date, to_date)
-
-    challans = await db.challans.find({"company_id": cid, **_date_filter("challan_date", sd, ed)}, {"_id": 0}).to_list(None)
-    bills = await db.bills.find({"company_id": cid, **_date_filter("bill_date", sd, ed)}, {"_id": 0}).to_list(None)
-    payments = await db.payments.find({"company_id": cid, **_date_filter("payment_date", sd, ed)}, {"_id": 0}).to_list(None)
-    expenses = await db.expenses.find({"company_id": cid, **_date_filter("expense_date", sd, ed)}, {"_id": 0}).to_list(None)
-    receipts = await db.govt_receipts.find({"company_id": cid, **_date_filter("receipt_date", sd, ed)}, {"_id": 0}).to_list(None)
-
-    unchecked = sum(1 for d in challans + bills + payments + expenses if d.get("checked_status") != "checked")
-    pending_approval = len([c for c in challans if c.get("status") == "pending"])
-
-    return {
-        "report_name": "Operations Summary Dashboard",
-        "period": {"from": sd.isoformat()[:10], "to": ed.isoformat()[:10]},
-        "sections": {
-            "overview": {"challans": len(challans), "bills": len(bills), "payments": len(payments), "expenses": len(expenses), "receipts": len(receipts)},
-            "alerts": {"unchecked_documents": unchecked, "pending_approvals": pending_approval},
-            # CANONICAL FIX: total_billed uses grand_total; excl site_transfer_bill
-            # Flag: R90_OPS_SUMMARY_GRAND_TOTAL_V2
-            "financial": {"total_billed": sum(b.get("grand_total", b.get("total_amount", 0)) for b in bills if b.get("bill_type") != "site_transfer_bill"), "total_paid": sum(p.get("amount", 0) for p in payments), "total_received": sum(r.get("net_amount", 0) for r in receipts), "total_expenses": sum(e.get("amount", 0) for e in expenses)},
-            "insights": [f"{unchecked} documents pending verification", f"{pending_approval} challans pending approval"]
-        }
-    }
+async def operations_summary(period: str = "fy", from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
+    """O60: module-wise entries + approvals, exceptions and alerts on the date."""
+    from control_dashboards import operations_summary as build
+    return await build(user, *_window(period, from_date, to_date), site_id)
 
 
 # ══════════════════════════════════════════════════════════════
@@ -1002,11 +771,11 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                     {"id": 40, "name": "Labour Contractor Analysis", "endpoint": "/parties/labour-contractor-analysis", "description": "Labour contractor performance"},
                     {"id": 41, "name": "Outstanding Summary", "endpoint": "/parties/outstanding-summary", "description": "All outstanding balances"},
                     {"id": 42, "name": "Payment History", "endpoint": "/parties/payment-history", "description": "Every payment by month, bank, party and site — pick a party or see all", "party_optional": True},
-                    {"id": 43, "name": "Credit Analysis", "endpoint": "/parties/credit-analysis", "description": "Credit exposure and risk"},
-                    {"id": 44, "name": "New Parties", "endpoint": "/parties/new-parties", "description": "Recently added parties"},
-                    {"id": 45, "name": "Inactive Parties", "endpoint": "/parties/inactive-parties", "description": "Parties with no recent transactions"},
+                    {"id": 43, "name": "Credit Analysis", "endpoint": "/parties/credit-analysis", "description": "What we owe each party and what they owe us, with idle-party risk (on the To date)"},
+                    {"id": 44, "name": "New Parties", "endpoint": "/parties/new-parties", "description": "Parties added in the period: in use yet, GSTIN / PAN, billed and paid"},
+                    {"id": 45, "name": "Inactive Parties", "endpoint": "/parties/inactive-parties", "description": "No entry for 180+ days or never used, with money still open"},
                     {"id": 46, "name": "Rate Comparison", "endpoint": "/parties/rate-comparison", "description": "Compare rates across suppliers"},
-                    {"id": 47, "name": "Compliance Status", "endpoint": "/parties/compliance-status", "description": "Party compliance verification"},
+                    {"id": 47, "name": "Compliance Status", "endpoint": "/parties/compliance-status", "description": "GSTIN / PAN format and match, phone, bank, GST charged without GSTIN"},
                     {"id": 48, "name": "Transaction Summary", "endpoint": "/parties/transaction-summary", "description": "Party transaction overview", "requires_party": True}
                 ]
             },
@@ -1015,17 +784,17 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                 "description": "Workflow tracking, audit trails, and compliance monitoring",
                 "reports": [
                     {"id": 49, "name": "Challan Register", "endpoint": "/operations/challan-register", "description": "Complete challan register"},
-                    {"id": 50, "name": "Checking Status", "endpoint": "/operations/checking-status", "description": "Document verification status"},
-                    {"id": 51, "name": "Approval Workflow", "endpoint": "/operations/approval-workflow", "description": "Pending approvals"},
-                    {"id": 52, "name": "Audit Trail", "endpoint": "/operations/audit-trail", "description": "System activity log"},
-                    {"id": 53, "name": "User Activity", "endpoint": "/operations/user-activity", "description": "User-wise activity"},
-                    {"id": 54, "name": "Data Quality", "endpoint": "/operations/data-quality", "description": "Data completeness check"},
-                    {"id": 55, "name": "Document Aging", "endpoint": "/operations/document-aging", "description": "Age analysis of documents"},
-                    {"id": 56, "name": "Exception Report", "endpoint": "/operations/exception-report", "description": "Unusual transactions"},
-                    {"id": 57, "name": "Compliance Checklist", "endpoint": "/operations/compliance-checklist", "description": "Regulatory compliance"},
-                    {"id": 58, "name": "KPI Dashboard", "endpoint": "/operations/kpi-dashboard", "description": "Key performance indicators"},
+                    {"id": 50, "name": "Checking Status", "endpoint": "/operations/checking-status", "description": "Checked, unchecked, flagged and rejected by module, site, checker and month"},
+                    {"id": 51, "name": "Approval Workflow", "endpoint": "/operations/approval-workflow", "description": "Everything waiting for a decision, oldest first (on the To date)"},
+                    {"id": 52, "name": "Audit Trail", "endpoint": "/operations/audit-trail", "description": "Who changed what and when: every saved change"},
+                    {"id": 53, "name": "User Activity", "endpoint": "/operations/user-activity", "description": "Logins, entries and checking decisions per user"},
+                    {"id": 54, "name": "Data Quality", "endpoint": "/operations/data-quality", "description": "Missing or wrong details in parties, items and entries"},
+                    {"id": 55, "name": "Document Aging", "endpoint": "/operations/document-aging", "description": "Entries waiting for checking, by days waiting (on the To date)"},
+                    {"id": 56, "name": "Exception Report", "endpoint": "/operations/exception-report", "description": "Late, duplicate, biggest 5%, rejected, reversed and deleted entries"},
+                    {"id": 57, "name": "Compliance Checklist", "endpoint": "/operations/compliance-checklist", "description": "GST / TDS duties and internal controls needing action"},
+                    {"id": 58, "name": "KPI Dashboard", "endpoint": "/operations/kpi-dashboard", "description": "Profit, cash and checking KPIs by month and site"},
                     {"id": 59, "name": "Challan-Bill Mismatch", "endpoint": "/operations/mismatch-report", "description": "Discrepancy identification"},
-                    {"id": 60, "name": "Operations Summary", "endpoint": "/operations/summary-dashboard", "description": "Overall operations overview"}
+                    {"id": 60, "name": "Operations Summary", "endpoint": "/operations/summary-dashboard", "description": "Module-wise entries, approvals, exceptions and alerts"}
                 ]
             }
         ]

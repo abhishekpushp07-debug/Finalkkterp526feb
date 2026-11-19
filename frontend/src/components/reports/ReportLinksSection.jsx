@@ -22,7 +22,7 @@ const ReportRow = ({ code, name, hint, to, prefix }) => (
 // A report marked { companyWide: true } needs company-wide access; site-scoped users never see its link.
 const siteScoped = user => !user?.is_owner && !user?.is_admin && user?.assigned_site_ids?.length > 0;
 
-export const ReportLinksSection = ({ prefix, eyebrow, title, note, groups: all }) => {
+export const ReportLinksSection = ({ prefix, eyebrow, title, note, groups: all, children = null }) => {
   const { user } = useAuth();
   const visible = r => canVisitPage(user, r[3]) && !(r[4]?.companyWide && siteScoped(user));
   const groups = all.map(g => ({ ...g, reports: g.reports.filter(visible) })).filter(g => g.reports.length);
@@ -36,6 +36,7 @@ export const ReportLinksSection = ({ prefix, eyebrow, title, note, groups: all }
         </div>
         <p className="text-xs text-slate-500" data-testid={`${prefix}-reports-count`}>{groups.reduce((n, g) => n + g.reports.length, 0)} reports · {note}</p>
       </header>
+      {children}
       <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/90">
         {groups.map(({ id, title: name, icon: Icon, accent, reports }) => (
           <div key={id} className="min-w-0" data-testid={`${prefix}-group-${id}`}>

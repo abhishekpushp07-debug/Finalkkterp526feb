@@ -147,7 +147,7 @@ const ExpenseReviewPage = () => {
                     <td className="py-2.5 px-3 text-slate-700">{e.paid_to}</td>
                     <td className="py-2.5 px-3"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{e.category}</span></td>
                     <td className="py-2.5 px-3 text-right font-semibold text-slate-900">{formatCurrency(e.amount)}</td>
-                    <td className="py-2.5 px-3 text-center"><AttachmentHeartBadge entityType="roznamcha_expense" entityId={e.id} count={(e.attachments || []).length} onChange={load} /></td>
+                    <td className="py-2.5 px-3 text-center"><AttachmentHeartBadge entityType="roznamcha_expense" entityId={e.id} count={(e.attachments || []).length} /></td>
                     <td className="py-2.5 px-3 text-center">
                       {e.checked_status === 'checked' && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Checked</span>}
                       {e.checked_status === 'unchecked' && <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Unchecked</span>}

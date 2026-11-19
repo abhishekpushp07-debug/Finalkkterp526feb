@@ -15,7 +15,7 @@ from deps import db, get_current_user, raw_db
 from documents.drivers import ALLOWED_TYPES, MAX_BYTES, active_name, driver
 from documents.images import preview, sniff
 from documents.service import (CHUNK_BYTES, MODULES, PER_ENTRY, can, files_of, load_entity, locked_for,
-                               storage_status, thumbs)
+                               storage_status, tags_for, thumbs)
 
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
@@ -37,6 +37,8 @@ async def document_indexes():
     await raw_db.uploaded_files.create_index([("company_id", 1), ("module", 1), ("entity_id", 1)], name="docs_entity")
     await raw_db.uploaded_files.create_index([("company_id", 1), ("sha256", 1)], name="docs_fingerprint")
     await raw_db.uploaded_files.create_index([("company_id", 1), ("uploaded_at", -1)], name="docs_recent")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("tags.site_id", 1), ("is_deleted", 1)], name="docs_site_tag")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("tags.party_id", 1)], name="docs_party_tag")
     await raw_db.upload_sessions.create_index([("id", 1)], unique=True, name="upload_session_id")
     await raw_db.upload_sessions.create_index([("expires_at", 1)], expireAfterSeconds=0, name="upload_session_ttl")
     await raw_db.upload_chunks.create_index([("upload_id", 1), ("index", 1)], name="upload_chunk_order")
@@ -103,10 +105,17 @@ async def put_chunk(upload_id: str, index: int, request: Request, user: dict = D
     total, size = session["total_chunks"], session["chunk_size"]
     if not 0 <= index < total:
         raise HTTPException(400, "Unknown file part")
-    data = await request.body()
     expected = size if index < total - 1 else session["size"] - size * (total - 1)
+    if int(request.headers.get("content-length") or 0) > expected:
+        raise HTTPException(413, "File part is larger than expected")
+    data = bytearray()
+    async for piece in request.stream():
+        data.extend(piece)
+        if len(data) > expected:
+            raise HTTPException(413, "File part is larger than expected")
     if len(data) != expected:
         raise HTTPException(400, "File part arrived incomplete — retrying")
+    data = bytes(data)
     await raw_db.upload_chunks.update_one({"_id": f"{upload_id}:{index}"}, {"$set": {
         "upload_id": upload_id, "index": index, "data": Binary(data), "expires_at": session["expires_at"]}}, upsert=True)
     await raw_db.upload_sessions.update_one({"id": upload_id}, {"$addToSet": {"received": index}})
@@ -123,12 +132,12 @@ async def assemble(session):
     return data
 
 
-async def store(user, session, data, sha256):
+async def store(user, session, data, sha256, tags):
     content_type, ext = sniff(data)
     photo = content_type.startswith("image/")
     thumb, width, height = await asyncio.to_thread(preview, data) if photo else (None, None, None)
     file_id, stamp, name = str(uuid.uuid4()), now(), active_name()
-    base = f"sitepe/{user['company_id']}/{session['module']}/{stamp:%Y/%m}/{file_id}"
+    base = f"sitepe/{user['company_id']}/{tags['site_id'] or 'company'}/{session['module']}/{stamp:%Y/%m}/{file_id}"
     storage = driver(name)
     path = await storage.put(f"{base}.{ext}", data, content_type)
     thumb_path = await storage.put(f"{base}_t.webp", thumb, "image/webp") if thumb else None
@@ -141,7 +150,7 @@ async def store(user, session, data, sha256):
            "uploaded_by": user["id"], "uploaded_by_name": user.get("name"), "uploaded_at": stamp.isoformat()}
     await db.uploaded_files.insert_one({**ref, "company_id": user["company_id"], "module": session["module"],
                                         "entity_id": session["entity_id"], "driver": name, "storage_path": path,
-                                        "thumb_path": thumb_path, "is_deleted": False})
+                                        "thumb_path": thumb_path, "tags": tags, "is_deleted": False})
     return ref
 
 
@@ -165,15 +174,22 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
         if same:
             result = {"duplicate": True, "file": same}
         else:
-            ref = await store(user, session, data, sha256)
+            ref = await store(user, session, data, sha256, await tags_for(session["module"], entity, user["company_id"]))
             collection = MODULES[session["module"]][0]
+            # One atomic step: only attach if there is room and no file with the same fingerprint arrived meanwhile.
             pushed = await db[collection].update_one(
-                {"id": session["entity_id"], "company_id": user["company_id"], f"attachments.{PER_ENTRY - 1}": {"$exists": False}},
+                {"id": session["entity_id"], "company_id": user["company_id"],
+                 f"attachments.{PER_ENTRY - 1}": {"$exists": False}, "attachments.sha256": {"$ne": sha256}},
                 {"$push": {"attachments": ref}})
-            if not pushed.matched_count:
+            if pushed.matched_count:
+                result = {"duplicate": False, "file": ref}
+            else:
                 await db.uploaded_files.update_one({"id": ref["id"], "company_id": user["company_id"]}, {"$set": {"is_deleted": True}})
-                raise HTTPException(409, f"An entry can hold at most {PER_ENTRY} files")
-            result = {"duplicate": False, "file": ref}
+                latest = await load_entity(session["module"], session["entity_id"], user, "add")
+                same = next((f for f in files_of(latest) if f.get("sha256") == sha256), None)
+                if not same:
+                    raise HTTPException(409, f"An entry can hold at most {PER_ENTRY} files")
+                result = {"duplicate": True, "file": same}
     except Exception:
         await raw_db.upload_sessions.update_one({"id": upload_id, "status": "finishing"}, {"$set": {"status": "open"}})
         raise

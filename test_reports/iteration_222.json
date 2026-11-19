@@ -1,0 +1,47 @@
+{
+  "summary": "Tested the Bill Photo Upload / document pipeline end to end. Backend: new pytest suite /app/backend/tests/test_entry_documents.py, 12/12 passing. It covers status (emergent), whether active_name picks supabase when both env vars exist (monkeypatch only), the list shape for bills/challans/payments, a bad module (400), read_only (403), chunked multi-part upload (524288-byte chunks), complete being idempotent, duplicates by sha at start and at complete, magic-byte rejection, bad content type (400), >15MB (413), wrong chunk length or index (400), complete with missing parts (400), sha mismatch (400), cancel, another user's session (404), thumb webp plus original sha256 match, ETag/304 for both variants, download disposition, cross-company list and file (404), checked-lock (accountant add OK, delete 403 with message; owner removes) and an unchecked bill (accountant removes). Frontend (desktop 1920 and mobile 390): bill detail card, storage line, camera input capture=environment, 3200x2400 PNG compressed to a 2400x1800 .jpg, queue stages preparing→uploading→finishing→done, toast, tile thumbnail, header heart count update, duplicate shows 'Already attached', lightbox (original image, zoom, rotate, download of the original name, prev/next, arrow keys, Esc, close, PDF iframe), remove dialog cancel/confirm, and a checked bill as accountant (lock note, no trash, add works). Heart modals on /bills, /challans and /payments lists work, including the lightbox and remove inside the modal. Challan and payment detail cards render. Pre-submit picker works on /bills/new and /payments/new, and inside the Roznamcha Record Expense modal path (/challans/new needs a selected site first, which is by design). Found 3 real bugs and 1 minor UX issue, listed below.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/documents/uploads/{id}/chunks/{index}", "issue": "await request.body() reads the whole body before comparing its length to the expected chunk length, so a client can push a very large body into memory. Cap it, e.g. check the Content-Length header or stream with a limit of chunk_size+1."},
+      {"endpoint": "POST /api/documents/uploads/{id}/complete", "issue": "The duplicate check uses the entity loaded before store(). Two parallel uploads of the same bytes, in different sessions without sha256, can both get attached. A conditional $push (attachments.sha256 $ne) would close the race."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DocumentLightbox on mobile (<=768px)", "issue": "The lightbox is not full-screen on mobile. It shows as a card inset 10px with 16px radius, about 370x717 at y=63, and the page is visible behind it. RCA: the global rule in /app/frontend/src/styles/mobile.css lines 531-539 ([role=\"dialog\"] {width:95vw; max-height:85vh; margin:auto; border-radius:16px !important}) also matches the lightbox root, which has role=\"dialog\". Fix: exempt it (e.g. [role=\"dialog\"]:not([data-testid=\"document-lightbox\"])) or move role=\"dialog\" to an inner element. Controls are still reachable and nothing overflows horizontally.", "selector": "[data-testid=\"document-lightbox\"]", "priority": "MEDIUM"},
+      {"component": "DocumentLightbox zoom", "issue": "In zoom mode the image is width 200% inside a flex container with items-center/justify-center and overflow-auto. The centred overflow cannot be scrolled to on the left: on mobile the image's left edge was at -159px even with scrollLeft=0, so the left part of the bill can't be seen. With rotate 90 the clipping gets worse. Fix: drop justify-center while zoomed (or use m-auto on the img / a wrapper with min-w-max).", "selector": "[data-testid=\"lightbox-image\"]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Roznamcha Expense Review heart modal (/roznamcha/expenses)", "issue": "The modal closes by itself right after an upload or removal. RCA: RoznamchaExpenseReviewPage passes onChange={load}; load() calls setLoading(true), and the table is replaced by a spinner (line ~120). That unmounts the AttachmentHeartBadge and its viewer, so the user loses the gallery and the queue/toast context. Reproduced twice: the photo was saved (count 0→1) but attachment-viewer-roznamcha_expense-{id} was gone. Fix: a silent refresh for onChange (no setLoading), or keep the table mounted while reloading.", "affected_selectors": ["heart-badge-roznamcha_expense-{id}", "attachment-viewer-roznamcha_expense-{id}"]},
+      {"flow": "Heart badge counts in BillsPage / ChallansPage / PaymentsPage lists, and the detail-page header heart", "issue": "No onChange is passed to AttachmentHeartBadge on BillsPage.js:136, ChallansPage.js:125 and PaymentsPage.js:132. After removing a photo in the list modal, the list heart still showed '1' (it should be 0 or hidden) until a page reload; adding has the same problem. The header heart on Bill/Challan/PaymentDetailPage also has no onChange, so changes made in that modal don't refresh the inline 'Photos & documents' card or the count. Fix: pass a silent reload (or patch the row's attachments) as onChange.", "affected_selectors": ["heart-count-bill-{id}", "heart-count-challan-{id}", "heart-count-payment-{id}"]},
+      {"flow": "Duplicate upload toast", "issue": "Re-uploading the same file shows 'Already attached' in the queue, but the toast says '1 file saved', because useEntryDocuments counts duplicates as ok. Show 'Already attached' or count duplicates separately.", "affected_selectors": ["upload-item-{key}[data-stage=duplicate]"]}
+    ],
+    "design_issues": [
+      {"screen": "LedgerEntries / LedgersPage", "issues": ["AttachmentHeartBadge is rendered with count={0} hard-coded, so ledger rows never show the photo count or the filled heart, even when photos exist"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_entry_documents.py", "/app/test_reports/pytest/entry_documents.xml"],
+  "action_items": [
+    "Exempt document-lightbox from the mobile [role=dialog] rule in styles/mobile.css (lines 531-539) so it is truly full-screen on phones",
+    "Fix zoomed-image clipping in DocumentLightbox (no justify-center/items-center while zoomed)",
+    "RoznamchaExpenseReviewPage: make onChange reload silent so the heart modal does not unmount after an upload or removal",
+    "Pass onChange (silent reload) to AttachmentHeartBadge in BillsPage, ChallansPage and PaymentsPage, and in the detail-page header hearts, so counts and the inline gallery stay in sync",
+    "Toast for duplicates should say 'Already attached', not 'N file saved'",
+    "Optional: limit chunk body size before reading; atomic sha dedupe on $push"
+  ],
+  "critical_code_review_comments": [
+    "documents.py put_chunk: unbounded request.body() (memory DoS risk); check Content-Length first",
+    "complete_upload: dedupe race between parallel sessions; use a conditional $push filter on attachments.sha256",
+    "useEntryDocuments.addFiles: duplicates counted in the 'saved' toast",
+    "LedgerEntries.jsx:41 and LedgersPage.js:710 hard-code count={0}",
+    "Otherwise the code is solid: permission matrix, cross-company isolation, magic-byte sniffing, ETag/304, idempotent complete, soft delete, shared-challan guard and the driver fallback are all correct"
+  ],
+  "updated_files": ["/app/backend/tests/test_entry_documents.py"],
+  "success_rate": {"backend": "100% (12/12)", "frontend": "~85% (all flows work; 3 bugs: roznamcha modal auto-close, stale list heart counts, mobile lightbox not full-screen/zoom clipping)"},
+  "seed_data_creation": "None left behind. All TEST_T1_* photos and PDFs added during testing were removed through the DELETE endpoint (soft delete). Final state: FU1750 bill 617106be has only 'TEST big bill photo.jpg'; JO2026 BILL00003/BILL00001/BILL00010 have 0 photos; FU1750 roznamcha expense 3c6307e3 has 0. No bills, challans, payments or expenses were created.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Regression: cd /app/backend && python -m pytest tests/test_entry_documents.py -p no:xdist -q (about 46s, 4 paced logins; it cleans up after itself). Useful ids: FU1750 bill 617106be-fad0-44d8-acec-04723497606d (unchecked), JO2026 checked bill 6c919d93-6510-4f7e-82d4-aade78c6b077 (BILL00003), FU1750 roznamcha expense 3c6307e3-829c-50b5-a2f3-8598bb8fbeee, FU1750 wallet c523e452-169f-4341-be5e-d384575cc449. In Playwright, upload by building a File in page.evaluate and setting input.files with a DataTransfer. /challans/new shows the picker only after a site is selected.",
+  "rca of the issue": "1) Mobile lightbox inset: mobile.css [role=dialog] !important rule (95vw/85vh/radius) also matches the lightbox root. Repro: 390x844 → /bills/{id} → entry-doc-open-0 → getBoundingClientRect = 9.75,63,370x717. 2) Roznamcha modal closes: onChange={load} → setLoading(true) → table unmounts → badge and viewer unmount. Repro: /roznamcha/expenses → heart → add a file → after about 3s the viewer is gone, though the file is saved. 3) Stale list hearts: list pages do not pass onChange, so the row attachments are never re-fetched."
+}

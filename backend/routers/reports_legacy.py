@@ -105,16 +105,11 @@ async def report_bank_book(bank_account_id: Optional[str] = None, from_date: Opt
     return await bank_book_report(user["company_id"], bank_account_id, from_date or None, to_date or None, site_ids=current_report_sites() or None)
 
 @router.get("/reports/checking-summary")
-async def report_checking_summary(user: dict = Depends(get_current_user)):
-    company_id = user["company_id"]
-    modules = {"challans": "Challans", "bills": "Bills", "payments": "Payments", "expenses": "Expenses", "govt_receipts": "Govt Receipts"}
-    results = []
-    for coll_name, label in modules.items():
-        total = await db[coll_name].count_documents({"company_id": company_id})
-        checked = await db[coll_name].count_documents({"company_id": company_id, "checked_status": "checked"})
-        unchecked = await db[coll_name].count_documents({"company_id": company_id, "checked_status": "unchecked"})
-        results.append({"module": label, "total": total, "checked": checked, "unchecked": unchecked, "rejected": total - checked - unchecked})
-    return {"modules": results, "total_unchecked": sum(r["unchecked"] for r in results)}
+async def report_checking_summary(site_id: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """L08: every recorded entry the Checking screen covers + Roznamcha, module by module, up to the date."""
+    from checking_reports import checking_summary
+    return await checking_summary(user, to_date, site_id)
+
 
 @router.get("/reports/challan-register")
 async def report_challan_register(site_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, user: dict = Depends(get_current_user)):

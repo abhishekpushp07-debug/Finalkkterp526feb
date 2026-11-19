@@ -529,7 +529,7 @@ html, body, #root {
   }
   
   /* Modal/dialog on mobile — full width */
-  [role="dialog"],
+  [role="dialog"]:not([data-testid="document-lightbox"]),
   .modal-content {
     width: 95vw !important;
     max-width: 95vw !important;
