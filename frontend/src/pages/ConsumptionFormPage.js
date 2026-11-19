@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import api from '../services/managedAxios';
 import { ArrowLeft, ArrowUpFromLine, Plus, Trash2, Loader2 } from 'lucide-react';
@@ -152,7 +152,7 @@ const ConsumptionFormPage = () => {
               <Label>Site *</Label>
               <Select value={form.site_id} onValueChange={(v) => setForm(prev => ({ ...prev, site_id: v, items: [{ item_id: '', item_name: '', unit: '', quantity: 0, purpose: '' }] }))}>
                 <SelectTrigger data-testid="consume-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
 

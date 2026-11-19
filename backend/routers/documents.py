@@ -15,7 +15,7 @@ from deps import db, get_current_user, raw_db
 from documents.drivers import ALLOWED_TYPES, MAX_BYTES, active_name, driver
 from documents.images import preview, sniff
 from documents.service import (CHUNK_BYTES, MODULES, PER_ENTRY, can, files_of, load_entity, locked_for,
-                               storage_status, tags_for, thumbs)
+                               photo_block, storage_status, tags_for, thumbs)
 
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
@@ -58,9 +58,10 @@ async def list_documents(module: str, entity_id: str, user: dict = Depends(get_c
               for a in entity.get("attachments") or [] if not (isinstance(a, dict) and a.get("id"))]
     storage = await storage_status()
     locked = locked_for(entity, user)
+    site_note = await photo_block(entity, user["company_id"])
     return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy),
-            "checked": entity.get("checked_status") == "checked", "locked": locked,
-            "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY,
+            "checked": entity.get("checked_status") == "checked", "locked": locked, "site_note": site_note,
+            "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY and not site_note,
             "can_remove": can(user, module, "remove") and not locked,
             "lock_note": "This entry is checked. Only the owner can remove its photos." if locked else None,
             "storage": storage}

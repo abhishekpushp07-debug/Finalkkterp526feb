@@ -3,7 +3,9 @@ import { SourcePositionReport, downloadSourceReport } from '../components/report
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel, useInactiveSites } from '../context/SiteContext';
+import { InactiveChip, InactiveHeadingRow } from '../components/reports/InactiveSegment';
+import { groupSum, segmentRows } from '../components/reports/siteSegments';
 import { useSearchParams } from 'react-router-dom';
 import { reportsAPI, formatCurrency, formatDate } from '../services/api';
 import { formatReportMoney } from '../services/reportMoney';
@@ -35,6 +37,7 @@ const REPORT_SECTIONS = [
 
 const ReportsPage = () => {
   const { sites } = useSite();
+  const inactiveSites = useInactiveSites();
   const [params, setParams] = useSearchParams();
   const [activeReport, setActiveReport] = useState(() => (REPORT_SECTIONS.some(s => s.id === params.get('open')) ? params.get('open') : 'dues-summary'));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,6 +137,14 @@ const ReportsPage = () => {
   const renderSiteProfit = () => {
     if (!data?.sites) return null;
     if (!data.sites.length) return <div className="glass-card p-12 text-center" data-testid="site-profit-empty"><p className="text-slate-500">No data for selected filters</p></div>;
+    const seg = segmentRows('sites', data.sites, inactiveSites), siteRows = seg ? seg.rows : data.sites;
+    // Active sites + Inactive sites = the totals above; each line adds its own group.
+    const groupLine = (key, text, group) => seg && seg.split > 0 && (
+      <tr key={key} className="bg-slate-50 font-semibold text-slate-700" data-testid={`site-profit-${key}-total`}>
+        <td colSpan={2}>{text} · {group.length}</td>
+        {['total_bills', 'other_cost', 'total_cost', 'total_revenue', 'profit'].map(k => <td key={k} className="text-right" data-testid={`site-profit-${key}-total-${k}`}>{formatReportMoney(groupSum(group, k))}</td>)}
+        <td />
+      </tr>);
     return (
       <div className="space-y-4" data-testid="site-profit-report">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -158,9 +169,11 @@ const ReportsPage = () => {
             <table className="w-full table-glossy">
               <thead><tr><th>Site</th><th>Project</th><th className="text-right">Bills</th><th className="text-right">Other Cost</th><th className="text-right">Total Cost</th><th className="text-right">Revenue</th><th className="text-right">Profit</th><th className="text-right">Margin</th></tr></thead>
               <tbody>
-                {data.sites.map(s => (
-                  <tr key={s.site_id} data-testid={`site-profit-row-${s.site_id}`} className={s.profit < 0 ? 'bg-red-50/50' : ''}>
-                    <td className="font-medium text-slate-800">{s.site_name}</td>
+                {siteRows.map((s, i) => (
+                  <React.Fragment key={s.site_id}>
+                  {seg && i === seg.split && <>{groupLine('active', seg.activeLabel, siteRows.slice(0, seg.split))}<InactiveHeadingRow colSpan={8} testId="site-profit-inactive-heading" /></>}
+                  <tr data-testid={`site-profit-row-${s.site_id}`} data-site-status={seg ? (i >= seg.split ? 'inactive' : 'active') : undefined} className={s.profit < 0 ? 'bg-red-50/50' : ''}>
+                    <td className="font-medium text-slate-800">{s.site_name}<InactiveChip status={seg && i >= seg.split ? 'inactive' : 'active'} testId={`site-profit-inactive-chip-${s.site_id}`} /></td>
                     <td className="text-sm text-slate-600">{s.project_name || '-'}</td>
                     <td className="text-right">{formatReportMoney(s.total_bills)}</td>
                     <td className="text-right">{formatReportMoney(s.other_cost)}</td>
@@ -169,6 +182,8 @@ const ReportsPage = () => {
                     <td className={`text-right font-bold ${s.profit >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{formatReportMoney(s.profit)}</td>
                     <td className="text-right">{s.margin}%</td>
                   </tr>
+                  {seg && i === siteRows.length - 1 && groupLine('inactive', 'Inactive sites', siteRows.slice(seg.split))}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
@@ -349,7 +364,7 @@ const ReportsPage = () => {
                   <SelectTrigger data-testid="filter-site-select"><SelectValue placeholder="All Sites" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Sites</SelectItem>
-                    {sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                    {sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>

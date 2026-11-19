@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
+import { InactiveChip, InactiveHeadingRow, useSiteSegment } from '../components/reports/InactiveSegment';
 import { inventoryAPI, formatCurrency } from '../services/api';
 import {
   Package, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, ClipboardCheck,
@@ -19,6 +20,7 @@ const InventoryDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [initialLoad, setInitialLoad] = useState(true);
   const [siteFilter, setSiteFilter] = useState('');
+  const siteSegment = useSiteSegment('sites', data?.sites);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadDashboard(); }, [siteFilter]);
@@ -51,7 +53,7 @@ const InventoryDashboardPage = () => {
           <p className="text-slate-500 mt-1">Multi-site stock tracking and control</p>
         </div>
         <div style={{ minWidth: 200 }}>
-          <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={siteFilter ? [siteFilter] : []} onChange={v => setSiteFilter(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
+          <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))} selected={siteFilter ? [siteFilter] : []} onChange={v => setSiteFilter(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
         </div>
       </div>
 
@@ -102,9 +104,11 @@ const InventoryDashboardPage = () => {
             <table className="w-full table-glossy">
               <thead><tr><th>Site</th><th className="text-right">Items</th><th className="text-right">Total Value</th><th className="text-right">Low Stock</th></tr></thead>
               <tbody>
-                {data.sites.map(s => (
-                  <tr key={s.site_id} className="cursor-pointer hover:bg-sky-50/50" onClick={() => { setSiteFilter(s.site_id); navigate('/inventory/stock'); }}>
-                    <td className="font-medium text-slate-800">{s.site_name}</td>
+                {(siteSegment?.rows || data.sites).map((s, i) => (
+                  <React.Fragment key={s.site_id}>
+                  {siteSegment && i === siteSegment.split && <InactiveHeadingRow colSpan={4} testId="inventory-sites-inactive-heading" />}
+                  <tr className="cursor-pointer hover:bg-sky-50/50" onClick={() => { setSiteFilter(s.site_id); navigate('/inventory/stock'); }}>
+                    <td className="font-medium text-slate-800">{s.site_name}<InactiveChip status={siteSegment && i >= siteSegment.split ? 'inactive' : 'active'} testId={`inventory-sites-inactive-chip-${s.site_id}`} /></td>
                     <td className="text-right">{s.item_count}</td>
                     <td className="text-right font-medium text-emerald-600">{formatCurrency(s.total_value)}</td>
                     <td className="text-right">
@@ -117,6 +121,7 @@ const InventoryDashboardPage = () => {
                       )}
                     </td>
                   </tr>
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

@@ -17,6 +17,7 @@ from status_salary import salary_components
 from status_commission import commission_components
 from status_transfers import transfer_components
 from status_references import reference_sources, reference_totals
+from site_status import counted_sites, is_active
 from profit_rules import GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows
 import asyncio
 import time
@@ -76,8 +77,8 @@ async def compute_partb_site_table(
 
     # ── Resolve sites ────────────────────────────────────────────────────
     all_sites = await db.sites.find(
-        {"company_id": company_id, "status": "active"},
-        {"_id": 0, "id": 1, "name": 1, "is_office": 1},
+        counted_sites({"company_id": company_id}),
+        {"_id": 0, "id": 1, "name": 1, "is_office": 1, "status": 1},
     ).to_list(500)
     db_queries += 1
 
@@ -218,10 +219,10 @@ async def compute_partb_site_table(
         "salary_legacy_cash": 0.0,
         "salary_basis_difference": 0.0,
         "cash_salary_status_value": 0.0,
-        "active_sites": len(target_sites),
+        "active_sites": sum(is_active(s) for s in target_sites),
     }
 
-    for site in sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x["name"])):
+    for site in sorted(target_sites, key=lambda x: (not is_active(x), 1 if x.get("is_office") else 0, x["name"])):
         sid = site["id"]
 
         s_bills = round(bills_by_site.get(sid, {}).get("total_bill_value", 0), 2)
@@ -276,6 +277,7 @@ async def compute_partb_site_table(
             "site_id": sid,
             "site_name": site["name"],
             "is_office": site.get("is_office", False),
+            "site_status": "active" if is_active(site) else "inactive",
             "total_bill_value": s_bills,
             "non_supplier_cost": s_nsc,
             "other_cost": s_other_cost,
@@ -321,6 +323,16 @@ async def compute_partb_site_table(
     for k in company_totals:
         if k != "active_sites":
             company_totals[k] = round(float(company_totals[k]), 2)
+
+    # Active sites + Inactive sites = Company: the same per-site rows, only grouped by status.
+    money_keys = [k for k in company_totals if k != "active_sites"]
+    segments = {"active": dict.fromkeys(money_keys, 0.0), "inactive": dict.fromkeys(money_keys, 0.0)}
+    for row in sites_result:
+        for k in money_keys:
+            segments[row["site_status"]][k] += row[k]
+    company_totals["inactive_sites"] = len(target_sites) - company_totals["active_sites"]
+    company_totals["status_segments"] = {name: {k: round(v, 2) for k, v in bucket.items()} for name, bucket in segments.items()}
+    company_totals["status_segments"]["inactive_sites"] = company_totals["inactive_sites"]
 
     company_totals["calculation_basis"] = "earned_source_cost_v162"
     company_totals["salary_coverage"] = {"unresolved_source_count": salary["unresolved_source_count"],

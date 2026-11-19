@@ -6,10 +6,13 @@ import axios from '../../services/managedAxios';
 import { toast } from 'sonner';
 import { display, label, RAW_ID } from './reportFormat';
 import { SortableTable, autoColumns } from './SortableTable';
+import { useInactiveSites } from '../../context/SiteContext';
+import { InactiveBand, InactiveChip } from './InactiveSegment';
+import { segmentPayload, segmentRows } from './siteSegments';
 
 export const downloadSourceReport = async (data, format, readable = false) => {
   const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/export/report`,
-    { data, report_name: data.report_name, format, readable },
+    { data: segmentPayload(data), report_name: data.report_name, format, readable },
     { responseType: 'blob', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
   const url = URL.createObjectURL(response.data);
   const link = document.createElement('a');
@@ -54,25 +57,27 @@ const Fields = ({ row, id }) => <dl className="grid grid-cols-1 sm:grid-cols-2 x
   </div>)}
 </dl>;
 
-export const SourceSection = ({ name, rows, id }) => {
+export const SourceSection = ({ name, rows, id, split = null }) => {
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rows.length / 20));
   const current = Math.min(page, pages - 1);
   return <section className="space-y-3 min-w-0" data-testid={`${id}-section`}>
     <h2 className="text-base md:text-lg font-semibold capitalize">{label(name)} <span className="text-sm text-slate-500" data-testid={`${id}-count`}>({rows.length})</span></h2>
     {rows.slice(current * 20, current * 20 + 20).map((row, index) => {
-      const key = `${id}-${current * 20 + index}`;
+      const at = current * 20 + index, key = `${id}-${at}`, off = split != null && at >= split;
       if (typeof row !== 'object' || !row) return <p key={key} data-testid={key}>{String(row)}</p>;
-      return <details key={key} className="border border-slate-200 rounded-lg p-4 min-w-0" data-testid={`${key}-details`}>
+      return <React.Fragment key={key}>
+      {at === split && <InactiveBand testId={`${id}-inactive-heading`} />}
+      <details className={`border border-slate-200 rounded-lg p-4 min-w-0 ${off ? 'bg-slate-50' : ''}`} data-site-status={split == null ? undefined : off ? 'inactive' : 'active'} data-testid={`${key}-details`}>
         <summary className="text-sm font-semibold cursor-pointer [overflow-wrap:anywhere] capitalize" data-testid={`${key}-open`}>
-          {rowTitle(row)}
+          {rowTitle(row)}{off && <InactiveChip status="inactive" testId={`${key}-inactive-chip`} />}
         </summary>
         <div className="flex flex-wrap gap-4 my-4">
           <SourceRecordLink type={row.original_source_type || row.source_type} id={row.original_source_id || row.source_id} testId={`${key}-source-link`} />
           <SourceRecordLink type="payment" id={row.related_payment_id} testId={`${key}-related-payment-link`} />
         </div>
         <Fields row={row} id={key} />
-      </details>;
+      </details></React.Fragment>;
     })}
     {!rows.length && <p className="text-sm text-slate-500" data-testid={`${id}-empty`}>No sources in this scope.</p>}
     {pages > 1 && <nav className="flex items-center justify-end gap-3" aria-label={`${label(name)} pages`}>
@@ -84,14 +89,15 @@ export const SourceSection = ({ name, rows, id }) => {
 };
 
 // Table view of one section: every row in one sortable grid, with the original-source link kept.
-const SourceTable = ({ name, rows, id }) => {
+const SourceTable = ({ name, rows, id, split = null }) => {
   const objects = rows.filter(r => r && typeof r === 'object');
+  const closed = split == null ? null : new Set(rows.slice(split));
   const linked = objects.some(r => r.source_id && r.source_type);
   const columns = [...autoColumns(objects), ...(linked ? [{ key: '_source', label: 'Source', sortable: false,
     render: r => <SourceRecordLink type={r.original_source_type || r.source_type} id={r.original_source_id || r.source_id} testId={`${id}-table-link-${r.source_id}-${r.line_index ?? ''}`} /> }] : [])];
   return <section className="space-y-3 min-w-0" data-testid={`${id}-section`}>
     <h2 className="text-base md:text-lg font-semibold capitalize">{label(name)} <span className="text-sm text-slate-500" data-testid={`${id}-count`}>({rows.length})</span></h2>
-    <SortableTable rows={objects} columns={columns} id={`${id}-table`} emptyText="No sources in this scope." />
+    <SortableTable rows={objects} columns={columns} id={`${id}-table`} emptyText="No sources in this scope." inactive={closed ? row => closed.has(row) : null} />
   </section>;
 };
 
@@ -107,6 +113,7 @@ export const SourcePositionReport = ({ data, showExport = false, tableToggle = f
   const [exporting, setExporting] = useState(false);
   const [view, setView] = useState(() => tableToggle && localStorage.getItem(VIEW_KEY) === 'table' ? 'table' : 'cards');
   const pickView = next => { setView(next); localStorage.setItem(VIEW_KEY, next); };
+  const inactive = useInactiveSites();
   const exportReport = async format => {
     setExporting(true);
     try { await downloadSourceReport(data, format); toast.success('Report exported'); }
@@ -130,8 +137,9 @@ export const SourcePositionReport = ({ data, showExport = false, tableToggle = f
   {Object.entries(data.sections || {}).map(([name, values]) => {
     if (name === 'missing_history' && Array.isArray(values) && !values.length) return null;
     const id = `source-${name.replace(/_/g, '-')}`;
-    if (Array.isArray(values) && view === 'table') return <SourceTable key={name} name={name} rows={values} id={id} />;
-    return Array.isArray(values) ? <SourceSection key={name} name={name} rows={values} id={id} /> :
+    const seg = segmentRows(name, values, inactive), rows = seg ? seg.rows : values;
+    if (Array.isArray(values) && view === 'table') return <SourceTable key={name} name={name} rows={rows} id={id} split={seg?.split} />;
+    return Array.isArray(values) ? <SourceSection key={name} name={name} rows={rows} id={id} split={seg?.split} /> :
       <section key={name} className="space-y-4 min-w-0"><h2 className="text-base md:text-lg font-semibold capitalize">{label(name)}</h2>
         <Fields row={typeof values === 'object' && values ? values : { value: values }} id={id} />
       </section>;

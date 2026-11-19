@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from 'lucide-react';
 import { display, inr, label, qty, RAW_ID } from './reportFormat';
+import { InactiveChip, InactiveHeadingRow } from './InactiveSegment';
 
 const HIDDEN = new Set(['source_created_at', 'line_index', 'wp_stage_id', 'use_stage_id', 'equation', 'source_ids', 'missing_history', 'sources', 'original_source_type']);
 const LIMIT = 200;
@@ -41,7 +42,8 @@ const Cell = ({ col, row }) => {
   return v == null ? <span className="text-slate-300">—</span> : display(col.key, v, row.unit);
 };
 
-export const SortableTable = ({ rows, columns, id, initialSort = null, searchable = true, emptyText = 'Nothing to show', footerLabel = 'Total', dense = false }) => {
+// `inactive` (row => bool) marks a site-wise table: rows of inactive sites stay last under their heading, however the table is sorted.
+export const SortableTable = ({ rows, columns, id, initialSort = null, searchable = true, emptyText = 'Nothing to show', footerLabel = 'Total', dense = false, inactive = null }) => {
   const cols = useMemo(() => columns || autoColumns(rows), [columns, rows]);
   const [sort, setSort] = useState(initialSort);
   const [query, setQuery] = useState('');
@@ -50,13 +52,13 @@ export const SortableTable = ({ rows, columns, id, initialSort = null, searchabl
     const q = query.trim().toLowerCase();
     const list = q ? rows.filter(r => cols.some(c => textOf(c, r).toLowerCase().includes(q))) : [...rows];
     const col = sort && cols.find(c => c.key === sort.key);
-    if (!col) return list;
-    return list.sort((a, b) => {
+    if (col) list.sort((a, b) => {
       const x = valueOf(col, a), y = valueOf(col, b);
       if (x == null || y == null) return (x == null) - (y == null);
       return (sort.dir === 'asc' ? 1 : -1) * compare(x, y);
     });
-  }, [rows, cols, sort, query]);
+    return inactive ? [...list.filter(r => !inactive(r)), ...list.filter(inactive)] : list;
+  }, [rows, cols, sort, query, inactive]);
   const numeric = key => rows.some(r => typeof valueOf(cols.find(c => c.key === key), r) === 'number');
   const toggle = key => setSort(s => {
     const col = cols.find(c => c.key === key);
@@ -67,6 +69,12 @@ export const SortableTable = ({ rows, columns, id, initialSort = null, searchabl
   const totals = cols.map(c => totalOf(c, shown));
   const visible = all ? shown : shown.slice(0, LIMIT);
   const pad = dense ? 'px-3 py-2' : 'px-4 py-2.5';
+  const split = inactive ? visible.findIndex(inactive) : -1;
+  // Active sites + Inactive sites = Total, shown only when both groups are on screen in full.
+  const groups = split > 0 && visible.length === shown.length ? { active: shown.slice(0, split), inactive: shown.slice(split) } : null;
+  const subtotal = key => { const sums = groups ? cols.map(c => totalOf(c, groups[key])) : []; return sums.some(Boolean) && <tr className="border-t border-slate-200 bg-slate-50" data-testid={`${id}-${key}-total`}>
+    {cols.map((c, i) => <td key={c.key} className={`${pad} text-sm font-semibold text-slate-700 whitespace-nowrap ${i && numeric(c.key) ? 'text-right' : 'text-left'}`}>
+      {sums[i] || (i === 0 ? `${key === 'active' ? 'Active sites' : 'Inactive sites'} · ${groups[key].length}` : '')}</td>)}</tr>; };
   return <div className="space-y-3 min-w-0" data-testid={id}>
     {searchable && rows.length > 6 && <label className="relative block w-full max-w-xs">
       <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
@@ -83,10 +91,14 @@ export const SortableTable = ({ rows, columns, id, initialSort = null, searchabl
               {c.label}<SortIcon dir={sort?.key === c.key ? sort.dir : null} /></button>}
           </th>)}</tr>
         </thead>
-        <tbody>{visible.map((r, i) => <tr key={r.__key || i} data-testid={`${id}-row-${i}`} className="border-t border-slate-100 transition-colors hover:bg-teal-50/40">
-          {cols.map(c => <td key={c.key} className={`${pad} align-top tabular-nums ${c.align === 'left' || !numeric(c.key) ? 'text-left' : 'text-right whitespace-nowrap'} ${c.strong ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
-            <Cell col={c} row={r} /></td>)}
-        </tr>)}</tbody>
+        <tbody>{visible.map((r, i) => <React.Fragment key={r.__key || i}>
+          {i === split && <>{subtotal('active')}<InactiveHeadingRow colSpan={cols.length} testId={`${id}-inactive-heading`} /></>}
+          <tr data-testid={`${id}-row-${i}`} className={`border-t border-slate-100 transition-colors hover:bg-teal-50/40 ${split >= 0 && i >= split ? 'bg-slate-50/80' : ''}`}>
+          {cols.map((c, ci) => <td key={c.key} className={`${pad} align-top tabular-nums ${c.align === 'left' || !numeric(c.key) ? 'text-left' : 'text-right whitespace-nowrap'} ${c.strong ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
+            <Cell col={c} row={r} />{split >= 0 && i >= split && (c.key === 'site' || (ci === 0 && !cols.some(x => x.key === 'site'))) && <InactiveChip status="inactive" testId={`${id}-inactive-chip-${i}`} />}</td>)}
+        </tr>
+          {split >= 0 && i === visible.length - 1 && subtotal('inactive')}
+        </React.Fragment>)}</tbody>
         {shown.length > 0 && totals.some(Boolean) && <tfoot className="sticky bottom-0 bg-slate-50/95 backdrop-blur">
           <tr data-testid={`${id}-totals`}>{cols.map((c, i) => <td key={c.key} className={`${pad} border-t border-slate-200 text-sm font-bold text-slate-900 whitespace-nowrap ${i && numeric(c.key) ? 'text-right' : 'text-left'}`}>
             {totals[i] || (i === 0 ? `${footerLabel} · ${shown.length}` : '')}</td>)}</tr>

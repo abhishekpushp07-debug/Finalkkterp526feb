@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Download } from 'lucide-react';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { receiptAPI } from '../services/api';
 import { Button } from '../components/ui/button';
@@ -37,7 +37,7 @@ export default function ReceiptsPage() {
   return <div className="max-w-6xl mx-auto min-w-0 space-y-6" data-testid="receipts-page">
     <header className="flex flex-wrap gap-3 justify-between items-center"><h1 className="text-2xl font-bold" data-testid="receipts-title">Government receipts</h1><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" data-testid="export-csv-btn" onClick={csv} disabled={!rows.length}><Download size={15} className="mr-1" />CSV · current page</Button>{hasPermission('receipt_create') && <Button asChild size="sm"><Link data-testid="new-receipt-btn" to="/receipts/new"><Plus size={15} className="mr-1" />New receipt</Link></Button>}</div></header>
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-      <label className="text-sm">Site<select className="block border rounded bg-white p-2 w-full" data-testid="filter-site" value={filters.site_id} onChange={e => setFilter('site_id', e.target.value)}><option value="">All permitted sites</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+      <label className="text-sm">Site<select className="block border rounded bg-white p-2 w-full" data-testid="filter-site" value={filters.site_id} onChange={e => setFilter('site_id', e.target.value)}><option value="">All permitted sites</option>{sites.map(s => <option key={s.id} value={s.id}>{siteLabel(s)}</option>)}</select></label>
       <label className="text-sm">Status<select className="block border rounded bg-white p-2 w-full" data-testid="filter-checked" value={filters.checked_status} onChange={e => setFilter('checked_status', e.target.value)}><option value="">All</option>{['unchecked', 'checked', 'flagged', 'rejected'].map(k => <option key={k}>{k}</option>)}</select></label>
       <label className="text-sm">From<Input type="date" value={filters.from_date} data-testid="filter-from-date" onChange={e => setFilter('from_date', e.target.value)} /></label><label className="text-sm">To<Input type="date" value={filters.to_date} data-testid="filter-to-date" onChange={e => setFilter('to_date', e.target.value)} /></label>
     </div>

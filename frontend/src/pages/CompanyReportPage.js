@@ -16,6 +16,7 @@ import { currentStatusCSV } from '../services/currentStatusExport';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
+import { InactiveChip, InactiveSegmentHeading } from '../components/reports/InactiveSegment';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -2636,7 +2637,9 @@ const CompanyReportPage = () => {
                       const pal = SITE_PALETTE[i % SITE_PALETTE.length];
 
                       return (
-                        <FloatCard key={s.site_id} bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
+                        <React.Fragment key={s.site_id}>
+                        {s.site_status === 'inactive' && data.site_table[i - 1]?.site_status !== 'inactive' && <InactiveSegmentHeading totals={g2} />}
+                        <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
                           <div style={{ padding: '18px' }}>
                             <div style={{ position: 'absolute', left: 0, top: 16, bottom: 16, width: 4, borderRadius: '0 4px 4px 0', background: pal.accent }} />
 
@@ -2650,7 +2653,7 @@ const CompanyReportPage = () => {
                                   boxShadow: `0 4px 12px rgba(${pal.shadow},0.35)`,
                                 }}>{s.sl_no || i+1}</div>
                                 <div>
-                                  <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a' }}>{s.site_name}</p>
+                                  <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a' }}>{s.site_name}<InactiveChip status={s.site_status} /></p>
                                   {s.is_office && (
                                     <span style={{ fontSize: 9, padding: '2px 7px', borderRadius: 5, background: `rgba(${pal.shadow},0.12)`, color: pal.accent, fontWeight: 700 }}>Office</span>
                                   )}
@@ -2691,6 +2694,7 @@ const CompanyReportPage = () => {
                             </div>
                           </div>
                         </FloatCard>
+                        </React.Fragment>
                       );
                     })}
                   </div>

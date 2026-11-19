@@ -496,6 +496,8 @@ from routers.kpi_schema_backfill import router as kpi_schema_backfill_router
 app.include_router(kpi_schema_backfill_router)
 from routers.site_lifecycle import router as site_lifecycle_router
 app.include_router(site_lifecycle_router)
+from routers.site_inactive import router as site_inactive_router
+app.include_router(site_inactive_router)
 from routers.party_types import router as party_types_router
 app.include_router(party_types_router)
 from routers.bill_types import router as bill_types_router

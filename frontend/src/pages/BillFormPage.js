@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { billAPI, partyTypeAPI } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { BillLineIdentity } from '../components/ledger/BillLineIdentity';
@@ -330,7 +330,7 @@ const BillFormPage = () => {
               <Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}>
                 <SelectTrigger data-testid="bill-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
 
@@ -529,7 +529,7 @@ const BillFormPage = () => {
 
         {/* Pre-submit Attachments */}
         {!isEdit && (
-          <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} />
+          <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} siteId={formData.site_id} />
         )}
 
         {/* Upload Progress Overlay */}

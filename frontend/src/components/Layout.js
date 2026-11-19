@@ -12,7 +12,7 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -229,6 +229,7 @@ const Layout = () => {
     { path: '/admin/audit-logs', label: 'Global History', icon: History, permission: 'admin.audit.view' },
     { path: '/settings/projects', label: 'Projects', icon: Building2, permission: 'master_project' },
     { path: '/settings/sites', label: 'Sites', icon: MapPin, permission: 'master_site' },
+    { path: '/settings/inactive-sites', label: 'Inactive Sites', icon: Power, permission: null, ownerOnly: true },
     { path: '/settings/parties', label: 'Parties', icon: Users, permission: 'master_party' },
     { path: '/settings/items', label: 'Items', icon: Package, permission: 'master_item' },
     { path: '/settings/masters', label: 'Data Masters', icon: Scale, permission: 'master_item' },
@@ -392,9 +393,15 @@ const Layout = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-64">
-                {sites.map((site) => (
+                {sites.map((site, index) => (
+                  <React.Fragment key={site.id}>
+                  {site.status === 'inactive' && sites[index - 1]?.status !== 'inactive' && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <p className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400" data-testid="site-selector-inactive-heading">Inactive sites</p>
+                    </>
+                  )}
                   <DropdownMenuItem
-                    key={site.id}
                     onClick={() => selectSite(site)}
                     className={`cursor-pointer ${selectedSite?.id === site.id ? 'bg-sky-50 text-sky-700' : ''}`}
                     data-testid={`site-option-${site.id}`}
@@ -403,11 +410,12 @@ const Layout = () => {
                       {site.is_office ? (
                         <Building2 className="w-4 h-4 text-pink-500" />
                       ) : (
-                        <MapPin className="w-4 h-4 text-sky-500" />
+                        <MapPin className={`w-4 h-4 ${site.status === 'inactive' ? 'text-slate-400' : 'text-sky-500'}`} />
                       )}
-                      <span>{site.name}</span>
+                      <span className={site.status === 'inactive' ? 'text-slate-500' : ''}>{site.name}</span>
                     </div>
                   </DropdownMenuItem>
+                  </React.Fragment>
                 ))}
                 {selectedSite && (
                   <>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { receiptAPI, bankAPI } from '../services/api';
 import { ArrowLeft, Save, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -81,7 +81,7 @@ const ReceiptFormPage = () => {
               <Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}>
                 <SelectTrigger data-testid="receipt-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">

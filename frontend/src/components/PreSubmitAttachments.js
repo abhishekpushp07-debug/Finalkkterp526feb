@@ -1,15 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, FileText, ImagePlus, X } from 'lucide-react';
+import { Camera, CameraOff, FileText, ImagePlus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { ACCEPT, RAW_LIMIT, uploadDocument } from '../services/documentPipeline';
+import { isInactiveSite, useSite } from '../context/SiteContext';
 
 const MAX_FILES = 10;
 
 /** Photos picked while filling a form; they are uploaded through the document pipeline right after the entry is saved. */
-const PreSubmitAttachments = ({ files = [], setFiles }) => {
+const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
+  const { getSiteById } = useSite();
+  const siteClosed = isInactiveSite(getSiteById(siteId));
   const cameraRef = useRef(null);
   const pickRef = useRef(null);
   const [previews, setPreviews] = useState([]);
+  useEffect(() => { if (siteClosed && files.length) setFiles([]); }, [siteClosed, files.length, setFiles]);
   useEffect(() => {
     const next = files.map(f => ({ name: f.name, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null }));
     setPreviews(next);
@@ -30,6 +34,14 @@ const PreSubmitAttachments = ({ files = [], setFiles }) => {
     if (valid.length) setFiles(prev => [...prev, ...valid]);
   };
   const removeFile = index => setFiles(prev => prev.filter((_, i) => i !== index));
+
+  if (siteClosed) return (
+    <div className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5" data-testid="pre-submit-attachments-site-inactive">
+      <CameraOff className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />
+      <div><h3 className="text-base font-semibold text-slate-800">Photos &amp; documents</h3>
+        <p className="text-sm text-slate-600">This site is inactive. The entry will be saved, but photos cannot be added. The owner can reactivate the site to add photos.</p></div>
+    </div>
+  );
 
   return (
     <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.05)]" data-testid="pre-submit-attachments">

@@ -11,6 +11,7 @@ from collections import defaultdict
 import io
 
 from deps import db as raw_db, get_current_user, get_payable_party_types, get_labour_party_types
+from site_status import counted_sites
 from access_control.report_reader import (ReportDBProxy, ReportCacheProxy, current_report_sites,
     scoped_profit as calculate_profit, scoped_profit_by_site as calculate_profit_by_site)
 from cache import report_cache as raw_report_cache, cache_key
@@ -319,7 +320,7 @@ async def project_overview(user: dict = Depends(get_current_user)):
     from financial_report_common import scoped
     cid = user["company_id"]
     scope = scoped(user)
-    site_q = {"company_id": cid, "status": "active", **({"id": scope["site_id"]} if "site_id" in scope else {})}
+    site_q = counted_sites({"company_id": cid, **({"id": scope["site_id"]} if "site_id" in scope else {})})
     sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "project_id": 1}).to_list(500)
     snapshot = {r["site_id"]: r for r in (await site_money_report(user))["sections"]["sites"]}
     visible = {s.get("project_id") for s in sites}

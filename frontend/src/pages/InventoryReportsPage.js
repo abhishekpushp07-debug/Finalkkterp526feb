@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import { 
   ArrowLeft, Package, BarChart3, Loader2, Download, Filter,
@@ -46,7 +46,7 @@ const ValuationReportTab = ({ sites }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4" style={{ overflow: 'visible' }}>
-        <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={selectedSite ? [selectedSite] : []} onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
+        <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))} selected={selectedSite ? [selectedSite] : []} onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
         <Button variant="outline" size="sm">
           <Download className="w-4 h-4 mr-2" />Export Excel
         </Button>
@@ -164,7 +164,7 @@ const MovementReportTab = ({ sites }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-4" style={{ overflow: 'visible' }}>
-        <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: s.name }))} selected={selectedSite ? [selectedSite] : []} onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
+        <MultiSelectDropdown options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))} selected={selectedSite ? [selectedSite] : []} onChange={v => setSelectedSite(v.length === 1 ? v[0] : '')} placeholder="All Sites" allLabel="All Sites" />
         <div className="flex items-center gap-2">
           <Input 
             type="date" 

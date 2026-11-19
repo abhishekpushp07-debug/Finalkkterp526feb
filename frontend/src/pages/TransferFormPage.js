@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import { ArrowLeft, ArrowLeftRight, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -106,7 +106,7 @@ const TransferFormPage = () => {
               <Label>From Site *</Label>
               <Select value={form.from_site_id} onValueChange={(v) => setForm({ ...form, from_site_id: v })}>
                 <SelectTrigger data-testid="transfer-from"><SelectValue placeholder="Source site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
 

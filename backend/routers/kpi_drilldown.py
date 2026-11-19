@@ -19,6 +19,7 @@ from typing import Optional, List
 from datetime import datetime, timezone
 from collections import defaultdict
 from deps import db, get_current_user
+from site_status import counted_sites
 
 router = APIRouter(prefix="/api/simple-reports", tags=["kpi-drilldown"])
 
@@ -39,7 +40,7 @@ def _fmt(v):
     return round(v, 2) if isinstance(v, float) else v
 
 async def _active_sites(cid):
-    sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1, "is_office": 1}).to_list(200)
+    sites = await db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1, "is_office": 1}).to_list(200)
     return sites
 
 def _status(billed, paid):

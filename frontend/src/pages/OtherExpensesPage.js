@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
+import { InactiveBand, InactiveChip, useSiteSegment } from '../components/reports/InactiveSegment';
 import { formatCurrency } from '../services/api';
 import { Loader2, ChevronDown, ChevronUp, Filter, Wallet, TrendingDown, Building2, X, RefreshCw } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -48,6 +49,7 @@ const OtherExpensesPage = () => {
   const [loading, setLoading] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [expandedTypes, setExpandedTypes] = useState({});
+  const siteSegment = useSiteSegment('by_site', data?.by_site);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -214,11 +216,15 @@ const OtherExpensesPage = () => {
                 <Building2 className="w-4 h-4" />Site-wise Total Other Expenses
               </h2>
               <div className="space-y-2">
-                {data.by_site.map((s, i) => {
+                {(siteSegment?.rows || data.by_site).map((s, i) => {
                   const pct = data.tiles?.grand_total > 0 ? Math.round(s.total / data.tiles.grand_total * 100) : 0;
+                  const off = siteSegment && i >= siteSegment.split;
                   return (
-                    <div key={i} className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-slate-700 w-32 truncate">{s.site}</span>
+                    <React.Fragment key={i}>
+                    {siteSegment && i === siteSegment.split && <InactiveBand testId="other-expenses-inactive-heading" />}
+                    <div className="flex items-center gap-3" data-site-status={siteSegment ? (off ? 'inactive' : 'active') : undefined}>
+                      <span className="text-sm font-medium text-slate-700 w-32 truncate" title={s.site}>{s.site}</span>
+                      {off && <InactiveChip status="inactive" testId={`other-expenses-inactive-chip-${i}`} />}
                       <div className="flex-1 h-6 bg-slate-100 rounded-full overflow-hidden">
                         <div className="h-full bg-gradient-to-r from-red-400 to-orange-400 rounded-full flex items-center justify-end pr-2" style={{ width: `${Math.max(pct, 5)}%` }}>
                           <span className="text-[10px] text-white font-bold">{pct}%</span>
@@ -226,6 +232,7 @@ const OtherExpensesPage = () => {
                       </div>
                       <span className="text-sm font-bold text-slate-800 w-28 text-right">{formatCurrency(s.total)}</span>
                     </div>
+                    </React.Fragment>
                   );
                 })}
               </div>

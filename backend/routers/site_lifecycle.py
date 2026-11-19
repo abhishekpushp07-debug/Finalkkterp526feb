@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 from deps import db
 from feature_flags import flag_enabled
+from site_status import money_counted
 from deps import get_current_user, require_permission, create_audit_log
 
 router = APIRouter(prefix="/api/sites", tags=["site_lifecycle"])
@@ -25,6 +26,9 @@ def guard_site_active(site: dict):
         return
     status = site.get("status", "active")
     if status == "inactive":
+        # Owner rule: an inactive site takes entries like an active one; only new photos are blocked.
+        if money_counted():
+            return
         raise HTTPException(
             status_code=409,
             detail={
@@ -65,61 +69,5 @@ async def change_site_status(
     request: StatusChangeRequest,
     user: dict = Depends(require_permission("master_site")),
 ):
-    if not flag_enabled("FF_SITE_LIFECYCLE_V1"):
-        raise HTTPException(status_code=400, detail="FF_SITE_LIFECYCLE_V1 is DISABLED")
-
-    site = await db.sites.find_one(
-        {"id": site_id, "company_id": user["company_id"]}, {"_id": 0}
-    )
-    if not site:
-        raise HTTPException(status_code=404, detail="Site not found")
-
-    current = site.get("status", "active")
-    target = request.new_status
-
-    if target not in ("active", "inactive", "archived"):
-        raise HTTPException(status_code=400, detail=f"Invalid status: {target}")
-
-    allowed = _VALID_TRANSITIONS.get(current, [])
-    if target not in allowed:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Cannot transition from '{current}' to '{target}'. Allowed: {allowed}",
-        )
-
-    # OFFICE invariant: cannot deactivate/archive the office site
-    if site.get("is_office") and target != "active":
-        raise HTTPException(
-            status_code=400,
-            detail="Cannot deactivate or archive the Office site.",
-        )
-
-    now = datetime.now(timezone.utc).isoformat()
-    update = {
-        "status": target,
-        "status_reason": request.reason or "",
-        "updated_by": user["id"],
-        "updated_at": now,
-    }
-    if target == "inactive":
-        update["inactivated_at"] = now
-    elif target == "archived":
-        update["archived_at"] = now
-    elif target == "active":
-        update["inactivated_at"] = None
-        update["archived_at"] = None
-
-    before = {**site}
-    await db.sites.update_one({"id": site_id}, {"$set": update})
-    after = {**site, **update}
-    await create_audit_log(
-        user["company_id"], "site", site_id, "status_change",
-        user["id"], user["name"], before, after,
-    )
-
-    return {
-        "message": f"Site status changed to '{target}'",
-        "site_id": site_id,
-        "previous_status": current,
-        "new_status": target,
-    }
+    # One door only: routers/site_inactive.py checks every number before and after the change.
+    raise HTTPException(status_code=410, detail="A site is made inactive or active again only by the owner, from the Inactive Sites screen.")

@@ -36,6 +36,7 @@ from report_logic_canonical.oracle import (
     CANONICAL_VERSION,
 )
 from deps import db
+from site_status import counted_sites
 
 logger = logging.getLogger("canonical.payables_v1")
 
@@ -64,7 +65,7 @@ async def compute_payables_core_v1(
     """
     # Resolve sites for office filtering
     all_sites = await db.sites.find(
-        {"company_id": company_id, "status": "active"},
+        counted_sites({"company_id": company_id}),
         {"_id": 0, "id": 1, "name": 1, "is_office": 1}
     ).to_list(500)
 

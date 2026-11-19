@@ -28,6 +28,7 @@ const specs = [
   ['admin/access-control', 'admin.access_control'], ['admin/audit-logs', 'admin.audit'], ['admin/company-reset', 'admin.access_control', 'delete'],
   ['settings/opening-balances', 'masters.opening_balance'],
   ['settings/projects', 'masters.project'], ['settings/sites', 'masters.site'], ['settings/parties', 'masters.party'],
+  ['settings/inactive-sites', 'masters.site', 'edit'],
   ['settings/items', 'masters.item'], ['settings/banks', 'masters.bank'], ['settings/users', 'admin.user'],
   ['settings/designations', 'masters.designation'],
   ['settings/masters', ['masters.unit', 'masters.item_category', 'masters.expense_category', 'masters.vehicle', 'masters.labour_category', 'masters.equipment', 'masters.cost_center', 'masters.hsn_code', 'masters.department', 'masters.party_type', 'masters.payment_type', 'masters.bill_type']],

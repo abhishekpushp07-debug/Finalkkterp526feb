@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
+import { InactiveChip, InactiveHeadingRow, SegmentSubtotalRow, useSiteSegment } from '../components/reports/InactiveSegment';
+import { siteCellKey } from '../components/reports/siteSegments';
 import { formatCurrency } from '../services/api';
 import { formatReportMoney } from '../services/reportMoney';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
@@ -80,10 +82,14 @@ const SummaryCard = ({ label, value, prefix = '₹', isCurrency = true }) => (
 );
 
 // ── Data Table ───────────────────────────────
-const DataTable = ({ data, maxRows = 20 }) => {
+const DataTable = ({ data: given, name = null, maxRows = 20 }) => {
+  const seg = useSiteSegment(name, Array.isArray(given) ? given : null);
+  const data = seg ? seg.rows : given;
   if (!data || !Array.isArray(data) || data.length === 0) return <p className="text-sm text-slate-400 py-4">No data available</p>;
   const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'id' && !k.endsWith('_id'));
   const display = data.slice(0, maxRows);
+  const siteKey = siteCellKey(keys), whole = seg && seg.split > 0 && data.length <= maxRows;
+  const amount = (k, v) => (isTableMoneyKey(k) ? formatReportMoney(v || 0) : /pct|percent|margin/.test(k) ? `${v.toLocaleString('en-IN')}%` : v.toLocaleString('en-IN'));
 
   return (
     <div className="overflow-x-auto">
@@ -99,17 +105,19 @@ const DataTable = ({ data, maxRows = 20 }) => {
         </thead>
         <tbody>
           {display.map((row, i) => (
-            <tr key={i} className="border-b border-slate-100 hover:bg-slate-50">
+            <React.Fragment key={i}>
+            {seg && i === seg.split && <>{whole && <SegmentSubtotalRow label={seg.activeLabel} rows={data.slice(0, seg.split)} keys={keys} format={amount} testId="report-data-table-active-total" />}
+              <InactiveHeadingRow colSpan={keys.length} testId="report-data-table-inactive-heading" /></>}
+            <tr data-site-status={seg ? (i >= seg.split ? 'inactive' : 'active') : undefined} className="border-b border-slate-100 hover:bg-slate-50">
               {keys.map(k => (
                 <td key={k} className="py-2 px-3 text-slate-700 whitespace-nowrap">
-                  {typeof row[k] === 'number'
-                    ? isTableMoneyKey(k)
-                      ? formatReportMoney(row[k] || 0)
-                      : /pct|percent|margin/.test(k) ? `${row[k].toLocaleString('en-IN')}%` : row[k].toLocaleString('en-IN')
-                    : String(row[k] ?? '')}
+                  {typeof row[k] === 'number' ? amount(k, row[k]) : String(row[k] ?? '')}
+                  {seg && i >= seg.split && k === siteKey && <InactiveChip status="inactive" testId={`report-data-table-inactive-chip-${i}`} />}
                 </td>
               ))}
             </tr>
+            {whole && i === data.length - 1 && <SegmentSubtotalRow label="Inactive sites" rows={data.slice(seg.split)} keys={keys} format={amount} testId="report-data-table-inactive-total" />}
+            </React.Fragment>
           ))}
         </tbody>
       </table>
@@ -149,7 +157,7 @@ const ReportSection = ({ title, data }) => {
           {Array.isArray(data) ? (
             typeof data[0] === 'string' ? (
               <ul className="space-y-1">{data.map((item, i) => <li key={i} className="text-sm text-slate-600 flex items-start gap-2"><span className="text-teal-600 mt-0.5">•</span>{item}</li>)}</ul>
-            ) : <DataTable data={data} />
+            ) : <DataTable data={data} name={title} />
           ) : typeof data === 'object' ? (
             isNestedObject(data) ? (
               <DataTable data={flattenNestedObject(data)} />

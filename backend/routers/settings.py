@@ -13,6 +13,7 @@ from deps import (
     get_next_number, create_audit_log,
 )
 from feature_flags import flag_enabled
+from site_status import money_counted
 
 router = APIRouter(prefix="/api")
 
@@ -228,7 +229,8 @@ async def get_sites(
         query["status"] = status
     elif flag_enabled("FF_SITE_LIFECYCLE_V1"):
         allowed_statuses = ["active"]
-        if include_inactive:
+        # Inactive sites stay in every list (their accounts keep counting); they are returned last.
+        if include_inactive or money_counted():
             allowed_statuses.append("inactive")
         if include_archived:
             allowed_statuses.append("archived")
@@ -238,7 +240,7 @@ async def get_sites(
     skip = (page - 1) * limit
     total, sites = await asyncio.gather(
         db.sites.count_documents(query),
-        db.sites.find(query, {"_id": 0}).sort("name", 1).skip(skip).limit(limit).to_list(limit))
+        db.sites.find(query, {"_id": 0}).sort([("status", 1), ("name", 1)]).skip(skip).limit(limit).to_list(limit))
     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
     proj_map = {}
     if proj_ids:
@@ -326,21 +328,8 @@ async def toggle_site_status(
     site_id: str,
     user: dict = Depends(require_permission("master_site")),
 ):
-    site = await db.sites.find_one(
-        {"id": site_id, "company_id": user["company_id"]}, {"_id": 0},
-    )
-    if not site:
-        raise HTTPException(404, "Site not found")
-    new_status = "inactive" if site.get("status") == "active" else "active"
-    await db.sites.update_one(
-        {"id": site_id},
-        {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}},
-    )
-    await create_audit_log(
-        user["company_id"], "site", site_id, "status_change",
-        user["id"], user["name"], {"status": site.get("status")}, {"status": new_status},
-    )
-    return {"message": f"Site status changed to {new_status}", "status": new_status}
+    # One door only: routers/site_inactive.py checks every number before and after the change.
+    raise HTTPException(410, "A site is made inactive or active again only by the owner, from the Inactive Sites screen.")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

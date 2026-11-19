@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { EquipmentChargeField } from '../components/access/SourceFields';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { expenseAPI, bankAPI } from '../services/api';
 import { ArrowLeft, Save, Loader2, Banknote } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -86,7 +86,7 @@ const ExpenseFormPage = () => {
             <div className="space-y-2"><Label>Expense Date *</Label><Input type="date" value={formData.expense_date} onChange={(e) => setFormData({ ...formData, expense_date: e.target.value })} className="input-glossy" required data-testid="expense-date" /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}><SelectTrigger data-testid="expense-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Category *</Label>
               <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}><SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select category" /></SelectTrigger>

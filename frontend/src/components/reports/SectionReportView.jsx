@@ -6,6 +6,9 @@ import { ActionAccessContext } from '../access/ActionAccessContext';
 import { canVisitPage } from '../../services/pagePolicies';
 import { downloadSourceReport, sourcePath, SourceRecordLink, SourceSection } from './SourcePositionReport';
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
+import { useInactiveSites } from '../../context/SiteContext';
+import { InactiveBand, InactiveChip, InactiveHeadingRow } from './InactiveSegment';
+import { isInactiveRow, segmentRows } from './siteSegments';
 
 // Table/tile report view driven by a config: { tiles, tables, columns | tableColumns, link, sources, hero, sticky }.
 const label = key => key.replace(/_/g, ' ');
@@ -90,6 +93,18 @@ const footerText = (c, rows, summary) => {
   return c.money ? formatLedgerMoney(value) : value == null ? '—' : qtyText(value);
 };
 
+// Site-wise tables: Active sites + Inactive sites = Total. Each group adds only the columns the table itself totals.
+const groupText = (c, rows) => {
+  if (c.total == null || !isNum(c) || (c.qty && mixedUnits(rows))) return '';
+  const value = (c.qty ? milliSum : paiseSum)(rows, c.key);
+  return c.money ? formatLedgerMoney(value) : value == null ? '—' : qtyText(value);
+};
+const groupsOf = (seg, rows, columns) => (seg && seg.split > 0 ? [[seg.activeLabel, rows.slice(0, seg.split), 'active'], ['Inactive sites', rows.slice(seg.split), 'inactive']] : [])
+  .filter(([, group]) => columns.some(c => groupText(c, group) !== ''));
+const SITE_COLUMN = new Set(['site', 'site_name']);
+// The chip sits beside the site name (first column when the table has no site column of its own).
+const chipAt = (columns, seg) => { const own = columns.some(c => SITE_COLUMN.has(c.key)); return (c, ci) => (own ? SITE_COLUMN.has(c.key) : Boolean(seg) && ci === 0); };
+
 const linkOf = row => ({ type: row.original_source_type || row.source_type, id: row.original_source_id || row.source_id,
   focus: row.source_entry_id ? { entry: row.source_entry_id, date: row.source_date || row.date } : null });
 
@@ -118,17 +133,20 @@ const useWide = () => {
 };
 
 // Phones read each row as a card; long lists (view.mobilePage) show a page at a time, totals always cover every row.
-const MobileCards = ({ name, rows: all, columns, summary, link, prefix, action, data, page }) => {
+const MobileCards = ({ name, rows: all, columns, summary, link, prefix, action, data, page, seg, inactive }) => {
   const opener = useOpener(link);
+  const groups = groupsOf(seg, all, columns);
   const [limit, setLimit] = useState(page || all.length);
   const rows = all.slice(0, limit);
   const [head, sub, ...rest] = columns.filter(c => !isNum(c) && !c.status && !c.components);
   const numbers = columns.filter(isNum);
   const chips = columns.filter(c => c.status);
   return <div className="divide-y divide-slate-100" data-testid={`${prefix}-mobile-${name}`}>
-    {rows.map((row, i) => { const tap = opener(row); return <article key={`${row.source_id || i}-${i}`} {...tap} className={`p-4 space-y-3 min-w-0 ${cardTone(row)} ${tap.className || ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
+    {rows.map((row, i) => { const tap = opener(row), off = seg ? i >= seg.split : isInactiveRow(row, inactive); return <React.Fragment key={`${row.source_id || i}-${i}`}>
+      {seg && i === seg.split && <div className="p-3"><InactiveBand testId={`${prefix}-inactive-heading-${name}`} /></div>}
+      <article {...tap} className={`p-4 space-y-3 min-w-0 ${cardTone(row)} ${seg && off ? 'bg-slate-50' : ''} ${tap.className || ''}`} data-testid={`${prefix}-mcard-${name}-${i}`}>
       <div className="flex items-start justify-between gap-3 min-w-0">
-        <div className="min-w-0">{head && <p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}</p>}
+        <div className="min-w-0">{head && <p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}{off && <InactiveChip status="inactive" label={seg ? 'Inactive' : 'Inactive site'} testId={`${prefix}-inactive-chip-${name}-${i}`} />}</p>}
           {sub && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue(sub, valueOf(sub, row))}</p>}</div>
         {chips.length > 0 && <div className="flex flex-col items-end gap-1 shrink-0">{chips.map((c, ci) => <StatusChip key={c.key} value={valueOf(c, row)}
           testId={ci === 0 ? `${prefix}-mcard-${name}-${i}-status` : `${prefix}-mcard-${name}-${i}-${c.key}`} />)}</div>}
@@ -140,33 +158,46 @@ const MobileCards = ({ name, rows: all, columns, summary, link, prefix, action, 
         <dd className={`text-sm font-medium tabular-nums ${valueTone(c, row[c.key]) ? `${valueTone(c, row[c.key])} rounded px-1 -mx-1 w-fit` : 'text-slate-800'}`} data-testid={`${prefix}-mcard-${name}-${i}-${c.key}`}>{cellValue(c, row[c.key])}</dd></div>)}</dl>
       {link && <SourceRecordLink {...linkOf(row)} testId={`${prefix}-mcard-${name}-${i}-source`} />}
       {action && action(row, data, `${prefix}-mcard-${name}-${i}-action`)}
-    </article>; })}
+    </article></React.Fragment>; })}
     {limit < all.length && <button type="button" onClick={() => setLimit(n => n + page)} data-testid={`${prefix}-mobile-more-${name}`}
       className="w-full p-3 text-sm font-semibold text-teal-700 hover:bg-teal-50 transition-colors">Show {Math.min(page, all.length - limit)} more · {limit} of {all.length}</button>}
+    {groups.map(([text, group, key]) => <div key={key} className="p-4 bg-slate-50 space-y-2" data-testid={`${prefix}-mobile-${key}-total-${name}`}>
+      <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">{text} · {group.length}</p>
+      <dl className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2">{numbers.filter(c => groupText(c, group) !== '').map(c => <div key={c.key} className="min-w-0">
+        <dt className="text-[10px] uppercase tracking-wide text-slate-500">{c.label}</dt>
+        <dd className="text-sm font-semibold tabular-nums text-slate-800">{groupText(c, group)}</dd></div>)}</dl></div>)}
     {numbers.some(c => footerText(c, all, summary) !== '') && <dl className="p-4 bg-slate-100 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2" data-testid={`${prefix}-mobile-total-${name}`}>{numbers.filter(c => footerText(c, all, summary) !== '').map(c => <div key={c.key} className="min-w-0">
       <dt className="text-[10px] uppercase tracking-wide text-slate-500">{/^total\b/i.test(c.label) ? c.label : `Total ${c.label}`}</dt>
       <dd className="text-sm font-bold tabular-nums">{footerText(c, all, summary)}</dd></div>)}</dl>}
   </div>;
 };
 
-const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky, action, data, page }) => {
+const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky, action, data, page, seg, inactive }) => {
   const wide = useWide();
   const opener = useOpener(link);
+  const groups = groupsOf(seg, rows, columns), chip = chipAt(columns, seg), extra = (link ? 1 : 0) + (action ? 1 : 0);
+  const subtotal = key => groups.filter(g => g[2] === key).map(([text, group]) => <tr key={key} className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-700" data-testid={`${prefix}-${key}-total-${name}`}>
+    {columns.map((c, i) => <td key={c.key} className={`p-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}`} data-testid={`${prefix}-${key}-total-${name}-${c.key}`}>{i === 0 ? `${text} · ${group.length}` : groupText(c, group)}</td>)}
+    {extra > 0 && <td colSpan={extra} />}</tr>);
   const th = `p-2 whitespace-nowrap font-semibold ${sticky ? 'sticky top-0 z-10 bg-slate-800' : ''}`;
   return <section className="bg-white border border-slate-200 rounded-xl min-w-0 overflow-hidden" data-testid={`${prefix}-table-${name}`}>
   <h3 className="px-4 py-2 bg-slate-50 border-b text-xs font-semibold uppercase text-slate-700">{title || label(name)} <span className="text-slate-400" data-testid={`${prefix}-table-${name}-count`}>({rows.length})</span></h3>
   {!rows.length ? <p className="p-4 text-sm text-slate-500" data-testid={`${prefix}-table-${name}-empty`}>No entries in this scope.</p> : <>
-  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} action={action} data={data} page={page} /> :
+  {!wide ? <MobileCards name={name} rows={rows} columns={columns} summary={summary} link={link} prefix={prefix} action={action} data={data} page={page} seg={seg} inactive={inactive} /> :
   <div className={`max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
     <table className="w-full text-xs">
       <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${isNum(c) ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
         {link && <th className={`${th} text-left`}>Source</th>}{action && <th className={`${th} text-left`}>Share</th>}</tr></thead>
-      <tbody>{rows.map((row, i) => { const tap = opener(row); return <tr key={`${row.source_id || i}-${i}`} {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${tap.className || ''}`} data-testid={`${prefix}-row-${name}-${i}`}>
-        {columns.map(c => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${isNum(c) ? 'text-right tabular-nums' : ''} ${valueTone(c, row[c.key])}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
-          {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}</td>)}
+      <tbody>{rows.map((row, i) => { const tap = opener(row), off = seg ? i >= seg.split : isInactiveRow(row, inactive); return <React.Fragment key={`${row.source_id || i}-${i}`}>
+        {seg && i === seg.split && <>{subtotal('active')}<InactiveHeadingRow colSpan={columns.length + extra} testId={`${prefix}-inactive-heading-${name}`} /></>}
+        <tr {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${seg && off ? 'bg-slate-50/80' : ''} ${tap.className || ''}`} data-site-status={seg ? (off ? 'inactive' : 'active') : undefined} data-testid={`${prefix}-row-${name}-${i}`}>
+        {columns.map((c, ci) => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${isNum(c) ? 'text-right tabular-nums' : ''} ${valueTone(c, row[c.key])}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
+          {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}{off && chip(c, ci) && <InactiveChip status="inactive" testId={`${prefix}-inactive-chip-${name}-${i}`} />}</td>)}
         {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink {...linkOf(row)} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
         {action && <td className="p-2 whitespace-nowrap">{action(row, data, `${prefix}-row-${name}-${i}-action`)}</td>}
-      </tr>; })}</tbody>
+      </tr>
+        {seg && i === rows.length - 1 && subtotal('inactive')}
+      </React.Fragment>; })}</tbody>
       {columns.some(c => footerText(c, rows, summary) !== '') && <tfoot><tr className={`bg-slate-100 font-bold ${sticky ? 'sticky bottom-0' : ''}`}>{columns.map((c, i) => <td key={c.key} className={`p-2 whitespace-nowrap ${isNum(c) ? 'text-right tabular-nums' : ''}`} data-testid={`${prefix}-total-${name}-${c.key}`}>
         {i === 0 ? 'Total' : isNum(c) ? footerText(c, rows, summary) : ''}</td>)}
         {link && <td />}{action && <td />}</tr></tfoot>}
@@ -180,6 +211,7 @@ export const SectionReportView = ({ view, data, prefix, bridge = null, showExpor
   const sections = data.sections || {};
   const summary = sections.summary || {};
   const sources = (view.sources || []).filter(name => (sections[name] || []).length);
+  const inactive = useInactiveSites();
   const exportReport = async format => {
     setExporting(true);
     try { await downloadSourceReport(data, format, true); toast.success('Report exported'); }
@@ -200,9 +232,9 @@ export const SectionReportView = ({ view, data, prefix, bridge = null, showExpor
     </header>
     <Tiles tiles={view.tiles} summary={summary} prefix={prefix} hero={view.hero} />
     {bridge}
-    {view.tables.map(name => <ReportTable key={name} name={name} title={view.titles?.[name]} rows={sections[name] || []} columns={view.tableColumns?.[name] || view.columns}
+    {view.tables.map(name => { const seg = segmentRows(name, sections[name], inactive); return <ReportTable key={name} name={name} title={view.titles?.[name]} rows={seg ? seg.rows : sections[name] || []} columns={view.tableColumns?.[name] || view.columns}
       summary={name === view.tables[0] && !bridge ? summary : null} link={view.tableLinks ? view.tableLinks.includes(name) : view.link} prefix={prefix} sticky={view.sticky}
-      action={view.actions?.[name]} data={data} page={view.mobilePage} />)}
+      action={view.actions?.[name]} data={data} page={view.mobilePage} seg={seg} inactive={inactive} />; })}
     {sources.length > 0 && <details className="bg-white border border-slate-200 rounded-xl p-4 min-w-0" data-testid={`${prefix}-sources`}>
       <summary className="cursor-pointer text-sm font-semibold text-teal-700" data-testid={`${prefix}-sources-toggle`}>Source entries behind these figures</summary>
       <div className="mt-4 space-y-6">{sources.map(name => <SourceSection key={name} name={name} rows={sections[name]} id={`${prefix}-source-${name.replace(/_/g, '-')}`} />)}</div>

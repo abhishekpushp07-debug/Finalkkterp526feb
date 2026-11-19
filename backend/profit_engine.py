@@ -9,6 +9,7 @@ S3_PROFIT_ENGINE_ORACLE_V1 = ENABLED (legacy path removed).
 """
 from collections import defaultdict
 from deps import db, get_payable_party_types
+from site_status import counted_sites
 from report_logic_canonical.oracle import canonical_snapshot
 
 
@@ -145,7 +146,7 @@ async def calculate_profit(
 async def calculate_profit_by_site(company_id, date_from=None, date_to=None, checked="all", site_ids=None):
     """Per-site profit using canonical logic."""
     sites = await db.sites.find(
-        {"company_id": company_id, "status": "active", **({"id": {"$in": site_ids}} if site_ids else {})}, {"_id": 0}
+        counted_sites({"company_id": company_id, **({"id": {"$in": site_ids}} if site_ids else {})}), {"_id": 0}
     ).to_list(500)
     results = []
     for site in sites:

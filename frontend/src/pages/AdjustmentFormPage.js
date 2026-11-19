@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import { ArrowLeft, ClipboardCheck, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -54,7 +54,7 @@ const AdjustmentFormPage = () => {
             <div className="space-y-2"><Label>Date *</Label><Input type="date" value={form.adjustment_date} onChange={(e) => setForm({ ...form, adjustment_date: e.target.value })} className="input-glossy" required /></div>
             <div className="space-y-2"><Label>Site *</Label>
               <Select value={form.site_id} onValueChange={(v) => setForm({ ...form, site_id: v })}><SelectTrigger data-testid="adj-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Type *</Label>
               <Select value={form.adjustment_type} onValueChange={(v) => setForm({ ...form, adjustment_type: v })}>

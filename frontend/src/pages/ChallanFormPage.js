@@ -561,7 +561,7 @@ const ChallanFormPage = () => {
         </div>
 
         {/* Pre-submit Attachments */}
-        <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} />
+        <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} siteId={formData.site_id} />
 
         {/* Upload Progress */}
         {uploadProgress && (

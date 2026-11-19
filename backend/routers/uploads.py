@@ -30,6 +30,11 @@ async def entity_access(module, entity_id, user, *, write=False):
     if not entity:
         raise HTTPException(404, "Entity not found")
     assert_site_access(user, entity["site_id"])
+    if write:
+        from documents.service import photo_block
+        note = await photo_block(entity, user["company_id"])
+        if note:
+            raise HTTPException(409, note)
     return entity
 
 

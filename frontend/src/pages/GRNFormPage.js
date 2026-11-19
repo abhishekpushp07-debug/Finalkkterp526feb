@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import { ArrowLeft, ArrowDownToLine, Plus, Trash2, Loader2, Star } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -132,7 +132,7 @@ const GRNFormPage = () => {
               <Label>Site *</Label>
               <Select value={form.site_id} onValueChange={(v) => setForm({ ...form, site_id: v })}>
                 <SelectTrigger data-testid="grn-site"><SelectValue placeholder="Select site" /></SelectTrigger>
-                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">

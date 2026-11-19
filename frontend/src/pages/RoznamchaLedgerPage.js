@@ -344,7 +344,7 @@ const RoznamchaLedgerPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Bill Ref</label><Input value={expenseForm.bill_ref} onChange={e => setExpenseForm(f => ({ ...f, bill_ref: e.target.value }))} placeholder="Optional" /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Challan Ref</label><Input value={expenseForm.challan_ref} onChange={e => setExpenseForm(f => ({ ...f, challan_ref: e.target.value }))} placeholder="Optional" /></div>
               </div>
-              <PreSubmitAttachments files={expensePhotos} setFiles={setExpensePhotos} />
+              <PreSubmitAttachments files={expensePhotos} setFiles={setExpensePhotos} siteId={expenseForm.site_id} />
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={() => setShowExpense(false)}>Cancel</Button>
                 <Button type="submit" className="bg-red-600 hover:bg-red-700" data-testid="submit-expense-btn">Record Expense</Button>

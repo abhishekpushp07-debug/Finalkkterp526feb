@@ -11,6 +11,7 @@ import asyncio
 
 import logging
 from deps import db, get_current_user, get_payable_party_types, get_labour_party_types
+from site_status import counted_sites
 from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled, flag_state
@@ -213,7 +214,7 @@ async def b5_site_unchecked_control(
     from financial_report_common import scoped
     cid = user["company_id"]
     scope = scoped(user, site_ids)
-    site_q = {"company_id": cid, "status": "active", **({"id": scope["site_id"]} if "site_id" in scope else {})}
+    site_q = counted_sites({"company_id": cid, **({"id": scope["site_id"]} if "site_id" in scope else {})})
     all_sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "name": 1}).to_list(500)
     registers = (("challans", "challan_date"), ("bills", "bill_date"), ("payments", "payment_date"), ("stock_transactions", "txn_date"))
 
@@ -559,8 +560,8 @@ async def company_detailed_analysis(
     if cached:
         return cached
 
-    # ── All active sites ──────────────────────────────────────────────
-    all_sites = await db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
+    # ── All counted sites (inactive sites keep counting) ───────────────
+    all_sites = await db.sites.find(counted_sites({"company_id": cid}), {"_id": 0}).to_list(500)
     target_sites = all_sites
     if sites_filter:
         target_sites = [s for s in all_sites if s["id"] in sites_filter]
@@ -1651,7 +1652,7 @@ async def partb_drilldown(
         site_doc = await db.sites.find_one({"company_id": cid, "id": site_id}, {"_id": 0, "name": 1, "is_office": 1})
         site_name = site_doc["name"] if site_doc else site_id
     else:
-        site_docs = await db.sites.find({"company_id": cid, "status": "active", **({"id": {"$in": permitted}} if permitted else {})},
+        site_docs = await db.sites.find(counted_sites({"company_id": cid, **({"id": {"$in": permitted}} if permitted else {})}),
                                         {"_id": 0, "id": 1, "name": 1}).to_list(500)
         target_sites = [s["id"] for s in site_docs]
         site_name = "All Sites" if not permitted else "All permitted sites"
@@ -2241,8 +2242,8 @@ async def total_party_dues(
     df = date_from or fy_start
     dt = date_to or now.strftime("%Y-%m-%d")
 
-    # Active sites
-    site_q = {"company_id": cid, "status": "active"}
+    # Counted sites (inactive sites keep counting)
+    site_q = counted_sites({"company_id": cid})
     active_sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "name": 1}).to_list(500)
     site_map = {s["id"]: s["name"] for s in active_sites}
     active_ids = list(site_map.keys())

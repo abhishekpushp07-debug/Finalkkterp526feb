@@ -1,11 +1,16 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 import axios from '../services/managedAxios';
+import { directoryOf, rememberSites } from '../components/reports/siteSegments';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const SiteContext = createContext(null);
+
+// An inactive site stays in every list (its accounts keep counting); it is only labelled and shown last.
+export const isInactiveSite = site => site?.status === 'inactive';
+export const siteLabel = site => (isInactiveSite(site) ? `${site.name} (Inactive)` : site?.name);
 
 export const useSite = () => {
   const context = useContext(SiteContext);
@@ -13,6 +18,12 @@ export const useSite = () => {
     throw new Error('useSite must be used within a SiteProvider');
   }
   return context;
+};
+
+// Inactive sites of the company, for reports that list sites (ids, names).
+export const useInactiveSites = () => {
+  const sites = useContext(SiteContext)?.sites;
+  return useMemo(() => directoryOf(sites), [sites]);
 };
 
 export const SiteProvider = ({ children }) => {
@@ -54,6 +65,8 @@ export const SiteProvider = ({ children }) => {
     loadSites();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, canSites, canProjects]);
+
+  useEffect(() => { rememberSites(sites); }, [sites]);
 
   const selectSite = (site) => {
     if (site && canAccessSite(site.id)) {

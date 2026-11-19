@@ -11,6 +11,7 @@ from typing import Optional
 from datetime import datetime, timezone, timedelta
 
 from deps import db, get_current_user, require_not_ceo
+from site_status import counted_sites
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled
 from transaction_queries import site_scope
@@ -124,7 +125,7 @@ async def get_kpi_pack(
 
     async def _site_spending():
         """Site spending — 3 $group queries (not N×3)."""
-        site_q = {"company_id": cid, "status": "active"}
+        site_q = counted_sites({"company_id": cid})
         if sites:
             site_q["id"] = {"$in": sites}
         all_sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "name": 1}).to_list(200)

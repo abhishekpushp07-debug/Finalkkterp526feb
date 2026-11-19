@@ -11,6 +11,7 @@ ZERO-RISK guarantee:
 import asyncio
 from typing import Optional
 from deps import db
+from site_status import counted_sites
 from feature_flags import flag_enabled
 
 
@@ -383,7 +384,7 @@ async def pipeline_site_money_snapshot(
             {"$match": pq},
             {"$group": {"_id": "$site_id", "paid": {"$sum": "$amount"}}}
         ]).to_list(500),
-        db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
+        db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
     site_map = {s["id"]: s["name"] for s in sites}
@@ -438,7 +439,7 @@ async def pipeline_site_cost_split(
             {"$match": eq},
             {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}}}
         ]).to_list(500),
-        db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
+        db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
     site_map = {s["id"]: s["name"] for s in sites}
@@ -508,7 +509,7 @@ async def pipeline_site_due_snapshot(cid: str, site_filter: list) -> dict:
                 "total": {"$sum": "$amount"}
             }}
         ]).to_list(2000),
-        db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
+        db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
     site_map = {s["id"]: s["name"] for s in sites}
@@ -558,7 +559,7 @@ async def pipeline_site_unchecked_control(cid: str, site_filter: list) -> dict:
         db.bills.aggregate([{"$match": match_base}, {"$group": {"_id": "$site_id", "count": {"$sum": 1}}}]).to_list(500),
         db.payments.aggregate([{"$match": match_base}, {"$group": {"_id": "$site_id", "count": {"$sum": 1}}}]).to_list(500),
         db.stock_transactions.aggregate([{"$match": match_base}, {"$group": {"_id": "$site_id", "count": {"$sum": 1}}}]).to_list(500),
-        db.sites.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "name": 1}).to_list(500),
+        db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1, "name": 1}).to_list(500),
     )
 
     ch_map = {r["_id"]: r["count"] for r in ch_agg}

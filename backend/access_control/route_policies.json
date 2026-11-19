@@ -6814,5 +6814,63 @@
   "DELETE /api/documents/entries/{module}/{entity_id}/files/{file_id}": {
     "kind": "self",
     "endpoint": "routers.documents.remove_document"
+  },
+  "GET /api/site-inactive/overview": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.overview"
+  },
+  "GET /api/site-inactive/{site_id}/precheck": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.precheck"
+  },
+  "GET /api/site-inactive/events/{event_id}": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.event_detail"
+  },
+  "GET /api/site-inactive/events/{event_id}/statement": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.event_statement"
+  },
+  "POST /api/site-inactive/{site_id}/deactivate": {
+    "kind": "business",
+    "permission": "masters.site.edit",
+    "legacy_permissions": [
+      "master_site"
+    ],
+    "module": "masters",
+    "feature": "site",
+    "action": "edit",
+    "endpoint": "routers.site_inactive.deactivate"
+  },
+  "POST /api/site-inactive/{site_id}/reactivate": {
+    "kind": "business",
+    "permission": "masters.site.edit",
+    "legacy_permissions": [
+      "master_site"
+    ],
+    "module": "masters",
+    "feature": "site",
+    "action": "edit",
+    "endpoint": "routers.site_inactive.reactivate"
   }
 }

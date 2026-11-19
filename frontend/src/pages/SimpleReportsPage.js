@@ -2,7 +2,9 @@ import { formatReportMoney } from '../services/reportMoney';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, useInactiveSites } from '../context/SiteContext';
+import { InactiveChip, InactiveHeadingRow, SegmentSubtotalRow, useSiteSegment } from '../components/reports/InactiveSegment';
+import { segmentRows, siteCellKey } from '../components/reports/siteSegments';
 import { partyTypeAPI } from '../services/api';
 import {
   Truck, Building2, Users, CreditCard, TrendingUp,
@@ -58,9 +60,12 @@ const Tile = ({ label, value, isCurrency = true }) => (
 );
 
 // ── Report Table (unchecked = RED) ──
-const ReportTable = ({ data, maxRows = 200, countsOnly = false }) => {
+const ReportTable = ({ data: given, maxRows = 200, countsOnly = false }) => {
+  const seg = useSiteSegment(null, given);
+  const data = seg ? seg.rows : given;
   if (!data?.length) return <p className="text-sm text-slate-400 py-4 text-center">No data</p>;
   const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'id' && !k.endsWith('_id'));
+  const siteKey = siteCellKey(keys);
   const moneyKeys = new Set(['bills','paid','due','amount','received','net','unchecked','material','labour','subcontract','other','total','revenue','direct_cost','gross_profit','salary_paid','advance_given','advance_pending','bill','payment','due_after','principal','interest_due','remaining','bank_paid','cash_paid','total_paid','unchecked_paid','total_due','paid_period','remaining_due','largest','value','avg_rate','money_in','money_out','net_cash','office_expense','interest','net_profit','gp_pct','avg_payment','suppliers_due','labour_due','subcontract_due','total_due','other_due','payable_now','held_retention','withholding_due','unapplied_advance']);
 
   return (
@@ -72,14 +77,21 @@ const ReportTable = ({ data, maxRows = 200, countsOnly = false }) => {
         <tbody>
           {data.slice(0, maxRows).map((row, i) => {
             const isUnchecked = row.status === 'unchecked' || row.checked === 'unchecked';
+            const off = seg && i >= seg.split;
+            const amount = (k, v) => (moneyKeys.has(k) && !countsOnly ? formatReportMoney(v) : v.toLocaleString('en-IN'));
             return (
-              <tr key={i} className={`border-b border-slate-100 ${isUnchecked ? 'bg-red-50 text-red-800' : 'hover:bg-slate-50'}`}>
+              <React.Fragment key={i}>
+              {seg && i === seg.split && <>{seg.split > 0 && <SegmentSubtotalRow label={seg.activeLabel} rows={data.slice(0, seg.split)} keys={keys} format={amount} testId="report-table-active-total" />}
+                <InactiveHeadingRow colSpan={keys.length} testId="report-table-inactive-heading" /></>}
+              <tr data-site-status={seg ? (off ? 'inactive' : 'active') : undefined} className={`border-b border-slate-100 ${isUnchecked ? 'bg-red-50 text-red-800' : 'hover:bg-slate-50'}`}>
                 {keys.map(k => (
                   <td key={k} className={`py-2 px-3 whitespace-nowrap ${k === 'status' || k === 'checked' ? (row[k] === 'unchecked' ? 'font-bold text-red-600' : 'text-green-700') : ''}`}>
-                    {typeof row[k] === 'number' ? (moneyKeys.has(k) && !countsOnly ? formatReportMoney(row[k]) : row[k].toLocaleString('en-IN')) : String(row[k] ?? '')}
+                    {typeof row[k] === 'number' ? amount(k, row[k]) : String(row[k] ?? '')}{off && k === siteKey && <InactiveChip status="inactive" testId={`report-table-inactive-chip-${i}`} />}
                   </td>
                 ))}
               </tr>
+              {seg && seg.split > 0 && i === data.length - 1 && <SegmentSubtotalRow label="Inactive sites" rows={data.slice(seg.split)} keys={keys} format={amount} testId="report-table-inactive-total" />}
+              </React.Fragment>
             );
           })}
         </tbody>
@@ -95,6 +107,7 @@ const ReportTable = ({ data, maxRows = 200, countsOnly = false }) => {
 const SimpleReportsPage = () => {
   const { user } = useAuth();
   const { sites } = useSite();
+  const inactiveSites = useInactiveSites();
   const [catalog, setCatalog] = useState(null);
   const [section, setSection] = useState(null);
   const [report, setReport] = useState(null);
@@ -333,15 +346,18 @@ const SimpleReportsPage = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {reportData.site_table?.map((s, i) => {
+                        {(segmentRows('site_table', reportData.site_table, inactiveSites)?.rows || reportData.site_table)?.map((s, i, list) => {
+                          const off = inactiveSites.ids.has(s.site_id);
                           const tn = s.transfer_net_effect || 0;
                           const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0);
                           const income = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
                           const status = income - (totalCost+(tn<0?Math.abs(tn):0));
                           return (
-                            <tr key={s.site_id} style={{ background: s.is_office ? 'rgba(217,119,6,0.04)' : i % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)', borderBottom: '1px solid rgba(13,148,136,0.06)' }}>
-                              <td style={{ padding: '8px 10px', color: '#94a3b8', fontWeight: 600 }}>{s.sl_no}</td>
-                              <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0f172a' }}>{s.site_name}{s.is_office && <span style={{ marginLeft: 4, fontSize: 8, padding: '1px 5px', background: 'rgba(217,119,6,0.15)', color: '#d97706', borderRadius: 4 }}>Office</span>}</td>
+                            <React.Fragment key={s.site_id}>
+                            {off && !inactiveSites.ids.has(list[i - 1]?.site_id) && <InactiveHeadingRow colSpan={12} testId="analysis-site-inactive-heading" />}
+                            <tr data-site-status={off ? 'inactive' : 'active'} style={{ background: off ? '#f8fafc' : s.is_office ? 'rgba(217,119,6,0.04)' : i % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)', borderBottom: '1px solid rgba(13,148,136,0.06)' }}>
+                              <td style={{ padding: '8px 10px', color: '#94a3b8', fontWeight: 600 }}>{i + 1}</td>
+                              <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0f172a' }}>{s.site_name}<InactiveChip status={off ? 'inactive' : 'active'} testId={`analysis-site-inactive-chip-${s.site_id}`} />{s.is_office && <span style={{ marginLeft: 4, fontSize: 8, padding: '1px 5px', background: 'rgba(217,119,6,0.15)', color: '#d97706', borderRadius: 4 }}>Office</span>}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.total_bill_value)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.non_supplier_cost)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#d97706' }}>{formatReportMoney(s.other_cost)}</td>
@@ -353,6 +369,7 @@ const SimpleReportsPage = () => {
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.retention_money||0)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 800, padding: '2px 8px', borderRadius: 20, background: status >= 0 ? 'rgba(5,150,105,0.1)' : 'rgba(220,38,38,0.1)', color: status >= 0 ? '#059669' : '#dc2626' }}>{formatReportMoney(status)}</span></td>
                             </tr>
+                            </React.Fragment>
                           );
                         })}
                         {reportData.grand_totals && (() => {

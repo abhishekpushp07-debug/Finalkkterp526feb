@@ -51,7 +51,22 @@ async def load_entity(module, entity_id, user, need):
         raise HTTPException(404, "Entry not found")
     if entity.get("site_id"):
         assert_site_access(user, entity["site_id"])
+    if need == "add":
+        note = await photo_block(entity, user["company_id"])
+        if note:
+            raise HTTPException(409, note)
     return entity
+
+
+INACTIVE_PHOTO_NOTE = "This site is inactive. Photos cannot be added — the owner can reactivate the site to add photos."
+
+
+async def photo_block(entity, company_id):
+    """Owner rule: an inactive site takes entries but no new photos."""
+    if not entity.get("site_id"):
+        return None
+    site = await db.sites.find_one({"id": entity["site_id"], "company_id": company_id}, {"_id": 0, "status": 1})
+    return INACTIVE_PHOTO_NOTE if (site or {}).get("status") == "inactive" else None
 
 
 async def tags_for(module, entity, company_id):

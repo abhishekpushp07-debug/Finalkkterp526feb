@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSite } from '../context/SiteContext';
+import { InactiveChip, InactiveHeadingRow, SegmentSubtotalRow, useSiteSegment } from '../components/reports/InactiveSegment';
+import { siteCellKey } from '../components/reports/siteSegments';
 import { formatCurrency } from '../services/api';
 import {
   ArrowLeftRight, ArrowLeft, ChevronRight, ChevronDown, Loader2, Filter,
@@ -50,10 +52,13 @@ const formatVal = (key, val) => {
   return String(val);
 };
 
-const DataTable = ({ data, maxRows = 50 }) => {
+const DataTable = ({ data: given, maxRows = 50 }) => {
+  const seg = useSiteSegment(null, given);
+  const data = seg ? seg.rows : given;
   if (!data?.length) return <p className="text-sm text-slate-400 py-4 text-center">No data</p>;
   const keys = Object.keys(data[0]).filter(k => !k.startsWith('_') && k !== 'site_id');
   const display = data.slice(0, maxRows);
+  const siteKey = siteCellKey(keys), whole = seg && seg.split > 0 && data.length <= maxRows;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm" data-testid="kpi-data-table">
@@ -68,13 +73,18 @@ const DataTable = ({ data, maxRows = 50 }) => {
         </thead>
         <tbody>
           {display.map((row, i) => (
-            <tr key={i} className="border-b border-slate-100 hover:bg-slate-50/70">
+            <React.Fragment key={i}>
+            {seg && i === seg.split && <>{whole && <SegmentSubtotalRow label={seg.activeLabel} rows={data.slice(0, seg.split)} keys={keys} format={formatVal} cellClassName="py-2 px-3 whitespace-nowrap text-xs" testId="kpi-data-table-active-total" />}
+              <InactiveHeadingRow colSpan={keys.length} testId="kpi-data-table-inactive-heading" /></>}
+            <tr data-site-status={seg ? (i >= seg.split ? 'inactive' : 'active') : undefined} className="border-b border-slate-100 hover:bg-slate-50/70">
               {keys.map(k => (
                 <td key={k} className="py-2 px-3 text-slate-700 whitespace-nowrap text-xs">
-                  {formatVal(k, row[k])}
+                  {formatVal(k, row[k])}{seg && i >= seg.split && k === siteKey && <InactiveChip status="inactive" testId={`kpi-data-table-inactive-chip-${i}`} />}
                 </td>
               ))}
             </tr>
+            {whole && i === data.length - 1 && <SegmentSubtotalRow label="Inactive sites" rows={data.slice(seg.split)} keys={keys} format={formatVal} cellClassName="py-2 px-3 whitespace-nowrap text-xs" testId="kpi-data-table-inactive-total" />}
+            </React.Fragment>
           ))}
         </tbody>
       </table>

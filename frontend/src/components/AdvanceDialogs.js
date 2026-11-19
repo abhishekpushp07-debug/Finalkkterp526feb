@@ -1,4 +1,5 @@
 import React from 'react';
+import { siteLabel } from '../context/SiteContext';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -32,7 +33,7 @@ export const AdvanceDialogs = ({ mode, onClose, form, setForm, advance, sites, b
         {!create && <div data-testid="advance-available-balance" className="text-sm font-semibold">Remaining ₹{Number(advance?.remaining_amount || 0).toFixed(2)}</div>}
         {create ? <>
           <div className="space-y-2"><Label>Staff</Label><ServerSelect endpoint="/api/masters/smart/parties" params={{ party_type: 'staff' }} responseKey="parties" value={form.staff_party_id} onValueChange={v => set('staff_party_id', v)} testId="advance-staff" placeholder="Search staff" /></div>
-          <div className="space-y-2"><Label htmlFor="advance-site">Site</Label><select id="advance-site" data-testid="advance-site" required className="w-full h-10 rounded-md border bg-white px-2" value={form.site_id || ''} onChange={e => set('site_id', e.target.value)}><option value="">Select site</option>{sites.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
+          <div className="space-y-2"><Label htmlFor="advance-site">Site</Label><select id="advance-site" data-testid="advance-site" required className="w-full h-10 rounded-md border bg-white px-2" value={form.site_id || ''} onChange={e => set('site_id', e.target.value)}><option value="">Select site</option>{sites.map(s => <option key={s.id} value={s.id}>{siteLabel(s)}</option>)}</select></div>
         </> : <div className="space-y-2"><Label htmlFor="advance-settlement-type">Settlement</Label><select id="advance-settlement-type" data-testid="advance-settlement-type" className="w-full h-10 rounded-md border bg-white px-2" value={form.settlement_type} onChange={e => setForm(f => ({ ...f, settlement_type: e.target.value, salary_slip_id: '', bank_account_id: '' }))}>
           <option value="bank_refund">Refund to bank</option><option value="cash_refund">Cash refund</option><option value="salary_recovery">Recover from salary</option>
         </select></div>}

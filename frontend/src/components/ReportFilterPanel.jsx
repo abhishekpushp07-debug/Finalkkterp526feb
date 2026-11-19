@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { siteLabel } from '../context/SiteContext';
 import { Filter, Calendar } from 'lucide-react';
 import { MultiSelectDropdown } from './MultiSelectDropdown';
 import { ServerSelect } from './ServerSelect';
@@ -116,7 +117,7 @@ export const ReportFilterPanel = ({
             <div style={{ minWidth: 160 }}>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Site</label>
               <MultiSelectDropdown
-                options={sites.map(s => ({ value: s.id, label: s.name }))}
+                options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))}
                 selected={selectedSites}
                 onChange={v => onSitesChange?.(v)}
                 placeholder="All Sites"

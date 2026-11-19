@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { projectAPI, siteAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
-import { Plus, Building2, MapPin, Edit, FolderOpen, ShieldCheck, ShieldOff, Archive } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Building2, MapPin, Edit, FolderOpen } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -43,7 +44,6 @@ const ProjectsSitesPage = () => {
   const [siteForm, setSiteForm] = useState({
     project_id: '', name: '', code: '', address: '', is_office: false
   });
-  const [lifecycleLoading, setLifecycleLoading] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -135,28 +135,6 @@ const ProjectsSitesPage = () => {
   const resetSiteForm = () => {
     setEditSite(null);
     setSiteForm({ project_id: '', name: '', code: '', address: '', is_office: false });
-  };
-
-  const handleLifecycleChange = async (newStatus) => {
-    if (!editSite) return;
-    setLifecycleLoading(true);
-    try {
-      const API = (await import('../services/api')).default;
-      await API.put(`/api/sites/${editSite.id}/lifecycle`, {
-        new_status: newStatus,
-        reason: `Status changed to ${newStatus} via UI`,
-      });
-      toast.success(`Site status changed to ${newStatus}`);
-      setShowSiteDialog(false);
-      resetSiteForm();
-      loadData();
-      refreshSites();
-    } catch (error) {
-      const detail = error.response?.data?.detail;
-      toast.error(typeof detail === 'string' ? detail : detail?.message || 'Failed to change status');
-    } finally {
-      setLifecycleLoading(false);
-    }
   };
 
   const getSitesByProject = (projectId) => {
@@ -425,58 +403,15 @@ const ProjectsSitesPage = () => {
             </div>
             <DialogFooter className="flex-col gap-2 sm:flex-col">
               {editSite && !editSite.is_office && (
-                <div className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200" data-testid="site-lifecycle-controls">
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Site Lifecycle</p>
-                  <div className="flex items-center gap-2">
-                    {(editSite.status || 'active') === 'active' && (
-                      <Button
-                        type="button" size="sm" variant="outline"
-                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
-                        onClick={() => handleLifecycleChange('inactive')}
-                        disabled={lifecycleLoading}
-                        data-testid="site-deactivate-btn"
-                      >
-                        <ShieldOff className="w-3.5 h-3.5 mr-1.5" />
-                        Deactivate
-                      </Button>
-                    )}
-                    {(editSite.status || 'active') === 'inactive' && (
-                      <>
-                        <Button
-                          type="button" size="sm" variant="outline"
-                          className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                          onClick={() => handleLifecycleChange('active')}
-                          disabled={lifecycleLoading}
-                          data-testid="site-reactivate-btn"
-                        >
-                          <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
-                          Reactivate
-                        </Button>
-                        <Button
-                          type="button" size="sm" variant="outline"
-                          className="border-slate-300 text-slate-500 hover:bg-slate-100"
-                          onClick={() => handleLifecycleChange('archived')}
-                          disabled={lifecycleLoading}
-                          data-testid="site-archive-btn"
-                        >
-                          <Archive className="w-3.5 h-3.5 mr-1.5" />
-                          Archive
-                        </Button>
-                      </>
-                    )}
-                    {editSite.status === 'archived' && (
-                      <Button
-                        type="button" size="sm" variant="outline"
-                        className="border-amber-300 text-amber-700 hover:bg-amber-50"
-                        onClick={() => handleLifecycleChange('inactive')}
-                        disabled={lifecycleLoading}
-                        data-testid="site-unarchive-btn"
-                      >
-                        <ShieldOff className="w-3.5 h-3.5 mr-1.5" />
-                        Unarchive
-                      </Button>
-                    )}
-                  </div>
+                <div className="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-left" data-testid="site-lifecycle-controls">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Site status · {(editSite.status || 'active') === 'active' ? 'Active' : 'Inactive'}</p>
+                  <p className="text-xs text-slate-500">
+                    A site is made inactive or active again only by the owner, from{' '}
+                    {user?.is_owner
+                      ? <Link to="/settings/inactive-sites" className="font-bold text-teal-700 underline" data-testid="site-open-inactive-sites">Inactive Sites</Link>
+                      : <span className="font-bold text-slate-700">Inactive Sites</span>}
+                    . Its accounts are compared before and after so that no number moves.
+                  </p>
                 </div>
               )}
               <div className="flex w-full gap-2 justify-end">

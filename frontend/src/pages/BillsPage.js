@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { billAPI, formatCurrency, formatDate } from '../services/api';
 import { useBillTypes } from '../hooks/useMasterTypes';
@@ -182,7 +182,7 @@ const BillsPage = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
               {/* Site multi-select */}
               <MultiSelectDropdown
-                options={sites.map(s => ({ value: s.id, label: s.name }))}
+                options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))}
                 selected={filters.site_ids}
                 onChange={v => setFilters(f => ({ ...f, site_ids: v }))}
                 placeholder="All Sites" allLabel="All Sites"
