@@ -1,0 +1,48 @@
+{
+  "summary": "Tested the Universal Lists / quick-add-from-picker feature and the supplier-picker bug fix on FU1750 (owner, read_only) and JO2026 (storekeeper). Backend: 8 of 8 pytest pass. Frontend: features A to J all pass, except that the BOQ page shows wrong money figures (a bug that was already there before this change; it shows up now that BOQ rows save to /materials). No GRN, bill, challan or payment was saved.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/work-programme/stages/{id}/materials", "issue": "When item_id is not sent but item_name matches an item (line 462), the code still does req.uom = item.get('unit', req.uom). This replaces the client uom with item.unit, or with None when the item has unit=None, which is true for all T1 items. The item_id path is fixed (it keeps the uom); this name-only path is not."},
+      {"endpoint": "GET /api/masters/smart/suppliers (JO2026 storekeeper)", "issue": "Returns 403 'operations.suppliers.view' for the storekeeper, but the storekeeper can still open /inventory/grn/new and /challans/new. SmartSupplierSelector hides the error (only console.error) and shows 'Parties Master mein abhi koi supplier nahi', which is misleading. This permission gap was there before this change."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "WP_BOQPage stage header + page Total", "issue": "The stage header shows formatCurrency(d.total_value || d.total). GET /stages/{id}/materials returns total = len(rows), so the header shows the item COUNT as rupees (Unstaged '5 items ₹5'; page 'Total: ₹7'). It should add up planned_amt.", "selector": "[data-testid=wp-boq]", "priority": "MEDIUM"},
+      {"component": "WP_BOQPage row Rate column", "issue": "The Rate cell shows planned_amt, which is the total (qty 2, rate 3 shows as 'Rate ₹6, Total ₹6'; Full175 Cement 50 bags shows 'Rate ₹500, Total ₹500'). Rate should be planned_amt / planned_qty.", "selector": "WP_BOQPage.js line 95", "priority": "MEDIUM"},
+      {"component": "QuickAddPartyDialog / QuickAddUnitDialog categories", "issue": "useItemCategories starts with an empty list, so while it loads CategoryChips briefly shows the amber 'Abhi koi item category nahi bani. Pehle Data Masters...' message. Seen in a screenshot of the unit dialog. A loader should show while loading is true.", "selector": "[data-testid$=-quick-add-categories-empty]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_checks": [
+    "A: GRN supplier search 'QA77 Supplier One' showed the empty text and the footer 'Naya supplier jodo · “QA77 Supplier One”'. The dialog had the name prefilled and the type locked to Supplier. Saving with no category was refused with the toast 'Kam se kam ek item category chuniye...'. After picking T1 Iron and saving, the dialog closed, the field showed QA77 Supplier One, the item line appeared, and no notice showed.",
+    "B: The item quick-add only showed the T1 Iron chip, already selected. After saving, QA77 Saria 12mm was selected on the line and the units were T1KG/T1PCS/T1MT. The unit quick-add had QA77BAG prefilled for name and symbol, with T1 Iron pre-ticked. After saving, the unit picker showed QA77BAG selected. No outside-category text anywhere. The API confirms the item category is T1 Iron, the party has [T1 Iron] and the unit has [T1 Iron].",
+    "C: Picking 'T1 No Category Supplier' showed its name plus the 'Pehle category jodo' notice and the Category jodo button. Clear (x) brought back the placeholder and the choose-first message. Picking No Category and then Rakesh showed Rakesh with no stale name.",
+    "D: The bill party footer shows with and without results, and the dialog is locked to Supplier. After changing Party Type to Subcontractor, the footer and dialog said 'Naya subcontractor jodo' (locked). There is no line-item picker before a party is chosen. With Rakesh the line footer shows. With No Category the notice and Category jodo button show instead. The challan party-select footer shows with results (Bijli), with the name prefilled and the type locked.",
+    "E: The consumption item picker (consume-item-0) and transfer-item-0 show no add-new footer, even when nothing is found.",
+    "F: In WP Material Estimation (Unstaged), the item picker had the add-new footer and only material items ('Consult' returned none). The unit picker was strict (category units). T1 Iron 8mm + T1KG, qty 1, rate 1 saved via POST /stages/{id}/materials, and the row showed uom T1KG. In BOQ Add Item, Add stayed disabled until both item and unit were chosen. QA77 Saria 12mm + QA77BAG saved (200) and the row showed QA77BAG.",
+    "G: filter-suppliers, filter-items (Supplier Item Spend), filter-parties (People), /reports/inventory filter-items and detailed-filter-item all show the placeholder 'Naam likhkar khojiye...'. Searching returns server results (QA77 records, T1 No Category Supplier). Options toggle on and off, and the chosen label shows on the trigger.",
+    "H: FU1750 read_only cannot open the GRN, bill or challan forms ('Page unavailable'), and the WP Add Material / BOQ Add Item buttons are hidden. On the JO2026 storekeeper's GRN and challan forms the add-new footer is hidden. The API returns 403 for POST /api/items, /api/parties and /api/masters/units as read_only.",
+    "I: At 390x844 the party, item and unit quick-add dialogs are 370px wide, scrollWidth is 390 (no horizontal overflow), and the Save buttons are visible.",
+    "J: units-for-item returns category_id plus T1KG/T1MT/T1PCS. The stage material API keeps the uom T1MT sent by the client."
+  ],
+  "test_report_links": ["/app/backend/tests/test_universal_lists_iter228.py", "/app/test_reports/pytest/iter228.xml"],
+  "action_items": [
+    "WP_BOQPage: work out the stage and site totals as the sum of planned_amt instead of d.total (which is a row count). Show Rate as planned_amt/planned_qty.",
+    "work_programme.add_stage_material name-match branch: keep req.uom when the client sends it (req.uom = req.uom or item.get('unit')).",
+    "QuickAdd dialogs: show a loader while useItemCategories is loading instead of the 'no category' message.",
+    "Optional: SmartSupplierSelector should show a permission error instead of 'abhi koi supplier nahi' when /smart/suppliers returns 403 (JO2026 storekeeper on GRN/challan)."
+  ],
+  "critical_code_review_comments": [
+    "SmartSelectors.js is 934 lines; it should be split (item, supplier and party, unit selectors).",
+    "SmartSupplierSelector/SmartPartySelector searchSuppliers catch only logs to the console, so there is no error state in the UI."
+  ],
+  "updated_files": ["/app/backend/tests/test_universal_lists_iter228.py"],
+  "success_rate": {"backend": "100% (8/8)", "frontend": "~93% (BOQ money display bug only)"},
+  "seed_data_creation": "Created via UI in FU1750: party 'QA77 Supplier One' (3de051f9-9edf-4e9f-8cd2-81f601012ba4), item 'QA77 Saria 12mm' (94404a8f-5ac5-42c3-b5ab-9b103ca80cc0), unit 'QA77BAG' (f983ade3-55c8-4a63-b172-4bb4f5780d39). Main agent should delete these. WP material rows created during testing (1 API row, 1 Material Estimation row T1 Iron 8mm/T1KG, 1 BOQ row QA77 Saria/QA77BAG) were all deleted by id. No GRN, bill, challan or payment was saved; the quick-add dialogs for 'QA77 Mobile' and 'QA77M' were cancelled.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login is rate limited, so reuse sessions via tests/auth_session_helper.py. GET /api/items and /api/parties return {data:[...]}. The BOQ page needs a stage header clicked to expand before 'Add Item' shows. Inventory report cards use data-testid inventory-report-card-N. Default testid of the consumption item picker is consume-item-0. FU1750 read_only cannot open entry forms. The JO2026 storekeeper can open GRN/challan but gets 403 on /smart/suppliers."
+}

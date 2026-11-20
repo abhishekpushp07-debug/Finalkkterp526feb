@@ -8,6 +8,10 @@ import { reasonText } from './masters/ItemIdentity';
 import { AddNewOption, QuickAddItemDialog, QuickAddPartyDialog, QuickAddUnitDialog } from './masters/QuickAddMaster';
 
 const API = `/api/masters`;
+// A list that could not load says why, instead of pretending the master is empty.
+const loadError = (err, what) => (err.response?.status === 403
+  ? `${what} list dekhne ki permission aapke paas nahi hai. Owner ya admin se kahiye.`
+  : `${what} list load nahi hui. Dobara kholiye.`);
 
 /**
  * SmartItemSelector - Smart searchable dropdown for items
@@ -44,6 +48,7 @@ export const SmartItemSelector = ({
   const [reason, setReason] = useState(null);
   const [partyCats, setPartyCats] = useState(null);
   const [adding, setAdding] = useState(null);
+  const [error, setError] = useState(null);
   const inputRef = useRef(null);
   const dropdownRef = useRef(null);
 
@@ -70,10 +75,12 @@ export const SmartItemSelector = ({
       const res = await axios.get(`${API}/smart/items`, { params });
       const rows = res.data.items || [];
       setItems(rows);
+      setError(null);
       setPartyCats(res.data.party_categories || null);
       setReason(res.data.reason || (supplierId && !query && !rows.length ? 'no_items_in_categories' : null));
     } catch (err) {
-      console.error('Failed to search items:', err);
+      setItems([]);
+      setError(loadError(err, 'Item'));
     } finally {
       setLoading(false);
     }
@@ -119,7 +126,7 @@ export const SmartItemSelector = ({
     if (onItemSelect) onItemSelect(null);
   };
 
-  const canAdd = allowCreate && !disabled && !(requireParty && !supplierId) && (!reason || reason === 'no_items_in_categories');
+  const canAdd = allowCreate && !disabled && !error && !(requireParty && !supplierId) && (!reason || reason === 'no_items_in_categories');
   const openAdd = () => { setAdding(search.trim()); setOpen(false); };
   // The new item comes back with its category units and last rate, exactly like a picked one.
   const handleCreated = async (created) => {
@@ -184,7 +191,7 @@ export const SmartItemSelector = ({
               </div>
             ) : items.length === 0 ? (
               <div className="px-4 py-6 text-center text-sm text-slate-500" data-testid={`${tid}-empty`}>
-                {reason ? <p className="font-medium text-amber-800">{reasonText(reason)}</p> : <p>{search ? `"${search.trim()}" naam ka koi item nahi mila` : 'Abhi koi item nahi'}</p>}
+                {error ? <p className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</p> : reason ? <p className="font-medium text-amber-800">{reasonText(reason)}</p> : <p>{search ? `"${search.trim()}" naam ka koi item nahi mila` : 'Abhi koi item nahi'}</p>}
                 {onNeedCategories && reason && !['choose_party', 'no_items_in_categories'].includes(reason) && (
                   <Button type="button" size="sm" className="mt-3 bg-amber-600 text-white hover:bg-amber-700" data-testid={`${tid}-attach-categories`} onClick={onNeedCategories}>Category jodo</Button>
                 )}
@@ -265,6 +272,7 @@ export const SmartSupplierSelector = ({
   const [loading, setLoading] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [adding, setAdding] = useState(null);
+  const [error, setError] = useState(null);
   const dropdownRef = useRef(null);
 
   // What is shown always follows value (a supplier without categories included): never a stale or empty name.
@@ -282,8 +290,10 @@ export const SmartSupplierSelector = ({
       
       const res = await axios.get(`${API}/smart/suppliers`, { params });
       setSuppliers(res.data.suppliers || []);
+      setError(null);
     } catch (err) {
-      console.error('Failed to search suppliers:', err);
+      setSuppliers([]);
+      setError(loadError(err, 'Supplier'));
     } finally {
       setLoading(false);
     }
@@ -373,7 +383,7 @@ export const SmartSupplierSelector = ({
               </div>
             ) : suppliers.length === 0 ? (
               <div className="text-center py-6 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
-                {search ? `"${search.trim()}" naam ka koi supplier nahi mila` : 'Parties Master mein abhi koi supplier nahi'}
+                {error ? <span className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</span> : search ? `"${search.trim()}" naam ka koi supplier nahi mila` : 'Parties Master mein abhi koi supplier nahi'}
               </div>
             ) : (
               suppliers.map(supplier => (
@@ -402,7 +412,7 @@ export const SmartSupplierSelector = ({
               ))
             )}
           </div>
-          {allowCreate && !loading && <AddNewOption label="Naya supplier jodo" query={search.trim()} permission="masters.party.create" onClick={openAdd} testId={`${tid}-add-new`} />}
+          {allowCreate && !loading && !error && <AddNewOption label="Naya supplier jodo" query={search.trim()} permission="masters.party.create" onClick={openAdd} testId={`${tid}-add-new`} />}
         </div>
       )}
       {adding !== null && (
@@ -438,6 +448,7 @@ export const SmartPartySelector = ({
   const [loading, setLoading] = useState(false);
   const [selectedParty, setSelectedParty] = useState(null);
   const [adding, setAdding] = useState(null);
+  const [error, setError] = useState(null);
   const dropdownRef = useRef(null);
 
   // What is shown always follows value: a cleared or replaced value never leaves the old name behind.
@@ -454,8 +465,10 @@ export const SmartPartySelector = ({
       
       const res = await axios.get(`${API}/smart/parties`, { params });
       setParties(res.data.parties || []);
+      setError(null);
     } catch (err) {
-      console.error('Failed to search parties:', err);
+      setParties([]);
+      setError(loadError(err, 'Party'));
     } finally {
       setLoading(false);
     }
@@ -542,7 +555,7 @@ export const SmartPartySelector = ({
               </div>
             ) : parties.length === 0 ? (
               <div className="text-center py-6 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
-                {search ? `"${search.trim()}" naam ki koi party nahi mili` : 'Parties Master mein abhi koi party nahi'}
+                {error ? <span className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</span> : search ? `"${search.trim()}" naam ki koi party nahi mili` : 'Parties Master mein abhi koi party nahi'}
               </div>
             ) : (
               parties.map(party => (
@@ -571,7 +584,7 @@ export const SmartPartySelector = ({
               ))
             )}
           </div>
-          {allowCreate && !loading && <AddNewOption label={`Naya ${partyType ? partyType.replace(/_/g, ' ') : 'party'} jodo`} query={search.trim()} permission="masters.party.create" onClick={openAdd} testId={`${tid}-add-new`} />}
+          {allowCreate && !loading && !error && <AddNewOption label={`Naya ${partyType ? partyType.replace(/_/g, ' ') : 'party'} jodo`} query={search.trim()} permission="masters.party.create" onClick={openAdd} testId={`${tid}-add-new`} />}
         </div>
       )}
       {adding !== null && (

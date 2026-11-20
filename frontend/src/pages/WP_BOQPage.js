@@ -61,14 +61,17 @@ const WP_BOQPage = () => {
     toast.success('Deleted');
   };
 
-  const siteTotal = Object.values(boqData).reduce((sum, d) => sum + (d?.total_value || d?.total || 0), 0);
+  // Money = sum of planned amounts (the API's `total` is a row count, never rupees).
+  const stageValue = d => (d?.materials || d?.boq_items || []).reduce((sum, b) => sum + (Number(b.planned_amt) || 0), 0);
+  const rateOf = b => (Number(b.planned_qty) ? Number(b.planned_amt || 0) / Number(b.planned_qty) : 0);
+  const siteTotal = Object.values(boqData).reduce((sum, d) => sum + stageValue(d), 0);
   if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin" /></div>;
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f5f3ff 0%,#ede9fe 50%,#f8fafc 100%)' }} data-testid="wp-boq">
       <div className="flex items-center gap-3 page-header">
         <Button variant="ghost" onClick={() => navigate('/work-programme')}><ArrowLeft className="w-5 h-5" /></Button>
-        <div><h1 className="text-xl font-bold text-slate-900">BOQ Management</h1><p className="text-sm text-slate-500">Total: {formatCurrency(siteTotal)}</p></div>
+        <div><h1 className="text-xl font-bold text-slate-900">BOQ Management</h1><p className="text-sm text-slate-500" data-testid="boq-site-total">Total: {formatCurrency(siteTotal)}</p></div>
       </div>
       {stages.map(s => {
         const d = boqData[s.id] || { materials: [], boq_items: [], total_value: 0 };
@@ -82,7 +85,7 @@ const WP_BOQPage = () => {
                 <span className="font-bold text-slate-800">{s.stage_name || s.name}</span>
                 <span className="text-xs text-slate-500">{items.length} items</span>
               </div>
-              <span className="font-bold text-violet-600">{formatCurrency(d.total_value || d.total || 0)}</span>
+              <span className="font-bold text-violet-600" data-testid={`boq-stage-total-${s.id}`}>{formatCurrency(stageValue(d))}</span>
             </button>
             {isExp && (
               <div className="border-t">
@@ -92,8 +95,8 @@ const WP_BOQPage = () => {
                     {items.map(b => (
                       <tr key={b.id} className="border-b border-slate-50">
                         <td className="p-2 font-medium">{b.item_name}</td><td className="p-2 text-center">{b.uom || b.unit}</td>
-                        <td className="p-2 text-right">{b.planned_qty || b.quantity}</td><td className="p-2 text-right">{formatCurrency(b.planned_amt || b.unit_cost || 0)}</td>
-                        <td className="p-2 text-right font-bold">{formatCurrency(b.planned_amt || b.total_cost || 0)}</td>
+                        <td className="p-2 text-right">{b.planned_qty ?? b.quantity ?? 0}</td><td className="p-2 text-right">{formatCurrency(rateOf(b))}</td>
+                        <td className="p-2 text-right font-bold">{formatCurrency(b.planned_amt || 0)}</td>
                         <td className="p-2"><button onClick={() => deleteItem(s.id, b.id)} className="text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></td>
                       </tr>
                     ))}

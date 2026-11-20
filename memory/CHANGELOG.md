@@ -97,3 +97,8 @@
 - Employee Tracking page, heartbeat hook, red alert banner (7h, not Sunday, 3-min idle rule).
 - Budget: Provide Budget dialog, Date range report, Special Expense register; Special Expense separate column in monthly/range/Insights/Aggregate export.
 - Drilldowns #30/#31/#36 now read the same sources as their cards.
+
+## 2026-11-20 (b) — Universal Lists search + "Naya jodo" from every picker
+- `components/masters/QuickAddMaster.jsx` (AddNewOption + QuickAdd Item/Party/Unit dialogs), wired into all Smart selectors; `masterSearch.js` + `MultiSelectDropdown onSearch` for report filters; selector display derived from value (supplier bug fix) + 403 message.
+- WP BOQ / Stage BOQ / Material Estimation on master pickers; stage BOQ endpoint fix; BOQ money totals fixed; backend units-for-item `category_id`, WP material uom kept.
+- iteration_228 pass; QA77 test data removed (backup `.cleanup-snapshots/search228_pre_cleanup.json`).

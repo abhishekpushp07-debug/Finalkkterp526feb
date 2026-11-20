@@ -459,7 +459,7 @@ async def add_stage_material(stage_id: str, req: MaterialPlanCreate, user: dict 
         item = await db.items.find_one({"company_id": cid, "name": req.item_name}, {"_id": 0})
         if item:
             req.item_id = item["id"]
-            req.uom = item.get("unit", req.uom)
+            req.uom = req.uom or item.get("unit") or "nos"
     mat = {
         "id": str(uuid_mod.uuid4()), "company_id": cid, "site_id": stage["site_id"], "stage_id": stage_id,
         "item_id": req.item_id, "item_name": req.item_name, "uom": req.uom,

@@ -111,7 +111,7 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
   const [form, setForm] = useState({ name: initialName, party_type: partyType || 'supplier', phone: '', item_category_ids: [] });
   const [types, setTypes] = useState([]);
   const [saving, setSaving] = useState(false);
-  const { categories } = useItemCategories();
+  const { categories, loading: catsLoading } = useItemCategories();
   useEffect(() => { if (!lockType) partyTypeAPI.list().then(r => setTypes(r.data?.party_types || [])).catch(() => setTypes([])); }, [lockType]);
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const save = async () => {
@@ -143,7 +143,8 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
         <TextField label="Phone" testId={`${testId}-phone`} value={form.phone} onChange={v => set('phone', v.replace(/[^\d+]/g, ''))} placeholder="Optional" inputMode="tel" maxLength={15} />
       </div>
       <Field label={`Item categories${needCategories ? ' *' : ''}`}>
-        <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />
+        {catsLoading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-categories-loading`} />
+          : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}
         <p className="text-xs text-slate-500">Is party ki entry mein sirf in categories ke items aayenge.</p>
       </Field>
     </Shell>
@@ -155,7 +156,7 @@ const UNIT_TYPES = [['count', 'Ginti (nos, pcs)'], ['weight', 'Wajan (kg, ton)']
 export const QuickAddUnitDialog = ({ initialName = '', categoryId, onClose, onCreated, testId = 'quick-add-unit' }) => {
   const [form, setForm] = useState({ name: initialName, symbol: initialName.replace(/\s+/g, '').slice(0, 12), unit_type: 'count', item_category_ids: categoryId ? [categoryId] : [] });
   const [saving, setSaving] = useState(false);
-  const { categories } = useItemCategories();
+  const { categories, loading: catsLoading } = useItemCategories();
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const save = async () => {
     if (!form.name.trim() || !form.symbol.trim()) { toast.error('Unit ka naam aur symbol dono likhiye'); return; }
@@ -183,7 +184,8 @@ export const QuickAddUnitDialog = ({ initialName = '', categoryId, onClose, onCr
         </ScopedControl>
       </Field>
       <Field label="Item categories *">
-        <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />
+        {catsLoading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-categories-loading`} />
+          : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}
       </Field>
     </Shell>
   );
