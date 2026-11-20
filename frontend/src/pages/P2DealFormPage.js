@@ -9,7 +9,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { ServerSelect } from '../components/ServerSelect';
+import { SmartPartySelector } from '../components/SmartSelectors';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
@@ -79,13 +79,10 @@ const P2DealFormPage = () => {
             </div>
             <div>
               <label className="text-xs text-slate-500 block mb-1">Counterparty *</label>
-              <ServerSelect
-                endpoint="/api/masters/smart/parties"
-                params={{ party_type: 'supplier' }}
-                responseKey="parties"
-                subtitleKey="party_type"
+              <SmartPartySelector
+                partyType="supplier"
                 value={form.counterparty_party_id}
-                onValueChange={v => setForm(f => ({ ...f, counterparty_party_id: v }))}
+                onChange={v => setForm(f => ({ ...f, counterparty_party_id: v || '' }))}
                 placeholder="Search supplier..."
                 testId="party-select"
               />

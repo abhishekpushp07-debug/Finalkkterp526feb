@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { checkingAPI, formatCurrency, formatDate } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
+import { EntryFields } from '../components/checking/EntryFields';
 import {
   CheckCircle, XCircle, AlertCircle, FileText, Receipt,
   CreditCard, Wallet, Clock, Filter, Timer, Search,
@@ -142,10 +143,10 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const timerRef   = useRef(null);
   const startedRef = useRef(false);
   const requestIdRef = useRef(crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
-  const cfg    = getModuleCfg(entry._module);
+  const cfg    = { ...getModuleCfg(entry._module), ...(entry._label ? { label: entry._label } : {}) };
   const Icon   = cfg.icon;
-  const entryNo = entry.challan_no||entry.bill_no||entry.payment_no||entry.expense_no||entry.receipt_no||'-';
-  const amount  = entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
+  const entryNo = entry._ref||entry.challan_no||entry.bill_no||entry.payment_no||entry.expense_no||entry.receipt_no||'-';
+  const amount  = entry._generic ? entry._amount : entry.grand_total||entry.total_amount||entry.amount||entry.net_amount||0;
 
   // Edit routes
   const editRoutes = { bills:`/bills/${entry.id}/edit`, challans:`/challans/${entry.id}/edit`, payments:`/payments/${entry.id}/edit`, expenses:`/expenses/${entry.id}/edit` };
@@ -164,7 +165,12 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
     const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
     const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt' };
     const mod = modMap[entry._module];
-    if (mod) {
+    if (entry._generic) {
+      api.get(`/api/checking/${entry._module}/${entry.id}/detail`)
+        .then(r => { if (mounted) setDetail(r.data || {}); })
+        .catch(() => { if (mounted) setDetail({}); })
+        .finally(() => { if (mounted) setLoadingDetail(false); });
+    } else if (mod) {
       api.get(`/api/${mod}/${entry.id}`)
         .then(r => { if (mounted) setDetail(r.data?.[detailKey[entry._module]] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data?.receipt || r.data || {}); })
         .catch(() => { if (mounted) setDetail({}); })
@@ -284,7 +290,8 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='bills' && detail?.challan_refs?.length > 0 && <ChallanRefsTable testId="popup-challan-numbers" refs={detail.challan_refs} />}
               {(entry._module==='bills'||entry._module==='challans') && detail && <BillDetail detail={detail} />}
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
-              {!['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
+              {entry._generic && detail && <EntryFields detail={detail} />}
+              {!entry._generic && !['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
               {detail?.attachments?.length > 0 && (
                 <div>
                   <p style={{ fontSize:10,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6 }}>Attachments ({detail.attachments.length})</p>
@@ -399,6 +406,9 @@ const CheckingPage = () => {
   const [filteredEntries, setFilteredEntries] = useState([]);
   const [loading,         setLoading]         = useState(true);
   const [moduleFilter,    setModuleFilter]     = useState('');
+  const [types,           setTypes]            = useState([]);
+  const [showLegacy,      setShowLegacy]       = useState(false);
+  const [legacyTotal,     setLegacyTotal]      = useState(0);
   const [siteFilter,      setSiteFilter]       = useState([]);
   const [searchQuery,     setSearchQuery]      = useState('');
   const [dateFrom,        setDateFrom]         = useState('');
@@ -410,7 +420,7 @@ const CheckingPage = () => {
   const pageSessionRef = useRef(crypto.randomUUID ? crypto.randomUUID() : `ps-${Date.now()}-${Math.random().toString(36).slice(2,8)}`);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { loadEntries(); }, [moduleFilter]);
+  useEffect(() => { loadEntries(); }, [moduleFilter, showLegacy]);
 
   useEffect(() => {
     let r = [...entries];
@@ -418,11 +428,11 @@ const CheckingPage = () => {
     if (viewMode === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
     else r = r.filter(e => e.checked_status === 'unchecked'); // All Pending = strictly unchecked only
     // Other filters
-    if (siteFilter.length) r = r.filter(e => siteFilter.includes(e.site_id));
+    if (siteFilter.length) r = r.filter(e => siteFilter.includes(e._site_id || e.site_id));
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       r = r.filter(e =>
-        (e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
+        (e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
         [e.company_challan_no, e.vehicle_no, e.company_challan_nos, e.system_challan_nos, e.vehicle_nos].some(v => (v||'').toLowerCase().includes(q)) ||
         (e.party_name||'').toLowerCase().includes(q) ||
         (e.site_name||'').toLowerCase().includes(q) ||
@@ -438,14 +448,16 @@ const CheckingPage = () => {
   const loadEntries = async () => {
     setLoading(true);
     try {
-      const r = await checkingAPI.getPendingEntries(moduleFilter||undefined);
+      const r = await checkingAPI.getPendingEntries(moduleFilter||undefined, showLegacy);
       setEntries(r.data.entries||[]);
+      if (!moduleFilter) setTypes(r.data.types||[]);
+      setLegacyTotal(r.data.legacy_total||0);
     } catch { toast.error('Failed to load pending entries'); }
     finally { setLoading(false); }
   };
 
-  const getEntryNo     = (e) => e.bill_no||e.challan_no||e.payment_no||e.expense_no||e.receipt_no||'-';
-  const getEntryAmount = (e) => e.grand_total||e.total_amount||e.amount||e.net_amount||0;
+  const getEntryNo     = (e) => e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||e.receipt_no||'-';
+  const getEntryAmount = (e) => e._generic ? e._amount : e.grand_total||e.total_amount||e.amount||e.net_amount||0;
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen"
@@ -514,14 +526,10 @@ const CheckingPage = () => {
         <div style={{ background:'#fff',borderRadius:16,border:'1px solid #e2e8f0',padding:'14px 16px',boxShadow:'0 2px 8px rgba(0,0,0,0.04)' }}>
           <div style={{ display:'flex',flexWrap:'wrap',alignItems:'center',gap:10 }}>
             <Select value={moduleFilter||'all'} onValueChange={v => setModuleFilter(v==='all'?'':v)}>
-              <SelectTrigger style={{ width:160,height:36 }} data-testid="filter-module"><SelectValue placeholder="All Modules" /></SelectTrigger>
+              <SelectTrigger style={{ width:200,height:36 }} data-testid="filter-module"><SelectValue placeholder="All Modules" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Modules</SelectItem>
-                <SelectItem value="bills">Bills</SelectItem>
-                <SelectItem value="challans">Challans</SelectItem>
-                <SelectItem value="payments">Payments</SelectItem>
-                <SelectItem value="expenses">Expenses</SelectItem>
-                <SelectItem value="govt_receipts">Receipts</SelectItem>
+                {types.map(t => <SelectItem key={t.key} value={t.key} data-testid={`filter-module-${t.key}`}>{t.label} ({t.count})</SelectItem>)}
               </SelectContent>
             </Select>
             <div style={{ flex:'0 0 160px' }}>
@@ -536,6 +544,11 @@ const CheckingPage = () => {
               <ChevronDown style={{ width:12,height:12,marginLeft:4 }} />
             </Button>
             <Button variant="outline" style={{ height:36 }} onClick={loadEntries}>Refresh</Button>
+            {(legacyTotal > 0 || showLegacy) && (
+              <Button variant={showLegacy ? 'default' : 'outline'} style={{ height:36 }} onClick={() => setShowLegacy(v => !v)} data-testid="filter-legacy">
+                Purani: check nahi hui ({legacyTotal})
+              </Button>
+            )}
           </div>
           {showAdvanced && (
             <div style={{ display:'flex',flexWrap:'wrap',gap:12,marginTop:12,paddingTop:12,borderTop:'1px solid #f1f5f9' }}>
@@ -569,7 +582,7 @@ const CheckingPage = () => {
         ) : (
           <div style={{ display:'flex',flexDirection:'column',gap:10 }}>
             {filteredEntries.map(entry => {
-              const cfg = getModuleCfg(entry._module);
+              const cfg = { ...getModuleCfg(entry._module), ...(entry._label ? { label: entry._label } : {}) };
               const Icon = cfg.icon;
               return (
                 <div key={`${entry._module}-${entry.id}`}

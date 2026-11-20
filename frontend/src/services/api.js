@@ -246,7 +246,7 @@ export const reportsAPI = {
 
 // Checking API
 export const checkingAPI = {
-  getPendingEntries: (module) => api.get(`${API}/checking/pending`, { params: { module } }),
+  getPendingEntries: (module, includeLegacy) => api.get(`${API}/checking/pending`, { params: { module, include_legacy: includeLegacy || undefined } }),
   openEntry: (module, entryId, body) => api.post(`${API}/checking/${module}/${entryId}/open`, body || {}),
   verifyEntry: (module, entryId, data) => api.post(`${API}/checking/${module}/${entryId}/verify`, data),
   getAuditLog: (params) => api.get(`${API}/checking/audit`, { params }),

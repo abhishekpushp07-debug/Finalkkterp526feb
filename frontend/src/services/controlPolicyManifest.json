@@ -13879,5 +13879,47 @@
     "file": "pages/MastersPage.js",
     "owner": "ItemCategoriesTab",
     "code": "reviewed step2: form-state only"
+  },
+  "components/AdvanceDialogs.js:AdvanceDialogs:SmartPartySelector:ba76aafce072": {
+    "action": "local",
+    "file": "components/AdvanceDialogs.js",
+    "owner": "AdvanceDialogs",
+    "code": "reviewed step2: form-state only"
+  },
+  "pages/OutstandingReceivablesPage.js:OutstandingReceivablesPage:SmartPartySelector:9b8a2a8fdf43": {
+    "action": "local",
+    "file": "pages/OutstandingReceivablesPage.js",
+    "owner": "OutstandingReceivablesPage",
+    "code": "reviewed step2: form-state only"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:SmartPartySelector:ee892afc4a33": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "code": "reviewed step2: form-state only"
+  },
+  "pages/P2DealFormPage.js:P2DealFormPage:SmartPartySelector:7e240387218c": {
+    "action": "local",
+    "file": "pages/P2DealFormPage.js",
+    "owner": "P2DealFormPage",
+    "code": "reviewed step2: form-state only"
+  },
+  "pages/WalletSetupPage.js:WalletSetupPage:SmartPartySelector:32d4ec854470": {
+    "action": "local",
+    "file": "pages/WalletSetupPage.js",
+    "owner": "WalletSetupPage",
+    "code": "reviewed step2: form-state only"
+  },
+  "pages/CheckingPage.js:CheckingPage:Button:6f5e70edde3e": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "CheckingPage",
+    "code": "reviewed step2: form-state only"
+  },
+  "components/fdbg/BreakIntent.jsx:IntentSwitch:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/fdbg/BreakIntent.jsx",
+    "owner": "IntentSwitch",
+    "code": "reviewed step2: form-state only"
   }
 }

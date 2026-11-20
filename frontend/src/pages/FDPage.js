@@ -18,6 +18,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { toast } from 'sonner';
+import { IntentBar, IntentSwitch, matchesIntent } from '../components/fdbg/BreakIntent';
 import axios from '../services/managedAxios';
 
 const API = '';
@@ -29,6 +30,8 @@ const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-sl
 const FDPage = () => {
   const [sourceParams] = useSearchParams();
   const requestedSource = sourceParams.get('source');
+  const [intent, setIntent] = useState(sourceParams.get('intent') || '');
+  const [intentKey, setIntentKey] = useState(0);
   const [originalSource, setOriginalSource] = useState(null);
   const [sourceError, setSourceError] = useState('');
   const { sites } = useSite();
@@ -48,7 +51,7 @@ const FDPage = () => {
       if (filters.site_id) params.site_id = filters.site_id;
       if (filters.status) params.status = filters.status;
       const r = await api.get('/api/fd-bg/fd', { params });
-      setFds(r.data.fds || []);
+      setFds(r.data.fds || []); setIntentKey(k => k + 1);
     } catch { toast.error('Failed to load FDs'); }
     finally { setLoading(false); }
   };
@@ -103,6 +106,8 @@ const FDPage = () => {
         <Button onClick={() => setShowForm(true)} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>
       </div>
 
+      <IntentBar page="fd" intent={intent} onPick={setIntent} refreshKey={intentKey} />
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <FloatCard bg={PALETTE[6].bg} accent={PALETTE[6].accent} shadow={PALETTE[6].shadow}>
           <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: PALETTE[6].accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Active FDs</p><p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeFDs.length}</p></div>
@@ -143,10 +148,11 @@ const FDPage = () => {
             { key: 'bank_name', label: 'Bank', priority: 3, render: f => <span className="text-slate-600 text-xs">{f.bank_name}</span> },
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
             { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
+            { key: 'intent', label: 'Plan', priority: 1, render: f => <div><IntentSwitch kind="fd" record={f} onChanged={load} />{f.status === 'ACTIVE' && <p className="mt-1 text-[11px] text-slate-500" data-testid={`fd-bgs-${f.id}`}>{f.active_bg_numbers?.length ? `BG: ${f.active_bg_numbers.join(', ')}` : 'Koi BG nahi'}</p>}</div> },
             { key: 'history', label: '', priority: 1, render: f => <GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /> },
             { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
           ]}
-          data={fds}
+          data={fds.filter(f => matchesIntent(f, intent))}
           testIdPrefix="fd"
           emptyMessage="No Fixed Deposits"
         />

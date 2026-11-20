@@ -1,0 +1,181 @@
+"""Entry types added to Checking in Step 4 (P2, salary payment, loans, FD, BG, other income, transfers, stock, wallet, opening).
+
+One registry feeds the Checking screen and the Control & Audit reports, so both always count the same entries.
+Entries made before the day these types were switched on for a company are 'legacy' (Purani: check nahi hui)."""
+from datetime import datetime, timezone
+
+from fastapi import HTTPException
+
+from deps import db
+
+HEAVY = {"_id": 0, "page_session_id": 0}
+STOCK_LABELS = {"grn": "GRN", "grn_receive": "GRN", "consumption": "Consumption", "issue": "Consumption", "transfer_out": "Stock transfer",
+                "return_in": "Stock return", "adjustment": "Stock adjustment", "adjustment_in": "Stock adjustment", "adjustment_out": "Stock adjustment"}
+# collection -> label, date, ref, amount, site field, party field, view permission, extra filter, parent (collection, key, ref field, party field)
+TYPES = {
+    "p2_deals": dict(label="P2 deal", date="deal_date", ref="deal_no", amount="bill_amount", site="office_site_id", party="counterparty_name", view="finance.p2.view"),
+    "p2_receipts": dict(label="P2 collection", date="receipt_date", ref="receipt_no", amount="amount_received", site="site_id", view="finance.p2.view",
+                        parent=("p2_deals", "p2_deal_id", "deal_no", "counterparty_name")),
+    "salary_payments": dict(label="Salary payment", date="payment_date", ref="pay_no", amount="amount", party="staff_name", view="finance.salary.view"),
+    "loan_disbursements_v2": dict(label="Loan drawdown", date="date", ref="reference", amount="amount", view="finance.loan.view",
+                                  parent=("loans_v2", "loan_id", "loan_no", "lender_name")),
+    "loan_payments_v2": dict(label="Loan repayment", date="date", ref=None, amount="amount_total", view="finance.loan.view",
+                             parent=("loans_v2", "loan_id", "loan_no", "lender_name")),
+    "loan_rate_events": dict(label="Loan rate change", date="effective_date", ref=None, amount=None, view="finance.loan.view",
+                             parent=("loans_v2", "loan_id", "loan_no", "lender_name")),
+    "fd_master": dict(label="FD", date="start_date", ref="fd_number", amount="principal_amount", site="site_id", party="bank_name", view="finance.fd_bg.view"),
+    "fd_cash_movements": dict(label="FD close / release", date="movement_date", ref="fd_number", amount="amount", site="site_id", view="finance.fd_bg.view"),
+    "bg_master": dict(label="BG", date="issue_date", ref="bg_number", amount="bg_amount", site="site_id", party="beneficiary_name", view="finance.fd_bg.view"),
+    "bg_charges": dict(label="BG charge", date="charge_date", ref="bg_number", amount="total_amount", site="site_id", view="finance.fd_bg.view"),
+    "other_income": dict(label="Other income", date="income_date", ref="entry_no", amount="total_amount", site="site_id", party="received_from", view="operations.other_income.view"),
+    "site_transfers_v2": dict(label="Site transfer", date="transfer_date", ref="transfer_no", amount="total_amount", site="source_site_id",
+                              party="destination_site_name", view="operations.site_transfer.view"),
+    "stock_transactions": dict(label="Stock entry", date="txn_date", ref="txn_no", amount="total_amount", site="site_id", view="operations.inventory.view",
+                               filter={"source_bill_id": None, "source_challan_id": None, "txn_type": {"$nin": ["bill_receive", "transfer_in", "opening_stock"]}}),
+    "stock_counts": dict(label="Stock count", date="count_date", ref="count_no", amount="total_variance_value", site="site_id", view="operations.stock_count.view"),
+    "roznamcha_entries": dict(label="Wallet top-up / transfer", date="entry_date", ref="entry_no", amount="amount", site="site_id", party="wallet_name",
+                              view="finance.roznamcha.view", filter={"source_module": None, "sub_type": {"$nin": ["EXPENSE", "EXPENSE_REVERSAL"]}}),
+    "opening_balances": dict(label="Opening balance", date="effective_date", ref="reference", amount="amount", site="site_id", party="entity_name",
+                             view="masters.opening_balance.view"),
+}
+LINKS = {"site_transfers_v2": "transfer", "opening_balances": "opening"}
+
+
+def can(user, key):
+    return bool(user.get("is_owner") or user.get("is_admin") or user.get("is_super_admin") or user.get("legacy_access", True)
+                or key in (user.get("permission_keys") or []))
+
+
+def allowed(user, wanted=None):
+    return [t for t in TYPES if (not wanted or t in wanted) and can(user, TYPES[t]["view"])]
+
+
+def sites_of(user):
+    ids = user.get("assigned_site_ids") or []
+    return ids if ids and not (user.get("is_owner") or user.get("is_admin")) else None
+
+
+async def go_live(company_id):
+    """The moment the new types reached Checking for this company; stamped once, on first use."""
+    now = datetime.now(timezone.utc).isoformat()
+    row = await db.checking_settings.find_one_and_update({"company_id": company_id}, {"$setOnInsert": {"company_id": company_id, "new_types_from": now}},
+                                                         upsert=True, return_document=True, projection={"_id": 0})
+    return (row or {}).get("new_types_from") or now
+
+
+def state(doc, live):
+    """checked / rejected / flagged / unchecked, or legacy for an entry older than go-live that nobody has checked."""
+    status = doc.get("checked_status") or "unchecked"
+    return "legacy" if status == "unchecked" and (doc.get("created_at") or "") < live else status
+
+
+def label_of(kind, doc):
+    if kind == "stock_transactions":
+        return STOCK_LABELS.get(doc.get("txn_type"), "Stock entry")
+    if kind == "roznamcha_entries":
+        return "Wallet transfer" if doc.get("sub_type") == "WALLET_TRANSFER" else "Wallet top-up" if doc.get("entry_type") == "CREDIT" else "Wallet entry"
+    if kind == "fd_cash_movements" and "reversal" in (doc.get("movement_type") or ""):
+        return "FD release reversal"
+    if kind == "bg_master" and doc.get("status") == "CLOSED":
+        return "BG close"
+    return TYPES[kind]["label"]
+
+
+async def fetch(user, kind, site_ids=None, extra=None, limit=5000):
+    cfg, scope = TYPES[kind], sites_of(user)
+    wanted = [s for s in (site_ids or []) if not scope or s in scope] or scope
+    if wanted and not cfg.get("site"):
+        return []
+    query = {"company_id": user["company_id"], "is_deleted": {"$ne": True}, **(cfg.get("filter") or {}), **(extra or {})}
+    if wanted:
+        query[cfg["site"]] = {"$in": wanted}
+    return await db[kind].find(query, HEAVY).sort("created_at", -1).to_list(limit)
+
+
+async def decorate(company_id, kind, docs):
+    """Adds the common face of an entry: _label, _ref, _amount, _date, site/party/operator names."""
+    cfg = TYPES[kind]
+    parent = cfg.get("parent")
+    parents = {}
+    if parent and docs:
+        ids = list({d.get(parent[1]) for d in docs if d.get(parent[1])})
+        parents = {p["id"]: p for p in await db[parent[0]].find({"company_id": company_id, "id": {"$in": ids}}, {"_id": 0, "id": 1, parent[2]: 1, parent[3]: 1, "site_id": 1}).to_list(len(ids) or 1)}
+    site_ids = list({d.get(cfg.get("site") or "site_id") for d in docs} - {None})
+    user_ids = list({d.get("created_by") for d in docs} - {None})
+    sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": company_id, "id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)} if site_ids else {}
+    users = {u["id"]: u["name"] for u in await db.users.find({"id": {"$in": user_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)} if user_ids else {}
+    for d in docs:
+        up = parents.get(d.get(parent[1])) if parent else None
+        own_ref = d.get(cfg["ref"]) if cfg.get("ref") else None
+        d["_module"], d["_generic"], d["_label"] = kind, True, label_of(kind, d)
+        d["_ref"] = " · ".join(str(x) for x in ((up or {}).get(parent[2]) if parent else None, own_ref) if x) or cfg["label"]
+        d["_amount"] = float(d.get(cfg["amount"]) or 0) if cfg.get("amount") else 0.0
+        d["_date"] = d.get(cfg["date"])
+        d["_site_id"] = d.get(cfg.get("site") or "site_id")
+        d["site_name"] = d.get("site_name") or sites.get(d["_site_id"])
+        d["party_name"] = (d.get(cfg["party"]) if cfg.get("party") else None) or ((up or {}).get(parent[3]) if parent else None) or d.get("party_name")
+        d["operator_name"] = users.get(d.get("created_by")) or d.get("created_by_name") or ""
+    return docs
+
+
+async def pending(user, wanted=None, legacy=False):
+    """New-type entries waiting for the checker (or the legacy ones when asked), plus counts per type."""
+    live = await go_live(user["company_id"])
+    out, legacy_total = [], 0
+    for kind in allowed(user, wanted):
+        docs = await fetch(user, kind, extra={"checked_status": {"$in": ["unchecked", "flagged", None]}})
+        old = [d for d in docs if state(d, live) == "legacy"]
+        legacy_total += len(old)
+        rows = old if legacy else [d for d in docs if state(d, live) in ("unchecked", "flagged")]
+        for d in rows:
+            d["_legacy"] = legacy
+            d["checked_status"] = d.get("checked_status") or "unchecked"
+        out += await decorate(user["company_id"], kind, rows[:200])
+    return out, legacy_total
+
+
+async def load(user, kind, entry_id):
+    """One entry of a new type, with the checker's permission and site checked."""
+    if kind not in TYPES:
+        return None
+    if not can(user, TYPES[kind]["view"]):
+        raise HTTPException(403, f"You do not have permission to check {TYPES[kind]['label']} entries")
+    doc = await db[kind].find_one({"id": entry_id, "company_id": user["company_id"]}, HEAVY)
+    if not doc:
+        raise HTTPException(404, "Entry not found")
+    scope, site = sites_of(user), doc.get(TYPES[kind].get("site") or "site_id")
+    if scope and site not in scope:
+        raise HTTPException(403, "You don't have access to this site")
+    return doc
+
+
+HIDDEN = {"id", "company_id", "created_by", "updated_by", "checked_by", "flagged_by", "opened_by", "open_count", "first_opened_at", "is_deleted",
+          "financial_contract_version", "attachments", "attachment", "items", "line_items", "receipts", "returns", "project_id"}
+
+
+def words(key):
+    return key.replace("_id", "").replace("_", " ").strip().capitalize()
+
+
+async def detail(user, kind, entry_id):
+    """Everything saved on the entry, in plain rows, for the checker's window."""
+    doc = await load(user, kind, entry_id)
+    (doc,) = await decorate(user["company_id"], kind, [doc])
+    fields = [{"label": words(k), "value": v} for k, v in doc.items()
+              if not k.startswith("_") and k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
+    lines = doc.get("line_items") or doc.get("items") or []
+    files = doc.get("attachments") or ([doc["attachment"]] if doc.get("attachment") else [])
+    return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns")}, "fields": fields,
+            "lines": [li for li in lines if isinstance(li, dict)][:200], "attachments": files}
+
+
+async def control_docs(user, start, end, site_ids):
+    """(kind, doc) of every new-type entry that belongs to the control population: legacy entries are left out."""
+    live = await go_live(user["company_id"])
+    out = []
+    for kind in allowed(user):
+        field = TYPES[kind]["date"]
+        extra = {field: {"$lte": end, **({"$gte": start} if start else {})}} if end else {}
+        docs = [d for d in await fetch(user, kind, site_ids, extra, limit=100000) if state(d, live) != "legacy"]
+        out += [(kind, d) for d in await decorate(user["company_id"], kind, docs)]
+    return out

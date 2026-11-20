@@ -8,7 +8,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
-import { ServerSelect } from '../components/ServerSelect';
+import { SmartPartySelector } from '../components/SmartSelectors';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
@@ -229,12 +229,9 @@ const OutstandingReceivablesPage = () => {
                 </div>
                 <div>
                   <label className="text-xs text-slate-500 block mb-1">Party</label>
-                  <ServerSelect
-                    endpoint="/api/masters/smart/parties"
-                    responseKey="parties"
-                    subtitleKey="party_type"
+                  <SmartPartySelector
                     value={entryForm.party_id}
-                    onValueChange={v => setEntryForm(f => ({ ...f, party_id: v }))}
+                    onChange={v => setEntryForm(f => ({ ...f, party_id: v || '' }))}
                     placeholder="Search party..."
                     testId="entry-party"
                   />

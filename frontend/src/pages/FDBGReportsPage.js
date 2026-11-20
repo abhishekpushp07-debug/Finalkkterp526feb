@@ -14,6 +14,7 @@ import { SourcePositionReport } from '../components/reports/SourcePositionReport
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
+import { IntentBar } from '../components/fdbg/BreakIntent';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -130,6 +131,7 @@ const FDBGReportsPage = () => {
 
   return (
     <ReportShell inset title="FD & BG Reports" subtitle="Fixed Deposit & Bank Guarantee Reports" palette={PALETTE[6]} breadcrumbs={['Reports', 'FD & BG Reports']} testId="fdbg-reports-home" icon={Landmark}>
+      <div className="mb-4"><IntentBar /></div>
       <ReportHomeGrid reports={catalog.reports} onSelect={select} testIdPrefix="fdbg-report" />
     </ReportShell>
   );

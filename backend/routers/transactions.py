@@ -969,12 +969,14 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
 # ═══ CHECKING / VERIFICATION ═══
 
 @router.get("/checking/pending")
-async def get_pending_entries(module: Optional[str] = None, user: dict = Depends(require_permission("checking_view"))):
+async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, user: dict = Depends(require_permission("checking_view"))):
+    import checking_types
     company_id = user["company_id"]
     entries = []
     # stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
     modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts", "staff_advances", "salary_slips"]
-    if module: modules_to_check = [module] if module != "stock_transactions" else []
+    if module: modules_to_check = [module] if module in modules_to_check else []
+    if include_legacy: modules_to_check = []
 
     import asyncio as _asyncio
 
@@ -1020,19 +1022,45 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
         entries = [e for e in entries if not (e.get("_module") == "challans" and e.get("id") in bill_source_challans)]
 
     await attach_bill_refs(company_id, [e for e in entries if e.get("_module") == "bills"])
-    entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
-    return {"entries": entries, "total": len(entries)}
+    labels = {"challans": "Challan", "bills": "Bill", "payments": "Payment", "expenses": "Other expense", "govt_receipts": "Govt receipt",
+              "staff_advances": "Staff advance", "salary_slips": "Salary slip"}
+    for e in entries:
+        e["_label"] = labels.get(e["_module"], e["_module"])
+    extra, legacy_total = await checking_types.pending(user, [module] if module else None, include_legacy)
+    entries.extend(extra)
+    entries.sort(key=lambda x: x.get("created_at") or "", reverse=True)
+    counts = {}
+    for e in entries:
+        row = counts.setdefault(e["_module"], {"key": e["_module"], "label": labels.get(e["_module"]) or checking_types.TYPES[e["_module"]]["label"], "count": 0})
+        row["count"] += 1
+    known = [{"key": k, "label": v} for k, v in labels.items()] + [{"key": k, "label": checking_types.TYPES[k]["label"]} for k in checking_types.allowed(user)]
+    return {"entries": entries, "total": len(entries), "types": [{**k, "count": counts.get(k["key"], {}).get("count", 0)} for k in known],
+            "legacy_total": legacy_total}
+
+
+@router.get("/checking/{module}/{entry_id}/detail")
+async def checking_entry_detail(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
+    """Full saved detail of a Step-4 entry type, for the checker's window."""
+    import checking_types
+    if module not in checking_types.TYPES:
+        raise HTTPException(status_code=400, detail="Invalid module")
+    return await checking_types.detail(user, module, entry_id)
 
 @router.post("/checking/{module}/{entry_id}/open")
 async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRequest = None, user: dict = Depends(require_permission("checking_view"))):
     """Track first time operator opens popup. Returns remaining_seconds for 30-sec timer.
     page_session_id: If different from stored, resets timer (page refresh detection)."""
     module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "staff_advances": db.staff_advances, "salary_slips": db.salary_slips}
+    import checking_types
     collection = module_map.get(module)
-    if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
-    entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not entry: raise HTTPException(status_code=404, detail="Entry not found")
-    assert_site_access(user, entry["site_id"])
+    if collection is None and module in checking_types.TYPES:
+        collection = db[module]
+        entry = await checking_types.load(user, module, entry_id)
+    else:
+        if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
+        entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
+        if not entry: raise HTTPException(status_code=404, detail="Entry not found")
+        if entry.get("site_id"): assert_site_access(user, entry["site_id"])
 
     now = datetime.now(timezone.utc)
     MIN_REVIEW = 30
@@ -1072,12 +1100,17 @@ async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRe
 @router.post("/checking/{module}/{entry_id}/verify")
 async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: dict = Depends(require_permission("checking_verify"))):
     module_map = {"challans": db.challans, "bills": db.bills, "payments": db.payments, "expenses": db.expenses, "govt_receipts": db.govt_receipts, "loans": db.loans, "interest_entries": db.interest_entries, "staff_advances": db.staff_advances, "stock_transactions": db.stock_transactions, "stock_transfers": db.stock_transfers, "salary_slips": db.salary_slips}
+    import checking_types
     collection = module_map.get(module)
-    if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
-    entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not entry: raise HTTPException(status_code=404, detail="Entry not found")
-    if entry.get("site_id"):
-        assert_site_access(user, entry["site_id"])
+    if module in checking_types.TYPES:
+        collection = db[module]
+        entry = await checking_types.load(user, module, entry_id)
+    else:
+        if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
+        entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
+        if not entry: raise HTTPException(status_code=404, detail="Entry not found")
+        if entry.get("site_id"):
+            assert_site_access(user, entry["site_id"])
 
     MIN_REVIEW = 30
     now = datetime.now(timezone.utc)

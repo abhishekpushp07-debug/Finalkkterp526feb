@@ -141,8 +141,24 @@ async def control_rows(user, start=None, end=None, site_ids=None, modules=tuple(
                      "checker_id": d.get("checked_by") or d.get("flagged_by"), "checked_on": ist(d.get("checked_at") or d.get("flagged_at")),
                      "reversal": reversal_of(module, d), "bill_type": d.get("bill_type") or d.get("document_type") or "",
                      "_gst": money((d.get("gst_amount") or 0) or (d.get("tax_amount") or 0)) if module in ("bills", "challans") else 0.0})
+    if modules == tuple(MODULES):
+        rows += await new_type_rows(user, start, end, site_ids)
     rows.sort(key=lambda r: (r["date"] or "", r["entered_on"] or "", r["entry_id"]))
     return rows
+
+
+async def new_type_rows(user, start, end, site_ids):
+    """Step-4 entry types (P2, loans, FD, BG, stock, wallet...), same population as the Checking screen."""
+    import checking_types
+    raw = requested_sites(site_ids)
+    docs = await checking_types.control_docs(user, start, end, [x.strip() for x in raw.split(",") if x.strip()] if isinstance(raw, str) else raw)
+    people = await names(user["company_id"], "users", [u for _, d in docs for u in (d.get("created_by"), d.get("checked_by"), d.get("flagged_by"))])
+    return [{"module": kind, "kind": d["_label"], "source_type": checking_types.LINKS.get(kind), "source_id": d["id"], "entry_id": d["id"], "source_entry_id": None,
+             "ref": d["_ref"], "company_challan_no": "", "party_id": d.get("party_id"), "party": d.get("party_name") or "", "party_type": d.get("party_type") or "",
+             "site_id": d.get("_site_id"), "site": d.get("site_name") or "Company", "date": d.get("_date"), "entered_on": ist(d.get("created_at")),
+             "entered_by": people.get(d.get("created_by")) or "", "amount": money(d["_amount"]), "checked_status": d.get("checked_status") or "unchecked",
+             "checked_by": people.get(d.get("checked_by") or d.get("flagged_by")) or "", "checker_id": d.get("checked_by") or d.get("flagged_by"),
+             "checked_on": ist(d.get("checked_at") or d.get("flagged_at")), "reversal": None, "bill_type": "", "_gst": 0.0} for kind, d in docs]
 
 
 def pending_at(row, cutoff):

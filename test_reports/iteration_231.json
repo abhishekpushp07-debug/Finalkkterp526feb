@@ -1,0 +1,39 @@
+{
+  "summary": "Step 2 Masters (Units -> Item Categories -> Items) end-to-end testing on ST7301 owner (write) + JO2026 non-owner (403 check). Backend: 21/21 pytest passed in /app/backend/tests/test_step2_masters.py covering retired-mapping 410s on item-unit-mappings and item-supplier-mappings (GET/POST/DELETE/PUT/PATCH), retired-mappings GET (owner) + shift (owner 200 with pairs/new_links/skipped_no_category, non-owner 403), unit CRUD with no category on create, item-categories 400 when unit_ids missing/empty, full tick/untick persistence (category.unit_ids <-> unit.item_category_ids both directions), with_counts=true returning unit_ids+counts+units, kind/status toggle, items requiring category_id (422 without), and smart/units-for-item scoped to the category (unticked unit correctly excluded). Frontend: UI test on preview URL verified tab order Units, Item Categories, Expense Categories, Vehicles, Labour, Equipment, HSN Codes (no Mappings tab anywhere), default tab is Units, retired-mappings-notice hidden when total=0, unit create form has name/symbol/type only (no category field), new unit card shows the Hindi hint 'Kisi category ne tick nahi kiya', category form without ticked unit triggers error 'Kam se kam ek unit par tick kijiye', category-units-search filters options, saving with a ticked unit succeeds and card renders, /settings/items has new-item-btn, item-name, item-category hooks, and Masters page at 390x844 mobile has zero horizontal overflow (scrollWidth == clientWidth == 390). Preview URL used from /app/frontend/.env.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_step2_masters.py",
+    "/app/test_reports/pytest/step2_masters.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Clean separation: units and item_categories cross-reference each other; link_units() in /app/backend/item_identity.py is the single source for the tick/untick pivot and is called from both POST and PUT item-categories. Correct and idempotent.",
+    "retired-mappings/shift is non-destructive (uses $addToSet on item_category_ids; never writes to item_unit_mappings or deletes rows). Owner-only via require_super and well-formed audit log with shifted_pairs listed. Good.",
+    "POST /api/masters/item-categories enforces 'min 1 ticked unit' in category_unit_ids() with a clear 400 message; the UI toast ties in by matching this error text on client side.",
+    "GET /api/masters/item-categories?with_counts=true hydrates unit_ids+units+counts in a single request from category_units() aggregate, avoiding N+1 fetches on the UI.",
+    "smart/units-for-item correctly returns source='category' and filters by item.category_id - verified that unticking a unit from the category immediately removes it from the item's allowed units list.",
+    "/app/backend/routers/masters.py is 1361 lines - exceeds the 700-line guideline. Consider splitting (units / item_categories / retired-mappings / site-party-mappings / smart) into submodules for maintainability.",
+    "Item create endpoint lives in settings.py (/api/items) but Masters UI/CategoryUnits reference it; that is fine functionally but code-locality could be improved - item master logic is split across routers/masters.py (identity) and routers/settings.py (CRUD)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_step2_masters.py (new test file)"
+  ],
+  "success_rate": {
+    "backend": "100% (21/21)",
+    "frontend": "100% of listed acceptance bullets verified"
+  },
+  "test_credentials": "ST7301 owner 9111107301 (write), JO2026 storekeeper 9000000206 (non-owner 403 check). Pacing via /app/backend/tests/auth_session_helper.py (~9.2s per cache-miss login).",
+  "seed_data_creation": "Created in ST7301 via normal API: 2 units + 1 item category + 1 item per run, each prefixed with a run tag like 'S2T_<ts>_<rand>_'. Pytest autouse cleanup soft-deletes items, inactivates categories, and soft-deletes units via normal endpoints. UI test also left a run-tagged category (ST2UI<nnnn>_NoUnits) and 2 units in ST7301 - safe to inspect; do NOT bulk-delete.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Testids verified live: tab-units, tab-item-categories (default=Units), new-unit-btn, unit-name, unit-symbol, unit-type, save-unit-btn, new-item-category-btn, category-name, category-units-search, category-units-option-<unitId>, save-category-btn, new-item-btn, item-name, item-category, retired-mappings-notice (absent when total=0). Items master routes live at /api/items (settings router, prefix /api), NOT /api/masters/items. Unit on item create is validated against company's active unit symbols - tests must look up a real symbol first. Masters page mobile 390: no overflow (verified). Login pacing is 9.2s; reuse sessions from auth_session_helper.login_session().",
+  "rca of the issue": "N/A - no blocking issues found. All 21 backend tests + all UI acceptance bullets pass."
+}

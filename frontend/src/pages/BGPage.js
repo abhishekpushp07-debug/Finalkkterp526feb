@@ -14,6 +14,7 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
+import { IntentBar, IntentSwitch, FdBreakWarning, matchesIntent } from '../components/fdbg/BreakIntent';
 import { BGLienField } from '../components/access/SourceFields';
 import { loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
@@ -28,6 +29,8 @@ const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-sl
 const BGPage = () => {
   const navigate = useNavigate();
   const [sourceParams] = useSearchParams();
+  const [intent, setIntent] = useState(sourceParams.get('intent') || '');
+  const [intentKey, setIntentKey] = useState(0);
   const requestedSource = sourceParams.get('source');
   const { sites } = useSite();
   const [bgs, setBgs] = useState([]);
@@ -49,7 +52,7 @@ const BGPage = () => {
       if (filters.site_id) params.site_id = filters.site_id;
       if (filters.status) params.status = filters.status;
       const bgR = await api.get('/api/fd-bg/bg', { params });
-      setBgs(bgR.data.bgs || []);
+      setBgs(bgR.data.bgs || []); setIntentKey(k => k + 1);
       // Optional create-form selectors must not suppress authorized BG reads.
       const [fdR, bankR] = await Promise.allSettled([
         api.get('/api/fd-bg/fd', { params: { status: 'ACTIVE' } }),
@@ -112,6 +115,8 @@ const BGPage = () => {
         <Button onClick={() => setShowForm(true)} className="bg-violet-600 hover:bg-violet-700" data-testid="new-bg-btn"><Plus className="w-4 h-4 mr-2" />New BG</Button>
       </div>
 
+      <IntentBar page="bg" intent={intent} onPick={setIntent} refreshKey={intentKey} />
+
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <FloatCard bg={PALETTE[1].bg} accent={PALETTE[1].accent} shadow={PALETTE[1].shadow}>
           <div style={{ padding: '12px 14px' }}><p style={{ fontSize: 9, color: PALETTE[1].accent, textTransform: 'uppercase', fontWeight: 800, margin: '0 0 3px' }}>Active BGs</p><p style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }}>{activeBGs.length}</p></div>
@@ -152,7 +157,8 @@ const BGPage = () => {
             { key: 'bank_name', label: 'Bank', priority: 3, render: b => <span className="text-slate-600 text-xs">{b.bank_name}</span> },
             { key: 'total_charges', label: 'Charges', priority: 2, align: 'right', render: b => <span className="text-red-600">{formatCurrency(b.total_charges)}</span> },
             { key: 'expiry_date', label: 'Expiry', priority: 3, render: b => <span className="text-slate-600 text-xs">{formatDate(b.expiry_date)}</span> },
-            { key: 'linked', label: 'FD', priority: 3, render: b => b.linked_fd_id ? <Link2 className="w-4 h-4 text-cyan-500" /> : <span className="text-slate-400">-</span> },
+            { key: 'linked', label: 'FD', priority: 3, render: b => b.linked_fd_id ? <div data-testid={`bg-fd-${b.id}`}><span className="inline-flex items-center gap-1 text-xs text-cyan-700"><Link2 className="w-4 h-4" />{b.linked_fd_number || 'FD'}</span><FdBreakWarning bg={b} /></div> : <span className="text-xs text-slate-500" data-testid={`bg-fd-${b.id}`}>FD nahi: seedhi</span> },
+            { key: 'intent', label: 'Plan', priority: 1, render: b => <IntentSwitch kind="bg" record={b} onChanged={load} /> },
             { key: 'status', label: 'Status', priority: 1, render: b => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> },
             { key: 'actions', label: '', priority: 1, render: b => (
               <div className="flex gap-1 flex-wrap">
@@ -162,7 +168,7 @@ const BGPage = () => {
               </div>
             )},
           ]}
-          data={bgs}
+          data={bgs.filter(b => matchesIntent(b, intent))}
           testIdPrefix="bg"
           emptyMessage="No Bank Guarantees"
         />

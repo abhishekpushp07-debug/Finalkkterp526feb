@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
 import { partyAPI, siteAPI } from '../services/api';
+import { SmartPartySelector } from '../components/SmartSelectors';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import {
   Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign
@@ -206,12 +207,14 @@ const WalletSetupPage = () => {
               </div>
               <div>
                 <label className="text-xs text-slate-500 block mb-1">{form.wallet_type === 'STAFF' ? 'Staff' : form.wallet_type === 'SITE' ? 'Site' : 'Office'} *</label>
+                {form.wallet_type === 'STAFF' ? <SmartPartySelector partyType="staff" value={form.owner_id} testId="owner-select" placeholder="Staff khojiye..."
+                  onChange={v => setForm(f => ({ ...f, owner_id: v || '' }))} onPartySelect={p => p && setForm(f => ({ ...f, name: f.name || p.name }))} /> :
                 <Select value={form.owner_id} onValueChange={v => { const opt = ownerOptions().find(o => o.id === v); setForm(f => ({ ...f, owner_id: v, name: f.name || opt?.name || '' })); }}>
                   <SelectTrigger data-testid="owner-select"><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {ownerOptions().map(o => <SelectItem key={o.id} value={o.id}>{o.name}</SelectItem>)}
                   </SelectContent>
-                </Select>
+                </Select>}
               </div>
               <div>
                 <label className="text-xs text-slate-500 block mb-1">Wallet Name *</label>

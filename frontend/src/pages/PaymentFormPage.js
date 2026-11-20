@@ -13,6 +13,7 @@ import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { ServerSelect } from '../components/ServerSelect';
+import { SmartPartySelector } from '../components/SmartSelectors';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
@@ -254,13 +255,11 @@ const PaymentFormPage = () => {
                 </SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Party *</Label>
-              <ServerSelect
-                endpoint="/api/masters/smart/parties"
-                params={{ party_type: formData.party_type || 'supplier' }}
-                responseKey="parties"
+              <SmartPartySelector
+                partyType={formData.party_type || 'supplier'}
                 value={formData.party_id}
                 initialLabel={formData.party_name}
-                onValueChange={handlePartyChange}
+                onChange={(id) => handlePartyChange(id || '')}
                 placeholder="Search party..."
                 testId="payment-party"
               /></div>

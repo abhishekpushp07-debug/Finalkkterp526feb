@@ -124,6 +124,12 @@ async def list_fds(site_id: Optional[str] = None, status: Optional[str] = None,
     if date_from: q["start_date"] = {"$gte": date_from}
     if date_to: q.setdefault("start_date", {})["$lte"] = date_to
     fds = await db.fd_master.find(q, {"_id": 0}).sort("start_date", -1).to_list(500)
+    backing = {}
+    for b in await db.bg_master.find({"company_id": user["company_id"], "status": "ACTIVE", "linked_fd_id": {"$in": [f["id"] for f in fds]}},
+                                     {"_id": 0, "linked_fd_id": 1, "bg_number": 1}).to_list(2000):
+        backing.setdefault(b["linked_fd_id"], []).append(b["bg_number"])
+    for f in fds:
+        f["active_bg_numbers"] = backing.get(f["id"], [])
     return {"fds": fds, "total": len(fds)}
 
 
@@ -150,6 +156,68 @@ async def get_fd(fd_id: str, user: dict = Depends(get_current_user)):
 @router.post("/fd/{fd_id}/close")
 async def close_fd(fd_id: str, req: FDClose, user: dict = Depends(get_current_user)):
     return await close_deposit(fd_id, req, user)
+
+
+# ═══════════════════════════════════════
+# ONGOING / TO BE BROKEN (a plan mark only: no money moves)
+# ═══════════════════════════════════════
+
+class IntentRequest(BaseModel):
+    intent: Literal["ongoing", "to_be_broken"]
+    break_date: Optional[str] = None
+    note: Optional[str] = Field(None, max_length=500)
+
+
+def _fd_amount(fd):
+    return money(fd.get("principal_remaining") if fd.get("principal_remaining") is not None else fd.get("principal_amount") or 0)
+
+
+@router.get("/intent-summary")
+async def intent_summary(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """The four buttons: running FDs and BGs split into Ongoing / To be broken, with count and amount."""
+    q = {"company_id": user["company_id"], "status": "ACTIVE", **site_scope(user, site_id)}
+    fds = await db.fd_master.find(q, {"_id": 0, "principal_amount": 1, "principal_remaining": 1, "break_intent": 1}).to_list(5000)
+    bgs = await db.bg_master.find(q, {"_id": 0, "bg_amount": 1, "break_intent": 1}).to_list(5000)
+
+    def bucket(rows, amount, marked):
+        picked = [r for r in rows if (r.get("break_intent") == "to_be_broken") == marked]
+        return {"count": len(picked), "amount": money(sum(amount(r) for r in picked))}
+    bg_amount = lambda b: money(b.get("bg_amount") or 0)  # noqa: E731
+    return {"ongoing_fd": bucket(fds, _fd_amount, False), "fd_to_be_broken": bucket(fds, _fd_amount, True),
+            "ongoing_bg": bucket(bgs, bg_amount, False), "bg_to_be_broken": bucket(bgs, bg_amount, True),
+            "running_fd": {"count": len(fds), "amount": money(sum(_fd_amount(f) for f in fds))},
+            "running_bg": {"count": len(bgs), "amount": money(sum(bg_amount(b) for b in bgs))}}
+
+
+async def _set_intent(collection, module, record_id, req, user):
+    doc = await collection.find_one({"id": record_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Record not found")
+    assert_site_access(user, doc["site_id"])
+    if doc.get("status") != "ACTIVE":
+        raise HTTPException(status_code=400, detail="Only a running (ACTIVE) record can be marked")
+    if req.break_date:
+        try:
+            datetime.strptime(req.break_date, "%Y-%m-%d")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="break_date must be YYYY-MM-DD")
+    marked = req.intent == "to_be_broken"
+    update = {"break_intent": req.intent, "break_date": req.break_date if marked else None, "break_note": (req.note or "").strip() or None if marked else None,
+              "break_marked_by": user["id"], "break_marked_at": datetime.now(timezone.utc).isoformat()}
+    await collection.update_one({"id": record_id, "company_id": user["company_id"]}, {"$set": update})
+    await create_audit_log(user["company_id"], module, record_id, "break_intent", user["id"], user["name"],
+                           before_data={k: doc.get(k) for k in ("break_intent", "break_date", "break_note")}, after_data=update)
+    return {"message": "Marked to be broken" if marked else "Marked ongoing", **update}
+
+
+@router.post("/fd/{fd_id}/intent")
+async def set_fd_intent(fd_id: str, req: IntentRequest, user: dict = Depends(get_current_user)):
+    return await _set_intent(db.fd_master, "fd", fd_id, req, user)
+
+
+@router.post("/bg/{bg_id}/intent")
+async def set_bg_intent(bg_id: str, req: IntentRequest, user: dict = Depends(get_current_user)):
+    return await _set_intent(db.bg_master, "bg", bg_id, req, user)
 
 
 # ═══════════════════════════════════════
@@ -236,6 +304,13 @@ async def list_bgs(site_id: Optional[str] = None, status: Optional[str] = None,
     if date_from: q["issue_date"] = {"$gte": date_from}
     if date_to: q.setdefault("issue_date", {})["$lte"] = date_to
     bgs = await db.bg_master.find(q, {"_id": 0}).sort("issue_date", -1).to_list(500)
+    fd_ids = list({b["linked_fd_id"] for b in bgs if b.get("linked_fd_id")})
+    fds = {f["id"]: f for f in await db.fd_master.find({"company_id": user["company_id"], "id": {"$in": fd_ids}},
+                                                       {"_id": 0, "id": 1, "fd_number": 1, "status": 1, "break_intent": 1, "break_date": 1}).to_list(len(fd_ids) or 1)}
+    for b in bgs:
+        fd = fds.get(b.get("linked_fd_id"))
+        b["linked_fd_number"] = fd.get("fd_number") if fd else None
+        b["linked_fd_to_be_broken"] = bool(fd and fd.get("status") == "ACTIVE" and fd.get("break_intent") == "to_be_broken" and b.get("status") == "ACTIVE")
     return {"bgs": bgs, "total": len(bgs)}
 
 
