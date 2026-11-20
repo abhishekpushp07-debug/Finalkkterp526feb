@@ -10658,7 +10658,7 @@
     "file": "components/PeriodDropdown.js",
     "owner": "CustomRange",
     "line": 185,
-    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} \u2192 ${to||'Today'}` }); }}"
+    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}"
   },
   "components/PeriodDropdown.js:PeriodDropdown:button:d8e9fc99e61d": {
     "action": "local",
@@ -11184,13 +11184,6 @@
     "owner": "SmartVehicleSelector",
     "line": 641,
     "code": "onClick={() => handleSelect(vehicle)}"
-  },
-  "components/SmartSelectors.js:SmartUnitSelector:select:550b6e43c23f": {
-    "action": "local",
-    "file": "components/SmartSelectors.js",
-    "owner": "SmartUnitSelector",
-    "line": 730,
-    "code": "onChange={(e) => onChange(e.target.value)}"
   },
   "components/SupplierSettlementPanel.jsx:SupplierSettlementPanel:Button:06a27f506083": {
     "action": "local",
@@ -12471,7 +12464,7 @@
     "file": "pages/CompanyReportPage.js",
     "owner": "CompanyReportPage",
     "line": 2601,
-    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites \u00b7 Grand Total' })}"
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
   },
   "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
     "action": "local",
@@ -12963,40 +12956,12 @@
     "line": 130,
     "code": "onClick={onOpenItems}"
   },
-  "components/masters/ItemIdentity.jsx:PartyCategoryDialog:CategoryChips:a7f32023b68e": {
-    "action": "local",
-    "file": "components/masters/ItemIdentity.jsx",
-    "owner": "PartyCategoryDialog",
-    "line": 167,
-    "code": "onChange={setSelected}"
-  },
-  "components/masters/ItemIdentity.jsx:PartyCategoryDialog:Button:5acf0fe438e1": {
-    "action": "local",
-    "file": "components/masters/ItemIdentity.jsx",
-    "owner": "PartyCategoryDialog",
-    "line": 169,
-    "code": "onClick={onClose}"
-  },
-  "components/masters/ItemIdentity.jsx:PartyCategoryDialog:Button:a55d91551087": {
-    "permission": "masters.party.edit",
-    "file": "components/masters/ItemIdentity.jsx",
-    "owner": "PartyCategoryDialog",
-    "line": 170,
-    "code": "onClick={saveCategories}"
-  },
   "components/SmartSelectors.js:SmartItemSelector:Button:feab5e00ae50": {
     "permission": "masters.party.edit",
     "file": "components/SmartSelectors.js",
     "owner": "SmartItemSelector",
     "line": 182,
     "code": "onClick={onNeedCategories}"
-  },
-  "components/SmartSelectors.js:StockUnitSelect:select:550b6e43c23f": {
-    "action": "local",
-    "file": "components/SmartSelectors.js",
-    "owner": "StockUnitSelect",
-    "line": 833,
-    "code": "onChange={(e) => onChange(e.target.value)}"
   },
   "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:form:8b7df9cd4cbc": {
     "permission": "finance.roznamcha.create",
@@ -13074,5 +13039,236 @@
     "owner": "WalletExpenseForm",
     "line": 98,
     "code": "SUBMIT"
+  },
+  "components/DrilldownShared.js:TableRow:div:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/DrilldownShared.js",
+    "owner": "TableRow",
+    "line": 237,
+    "code": "onClick={onClick}"
+  },
+  "components/DrilldownShared.js:GroupAccordion:TableRow:fc2216898fdc": {
+    "action": "local",
+    "file": "components/DrilldownShared.js",
+    "owner": "GroupAccordion",
+    "line": 289,
+    "code": "onClick={() => onRowClick?.(row)}"
+  },
+  "components/insights/PositionModals.jsx:PosRow:div:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "PosRow",
+    "line": 28,
+    "code": "onClick={onClick}"
+  },
+  "components/insights/PositionModals.jsx:Group:div:38b31dcb1bae": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "Group",
+    "line": 53,
+    "code": "onClick={onToggle}"
+  },
+  "components/insights/PositionModals.jsx:SupplierAggModal:PosRow:66f78d9064e3": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "SupplierAggModal",
+    "line": 136,
+    "code": "onClick={() => setDrill({ supplierName: sup.supplier_name, ...row })}"
+  },
+  "components/insights/PositionModals.jsx:PartyAggModal:PosRow:28445c20f8bb": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "PartyAggModal",
+    "line": 202,
+    "code": "onClick={() => setDrill({ partyName: ind.party_name, partyType: pt.party_type, ...ind.subtotal })}"
+  },
+  "components/insights/PositionModals.jsx:ConcurrentSupplierModal:PosRow:13e1366dc183": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "ConcurrentSupplierModal",
+    "line": 263,
+    "code": "onClick={() => setDrill({ siteName: site.name, ...sup })}"
+  },
+  "components/insights/PositionModals.jsx:ConcurrentPartyModal:PosRow:b087372f2bb1": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "ConcurrentPartyModal",
+    "line": 318,
+    "code": "onClick={() => setDrill(pty)}"
+  },
+  "components/insights/PositionModals.jsx:ConcurrentPartyModal:button:4a9682a9963e": {
+    "action": "local",
+    "file": "components/insights/PositionModals.jsx",
+    "owner": "ConcurrentPartyModal",
+    "line": 323,
+    "code": "onClick={e => { e.stopPropagation(); setOpen(p => ({ ...p, [pty.party_id]: !showSites })); }}"
+  },
+  "components/insights/TotalDuesModal.jsx:DuesRow:div:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "DuesRow",
+    "line": 53,
+    "code": "onClick={onClick}"
+  },
+  "components/insights/TotalDuesModal.jsx:RowDetail:div:d3e8ce9ff64f": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "RowDetail",
+    "line": 65,
+    "code": "onClick={e => { e.stopPropagation(); onClose(); }}"
+  },
+  "components/insights/TotalDuesModal.jsx:RowDetail:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "RowDetail",
+    "line": 66,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/insights/TotalDuesModal.jsx:RowDetail:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "RowDetail",
+    "line": 69,
+    "code": "onClick={onClose}"
+  },
+  "components/insights/TotalDuesModal.jsx:TotalDuesModal:div:193ae33e60fd": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "TotalDuesModal",
+    "line": 140,
+    "code": "onClick={() => setClosedType(p => ({ ...p, [pt.party_type]: open }))}"
+  },
+  "components/insights/TotalDuesModal.jsx:TotalDuesModal:button:67eafabe8f48": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "TotalDuesModal",
+    "line": 157,
+    "code": "onClick={() => setOpenParty(p => ({ ...p, [ind.party_id]: !showSites }))}"
+  },
+  "components/insights/TotalDuesModal.jsx:TotalDuesModal:DuesRow:e848b2662351": {
+    "action": "local",
+    "file": "components/insights/TotalDuesModal.jsx",
+    "owner": "TotalDuesModal",
+    "line": 163,
+    "code": "onClick={() => setDrill({ partyName: ind.party_name, partyType: pt.party_type, ...row })}"
+  },
+  "components/insights/insightModalKit.jsx:PickList:button:3bf4be518678": {
+    "action": "local",
+    "file": "components/insights/insightModalKit.jsx",
+    "owner": "PickList",
+    "line": 64,
+    "code": "onClick={onOpen}"
+  },
+  "components/insights/insightModalKit.jsx:PickList:PickRow:beff04065a36": {
+    "action": "local",
+    "file": "components/insights/insightModalKit.jsx",
+    "owner": "PickList",
+    "line": 70,
+    "code": "onClick={onClear}"
+  },
+  "components/insights/insightModalKit.jsx:PickList:PickRow:c8730b279f05": {
+    "action": "local",
+    "file": "components/insights/insightModalKit.jsx",
+    "owner": "PickList",
+    "line": 71,
+    "code": "onClick={() => onToggle(o.id)}"
+  },
+  "components/positionParts.js:PositionDrill:div:d3e8ce9ff64f": {
+    "action": "local",
+    "file": "components/positionParts.js",
+    "owner": "PositionDrill",
+    "line": 110,
+    "code": "onClick={e => { e.stopPropagation(); onClose(); }}"
+  },
+  "components/reports/rangeExportKit.jsx:QuickRange:button:54baf2a8bbb7": {
+    "action": "local",
+    "file": "components/reports/rangeExportKit.jsx",
+    "owner": "QuickRange",
+    "line": 29,
+    "code": "onClick={() => onRange(start, end)}"
+  },
+  "components/reports/rangeExportKit.jsx:ExportButtons:button:b498137f1268": {
+    "action": "export",
+    "file": "components/reports/rangeExportKit.jsx",
+    "owner": "ExportButtons",
+    "line": 42,
+    "code": "onClick={() => onExport('pdf')}"
+  },
+  "components/reports/rangeExportKit.jsx:ExportButtons:button:ab5576f04db5": {
+    "action": "export",
+    "file": "components/reports/rangeExportKit.jsx",
+    "owner": "ExportButtons",
+    "line": 44,
+    "code": "onClick={() => onExport('excel')}"
+  },
+  "pages/CompanyInsightsPage.js:CompanyInsightsShell:input:243fd3cd528c": {
+    "action": "local",
+    "file": "pages/CompanyInsightsPage.js",
+    "owner": "CompanyInsightsShell",
+    "line": 496,
+    "code": "onChange={e => setRange({ from: e.target.value, to: shownTo })}"
+  },
+  "pages/CompanyInsightsPage.js:CompanyInsightsShell:input:e8893d85d13f": {
+    "action": "local",
+    "file": "pages/CompanyInsightsPage.js",
+    "owner": "CompanyInsightsShell",
+    "line": 499,
+    "code": "onChange={e => setRange({ from: shownFrom, to: e.target.value })}"
+  },
+  "pages/CompanyInsightsPage.js:CompanyInsightsShell:button:9ae32b8ea26e": {
+    "action": "local",
+    "file": "pages/CompanyInsightsPage.js",
+    "owner": "CompanyInsightsShell",
+    "line": 501,
+    "code": "onClick={() => setRange({ from: '', to: '' })}"
+  },
+  "pages/CompanyInsightsPage.js:CompanyInsightsShell:button:d08310fffdb9": {
+    "action": "export",
+    "file": "pages/CompanyInsightsPage.js",
+    "owner": "CompanyInsightsShell",
+    "line": 504,
+    "code": "onClick={() => exportSummaryDetail(format, insightsExport(kpis, period))}"
+  },
+  "pages/PartiesPage.js:PartiesPage:Button:9c4b456ddea4": {
+    "action": "navigate",
+    "file": "pages/PartiesPage.js",
+    "owner": "PartiesPage",
+    "line": 270,
+    "code": "onClick={() => navigate(returnTo.back)}"
+  },
+  "components/SmartSelectors.js:UnitDropdown:button:788771695aa8": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "UnitDropdown",
+    "line": 721,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/SmartSelectors.js:UnitDropdown:Input:1a04ccb67dc9": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "UnitDropdown",
+    "line": 736,
+    "code": "onChange={(e) => setSearch(e.target.value)}|onKeyDown={(e) => {\n                if (e.key === 'Escape') setOpen(false);\n                if (e.key === 'Enter') { e.preventDefault(); if (shown.length) pick(shown[0].value); }\n              }}"
+  },
+  "components/SmartSelectors.js:UnitDropdown:div:103ac9b12c55": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "UnitDropdown",
+    "line": 749,
+    "code": "onClick={() => pick(o.value)}"
+  },
+  "components/SmartSelectors.js:SmartUnitSelector:UnitDropdown:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartUnitSelector",
+    "line": 845,
+    "code": "onChange={onChange}"
+  },
+  "components/SmartSelectors.js:StockUnitSelect:UnitDropdown:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "StockUnitSelect",
+    "line": 882,
+    "code": "onChange={onChange}"
   }
 }

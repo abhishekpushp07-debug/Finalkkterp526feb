@@ -4,8 +4,8 @@
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Loader2, ChevronDown, ChevronUp, Search, Download } from 'lucide-react';
-import { saveAs } from 'file-saver';
-import { loadXlsx, loadPdf } from '../utils/exportLibs';
+import { QuickRange, exportSummaryDetail, todayText } from './reports/rangeExportKit';
+import { DRILL_CSS, ddGrid, ddMinWidth } from './reports/drillStyles';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -17,91 +17,29 @@ export const fmt = v => {
   const abs = Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
   return v < 0 ? `-₹${abs}` : `₹${abs}`;
 };
-export const fmtPlain = v => {
-  if (v === null || v === undefined || v === 0) return '0';
-  const n = typeof v === 'string' ? parseFloat(v) : v;
-  if (isNaN(n)) return String(v);
-  return Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 0 });
-};
 
 // ═══ STATUS TAG ═══
+const RED = { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' };
+const GREEN = { bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' };
+const AMBER = { bg: '#fffbeb', color: '#d97706', border: '#fde68a' };
+const GREY = { bg: '#f8fafc', color: '#64748b', border: '#e2e8f0' };
 const STATUS_MAP = {
-  DUE:      { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-  OVERDUE:  { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-  CRITICAL: { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-  IMMINENT: { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-  LOSS:     { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-  ADVANCE:  { bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' },
-  PROFIT:   { bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' },
-  SAFE:     { bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' },
-  RECEIVED: { bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' },
-  EFFICIENT:{ bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' },
-  SETTLED:  { bg: '#f8fafc', color: '#64748b', border: '#e2e8f0' },
-  NORMAL:   { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  MATURING: { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  EXPIRING: { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  AGING:    { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  PARTIAL:  { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  TIGHT:    { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  PENDING:  { bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-  RECENT:   { bg: '#f0fdf4', color: '#059669', border: '#bbf7d0' },
-  'OVER-BILLED': { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
-  'INTEREST DUE': { bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
+  DUE: RED, OVERDUE: RED, CRITICAL: RED, IMMINENT: RED, LOSS: RED, 'OVER-BILLED': RED, 'INTEREST DUE': RED,
+  ADVANCE: GREEN, PROFIT: GREEN, SAFE: GREEN, RECEIVED: GREEN, EFFICIENT: GREEN, RECENT: GREEN,
+  NORMAL: AMBER, MATURING: AMBER, EXPIRING: AMBER, AGING: AMBER, PARTIAL: AMBER, TIGHT: AMBER, PENDING: AMBER,
+  SETTLED: GREY,
 };
-export const getStatusStyle = label => STATUS_MAP[label] || { bg: '#f8fafc', color: '#64748b', border: '#e2e8f0' };
+export const getStatusStyle = label => STATUS_MAP[label] || GREY;
 
 export const StatusTag = ({ label }) => {
   if (!label) return null;
   const s = getStatusStyle(label);
   return (
-    <span data-testid="status-tag" style={{ fontSize: 9, fontWeight: 800, padding: '2px 8px', borderRadius: 20,
-      background: s.bg, color: s.color, border: `1px solid ${s.border}`, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
+    <span data-testid="status-tag" style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 20,
+      background: s.bg, color: s.color, border: `1px solid ${s.border}`, letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
       {label}
     </span>
   );
-};
-
-// ═══ EXPORT UTILITIES ═══
-export const buildSheetData = (columns, groups) => {
-  const d = [];
-  d.push({ type: 'colheader', values: ['Group', ...columns.map(c => c.label)] });
-  groups.forEach(g => {
-    d.push({ type: 'supplier_header', values: [g.label, ...(new Array(columns.length).fill(''))] });
-    (g.rows || []).forEach(r => {
-      d.push({ type: 'row', values: ['', ...columns.map(c => { const v = r[c.key]; return c.type === 'currency' ? fmtPlain(v) : String(v ?? ''); })] });
-    });
-  });
-  return d;
-};
-
-export const doExportExcel = async (sheetData, filename) => {
-  const XLSX = await loadXlsx();
-  const rows = sheetData.map(r => r.values);
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols'] = rows[0]?.map(() => ({ wch: 20 }));
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Report');
-  const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-  saveAs(new Blob([buf], { type: 'application/octet-stream' }), `${filename}.xlsx`);
-};
-
-export const doExportPDF = async (sheetData, filename, title, period) => {
-  const { jsPDF, autoTable } = await loadPdf();
-  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-  doc.setFontSize(16); doc.setTextColor(15, 118, 110); doc.text(title, 14, 15);
-  if (period) { doc.setFontSize(9); doc.setTextColor(100); doc.text(`Period: ${period}`, 14, 21); }
-  const head = sheetData.filter(r => r.type === 'colheader').map(r => r.values);
-  const body = sheetData.filter(r => r.type !== 'colheader').map(r => r.values);
-  autoTable(doc, { head, body, startY: period ? 25 : 20, styles: { fontSize: 8, cellPadding: 2 },
-    headStyles: { fillColor: [15, 118, 110], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8 },
-    didParseCell(data) {
-      if (data.section !== 'body') return;
-      const row = sheetData.filter(r => r.type !== 'colheader')[data.row.index];
-      if (!row) return;
-      if (row.type === 'supplier_header') { data.cell.styles.fillColor = [240, 253, 250]; data.cell.styles.textColor = [15, 118, 110]; data.cell.styles.fontStyle = 'bold'; }
-    },
-  });
-  doc.save(`${filename}.pdf`);
 };
 
 // ═══ CUSTOM HOOK — useKpiDrilldown ═══
@@ -157,11 +95,9 @@ export const useKpiDrilldown = (drilldownType, token, period, extraParams = {}) 
 };
 
 // ═══ MODAL SHELL ═══
-export const slideUpCSS = `@keyframes drillSlideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes drillSlide { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes spin { to { transform: rotate(360deg); } }`;
+export const OVERLAY = { position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' };
 
-export const ModalShell = ({ onClose, gradient, children }) => {
+export const ModalShell = ({ onClose, children, testId = 'drilldown-modal', after }) => {
   useEffect(() => {
     const h = e => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', h);
@@ -169,44 +105,44 @@ export const ModalShell = ({ onClose, gradient, children }) => {
   }, [onClose]);
 
   return (
-    <div data-testid="drilldown-overlay" style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
-      <style>{slideUpCSS}</style>
-      <div data-testid="drilldown-modal" onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 700, margin: '0 auto', maxHeight: '94vh', background: '#f8fafc', borderRadius: '24px 24px 0 0', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 -8px 48px rgba(0,0,0,0.2)', animation: 'drillSlideUp 0.28s cubic-bezier(.4,0,.2,1)' }}>
+    <div data-testid="drilldown-overlay" style={OVERLAY} onClick={onClose}>
+      <style>{DRILL_CSS}</style>
+      <div data-testid={testId} className="dd-sheet" onClick={e => e.stopPropagation()}>
         {children}
       </div>
+      {after}
     </div>
   );
 };
 
 // ═══ HEADER ═══
-export const ModalHeader = ({ icon, title, subtitle, gradient, onClose, children }) => (
-  <div style={{ background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})`, padding: '14px 18px 12px', flexShrink: 0 }}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ fontSize: 22 }}>{icon}</span>
-        <div>
-          <p data-testid="drilldown-title" style={{ fontSize: 14, fontWeight: 900, color: '#fff', margin: 0 }}>{title}</p>
-          <p style={{ fontSize: 10, color: 'rgba(255,255,255,0.5)', margin: '2px 0 0' }}>{subtitle}</p>
+export const ModalHeader = ({ icon, title, subtitle, gradient, onClose, children, closeTestId = 'drilldown-close-btn', subtitleTestId }) => (
+  <div style={{ background: `linear-gradient(135deg,${gradient.join(',')})`, padding: '16px 20px 12px', flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <span style={{ fontSize: 26, lineHeight: 1 }}>{icon}</span>
+        <div style={{ minWidth: 0 }}>
+          <p data-testid="drilldown-title" style={{ fontSize: 18, fontWeight: 900, color: '#fff', margin: 0, lineHeight: 1.25 }}>{title}</p>
+          <p data-testid={subtitleTestId} style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', margin: '3px 0 0' }}>{subtitle}</p>
         </div>
       </div>
-      <button onClick={onClose} data-testid="drilldown-close-btn" style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer' }}>
-        <X style={{ width: 16, height: 16, color: '#fff' }} />
+      <button onClick={onClose} data-testid={closeTestId} aria-label="Close" style={{ padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+        <X style={{ width: 18, height: 18, color: '#fff' }} />
       </button>
     </div>
     {children}
-    <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.25)', margin: '10px auto 0' }} />
   </div>
 );
 
 // ═══ GRAND TOTAL CARDS ═══
-export const GrandTotalCards = ({ totals, gradient }) => {
+export const GrandTotalCards = ({ totals }) => {
   if (!totals?.length) return null;
   return (
-    <div data-testid="drilldown-grand-totals" style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(totals.length, 4)}, 1fr)`, gap: 8, marginBottom: 10 }}>
+    <div data-testid="drilldown-grand-totals" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 12 }}>
       {totals.map((gt, i) => (
-        <div key={i} style={{ background: 'rgba(255,255,255,0.10)', borderRadius: 10, padding: '8px 10px', border: '1px solid rgba(255,255,255,0.12)' }}>
-          <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 3px' }}>{gt.label}</p>
-          <p style={{ fontSize: gt.type === 'currency' ? 16 : 14, fontWeight: 900, color: gt.type === 'currency' ? '#fde68a' : '#fff', margin: 0 }}>
+        <div key={i} style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.16)' }}>
+          <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 4px' }}>{gt.label}</p>
+          <p style={{ fontSize: 20, fontWeight: 900, color: gt.type === 'currency' ? '#fde68a' : '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
             {gt.type === 'currency' ? fmt(gt.value) : gt.value}
           </p>
         </div>
@@ -215,91 +151,127 @@ export const GrandTotalCards = ({ totals, gradient }) => {
   );
 };
 
-// ═══ DATE ROW ═══
-export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-    <span style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.05em' }}>FROM</span>
-    <input data-testid="drilldown-date-from" type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={{ fontSize: 10, fontWeight: 600, padding: '4px 8px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.12)', color: '#fff', outline: 'none', colorScheme: 'dark' }} />
-    <span style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.05em' }}>TO</span>
-    <input data-testid="drilldown-date-to" type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={{ fontSize: 10, fontWeight: 600, padding: '4px 8px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.12)', color: '#fff', outline: 'none', colorScheme: 'dark' }} />
+// ═══ DATE ROW: quick buttons + From–To ═══
+const DATE_LABEL = { fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.08em' };
+const DATE_INPUT = { fontSize: 13, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.14)', color: '#fff', outline: 'none', colorScheme: 'dark' };
+
+export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'drilldown' }) => (
+  <div data-testid={`${testId}-date-row`} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+    <QuickRange from={dateFrom} to={dateTo} onRange={(from, to) => { setDateFrom(from); setDateTo(to); }} testId={`${testId}-quick-range`} />
+    <span style={DATE_LABEL}>FROM</span>
+    <input data-testid={`${testId}-date-from`} type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={DATE_INPUT} />
+    <span style={DATE_LABEL}>TO</span>
+    <input data-testid={`${testId}-date-to`} type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} style={DATE_INPUT} />
   </div>
 );
 
+// Position reports (FD, BG, loans, rates) show today's position; a date range does not apply.
+export const AsOnNote = ({ testId = 'drilldown-as-on' }) => (
+  <p data-testid={testId} style={{ fontSize: 13, fontWeight: 700, color: 'rgba(255,255,255,0.85)', margin: '0 0 10px' }}>
+    Aaj ki position · as on {todayText()} <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.6)' }}>(is report par taarikh ka filter nahi lagta)</span>
+  </p>
+);
+
 // ═══ SEARCH BAR ═══
-export const SearchBar = ({ search, setSearch, placeholder }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.12)', borderRadius: 8, padding: '5px 10px', border: '1px solid rgba(255,255,255,0.2)', flex: 1 }}>
-    <Search style={{ width: 12, height: 12, color: 'rgba(255,255,255,0.6)' }} />
-    <input data-testid="drilldown-search" value={search} onChange={e => setSearch(e.target.value)} placeholder={placeholder || 'Search...'} style={{ background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: 11, fontWeight: 500, flex: 1 }} />
-    {search && <button onClick={() => setSearch('')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.6)', fontSize: 13, lineHeight: 1 }}>×</button>}
+export const SearchBar = ({ search, setSearch, placeholder, testId = 'drilldown-search' }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.14)', borderRadius: 10, padding: '8px 12px', border: '1px solid rgba(255,255,255,0.25)', flex: '1 1 220px', minWidth: 0 }}>
+    <Search style={{ width: 15, height: 15, color: 'rgba(255,255,255,0.7)', flexShrink: 0 }} />
+    <input data-testid={testId} value={search} onChange={e => setSearch(e.target.value)} placeholder={placeholder || 'Search...'} className="placeholder:text-white/60" style={{ background: 'transparent', border: 'none', outline: 'none', color: '#fff', fontSize: 14, fontWeight: 500, flex: 1, minWidth: 0 }} />
+    {search && <button onClick={() => setSearch('')} aria-label="Clear search" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.7)', fontSize: 18, lineHeight: 1 }}>×</button>}
   </div>
 );
 
 // ═══ EXPORT BAR (inside header gradient) ═══
-export const ExportBar = ({ columns, groups, config, periodStr }) => {
-  const totalRows = groups.reduce((s, g) => s + (g.rows?.length || 0), 0);
-  const handleExport = (type) => {
-    const sheet = buildSheetData(columns, groups);
-    const filename = (config.title || 'report').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
-    if (type === 'excel') doExportExcel(sheet, filename);
-    else doExportPDF(sheet, filename, config.title || 'Report', periodStr);
+const headLabel = key => String(key).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+// Summary = header totals + one line per group; Detail = every row on screen, with its group.
+export const buildSummaryDetail = (columns, groups, totals = []) => {
+  const subKeys = [...new Set(groups.flatMap(g => Object.keys(g.subtotals || {})))];
+  const cell = v => (typeof v === 'number' ? v : String(v ?? ''));
+  return {
+    summary: { totals: totals.map(t => [t.label, t.value]), head: ['Group', ...subKeys.map(headLabel), 'Entries', 'Status'],
+      rows: groups.map(g => [g.label, ...subKeys.map(k => cell(g.subtotals?.[k])), g.rows?.length || 0, g.status_label || '']) },
+    detail: { head: ['Group', ...columns.map(c => c.label)], rows: groups.flatMap(g => (g.rows || []).map(r => [g.label, ...columns.map(c => cell(r[c.key]))])) },
   };
+};
+
+const HEAD_BTN = { fontSize: 13, fontWeight: 700, padding: '7px 14px', borderRadius: 9, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.14)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 };
+
+export const ExportBar = ({ columns, groups, config, periodStr, totals }) => {
+  const totalRows = groups.reduce((s, g) => s + (g.rows?.length || 0), 0);
+  const handleExport = (type) => exportSummaryDetail(type, {
+    filename: (config.title || 'report').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase(), title: config.title || 'Report', period: periodStr,
+    ...buildSummaryDetail(columns, groups, totals),
+  });
   if (!groups.length) return null;
   return (
-    <div data-testid="drilldown-export-bar" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 8 }}>
-      <button data-testid="export-pdf-btn" onClick={e => { e.stopPropagation(); handleExport('pdf'); }} style={{ fontSize: 9, fontWeight: 700, padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.10)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-        <Download style={{ width: 10, height: 10 }} /> PDF
+    <div data-testid="drilldown-export-bar" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
+      <button data-testid="export-pdf-btn" onClick={e => { e.stopPropagation(); handleExport('pdf'); }} style={HEAD_BTN}>
+        <Download style={{ width: 14, height: 14 }} /> PDF
       </button>
-      <button data-testid="export-excel-btn" onClick={e => { e.stopPropagation(); handleExport('excel'); }} style={{ fontSize: 9, fontWeight: 700, padding: '4px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.10)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}>
-        <Download style={{ width: 10, height: 10 }} /> Excel
+      <button data-testid="export-excel-btn" onClick={e => { e.stopPropagation(); handleExport('excel'); }} style={HEAD_BTN}>
+        <Download style={{ width: 14, height: 14 }} /> Excel
       </button>
-      <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.45)', fontWeight: 600, marginLeft: 'auto' }}>
+      <span data-testid="drilldown-row-count" style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, marginLeft: 'auto' }}>
         {groups.length} group{groups.length !== 1 ? 's' : ''} · {totalRows} row{totalRows !== 1 ? 's' : ''}
       </span>
     </div>
   );
 };
 
-// ═══ COLUMN HEADER ROW ═══
+// ═══ TABLE: header stays on top, # and first column stay on the left ═══
+const numeric = col => col.type === 'currency' || col.type === 'number';
+const HEAD_CELL = { fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.9)', textTransform: 'uppercase', letterSpacing: '0.07em', padding: '0 8px' };
+
 export const ColumnHeader = ({ columns, gradient }) => {
   if (!columns.length) return null;
   return (
-    <div data-testid="drilldown-column-header" style={{ position: 'sticky', top: 0, zIndex: 10, background: gradient[0], borderRadius: 10, padding: '8px 8px', display: 'grid', gridTemplateColumns: `30px ${columns.map(c => c.width || '1fr').join(' ')}`, gap: 4, marginBottom: 8 }}>
-      <div style={{ fontSize: 8, fontWeight: 800, color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '0 4px' }}>#</div>
-      {columns.map((col, i) => (
-        <div key={i} style={{ fontSize: 8, fontWeight: 800, color: 'rgba(255,255,255,0.8)', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: (col.type === 'currency' || col.type === 'number') ? 'right' : 'left', padding: '0 4px' }}>{col.label}</div>
-      ))}
+    <div data-testid="drilldown-column-header" style={{ position: 'sticky', top: 0, zIndex: 10, background: gradient[0], borderRadius: 10, padding: '11px 8px', display: 'grid', gridTemplateColumns: ddGrid(columns), minWidth: ddMinWidth(columns), marginBottom: 10 }}>
+      <div style={HEAD_CELL}>#</div>
+      {columns.map((col, i) => <div key={i} style={{ ...HEAD_CELL, textAlign: numeric(col) ? 'right' : 'left' }}>{col.label}</div>)}
     </div>
   );
 };
 
-// ═══ GROUP ACCORDION ═══
+export const TableRow = ({ row, index, columns, onClick, testId }) => (
+  <div data-testid={testId} onClick={onClick} className={onClick ? 'dd-hover' : undefined}
+    style={{ display: 'grid', gridTemplateColumns: ddGrid(columns), padding: '10px 8px', alignItems: 'center', cursor: onClick ? 'pointer' : 'default', background: index % 2 === 0 ? '#fff' : '#f8fafc', borderBottom: '1px solid #eef2f7' }}>
+    <div style={{ fontSize: 12, color: '#94a3b8', padding: '0 8px' }}>{index + 1}</div>
+    {columns.map((col, ci) => {
+      const val = row[col.key];
+      if (col.type === 'status') return <div key={ci} style={{ padding: '0 8px' }}><StatusTag label={val} /></div>;
+      const money = col.type === 'currency';
+      return (
+        <div key={ci} style={{ fontSize: 13, fontWeight: money ? 800 : 600, color: money ? '#0f172a' : '#475569', textAlign: numeric(col) ? 'right' : 'left', padding: '0 8px', overflowWrap: 'anywhere', fontVariantNumeric: 'tabular-nums' }}>
+          {money && typeof val === 'number' ? fmt(val) : String(val ?? '')}
+        </div>
+      );
+    })}
+  </div>
+);
+
 export const GroupAccordion = ({ groups, columns, gradient, expanded, toggle, onRowClick }) => (
-  <>
+  <div style={{ minWidth: ddMinWidth(columns) }}>
     {groups.map((group, gi) => {
       const isOpen = expanded[group.key];
       const hasRows = group.rows?.length > 0;
       const subEntries = group.subtotals ? Object.entries(group.subtotals) : [];
       const statusColor = group.status_label ? getStatusStyle(group.status_label).color : gradient[0];
-
       return (
-        <div key={gi} data-testid={`drilldown-group-${gi}`} style={{ marginBottom: 8 }}>
-          <div onClick={() => hasRows && toggle(group.key)} style={{
-            background: `linear-gradient(90deg,${gradient[0]}08,${gradient[1]}04)`,
-            border: `1px solid ${gradient[0]}20`, borderLeft: `3px solid ${statusColor}`,
-            borderRadius: isOpen ? '8px 8px 0 0' : 8, padding: '10px 12px',
-            display: 'flex', alignItems: 'center', gap: 10, cursor: hasRows ? 'pointer' : 'default', transition: 'background 0.15s'
-          }}
-            onMouseEnter={e => { if (hasRows) e.currentTarget.style.background = `${gradient[0]}10`; }}
-            onMouseLeave={e => { e.currentTarget.style.background = `linear-gradient(90deg,${gradient[0]}08,${gradient[1]}04)`; }}>
-            <div style={{ width: 24, height: 24, borderRadius: 7, background: gradient[0], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 900, color: '#fff', flexShrink: 0 }}>{gi + 1}</div>
+        <div key={gi} data-testid={`drilldown-group-${gi}`} style={{ marginBottom: 10 }}>
+          <div className="dd-pin dd-hover" onClick={() => hasRows && toggle(group.key)} style={{
+            background: `color-mix(in srgb, ${gradient[0]} 6%, #fff)`, border: `1px solid color-mix(in srgb, ${gradient[0]} 22%, #fff)`, borderLeft: `4px solid ${statusColor}`,
+            borderRadius: isOpen ? '10px 10px 0 0' : 10, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, cursor: hasRows ? 'pointer' : 'default',
+          }}>
+            <div style={{ width: 30, height: 30, borderRadius: 9, background: gradient[0], display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 900, color: '#fff', flexShrink: 0 }}>{gi + 1}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{group.label}</p>
+              <p style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', margin: 0, overflowWrap: 'anywhere' }}>{group.label}</p>
               {subEntries.length > 0 && (
-                <div style={{ display: 'flex', gap: 12, marginTop: 4, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 16, marginTop: 4, flexWrap: 'wrap' }}>
                   {subEntries.map(([k, v]) => (
-                    <div key={k} style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
-                      <span style={{ fontSize: 9, fontWeight: 600, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{k}</span>
-                      <span style={{ fontSize: 11, color: gradient[0], fontWeight: 900 }}>{typeof v === 'number' ? fmt(v) : v}</span>
+                    <div key={k} style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{k}</span>
+                      <span style={{ fontSize: 14, color: gradient[0], fontWeight: 900 }}>{typeof v === 'number' ? fmt(v) : v}</span>
                     </div>
                   ))}
                 </div>
@@ -307,57 +279,40 @@ export const GroupAccordion = ({ groups, columns, gradient, expanded, toggle, on
             </div>
             {group.status_label && <StatusTag label={group.status_label} />}
             {hasRows && (
-              <div style={{ width: 22, height: 22, borderRadius: 6, background: isOpen ? gradient[0] : 'transparent', border: `1px solid ${gradient[0]}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                {isOpen ? <ChevronUp style={{ width: 12, height: 12, color: '#fff' }} /> : <ChevronDown style={{ width: 12, height: 12, color: gradient[0] }} />}
+              <div style={{ width: 28, height: 28, borderRadius: 8, background: isOpen ? gradient[0] : 'transparent', border: `1px solid ${gradient[0]}66`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                {isOpen ? <ChevronUp style={{ width: 15, height: 15, color: '#fff' }} /> : <ChevronDown style={{ width: 15, height: 15, color: gradient[0] }} />}
               </div>
             )}
           </div>
           {isOpen && hasRows && (
-            <div style={{ border: `1px solid ${gradient[0]}15`, borderTop: 'none', borderRadius: '0 0 8px 8px', overflow: 'hidden' }}>
-              {group.rows.map((row, ri) => (
-                <div key={ri} data-testid={`drilldown-row-${gi}-${ri}`} onClick={() => onRowClick?.(row)}
-                  style={{ display: 'grid', gridTemplateColumns: `30px ${columns.map(c => c.width || '1fr').join(' ')}`, gap: 4, padding: '7px 8px', alignItems: 'center', cursor: onRowClick ? 'pointer' : 'default', background: ri % 2 === 0 ? '#fff' : '#fafafa', borderBottom: ri < group.rows.length - 1 ? '1px solid #f1f5f9' : 'none', transition: 'background 0.1s' }}
-                  onMouseEnter={e => { if (onRowClick) e.currentTarget.style.background = `${gradient[0]}08`; }}
-                  onMouseLeave={e => e.currentTarget.style.background = ri % 2 === 0 ? '#fff' : '#fafafa'}>
-                  <div style={{ fontSize: 9, color: '#94a3b8', padding: '0 4px' }}>{ri + 1}</div>
-                  {columns.map((col, ci) => {
-                    const val = row[col.key];
-                    if (col.type === 'status') return <div key={ci} style={{ padding: '0 4px' }}><StatusTag label={val} /></div>;
-                    const isCurrency = col.type === 'currency';
-                    return (
-                      <div key={ci} style={{ fontSize: 10, fontWeight: isCurrency ? 800 : 600, color: isCurrency ? '#0f172a' : '#475569', textAlign: (isCurrency || col.type === 'number') ? 'right' : 'left', padding: '0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {isCurrency && typeof val === 'number' ? fmt(val) : String(val ?? '')}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
+            <div style={{ border: '1px solid #e2e8f0', borderTop: 'none', borderRadius: '0 0 10px 10px', overflow: 'clip' }}>
+              {group.rows.map((row, ri) => <TableRow key={ri} row={row} index={ri} columns={columns} testId={`drilldown-row-${gi}-${ri}`} onClick={() => onRowClick?.(row)} />)}
             </div>
           )}
         </div>
       );
     })}
-  </>
+  </div>
 );
 
 // ═══ DRILL PANEL ═══
 export const DrillPanel = ({ row, columns, gradient, onClose }) => {
   if (!row) return null;
   return (
-    <div data-testid="drill-panel-overlay" style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 420, margin: '0 auto', maxHeight: '65vh', background: '#fff', borderRadius: '20px 20px 0 0', overflow: 'hidden', display: 'flex', flexDirection: 'column', animation: 'drillSlide 0.22s cubic-bezier(.4,0,.2,1)' }}>
-        <div style={{ padding: '14px 20px 12px', background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <p style={{ fontSize: 12, fontWeight: 900, color: '#fff', margin: 0 }}>Row Detail</p>
-          <button onClick={onClose} style={{ width: 24, height: 24, borderRadius: 6, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X style={{ width: 12, height: 12, color: '#fff' }} /></button>
+    <div data-testid="drill-panel-overlay" style={{ ...OVERLAY, zIndex: 10001, background: 'rgba(15,23,42,0.6)' }} onClick={onClose}>
+      <div className="dd-panel" data-testid="drill-panel" onClick={e => e.stopPropagation()}>
+        <div style={{ padding: '16px 20px 14px', background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <p style={{ fontSize: 16, fontWeight: 900, color: '#fff', margin: 0 }}>Row Detail</p>
+          <button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X style={{ width: 16, height: 16, color: '#fff' }} /></button>
         </div>
-        <div style={{ overflowY: 'auto', padding: 14 }}>
+        <div style={{ overflowY: 'auto', padding: 16 }}>
           {columns.map((col, i) => {
             const val = row[col.key];
             const display = col.type === 'currency' && typeof val === 'number' ? fmt(val) : String(val ?? '--');
             return (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 12px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', marginBottom: 4 }}>
-                <p style={{ fontSize: 10, color: '#64748b', fontWeight: 600, margin: 0 }}>{col.label}</p>
-                <p style={{ fontSize: 11, fontWeight: 800, color: col.type === 'currency' ? gradient[0] : '#475569', margin: 0 }}>{display}</p>
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '11px 14px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', marginBottom: 4 }}>
+                <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600, margin: 0 }}>{col.label}</p>
+                <p style={{ fontSize: 14, fontWeight: 800, color: col.type === 'currency' ? gradient[0] : '#334155', margin: 0, textAlign: 'right', overflowWrap: 'anywhere' }}>{display}</p>
               </div>
             );
           })}
@@ -368,23 +323,23 @@ export const DrillPanel = ({ row, columns, gradient, onClose }) => {
 };
 
 // ═══ RECONCILIATION FOOTER ═══
-export const ReconFooter = ({ grandTotals, config, filteredGroups, selSites, periodStr }) => {
+export const ReconFooter = ({ grandTotals, config, filteredGroups, selSites }) => {
   if (!grandTotals?.length) return null;
   const totalRows = filteredGroups.reduce((s, g) => s + (g.rows?.length || 0), 0);
   return (
-    <div data-testid="drilldown-reconciliation" style={{ borderRadius: 14, background: '#0f172a', padding: '14px 16px', border: '2px solid #1e293b', marginTop: 12 }}>
-      <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 6px' }}>Summary · {config.title}</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+    <div data-testid="drilldown-reconciliation" className="dd-pin" style={{ borderRadius: 14, background: '#0f172a', padding: '16px 18px', border: '2px solid #1e293b', marginTop: 14 }}>
+      <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 8px' }}>Summary · {config.title}</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
         {grandTotals.map((gt, i) => (
           <div key={i}>
-            <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.45)', margin: '0 0 2px' }}>{gt.label}</p>
-            <p style={{ fontSize: 14, fontWeight: 900, color: gt.type === 'currency' ? '#fde68a' : '#fff', margin: 0, fontFamily: '"SF Mono","Fira Code",monospace' }}>
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)', margin: '0 0 2px' }}>{gt.label}</p>
+            <p style={{ fontSize: 17, fontWeight: 900, color: gt.type === 'currency' ? '#fde68a' : '#fff', margin: 0, fontFamily: '"SF Mono","Fira Code",monospace' }}>
               {gt.type === 'currency' ? fmt(gt.value) : gt.value}
             </p>
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.25)', margin: '8px 0 0', fontFamily: 'monospace' }}>
+      <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', margin: '10px 0 0', fontFamily: 'monospace' }}>
         {filteredGroups.length} groups · {totalRows} rows · {selSites?.length > 0 ? `${selSites.length} sites filtered` : 'All sites'}
       </p>
     </div>
@@ -393,13 +348,13 @@ export const ReconFooter = ({ grandTotals, config, filteredGroups, selSites, per
 
 // ═══ LOADING / EMPTY STATE ═══
 export const LoadingState = ({ gradient }) => (
-  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 60 }}>
-    <Loader2 style={{ width: 28, height: 28, color: gradient[0], animation: 'spin 1s linear infinite' }} />
+  <div data-testid="drilldown-loading" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: 60 }}>
+    <Loader2 style={{ width: 32, height: 32, color: gradient[0], animation: 'spin 1s linear infinite' }} />
   </div>
 );
 export const EmptyState = () => (
-  <div style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8' }}>
+  <div data-testid="drilldown-empty" style={{ textAlign: 'center', padding: '60px 20px', color: '#94a3b8' }}>
     <p style={{ fontSize: 32, margin: '0 0 8px' }}>—</p>
-    <p style={{ fontSize: 13 }}>No data found for this period</p>
+    <p style={{ fontSize: 15 }}>Is period mein koi entry nahi mili</p>
   </div>
 );

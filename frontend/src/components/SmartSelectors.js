@@ -703,6 +703,69 @@ export const SmartVehicleSelector = ({
   );
 };
 
+// One searchable list for every unit picker: it opens at once, typing narrows it.
+const UnitDropdown = ({ value, onChange, options, placeholder, emptyText, disabled, testId, className }) => {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const ref = useRef(null);
+  useEffect(() => {
+    const away = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, []);
+  const query = search.trim().toLowerCase();
+  const shown = options.filter(o => !query || o.value.toLowerCase().includes(query) || o.label.toLowerCase().includes(query));
+  const pick = (unit) => { onChange(unit); setOpen(false); setSearch(''); };
+  return (
+    <div className={cn("relative", className)} ref={ref}>
+      <button
+        type="button" data-testid={testId} data-value={value || ''} role="combobox" aria-expanded={open} aria-label="Unit" disabled={disabled}
+        onClick={() => setOpen(o => !o)}
+        className={cn(
+          "flex h-10 w-full items-center justify-between gap-2 rounded-md border bg-white px-3 text-left text-sm",
+          open ? "ring-2 ring-sky-500 border-sky-500" : "border-slate-200 hover:border-slate-300",
+          disabled && "opacity-60 cursor-not-allowed"
+        )}
+      >
+        <span className={cn("truncate", value ? "font-medium text-slate-800" : "text-slate-400")}>{value || placeholder}</span>
+        <Search className="h-4 w-4 shrink-0 text-slate-400" />
+      </button>
+      {open && (
+        <div className="absolute z-50 mt-1 w-full min-w-[200px] overflow-hidden rounded-lg border bg-white shadow-lg">
+          <div className="border-b p-2">
+            <Input
+              data-testid={`${testId}-search`} value={search} autoFocus className="h-9" placeholder="Unit khojiye..."
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setOpen(false);
+                if (e.key === 'Enter') { e.preventDefault(); if (shown.length) pick(shown[0].value); }
+              }}
+            />
+          </div>
+          <div className="max-h-56 overflow-y-auto" role="listbox">
+            {shown.length === 0 ? (
+              <p className="px-3 py-4 text-center text-sm text-slate-500" data-testid={`${testId}-empty`}>{options.length ? 'Koi unit nahi mila' : emptyText}</p>
+            ) : shown.map(o => (
+              <div
+                key={o.value} role="option" aria-selected={o.value === value} data-testid={`${testId}-option-${o.value}`}
+                onClick={() => pick(o.value)}
+                className={cn("flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm hover:bg-slate-50", o.value === value && "bg-sky-50")}
+              >
+                <span className="min-w-0">
+                  <span className="font-medium text-slate-800">{o.value}</span>
+                  {o.label !== o.value && <span className="ml-2 text-xs text-slate-500">{o.label}</span>}
+                </span>
+                {o.value === value && <Check className="h-4 w-4 shrink-0 text-sky-500" />}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+const withSaved = (options, value) => (value && !options.some(o => o.value === value) ? [{ value, label: value }, ...options] : options);
+
 /**
  * SmartUnitSelector - Dropdown for units, filtered by item
  */
@@ -772,30 +835,15 @@ export const SmartUnitSelector = ({
     return <div data-testid={`${tid}-loading`} className="h-10 flex items-center"><Loader2 className="w-4 h-4 animate-spin" /></div>;
   }
 
+  const noItem = strict && !itemId;
+  const none = noItem ? 'Pehle item chuniye' : bound && !units.length ? 'Is category mein koi unit nahi' : '';
+  const options = units.map(unit => ({
+    value: unit.symbol,
+    label: `${unit.name}${unit.base_unit_symbol ? ` · 1 = ${unit.conversion_factor} ${unit.base_unit_symbol}` : ''}${unit.is_primary ? ' ★' : ''}`,
+  }));
   return (
-    <select
-      data-testid={tid}
-      value={value || ''}
-      onChange={(e) => onChange(e.target.value)}
-      disabled={disabled}
-      className={cn(
-        "w-full h-10 px-3 py-2 border rounded-md bg-white text-slate-800",
-        "focus:outline-none focus:ring-2 focus:ring-sky-500",
-        disabled && "opacity-50 cursor-not-allowed",
-        className
-      )}
-    >
-      <option value="">{strict && !itemId ? 'Pehle item chuniye' : bound && !units.length ? 'Is category mein koi unit nahi' : 'Select unit'}</option>
-      {/* Fallback: show pre-set unit while list loads — prevents blank display in edit mode */}
-      {value && !units.find(u => u.symbol === value) && (
-        <option value={value}>{value}</option>
-      )}
-      {units.map(unit => (
-        <option key={unit.id || unit.symbol} value={unit.symbol}>
-          {unit.symbol} - {unit.name}{unit.base_unit_symbol ? ` (1 = ${unit.conversion_factor} ${unit.base_unit_symbol})` : ''} {unit.is_primary && '★'}
-        </option>
-      ))}
-    </select>
+    <UnitDropdown value={value} onChange={onChange} options={withSaved(options, value)} placeholder={none || 'Select unit'}
+      emptyText={none || 'Koi unit nahi'} disabled={disabled || noItem} testId={tid} className={className} />
   );
 };
 
@@ -829,17 +877,9 @@ export const StockUnitSelect = ({ value, onChange, itemId, positions = [], disab
   useEffect(() => {
     if (itemId && only && value !== only) onChange(only);
   }, [itemId, only]); // eslint-disable-line react-hooks/exhaustive-deps
+  const none = !itemId ? 'Pehle item chuniye' : units.length ? '' : 'Is site par stock nahi';
   return (
-    <select
-      data-testid={testId} aria-label="Stock unit"
-      value={value || ''}
-      onChange={(e) => onChange(e.target.value)}
-      disabled={disabled || !itemId}
-      className={cn("w-full h-10 px-3 border rounded-md bg-white text-sm", "focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500", (disabled || !itemId) && "opacity-60 cursor-not-allowed", className)}
-    >
-      <option value="">{!itemId ? 'Pehle item chuniye' : units.length ? 'Select unit' : 'Is site par stock nahi'}</option>
-      {value && !units.includes(value) && <option value={value}>{value}</option>}
-      {units.map(unit => <option key={unit} value={unit}>{unit}</option>)}
-    </select>
+    <UnitDropdown value={value} onChange={onChange} options={withSaved(units.map(unit => ({ value: unit, label: unit })), value)}
+      placeholder={none || 'Select unit'} emptyText={none || 'Koi unit nahi'} disabled={disabled || !itemId} testId={testId} className={className} />
   );
 };

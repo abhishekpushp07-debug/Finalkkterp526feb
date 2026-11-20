@@ -12,16 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { usePartyIdentity, blocksEntry, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 
 const GRNFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
-  const [attachOpen, setAttachOpen] = useState(false);
-  const [partyName, setPartyName] = useState('');
-  const [form, setForm] = useState({
+  const [draft] = useState(() => entryDraft('grn'));
+  const [partyName, setPartyName] = useState(draft?.partyName || '');
+  const [form, setForm] = useState(draft?.form || {
     grn_date: new Date().toISOString().split('T')[0], 
     site_id: '', 
     party_id: '', 
@@ -31,6 +31,7 @@ const GRNFormPage = () => {
   });
 
   const identity = usePartyIdentity(form.party_id, 'material');
+  const jodo = useCategoryJodo({ formKey: 'grn', label: 'GRN', partyId: form.party_id, draft: { form, partyName } });
   const canAttach = hasPermission('masters.party.edit');
   const blocked = blocksEntry(identity.reason);
   const showLines = Boolean(form.party_id) && !identity.loading && !blocked;
@@ -115,6 +116,7 @@ const GRNFormPage = () => {
               <Label>Supplier *</Label>
               <SmartSupplierSelector
                 value={form.party_id}
+                initialLabel={partyName}
                 onChange={(id) => setForm(prev => ({ ...prev, party_id: id || '' }))}
                 onSupplierSelect={supplier => setPartyName(supplier?.name || '')}
                 siteId={form.site_id}
@@ -142,7 +144,7 @@ const GRNFormPage = () => {
           </div>
           {!form.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="grn-choose-party-first">Pehle supplier chuniye. Uski categories ke items yahan dikhenge.</p>}
           {identity.loading && <div className="flex justify-center py-8" data-testid="grn-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
-          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={() => setAttachOpen(true)} onOpenItems={() => navigate('/settings/items')} testId="grn-party-identity-notice" />}
+          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={jodo} onOpenItems={() => navigate('/settings/items')} testId="grn-party-identity-notice" />}
           {showLines && <>
           <div className="space-y-4">
             {form.items.map((line, i) => (
@@ -160,6 +162,7 @@ const GRNFormPage = () => {
                       kind="material"
                       requireParty
                       refreshKey={identity.version}
+                      onNeedCategories={canAttach ? jodo : undefined}
                       placeholder="Item chuniye..."
                       testId={`grn-item-${i}`}
                     />
@@ -218,8 +221,6 @@ const GRNFormPage = () => {
           </div>
           </>}
         </div>
-
-        <PartyCategoryDialog open={attachOpen} partyId={form.party_id} partyName={partyName} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         <div className="glass-card p-6">
           <Label>Remarks</Label>

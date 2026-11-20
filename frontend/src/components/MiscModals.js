@@ -6,7 +6,7 @@
 import React from 'react';
 import {
   fmt, useKpiDrilldown, ModalShell, ModalHeader, GrandTotalCards,
-  DateRow, SearchBar, ExportBar, ColumnHeader, GroupAccordion,
+  DateRow, AsOnNote, SearchBar, ExportBar, ColumnHeader, GroupAccordion,
   DrillPanel, ReconFooter, LoadingState, EmptyState, StatusTag, getStatusStyle
 } from './DrilldownShared';
 
@@ -22,7 +22,7 @@ export const AnalysisBillPctModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {/* Efficiency cards with bars */}
@@ -35,8 +35,8 @@ export const AnalysisBillPctModal = ({ kpi, onClose, token, period }) => {
                 <div key={gi} data-testid={`drilldown-group-${gi}`} style={{ borderRadius: 14, background: '#fff', border: `1px solid ${color}25`, borderLeft: `4px solid ${barColor}`, padding: '12px 14px', marginBottom: 8, boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 24, height: 24, borderRadius: 7, background: barColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 900, color: '#fff' }}>{gi + 1}</div>
-                      <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
+                      <div style={{ width: 24, height: 24, borderRadius: 7, background: barColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 900, color: '#fff' }}>{gi + 1}</div>
+                      <p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{ fontSize: 16, fontWeight: 900, color: barColor }}>{group.subtotals?.pct}</span>
@@ -49,8 +49,8 @@ export const AnalysisBillPctModal = ({ kpi, onClose, token, period }) => {
                   </div>
                   {group.rows?.[0] && (
                     <div onClick={() => h.setDrill(group.rows[0])} style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, padding: '4px 0', cursor: 'pointer' }}>
-                      <span style={{ fontSize: 9, color: '#64748b' }}>Bills: <strong>{group.rows[0].bills}</strong></span>
-                      <span style={{ fontSize: 9, color: '#64748b' }}>Receipt: <strong>{group.rows[0].receipt}</strong></span>
+                      <span style={{ fontSize: 12, color: '#64748b' }}>Bills: <strong>{group.rows[0].bills}</strong></span>
+                      <span style={{ fontSize: 12, color: '#64748b' }}>Receipt: <strong>{group.rows[0].receipt}</strong></span>
                     </div>
                   )}
                 </div>
@@ -58,10 +58,10 @@ export const AnalysisBillPctModal = ({ kpi, onClose, token, period }) => {
             })}
             {/* Efficiency guide */}
             <div style={{ borderRadius: 14, background: '#f0fdfa', border: '2px solid #ccfbf1', padding: '14px 16px', marginTop: 8 }}>
-              <p style={{ fontSize: 10, fontWeight: 800, color: '#0f766e', margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Efficiency Guide</p>
+              <p style={{ fontSize: 13, fontWeight: 800, color: '#0f766e', margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Efficiency Guide</p>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 {[['< 70%', 'EFFICIENT', '#059669'], ['70-90%', 'NORMAL', '#d97706'], ['90-100%', 'TIGHT', '#ea580c'], ['> 100%', 'OVER-BILLED', '#dc2626']].map(([range, label, c]) => (
-                  <span key={label} style={{ fontSize: 9, color: c, fontWeight: 700 }}>{range} = {label}</span>
+                  <span key={label} style={{ fontSize: 12, color: c, fontWeight: 700 }}>{range} = {label}</span>
                 ))}
               </div>
             </div>
@@ -85,7 +85,7 @@ export const IncomeTotalModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             <ColumnHeader columns={h.columns} gradient={g} />
@@ -112,7 +112,7 @@ export const IncomeBySourceModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             <ColumnHeader columns={h.columns} gradient={g} />
@@ -134,10 +134,11 @@ export const MaterialRatesModal = ({ kpi, onClose, token, period }) => {
     <ModalShell onClose={onClose} gradient={g}>
       <ModalHeader icon="🧱" title="Material Rate Book — Latest Prices" subtitle={`KPI #${kpi.no} · Materials · ${h.periodStr}`} gradient={g} onClose={onClose}>
         <GrandTotalCards totals={h.grandTotals} gradient={g} />
+        <AsOnNote />
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search material..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             <ColumnHeader columns={h.columns} gradient={g} />

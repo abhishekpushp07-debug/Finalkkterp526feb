@@ -1019,9 +1019,9 @@ async def smart_supplier_search(
         # name_lower + case-sensitive prefix = TRUE IXSCAN (B-tree index on name_lower field)
         search_lower = search_str.lower()
         escaped_lower = re.escape(search_lower)
-        prefix_on_lower = {"$regex": f"^{escaped_lower}"}   # case-sensitive on stored lowercase
         base_query["$or"] = [
-            {"name_lower": prefix_on_lower},                                        # index-covered!
+            {"name_lower": {"$regex": escaped_lower}},                              # any part of the name
+            {"name": {"$regex": escaped, "$options": "i"}},                         # rows saved without name_lower
             {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},    # code fallback
         ]
         suppliers = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)
@@ -1110,9 +1110,9 @@ async def smart_party_search(
         # name_lower + case-sensitive prefix = TRUE IXSCAN (B-tree index on name_lower field)
         search_lower = search_str.lower()
         escaped_lower = re.escape(search_lower)
-        prefix_on_lower = {"$regex": f"^{escaped_lower}"}   # case-sensitive on stored lowercase
         base_query["$or"] = [
-            {"name_lower": prefix_on_lower},                                        # index-covered!
+            {"name_lower": {"$regex": escaped_lower}},                              # any part of the name
+            {"name": {"$regex": escaped, "$options": "i"}},                         # rows saved without name_lower
             {"code": {"$regex": f"^{re.escape(search_str)}", "$options": "i"}},    # code fallback
         ]
         parties = await db.parties.find(base_query, {"_id": 0}).limit(limit * 3).to_list(limit * 3)

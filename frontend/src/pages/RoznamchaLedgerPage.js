@@ -10,7 +10,8 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { WalletExpenseForm } from '../components/wallet/WalletExpenseForm';
+import { WalletExpenseForm, walletExpenseDraftKey } from '../components/wallet/WalletExpenseForm';
+import { entryDraft } from '../components/masters/ItemIdentity';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
@@ -44,7 +45,8 @@ const RoznamchaLedgerPage = () => {
 
   // Modal state
   const [showTransfer, setShowTransfer] = useState(false);
-  const [showExpense, setShowExpense] = useState(false);
+  // Back from "Category jodo" in Parties Master: the half-filled expense opens again.
+  const [showExpense, setShowExpense] = useState(() => Boolean(entryDraft(walletExpenseDraftKey(walletId))));
   const [transferForm, setTransferForm] = useState({ to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
 
   const load = useCallback(async () => {

@@ -20,7 +20,7 @@ import { toast } from 'sonner';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { usePartyIdentity, blocksEntry, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 
 const blankLine = () => ({ item_id: '', item_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
@@ -38,7 +38,7 @@ const BillFormPage = () => {
   const existing = isEdit || !!adjustmentOf; // a saved bill keeps its lines exactly as they were entered
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit || !!adjustmentOf);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => (!existing && entryDraft('bill')) || {
     bill_date: new Date().toISOString().split('T')[0], 
     bill_type: 'supplier_bill',
     site_id: '', 
@@ -57,7 +57,6 @@ const BillFormPage = () => {
     is_audit: false,
     line_items: [blankLine()]
   });
-  const [attachOpen, setAttachOpen] = useState(false);
   const identity = usePartyIdentity(formData.party_id);
   const canAttach = hasPermission('masters.party.edit');
   const blocked = !existing && blocksEntry(identity.reason);
@@ -74,6 +73,7 @@ const BillFormPage = () => {
   const [wpStages, setWpStages] = useState([]);
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total }
+  const jodo = useCategoryJodo({ formKey: 'bill', label: 'Bill', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
   const [billPartyTypes, setBillPartyTypes] = useState([]);
 
   useEffect(() => {
@@ -360,14 +360,14 @@ const BillFormPage = () => {
 
           {!existing && !formData.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="bill-choose-party-first">Pehle party chuniye. Uski categories ke items aur services yahan dikhenge.</p>}
           {!existing && identity.loading && <div className="flex justify-center py-8" data-testid="bill-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
-          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={() => setAttachOpen(true)} onOpenItems={() => navigate('/settings/items')} testId="bill-party-identity-notice" />}
+          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={jodo} onOpenItems={() => navigate('/settings/items')} testId="bill-party-identity-notice" />}
           {showLines && <>
           <div className="space-y-4">
             {formData.line_items.map((line, i) => (
               <div key={i} className="p-4 bg-slate-50 rounded-xl space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   <ScopedControl as={BillLineIdentity} policy={{ action: 'local' }} line={line} index={i} partyId={formData.party_id} siteId={formData.site_id}
-                    refreshKey={identity.version} onNeedCategories={canAttach ? () => setAttachOpen(true) : undefined}
+                    refreshKey={identity.version} onNeedCategories={canAttach ? jodo : undefined}
                     onChange={(field, value) => handleLineChange(i, field, value)} onItem={item => handleItemSelect(i, item)} />
 
                   {/* Construction Stage */}
@@ -494,8 +494,6 @@ const BillFormPage = () => {
           </div>
           </>}
         </div>
-
-        <PartyCategoryDialog open={attachOpen} partyId={formData.party_id} partyName={formData.party_name} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         {/* Pre-submit Attachments */}
         {!isEdit && (

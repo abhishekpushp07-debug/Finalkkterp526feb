@@ -8,20 +8,21 @@ import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../PreSubmitAttachments';
 import { SmartPartySelector } from '../SmartSelectors';
-import { usePartyIdentity, PartyIdentityNotice, PartyCategoryDialog } from '../masters/ItemIdentity';
+import { usePartyIdentity, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../masters/ItemIdentity';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const blank = () => ({ amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', party_type: '', category: '', remarks: '', bill_ref: '', challan_ref: '' });
 const label = 'text-xs text-slate-500 block mb-1';
+export const walletExpenseDraftKey = walletId => `wallet-expense:${walletId}`;
 
 // Cash spent from a wallet: paid to a party of the Parties master, under one of that party's categories.
 export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
   const { hasPermission } = useAuth();
-  const [form, setForm] = useState(blank);
+  const [form, setForm] = useState(() => entryDraft(walletExpenseDraftKey(walletId)) || blank());
   const [photos, setPhotos] = useState([]);
   const [saving, setSaving] = useState(false);
-  const [attachOpen, setAttachOpen] = useState(false);
   const identity = usePartyIdentity(form.party_id);
+  const jodo = useCategoryJodo({ formKey: walletExpenseDraftKey(walletId), label: 'Wallet kharcha', partyId: form.party_id, draft: form, photos: photos.length });
   const blocked = Boolean(form.party_id) && !identity.loading && !identity.categories.length;
   const ready = Boolean(form.party_id) && identity.categories.length > 0;
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
@@ -64,7 +65,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
       </div>
       {identity.loading && <div className="flex justify-center py-4" data-testid="expense-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
       {!form.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-6 text-center text-sm font-medium text-slate-600" data-testid="expense-choose-party-first">Pehle party chuniye. Uski categories yahan dikhengi.</p>}
-      {blocked && <PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={() => setAttachOpen(true)} testId="expense-party-identity-notice" />}
+      {blocked && <PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={jodo} testId="expense-party-identity-notice" />}
       {ready && <>
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -97,7 +98,6 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         <Button type="button" variant="outline" onClick={onCancel} data-testid="cancel-expense-btn">Cancel</Button>
         <Button type="submit" className="bg-red-600 hover:bg-red-700" disabled={saving || !ready} data-testid="submit-expense-btn">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Record Expense'}</Button>
       </div>
-      <PartyCategoryDialog open={attachOpen} partyId={form.party_id} partyName={form.party_name} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
     </form>
   );
 };

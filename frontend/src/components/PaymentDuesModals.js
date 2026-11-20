@@ -14,10 +14,10 @@ const PaymentSlip = ({ row, accent, onDrill }) => (
     onMouseEnter={e => e.currentTarget.style.boxShadow = `0 2px 8px ${accent}12`}
     onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}>
     <div style={{ flex: 1, minWidth: 0 }}>
-      <p style={{ fontSize: 10, fontWeight: 700, color: '#0f172a', margin: 0 }}>{row.date || '—'}{row.site ? ` · ${row.site}` : ''}</p>
-      <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>{row.mode || '—'}{row.ref ? ` · Ref: ${row.ref}` : ''}</p>
+      <p style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', margin: 0 }}>{row.date || '—'}{row.site ? ` · ${row.site}` : ''}</p>
+      <p style={{ fontSize: 12, color: '#94a3b8', margin: '2px 0 0' }}>{row.mode || '—'}{row.ref ? ` · Ref: ${row.ref}` : ''}</p>
     </div>
-    <p style={{ fontSize: 13, fontWeight: 900, color: accent, margin: 0 }}>{fmt(row.amount || 0)}</p>
+    <p style={{ fontSize: 15, fontWeight: 900, color: accent, margin: 0 }}>{fmt(row.amount || 0)}</p>
   </div>
 );
 
@@ -35,20 +35,20 @@ const PartyGroup = ({ group, gi, accent, expanded, toggle, onDrill }) => {
         display: 'flex', alignItems: 'center', gap: 10, cursor: hasRows ? 'pointer' : 'default',
         boxShadow: `0 2px 6px ${accent}06`
       }}>
-        <div style={{ width: 32, height: 32, borderRadius: 10, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
+        <div style={{ width: 32, height: 32, borderRadius: 10, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
           {group.label?.charAt(0)?.toUpperCase() || '?'}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{group.label}</p>
+          <p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0, overflowWrap: 'anywhere' }}>{group.label}</p>
           <div style={{ display: 'flex', gap: 12, marginTop: 3, flexWrap: 'wrap' }}>
             {sub.map(([k, v]) => (
-              <span key={k} style={{ fontSize: 9, color: '#64748b' }}>{k}: <strong style={{ color: accent }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
+              <span key={k} style={{ fontSize: 12, color: '#64748b' }}>{k}: <strong style={{ color: accent }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
             ))}
           </div>
         </div>
         {group.status_label && <StatusTag label={group.status_label} />}
         {hasRows && (
-          <button style={{ fontSize: 9, fontWeight: 700, padding: '3px 10px', borderRadius: 14, border: `1px solid ${accent}`, background: isOpen ? accent : 'transparent', color: isOpen ? '#fff' : accent, cursor: 'pointer' }}>
+          <button style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 14, border: `1px solid ${accent}`, background: isOpen ? accent : 'transparent', color: isOpen ? '#fff' : accent, cursor: 'pointer' }}>
             {isOpen ? '▲' : `▼ ${group.rows.length}`}
           </button>
         )}
@@ -75,7 +75,7 @@ export const PaymentByTypeModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search party / site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <PartyGroup key={gi} group={group} gi={gi} accent="#0891b2" expanded={h.expanded} toggle={h.toggle} onDrill={h.setDrill} />)}
@@ -100,7 +100,7 @@ export const PaymentAllModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search party / site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <PartyGroup key={gi} group={group} gi={gi} accent="#0891b2" expanded={h.expanded} toggle={h.toggle} onDrill={h.setDrill} />)}
@@ -126,7 +126,7 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search party..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {/* Outstanding cards with opening → billed → paid → outstanding flow */}
@@ -142,19 +142,19 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
                     borderRadius: isOpen ? '12px 12px 0 0' : 12, padding: '12px 14px',
                     display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', boxShadow: `0 2px 8px ${color}06`
                   }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 10, background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
                       {group.label?.charAt(0)?.toUpperCase() || '?'}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
+                      <p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
                       <div style={{ display: 'flex', gap: 10, marginTop: 3 }}>
                         {sub.map(([k, v]) => (
-                          <span key={k} style={{ fontSize: 9, color: '#64748b' }}>{k}: <strong style={{ color }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
+                          <span key={k} style={{ fontSize: 12, color: '#64748b' }}>{k}: <strong style={{ color }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
                         ))}
                       </div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <p style={{ fontSize: 14, fontWeight: 900, color, margin: 0 }}>{fmt(outstanding)}</p>
+                      <p style={{ fontSize: 16, fontWeight: 900, color, margin: 0 }}>{fmt(outstanding)}</p>
                       <StatusTag label={group.status_label} />
                     </div>
                   </div>
@@ -165,8 +165,8 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
                         <div key={ri} onClick={() => h.setDrill(row)} style={{ display: 'flex', justifyContent: 'space-between', gap: 4, cursor: 'pointer' }}>
                           {[{l:'Opening',k:'opening'},{l:'Bills',k:'bills'},{l:'Total',k:'total_billed'},{l:'Paid',k:'paid'},{l:'Outstanding',k:'outstanding'}].map(col => (
                             <div key={col.k} style={{ flex: 1, textAlign: 'center', padding: '8px 4px', background: col.k === 'outstanding' ? `${color}10` : '#fff', borderRadius: 8, border: `1px solid ${col.k === 'outstanding' ? color + '30' : '#f1f5f9'}` }}>
-                              <p style={{ fontSize: 7, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.l}</p>
-                              <p style={{ fontSize: 11, fontWeight: 900, color: col.k === 'outstanding' ? color : '#475569', margin: 0 }}>{fmt(row[col.k] || 0)}</p>
+                              <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.l}</p>
+                              <p style={{ fontSize: 13, fontWeight: 900, color: col.k === 'outstanding' ? color : '#475569', margin: 0 }}>{fmt(row[col.k] || 0)}</p>
                             </div>
                           ))}
                         </div>
@@ -177,8 +177,8 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
               );
             })}
             <div style={{ borderRadius: 14, background: '#fef2f2', border: '2px solid #fecaca', padding: '14px 16px', marginTop: 8 }}>
-              <p style={{ fontSize: 10, fontWeight: 800, color: '#991b1b', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Outstanding Formula</p>
-              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 11, color: '#dc2626', margin: 0 }}>Outstanding = Opening + Bills − Payments</p>
+              <p style={{ fontSize: 13, fontWeight: 800, color: '#991b1b', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Outstanding Formula</p>
+              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#dc2626', margin: 0 }}>Outstanding = Opening + Bills − Payments</p>
             </div>
           </>
         )}

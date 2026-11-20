@@ -1,17 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FolderPlus, Loader2 } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { FolderPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../../services/managedAxios';
 import { Button } from '../ui/button';
-import { ReportModal } from '../ReportModal.jsx';
-import { PALETTE } from '../Theme.jsx';
 
 // One item-category database for every screen: masters, parties, challan, bill, GRN, expense.
 export const identityAPI = {
   categories: (params) => axios.get('/api/masters/item-categories', { params }),
   units: (params) => axios.get('/api/masters/units', { params }),
   party: (id) => axios.get(`/api/parties/${id}`),
-  setPartyCategories: (id, ids) => axios.patch(`/api/parties/${id}/item-categories`, { item_category_ids: ids }),
   partyItems: (partyId, kind) => axios.get('/api/masters/smart/items', { params: { supplier_id: partyId, kind, limit: 200 } }),
 };
 
@@ -133,45 +131,30 @@ export const PartyIdentityNotice = ({ reason, canEdit, onAttach, onOpenItems, te
   );
 };
 
-export const PartyCategoryDialog = ({ open, partyId, partyName, onClose, onSaved }) => {
-  const [categories, setCategories] = useState([]);
-  const [selected, setSelected] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+// "Category jodo" opens the party in Parties Master. What was typed on the entry form waits in this tab and comes back with the user.
+const RETURN_KEY = 'sitepe.category-jodo';
+const RETURN_TTL = 30 * 60 * 1000;
+const readReturn = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(RETURN_KEY) || 'null');
+    return saved && Date.now() - saved.at < RETURN_TTL ? saved : null;
+  } catch { return null; }
+};
+export const pendingEntryReturn = (partyId) => { const saved = readReturn(); return saved?.partyId === partyId ? saved : null; };
+// The form starts from its waiting draft (read in the useState initialiser, so every field mounts with its value).
+export const entryDraft = (formKey) => { const saved = readReturn(); return saved?.formKey === formKey ? saved.draft : null; };
 
+export const useCategoryJodo = ({ formKey, label, partyId, draft, photos = 0 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
-    if (!open || !partyId) return;
-    setLoading(true);
-    Promise.all([identityAPI.categories({ include_inactive: true }), identityAPI.party(partyId)])
-      .then(([cats, party]) => { setCategories(cats.data.categories || []); setSelected(party.data.party?.item_category_ids || []); })
-      .catch(() => toast.error('Failed to load item categories'))
-      .finally(() => setLoading(false));
-  }, [open, partyId]);
-
-  const saveCategories = async () => {
-    setSaving(true);
-    try {
-      await identityAPI.setPartyCategories(partyId, selected);
-      toast.success('Item categories saved');
-      onSaved?.(selected);
-      onClose();
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
-    finally { setSaving(false); }
+    const saved = readReturn();
+    if (saved?.formKey !== formKey) return;
+    sessionStorage.removeItem(RETURN_KEY);
+    if (saved.photos) toast.warning(`${saved.photos} photo dobara lagaiye: Party Master jaane par woh hat gayi thi`);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return () => {
+    sessionStorage.setItem(RETURN_KEY, JSON.stringify({ formKey, label, partyId, draft, photos, back: location.pathname + location.search, at: Date.now() }));
+    navigate(`/settings/parties?edit=${partyId}`);
   };
-
-  return (
-    <ReportModal open={open} onClose={onClose} title="Item categories" subtitle={partyName} palette={PALETTE[0]} size="md" testId="party-category-dialog">
-      <div className="space-y-4">
-        <p className="text-sm text-slate-600">Yeh party jin categories ka maal ya kaam deti hai woh chuniye. Challan, bill aur expense mein sirf inhi categories ke items dikhenge.</p>
-        {loading ? <div className="flex justify-center py-6"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div>
-          : <CategoryChips categories={categories} value={selected} onChange={setSelected} testId="party-category-dialog-chips" />}
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="outline" onClick={onClose} data-testid="party-category-dialog-cancel">Cancel</Button>
-          <Button type="button" onClick={saveCategories} disabled={saving || loading} data-testid="party-category-dialog-save" className="bg-slate-900 text-white hover:bg-slate-800">
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save'}
-          </Button>
-        </div>
-      </div>
-    </ReportModal>
-  );
 };

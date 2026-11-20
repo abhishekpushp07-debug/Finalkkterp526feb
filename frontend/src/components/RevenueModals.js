@@ -17,10 +17,10 @@ const ReceiptRow = ({ row, columns, accent, onDrill }) => (
     {/* Top line: RA bill + Date + Net amount */}
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
       <div>
-        <p style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', margin: 0 }}>{row.ra_bill || row.receipt || row.description || '—'}</p>
-        <p style={{ fontSize: 9, color: '#94a3b8', margin: '2px 0 0' }}>{row.date || ''}{row.site ? ` · ${row.site}` : ''}</p>
+        <p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: 0 }}>{row.ra_bill || row.receipt || row.description || '—'}</p>
+        <p style={{ fontSize: 12, color: '#94a3b8', margin: '2px 0 0' }}>{row.date || ''}{row.site ? ` · ${row.site}` : ''}</p>
       </div>
-      <p style={{ fontSize: 14, fontWeight: 900, color: accent, margin: 0 }}>
+      <p style={{ fontSize: 16, fontWeight: 900, color: accent, margin: 0 }}>
         {fmt(row.gross || row.net || row.amount || 0)}
       </p>
     </div>
@@ -31,8 +31,8 @@ const ReceiptRow = ({ row, columns, accent, onDrill }) => (
           const val = row[col.key];
           return val ? (
             <div key={col.key} style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 6, background: '#f1f5f9' }}>
-              <span style={{ fontSize: 8, color: '#64748b', fontWeight: 600 }}>{col.label}:</span>
-              <span style={{ fontSize: 9, fontWeight: 800, color: '#dc2626' }}>{fmt(val)}</span>
+              <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>{col.label}:</span>
+              <span style={{ fontSize: 12, fontWeight: 800, color: '#dc2626' }}>{fmt(val)}</span>
             </div>
           ) : null;
         })}
@@ -54,20 +54,20 @@ const SiteReceiptGroup = ({ group, gi, columns, accent, expanded, toggle, onDril
         borderRadius: isOpen ? '10px 10px 0 0' : 10, padding: '10px 14px',
         display: 'flex', alignItems: 'center', gap: 10, cursor: hasRows ? 'pointer' : 'default'
       }}>
-        <div style={{ width: 28, height: 28, borderRadius: 8, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
+        <div style={{ width: 28, height: 28, borderRadius: 8, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: '#fff', flexShrink: 0 }}>
           {group.label?.charAt(0) || (gi + 1)}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ fontSize: 12, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
+          <p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
           <div style={{ display: 'flex', gap: 12, marginTop: 3, flexWrap: 'wrap' }}>
             {subEntries.map(([k, v]) => (
-              <span key={k} style={{ fontSize: 9, color: '#64748b' }}>{k}: <strong style={{ color: accent }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
+              <span key={k} style={{ fontSize: 12, color: '#64748b' }}>{k}: <strong style={{ color: accent }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
             ))}
           </div>
         </div>
         {group.status_label && <StatusTag label={group.status_label} />}
         {hasRows && (
-          <button style={{ fontSize: 9, fontWeight: 700, padding: '3px 10px', borderRadius: 14, border: `1px solid ${accent}`, background: isOpen ? accent : 'transparent', color: isOpen ? '#fff' : accent, cursor: 'pointer' }}>
+          <button style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 14, border: `1px solid ${accent}`, background: isOpen ? accent : 'transparent', color: isOpen ? '#fff' : accent, cursor: 'pointer' }}>
             {isOpen ? '▲ Hide' : `▼ ${group.rows.length} Entries`}
           </button>
         )}
@@ -93,7 +93,7 @@ export const RevenueGrossModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search RA bill / site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <SiteReceiptGroup key={gi} group={group} gi={gi} columns={h.columns} accent="#059669" expanded={h.expanded} toggle={h.toggle} onDrill={h.setDrill} />)}
@@ -118,16 +118,16 @@ export const RevenueRetentionModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search RA bill..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <SiteReceiptGroup key={gi} group={group} gi={gi} columns={h.columns} accent="#d97706" expanded={h.expanded} toggle={h.toggle} onDrill={h.setDrill} />)}
             <div style={{ borderRadius: 14, background: 'linear-gradient(135deg,#fffbeb,#fef3c7)', border: '2px solid #fde68a', padding: '14px 16px', marginTop: 12 }}>
-              <p style={{ fontSize: 10, fontWeight: 800, color: '#92400e', margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Retention Aging Overview</p>
+              <p style={{ fontSize: 13, fontWeight: 800, color: '#92400e', margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Retention Aging Overview</p>
               <div style={{ display: 'flex', gap: 16 }}>
                 {['RECENT', 'AGING', 'OVERDUE'].map(label => {
                   const count = h.filteredGroups.reduce((s, grp) => s + (grp.rows || []).filter(r => r.status === label).length, 0);
-                  return <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><StatusTag label={label} /><span style={{ fontSize: 12, fontWeight: 900, color: '#78350f' }}>{count}</span></div>;
+                  return <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><StatusTag label={label} /><span style={{ fontSize: 14, fontWeight: 900, color: '#78350f' }}>{count}</span></div>;
                 })}
               </div>
             </div>
@@ -151,13 +151,13 @@ export const RevenueNetModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <SiteReceiptGroup key={gi} group={group} gi={gi} columns={h.columns} accent="#059669" expanded={h.expanded} toggle={h.toggle} onDrill={h.setDrill} />)}
             <div style={{ borderRadius: 14, background: '#0f172a', padding: '14px 16px', border: '2px solid #1e293b', marginTop: 12 }}>
-              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 6px' }}>Formula</p>
-              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 11, color: '#34d399', margin: 0 }}>Net Receipt = Gross − TDS − GST − Retention − Other</p>
+              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 6px' }}>Formula</p>
+              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#34d399', margin: 0 }}>Net Receipt = Gross − TDS − GST − Retention − Other</p>
             </div>
           </>
         )}
@@ -183,13 +183,13 @@ export const RevenueDeductionModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <SiteReceiptGroup key={gi} group={group} gi={gi} columns={h.columns} accent="#2563eb" expanded={h.expanded} toggle={h.toggle} onDrill={h.setDrill} />)}
             <div style={{ borderRadius: 14, background: 'linear-gradient(135deg,#eff6ff,#dbeafe)', border: '2px solid #93c5fd', padding: '14px 16px', marginTop: 12 }}>
-              <p style={{ fontSize: 10, fontWeight: 800, color: '#1e40af', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Govt Deduction Note</p>
-              <p style={{ fontSize: 10, color: '#475569', margin: 0 }}>{label} deducted by government from gross receipts. Counted in "Other Cost to Company".</p>
+              <p style={{ fontSize: 13, fontWeight: 800, color: '#1e40af', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Govt Deduction Note</p>
+              <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>{label} deducted by government from gross receipts. Counted in "Other Cost to Company".</p>
             </div>
           </>
         )}

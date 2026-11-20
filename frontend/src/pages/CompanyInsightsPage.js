@@ -15,6 +15,8 @@ import {
   TotalDuesModal,
 } from '../components/KpiDrilldownModals';
 import { getDrilldownModal } from '../components/DrilldownRegistry';
+import { FileSpreadsheet, FileText } from 'lucide-react';
+import { ExportButtons, QuickRange, exportSummaryDetail } from '../components/reports/rangeExportKit';
 
 const API = '';
 
@@ -168,6 +170,30 @@ const TABS = [
 // KPI DETAIL MODAL — Rich drilldown matching Company Report quality
 // ══════════════════════════════════════════════════════════════════════════════
 
+// ── EXPORT: Summary = the KPI cards on screen; Detail = each card's breakdown lines ──
+const MERGED_GROUP = { Bills: 'Current Reports', Suppliers: 'Current Reports', Parties: 'Current Reports', Expense: 'Current Reports' };
+const TAB_OF_GROUP = Object.fromEntries(TABS.flatMap(tab => TAB_GROUPS[tab.key].map(g => [g, tab.label])));
+const screenGroup = kpi => MERGED_GROUP[kpi.group] || kpi.group || 'Other';
+const exportValue = kpi => (kpi.type === 'percent' && kpi.value != null ? `${Number(kpi.value).toFixed(1)}%` : kpi.value ?? '');
+const periodText = period => (period ? `${period.from} to ${period.to}` : '');
+const kpiDetailRows = kpi => [
+  ...(kpi.details?.extra_sections || []).flatMap(sec => (sec.rows || []).map(r => [kpi.no, kpi.label, sec.title, String(r.label ?? '').replace(/^= /, ''), r.value ?? ''])),
+  ...(kpi.details?.site_breakdown || []).map(s => [kpi.no, kpi.label, 'Site-wise', s.site, s.value ?? 0]),
+];
+const insightsExport = (kpis, period) => {
+  const shown = kpis.filter(k => TAB_OF_GROUP[screenGroup(k)]);
+  return {
+    filename: `company_insights_${period?.from}_to_${period?.to}`, title: 'Company Insights', period: periodText(period),
+    summary: { totals: [['KPIs', shown.length]], head: ['#', 'Tab', 'Group', 'KPI', 'Value'], rows: shown.map(k => [k.no, TAB_OF_GROUP[screenGroup(k)], screenGroup(k), k.label, exportValue(k)]) },
+    detail: { head: ['#', 'KPI', 'Section', 'Particular', 'Value'], rows: shown.flatMap(kpiDetailRows) },
+  };
+};
+const kpiExport = (kpi, period) => ({
+  filename: `kpi_${kpi.no}_${period?.from}_to_${period?.to}`, title: `KPI #${kpi.no} · ${kpi.label}`, period: periodText(period),
+  summary: { head: ['Particular', 'Value'], rows: [['KPI', kpi.label], ['Value', exportValue(kpi)], ['Group', kpi.group || ''], ['What is this', kpi.details?.note || ''], ['Formula', kpi.details?.formula || ''], ['Data source', kpi.details?.data_source || '']] },
+  detail: { head: ['Section', 'Particular', 'Value'], rows: kpiDetailRows(kpi).map(r => r.slice(2)) },
+});
+
 const fmtCurrency = (v) => {
   if (v === null || v === undefined) return '--';
   const n = Number(v);
@@ -185,7 +211,7 @@ const ModalSection = ({ icon, title, accent, shadow, children }) => (
   </div>
 );
 
-const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
+const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
   if (!kpi) return null;
   const t = GROUP_THEMES[kpi.group] || DEFAULT_THEME;
   const d = kpi.details || {};
@@ -206,7 +232,7 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
         <DialogPrimitive.Content data-testid="kpi-detail-modal" aria-describedby={undefined} style={{
           position: 'fixed', left: '50%', bottom: 0, zIndex: 10000,
           transform: 'translateX(-50%)',
-          width: 'min(520px, 100vw)', maxHeight: '90vh',
+          width: 'min(980px, 100vw)', maxHeight: '94vh',
           background: '#f8fafc', borderRadius: '24px 24px 0 0',
           overflow: 'hidden', display: 'flex', flexDirection: 'column',
           boxShadow: '0 -8px 48px rgba(0,0,0,0.18)',
@@ -222,12 +248,13 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
               <div style={{ flex: 1, paddingRight: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                  <span style={{ fontSize: 10, fontWeight: 800, color: t.accent, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{t.cat}</span>
-                  <span style={{ fontSize: 10, color: '#94a3b8', background: '#f1f5f9', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>#{kpi.no}</span>
+                  <span style={{ fontSize: 13, fontWeight: 800, color: t.accent, textTransform: 'uppercase', letterSpacing: '0.12em' }}>{t.cat}</span>
+                  <span style={{ fontSize: 13, color: '#94a3b8', background: '#f1f5f9', padding: '1px 7px', borderRadius: 20, fontWeight: 700 }}>#{kpi.no}</span>
                 </div>
-                <DialogPrimitive.Title style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 900, color: '#0f172a', lineHeight: 1.3 }}>{kpi.label}</DialogPrimitive.Title>
+                <DialogPrimitive.Title style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 900, color: '#0f172a', lineHeight: 1.3 }}>{kpi.label}</DialogPrimitive.Title>
                 <p data-testid="kpi-modal-value" style={{ fontSize: 22, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
               </div>
+              <div style={{ marginRight: 8 }}><ExportButtons testId="kpi-modal-export" onExport={format => exportSummaryDetail(format, kpiExport(kpi, period))} /></div>
               <DialogPrimitive.Close asChild>
                 <button data-testid="kpi-modal-close-x" style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round"/></svg>
@@ -244,14 +271,14 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
             {/* What is this? */}
             {d.note && (
               <ModalSection icon="&#128161;" title="What is this?" accent={t.accent} shadow={t.shadow}>
-                <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.6, margin: 0 }}>{d.note}</p>
+                <p style={{ fontSize: 15, color: '#475569', lineHeight: 1.6, margin: 0 }}>{d.note}</p>
               </ModalSection>
             )}
 
             {/* Formula */}
             {d.formula && (
               <ModalSection icon="&#129518;" title="Formula" accent={t.accent} shadow={t.shadow}>
-                <div style={{ fontFamily: '"SF Mono","Fira Code","Consolas",monospace', fontSize: 12, color: t.accent, background: `rgba(${t.shadow},0.06)`, padding: '10px 12px', borderRadius: 8, lineHeight: 1.7 }}>
+                <div style={{ fontFamily: '"SF Mono","Fira Code","Consolas",monospace', fontSize: 14, color: t.accent, background: `rgba(${t.shadow},0.06)`, padding: '10px 12px', borderRadius: 8, lineHeight: 1.7 }}>
                   {d.formula}
                 </div>
               </ModalSection>
@@ -262,7 +289,7 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
               <ModalSection icon="&#128451;" title="Data Source" accent={t.accent} shadow={t.shadow}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><ellipse cx="7" cy="4" rx="5" ry="2.5" stroke={t.accent} strokeWidth="1.2" fill="none"/><path d="M2 4v3c0 1.38 2.24 2.5 5 2.5s5-1.12 5-2.5V4" stroke={t.accent} strokeWidth="1.2" fill="none"/><path d="M2 7v3c0 1.38 2.24 2.5 5 2.5s5-1.12 5-2.5V7" stroke={t.accent} strokeWidth="1.2" fill="none"/></svg>
-                  <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>{d.data_source}</p>
+                  <p style={{ fontSize: 15, color: '#475569', margin: 0 }}>{d.data_source}</p>
                 </div>
               </ModalSection>
             )}
@@ -287,8 +314,8 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
                         borderTop: isTotal ? `1px solid rgba(${t.shadow},0.15)` : 'none',
                         marginTop: isTotal ? 6 : 0,
                       }}>
-                        <p style={{ fontSize: 12, color: isTotal ? '#0f172a' : '#64748b', fontWeight: isTotal ? 800 : 500, margin: 0 }}>{row.label?.replace(/^= /, '')}</p>
-                        <p style={{ fontSize: 13, fontWeight: 800, color: isTotal ? t.accent : rColor, margin: 0, fontVariantNumeric: 'tabular-nums' }}>{rVal}</p>
+                        <p style={{ fontSize: 14, color: isTotal ? '#0f172a' : '#64748b', fontWeight: isTotal ? 800 : 500, margin: 0 }}>{row.label?.replace(/^= /, '')}</p>
+                        <p style={{ fontSize: 15, fontWeight: 800, color: isTotal ? t.accent : rColor, margin: 0, fontVariantNumeric: 'tabular-nums' }}>{rVal}</p>
                       </div>
                     );
                   })}
@@ -307,10 +334,10 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
                     return (
                       <div key={si}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                          <p style={{ fontSize: 12, fontWeight: 700, color: '#374151', margin: 0 }}>{s.site}</p>
+                          <p style={{ fontSize: 14, fontWeight: 700, color: '#374151', margin: 0 }}>{s.site}</p>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ fontSize: 10, color: '#94a3b8', fontWeight: 600 }}>{pct}%</span>
-                            <p style={{ fontSize: 13, fontWeight: 900, color: sColor, margin: 0, fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(s.value || 0)}</p>
+                            <span style={{ fontSize: 13, color: '#94a3b8', fontWeight: 600 }}>{pct}%</span>
+                            <p style={{ fontSize: 15, fontWeight: 900, color: sColor, margin: 0, fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(s.value || 0)}</p>
                           </div>
                         </div>
                         <div style={{ height: 5, borderRadius: 3, background: '#f1f5f9', overflow: 'hidden' }}>
@@ -321,8 +348,8 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
                   })}
                   {/* Grand Total */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', borderRadius: 8, background: `rgba(${t.shadow},0.08)`, marginTop: 8, borderTop: `1px solid rgba(${t.shadow},0.15)` }}>
-                    <p style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Total</p>
-                    <p style={{ fontSize: 13, fontWeight: 900, color: t.accent, margin: 0, fontVariantNumeric: 'tabular-nums' }}>
+                    <p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Total</p>
+                    <p style={{ fontSize: 15, fontWeight: 900, color: t.accent, margin: 0, fontVariantNumeric: 'tabular-nums' }}>
                       {fmtCurrency(d.site_breakdown.reduce((a, b) => a + (b.value || 0), 0))}
                     </p>
                   </div>
@@ -333,8 +360,8 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose }) => {
             {/* Filters Applied */}
             <ModalSection icon="&#128270;" title="Filters Applied" accent={t.accent} shadow={t.shadow}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {['All Active Sites', 'Current FY Period', 'Excl: Site-Transfer Bills'].map((tag, ti) => (
-                  <span key={ti} style={{ fontSize: 10, padding: '3px 9px', borderRadius: 20, background: `rgba(${t.shadow},0.10)`, color: t.accent, fontWeight: 700 }}>{tag}</span>
+                {['All Active Sites', period ? `${period.from} → ${period.to}` : 'Current FY Period', 'Excl: Site-Transfer Bills'].map((tag, ti) => (
+                  <span key={ti} style={{ fontSize: 13, padding: '3px 9px', borderRadius: 20, background: `rgba(${t.shadow},0.10)`, color: t.accent, fontWeight: 700 }}>{tag}</span>
                 ))}
               </div>
             </ModalSection>
@@ -361,22 +388,44 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
   const [selectedKpi, setSelectedKpi] = useState(null);
   const [specialModal, setSpecialModal] = useState(null); // { type, kpi }
 
+  // Empty range = the period the page has always opened with (decided by the server).
+  const [range, setRange] = useState({ from: '', to: '' });
+  const custom = Boolean(range.from && range.to);
+  const badRange = custom && range.from > range.to;
+  const shownFrom = range.from || period?.from || '';
+  const shownTo = range.to || period?.to || '';
+
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (!token) { setLoading(false); setError('Not authenticated'); return; }
+    if (!token) { setLoading(false); setError('Not authenticated'); return undefined; }
+    if (badRange) return undefined;
+    let live = true;
     setLoading(true);
     setError(null);
     axios.get(`${API}/api/simple-reports/company/detailed-analysis`, {
       headers: { Authorization: `Bearer ${token}` },
+      params: custom ? { date_from: range.from, date_to: range.to } : {},
     }).then(res => {
+      if (!live) return;
       setKpis(res.data.kpis || []);
       setPeriod(res.data.period || null);
     }).catch(err => {
+      if (!live) return;
+      setKpis([]);
       setError(err.response?.status === 403
         ? 'Company Insights needs company-wide access. Please use the site reports for your sites.'
         : (err.response?.data?.detail || 'Failed to load insights'));
-    }).finally(() => setLoading(false));
-  }, []);
+    }).finally(() => live && setLoading(false));
+    return () => { live = false; };
+  }, [range.from, range.to]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const rangeLook = {
+    on: { background: tk.chipActiveBg, color: tk.chipActiveText, borderColor: tk.chipActiveBg },
+    off: { background: tk.chipBg, color: tk.textSoft, borderColor: tk.border },
+  };
+  const dateLabel = { display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700, color: tk.muted, letterSpacing: '0.08em', textTransform: 'uppercase' };
+  const dateInput = { fontFamily: FONT_SANS, fontSize: 13, fontWeight: 600, padding: '7px 10px', borderRadius: 12, border: `1px solid ${tk.border}`, background: tk.inset, color: tk.text, colorScheme: tk.colorScheme, outline: 'none' };
+  const pillButton = { display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, border: `1px solid ${tk.border}`, background: tk.chipBg, color: tk.text, fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, cursor: 'pointer' };
 
   // Group KPIs by their group field, then merge Bills+Suppliers+Parties+Expense → "Current Reports"
   const groupedKpis = useCallback(() => {
@@ -438,6 +487,28 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
             {onToggleMode && <ModeToggle mode={mode} onToggle={onToggleMode} tk={tk} />}
           </div>
         </header>
+
+        {/* PERIOD + EXPORT */}
+        {!(error && !custom) && (
+          <div data-testid="insights-filter-bar" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 20, background: tk.surface, border: `1px solid ${tk.border}` }}>
+            <QuickRange from={shownFrom} to={shownTo} onRange={(from, to) => setRange({ from, to })} look={rangeLook} testId="insights-quick-range" />
+            <label style={dateLabel}>From
+              <input type="date" data-testid="insights-date-from" value={shownFrom} onChange={e => setRange({ from: e.target.value, to: shownTo })} style={dateInput} />
+            </label>
+            <label style={dateLabel}>To
+              <input type="date" data-testid="insights-date-to" value={shownTo} onChange={e => setRange({ from: shownFrom, to: e.target.value })} style={dateInput} />
+            </label>
+            {(range.from || range.to) && <button type="button" data-testid="insights-range-reset" onClick={() => setRange({ from: '', to: '' })} className="sp-press" style={{ ...pillButton, color: tk.textSoft }}>Default period</button>}
+            <span style={{ flex: 1 }} />
+            {[['excel', 'Excel', FileSpreadsheet], ['pdf', 'PDF', FileText]].map(([format, label, Icon]) => (
+              <button key={format} type="button" disabled={loading || !kpis.length} data-testid={`insights-export-${format}`} onClick={() => exportSummaryDetail(format, insightsExport(kpis, period))}
+                className="sp-press" style={{ ...pillButton, opacity: loading || !kpis.length ? 0.5 : 1 }}>
+                <Icon size={14} />{label}
+              </button>
+            ))}
+          </div>
+        )}
+        {badRange && <p data-testid="insights-range-error" style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#F2A93B' }}>From taarikh, To taarikh se pehle honi chahiye.</p>}
 
         {/* TABS */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} data-testid="insights-tabs">
@@ -508,6 +579,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
       <KpiDetailModal
         kpi={selectedKpi}
         isOpen={!!selectedKpi}
+        period={period}
         onClose={() => setSelectedKpi(null)}
       />
 
@@ -532,7 +604,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
         <ExpenseAggregateModal kpi={specialModal.kpi} onClose={() => setSpecialModal(null)} />
       )}
       {specialModal?.type === 'total_party_dues' && (
-        <TotalDuesModal onClose={() => setSpecialModal(null)} period={period} />
+        <TotalDuesModal kpi={specialModal.kpi} onClose={() => setSpecialModal(null)} period={period} />
       )}
       {specialModal?.type === 'dedicated' && (() => {
         const DedicatedModal = getDrilldownModal(specialModal.kpi?.drilldown_type);

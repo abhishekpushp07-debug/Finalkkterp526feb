@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { partyAPI, partyTypeAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
-import { Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search, MapPin, Zap, HardHat } from 'lucide-react';
+import { Plus, Users, Building2, Truck, UserCog, Landmark, Edit, Search, MapPin, Zap, HardHat, ArrowLeft } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
@@ -12,14 +13,36 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
-import { useItemCategories, CategoryChips, CategoryNames } from '../components/masters/ItemIdentity';
+import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn } from '../components/masters/ItemIdentity';
 
 const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
 const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
 
+const formOf = (party) => ({
+  party_type: party.party_type,
+  name: party.name || '',
+  code: party.code || '',
+  phone: party.phone || '',
+  email: party.email || '',
+  address: party.address || '',
+  gstin: party.gstin || '',
+  pan: party.pan || '',
+  bank_name: party.bank_name || '',
+  bank_account_no: party.bank_account_no || '',
+  bank_ifsc: party.bank_ifsc || '',
+  opening_balance: party.opening_balance || 0,
+  opening_balance_type: party.opening_balance_type || 'cr',
+  assigned_site_id: party.assigned_site_id || null,
+  item_category_ids: party.item_category_ids || [],
+});
+
 const PartiesPage = () => {
   const { hasPermission } = useAuth();
   const { sites } = useSite();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const editId = params.get('edit');
+  const [returnTo, setReturnTo] = useState(null);
   const [parties, setParties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -65,6 +88,21 @@ const PartiesPage = () => {
       if (types.length > 0 && !activeTab) setActiveTab(types[0].code);
     }).catch(() => toast.error('Failed to load party types'));
   }, []);
+
+  // ?edit=<party id> ("Category jodo" on an entry form) opens that party's form here.
+  useEffect(() => {
+    if (!editId || !partyTypes.length) return;
+    setParams({}, { replace: true });
+    if (!hasPermission('master_party')) return;
+    identityAPI.party(editId).then(res => {
+      const party = res.data.party;
+      setActiveTab(party.party_type);
+      setEditParty(party);
+      setFormData(formOf(party));
+      setShowDialog(true);
+      setReturnTo(pendingEntryReturn(party.id));
+    }).catch(() => toast.error('Party nahi mili'));
+  }, [editId, partyTypes.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Debounce search — reset cursor on search/tab change
   useEffect(() => {
@@ -135,8 +173,10 @@ const PartiesPage = () => {
     e.preventDefault();
     try {
       if (editParty) {
-        await partyAPI.updateParty(editParty.id, { ...formData, party_type: activeTab });
+        if (returnTo && !formData.item_category_ids.length) { toast.error('Kam se kam ek item category chuniye'); return; }
+        await partyAPI.updateParty(editParty.id, { ...formData, party_type: editParty.party_type });
         toast.success('Party updated successfully!');
+        if (returnTo) { navigate(returnTo.back); return; }
       } else {
         await partyAPI.createParty({ ...formData, party_type: activeTab });
         toast.success('Party created successfully!');
@@ -155,23 +195,7 @@ const PartiesPage = () => {
 
   const openEditDialog = (party) => {
     setEditParty(party);
-    setFormData({
-      party_type: party.party_type,
-      name: party.name || '',
-      code: party.code || '',
-      phone: party.phone || '',
-      email: party.email || '',
-      address: party.address || '',
-      gstin: party.gstin || '',
-      pan: party.pan || '',
-      bank_name: party.bank_name || '',
-      bank_account_no: party.bank_account_no || '',
-      bank_ifsc: party.bank_ifsc || '',
-      opening_balance: party.opening_balance || 0,
-      opening_balance_type: party.opening_balance_type || 'cr',
-      assigned_site_id: party.assigned_site_id || null,
-      item_category_ids: party.item_category_ids || [],
-    });
+    setFormData(formOf(party));
     setShowDialog(true);
   };
 
@@ -239,6 +263,15 @@ const PartiesPage = () => {
           )}
         </div>
       </FloatCard>
+
+      {returnTo && (
+        <div role="status" data-testid="party-return-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3">
+          <p className="text-sm font-medium text-amber-950">Aap {returnTo.label} entry se aaye hain. Is party mein item category jod kar Update dabaiye: entry wahin se khul jayegi jahan chhodi thi.</p>
+          <Button type="button" variant="outline" size="sm" onClick={() => navigate(returnTo.back)} data-testid="party-return-to-entry" className="rounded-full border-amber-500 bg-white text-amber-900 hover:bg-amber-100">
+            <ArrowLeft className="mr-1.5 h-4 w-4" />{returnTo.label} entry par wapas
+          </Button>
+        </div>
+      )}
 
       {/* Party Type Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -367,8 +400,9 @@ const PartiesPage = () => {
                   data-testid="party-name"
                 />
               </div>
-              <div className="col-span-2 space-y-2">
+              <div className={`col-span-2 space-y-2 ${returnTo ? 'rounded-xl border border-amber-300 bg-amber-50 p-3' : ''}`} data-testid="party-item-categories-field">
                 <Label>Item categories</Label>
+                {returnTo && <p className="text-xs font-semibold text-amber-900" data-testid="party-categories-return-hint">Yahan category chuniye, phir neeche Update dabaiye. Aap seedha {returnTo.label} entry par laut jayenge.</p>}
                 <p className="text-xs text-slate-500">Yeh party kin categories ka maal ya kaam deti hai? Challan aur bill mein sirf inhi ke items dikhenge.</p>
                 <CategoryChips categories={itemCategories} value={formData.item_category_ids} onChange={(ids) => setFormData({ ...formData, item_category_ids: ids })} testId="party-item-categories" />
               </div>

@@ -22,12 +22,12 @@ const ProfitGroupCard = ({ group, gi, columns, gradient, onRowClick }) => {
     <div data-testid={`drilldown-group-${gi}`} style={{ borderRadius: 14, background: bgGrad, border: `2px solid ${borderColor}`, borderLeft: `5px solid ${color}`, padding: '14px', marginBottom: 10, boxShadow: `0 4px 12px ${color}08` }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 8, background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 900, color: '#fff' }}>{gi + 1}</div>
+          <div style={{ width: 28, height: 28, borderRadius: 8, background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: '#fff' }}>{gi + 1}</div>
           <div>
-            <p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
+            <p style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
             <div style={{ display: 'flex', gap: 10, marginTop: 3 }}>
               {subEntries.map(([k, v]) => (
-                <span key={k} style={{ fontSize: 9, color: '#64748b' }}>{k}: <strong style={{ color }}>{v}</strong></span>
+                <span key={k} style={{ fontSize: 12, color: '#64748b' }}>{k}: <strong style={{ color }}>{v}</strong></span>
               ))}
             </div>
           </div>
@@ -37,8 +37,8 @@ const ProfitGroupCard = ({ group, gi, columns, gradient, onRowClick }) => {
       {/* Margin progress bar */}
       <div style={{ marginBottom: 8 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-          <span style={{ fontSize: 9, fontWeight: 700, color: '#64748b' }}>Margin</span>
-          <span style={{ fontSize: 11, fontWeight: 900, color }}>{margin}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>Margin</span>
+          <span style={{ fontSize: 13, fontWeight: 900, color }}>{margin}</span>
         </div>
         <div style={{ height: 6, borderRadius: 3, background: `${color}15`, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: `${Math.min(100, Math.abs(marginVal))}%`, borderRadius: 3, background: color, transition: 'width 0.7s' }} />
@@ -49,8 +49,8 @@ const ProfitGroupCard = ({ group, gi, columns, gradient, onRowClick }) => {
         <div key={ri} onClick={() => onRowClick?.(row)} style={{ display: 'grid', gridTemplateColumns: columns.map(c => c.width || '1fr').join(' '), gap: 4, padding: '8px 4px', cursor: 'pointer', background: 'rgba(255,255,255,0.7)', borderRadius: 8, border: `1px solid ${borderColor}` }}>
           {columns.map((col, ci) => (
             <div key={ci} style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: 8, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.label}</p>
-              <p style={{ fontSize: 10, fontWeight: 800, color: col.key === 'gp' || col.key === 'margin' ? color : '#475569', margin: 0 }}>
+              <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.label}</p>
+              <p style={{ fontSize: 13, fontWeight: 800, color: col.key === 'gp' || col.key === 'margin' ? color : '#475569', margin: 0 }}>
                 {col.type === 'currency' && typeof row[col.key] === 'number' ? fmt(row[col.key]) : String(row[col.key] ?? '')}
               </p>
             </div>
@@ -73,14 +73,14 @@ export const ProfitGrossModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <ProfitGroupCard key={gi} group={group} gi={gi} columns={h.columns} gradient={g} onRowClick={h.setDrill} />)}
             <div style={{ borderRadius: 14, background: '#0f172a', padding: '14px 16px', border: '2px solid #1e293b', marginTop: 4 }}>
-              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 4px' }}>P&L Formula</p>
-              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 11, color: '#fde68a', margin: '0 0 8px' }}>Gross Profit = Effective Revenue − Bills − Non-Supplier Payments</p>
-              <p style={{ fontFamily: 'monospace', fontSize: 10, color: 'rgba(255,255,255,0.4)', margin: 0 }}>Effective Revenue = Gross Receipt − Retention</p>
+              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 4px' }}>P&L Formula</p>
+              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#fde68a', margin: '0 0 8px' }}>Gross Profit = Effective Revenue − Bills − Non-Supplier Payments</p>
+              <p style={{ fontFamily: 'monospace', fontSize: 13, color: 'rgba(255,255,255,0.4)', margin: 0 }}>Effective Revenue = Gross Receipt − Retention</p>
             </div>
           </>
         )}
@@ -102,7 +102,7 @@ export const ProfitGrossPctModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <ProfitGroupCard key={gi} group={group} gi={gi} columns={h.columns} gradient={g} onRowClick={h.setDrill} />)}
@@ -127,13 +127,13 @@ export const ProfitNetModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <ProfitGroupCard key={gi} group={group} gi={gi} columns={h.columns} gradient={g} onRowClick={h.setDrill} />)}
             <div style={{ borderRadius: 14, background: '#0f172a', padding: '14px 16px', border: '2px solid #1e293b', marginTop: 4 }}>
-              <p style={{ fontSize: 9, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 4px' }}>Net P&L Formula</p>
-              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 11, color: '#fde68a', margin: 0 }}>Net Profit = Effective Revenue − Total Expense (All Tiers)</p>
+              <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 4px' }}>Net P&L Formula</p>
+              <p style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#fde68a', margin: 0 }}>Net Profit = Effective Revenue − Total Expense (All Tiers)</p>
             </div>
           </>
         )}
@@ -155,7 +155,7 @@ export const ProfitNetPctModal = ({ kpi, onClose, token, period }) => {
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search site..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '10px 14px' }}>
+      <div className="dd-scroll dd-body">
         {h.loading ? <LoadingState gradient={g} /> : h.filteredGroups.length === 0 ? <EmptyState /> : (
           <>
             {h.filteredGroups.map((group, gi) => <ProfitGroupCard key={gi} group={group} gi={gi} columns={h.columns} gradient={g} onRowClick={h.setDrill} />)}

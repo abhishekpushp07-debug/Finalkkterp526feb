@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 import { SmartPartySelector } from '../components/SmartSelectors';
-import { usePartyIdentity, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
+import { usePartyIdentity, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 
 const ExpenseFormPage = () => {
   const { id } = useParams();
@@ -25,13 +25,15 @@ const ExpenseFormPage = () => {
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
   const [banks, setBanks] = useState([]);
-  const [attachOpen, setAttachOpen] = useState(false);
   const [savedCategory, setSavedCategory] = useState('');
-  const [formData, setFormData] = useState({
+  const draftKey = `expense:${id || 'new'}`;
+  const [draft] = useState(() => entryDraft(draftKey));
+  const [formData, setFormData] = useState(draft || {
     expense_date: new Date().toISOString().split('T')[0], site_id: '', category: '',
     description: '', party_id: '', party_name: '', bank_account_id: '', is_cash: true, amount: 0, remarks: ''
   });
   const identity = usePartyIdentity(formData.party_id);
+  const jodo = useCategoryJodo({ formKey: draftKey, label: 'Expense', partyId: formData.party_id, draft: formData });
   // An old expense saved without a party opens as it was saved; every new one starts from the party.
   const legacy = isEdit && !formData.party_id;
   const blocked = Boolean(formData.party_id) && !identity.loading && !identity.categories.length;
@@ -48,7 +50,7 @@ const ExpenseFormPage = () => {
       const res = await expenseAPI.getExpense(id);
       const e = res.data.expense;
       setSavedCategory(e.category || '');
-      setFormData({
+      if (!draft) setFormData({
         expense_date: e.expense_date || '', site_id: e.site_id || '', category: e.category || '',
         description: e.description || '', party_id: e.party_id || '', party_name: e.party_name || '',
         bank_account_id: e.bank_account_id || '', is_cash: e.is_cash !== false,
@@ -111,7 +113,7 @@ const ExpenseFormPage = () => {
             </div>
             {identity.loading && <div className="md:col-span-2 flex justify-center py-4" data-testid="expense-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
             {!legacy && !formData.party_id && <p className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="expense-choose-party-first">Pehle party chuniye. Uski categories yahan dikhengi.</p>}
-            {blocked && <div className="md:col-span-2"><PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={() => setAttachOpen(true)} testId="expense-party-identity-notice" /></div>}
+            {blocked && <div className="md:col-span-2"><PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={jodo} testId="expense-party-identity-notice" /></div>}
             {ready && <>
               <div className="space-y-2"><Label>Category *</Label>
                 <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}><SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select category" /></SelectTrigger>
@@ -142,8 +144,6 @@ const ExpenseFormPage = () => {
 
         <div className="glass-card p-6"><Label>Remarks</Label><Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Notes..." rows={3} className="mt-2" data-testid="expense-remarks" /></div>
         </>}
-
-        <PartyCategoryDialog open={attachOpen} partyId={formData.party_id} partyName={formData.party_name} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         <div className="flex items-center justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/expenses')} data-testid="cancel-expense-btn">Cancel</Button>

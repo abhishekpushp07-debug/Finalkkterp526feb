@@ -24,7 +24,7 @@ import { SmartItemSelector, SmartPartySelector, SmartSupplierSelector, SmartVehi
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
-import { usePartyIdentity, blocksEntry, PartyIdentityNotice, PartyCategoryDialog } from '../components/masters/ItemIdentity';
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 
 const API = `/api/masters`;
 
@@ -37,7 +37,7 @@ const ChallanFormPage = () => {
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
   
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => (!isEdit && entryDraft('challan')) || {
     challan_date: new Date().toISOString().split('T')[0],
     site_id: selectedSite?.id || '',
     party_id: '',
@@ -60,8 +60,8 @@ const ChallanFormPage = () => {
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null);
   const [challanPartyTypes, setChallanPartyTypes] = useState([]);
-  const [attachOpen, setAttachOpen] = useState(false);
   const identity = usePartyIdentity(formData.party_id, 'material');
+  const jodo = useCategoryJodo({ formKey: 'challan', label: 'Challan', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
   const canAttach = hasPermission('masters.party.edit');
   const blocked = !isEdit && blocksEntry(identity.reason);
   const showLines = isEdit || (Boolean(formData.party_id) && !identity.loading && !blocked);
@@ -414,7 +414,7 @@ const ChallanFormPage = () => {
 
           {!isEdit && !formData.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="challan-choose-party-first">Pehle party chuniye. Uski categories ke items yahan dikhenge.</p>}
           {!isEdit && identity.loading && <div className="flex justify-center py-8" data-testid="challan-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
-          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={() => setAttachOpen(true)} onOpenItems={() => navigate('/settings/items')} testId="challan-party-identity-notice" />}
+          {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={jodo} onOpenItems={() => navigate('/settings/items')} testId="challan-party-identity-notice" />}
           {showLines && <>
           <div className="space-y-4">
             {formData.line_items.map((line, index) => (
@@ -433,7 +433,7 @@ const ChallanFormPage = () => {
                       kind="material"
                       requireParty
                       refreshKey={identity.version}
-                      onNeedCategories={canAttach ? () => setAttachOpen(true) : undefined}
+                      onNeedCategories={canAttach ? jodo : undefined}
                       placeholder={formData.party_id ? 'Item chuniye...' : 'Pehle party chuniye'}
                       testId={`line-item-${index}`}
                     />
@@ -574,8 +574,6 @@ const ChallanFormPage = () => {
           </div>
           </>}
         </div>
-
-        <PartyCategoryDialog open={attachOpen} partyId={formData.party_id} partyName={formData.party_name} onClose={() => setAttachOpen(false)} onSaved={identity.refresh} />
 
         {/* Pre-submit Attachments */}
         <PreSubmitAttachments files={queuedFiles} setFiles={setQueuedFiles} siteId={formData.site_id} />
