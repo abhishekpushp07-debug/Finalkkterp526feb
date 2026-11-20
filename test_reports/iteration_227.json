@@ -1,0 +1,60 @@
+{
+  "summary": "Iteration 227: tested Employee Tracking (API + UI for owner, Meera, JO owner), heartbeat capping, RED ALERT banner, Budget page (Monthly Special Exp column, Provide Budget dialog, Range tab, Special Expense CRUD + rules), the Special Expense KPIs in Company Insights and the Aggregate modal with its Excel export, a Category Jodo check on Challan, GRN and Daily Kharch, the old-record red line on Bill and Challan edit, the #30/#31/#36 export buttons, and horizontal overflow at 390 and 1920. Backend: 15/15 pytest pass. Almost every frontend flow works as briefed. New HIGH bug: on cards #30, #31 and #36 the popup numbers do not match the card numbers. The card and the popup read different collections.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "kpi_drilldown finance_fd / finance_bg / material_rates (routers/kpi_drilldown.py:421,445,507)", "issue": "Card and popup disagree for FU1750. Card #30 says 'Active Fixed Deposits (1 FDs) = Rs100' but its popup says TOTAL FD VALUE Rs0 and ACTIVE FDS 0. Card #31 says 'Active Bank Guarantees (1 BGs) = Rs60' but its popup says Rs0 and 0. Card #36 says 'Material Recent Rates (1 items)' but its popup says 0 unique items. Root cause: the KPI in reports_simple.py:989-997 reads db.fd_master (status 'ACTIVE', principal_amount) and db.bg_master (bg_amount). The drilldowns read the legacy db.fixed_deposits and db.bank_guarantees (status 'active', amount), and those have no FU1750 rows. #36 probably has the same kind of source mismatch (drilldown reads db.material_rates).", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/employee-tracking/heartbeat", "issue": "The cap does a read and then a separate update, so it is not atomic. Two tabs that send in the same instant both read the same last_beat_ts and can both be counted in full. A conditional update on last_beat_ts, or findOneAndUpdate, would close this."},
+      {"endpoint": "useActivityTracker.js send()", "issue": "pending is cleared before the fetch runs. If the network fails, that minute is lost and is not retried. Also, up to 3 idle minutes are counted before the idle check stops the clock."},
+      {"endpoint": "GET /api/employee-tracking/summary", "issue": "The owner's own checking decisions (FU1750 verification_audit is done only by the owner) never appear anywhere, because owners are left out of the summary. 'Har checking dekhiye' could not be reached in the UI because no non-owner in FU1750 or JO2026 has any checks. GET /checks was only checked for its 403 for Meera."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Monthly budget table vs the 'never inside total' rule", "issue": "On manual heads the special amount shows twice in the same row: in Till Yesterday/Today (chip 'SPECIAL') and again in the Special Exp. column (Agreement: Rs888 and Rs888). It is also added into the 'Till Yesterday' and 'Planning Row Total' tiles (Rs1,188 = 150 + 888 + 150). The Range tab and Insights keep it separate as briefed. The monthly view should be made consistent, or the owner should confirm the design.", "affected_selectors": ["budget-special-<id>", "budget-total-special"]}
+    ],
+    "design_issues": [
+      {"screen": "Employee Tracking / Budget / Special Expense", "issues": ["Date fields are native <input type=date> browser pickers, not the shadcn calendar", "The owner's RED ALERT banner lists the first 3 names by sort order (all 0m absentees) and then 'aur 5'. The 'short' employee (Meera 1h30m) is hidden in 'aur 5'. Consider listing short employees first.", "Monthly budget table: 'Budget Left' and 'Status' columns show the same number"]},
+      {"screen": "Provide Budget dialog (390px)", "issues": ["Head names are cut off ('Bank Guarant...', 'Fixed Deposit ...')", "The floating chat FAB covers the dialog footer area"]}
+    ]
+  },
+  "passed_flows": [
+    "Meera /employee-tracking: title 'Mera Samay', tracking-me-view only, sidebar 'Mera Samay', 19 Nov status 'short' with data-alert=true and 1h 30m, 18 Nov 'ok' 8h 20m, today 'live'. Only GET /me is called.",
+    "Meera banner: '19 Nov 2026 ko aapka kaam ka samay 1h 30m raha. Yeh 7 ghante se kam hai.' The open button goes to /employee-tracking. Dismiss hides it for the session.",
+    "Meera /budget shows page-access-denied. As Meera, GET /summary and /checks return 403 and GET /api/budget/special-expenses and POST return 403.",
+    "JO owner: banner shows '8 employee 7 ghante se kam...'. Team view works: tiles, Meera card, day rows and red attribute, search narrows the cards, the only-alerts toggle, all 6 period presets give correct dates, From>To shows tracking-range-error, Excel export has 2 sheets (Summary + Detail), PDF downloads.",
+    "FU1750 owner: title 'Employee Tracking', team view only, GET /me returns tracked=false, the owner heartbeat counts 0.",
+    "Heartbeat: real browser posted {screens:[{screen:'/bills',seconds:60}]} after about 60s of activity. API: two quick 60s beats were counted 60 and then 2. Seconds above 600 give 422.",
+    "Provide Budget: dialog opens with month, search filters to 'Interest', the total updates live, save sends PUT /bulk and gets 200 with updated_rows 1, the toast shows and the table shows Rs4,321. 'Pichhle mahine jaisa' (copy last month) works. API checked with Create->GET.",
+    "Special Expense: head list shows only the 7 manual heads, date max=today. Add, Edit (PUT, '1x badla', history in DB), Remove and confirm (soft delete, status removed) all work. Totals and by-head chips update. PDF and Excel download. Future date gives 400, Daily Kharch head gives 400, site-scoped viewer gives 403.",
+    "Range tab: separate amber 'SPECIAL EXPENSE (ALAG)' column. Agreement row: auto 0, special 888, kul 888. Totals row and tiles correct. Excel Detail sheet has a 'Special Expense (alag)' column.",
+    "Insights: #45 'Special Expense (Budget, alag se)' = Rs888 and #46 'Total Expense with Special Expense' = Rs1,42,759.26 = #42 + 888. The aggregate modal total is unchanged at Rs1,41,871.26 with MATCHES TOTAL, the special block is separate, and the Excel Detail sheet's last column is 'Special Expense (alag)'.",
+    "#30/#31/#36 drilldown-modal now has export-pdf-btn and export-excel-btn (the HIGH item from iter_226 is fixed).",
+    "Category Jodo: the notice and attach button show on Challan, GRN and Daily Kharch for 'T1 No Category Supplier'. GRN supplier selection now works. Full GRN round trip: attach, parties page with return hint, pick T1 Iron, Update, automatically back to /inventory/grn/new with the typed date restored and item lines shown.",
+    "Old-record mismatch: party T1 Rakesh Traders temporarily set to only Electricals. Bill and Challan edit both show data-outside with a red ring, line-outside-0 text, the *-outside-lines-alert, and submit disabled. Party restored.",
+    "No horizontal overflow at 390x844 or 1920x800 on /employee-tracking (expanded card and day) or /budget (all 3 tabs and the Provide dialog)."
+  ],
+  "test_report_links": ["/app/backend/tests/test_tracking_budget_iter227.py", "/app/test_reports/pytest/iter227.xml"],
+  "action_items": [
+    "HIGH: Make drilldowns finance_fd, finance_bg and material_rates read the same collections and status values as KPIs #30, #31 and #36 (fd_master/bg_master, status 'ACTIVE', principal_amount/bg_amount). Right now each card says 1 and its popup says 0.",
+    "Decide whether the monthly Budget table should also keep Special Expense out of Till Yesterday/Today and the Planning Row Total. Right now it shows twice in the row and is added into the tiles.",
+    "Make the heartbeat cap atomic, using a conditional update on last_beat_ts.",
+    "Optional: in the owner banner, list short (non-zero) employees first; replace native date inputs with the shadcn calendar; stop head names being cut off in the mobile Provide Budget dialog."
+  ],
+  "critical_code_review_comments": [
+    "kpi_drilldown.py: _drilldown_finance_fd and _drilldown_finance_bg read the legacy fixed_deposits/bank_guarantees with status 'active', while reports_simple.py reads fd_master/bg_master with status 'ACTIVE'. Their numbers disagree.",
+    "employee_tracking.heartbeat: the read-modify-write of last_beat_ts is not atomic.",
+    "employee_tracking.tracked_rows: tracking start is the earliest row of the whole company. One stray or test row for any employee on an older date turns every other employee 'absent' from that date. After my 18 Nov test rows, the JO owner saw 15 alert days.",
+    "useActivityTracker: pending is cleared before fetch success, so failed beats are lost.",
+    "special_expenses.special_buckets uses month_end = 'YYYY-MM-31' string bounds. This works for comparing strings but is fragile."
+  ],
+  "updated_files": ["/app/backend/tests/test_tracking_budget_iter227.py"],
+  "success_rate": {"backend": "100% (15/15 pytest)", "frontend": "~95% (all briefed flows pass; one HIGH card vs popup data mismatch on #30/#31/#36, plus a spec question on the monthly budget table)"},
+  "seed_data_creation": "Temporary only, all removed. Meera employee_day_time rows for 18 Nov (30000s) and 19 Nov (5400s), plus today's heartbeat rows, deleted: employee_day_time and employee_screen_time are now 0. FU1750 special_expenses TEST-ITER227 hard-deleted (collection now 0). monthly_budgets Agreement and Interest Nov-2026 budget_amount restored to 0, and every 'Provide Budget' budget_audit row deleted. Party T1 Rakesh Traders item_category_ids restored to [Iron, Electricals] and its updated_at reset. Party T1 No Category Supplier item_category_ids restored to []; its updated_at changed to 12:42 and its original value was unknown. Six audit_logs rows from these party PATCH/updates were left in place (normal audit trail) and need a manual decision.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /tmp-style token caching: log in once per actor (about 9s rate limit) and set localStorage 'token'. The Insights shell is at /dashboard?insights=1. Cards are insight-card-<no>: #42 aggregate, #45/#46 special, #30/#31/#36 on tab-finance_reports. Tracking UI tests need employee_day_time rows inserted into Mongo (JO2026 company 9743828b-..., Meera e3171495-...), deleted afterwards; the pytest fixture does this and cleans up. 'Har checking dekhiye' only shows when a non-owner has checks > 0, which no current data has. The Challan form needs party-type set to 'Supplier' before party-select.",
+  "rca of the issue": "#30/#31/#36 mismatch: the KPI and the drilldown use different data sources. reports_simple.py reads fd_master/bg_master (status ACTIVE); kpi_drilldown.py reads fixed_deposits/bank_guarantees (status active). FU1750 has 1 FD and 1 BG only in the *_master collections, so the popups render empty groups even though they now have the export bar. Fix: point the drilldowns at the same collections and field names (principal_amount, bg_amount, maturity/expiry fields) as the KPI."
+}

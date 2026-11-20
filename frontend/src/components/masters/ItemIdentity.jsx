@@ -77,15 +77,24 @@ export const CategoryNames = ({ ids = [], categories, testId }) => {
 
 const EMPTY = { key: '', reason: null, itemIds: null, categories: [], loading: false };
 
+// Fired after an item, party or unit is added from a picker ("Naya jodo"); open forms re-read what they depend on.
+export const MASTERS_CHANGED = 'sitepe:masters-changed';
+
 // What a party may be billed for: its categories and their items (kind = material | service | both).
 export const usePartyIdentity = (partyId, kind) => {
   const [state, setState] = useState(EMPTY);
   const [version, setVersion] = useState(0);
   const key = partyId ? `${partyId}:${kind || ''}` : '';
   useEffect(() => {
+    const bump = () => setVersion(v => v + 1);
+    window.addEventListener(MASTERS_CHANGED, bump);
+    return () => window.removeEventListener(MASTERS_CHANGED, bump);
+  }, []);
+  useEffect(() => {
     if (!partyId) { setState(EMPTY); return undefined; }
     let live = true;
-    setState(s => ({ ...s, loading: true }));
+    // Re-reading the same party keeps its lines on screen; only a new party waits for its answer.
+    setState(s => ({ ...s, loading: s.key !== key }));
     identityAPI.partyItems(partyId, kind).then(res => {
       if (!live) return;
       const items = res.data.items || [];

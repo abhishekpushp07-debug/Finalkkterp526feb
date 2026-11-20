@@ -6,7 +6,11 @@ const IDLE_MS = 3 * 60 * 1000; // owner rule: 3 minutes without a click, key, sc
 const SEND_MS = 60 * 1000;
 const EVENTS = ['mousedown', 'keydown', 'wheel', 'touchstart', 'mousemove', 'scroll'];
 
+const merge = (into, from) => { Object.entries(from).forEach(([path, s]) => { into[path] = (into[path] || 0) + s; }); };
+
 // Counts only working seconds of the open, visible tab, per screen, and reports them once a minute.
+// Seconds after the last action wait aside: they count once the person acts again, and are dropped
+// when the pause reaches 3 minutes (a 3-minute pause is not work, from its first second).
 export const useActivityTracker = (enabled) => {
   const { pathname } = useLocation();
   const screen = useRef(pathname);
@@ -17,28 +21,42 @@ export const useActivityTracker = (enabled) => {
     let lastActive = Date.now();
     let lastTick = Date.now();
     let pending = {};
-    const active = () => { lastActive = Date.now(); };
+    let waiting = {};
+    const active = () => {
+      lastActive = Date.now();
+      merge(pending, waiting);
+      waiting = {};
+    };
     const tick = () => {
       const now = Date.now();
       const gap = now - lastTick;
       lastTick = now;
       // A long gap means the computer slept or the tab was frozen: that time is not work.
-      if (document.visibilityState !== 'visible' || now - lastActive > IDLE_MS || gap > 5000) return;
-      pending[screen.current] = (pending[screen.current] || 0) + gap / 1000;
+      if (document.visibilityState !== 'visible' || gap > 5000) return;
+      if (now - lastActive > IDLE_MS) { waiting = {}; return; }
+      waiting[screen.current] = (waiting[screen.current] || 0) + gap / 1000;
     };
     const send = () => {
-      const screens = Object.entries(pending).filter(([, seconds]) => seconds >= 1)
+      const batch = pending;
+      const screens = Object.entries(batch).filter(([, seconds]) => seconds >= 1)
         .map(([path, seconds]) => ({ screen: path, seconds: Math.min(600, Math.round(seconds)) }));
       const token = localStorage.getItem('token');
       if (!screens.length || !token) return;
       pending = {};
+      // A minute that could not reach the server is kept and goes with the next report.
+      const keep = () => merge(pending, batch);
       fetch(`${BACKEND_URL}/api/employee-tracking/heartbeat`, {
         method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ screens }),
-      }).catch(() => {});
+      }).then(res => { if (res.status >= 500 || res.status === 429) keep(); }).catch(keep);
     };
-    const leaving = () => { if (document.visibilityState === 'hidden') { tick(); send(); } };
+    const leaving = () => {
+      if (document.visibilityState !== 'hidden') return;
+      tick();
+      if (Date.now() - lastActive <= IDLE_MS) { merge(pending, waiting); waiting = {}; }
+      send();
+    };
     EVENTS.forEach(name => window.addEventListener(name, active, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', leaving);
     window.addEventListener('pagehide', send);

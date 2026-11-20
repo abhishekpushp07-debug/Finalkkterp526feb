@@ -91,3 +91,9 @@
 
 ## 2026-11-19 — Backups, Monthly Lender Statements, Site Card Trace (UI live)
 - Frontend built for the three parked features (see PRD section of same date). Iteration 221 + self-verified fixes: lender preview mobile overflow (grid min-w-0), backup comparison as a responsive grid, sidebar backup item admin-only, styled access-denied, no_backup / first_run health states, site_live banner for site-scoped users, IST timestamps, "Sep" month label.
+
+## 2026-11-20
+- Category Jodo verified on Bill/Challan/GRN/Daily Kharch/Wallet; old-record red line + save block.
+- Employee Tracking page, heartbeat hook, red alert banner (7h, not Sunday, 3-min idle rule).
+- Budget: Provide Budget dialog, Date range report, Special Expense register; Special Expense separate column in monthly/range/Insights/Aggregate export.
+- Drilldowns #30/#31/#36 now read the same sources as their cards.

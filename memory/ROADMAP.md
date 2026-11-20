@@ -1,6 +1,6 @@
 # SitePe: Roadmap / prioritised backlog
 
-Updated 2026-11-19. Owner language: Hinglish. Owner does not test himself: reviewer + testing agent after every step.
+Updated 2026-11-20. DONE 2026-11-20: Category Jodo on all entry forms, Employee Tracking (page + red alert), Budget Provide Budget + Special Expense separate column (see PRD checkpoint 2026-11-20). Owner language: Hinglish. Owner does not test himself: reviewer + testing agent after every step.
 
 ## NOW: Phase 1 (owner: "far more important"). PLAN ONLY so far, no code written
 Full plan, findings and owner decisions: `/app/plan/PHASE1_MASTERS_REPORTS_PLAN.md`. Wait for the owner's "start" before coding.
@@ -44,3 +44,9 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 ## Standing notes
 - Nothing is deployed to live unless the owner asks.
 - 2000-user capacity not certified. Attachment storage / off-server backups status as recorded in PRD.md.
+
+## Next (after 2026-11-20)
+- P1: Report export/date audit (Part B1) for remaining reports not yet covered.
+- P1: P2 entries fully inside Checking (tracking 'kisne kya check kiya' then includes P2).
+- P2: "PC" site-wise for individuals (owner to explain). Budget already has a head "PC" (Special Expense).
+- P2: Native date pickers -> shadcn calendar on Tracking/Budget (cosmetic).

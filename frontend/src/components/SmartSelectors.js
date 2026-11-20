@@ -5,6 +5,7 @@ import { Button } from './ui/button';
 import axios from '../services/managedAxios';
 import { cn } from '../lib/utils';
 import { reasonText } from './masters/ItemIdentity';
+import { AddNewOption, QuickAddItemDialog, QuickAddPartyDialog, QuickAddUnitDialog } from './masters/QuickAddMaster';
 
 const API = `/api/masters`;
 
@@ -27,6 +28,7 @@ export const SmartItemSelector = ({
   refreshKey = 0,      // bump to reload after the party's categories change
   onNeedCategories,    // optional: one-tap "attach categories to this party"
   initialLabel = '',   // Used when value is pre-set (edit mode) but item not in search results
+  allowCreate = true,  // "Naya item jodo" from the list (stock-out forms switch it off)
   placeholder = "Search items...",
   disabled = false,
   testId,
@@ -40,22 +42,14 @@ export const SmartItemSelector = ({
   const [loading, setLoading] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [reason, setReason] = useState(null);
+  const [partyCats, setPartyCats] = useState(null);
+  const [adding, setAdding] = useState(null);
   const inputRef = useRef(null);
   const dropdownRef = useRef(null);
 
-  // Load selected item details
-  useEffect(() => {
-    if (!value && selectedItem) setSelectedItem(null);
-    if (value && !selectedItem) {
-      // Try to find from already loaded items
-      const found = items.find(i => i.id === value);
-      if (found) setSelectedItem(found);
-      // else: will use initialLabel as fallback display (see render below)
-    }
-  }, [value, items, selectedItem]);
-
-  // Synthetic display item — uses initialLabel in edit mode when real item not loaded yet
-  const displayItem = selectedItem || (value && initialLabel ? { id: value, name: initialLabel } : null);
+  // What is shown always follows value: a cleared or replaced value never leaves the old name behind.
+  const displayItem = (selectedItem?.id === value ? selectedItem : null) || items.find(i => i.id === value)
+    || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   // Search items
   const searchItems = useCallback(async (query) => {
@@ -76,6 +70,7 @@ export const SmartItemSelector = ({
       const res = await axios.get(`${API}/smart/items`, { params });
       const rows = res.data.items || [];
       setItems(rows);
+      setPartyCats(res.data.party_categories || null);
       setReason(res.data.reason || (supplierId && !query && !rows.length ? 'no_items_in_categories' : null));
     } catch (err) {
       console.error('Failed to search items:', err);
@@ -124,6 +119,18 @@ export const SmartItemSelector = ({
     if (onItemSelect) onItemSelect(null);
   };
 
+  const canAdd = allowCreate && !disabled && !(requireParty && !supplierId) && (!reason || reason === 'no_items_in_categories');
+  const openAdd = () => { setAdding(search.trim()); setOpen(false); };
+  // The new item comes back with its category units and last rate, exactly like a picked one.
+  const handleCreated = async (created) => {
+    const params = { search: created.name, limit: 20 };
+    if (supplierId) params.supplier_id = supplierId;
+    if (siteId) params.site_id = siteId;
+    if (kind) params.kind = kind;
+    const res = await axios.get(`${API}/smart/items`, { params }).catch(() => null);
+    handleSelect((res?.data.items || []).find(i => i.id === created.id) || created);
+  };
+
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
       <div 
@@ -158,7 +165,7 @@ export const SmartItemSelector = ({
       </div>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
+        <div className="absolute z-50 mt-1 w-full min-w-[240px] bg-white border rounded-lg shadow-lg overflow-hidden">
           <div className="p-2 border-b">
             <Input
               ref={inputRef}
@@ -177,7 +184,7 @@ export const SmartItemSelector = ({
               </div>
             ) : items.length === 0 ? (
               <div className="px-4 py-6 text-center text-sm text-slate-500" data-testid={`${tid}-empty`}>
-                {reason ? <p className="font-medium text-amber-800">{reasonText(reason)}</p> : <p>{search ? 'No items found' : 'No items yet'}</p>}
+                {reason ? <p className="font-medium text-amber-800">{reasonText(reason)}</p> : <p>{search ? `"${search.trim()}" naam ka koi item nahi mila` : 'Abhi koi item nahi'}</p>}
                 {onNeedCategories && reason && !['choose_party', 'no_items_in_categories'].includes(reason) && (
                   <Button type="button" size="sm" className="mt-3 bg-amber-600 text-white hover:bg-amber-700" data-testid={`${tid}-attach-categories`} onClick={onNeedCategories}>Category jodo</Button>
                 )}
@@ -218,7 +225,12 @@ export const SmartItemSelector = ({
               ))
             )}
           </div>
+          {canAdd && !loading && <AddNewOption label="Naya item jodo" query={search.trim()} permission="masters.item.create" onClick={openAdd} testId={`${tid}-add-new`} />}
         </div>
+      )}
+      {adding !== null && (
+        <QuickAddItemDialog initialName={adding} kind={kind} categories={supplierId ? partyCats || [] : null} onlyCategoryId={categoryId}
+          onClose={() => setAdding(null)} onCreated={handleCreated} testId={`${tid}-quick-add`} />
       )}
     </div>
   );
@@ -241,6 +253,7 @@ export const SmartSupplierSelector = ({
   placeholder = "Search suppliers...",
   disabled = false,
   flagNoCategories = false, // entry forms: mark suppliers that have no item category yet
+  allowCreate = true,        // "Naya supplier jodo" from the list
   testId,
   className
 }) => {
@@ -251,10 +264,12 @@ export const SmartSupplierSelector = ({
   const [suppliers, setSuppliers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
+  const [adding, setAdding] = useState(null);
   const dropdownRef = useRef(null);
 
-  // Synthetic display supplier — uses initialLabel in edit mode
-  const displaySupplier = selectedSupplier || (value && initialLabel ? { id: value, name: initialLabel } : null);
+  // What is shown always follows value (a supplier without categories included): never a stale or empty name.
+  const displaySupplier = (selectedSupplier?.id === value ? selectedSupplier : null) || suppliers.find(s => s.id === value)
+    || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   // Search suppliers
   const searchSuppliers = useCallback(async (query) => {
@@ -298,6 +313,7 @@ export const SmartSupplierSelector = ({
     setOpen(false);
     setSearch('');
   };
+  const openAdd = () => { setAdding(search.trim()); setOpen(false); };
 
   const handleClear = (e) => {
     e.stopPropagation();
@@ -309,7 +325,8 @@ export const SmartSupplierSelector = ({
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
       <div 
-        data-testid={tid} role="combobox" aria-expanded={open}
+        data-testid={tid} role="combobox" aria-expanded={open} aria-disabled={disabled} tabIndex={disabled ? -1 : 0}
+        onKeyDown={e => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(true); } }}
         className={cn(
           "flex items-center border rounded-md px-3 py-2 cursor-pointer",
           open ? "ring-2 ring-sky-500 border-sky-500" : "border-slate-200 hover:border-slate-300",
@@ -339,7 +356,7 @@ export const SmartSupplierSelector = ({
       </div>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
+        <div className="absolute z-50 mt-1 w-full min-w-[240px] bg-white border rounded-lg shadow-lg overflow-hidden">
           <div className="p-2 border-b">
             <Input
               data-testid={`${tid}-search`} value={search}
@@ -355,8 +372,8 @@ export const SmartSupplierSelector = ({
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : suppliers.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-sm" data-testid={`${tid}-empty`}>
-                {search ? 'No suppliers found' : 'Parties Master mein abhi koi supplier nahi'}
+              <div className="text-center py-6 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
+                {search ? `"${search.trim()}" naam ka koi supplier nahi mila` : 'Parties Master mein abhi koi supplier nahi'}
               </div>
             ) : (
               suppliers.map(supplier => (
@@ -385,7 +402,12 @@ export const SmartSupplierSelector = ({
               ))
             )}
           </div>
+          {allowCreate && !loading && <AddNewOption label="Naya supplier jodo" query={search.trim()} permission="masters.party.create" onClick={openAdd} testId={`${tid}-add-new`} />}
         </div>
+      )}
+      {adding !== null && (
+        <QuickAddPartyDialog initialName={adding} partyType="supplier" lockType needCategories={flagNoCategories}
+          onClose={() => setAdding(null)} onCreated={handleSelect} testId={`${tid}-quick-add`} />
       )}
     </div>
   );
@@ -404,6 +426,7 @@ export const SmartPartySelector = ({
   placeholder = "Search parties...",
   disabled = false,
   flagNoCategories = false, // entry forms: mark parties that have no item category yet
+  allowCreate = true,        // "Naya party jodo" from the list
   testId,
   className
 }) => {
@@ -414,10 +437,12 @@ export const SmartPartySelector = ({
   const [parties, setParties] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedParty, setSelectedParty] = useState(null);
+  const [adding, setAdding] = useState(null);
   const dropdownRef = useRef(null);
 
-  // Synthetic display party — uses initialLabel in edit mode
-  const displayParty = selectedParty || (value && initialLabel ? { id: value, name: initialLabel } : null);
+  // What is shown always follows value: a cleared or replaced value never leaves the old name behind.
+  const displayParty = (selectedParty?.id === value ? selectedParty : null) || parties.find(p => p.id === value)
+    || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
   const searchParties = useCallback(async (query) => {
     setLoading(true);
@@ -460,6 +485,7 @@ export const SmartPartySelector = ({
     setOpen(false);
     setSearch('');
   };
+  const openAdd = () => { setAdding(search.trim()); setOpen(false); };
 
   const handleClear = (e) => {
     e.stopPropagation();
@@ -471,7 +497,8 @@ export const SmartPartySelector = ({
   return (
     <div className={cn("relative", className)} ref={dropdownRef}>
       <div
-        data-testid={tid} role="combobox" aria-expanded={open}
+        data-testid={tid} role="combobox" aria-expanded={open} aria-disabled={disabled} tabIndex={disabled ? -1 : 0}
+        onKeyDown={e => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(true); } }}
         className={cn(
           "flex items-center border rounded-md px-3 py-2 cursor-pointer",
           open ? "ring-2 ring-sky-500 border-sky-500" : "border-slate-200 hover:border-slate-300",
@@ -498,7 +525,7 @@ export const SmartPartySelector = ({
       </div>
 
       {open && (
-        <div className="absolute z-50 mt-1 w-full bg-white border rounded-lg shadow-lg max-h-80 overflow-hidden">
+        <div className="absolute z-50 mt-1 w-full min-w-[240px] bg-white border rounded-lg shadow-lg overflow-hidden">
           <div className="p-2 border-b">
             <Input
               data-testid={`${tid}-search`} value={search}
@@ -514,8 +541,8 @@ export const SmartPartySelector = ({
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : parties.length === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-sm" data-testid={`${tid}-empty`}>
-                {search ? 'No parties found' : 'Parties Master mein abhi koi party nahi'}
+              <div className="text-center py-6 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
+                {search ? `"${search.trim()}" naam ki koi party nahi mili` : 'Parties Master mein abhi koi party nahi'}
               </div>
             ) : (
               parties.map(party => (
@@ -544,7 +571,12 @@ export const SmartPartySelector = ({
               ))
             )}
           </div>
+          {allowCreate && !loading && <AddNewOption label={`Naya ${partyType ? partyType.replace(/_/g, ' ') : 'party'} jodo`} query={search.trim()} permission="masters.party.create" onClick={openAdd} testId={`${tid}-add-new`} />}
         </div>
+      )}
+      {adding !== null && (
+        <QuickAddPartyDialog initialName={adding} partyType={partyType} lockType={Boolean(partyType)} needCategories={flagNoCategories}
+          onClose={() => setAdding(null)} onCreated={handleSelect} testId={`${tid}-quick-add`} />
       )}
     </div>
   );
@@ -704,7 +736,7 @@ export const SmartVehicleSelector = ({
 };
 
 // One searchable list for every unit picker: it opens at once, typing narrows it.
-const UnitDropdown = ({ value, onChange, options, placeholder, emptyText, disabled, testId, className }) => {
+const UnitDropdown = ({ value, onChange, options, placeholder, emptyText, disabled, testId, className, onAdd }) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const ref = useRef(null);
@@ -716,6 +748,7 @@ const UnitDropdown = ({ value, onChange, options, placeholder, emptyText, disabl
   const query = search.trim().toLowerCase();
   const shown = options.filter(o => !query || o.value.toLowerCase().includes(query) || o.label.toLowerCase().includes(query));
   const pick = (unit) => { onChange(unit); setOpen(false); setSearch(''); };
+  const add = () => { onAdd(search.trim()); setOpen(false); setSearch(''); };
   return (
     <div className={cn("relative", className)} ref={ref}>
       <button
@@ -759,6 +792,7 @@ const UnitDropdown = ({ value, onChange, options, placeholder, emptyText, disabl
               </div>
             ))}
           </div>
+          {onAdd && <AddNewOption label="Naya unit jodo" query={search.trim()} permission="masters.unit.create" onClick={add} testId={`${testId}-add-new`} />}
         </div>
       )}
     </div>
@@ -774,6 +808,7 @@ export const SmartUnitSelector = ({
   onChange, 
   itemId,
   strict = false,   // entry forms: only the units of the item's category, never the whole list
+  allowCreate = true,  // "Naya unit jodo": it joins the item's category and comes back chosen
   disabled = false,
   testId,
   className
@@ -783,16 +818,21 @@ export const SmartUnitSelector = ({
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(false);
   const [bound, setBound] = useState(false);
+  const [categoryId, setCategoryId] = useState(null);
+  const [reload, setReload] = useState(0);
+  const [adding, setAdding] = useState(null);
 
   useEffect(() => {
     const loadUnits = async () => {
       setLoading(true);
       try {
         setBound(false);
+        setCategoryId(null);
         if (itemId) {
           // Units of the item's category
           const res = await axios.get(`${API}/smart/units-for-item/${itemId}`);
           const itemUnits = res.data.units || [];
+          setCategoryId(res.data.category_id || null);
           if (strict && res.data.source === 'category') {
             setUnits(itemUnits);
             setBound(true);
@@ -829,7 +869,9 @@ export const SmartUnitSelector = ({
     
     loadUnits();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemId]);
+  }, [itemId, reload]);
+
+  const handleCreated = async (unit) => { onChange(unit.symbol); setReload(n => n + 1); };
 
   if (loading) {
     return <div data-testid={`${tid}-loading`} className="h-10 flex items-center"><Loader2 className="w-4 h-4 animate-spin" /></div>;
@@ -842,8 +884,14 @@ export const SmartUnitSelector = ({
     label: `${unit.name}${unit.base_unit_symbol ? ` · 1 = ${unit.conversion_factor} ${unit.base_unit_symbol}` : ''}${unit.is_primary ? ' ★' : ''}`,
   }));
   return (
-    <UnitDropdown value={value} onChange={onChange} options={withSaved(options, value)} placeholder={none || 'Select unit'}
-      emptyText={none || 'Koi unit nahi'} disabled={disabled || noItem} testId={tid} className={className} />
+    <>
+      <UnitDropdown value={value} onChange={onChange} options={withSaved(options, value)} placeholder={none || 'Select unit'}
+        emptyText={none || 'Koi unit nahi'} disabled={disabled || noItem} testId={tid} className={className}
+        onAdd={allowCreate && !disabled && !noItem ? setAdding : undefined} />
+      {adding !== null && (
+        <QuickAddUnitDialog initialName={adding} categoryId={categoryId} onClose={() => setAdding(null)} onCreated={handleCreated} testId={`${tid}-quick-add`} />
+      )}
+    </>
   );
 };
 

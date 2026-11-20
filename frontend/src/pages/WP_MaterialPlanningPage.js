@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../services/api';
-import { ArrowLeft, Loader2, Save, Calculator, Target, Search, RefreshCw, Plus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, Calculator, Target, RefreshCw, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -9,96 +9,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
 const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
-
-// Reusable ItemPicker — searchable dropdown from ERP Item Master
-const ItemPicker = ({ value, onSelect, placeholder = "Search item..." }) => {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [selectedLabel, setSelectedLabel] = useState('');
-
-  const search = useCallback(async (q) => {
-    setLoading(true);
-    try {
-      const params = { limit: 30 };
-      if (q) params.search = q;
-      const r = await api.get('/api/masters/smart/items', { params });
-      setItems(r.data?.items || []);
-    } catch { setItems([]); }
-    finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => {
-    if (open) search(query);
-  }, [open]);
-
-  useEffect(() => {
-    const t = setTimeout(() => { if (open) search(query); }, 300);
-    return () => clearTimeout(t);
-  }, [query]);
-
-  useEffect(() => {
-    if (value && !selectedLabel) {
-      // Resolve label
-      api.get(`/api/masters/smart/items?search=${value}&limit=5`).then(r => {
-        const found = (r.data?.items || []).find(i => i.id === value);
-        if (found) setSelectedLabel(`${found.name} (${found.unit || 'nos'})`);
-      }).catch(() => {});
-    }
-  }, [value]);
-
-  const handleSelect = (item) => {
-    onSelect(item);
-    setSelectedLabel(`${item.name} (${item.unit || 'nos'})`);
-    setOpen(false);
-    setQuery('');
-  };
-
-  return (
-    <div className="relative">
-      <button type="button" onClick={() => setOpen(!open)}
-        className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring text-left">
-        <span className={`truncate ${value ? 'text-slate-800' : 'text-muted-foreground'}`}>
-          {value ? selectedLabel || value : placeholder}
-        </span>
-        <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-2" />
-      </button>
-      {open && (
-        <div className="absolute z-[9999] mt-1 w-full min-w-[200px] rounded-md border bg-white shadow-lg"
-          style={{zIndex: 9999}}>
-          <div className="p-2 border-b">
-            <div className="relative">
-              <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <input type="text" className="w-full h-7 pl-7 pr-2 text-xs border rounded-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                placeholder="Type to search..." value={query} onChange={e => setQuery(e.target.value)}
-                autoFocus onKeyDown={e => e.key === 'Escape' && setOpen(false)} />
-            </div>
-          </div>
-          <div className="max-h-[200px] overflow-y-auto p-1">
-            {loading ? <div className="py-3 text-center"><Loader2 className="h-4 w-4 animate-spin mx-auto" /></div>
-            : items.length === 0 ? <div className="py-3 text-center text-xs text-muted-foreground">No items found</div>
-            : items.map(item => (
-              <button key={item.id} type="button"
-                className="w-full text-left px-2 py-1.5 rounded-sm text-sm hover:bg-accent flex items-center justify-between"
-                onClick={() => handleSelect(item)}>
-                <span className="truncate">{item.name}</span>
-                <span className="text-xs text-muted-foreground ml-2 shrink-0">{item.unit || 'nos'}</span>
-              </button>
-            ))}
-          </div>
-          <div className="border-t p-1">
-            <button type="button" className="w-full text-xs text-muted-foreground py-1 hover:text-destructive" onClick={() => setOpen(false)}>Close</button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
 
 const WP_MaterialPlanningPage = () => {
   const { siteId } = useParams();
@@ -109,7 +23,7 @@ const WP_MaterialPlanningPage = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
-  const [newItem, setNewItem] = useState({ item_id: '', item_name: '', uom: 'nos', expected_qty: 0, expected_rate: 0, target_qty: 0, target_rate: 0 });
+  const [newItem, setNewItem] = useState({ item_id: '', item_name: '', uom: '', expected_qty: 0, expected_rate: 0, target_qty: 0, target_rate: 0 });
 
   useEffect(() => {
     api.get(`/api/work-programme/stages?site_id=${siteId}`).then(r => setStages(r.data.stages || [])).catch(() => {});
@@ -128,7 +42,8 @@ const WP_MaterialPlanningPage = () => {
   useEffect(() => { if (stageId) loadMaterials(); }, [stageId, loadMaterials]);
 
   const handleAddMaterial = async () => {
-    if (!newItem.item_id) { toast.error('Select an item from dropdown'); return; }
+    if (!newItem.item_id) { toast.error('Item chuniye'); return; }
+    if (!newItem.uom) { toast.error('Unit chuniye'); return; }
     try {
       await api.post(`/api/work-programme/stages/${stageId}/materials`, {
         item_id: newItem.item_id, item_name: newItem.item_name, uom: newItem.uom,
@@ -137,7 +52,7 @@ const WP_MaterialPlanningPage = () => {
       });
       toast.success('Material added');
       setShowAdd(false);
-      setNewItem({ item_id: '', item_name: '', uom: 'nos', expected_qty: 0, expected_rate: 0, target_qty: 0, target_rate: 0 });
+      setNewItem({ item_id: '', item_name: '', uom: '', expected_qty: 0, expected_rate: 0, target_qty: 0, target_rate: 0 });
       loadMaterials();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to add'); }
   };
@@ -171,8 +86,10 @@ const WP_MaterialPlanningPage = () => {
   };
 
   const handleItemSelect = (item) => {
+    if (!item) { setNewItem(prev => ({ ...prev, item_id: '', item_name: '', uom: '' })); return; }
+    const symbols = (item.valid_units || []).map(u => u.symbol);
     setNewItem(prev => ({
-      ...prev, item_id: item.id, item_name: item.name, uom: item.unit || 'nos',
+      ...prev, item_id: item.id, item_name: item.name, uom: symbols.includes(item.unit) ? item.unit : symbols.length === 1 ? symbols[0] : '',
     }));
     // Auto-fetch rate
     api.get(`/api/work-programme/helpers/latest-rate?item_id=${item.id}&site_id=${siteId}`).then(r => {
@@ -277,13 +194,13 @@ const WP_MaterialPlanningPage = () => {
           <div className="space-y-4">
             <div>
               <label className="text-sm font-medium">Item (search database)</label>
-              <ItemPicker value={newItem.item_id} onSelect={handleItemSelect} placeholder="Search item from database..." />
-              {newItem.item_id && <p className="text-xs text-emerald-600 mt-1">Selected: {newItem.item_name} ({newItem.uom})</p>}
-              {!newItem.item_id && <p className="text-xs text-slate-400 mt-1">Must select from dropdown — no free text</p>}
+              <SmartItemSelector value={newItem.item_id} initialLabel={newItem.item_name} kind="material" placeholder="Item khojiye ya naya jodiye..." testId="wp-material-item"
+                onChange={id => setNewItem(prev => ({ ...prev, item_id: id || '' }))} onItemSelect={handleItemSelect} />
+              {!newItem.item_id && <p className="text-xs text-slate-400 mt-1">Sirf Items Master se: list mein na mile toh wahin se naya jodiye</p>}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="text-xs text-slate-500">UOM (auto)</label>
-                <Input value={newItem.uom} readOnly className="bg-slate-50" /></div>
+              <div><label className="text-xs text-slate-500">UOM</label>
+                <SmartUnitSelector value={newItem.uom} onChange={uom => setNewItem(prev => ({ ...prev, uom }))} itemId={newItem.item_id} strict testId="wp-material-unit" /></div>
             </div>
             <div className="border-t pt-3">
               <p className="text-xs font-medium text-blue-700 mb-2">Expected</p>

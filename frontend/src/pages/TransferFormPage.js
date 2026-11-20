@@ -137,6 +137,8 @@ const TransferFormPage = () => {
                     <Label>Item *</Label>
                     <SmartItemSelector
                       value={line.item_id}
+                      initialLabel={line.item_name}
+                      allowCreate={false}
                       onChange={(id) => handleLineChange(i, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       siteId={form.from_site_id}

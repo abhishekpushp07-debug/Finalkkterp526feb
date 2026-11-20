@@ -15,6 +15,7 @@ import { Check, ChevronsUpDown, Search } from 'lucide-react';
  *   className?: string
  *   searchable?: boolean (default true)
  *   maxDisplay?: number (max chips before "+N more", default 2)
+ *   onSearch?: async (query) => [{value,label}] — typing searches the whole master list on the server
  *   data-testid?: string
  */
 export const MultiSelectDropdown = ({
@@ -26,10 +27,15 @@ export const MultiSelectDropdown = ({
   className = '',
   searchable = true,
   maxDisplay = 2,
+  onSearch,
   'data-testid': testId,
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [remote, setRemote] = useState(null);
+  const [searching, setSearching] = useState(false);
+  const labels = useRef(new Map());
+  options.forEach(o => labels.current.set(o.value, o.label));
   const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
   const triggerRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -84,9 +90,23 @@ export const MultiSelectDropdown = ({
     };
   }, [open]);
 
-  const filtered = query
+  // Server search: the first page of the list shows at once, typing finds anything in the master.
+  useEffect(() => {
+    const q = query.trim();
+    if (!onSearch || !open || !q) { setRemote(null); setSearching(false); return undefined; }
+    let live = true;
+    setSearching(true);
+    const t = setTimeout(() => {
+      onSearch(q).then(rows => { if (!live) return; rows.forEach(o => labels.current.set(o.value, o.label)); setRemote(rows); })
+        .catch(() => live && setRemote([])).finally(() => live && setSearching(false));
+    }, 250);
+    return () => { live = false; clearTimeout(t); };
+  }, [query, open, onSearch]);
+
+  const chosenElsewhere = selected.filter(v => !options.some(o => o.value === v)).map(v => ({ value: v, label: labels.current.get(v) || v }));
+  const filtered = remote ?? (query
     ? options.filter(o => o.label.toLowerCase().includes(query.toLowerCase()))
-    : options;
+    : [...chosenElsewhere, ...options]);
 
   const allSelected = selected.length === 0;
   const isSelected = (val) => selected.includes(val);
@@ -100,9 +120,9 @@ export const MultiSelectDropdown = ({
 
   const displayText = () => {
     if (allSelected) return allLabel;
-    const labels = selected.map(v => options.find(o => o.value === v)?.label || v);
-    if (labels.length <= maxDisplay) return labels.join(', ');
-    return `${labels.slice(0, maxDisplay).join(', ')} +${labels.length - maxDisplay} more`;
+    const names = selected.map(v => labels.current.get(v) || v);
+    if (names.length <= maxDisplay) return names.join(', ');
+    return `${names.slice(0, maxDisplay).join(', ')} +${names.length - maxDisplay} more`;
   };
 
   const dropdown = open ? (
@@ -128,7 +148,8 @@ export const MultiSelectDropdown = ({
             <input
               type="text"
               style={{ width: '100%', height: 28, paddingLeft: 26, paddingRight: 8, fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 6, outline: 'none', boxSizing: 'border-box', background: '#f8fafc' }}
-              placeholder="Search..."
+              placeholder={onSearch ? 'Naam likhkar khojiye...' : 'Search...'}
+              data-testid={testId ? `${testId}-search` : undefined}
               value={query}
               onChange={e => setQuery(e.target.value)}
               autoFocus
@@ -169,6 +190,7 @@ export const MultiSelectDropdown = ({
             <button
               key={opt.value}
               type="button"
+              data-testid={testId ? `${testId}-option-${opt.value}` : undefined}
               onClick={() => toggleValue(opt.value)}
               style={{
                 width: '100%', textAlign: 'left', padding: '6px 8px',
@@ -193,8 +215,11 @@ export const MultiSelectDropdown = ({
           );
         })}
 
-        {filtered.length === 0 && (
-          <p style={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', padding: '12px 0', margin: 0 }}>No options found</p>
+        {searching && (
+          <p style={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', padding: '12px 0', margin: 0 }} data-testid={testId ? `${testId}-searching` : undefined}>Khoj rahe hain...</p>
+        )}
+        {!searching && filtered.length === 0 && (
+          <p style={{ fontSize: 12, color: '#94a3b8', textAlign: 'center', padding: '12px 0', margin: 0 }}>Kuch nahi mila</p>
         )}
       </div>
 

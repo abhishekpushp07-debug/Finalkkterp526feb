@@ -16,10 +16,12 @@ Response schema:
 """
 from fastapi import APIRouter, Depends, Query, Request
 from typing import Optional, List
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, date
 from collections import defaultdict
 from deps import db, get_current_user
 from site_status import counted_sites
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 router = APIRouter(prefix="/api/simple-reports", tags=["kpi-drilldown"])
 
@@ -418,51 +420,59 @@ async def _drilldown_dues_by_type(cid, df, dt, s_filter, site_map, site_list, pa
 # FINANCE GROUP HANDLERS
 # ══════════════════════════════════════════════════════════════════
 
+def _days_left(day):
+    """Whole days from today (IST) to a YYYY-MM-DD date; 0 when the date is missing."""
+    try:
+        return (date.fromisoformat(str(day)[:10]) - datetime.now(IST).date()).days
+    except ValueError:
+        return 0
+
+
+# Same source as Insights cards #30/#31 (fd_master / bg_master, status ACTIVE): card and popup always agree.
 async def _drilldown_finance_fd(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    docs = await db.fixed_deposits.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    total = sum(d.get("amount", 0) for d in docs)
+    docs = await db.fd_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0}).to_list(500)
+    total = round(sum(d.get("principal_amount", 0) for d in docs), 2)
     groups = []
-    for d in sorted(docs, key=lambda x: -x.get("amount", 0)):
-        mat = d.get("maturity_date")
-        days_left = (mat - datetime.now(timezone.utc)).days if isinstance(mat, datetime) else 0
+    for d in sorted(docs, key=lambda x: -x.get("principal_amount", 0)):
+        days_left = _days_left(d.get("maturity_date"))
         aging = "SAFE" if days_left > 90 else ("MATURING" if days_left > 30 else "IMMINENT")
         sc = "settled" if days_left > 90 else ("advance" if days_left > 30 else "due")
         groups.append({
-            "key": d.get("id",""), "label": d.get("bank_name", d.get("fd_number","")),
-            "subtotals": {"amount": _fmt(d.get("amount",0))},
+            "key": d.get("id", ""), "label": f"{d.get('bank_name', '')} · {d.get('fd_number', '')}".strip(" ·"),
+            "subtotals": {"amount": _fmt(d.get("principal_amount", 0))},
             "status": sc, "status_label": aging,
-            "rows": [{"fd_no": d.get("fd_number",""), "bank": d.get("bank_name",""), "amount": _fmt(d.get("amount",0)),
-                       "rate": f"{d.get('interest_rate',0)}%", "start": str(d.get("start_date",""))[:10],
-                       "maturity": str(mat or "")[:10], "days_left": days_left}],
+            "rows": [{"fd_no": d.get("fd_number", ""), "bank": d.get("bank_name", ""), "amount": _fmt(d.get("principal_amount", 0)),
+                       "rate": f"{d.get('interest_rate', 0)}%", "start": str(d.get("start_date", ""))[:10],
+                       "maturity": str(d.get("maturity_date") or "")[:10], "days_left": days_left,
+                       "site": d.get("site_name") or site_map.get(d.get("site_id", ""), "")}],
         })
     return {
         "config": {"title": "Fixed Deposit Portfolio", "gradient": ["#2563eb", "#1d4ed8"], "search_placeholder": "Search bank..."},
         "grand_totals": [{"label": "Total FD Value", "value": _fmt(total), "type": "currency"}, {"label": "Active FDs", "value": len(docs), "type": "count"}],
-        "columns": [{"key":"fd_no","label":"FD No","type":"text","width":"14%"},{"key":"bank","label":"Bank","type":"text","width":"18%"},{"key":"amount","label":"Amount","type":"currency","width":"16%"},{"key":"rate","label":"Rate","type":"text","width":"8%"},{"key":"start","label":"Start","type":"date","width":"12%"},{"key":"maturity","label":"Maturity","type":"date","width":"12%"},{"key":"days_left","label":"Days Left","type":"number","width":"10%"}],
+        "columns": [{"key":"fd_no","label":"FD No","type":"text","width":"13%"},{"key":"bank","label":"Bank","type":"text","width":"16%"},{"key":"amount","label":"Principal","type":"currency","width":"14%"},{"key":"rate","label":"Rate","type":"text","width":"8%"},{"key":"start","label":"Start","type":"date","width":"11%"},{"key":"maturity","label":"Maturity","type":"date","width":"11%"},{"key":"days_left","label":"Days Left","type":"number","width":"9%"},{"key":"site","label":"Site","type":"text","width":"18%"}],
         "groups": groups,
     }
 
 async def _drilldown_finance_bg(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    docs = await db.bank_guarantees.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500)
-    total = sum(d.get("amount", 0) for d in docs)
+    docs = await db.bg_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0}).to_list(500)
+    total = round(sum(d.get("bg_amount", 0) for d in docs), 2)
     groups = []
-    for d in sorted(docs, key=lambda x: -x.get("amount", 0)):
-        exp = d.get("expiry_date")
-        days_left = (exp - datetime.now(timezone.utc)).days if isinstance(exp, datetime) else 0
+    for d in sorted(docs, key=lambda x: -x.get("bg_amount", 0)):
+        days_left = _days_left(d.get("expiry_date"))
         aging = "SAFE" if days_left > 90 else ("EXPIRING" if days_left > 30 else "CRITICAL")
         sc = "settled" if days_left > 90 else ("advance" if days_left > 30 else "due")
         groups.append({
-            "key": d.get("id",""), "label": d.get("bg_number", d.get("bank_name","")),
-            "subtotals": {"amount": _fmt(d.get("amount",0))},
+            "key": d.get("id", ""), "label": d.get("bg_number") or d.get("bank_name", ""),
+            "subtotals": {"amount": _fmt(d.get("bg_amount", 0))},
             "status": sc, "status_label": aging,
-            "rows": [{"bg_no": d.get("bg_number",""), "bank": d.get("bank_name",""), "beneficiary": d.get("beneficiary",""),
-                       "amount": _fmt(d.get("amount",0)), "expiry": str(exp or "")[:10], "days_left": days_left,
-                       "purpose": d.get("purpose","")}],
+            "rows": [{"bg_no": d.get("bg_number", ""), "bank": d.get("bank_name", ""), "beneficiary": d.get("beneficiary_name") or "",
+                       "amount": _fmt(d.get("bg_amount", 0)), "expiry": str(d.get("expiry_date") or "")[:10], "days_left": days_left,
+                       "site": d.get("site_name") or site_map.get(d.get("site_id", ""), "")}],
         })
     return {
         "config": {"title": "Bank Guarantee Portfolio", "gradient": ["#2563eb", "#1d4ed8"], "search_placeholder": "Search BG..."},
         "grand_totals": [{"label": "Total BG Value", "value": _fmt(total), "type": "currency"}, {"label": "Active BGs", "value": len(docs), "type": "count"}],
-        "columns": [{"key":"bg_no","label":"BG No","type":"text","width":"12%"},{"key":"bank","label":"Bank","type":"text","width":"14%"},{"key":"beneficiary","label":"Beneficiary","type":"text","width":"16%"},{"key":"amount","label":"Amount","type":"currency","width":"14%"},{"key":"expiry","label":"Expiry","type":"date","width":"12%"},{"key":"days_left","label":"Days","type":"number","width":"8%"},{"key":"purpose","label":"Purpose","type":"text","width":"14%"}],
+        "columns": [{"key":"bg_no","label":"BG No","type":"text","width":"12%"},{"key":"bank","label":"Bank","type":"text","width":"15%"},{"key":"beneficiary","label":"Beneficiary","type":"text","width":"16%"},{"key":"amount","label":"Amount","type":"currency","width":"14%"},{"key":"expiry","label":"Expiry","type":"date","width":"12%"},{"key":"days_left","label":"Days","type":"number","width":"9%"},{"key":"site","label":"Site","type":"text","width":"22%"}],
         "groups": groups,
     }
 
@@ -504,22 +514,31 @@ async def _drilldown_analysis_bill_pct(cid, df, dt, s_filter, site_map, site_lis
         "groups": groups,
     }
 
+# Same source as Insights card #36: line items of supplier bills in the period, newest first.
 async def _drilldown_material_rates(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    docs = await db.material_rates.find({"company_id": cid}, {"_id": 0}).to_list(None)
-    total = len(docs)
-    by_material = defaultdict(list)
-    for d in docs: by_material[d.get("material_name", "Unknown")].append(d)
-    groups = []
-    for mat in sorted(by_material):
-        mat_docs = by_material[mat]
-        latest = sorted(mat_docs, key=lambda x: x.get("last_updated",""), reverse=True)
-        rows = [{"unit": d.get("unit",""), "rate": _fmt(d.get("rate",0)), "supplier": d.get("supplier_name",""),
-                 "site": site_map.get(d.get("site_id",""),""), "date": str(d.get("last_updated",""))[:10]} for d in latest[:5]]
-        groups.append({"key": mat, "label": mat, "subtotals": {"count": len(mat_docs)}, "rows": rows})
+    site_ids = s_filter or [s["id"] for s in await _active_sites(cid)]
+    bills = await db.bills.find({"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt},
+                                 "site_id": {"$in": site_ids}},
+                                {"_id": 0, "bill_date": 1, "bill_no": 1, "site_id": 1, "party_id": 1, "line_items": 1}).to_list(None)
+    parties = {p["id"]: p.get("name", "") for p in await db.parties.find(
+        {"company_id": cid, "id": {"$in": list({b.get("party_id") for b in bills if b.get("party_id")})}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)}
+    by_item = defaultdict(list)
+    names = {}
+    for bill in sorted(bills, key=lambda b: b.get("bill_date", ""), reverse=True):
+        for li in bill.get("line_items", []):
+            iid = li.get("item_id")
+            if not iid:
+                continue
+            names.setdefault(iid, li.get("item_name", "") or iid)
+            by_item[iid].append({"unit": li.get("unit", ""), "rate": _fmt(li.get("rate", 0)), "supplier": parties.get(bill.get("party_id"), ""),
+                                 "site": site_map.get(bill.get("site_id", ""), ""), "date": str(bill.get("bill_date", ""))[:10],
+                                 "bill": bill.get("bill_no", "")})
+    groups = [{"key": iid, "label": names[iid], "subtotals": {"latest rate": rows[0]["rate"], "bills": len(rows)}, "rows": rows[:5]}
+              for iid, rows in sorted(by_item.items(), key=lambda kv: names[kv[0]].lower())]
     return {
         "config": {"title": "Material Rate Book — Latest Prices", "gradient": ["#64748b", "#475569"], "search_placeholder": "Search material..."},
-        "grand_totals": [{"label": "Unique Items", "value": len(by_material), "type": "count"}, {"label": "Total Rates", "value": total, "type": "count"}],
-        "columns": [{"key":"unit","label":"Unit","type":"text","width":"12%"},{"key":"rate","label":"Rate","type":"currency","width":"18%"},{"key":"supplier","label":"Supplier","type":"text","width":"22%"},{"key":"site","label":"Site","type":"text","width":"22%"},{"key":"date","label":"Last Update","type":"date","width":"16%"}],
+        "grand_totals": [{"label": "Unique Items", "value": len(groups), "type": "count"}, {"label": "Bill lines", "value": sum(len(r) for r in by_item.values()), "type": "count"}],
+        "columns": [{"key":"date","label":"Bill Date","type":"date","width":"12%"},{"key":"rate","label":"Rate","type":"currency","width":"14%"},{"key":"unit","label":"Unit","type":"text","width":"9%"},{"key":"supplier","label":"Supplier","type":"text","width":"22%"},{"key":"site","label":"Site","type":"text","width":"22%"},{"key":"bill","label":"Bill No","type":"text","width":"15%"}],
         "groups": groups,
     }
 

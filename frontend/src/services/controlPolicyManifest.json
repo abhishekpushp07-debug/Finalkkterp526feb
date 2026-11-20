@@ -13586,5 +13586,131 @@
     "owner": "BudgetPage",
     "line": 345,
     "code": "onClick={() => setShowProvide(true)}"
+  },
+  "components/SmartSelectors.js:SmartItemSelector:AddNewOption:d24a783dcd8e": {
+    "permission": "masters.item.create",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartItemSelector",
+    "line": 228,
+    "code": "onClick={openAdd}"
+  },
+  "components/SmartSelectors.js:SmartSupplierSelector:div:8d2cf1c4fd7d": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartSupplierSelector",
+    "line": 327,
+    "code": "onKeyDown={e => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(true); } }}|onClick={() => !disabled && setOpen(true)}"
+  },
+  "components/SmartSelectors.js:SmartSupplierSelector:AddNewOption:d24a783dcd8e": {
+    "permission": "masters.party.create",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartSupplierSelector",
+    "line": 405,
+    "code": "onClick={openAdd}"
+  },
+  "components/SmartSelectors.js:SmartPartySelector:div:8d2cf1c4fd7d": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartPartySelector",
+    "line": 499,
+    "code": "onKeyDown={e => { if (!disabled && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setOpen(true); } }}|onClick={() => !disabled && setOpen(true)}"
+  },
+  "components/SmartSelectors.js:SmartPartySelector:AddNewOption:d24a783dcd8e": {
+    "permission": "masters.party.create",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartPartySelector",
+    "line": 574,
+    "code": "onClick={openAdd}"
+  },
+  "components/SmartSelectors.js:UnitDropdown:AddNewOption:945385cb07af": {
+    "permission": "masters.unit.create",
+    "file": "components/SmartSelectors.js",
+    "owner": "UnitDropdown",
+    "line": 795,
+    "code": "onClick={add}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddItemDialog:TextField:5edd6f148f84": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddItemDialog",
+    "line": 98,
+    "code": "onChange={v => set('name', v)}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddItemDialog:CategoryPick:98455b776606": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddItemDialog",
+    "line": 99,
+    "code": "onChange={v => set('category_id', v)}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddItemDialog:TextField:e1af1f24d1d3": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddItemDialog",
+    "line": 101,
+    "code": "onChange={v => set('code', v)}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddItemDialog:TextField:264a63de481e": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddItemDialog",
+    "line": 102,
+    "code": "onChange={v => set('hsn_code', v)}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddPartyDialog:TextField:5edd6f148f84": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddPartyDialog",
+    "line": 133,
+    "code": "onChange={v => set('name', v)}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddPartyDialog:TextField:9d1e4225caa3": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddPartyDialog",
+    "line": 143,
+    "code": "onChange={v => set('phone', v.replace(/[^\\d+]/g, ''))}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddUnitDialog:TextField:5edd6f148f84": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddUnitDialog",
+    "line": 176,
+    "code": "onChange={v => set('name', v)}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddUnitDialog:TextField:260e8b4734de": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddUnitDialog",
+    "line": 177,
+    "code": "onChange={v => set('symbol', v)}"
+  },
+  "pages/WP_BOQPage.js:WP_BOQPage:SmartItemSelector:efaaf23f9857": {
+    "action": "local",
+    "file": "pages/WP_BOQPage.js",
+    "owner": "WP_BOQPage",
+    "line": 111,
+    "code": "onChange={id => setForm(f => ({ ...f, item_id: id || '' }))}"
+  },
+  "pages/WP_StageDetailPage.js:WP_StageDetailPage:SmartItemSelector:61aed428d893": {
+    "action": "local",
+    "file": "pages/WP_StageDetailPage.js",
+    "owner": "WP_StageDetailPage",
+    "line": 320,
+    "code": "onChange={id => setBoqForm(f => ({ ...f, item_id: id || '' }))}"
+  },
+  "pages/WP_MaterialPlanningPage.js:WP_MaterialPlanningPage:SmartItemSelector:2fdd87ebee70": {
+    "action": "local",
+    "file": "pages/WP_MaterialPlanningPage.js",
+    "owner": "WP_MaterialPlanningPage",
+    "line": 197,
+    "code": "onChange={id => setNewItem(prev => ({ ...prev, item_id: id || '' }))}"
+  },
+  "pages/WP_MaterialPlanningPage.js:WP_MaterialPlanningPage:SmartUnitSelector:2013f4421658": {
+    "action": "local",
+    "file": "pages/WP_MaterialPlanningPage.js",
+    "owner": "WP_MaterialPlanningPage",
+    "line": 203,
+    "code": "onChange={uom => setNewItem(prev => ({ ...prev, uom }))}"
   }
 }

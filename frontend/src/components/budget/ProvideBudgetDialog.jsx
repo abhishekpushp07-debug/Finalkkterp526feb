@@ -75,9 +75,9 @@ export const ProvideBudgetDialog = ({ open, onClose, initialMonth, onSaved }) =>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-3" data-testid="provide-budget-rows">
           {loading ? <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div> : shown.map(r => (
-            <div key={r.category_id} className="grid grid-cols-[minmax(0,1fr)_10rem] items-center gap-3 border-b border-slate-100 py-2.5 last:border-0" data-testid={`provide-budget-row-${r.category_id}`}>
+            <div key={r.category_id} className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-3 border-b border-slate-100 py-2.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_10rem]" data-testid={`provide-budget-row-${r.category_id}`}>
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">{r.category_name}</p>
+                <p className="break-words font-semibold leading-snug text-slate-900">{r.category_name}</p>
                 <p className="text-xs text-slate-500">{r.manual_head ? 'Kharcha: Special Expense (haath se)' : 'Kharcha: apne feature se apne aap'} · {r.category_type}</p>
               </div>
               <input type="number" min="0" step="0.01" inputMode="decimal" value={values[r.category_id] ?? ''} data-testid={`provide-budget-input-${r.category_id}`}

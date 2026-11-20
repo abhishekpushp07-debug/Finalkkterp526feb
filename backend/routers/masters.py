@@ -1189,7 +1189,7 @@ async def get_units_for_item(
     source = "category" if item.get("category_id") else "all_units"
     units = [unit_choice(u, symbols, item.get("unit")) for u in (grouped.get(item["category_id"], []) if item.get("category_id") else active)]
     units.sort(key=lambda x: (not x["is_primary"], x["name"]))
-    return {"units": units, "source": source}
+    return {"units": units, "source": source, "category_id": item.get("category_id")}
 
 @router.get("/smart/suppliers-for-item/{item_id}")
 async def get_suppliers_for_item(

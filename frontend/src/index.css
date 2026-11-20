@@ -451,3 +451,6 @@ th[style*="sticky"] {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* The chat button never covers an open dialog's buttons. */
+body:has([role="dialog"][data-state="open"]) [data-testid="support-widget-toggle"] { display: none; }

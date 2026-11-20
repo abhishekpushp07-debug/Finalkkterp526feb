@@ -421,6 +421,14 @@ const BudgetPage = () => {
                 </div>
               </FloatCard>
 
+              <FloatCard bg="linear-gradient(145deg,#fffbeb,#fef3c7)" accent="#b45309" shadow="180,83,9">
+                <div style={{ padding: '14px 16px' }} data-testid="budget-special-tile">
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Special Expense</p>
+                  <p style={{ fontSize: 20, fontWeight: 900, color: '#b45309', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_special_expense || 0)}</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>Alag column · haath se dala</p>
+                </div>
+              </FloatCard>
+
               <FloatCard bg={leftBg} accent={leftColor} shadow={leftShadow}>
                 <div style={{ padding: '14px 16px' }}>
                   <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Budget Left</p>
@@ -521,7 +529,7 @@ const BudgetPage = () => {
                             value={row.exp_till_yesterday_final} testId={`budget-till-${row.monthly_budget_id}`}
                             autoValue={row.exp_till_yesterday_auto}
                             hasOverride={row.has_override_till_yesterday}
-                            hasAutoSupport={row.has_auto_support} special={row.manual_head}
+                            hasAutoSupport={row.has_auto_support}
                             accent={pal.accent}
                             onSave={async val => await updateRow(row.monthly_budget_id, { exp_till_yesterday_override: val })}
                             onReset={row.has_override_till_yesterday
@@ -536,7 +544,7 @@ const BudgetPage = () => {
                             value={row.exp_today_final} testId={`budget-today-${row.monthly_budget_id}`}
                             autoValue={row.exp_today_auto}
                             hasOverride={row.has_override_today}
-                            hasAutoSupport={row.has_auto_support} special={row.manual_head}
+                            hasAutoSupport={row.has_auto_support}
                             accent={pal.accent}
                             onSave={async val => await updateRow(row.monthly_budget_id, { exp_today_override: val })}
                             onReset={row.has_override_today
@@ -624,7 +632,7 @@ const BudgetPage = () => {
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                 <span style={{ fontSize: 8, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: 'rgba(217,119,6,0.15)', color: '#b45309' }}>SPECIAL</span>
-                <span style={{ fontSize: 9, color: '#94a3b8' }}>Special Expense tab ki entries se</span>
+                <span style={{ fontSize: 9, color: '#94a3b8' }}>Special Exp. column: Special Expense tab ki entries, alag se (Budget Left se ghatta hai)</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                 <Edit3 style={{ width: 10, height: 10, color: '#94a3b8' }} />

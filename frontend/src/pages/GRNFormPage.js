@@ -155,6 +155,7 @@ const GRNFormPage = () => {
                     <Label>Item *</Label>
                     <SmartItemSelector
                       value={line.item_id}
+                      initialLabel={line.item_name}
                       onChange={(id) => handleLineChange(i, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       supplierId={form.party_id}

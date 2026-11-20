@@ -243,8 +243,9 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
         manual = is_manual_head(cat)
         special_spent = 0.0
         if manual:
-            till_auto, today_auto = special.get(cat["id"], (0.0, 0.0))
-            special_spent = money(till_auto + today_auto)
+            # Special Expense keeps its own column: never inside Till Yesterday / Today, only taken off Budget Left.
+            till_auto, today_auto = 0.0, 0.0
+            special_spent = money(sum(special.get(cat["id"], (0.0, 0.0))))
         till_over   = row.get("exp_till_yesterday_override")
         today_over  = row.get("exp_today_override")
 
@@ -252,7 +253,7 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
         today_final = today_over if today_over is not None else (today_auto or 0.0)
 
         spent = till_final + today_final
-        budget_left = budget - spent
+        budget_left = budget - spent - special_spent
         status = budget_left
         remarks = "POSITIVE" if status >= 0 else "NEGATIVE"
 

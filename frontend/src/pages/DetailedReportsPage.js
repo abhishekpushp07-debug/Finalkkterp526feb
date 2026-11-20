@@ -20,6 +20,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE, PageWrapperWide } from '../components/Theme.jsx';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { searchItemOptions } from '../components/masters/masterSearch';
 import PeriodDropdown from '../components/PeriodDropdown';
 import { SourcePositionReport, SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SectionReportView } from '../components/reports/SectionReportView';
@@ -541,7 +542,7 @@ const FilterPanel = ({ reportId, sites, filters, setFilters, onApply, pal }) => 
             <div>
               <label style={{ fontSize:9,color:'#94a3b8',display:'block',marginBottom:4,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em' }}>Item</label>
               <MultiSelectDropdown
-                options={itemOptions} selected={filters.item_ids||[]}
+                options={itemOptions} selected={filters.item_ids||[]} onSearch={searchItemOptions}
                 onChange={v=>setF('item_ids',v)}
                 placeholder="All Items" allLabel="All Items"
                 data-testid="detailed-filter-item"

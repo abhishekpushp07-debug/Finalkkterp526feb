@@ -19,6 +19,7 @@ import { FloatCard, SectionLabel, PageWrapperWide, PALETTE } from '../components
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { searchItemOptions, partySearcher } from '../components/masters/masterSearch';
 import { SupplierReportResult } from '../components/reports/SupplierReportResult';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { StaffSalaryAdvanceResult } from '../components/reports/StaffSalaryAdvanceResult';
@@ -44,12 +45,15 @@ const COLORS = { suppliers: 'from-orange-600 to-orange-800', sites: 'from-sky-60
 const SECTION_PALS = { suppliers: PALETTE[2], sites: PALETTE[6], people: PALETTE[1], company: PALETTE[0], payments: PALETTE[4] };
 
 // ── Helper: Labeled MultiSelectDropdown for sub-report filters ──
-const MSD = ({ label, options, value, onChange, testId, placeholder = "All" }) => (
+const MSD = ({ label, options, value, onChange, testId, placeholder = "All", onSearch }) => (
   <div style={{ minWidth: 160 }}>
     <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>{label}</label>
-    <MultiSelectDropdown options={options} selected={value || []} onChange={onChange} placeholder={`All ${placeholder}`} allLabel={`All ${placeholder}`} data-testid={testId || `filter-${label.toLowerCase().replace(/\s+/g, '-')}`} />
+    <MultiSelectDropdown options={options} selected={value || []} onChange={onChange} onSearch={onSearch} placeholder={`All ${placeholder}`} allLabel={`All ${placeholder}`} data-testid={testId || `filter-${label.toLowerCase().replace(/\s+/g, '-')}`} />
   </div>
 );
+// Typing in a filter searches the whole master list, not only the first page.
+const searchSuppliers = partySearcher({ types: ['supplier', 'subcontractor', 'labour_contractor'] });
+const searchParties = partySearcher({ withType: true });
 
 // ── Tile ──
 const Tile = ({ label, value, isCurrency = true }) => (
@@ -208,14 +212,14 @@ const SimpleReportsPage = () => {
         </Select>
       </div>
     );
-    if (sid === 'suppliers') return <><MSD label="Suppliers" options={supplierOptions} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} testId="filter-suppliers" placeholder="Suppliers" />{!hidden.has('items') && <MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items" placeholder="Items" />}{checkedFilter}</>;
-    if (sid === 'sites') return <>{!hidden.has('items') && <MSD label="Items" options={itemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items-sites" placeholder="Items" />}{checkedFilter}</>;
-    if (sid === 'people') return <>{!hidden.has('party_type') && <MSD label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-type" placeholder="Party Types" />}<MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties" placeholder="Parties" />{checkedFilter}</>;
+    if (sid === 'suppliers') return <><MSD label="Suppliers" options={supplierOptions} onSearch={searchSuppliers} value={filters.supplier_ids} onChange={v => setFilters(f => ({...f, supplier_ids: v}))} testId="filter-suppliers" placeholder="Suppliers" />{!hidden.has('items') && <MSD label="Items" options={itemOptions} onSearch={searchItemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items" placeholder="Items" />}{checkedFilter}</>;
+    if (sid === 'sites') return <>{!hidden.has('items') && <MSD label="Items" options={itemOptions} onSearch={searchItemOptions} value={filters.item_ids} onChange={v => setFilters(f => ({...f, item_ids: v}))} testId="filter-items-sites" placeholder="Items" />}{checkedFilter}</>;
+    if (sid === 'people') return <>{!hidden.has('party_type') && <MSD label="Party Type" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-type" placeholder="Party Types" />}<MSD label="Parties" options={partyOptions} onSearch={searchParties} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties" placeholder="Parties" />{checkedFilter}</>;
     if (sid === 'company') return <>{checkedFilter}</>;
     if (sid === 'payments') return <>
       <MSD label="Payment Types" options={ptOptions} value={filters.payment_types} onChange={v => setFilters(f => ({...f, payment_types: v}))} testId="filter-payment-types" placeholder="Payment Types" />
       <MSD label="Party Types" options={partyTypeOpts} value={filters.party_type} onChange={v => setFilters(f => ({...f, party_type: v}))} testId="filter-party-types" placeholder="Party Types" />
-      <MSD label="Parties" options={partyOptions} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties-pay" placeholder="Parties" />
+      <MSD label="Parties" options={partyOptions} onSearch={searchParties} value={filters.party_ids} onChange={v => setFilters(f => ({...f, party_ids: v}))} testId="filter-parties-pay" placeholder="Parties" />
       <MSD label="Banks" options={bankOptions} value={filters.bank_ids} onChange={v => setFilters(f => ({...f, bank_ids: v}))} testId="filter-banks" placeholder="Banks" />
       {checkedFilter}
       {report?.id === 'recent' && (

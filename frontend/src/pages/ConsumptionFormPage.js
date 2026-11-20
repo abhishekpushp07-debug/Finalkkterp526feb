@@ -187,6 +187,8 @@ const ConsumptionFormPage = () => {
                     <Label>Item *</Label>
                     {form.usage_type === 'vehicle_fuel' ? <ServerSelect endpoint="/api/inventory/fuel-stock-options" params={{ site_id: form.site_id }} responseKey="positions" labelKey="label" value={line.stock_position_id || ''} disabled={!form.site_id} testId={`consume-fuel-stock-${i}`} placeholder="Search stocked fuel…" onValueChange={value => { if (!value) handleItemSelect(i, null); }} onSelect={position => setForm(prev => ({ ...prev, items: prev.items.map((row, index) => index === i ? { ...row, stock_position_id: position.id, item_id: position.item_id, item_name: position.item_name, unit: position.unit, source_wp_stage_id: position.wp_stage_id || null, stock_location_label: position.location_label } : row) }))} /> : <SmartItemSelector testId={`consume-item-${i}`}
                       value={line.item_id}
+                      initialLabel={line.item_name}
+                      allowCreate={false}
                       onChange={(id) => handleLineChange(i, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(i, item)}
                       siteId={form.site_id}

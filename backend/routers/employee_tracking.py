@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timezone, timedelta, date, time
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from pymongo.errors import DuplicateKeyError
 
 from deps import raw_db, get_current_user
 
@@ -60,9 +61,16 @@ async def heartbeat(req: Heartbeat, user: dict = Depends(get_current_user)):
     if allowed < 1:
         return {"counted": 0}
     share = allowed / reported
-    await raw_db.employee_day_time.update_one(key, {
-        "$inc": {"seconds": allowed}, "$set": {"last_seen": now.isoformat(), "last_beat_ts": stamp},
-        "$setOnInsert": {"first_seen": now.isoformat()}}, upsert=True)
+    # Conditional on the stamp just read: two tabs reporting at the same instant are never both counted.
+    guard = {**key, "last_beat_ts": last.get("last_beat_ts")} if last else {**key, "last_beat_ts": {"$exists": False}}
+    try:
+        done = await raw_db.employee_day_time.update_one(guard, {
+            "$inc": {"seconds": allowed}, "$set": {"last_seen": now.isoformat(), "last_beat_ts": stamp},
+            "$setOnInsert": {"first_seen": now.isoformat()}}, upsert=not last)
+    except DuplicateKeyError:
+        return {"counted": 0}
+    if last and not done.modified_count:
+        return {"counted": 0}
     for beat in req.screens:
         if beat.seconds > 0:
             await raw_db.employee_screen_time.update_one({**key, "screen": screen_of(beat.screen)},

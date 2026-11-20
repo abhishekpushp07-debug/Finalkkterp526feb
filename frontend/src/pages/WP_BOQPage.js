@@ -7,7 +7,7 @@ import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
-import { SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartItemSelector, SmartUnitSelector } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -21,7 +21,7 @@ const WP_BOQPage = () => {
   const [expanded, setExpanded] = useState({});
   const [boqData, setBoqData] = useState({});
   const [showAdd, setShowAdd] = useState(null);
-  const [form, setForm] = useState({ item_name: '', unit: 'MT', quantity: 0, unit_cost: 0, category: 'structural' });
+  const [form, setForm] = useState({ item_id: '', item_name: '', unit: '', quantity: 0, unit_cost: 0, category: 'structural' });
 
   useEffect(() => {
     (async () => {
@@ -41,15 +41,17 @@ const WP_BOQPage = () => {
   }, [siteId]);
 
   const addItem = async () => {
-    await api.post(`/api/work-programme/stages/${showAdd}/materials`, {
-      item_name: form.item_name, uom: form.unit,
-      planned_qty: form.quantity, planned_amt: form.quantity * form.unit_cost,
-      target_qty: form.quantity, target_amt: form.quantity * form.unit_cost,
-    });
+    try {
+      await api.post(`/api/work-programme/stages/${showAdd}/materials`, {
+        item_id: form.item_id, item_name: form.item_name, uom: form.unit,
+        planned_qty: form.quantity, planned_amt: form.quantity * form.unit_cost,
+        target_qty: form.quantity, target_amt: form.quantity * form.unit_cost,
+      });
+    } catch (e) { toast.error(e.response?.data?.detail || 'BOQ item nahi juda'); return; }
     toast.success('Added');
     const br = await api.get(`/api/work-programme/stages/${showAdd}/materials`);
     setBoqData(prev => ({ ...prev, [showAdd]: br.data }));
-    setShowAdd(null); setForm({ item_name: '', unit: 'MT', quantity: 0, unit_cost: 0, category: 'structural' });
+    setShowAdd(null); setForm({ item_id: '', item_name: '', unit: '', quantity: 0, unit_cost: 0, category: 'structural' });
   };
 
   const deleteItem = async (stageId, boqId) => {
@@ -106,14 +108,16 @@ const WP_BOQPage = () => {
       <Dialog open={!!showAdd} onOpenChange={() => setShowAdd(null)}>
         <DialogContent><DialogHeader><DialogTitle>Add BOQ Item</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <Input value={form.item_name} onChange={e => setForm({...form, item_name: e.target.value})} placeholder="Item name" />
+            <SmartItemSelector value={form.item_id} initialLabel={form.item_name} placeholder="Item khojiye ya naya jodiye..." testId="boq-item"
+              onChange={id => setForm(f => ({ ...f, item_id: id || '' }))}
+              onItemSelect={item => setForm(f => ({ ...f, item_name: item?.name || '', unit: item?.valid_units?.length === 1 ? item.valid_units[0].symbol : '' }))} />
             <div className="grid grid-cols-3 gap-2">
-              <SmartUnitSelector value={form.unit} onChange={unit => setForm(f => ({ ...f, unit }))} testId="boq-unit" />
+              <SmartUnitSelector value={form.unit} onChange={unit => setForm(f => ({ ...f, unit }))} itemId={form.item_id} strict testId="boq-unit" />
               <Input type="number" value={form.quantity||''} onChange={e => setForm({...form, quantity: parseFloat(e.target.value)||0})} placeholder="Qty" />
               <Input type="number" value={form.unit_cost||''} onChange={e => setForm({...form, unit_cost: parseFloat(e.target.value)||0})} placeholder="Rate" />
             </div>
           </div>
-          <DialogFooter><Button variant="outline" onClick={() => setShowAdd(null)}>Cancel</Button><Button onClick={addItem} disabled={!form.item_name}>Add</Button></DialogFooter>
+          <DialogFooter><Button variant="outline" onClick={() => setShowAdd(null)}>Cancel</Button><Button onClick={addItem} disabled={!form.item_id || !form.unit} data-testid="boq-add-submit">Add</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

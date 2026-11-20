@@ -9,6 +9,7 @@ import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
 import { AdvancedFilters } from '../components/AdvancedFilters';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { searchItemOptions } from '../components/masters/masterSearch';
 import axios from '../services/managedAxios';
 import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, ReportExportBtn } from '../components/ReportShell.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
@@ -164,7 +165,7 @@ const InventoryReportsNewPage = () => {
           extraFilters={
             <div style={{ minWidth: 200 }}>
               <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Items</label>
-              <MultiSelectDropdown options={items.map(i => ({ value: i.id, label: i.name }))} selected={filters.items} onChange={v => setFilters(f => ({ ...f, items: v }))} placeholder="All Items" allLabel="All Items" data-testid="filter-items" />
+              <MultiSelectDropdown options={items.map(i => ({ value: i.id, label: i.name }))} onSearch={searchItemOptions} selected={filters.items} onChange={v => setFilters(f => ({ ...f, items: v }))} placeholder="All Items" allLabel="All Items" data-testid="filter-items" />
             </div>
           }
         />

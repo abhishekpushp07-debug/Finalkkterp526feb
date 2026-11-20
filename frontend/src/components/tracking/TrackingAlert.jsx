@@ -23,7 +23,10 @@ export const TrackingAlert = () => {
     axios.get(url, { params: { date_from: day, date_to: day }, _cancelGroup: 'tracking-alert' }).then(res => {
       if (!live) return;
       if (canTeam) {
-        const late = (res.data.employees || []).filter(e => e.days.some(d => d.date === day && d.alert));
+        // Who worked but stayed short comes first, then who did not work at all.
+        const secondsOn = e => e.days.find(d => d.date === day)?.seconds || 0;
+        const late = (res.data.employees || []).filter(e => e.days.some(d => d.date === day && d.alert))
+          .sort((a, b) => (secondsOn(a) === 0) - (secondsOn(b) === 0) || secondsOn(b) - secondsOn(a));
         setAlert(late.length ? { team: late } : null);
       } else {
         const mine = res.data.employee?.days?.find(d => d.date === day);

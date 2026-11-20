@@ -453,7 +453,7 @@ async def add_stage_material(stage_id: str, req: MaterialPlanCreate, user: dict 
             raise HTTPException(400, f"Item ID '{req.item_id}' not found in Item Master. Select from dropdown.")
         # Use item master data
         req.item_name = item["name"]
-        req.uom = item.get("unit", req.uom)
+        req.uom = req.uom or item.get("unit") or "nos"
     elif req.item_name:
         # Try fuzzy match by name
         item = await db.items.find_one({"company_id": cid, "name": req.item_name}, {"_id": 0})
