@@ -159,8 +159,8 @@ export const SmartItemSelector = ({
         onClick={() => !disabled && setOpen(true)}
       >
         {displayItem ? (
-          <div className="flex-1 flex items-center justify-between">
-            <div>
+          <div className="flex-1 min-w-0 flex items-center justify-between gap-1">
+            <div className="min-w-0 truncate text-left">
               <span className="font-medium text-slate-800">{displayItem.name}</span>
               {displayItem.code && <span className="ml-2 text-xs text-slate-500">({displayItem.code})</span>}
             </div>
@@ -187,6 +187,7 @@ export const SmartItemSelector = ({
               data-testid={`${tid}-search`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}
               placeholder="Type to search..."
               autoFocus
               className="h-9"
@@ -382,6 +383,7 @@ export const SmartSupplierSelector = ({
             <Input
               data-testid={`${tid}-search`} value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}
               placeholder="Type to search..."
               autoFocus
               className="h-9"
@@ -558,6 +560,7 @@ export const SmartPartySelector = ({
             <Input
               data-testid={`${tid}-search`} value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}
               placeholder="Type to search..."
               autoFocus
               className="h-9"

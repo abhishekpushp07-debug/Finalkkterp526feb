@@ -106,10 +106,12 @@ async def describe_items(company_id, items):
     return items
 
 
+LIVE = {"status": {"$ne": "cancelled"}}
 LAST_RATE_SOURCES = (  # collection, date field, lines field, extra filter, label
-    ("bills", "bill_date", "line_items", {}, "Bill"),
-    ("challans", "challan_date", "line_items", {}, "Challan"),
-    ("stock_transactions", "txn_date", "items", {"txn_type": "grn_receive"}, "GRN"),
+    ("bills", "bill_date", "line_items", LIVE, "Bill"),
+    ("challans", "challan_date", "line_items", LIVE, "Challan"),
+    # Only GRNs typed as GRNs: the stock row a challan creates by itself carries the challan's own rate.
+    ("stock_transactions", "txn_date", "items", {**LIVE, "txn_type": "grn_receive", "source_challan_id": None}, "GRN"),
 )
 
 

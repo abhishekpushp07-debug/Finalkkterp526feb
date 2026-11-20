@@ -13754,5 +13754,26 @@
     "owner": "WalletExpenseForm",
     "line": 60,
     "code": "onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '' }))}"
+  },
+  "components/SmartSelectors.js:SmartItemSelector:Input:edd48726f6d6": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartItemSelector",
+    "line": 185,
+    "code": "onChange={(e) => setSearch(e.target.value)}|onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}"
+  },
+  "components/SmartSelectors.js:SmartSupplierSelector:Input:edd48726f6d6": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartSupplierSelector",
+    "line": 383,
+    "code": "onChange={(e) => setSearch(e.target.value)}|onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}"
+  },
+  "components/SmartSelectors.js:SmartPartySelector:Input:edd48726f6d6": {
+    "action": "local",
+    "file": "components/SmartSelectors.js",
+    "owner": "SmartPartySelector",
+    "line": 560,
+    "code": "onChange={(e) => setSearch(e.target.value)}|onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}"
   }
 }

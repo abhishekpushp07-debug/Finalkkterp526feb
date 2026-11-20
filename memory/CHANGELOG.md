@@ -102,3 +102,8 @@
 - `components/masters/QuickAddMaster.jsx` (AddNewOption + QuickAdd Item/Party/Unit dialogs), wired into all Smart selectors; `masterSearch.js` + `MultiSelectDropdown onSearch` for report filters; selector display derived from value (supplier bug fix) + 403 message.
 - WP BOQ / Stage BOQ / Material Estimation on master pickers; stage BOQ endpoint fix; BOQ money totals fixed; backend units-for-item `category_id`, WP material uom kept.
 - iteration_228 pass; QA77 test data removed (backup `.cleanup-snapshots/search228_pre_cleanup.json`).
+
+## 2026-11-20 (c) — Last-rate hint (show only) + order-free entry
+- `EntryOrder.jsx` (useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint); Smart party/supplier `filterCategories`; backend `/smart/last-rates`, `category_ids` on smart suppliers/parties, last_purchase incl. GRN.
+- Bill/Challan/GRN/Expense/Wallet expense order-free; rate autofill removed everywhere.
+- Fixes: Select z-index in ReportModal, Escape closes pickers, mobile picker CSS. iteration_229; test data cleaned.

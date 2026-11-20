@@ -72,6 +72,7 @@ const day = d => { const t = d ? new Date(`${String(d).slice(0, 10)}T00:00:00`) 
 
 export const LastRateHint = ({ last, testId }) => (last ? (
   <p className="mt-1 text-[11px] font-medium leading-tight text-slate-600" data-testid={testId}>
-    Pichhla rate ₹{money(last.rate)}{last.unit ? `/${last.unit}` : ''}{last.date ? ` · ${day(last.date)}` : ''}{last.source ? ` · ${last.source}` : ''}
+    <span className="whitespace-nowrap">Pichhla rate ₹{money(last.rate)}{last.unit ? `/${last.unit}` : ''}</span>{' '}
+    <span className="whitespace-nowrap text-slate-500">{[day(last.date), last.source].filter(Boolean).join(' · ')}</span>
   </p>
 ) : null);

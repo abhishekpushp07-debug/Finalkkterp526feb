@@ -313,10 +313,14 @@ html, body, #root {
   form [role="button"] {
     min-height: 44px;
   }
+  /* The small clear (x) inside a picker stays small */
+  form [role="combobox"] button {
+    min-height: 0;
+  }
   
-  /* Form item rows — stack */
-  [data-testid*="item-row"],
-  [data-testid*="line-item"] {
+  /* Form item rows — stack (never the item picker itself) */
+  [data-testid*="item-row"]:not([role="combobox"]),
+  [data-testid*="line-item"]:not([role="combobox"]) {
     flex-direction: column !important;
     gap: 8px !important;
   }

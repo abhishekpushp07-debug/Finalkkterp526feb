@@ -1,0 +1,46 @@
+{
+  "summary": "Iteration 229: order-free entry + last-rate hint. Backend: new pytest test_order_free_entry_iter229.py (13 tests) + iter228 regression (8) -> 20/21 pass; 1 fail = wrong source label (challan rate shown as 'GRN'). Frontend (Playwright, FU1750 owner, desktop 1920 + mobile 390): Bill, Challan, GRN, Expense page and Daily Kharch wallet form tested. Rate hint shows under Rate in deep grey 11px (slate-600), never fills the Rate input, works item-first and party-first, changes when party changes, disappears when party cleared, hidden when no history or rate 0. Category filter narrows items; picked item/category narrows party list with 'Sirf <names> wale' note; no-match shows '<names> category ka koi supplier nahi mila' and 'Naya supplier jodo' opens with the category pre-ticked. Party-first and the no-category notice still work and block save. Bill and Challan saved end-to-end; the payload has no category_filter/category_id/category_name. Category Jodo round trip keeps the draft. Mobile 390 has no horizontal overflow. Found 1 CRITICAL bug that existed before this change: the Category and Site dropdowns in the Daily Kharch 'Record Expense' modal cannot be clicked with a mouse.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/masters/smart/last-rates (item_identity.LAST_RATE_SOURCES)", "issue": "Rates that come from a challan are labeled 'GRN'. Saving a challan auto-creates a stock_transactions grn_receive row (source_challan_id set, remarks 'Auto from Challan ...'). That row is created a few ms after the challan, so it wins the (date, created_at) tie and the hint says 'GRN'. FU1750 proof: Rakesh + T1 Iron 8mm -> ₹60 · GRN, but the only GRN-type row is ea91e693 = Auto from Challan CH00001. The real GRN00001 (02042102) is wire at rate 0. The briefing's expected 'GRN' for this pair is wrong: it should be 'Challan'. Fix: add \"source_challan_id\": None to the GRN source filter in LAST_RATE_SOURCES."},
+      {"endpoint": "item_identity.last_purchase", "issue": "No status filter. Bills/challans with status 'cancelled' (see control_sources.reversal_of) would still feed the hint. Add {'status': {'$ne': 'cancelled'}} for bills and challans."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Daily Kharch > Record Expense modal (ReportModal + WalletExpenseForm)", "issue": "Radix Select dropdowns (Category expense-category, Site expense-site) open, but the options are hidden behind the modal and cannot be clicked. ReportModal sets the overlay zIndex to 10000 and the content to 10001, while SelectContent (ui/select.jsx) uses z-[9999]. elementFromPoint at the option returns expense-modal-overlay. The values can only be picked with the keyboard (Enter/ArrowDown/Enter), so mouse/touch users cannot record a wallet expense. This existed before this change (ReportModal z-index since Feb 2026), but it blocks feature E on the wallet form. Fix: raise SelectContent (and any popover) z-index above 10001, e.g. z-[10050], or lower the ReportModal z-index.", "selector": "[data-testid=expense-category], [data-testid=expense-site] inside [data-testid=expense-modal]", "priority": "CRITICAL"},
+      {"component": "SmartPartySelector / SmartSupplierSelector dropdown", "issue": "Escape does not close the open party list (expense-party-search stays visible after Escape). Only an outside click closes it.", "selector": "[data-testid=expense-party]", "priority": "LOW"},
+      {"component": "ExpenseFormPage category options", "issue": "Testid uses the name (expense-category-option-T1 Iron), but the wallet form and the briefing use expense-category-option-<id>. Use the id on both forms.", "selector": "[data-testid^=expense-category-option-]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Bill/Challan/GRN line (desktop)", "issues": ["The last-rate hint wraps onto 2 lines in the narrow Rate column ('Pichhla rate ₹60/T1KG · 19 / Nov 2026 · GRN'). Consider whitespace-nowrap with truncate, or letting it span under Qty+Rate."]},
+      {"screen": "Bill form mobile 390", "issues": ["The selected item trigger shows 'T1 Iron 8mm ✕' centered with the chevron wrapped onto a second row, making the trigger look tall and odd. No horizontal overflow."]},
+      {"screen": "Bill/Challan/GRN/Expense date fields", "issues": ["Native browser date pickers are used instead of a shadcn Calendar (existed before)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_order_free_entry_iter229.py", "/app/backend/tests/test_universal_lists_iter228.py", "/app/test_reports/pytest/pytest_iter229.xml"],
+  "action_items": [
+    "CRITICAL: fix the z-index clash so Selects inside ReportModal (wallet Record Expense: Category, Site) can be clicked: SelectContent z-[9999] < ReportModal overlay 10000",
+    "Last-rate source label: exclude challan-generated grn_receive rows (source_challan_id set) from the GRN source so challan rates say 'Challan'",
+    "Exclude cancelled bills/challans from last_purchase",
+    "Optional: make Escape close the SmartParty/Supplier dropdown; unify expense-category-option testids to use the id; stop the hint wrapping in the narrow Rate column",
+    "Cleanup of QA records created by this run (see seed_data_creation)"
+  ],
+  "critical_code_review_comments": [
+    "item_identity.LAST_RATE_SOURCES GRN entry also matches challan auto stock rows, so the source label is wrong and challan rates are double counted",
+    "last_purchase has no status filter (cancelled docs)",
+    "ReportModal hard-coded zIndex 10000/10001 is above every shadcn popper (select z-[9999]), so any Select/Popover inside a ReportModal is broken",
+    "ExpenseFormPage builds the category list from item categories by name (chosenName) while the wallet uses id testids; keep them consistent",
+    "Bill, Challan and GRN all strip category_filter and line category_id/category_name before POST (verified in the network payload)"
+  ],
+  "updated_files": ["/app/backend/tests/test_order_free_entry_iter229.py"],
+  "success_rate": {"backend": "95% (20/21)", "frontend": "~92% (Bill/Challan/GRN/Expense page fully pass; wallet form logic passes only via keyboard because of the z-index bug)"},
+  "test_credentials": "FU1750 / 9017532522 owner (from /app/memory/test_credentials.md); JO2026 9000000201 for the cross-company check",
+  "seed_data_creation": "Created through the normal UI (please delete): Bill 907eeec9-2911-497e-9de6-9889ca892e72 (BILL00002/2026-27, T1 Bijli Store, T1 Wire 2.5mm 3 x 25, Site A) plus its stock txn eaa41db3-baac-4529-ad86-0006c41bf5b2 (bill_receive); Challan df347637-1b7a-4ca0-aaa7-3bb3e9f094ec (CH00002/2026-27, T1 Bijli Store, Wire 2 x 26, Site A) plus its auto stock txn e3511897-0979-415b-9a66-04596cba5314 (grn_receive). No GRN, expense, party or item saved. The quick-add dialogs and the party Edit dialog were cancelled, and no existing record was edited. Until these are deleted, Bijli + Wire shows hint ₹26 · GRN (should be Challan).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "FU1750 ids: categories Iron c4e17592, Electricals a64d579f, Consultancy(service) 63134e87; parties Rakesh b6d6a951 (Iron+Elec), Bijli 43aff4aa (Elec), NoCat 9420efd7, Survey Consultant 090f1b13 (subcontractor, Consultancy); items Iron8mm 327fb74a, Wire 7cdfeb74, Site Survey 51053f39. Wallet for UI: /roznamcha/ledger/c523e452-169f-4341-be5e-d384575cc449, button expense-btn. SmartParty dropdowns do not close on Escape; click outside instead. Inside ReportModal, pick Select values with the keyboard until the z-index is fixed. test_challan_rate_not_labeled_grn is expected to pass after the source label fix.",
+  "rca of the issue": "Wallet Select: ReportModal.jsx passes overlayStyle zIndex 10000 and content zIndex 10001. ui/select.jsx SelectContent uses z-[9999], so the portaled popper wrapper (z 9999) renders under the overlay, and body pointer-events:none from the modal Dialog leaves the overlay as the hit target. Rate label: challan create inserts stock_transactions {txn_type:'grn_receive', source_challan_id} right after the challan. last_purchase reads that row as the 'GRN' source and its created_at is later, so it overrides the Challan label."
+}

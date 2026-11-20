@@ -121,7 +121,7 @@ const ExpenseFormPage = () => {
             {ready && <>
               <div className="space-y-2"><Label>Category *</Label>
                 <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}><SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select category" /></SelectTrigger>
-                  <SelectContent>{categoryNames.map(c => <SelectItem key={c} value={c} data-testid={`expense-category-option-${c}`}>{c}</SelectItem>)}</SelectContent>
+                  <SelectContent>{categoryNames.map(c => <SelectItem key={c} value={c} data-testid={`expense-category-option-${categoryOptions.find(o => o.name === c)?.id || c}`}>{c}</SelectItem>)}</SelectContent>
                 </Select></div>
               <div className="space-y-2"><Label>Amount *</Label><div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span><Input type="number" step="0.01" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy !pl-8 text-xl font-bold" required data-testid="expense-amount" /></div></div>
               <div className="md:col-span-2 space-y-2"><Label>Description *</Label><Input value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Describe the expense" required data-testid="expense-description" /></div>
