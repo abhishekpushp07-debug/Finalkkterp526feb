@@ -3,7 +3,7 @@ async def run_test(page, output_dir, page_url):
         loan_name = "PHAUD138 Permission Loan Limit"
 
         async def login_as_employee():
-            await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login", wait_until="domcontentloaded")
+            await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded")
             await page.wait_for_selector('[data-testid="login-company-code"]', timeout=15000)
             await page.fill('[data-testid="login-company-code"]', "XX0000")
             await page.fill('[data-testid="login-phone"]', "9000000126")
@@ -11,7 +11,7 @@ async def run_test(page, output_dir, page_url):
             await page.wait_for_timeout(1400)
 
         async def check_matrix(label):
-            await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/loans", wait_until="domcontentloaded")
+            await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/loans", wait_until="domcontentloaded")
             await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
             await page.get_by_text(loan_name, exact=True).first.click(force=True)
             await page.wait_for_timeout(800)

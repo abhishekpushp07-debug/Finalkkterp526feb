@@ -22,6 +22,25 @@ const HEADS = [
 const GRADIENT = ['#7f1d1d', '#dc2626', '#ef4444'];
 const isAggregate = k => k.drilldown_type === 'expense_aggregate';
 
+// Special Expense (Budget, typed by hand): its own column beside the total, never inside it.
+const SpecialBlock = ({ eb }) => (
+  <div data-testid="expense-aggregate-special" style={{ borderRadius: 16, background: 'linear-gradient(145deg,#fffbeb,#fef3c7)', border: '1.5px solid #fcd34d', padding: '16px 18px', marginTop: 12 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+      <div style={{ minWidth: 0 }}>
+        <p style={{ fontSize: 15, fontWeight: 800, color: '#78350f', margin: 0 }}>Special Expense (Budget, alag se)</p>
+        <p style={{ fontSize: 12, color: '#92400e', margin: '3px 0 0' }}>Budget page par haath se dala kharcha. Total Expense mein nahi juda.</p>
+      </div>
+      <p data-testid="expense-aggregate-special-value" style={{ fontSize: 19, fontWeight: 900, color: '#b45309', margin: 0, fontVariantNumeric: 'tabular-nums' }}>{fmt(eb.special_expense)}</p>
+    </div>
+    {(eb.special_heads || []).length > 0 && (
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        {eb.special_heads.map(h => <span key={h.category_id} style={{ fontSize: 13, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: '#fde68a', color: '#78350f' }}>{h.name}: {fmt(h.amount)}</span>)}
+      </div>
+    )}
+    <p data-testid="expense-aggregate-with-special" style={{ fontSize: 14, fontWeight: 800, color: '#78350f', margin: '12px 0 0' }}>Total Expense + Special Expense = {fmt(eb.total_with_special)}</p>
+  </div>
+);
+
 const HeadCard = ({ head, pct }) => (
   <div data-testid={`expense-head-${head.key}`} style={{ borderRadius: 16, background: head.bg, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderLeft: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.3)', borderBottom: `3px solid rgba(${head.shadow},0.18)`, boxShadow: `0 4px 10px rgba(${head.shadow},0.09),0 1px 0 rgba(255,255,255,0.9) inset`, padding: '16px 18px' }}>
     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
@@ -59,18 +78,25 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
   const sum = heads.reduce((s, h) => s + h.value, 0);
   const matches = Math.abs(sum - total) < 1;
 
+  const hasSpecial = eb?.special_expense !== undefined;
+  const specialHeads = hasSpecial ? eb.special_heads || [] : [];
   const exportFile = format => {
     const rows = [
       ...heads.flatMap(h => [[h.no, h.label, h.sub, h.value, `${pct(h.value)}%`],
         ...(h.key === 'govt_expense' ? [['TDS deduction', eb.govt_expense_tds], ['GST deduction', eb.govt_expense_gst], ['Other deductions', eb.govt_expense_other]].map(([label, value]) => ['', `   ${label}`, 'Part of Govt Expense', value || 0, '']) : [])]),
       ['1', 'TOTAL EXPENSE', 'Sum of all heads above', total, '100%'],
       ...(eb.supplier_payments_excl > 0 ? [['', 'Supplier Payments (info only)', 'Not in total: already counted in Bills', eb.supplier_payments_excl, '']] : []),
-    ];
+    ].map(r => [...r, '']);
+    // Special Expense stays in its own last column; it is never part of Total Expense.
+    const specialRows = hasSpecial ? [...specialHeads.map(h => ['S', h.name, 'Special Expense (Budget, haath se)', '', '', h.amount]),
+      ['S', 'SPECIAL EXPENSE TOTAL', 'Total Expense mein nahi juda', '', '', eb.special_expense], ['', 'TOTAL EXPENSE + SPECIAL EXPENSE', 'Sirf dekhne ke liye', eb.total_with_special, '', '']] : [];
     return exportSummaryDetail(format, {
       filename: `aggregate_expense_${dateFrom}_to_${dateTo}`, title: `Aggregate All Expense (KPI #${kpi?.no})`, period: `${dateFrom} to ${dateTo}`,
-      summary: { totals: [['Total Expense', total], ['Expense heads', heads.length], ['Check', matches ? 'Sum of heads matches total' : 'Sum of heads does not match total']],
-        head: ['No', 'Expense head', 'Amount', '% of total'], rows: [...heads.map(h => [h.no, h.label, h.value, `${pct(h.value)}%`]), ['1', 'TOTAL EXPENSE', total, '100%']], bold: new Set([heads.length]) },
-      detail: { head: ['No', 'Expense head', 'What is counted', 'Amount', '% of total'], rows, bold: new Set([rows.findIndex(r => r[1] === 'TOTAL EXPENSE')]) },
+      summary: { totals: [['Total Expense', total], ...(hasSpecial ? [['Special Expense (alag se)', eb.special_expense], ['Total with Special Expense', eb.total_with_special]] : []), ['Expense heads', heads.length], ['Check', matches ? 'Sum of heads matches total' : 'Sum of heads does not match total']],
+        head: ['No', 'Expense head', 'Amount', '% of total', 'Special Expense (alag)'],
+        rows: [...heads.map(h => [h.no, h.label, h.value, `${pct(h.value)}%`, '']), ...specialHeads.map(h => ['S', h.name, '', '', h.amount]), ['1', 'TOTAL EXPENSE', total, '100%', hasSpecial ? eb.special_expense : '']],
+        bold: new Set([heads.length + specialHeads.length]) },
+      detail: { head: ['No', 'Expense head', 'What is counted', 'Amount', '% of total', 'Special Expense (alag)'], rows: [...rows, ...specialRows], bold: new Set([rows.findIndex(r => r[1] === 'TOTAL EXPENSE'), ...(hasSpecial ? [rows.length + specialRows.length - 2] : [])]) },
     });
   };
 
@@ -103,6 +129,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
               </span>
             </div>
           </div>
+          {hasSpecial && <SpecialBlock eb={eb} />}
           {(eb.supplier_payments_excl || 0) > 0 && (
             <div data-testid="expense-aggregate-supplier-info" style={{ borderRadius: 16, background: 'linear-gradient(145deg,#f8fafc,#f1f5f9)', border: '1.5px dashed #cbd5e1', padding: '14px 18px', marginTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <div>

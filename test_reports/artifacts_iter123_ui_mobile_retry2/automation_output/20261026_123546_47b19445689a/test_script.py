@@ -29,7 +29,7 @@ async def run_test(page, output_dir, page_url):
         except Exception as menu_error:
             print(f"Attempt3 Menu check failed: {str(menu_error)}")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/loans', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/loans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         await page.fill('[data-testid="loan-search"]', 'PHAUD123 UI round-trip')
         await page.wait_for_timeout(900)

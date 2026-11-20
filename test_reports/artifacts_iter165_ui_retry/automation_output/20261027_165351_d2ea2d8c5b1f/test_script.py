@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
             print(f"Login step failed: {e}")
 
         try:
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports', wait_until='domcontentloaded')
             await page.wait_for_selector('[data-testid="simple-reports-home"]', timeout=15000)
             await page.click('[data-testid="section-suppliers"]', force=True)
             await page.wait_for_selector('[data-testid="simple-section-detail"]', timeout=10000)
@@ -57,7 +57,7 @@ async def run_test(page, output_dir, page_url):
             print(f"Simple reports Q15 step failed: {e}")
 
         try:
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/advanced', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/advanced', wait_until='domcontentloaded')
             await page.wait_for_selector('[data-testid="reports-center-home"]', timeout=15000)
             await page.click('[data-testid="section-card-parties"]', force=True)
             await page.wait_for_selector('[data-testid="section-detail-view"]', timeout=12000)
@@ -70,7 +70,7 @@ async def run_test(page, output_dir, page_url):
             print(f"Advanced reports step failed: {e}")
 
         try:
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/detailed', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/detailed', wait_until='domcontentloaded')
             await page.wait_for_selector('[data-testid="detailed-reports-home"]', timeout=15000)
             await page.click('[data-testid="detailed-card-receipts"]', force=True)
             await page.wait_for_selector('[data-testid="detailed-report-filter-panel"]', timeout=12000)
@@ -81,7 +81,7 @@ async def run_test(page, output_dir, page_url):
             print(f"Detailed reports step failed: {e}")
 
         try:
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/fd-bg', wait_until='domcontentloaded')
             await page.wait_for_selector('[data-testid="fdbg-reports-home"]', timeout=15000)
             await page.click('[data-testid="fdbg-report-card-1"]', force=True)
             await page.wait_for_selector('[data-testid="fdbg-report-detail"]', timeout=12000)
@@ -92,7 +92,7 @@ async def run_test(page, output_dir, page_url):
             print(f"FD/BG step failed: {e}")
 
         try:
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/old', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/old', wait_until='domcontentloaded')
             await page.wait_for_timeout(2000)
             await page.screenshot(path='/app/test_reports/artifacts_iter165_ui_retry/automation_output/20261027_165351_d2ea2d8c5b1f/reports_old_desktop_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
             print("Captured desktop screenshot")
@@ -101,7 +101,7 @@ async def run_test(page, output_dir, page_url):
 
         try:
             await page.set_viewport_size({"width": 390, "height": 844})
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/old', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/old', wait_until='domcontentloaded')
             await page.wait_for_timeout(2000)
             overflow = await page.evaluate("""() => ({
                 scrollWidth: document.documentElement.scrollWidth,

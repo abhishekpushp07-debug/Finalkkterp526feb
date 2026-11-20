@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.get_by_role("button", name="Sign In", exact=True).click(force=True)
         await page.wait_for_timeout(4000)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(3000)
 
         print('Click FD Summary card')
@@ -32,7 +32,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter166_ui_drill/automation_output/20261027_171151_df207e4d4b19/fd_summary_after_apply_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
 
         print('Navigate to reports/old and click Lender & Interest')
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/old')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/old')
         await page.wait_for_timeout(4000)
         if await page.get_by_text('People', exact=True).count() > 0:
             await page.get_by_text('People', exact=True).first.click(force=True)

@@ -17,7 +17,7 @@ async def run_test(page, output_dir, page_url):
         current_url = page.url
         print(f"Current URL after login: {current_url}")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/work-programme/reports', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/work-programme/reports', wait_until='domcontentloaded')
         await page.wait_for_timeout(2500)
         await page.wait_for_selector('[data-testid="wp-reports"]', timeout=15000)
         print("Step 3: WP Reports page loaded")
@@ -65,7 +65,7 @@ async def run_test(page, output_dir, page_url):
         # Mobile pass
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(1200)
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/work-programme/reports', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/work-programme/reports', wait_until='domcontentloaded')
         await page.wait_for_timeout(2500)
         await page.wait_for_selector('[data-testid="wp-reports"]', timeout=15000)
         print("Step 9: WP Reports page loaded on mobile")

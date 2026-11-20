@@ -11,6 +11,7 @@ const specs = [
   ['receipts|receipts/:id', 'finance.receipt'], ['receipts/new', 'finance.receipt', 'create'],
   ['checking', 'workflow.checking'], ['ledgers', 'operations.ledgers'],
   ['loans|loans/statements', 'finance.loan'], ['advances', 'finance.advance'], ['audit-trail', 'operations.audit_logs'],
+  ['employee-tracking', 'admin.employee_tracking'],
   ['site-transfers|site-transfers/:id', 'operations.site_transfer'], ['site-transfers/new', 'operations.site_transfer', 'create'],
   ['site-transfers/kpi', 'operations.site_transfer_kpi'],
   ['outstanding/payables|outstanding/receivables', 'operations.outstanding'],
@@ -61,7 +62,12 @@ export const pagePolicy = path => {
 export const canPermission = (user, key) => !!user && !!key &&
   (!!user.is_owner || !!user.is_super_admin || (user.permission_keys || []).includes(key));
 
+// Every signed-in person may open these; the page shows only what that person may see
+// (Employee Tracking: own time for everyone, the whole team only with admin.employee_tracking.view).
+const SELF_PAGES = new Set(['/employee-tracking']);
+
 export const canVisitPage = (user, path) => {
+  if (user && SELF_PAGES.has(path.split(/[?#]/)[0].replace(/\/$/, ''))) return true;
   const policy = pagePolicy(path);
   if (!policy) return false;
   if (path.startsWith('/admin/') && !user?.is_owner && !user?.is_super_admin) return false;

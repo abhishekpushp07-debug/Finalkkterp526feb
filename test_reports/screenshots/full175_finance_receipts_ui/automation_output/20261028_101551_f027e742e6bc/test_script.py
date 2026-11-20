@@ -44,7 +44,7 @@ async def run_test(page, output_dir, page_url):
         routes = ['/loans', '/fd', '/bg', '/p2', '/receipts']
         for route in routes:
           try:
-            await page.goto(f'https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com{route}', wait_until='domcontentloaded', timeout=20000)
+            await page.goto(f'https://party-category-link--3hslts4i.preview.emergentagent.com{route}', wait_until='domcontentloaded', timeout=20000)
             await page.wait_for_timeout(1800)
             title = await page.title()
             print(f"Route {route} loaded. title={title}")

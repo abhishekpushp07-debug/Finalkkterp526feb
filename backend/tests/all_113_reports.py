@@ -27,7 +27,7 @@ Parties(20): 15 suppliers + 5 staff. Active with txns: Sup1,2,3,4,5. Inactive: 1
 """
 import requests, json, sys
 
-API = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+API = "https://party-category-link--3hslts4i.preview.emergentagent.com"
 TOKEN = requests.post(f"{API}/api/auth/login", json={"company_code":"5524","phone":"7004186276"}).json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}
 P=0; F=0; BUGS=[]

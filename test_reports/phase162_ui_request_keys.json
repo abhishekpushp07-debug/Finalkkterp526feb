@@ -1,11 +1,11 @@
 [
   {
-    "url": "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/api/p2/receipts",
+    "url": "https://party-category-link--3hslts4i.preview.emergentagent.com/api/p2/receipts",
     "idempotency_key": "8b432ff4-b96b-49c0-a737-f750222c021b",
     "post_data": "{\"p2_deal_id\":\"ab1d3d2c-b97a-47b2-9c04-f739a2d82853\",\"receipt_date\":\"2026-01-31\",\"amount_received\":2000,\"mode\":\"cash\",\"bank_account_id\":null,\"cash_wallet_id\":\"cc9d6c04-63cb-480d-9a26-d18062a70104\",\"reference_no\":\"PHAUD162-CASH-1\",\"remarks\":\"\"}"
   },
   {
-    "url": "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/api/p2/receipts",
+    "url": "https://party-category-link--3hslts4i.preview.emergentagent.com/api/p2/receipts",
     "idempotency_key": "46fca5f8-030a-47b3-a2ab-c45232a84650",
     "post_data": "{\"p2_deal_id\":\"ab1d3d2c-b97a-47b2-9c04-f739a2d82853\",\"receipt_date\":\"2026-02-01\",\"amount_received\":3000,\"mode\":\"upi\",\"bank_account_id\":\"774af08b-68f5-4add-a74a-47630324102c\",\"cash_wallet_id\":null,\"reference_no\":\"PHAUD162-UPI-1\",\"remarks\":\"\"}"
   }

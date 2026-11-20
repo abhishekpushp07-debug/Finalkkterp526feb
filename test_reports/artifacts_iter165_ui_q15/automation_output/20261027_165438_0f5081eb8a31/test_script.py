@@ -10,7 +10,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(2500)
         print("Login completed")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="simple-reports-home"]', timeout=15000)
         await page.click('[data-testid="section-people"]', force=True)
         await page.wait_for_selector('[data-testid="simple-section-detail"]', timeout=10000)

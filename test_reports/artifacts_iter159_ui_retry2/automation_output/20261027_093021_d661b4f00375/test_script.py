@@ -14,7 +14,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(12000)
         print(f"Step 2: Logged in, current URL: {page.url}")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/p2/new', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/p2/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-create-form"]', timeout=15000)
         print("Step 3: New deal form loaded")
 
@@ -85,7 +85,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Step 10: Mobile resized overflow check: {overflow_after_resize}")
         await page.screenshot(path='/app/test_reports/artifacts_iter159_ui_retry2/automation_output/20261027_093021_d661b4f00375/p2_mobile_after_resize_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/p2', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/p2', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-dashboard-page"]', timeout=15000)
         await page.wait_for_timeout(1000)
         overflow_fresh_mobile = await page.evaluate('''() => ({

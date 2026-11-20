@@ -6,7 +6,7 @@ async def run_test(page, output_dir, page_url):
         await page.fill('[data-testid="login-phone"]', '1')
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(1200)
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/settings/opening-balances', wait_until='networkidle')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/settings/opening-balances', wait_until='networkidle')
         await page.wait_for_selector('[data-testid="opening-balances-page"]', timeout=15000)
         dims = await page.evaluate('''() => ({
             doc_w: document.documentElement.scrollWidth,

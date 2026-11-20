@@ -12,7 +12,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(2500)
         print("Step 2: Login submitted")
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="expense-reports-home"]', timeout=15000)
         await page.click('[data-testid="expense-report-card-1"]', force=True)
         await page.wait_for_selector('[data-testid="expense-report-detail"]', timeout=15000)
@@ -47,7 +47,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.screenshot(path="/app/test_reports/artifacts_iter172_ui_retry1/automation_output/20261027_220626_0b4e07804975/expense_desktop_1920x800.jpeg", type="jpeg", quality=40, full_page=False)
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="salary-reports-home"]', timeout=15000)
         await page.click('[data-testid="salary-report-7"]', force=True)
         await page.wait_for_selector('[data-testid="salary-report-detail"]', timeout=15000)
@@ -87,14 +87,14 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path="/app/test_reports/artifacts_iter172_ui_retry1/automation_output/20261027_220626_0b4e07804975/salary_desktop_1920x800.jpeg", type="jpeg", quality=40, full_page=False)
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="expense-reports-home"]', timeout=15000)
         await page.click('[data-testid="expense-report-card-1"]', force=True)
         await page.wait_for_timeout(1500)
         overflow_exp = await page.evaluate("""() => ({hasOverflow: document.documentElement.scrollWidth > window.innerWidth + 1, sw: document.documentElement.scrollWidth, iw: window.innerWidth})""")
         print(f"Step 12: mobile expense overflow={overflow_exp}")
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="salary-reports-home"]', timeout=15000)
         await page.click('[data-testid="salary-report-7"]', force=True)
         await page.wait_for_selector('[data-testid="salary-report-date-from"]', timeout=15000)

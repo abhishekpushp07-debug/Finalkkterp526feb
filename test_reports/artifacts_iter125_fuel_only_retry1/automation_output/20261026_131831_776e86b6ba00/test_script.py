@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print('Login success')
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=15000)
         await page.fill('[data-testid="consume-date"]', '2029-05-05')
 
@@ -66,7 +66,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="consumption-return-save"]', force=True)
         await page.wait_for_timeout(1800)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=15000)
         await page.click('[data-testid="fuel-filter-vehicle-trigger"]', force=True)
         await page.wait_for_selector('[data-testid="fuel-filter-vehicle-search"]', timeout=10000)

@@ -119,6 +119,7 @@ const WP_ApprovalsPage       = React.lazy(() => import('./pages/WP_ApprovalsPage
 const WP_TemplatePage        = React.lazy(() => import('./pages/WP_TemplatePage'));
 const SeedCenterPage         = React.lazy(() => import('./pages/SeedCenterPage'));
 const CIDashboardPage        = React.lazy(() => import('./pages/CIDashboardPage'));
+const EmployeeTrackingPage   = React.lazy(() => import('./pages/EmployeeTrackingPage'));
 
 // ── CEO Control Center pages ─────────────────────────────────────────────
 const CeoLayout          = React.lazy(() => import('./components/CeoLayout'));
@@ -367,6 +368,7 @@ function AppRoutes() {
         <Route path="loans/statements" element={<PermissionGate permission="loan_view"><MonthlyLenderStatementsPage /></PermissionGate>} />
         <Route path="advances" element={<PermissionGate permission="advance_view"><StaffAdvancesPage /></PermissionGate>} />
         <Route path="audit-trail" element={<PermissionGate permission="audit_view"><AuditTrailPage /></PermissionGate>} />
+        <Route path="employee-tracking" element={<EmployeeTrackingPage />} />
         
         {/* Inventory */}
         <Route path="inventory" element={<InventoryDashboardPage />} />

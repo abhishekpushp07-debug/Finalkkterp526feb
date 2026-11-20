@@ -6,7 +6,7 @@ async def run_test(page, output_dir, page_url):
         consumption_id = "cba11d67-d9a9-4cc4-a975-3fc08306d1ad"
 
         await page.set_viewport_size({"width": 1920, "height": 1080})
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com", wait_until="domcontentloaded")
         await page.wait_for_timeout(1200)
         await page.get_by_placeholder("E.G. KK5524", exact=False).fill("XX0000")
         await page.get_by_placeholder("Your registered phone", exact=False).fill("1")
@@ -15,7 +15,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP A: Logged in")
 
         # Return action on transfer
-        await page.goto(f"https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/site-transfers/{transfer_id}", wait_until="domcontentloaded")
+        await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com/site-transfers/{transfer_id}", wait_until="domcontentloaded")
         await page.wait_for_timeout(2000)
         await page.get_by_test_id("transfer-return-button").click(force=True)
         await page.wait_for_timeout(500)
@@ -27,7 +27,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP B: Transfer source return saved")
 
         # Consumption return action
-        await page.goto(f"https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumptions/{consumption_id}/return", wait_until="domcontentloaded")
+        await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumptions/{consumption_id}/return", wait_until="domcontentloaded")
         await page.wait_for_timeout(1800)
         await page.get_by_test_id("issue-return-qty-0").fill("0.50")
         await page.get_by_test_id("consumption-return-reason").fill("PH1V112 UI consumption return retry")
@@ -39,7 +39,7 @@ async def run_test(page, output_dir, page_url):
 
         # Mobile dashboard check
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/", wait_until="domcontentloaded")
         await page.wait_for_timeout(2200)
         probe = await page.evaluate("""() => {
           const main = document.querySelector('main') || document.documentElement;

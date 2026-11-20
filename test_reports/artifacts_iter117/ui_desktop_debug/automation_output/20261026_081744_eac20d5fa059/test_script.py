@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
         await page.click(f'[data-testid="site-option-{site_id}"]', force=True)
         await page.wait_for_timeout(700)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/advances', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/advances', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="new-advance-btn"]', timeout=15000)
         await page.click('[data-testid="new-advance-btn"]', force=True)
         await page.wait_for_selector('[data-testid="advance-action-dialog"]', timeout=10000)

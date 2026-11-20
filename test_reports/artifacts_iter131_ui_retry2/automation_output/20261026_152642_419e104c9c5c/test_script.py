@@ -15,7 +15,7 @@ async def run_test(page, output_dir, page_url):
 
     try:
         await page.set_viewport_size({"width": 1920, "height": 800})
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login", wait_until="domcontentloaded", timeout=90000)
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded", timeout=90000)
         await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
         await page.fill('[data-testid="login-company-code"]', COMPANY_CODE)
         await page.fill('[data-testid="login-phone"]', PHONE)
@@ -23,7 +23,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url("**/dashboard", timeout=30000)
         result["login"] = True
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
         await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=30000)
 
         await page.fill('[data-testid="consume-date"]', "2029-06-05")
@@ -119,18 +119,18 @@ async def run_test(page, output_dir, page_url):
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.wait_for_timeout(700)
 
-            await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
+            await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
             await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=30000)
             await page.screenshot(path="/app/test_reports/artifacts_iter131_ui_retry2/automation_output/20261026_152642_419e104c9c5c/mobile_fuel_issue_form_390x844.jpeg", type="jpeg", quality=40, full_page=False)
             result["overflow"]["mobile_issue"] = await page.evaluate("""() => ({scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, hasOverflow: document.documentElement.scrollWidth > window.innerWidth})""")
 
             if result["consumption_id"]:
-                await page.goto(f"https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumptions/{result['consumption_id']}/return", wait_until="domcontentloaded", timeout=90000)
+                await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumptions/{result['consumption_id']}/return", wait_until="domcontentloaded", timeout=90000)
                 await page.wait_for_selector('[data-testid="consumption-detail-page"]', timeout=30000)
                 await page.screenshot(path="/app/test_reports/artifacts_iter131_ui_retry2/automation_output/20261026_152642_419e104c9c5c/mobile_fuel_return_page_390x844.jpeg", type="jpeg", quality=40, full_page=False)
                 result["overflow"]["mobile_return"] = await page.evaluate("""() => ({scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth, hasOverflow: document.documentElement.scrollWidth > window.innerWidth})""")
 
-            await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel", wait_until="domcontentloaded", timeout=90000)
+            await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel", wait_until="domcontentloaded", timeout=90000)
             await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=30000)
             await page.wait_for_timeout(1200)
             await page.screenshot(path="/app/test_reports/artifacts_iter131_ui_retry2/automation_output/20261026_152642_419e104c9c5c/mobile_vehicle_fuel_register_390x844.jpeg", type="jpeg", quality=40, full_page=False)

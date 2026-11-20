@@ -6,7 +6,7 @@ sites=2, parties=20(15sup+5staff), audit=38, checked_bills=1
 """
 import requests, json, sys
 
-API = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+API = "https://party-category-link--3hslts4i.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

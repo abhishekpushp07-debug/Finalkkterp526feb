@@ -94,7 +94,7 @@ async def run_test(page, output_dir, page_url):
         print(f'URL after mocked /auth/me=503 reload: {page.url}')
         await page.unroute('**/api/auth/me', me_503)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/login', wait_until='domcontentloaded')
         await page.fill('[data-testid="login-company-code"]', code_text)
         await page.fill('[data-testid="login-phone"]', '9000000999')
         await page.click('[data-testid="login-submit"]', force=True)
@@ -134,7 +134,7 @@ async def run_test(page, output_dir, page_url):
         # desktop responsive capture for employee pending state equivalent already mobile; now auth pages desktop checks
         await page.set_viewport_size({"width": 1920, "height": 800})
         for path in ['/login', '/signup/company', '/signup/employee']:
-          await page.goto(f'https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.goto(f'https://party-category-link--3hslts4i.preview.emergentagent.com{path}', wait_until='domcontentloaded')
           await page.wait_for_timeout(400)
           overflow = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,
@@ -147,7 +147,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         for path in ['/login', '/signup/company', '/signup/employee']:
-          await page.goto(f'https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com{path}', wait_until='domcontentloaded')
+          await page.goto(f'https://party-category-link--3hslts4i.preview.emergentagent.com{path}', wait_until='domcontentloaded')
           await page.wait_for_timeout(400)
           overflow = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,

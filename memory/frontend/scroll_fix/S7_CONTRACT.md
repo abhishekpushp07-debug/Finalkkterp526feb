@@ -20,7 +20,7 @@
 | D3 | 1920x800 | /daily-kharch | Heavy page 3 | sH>cH, scrollTo works |
 
 ## Environments
-- Preview domain: `https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com`
+- Preview domain: `https://party-category-link--3hslts4i.preview.emergentagent.com`
 - Debug mode: `?debugScroll=1` on all routes
 - Viewports: 375x667 (iPhone SE), 375x400 (keyboard sim), 360x800 (Android), 1920x800 (Desktop)
 

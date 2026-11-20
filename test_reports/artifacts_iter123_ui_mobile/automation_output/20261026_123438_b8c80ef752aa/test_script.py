@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
         sidebar_class = await page.get_attribute('[data-testid="app-sidebar"]', 'class')
         print(f"Step 4: Sidebar classes after close => {sidebar_class}")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/loans', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/loans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         print("Step 5: Loans page loaded on mobile")
 

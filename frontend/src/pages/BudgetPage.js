@@ -9,6 +9,10 @@ import axios from '../services/managedAxios';
 import { FloatCard, SectionLabel, PALETTE } from '../components/Theme.jsx';
 import './BudgetResponsive.css';
 import { useAuth } from '../context/AuthContext';
+import { ProvideBudgetDialog } from '../components/budget/ProvideBudgetDialog';
+import { SpecialExpensePanel } from '../components/budget/SpecialExpensePanel';
+import { BudgetRangePanel } from '../components/budget/BudgetRangePanel';
+import { BudgetTabs } from '../components/budget/BudgetTabs';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -40,7 +44,7 @@ const currentMonth = () => {
 };
 
 // ── Inline Editable Cell ──────────────────────────────────────────────────
-const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, onReset, accent, testId }) => {
+const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special = false, onSave, onReset, accent, testId }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
@@ -63,7 +67,8 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, o
   const displayValue = value !== null && value !== undefined ? value : 0;
   const isAuto = hasAutoSupport && !hasOverride;
   const isManual = hasOverride;
-  const isAutoNA = !hasAutoSupport;
+  const isAutoNA = !hasAutoSupport && !special;
+  const isSpecial = special && !hasOverride;
 
   return (
     <div style={{ minWidth: 110 }}>
@@ -104,6 +109,9 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, onSave, o
             )}
             {isManual && (
               <span style={{ fontSize: 8, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: 'rgba(217,119,6,0.12)', color: '#d97706' }}>MANUAL</span>
+            )}
+            {isSpecial && (
+              <span title="Special Expense entries se" style={{ fontSize: 8, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: 'rgba(217,119,6,0.15)', color: '#b45309' }}>SPECIAL</span>
             )}
             {isAutoNA && (
               <span style={{ fontSize: 8, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: 'rgba(148,163,184,0.15)', color: '#94a3b8' }}>ENTER</span>
@@ -243,6 +251,8 @@ const BudgetPage = () => {
   const [recalcLoading, setRecalcLoading] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [siteFilter, setSiteFilter] = useState('');  // client-side filter by site
+  const [view, setView] = useState('month');
+  const [showProvide, setShowProvide] = useState(false);
 
   const loadBudget = useCallback(async () => {
     setLoading(true);
@@ -332,6 +342,12 @@ const BudgetPage = () => {
                 {recalcLoading ? 'Recalculating…' : 'Recalculate'}
               </button>
 
+              <button data-access-permission="operations.budget.edit" data-testid="budget-provide-btn" onClick={() => setShowProvide(true)}
+                style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 13px', fontSize: 11, fontWeight: 800, color: '#fff', borderRadius: 10, cursor: 'pointer', background: '#0f172a', border: 'none', boxShadow: '0 4px 12px rgba(15,23,42,0.25)' }}>
+                <CalendarDays style={{ width: 12, height: 12 }} />
+                Provide Budget
+              </button>
+
               {companyWide && <button data-access-permission="operations.budget.create" data-testid="budget-add-category" onClick={() => setShowAddModal(true)}
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#0d9488,#0891b2)', border: 'none', boxShadow: '0 4px 12px rgba(13,148,136,0.3)' }}>
                 <Plus style={{ width: 12, height: 12 }} />
@@ -341,6 +357,10 @@ const BudgetPage = () => {
           </div>
         </FloatCard>
 
+        <BudgetTabs view={view} onView={setView} />
+        {view === 'range' && <BudgetRangePanel />}
+        {view === 'special' && <SpecialExpensePanel companyWide={companyWide} />}
+        {view === 'month' && <>
         {/* Site filter (client-side — budget is site-specific) */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '10px 16px', display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -444,7 +464,7 @@ const BudgetPage = () => {
               <table className="budget-ledger-table" data-testid="budget-ledger-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
                   <tr style={{ background: 'linear-gradient(90deg,rgba(13,148,136,0.08),rgba(13,148,136,0.04))' }}>
-                    {['#', 'Category', 'Budget', 'Till Yesterday', 'Today', 'Budget Left', 'Status', 'Remarks'].map((h, i) => (
+                    {['#', 'Category', 'Budget', 'Till Yesterday', 'Today', 'Special Exp.', 'Budget Left', 'Status', 'Remarks'].map((h, i) => (
                       <th key={i} style={{
                         padding: '10px 12px', fontSize: 9, fontWeight: 800,
                         color: '#0d9488', textTransform: 'uppercase', letterSpacing: '0.12em',
@@ -501,7 +521,7 @@ const BudgetPage = () => {
                             value={row.exp_till_yesterday_final} testId={`budget-till-${row.monthly_budget_id}`}
                             autoValue={row.exp_till_yesterday_auto}
                             hasOverride={row.has_override_till_yesterday}
-                            hasAutoSupport={row.has_auto_support}
+                            hasAutoSupport={row.has_auto_support} special={row.manual_head}
                             accent={pal.accent}
                             onSave={async val => await updateRow(row.monthly_budget_id, { exp_till_yesterday_override: val })}
                             onReset={row.has_override_till_yesterday
@@ -516,13 +536,18 @@ const BudgetPage = () => {
                             value={row.exp_today_final} testId={`budget-today-${row.monthly_budget_id}`}
                             autoValue={row.exp_today_auto}
                             hasOverride={row.has_override_today}
-                            hasAutoSupport={row.has_auto_support}
+                            hasAutoSupport={row.has_auto_support} special={row.manual_head}
                             accent={pal.accent}
                             onSave={async val => await updateRow(row.monthly_budget_id, { exp_today_override: val })}
                             onReset={row.has_override_today
                               ? async () => await updateRow(row.monthly_budget_id, { clear_today_override: true })
                               : null}
                           />
+                        </td>
+
+                        {/* Special Expense: its own column, typed on the Special Expense tab */}
+                        <td style={{ padding: '10px 12px', textAlign: 'right', background: row.manual_head ? 'rgba(254,243,199,0.45)' : 'transparent' }} data-testid={`budget-special-${row.monthly_budget_id}`}>
+                          <span style={{ fontSize: 12, fontWeight: 800, color: row.manual_head ? '#b45309' : '#cbd5e1' }}>{row.manual_head ? fmt(row.special_expense) : '—'}</span>
                         </td>
 
                         {/* Budget Left */}
@@ -561,6 +586,7 @@ const BudgetPage = () => {
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, color: '#fff', fontSize: 13 }}>{fmt(totals.total_budget)}</td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, color: '#fde68a', fontSize: 12 }}>{fmt(totals.total_spent_till_yesterday)}</td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, color: '#c4b5fd', fontSize: 12 }}>{fmt(totals.total_spent_today)}</td>
+                      <td data-testid="budget-total-special" style={{ padding: '10px 12px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, color: '#fcd34d', fontSize: 12 }}>{fmt(totals.total_special_expense || 0)}</td>
                       <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 900, fontSize: 13 }}>
                         <span style={{ color: totalLeft >= 0 ? '#6ee7b7' : '#fca5a5' }}>{fmt(totalLeft)}</span>
                       </td>
@@ -597,6 +623,10 @@ const BudgetPage = () => {
                 <span style={{ fontSize: 9, color: '#94a3b8' }}>Auto not available — enter manually</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ fontSize: 8, fontWeight: 700, padding: '1px 5px', borderRadius: 4, background: 'rgba(217,119,6,0.15)', color: '#b45309' }}>SPECIAL</span>
+                <span style={{ fontSize: 9, color: '#94a3b8' }}>Special Expense tab ki entries se</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                 <Edit3 style={{ width: 10, height: 10, color: '#94a3b8' }} />
                 <span style={{ fontSize: 9, color: '#94a3b8' }}>Click any value to edit inline</span>
               </div>
@@ -614,8 +644,11 @@ const BudgetPage = () => {
             </p>
           </div>
         </FloatCard>
+        </>}
 
       </div>
+
+      {showProvide && <ProvideBudgetDialog open={showProvide} initialMonth={month} onClose={() => setShowProvide(false)} onSaved={m => { setView('month'); setMonth(m); loadBudget(); }} />}
 
       {/* Add Category Modal */}
       {showAddModal && (

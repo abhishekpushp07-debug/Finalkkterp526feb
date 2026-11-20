@@ -1,6 +1,6 @@
 async def run_test(page, output_dir, page_url):
     try:
-        base_url = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+        base_url = "https://party-category-link--3hslts4i.preview.emergentagent.com"
         owner_phone = "9396144511"
         approved_emp_phone = "9376129975"
 

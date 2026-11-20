@@ -27,7 +27,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(1200)
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
         await page.wait_for_timeout(2000)
         await page.screenshot(path='/app/test_reports/artifacts_iter111/precheck/automation_output/20261026_052333_5aa2bcd718c9/mobile_dashboard.jpeg', type="jpeg", quality=40, full_page=False)
         print("Step 5: Mobile screenshot captured")

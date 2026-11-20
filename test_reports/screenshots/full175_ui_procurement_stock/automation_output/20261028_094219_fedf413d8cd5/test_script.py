@@ -10,21 +10,21 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(2500)
         print('PASS: Logged in and dashboard loaded')
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/bills/c33715cf-477c-438b-b13c-fad803e7b13b', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/bills/c33715cf-477c-438b-b13c-fad803e7b13b', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="bill-detail-page"]', timeout=15000)
         await page.wait_for_selector('[data-testid="bill-source-challan"]', timeout=15000)
         print('PASS: Bill detail loaded with linked challan source')
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/challans/7630e7f8-1d81-4195-a808-74b3df82f27a', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/challans/7630e7f8-1d81-4195-a808-74b3df82f27a', wait_until='domcontentloaded')
         await page.wait_for_timeout(1500)
         await page.wait_for_selector('[data-testid="receipt-invoice-links"]', timeout=15000)
         print('PASS: Challan detail shows linked invoice section')
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/site-transfers/ff9ca553-f423-4045-868a-608410dff69a', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/site-transfers/ff9ca553-f423-4045-868a-608410dff69a', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="site-transfer-detail"]', timeout=15000)
         print('PASS: Site transfer detail opened')
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/stock', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/stock', wait_until='domcontentloaded')
         await page.wait_for_timeout(1500)
         if await page.get_by_text('Inventory', exact=False).first.is_visible():
             print('PASS: Inventory stock page visible')

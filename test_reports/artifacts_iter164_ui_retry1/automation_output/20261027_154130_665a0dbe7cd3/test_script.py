@@ -13,7 +13,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("Step 2: Existing session used")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports', wait_until='domcontentloaded')
         await page.wait_for_timeout(1800)
         print("Step 3: Opened /reports")
 
@@ -65,7 +65,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(300)
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports', wait_until='domcontentloaded')
         await page.wait_for_timeout(2000)
         print("Step 10: Fresh mobile /reports navigation")
 
@@ -93,7 +93,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter164_ui_retry1/automation_output/20261027_154130_665a0dbe7cd3/labour_report_mobile_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 
         # Check legacy old reports page overflow offender classes explicitly
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/old', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/old', wait_until='domcontentloaded')
         await page.wait_for_timeout(1200)
         old_root_class = await page.evaluate("""() => {
           const root = document.querySelector('[data-testid="reports-title"]')?.closest('div.-m-4') || document.querySelector('div.-m-4');

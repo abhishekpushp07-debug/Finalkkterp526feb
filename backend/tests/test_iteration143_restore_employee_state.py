@@ -5,7 +5,7 @@ from __future__ import annotations
 from auth_session_helper import login_session
 
 
-BASE = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+BASE = "https://party-category-link--3hslts4i.preview.emergentagent.com"
 OWNER_CODE = "XX0000"
 OWNER_PHONE = "1"
 EMP_PHONE = "9000000126"

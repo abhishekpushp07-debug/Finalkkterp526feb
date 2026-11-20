@@ -27,7 +27,7 @@ async def run_test(page, output_dir, page_url):
         after_close_class = await page.get_attribute('[data-testid="app-sidebar"]', 'class')
         print(f"Retry Step 5: Sidebar after close click => {after_close_class}")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/loans', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/loans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         await page.fill('[data-testid="loan-search"]', 'PHAUD123 UI round-trip')
         await page.wait_for_timeout(1000)

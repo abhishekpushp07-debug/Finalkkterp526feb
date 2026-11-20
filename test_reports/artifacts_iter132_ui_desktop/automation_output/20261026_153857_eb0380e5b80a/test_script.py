@@ -18,7 +18,7 @@ async def run_test(page, output_dir, page_url):
             print("Step login: already authenticated")
 
     async def open_register_and_wait():
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_timeout(1500)
         await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=15000)
         print('Step register: opened vehicle fuel page')
@@ -26,7 +26,7 @@ async def run_test(page, output_dir, page_url):
     try:
         await page.set_viewport_size({"width": 1920, "height": 800})
         print('Viewport set: 1920x800 before navigation')
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com', wait_until='domcontentloaded')
         await page.wait_for_timeout(800)
 
         await login_if_needed()
@@ -41,7 +41,7 @@ async def run_test(page, output_dir, page_url):
 
         if not ref_exists:
             print('Step issue: reference not found, creating source issue via UI')
-            await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
+            await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
             await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=15000)
             await page.wait_for_timeout(1200)
 

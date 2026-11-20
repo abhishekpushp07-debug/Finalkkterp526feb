@@ -10,7 +10,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=25000)
         print("Step 2: Logged in on mobile")
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/advances')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/advances')
         await page.wait_for_selector('[data-testid="staff-advances-page"]', timeout=20000)
         print("Step 3: Advances page opened")
 
@@ -37,7 +37,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="advance-cancel"]', force=True)
         await page.wait_for_timeout(500)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/salary/slips')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/salary/slips')
         await page.wait_for_selector('[data-testid="salary-slips-page"]', timeout=20000)
         print("Step 5: Salary slips mobile page opened")
 

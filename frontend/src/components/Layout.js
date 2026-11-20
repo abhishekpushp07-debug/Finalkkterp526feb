@@ -7,12 +7,14 @@ import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
 import { createCancelGroup, cancelGroup } from '../services/requestManager';
 import { prefetchCommonRoutes } from '../services/routePrefetch';
+import { useActivityTracker } from '../hooks/useActivityTracker';
+import { TrackingAlert } from './tracking/TrackingAlert';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power, Timer
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -46,6 +48,8 @@ const Layout = () => {
   }, [location.pathname]);
 
   useEffect(() => { prefetchCommonRoutes(); }, []);
+  // Employee working time: counted for everyone except the owner (owner rule 2026-11-20).
+  useActivityTracker(Boolean(user) && !user.is_owner && !user.is_ceo);
 
   const handleLogout = () => {
     logout();
@@ -209,6 +213,12 @@ const Layout = () => {
       label: 'Staff Advances', 
       icon: Wallet,
       permission: 'advance_create' 
+    },
+    {
+      path: '/employee-tracking',
+      label: hasPermission('admin.employee_tracking.view') ? 'Employee Tracking' : 'Mera Samay',
+      icon: Timer,
+      permission: null
     },
     { 
       path: '/audit-trail', 
@@ -566,6 +576,7 @@ const Layout = () => {
         data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />
+          <TrackingAlert />
           <AccessBoundary><Outlet /></AccessBoundary>
         </div>
       </main>

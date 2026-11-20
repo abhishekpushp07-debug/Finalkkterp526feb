@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]')
         await page.wait_for_url('**/dashboard**', timeout=30000)
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel')
         await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=20000)
         await page.fill('[data-testid="consume-date"]', '2029-06-05')
         await page.click('[data-testid="consume-site"]')

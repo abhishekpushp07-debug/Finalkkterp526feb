@@ -5,7 +5,7 @@ async def run_test(page, output_dir, page_url):
     try:
         await page.set_viewport_size({"width": 390, "height": 844})
         print('Viewport set: 390x844 before navigation')
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com', wait_until='domcontentloaded')
         await page.wait_for_timeout(1200)
 
         if await page.locator('[data-testid="login-form"]').count() > 0:
@@ -18,7 +18,7 @@ async def run_test(page, output_dir, page_url):
             print('Mobile session already authenticated')
 
         # Register screenshot
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_timeout(1700)
         await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=15000)
         await page.screenshot(path='/app/test_reports/artifacts_iter132_ui_mobile/automation_output/20261026_153935_e1535e31b077/mobile_register_390x844.jpeg', type="jpeg", quality=40, full_page=False)
@@ -41,7 +41,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Reference visible on detail page={issue_reference in body_text}")
 
         # back to register for final capture with totals
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_timeout(1200)
         issued = await page.locator('[data-testid="fuel-total-issued_litres"]').inner_text()
         returned = await page.locator('[data-testid="fuel-total-returned_litres"]').inner_text()

@@ -15,7 +15,7 @@ Using data from exhaustive test:
 """
 import requests, json, sys
 
-API = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+API = "https://party-category-link--3hslts4i.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

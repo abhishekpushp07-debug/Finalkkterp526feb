@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 800})
         print("STEP 1 PASS: Desktop viewport set to 1920x800")
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded")
         await page.wait_for_timeout(700)
         print("STEP 2 PASS: Login page loaded")
 
@@ -21,7 +21,7 @@ async def run_test(page, output_dir, page_url):
         else:
             print("STEP 3 PASS: Session already authenticated; login form not shown")
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/reports/site-cost", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/reports/site-cost", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="source-report-site-cost"]', timeout=15000)
         print("STEP 4 PASS: Site-cost report page loaded")
 

@@ -27,7 +27,7 @@ async def run_test(page, output_dir, page_url):
         if not data.get('loanId'):
             raise Exception('No loan fixture found')
 
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/payments/new')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
         await page.wait_for_timeout(1200)
 
         overflow_desktop = await page.evaluate("""() => document.documentElement.scrollWidth > window.innerWidth + 1""")
@@ -76,7 +76,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Post-save URL: {page.url}")
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/payments/new')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
         await page.wait_for_timeout(1200)
         overflow_mobile = await page.evaluate("""() => document.documentElement.scrollWidth > window.innerWidth + 1""")
         print(f"Mobile overflow flag: {overflow_mobile}")

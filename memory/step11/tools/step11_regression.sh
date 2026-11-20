@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-API_URL="https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+API_URL="https://party-category-link--3hslts4i.preview.emergentagent.com"
 TOKEN=$(curl -s -X POST "${API_URL}/api/auth/login" \
   -H "Content-Type: application/json" \
   -d '{"company_code":"0001","phone":"9000000001"}' \

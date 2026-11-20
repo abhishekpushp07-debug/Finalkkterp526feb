@@ -13347,5 +13347,244 @@
     "owner": "OutsideLinesAlert",
     "line": 149,
     "code": "onClick={onAttach}"
+  },
+  "components/tracking/TrackingParts.jsx:PeriodBar:button:a8a3099d929d": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "PeriodBar",
+    "line": 32,
+    "code": "onClick={() => onChange(start, end)}"
+  },
+  "components/tracking/TrackingParts.jsx:PeriodBar:input:19820df1e681": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "PeriodBar",
+    "line": 41,
+    "code": "onChange={e => onChange(e.target.value, to)}"
+  },
+  "components/tracking/TrackingParts.jsx:PeriodBar:input:2a02f1c2c18c": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "PeriodBar",
+    "line": 43,
+    "code": "onChange={e => onChange(from, e.target.value)}"
+  },
+  "components/tracking/TrackingParts.jsx:DayDetail:button:8f5d78027cad": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "DayDetail",
+    "line": 123,
+    "code": "onClick={() => setShowChecks(true)}"
+  },
+  "components/tracking/TrackingParts.jsx:DayRow:button:788771695aa8": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "DayRow",
+    "line": 135,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/tracking/TrackingAlert.jsx:TrackingAlert:button:2a4914768fb7": {
+    "action": "navigate",
+    "destination": "/employee-tracking",
+    "file": "components/tracking/TrackingAlert.jsx",
+    "owner": "TrackingAlert",
+    "line": 46,
+    "code": "onClick={() => navigate('/employee-tracking')}"
+  },
+  "components/tracking/TrackingAlert.jsx:TrackingAlert:button:a70caa027a71": {
+    "action": "local",
+    "file": "components/tracking/TrackingAlert.jsx",
+    "owner": "TrackingAlert",
+    "line": 47,
+    "code": "onClick={dismiss}"
+  },
+  "pages/EmployeeTrackingPage.js:EmployeeCard:button:788771695aa8": {
+    "action": "local",
+    "file": "pages/EmployeeTrackingPage.js",
+    "owner": "EmployeeCard",
+    "line": 18,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "pages/EmployeeTrackingPage.js:TeamView:input:95fb0ebb1326": {
+    "action": "local",
+    "file": "pages/EmployeeTrackingPage.js",
+    "owner": "TeamView",
+    "line": 76,
+    "code": "onChange={e => setSearch(e.target.value)}"
+  },
+  "pages/EmployeeTrackingPage.js:TeamView:button:42a4c43ed8d7": {
+    "action": "local",
+    "file": "pages/EmployeeTrackingPage.js",
+    "owner": "TeamView",
+    "line": 78,
+    "code": "onClick={() => setOnlyAlerts(v => !v)}"
+  },
+  "pages/EmployeeTrackingPage.js:EmployeeTrackingPage:button:c4902a2743f2": {
+    "action": "local",
+    "file": "pages/EmployeeTrackingPage.js",
+    "owner": "EmployeeTrackingPage",
+    "line": 134,
+    "code": "onClick={() => setTab(t.key)}"
+  },
+  "pages/EmployeeTrackingPage.js:EmployeeTrackingPage:PeriodBar:f8074fba3c2e": {
+    "action": "local",
+    "file": "pages/EmployeeTrackingPage.js",
+    "owner": "EmployeeTrackingPage",
+    "line": 144,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "components/budget/BudgetRangePanel.jsx:BudgetRangePanel:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "components/budget/BudgetRangePanel.jsx",
+    "owner": "BudgetRangePanel",
+    "line": 43,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "components/budget/BudgetTabs.jsx:BudgetTabs:button:5fd20257a630": {
+    "action": "local",
+    "file": "components/budget/BudgetTabs.jsx",
+    "owner": "BudgetTabs",
+    "line": 13,
+    "code": "onClick={() => onView(tab.key)}"
+  },
+  "components/budget/ProvideBudgetDialog.jsx:ProvideBudgetDialog:input:effbd68d4fd5": {
+    "action": "local",
+    "file": "components/budget/ProvideBudgetDialog.jsx",
+    "owner": "ProvideBudgetDialog",
+    "line": 69,
+    "code": "onChange={e => setMonth(e.target.value)}"
+  },
+  "components/budget/ProvideBudgetDialog.jsx:ProvideBudgetDialog:input:95fb0ebb1326": {
+    "action": "local",
+    "file": "components/budget/ProvideBudgetDialog.jsx",
+    "owner": "ProvideBudgetDialog",
+    "line": 72,
+    "code": "onChange={e => setSearch(e.target.value)}"
+  },
+  "components/budget/ProvideBudgetDialog.jsx:ProvideBudgetDialog:Button:42e29174fc7a": {
+    "action": "explicit",
+    "file": "components/budget/ProvideBudgetDialog.jsx",
+    "owner": "ProvideBudgetDialog",
+    "line": 74,
+    "code": "onClick={copyLastMonth}"
+  },
+  "components/budget/ProvideBudgetDialog.jsx:ProvideBudgetDialog:input:8fbce2bee2d2": {
+    "action": "local",
+    "file": "components/budget/ProvideBudgetDialog.jsx",
+    "owner": "ProvideBudgetDialog",
+    "line": 83,
+    "code": "onChange={e => setValues(v => ({ ...v, [r.category_id]: e.target.value }))}"
+  },
+  "components/budget/ProvideBudgetDialog.jsx:ProvideBudgetDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/budget/ProvideBudgetDialog.jsx",
+    "owner": "ProvideBudgetDialog",
+    "line": 93,
+    "code": "onClick={onClose}"
+  },
+  "components/budget/ProvideBudgetDialog.jsx:ProvideBudgetDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/budget/ProvideBudgetDialog.jsx",
+    "owner": "ProvideBudgetDialog",
+    "line": 94,
+    "code": "onClick={save}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:form:8b7df9cd4cbc": {
+    "action": "explicit",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 34,
+    "code": "onSubmit={submit}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:button:2cd3e7beb51e": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 37,
+    "code": "onClick={onCancel}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:input:ec975c2dd194": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 41,
+    "code": "onChange={e => set('expense_date', e.target.value)}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:input:708b7477608c": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 44,
+    "code": "onChange={e => set('amount', e.target.value)}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:Select:7eb03bc09de4": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 48,
+    "code": "onValueChange={v => set('category_id', v)}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:input:4f113e36004e": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 54,
+    "code": "onChange={e => set('note', e.target.value)}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryForm:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryForm",
+    "line": 56,
+    "code": "SUBMIT"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryRow:button:66df8c37112b": {
+    "action": "explicit",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryRow",
+    "line": 78,
+    "code": "onClick={() => onEdit(entry)}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryRow:button:f1da48a716ae": {
+    "action": "explicit",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryRow",
+    "line": 80,
+    "code": "onClick={remove}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:EntryRow:button:3cad22965308": {
+    "action": "explicit",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "EntryRow",
+    "line": 81,
+    "code": "onClick={() => setConfirm(true)}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:SpecialExpensePanel:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "SpecialExpensePanel",
+    "line": 111,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "components/budget/budgetKit.jsx:BudgetPeriod:input:19820df1e681": {
+    "action": "local",
+    "file": "components/budget/budgetKit.jsx",
+    "owner": "BudgetPeriod",
+    "line": 18,
+    "code": "onChange={e => onChange(e.target.value, to)}"
+  },
+  "components/budget/budgetKit.jsx:BudgetPeriod:input:2a02f1c2c18c": {
+    "action": "local",
+    "file": "components/budget/budgetKit.jsx",
+    "owner": "BudgetPeriod",
+    "line": 20,
+    "code": "onChange={e => onChange(from, e.target.value)}"
+  },
+  "pages/BudgetPage.js:BudgetPage:button:ab846b139665": {
+    "action": "explicit",
+    "file": "pages/BudgetPage.js",
+    "owner": "BudgetPage",
+    "line": 345,
+    "code": "onClick={() => setShowProvide(true)}"
   }
 }

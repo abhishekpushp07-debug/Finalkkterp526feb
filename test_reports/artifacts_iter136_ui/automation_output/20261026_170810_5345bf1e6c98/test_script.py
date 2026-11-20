@@ -5,7 +5,7 @@ async def run_test(page, output_dir, page_url):
     OWNER_PHONE = "1"
     EMP_CODE = "XX0000"
     EMP_PHONE = "9000000126"
-    BASE_URL = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+    BASE_URL = "https://party-category-link--3hslts4i.preview.emergentagent.com"
 
     async def login(company_code, phone):
         await page.wait_for_selector('[data-testid="login-form"]', timeout=15000)

@@ -2,7 +2,7 @@ async def run_test(page, output_dir, page_url):
     import json
     from datetime import datetime
 
-    BASE = "https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com"
+    BASE = "https://party-category-link--3hslts4i.preview.emergentagent.com"
     OWNER_CODE = "XX0000"
     OWNER_PHONE = "1"
     EMP_PHONE = "9000000126"

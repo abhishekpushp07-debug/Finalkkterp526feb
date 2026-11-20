@@ -35,7 +35,7 @@ async def run_test(page, output_dir, page_url):
         # Step 3: Desktop bill detail checks + screenshot
         await page.set_viewport_size({"width": 1920, "height": 800})
         print("Set desktop viewport 1920x800")
-        await page.goto('https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718', wait_until='domcontentloaded')
+        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="bill-detail-page"]', timeout=20000)
         await page.wait_for_selector('[data-testid="bill-total"]', timeout=10000)
 

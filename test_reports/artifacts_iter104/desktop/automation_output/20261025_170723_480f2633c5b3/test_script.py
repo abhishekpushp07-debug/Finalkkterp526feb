@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 800})
         print("STEP 1: Desktop viewport set")
 
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/login", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="login-form"]', timeout=15000)
         print("STEP 2: Login page loaded")
 
@@ -20,7 +20,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP 3: Owner login successful")
 
         # Navigate to bills and capture token
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/bills", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/bills", wait_until="domcontentloaded")
         await page.wait_for_timeout(1200)
         token_before = await page.evaluate("() => localStorage.getItem('token')")
         print(f"STEP 4: Reached bills, token exists={bool(token_before)}")
@@ -95,7 +95,7 @@ async def run_test(page, output_dir, page_url):
         await page.evaluate("""() => {
             localStorage.setItem('token', 'invalid.token.payload');
         }""")
-        await page.goto("https://elite-ledger-ui--2ko1bq9m.preview.emergentagent.com/dashboard", wait_until="domcontentloaded")
+        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/dashboard", wait_until="domcontentloaded")
         await page.wait_for_timeout(1800)
         await page.wait_for_selector('[data-testid="login-form"]', timeout=15000)
         invalid_token_post = await page.evaluate("() => localStorage.getItem('token')")
