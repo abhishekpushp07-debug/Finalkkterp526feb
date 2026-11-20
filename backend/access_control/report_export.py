@@ -54,7 +54,8 @@ READABLE_TEXT = re.compile(r"(^|_)(status|kind|type)$")
 # Salary/CTC payloads (report name contains "Salary"): every amount column carries paise in rupees.
 SALARY_MONEY = re.compile(r"(gross|deductions|recovered|payable|paid|cutoff|due|_pf|_esi|ctc|balance|salary|advance|cost|"
                           r"overpayment|earned|issued|outstanding|change|earnings|introduced|by_component)$")
-READABLE_LABELS = {"transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History"}
+READABLE_LABELS = {"challan_no": "System Challan No", "company_challan_no": "Company Challan No", "vehicle_no": "Vehicle No",
+                   "transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History"}
 TRANSFER_LABELS = {"from": "From Site", "to": "To Site", "count": "Transfers", "route": "Route (From → To)"}
 ACRONYMS = {"Upi": "UPI", "Ytd": "YTD", "Gst": "GST", "Tds": "TDS", "Fy": "FY", "Neft": "NEFT", "Rtgs": "RTGS", "Pct": "%",
             "Pf": "PF", "Esi": "ESI", "Ctc": "CTC"}

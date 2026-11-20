@@ -86,11 +86,13 @@ const ChallanDetailPage = () => {
       </div>
 
       {/* Info Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><FileText className="w-4 h-4" />Company Challan No</div><p className="font-semibold text-slate-800 break-all" data-testid="challan-company-no">{challan.company_challan_no || '—'}</p><p className="text-xs text-slate-500">Supplier ke kaagaz par likha number</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><FileText className="w-4 h-4" />System Challan No</div><p className="font-semibold text-slate-800 font-mono" data-testid="challan-system-no">{challan.challan_no}</p><p className="text-xs text-slate-500">System ka apna number</p></div>
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Date</div><p className="font-semibold text-slate-800">{formatDate(challan.challan_date)}</p></div>
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><MapPin className="w-4 h-4" />Site</div><p className="font-semibold text-slate-800">{challan.site_name || '-'}</p></div>
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><User className="w-4 h-4" />Party</div><p className="font-semibold text-slate-800">{challan.party_name || '-'}</p><p className="text-xs text-slate-500 capitalize">{(challan.party_type || '').replace('_', ' ')}</p></div>
-        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Truck className="w-4 h-4" />Vehicle</div><p className="font-semibold text-slate-800">{challan.vehicle_no || '-'}</p></div>
+        <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Truck className="w-4 h-4" />Vehicle No</div><p className="font-semibold text-slate-800 break-all" data-testid="challan-vehicle-no">{challan.vehicle_no || '—'}</p></div>
       </div>
 
       {/* Line Items */}

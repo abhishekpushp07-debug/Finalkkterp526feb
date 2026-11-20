@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from access_control.salary_scope import salary_scope
+from challan_numbers import refs_of, joined, source_challans
 from financial_report_common import complete, requested_sites, scoped
 from register_reports import entry_kind, face
 from supplier_settlement import money
@@ -118,6 +119,9 @@ async def control_rows(user, start=None, end=None, site_ids=None, modules=tuple(
         gone = {b["source_challan_id"] for b in billed}
         found["challans"] = [c for c in found["challans"] if c["id"] not in gone]
     docs = [(m, d) for m, rows in found.items() for d in rows]
+    bill_challans = await source_challans(cid, found.get("bills") or [])
+    company_no = lambda m, d: (d.get("company_challan_no") or "" if m == "challans" else  # noqa: E731
+                               joined(refs_of(d, bill_challans.get(d.get("source_challan_id"))))["company_challan_nos"] if m == "bills" else "")
     parties, sites, people = await asyncio.gather(
         names(cid, "parties", [d.get("party_id") or d.get("staff_party_id") for _, d in docs]),
         names(cid, "sites", [d.get("site_id") for _, d in docs]),
@@ -129,7 +133,8 @@ async def control_rows(user, start=None, end=None, site_ids=None, modules=tuple(
         party = parties.get(party_id) or d.get("staff_name") or d.get("paid_to") or ("Government" if module == "govt_receipts" else "")
         status = d.get("checked_status") or "unchecked"
         rows.append({"module": module, "kind": label, "source_type": link, "source_id": d.get("wallet_id") if module == "roznamcha_expenses" else d["id"],
-                     "entry_id": d["id"], "source_entry_id": d["id"] if module == "roznamcha_expenses" else None, "ref": ref_of(module, d), "party_id": party_id, "party": party, "party_type": d.get("party_type") or "",
+                     "entry_id": d["id"], "source_entry_id": d["id"] if module == "roznamcha_expenses" else None, "ref": ref_of(module, d),
+                     "company_challan_no": company_no(module, d), "party_id": party_id, "party": party, "party_type": d.get("party_type") or "",
                      "site_id": d.get("site_id"), "site": sites.get(d.get("site_id")) or "Unassigned", "date": d.get(field),
                      "entered_on": ist(d.get("created_at")), "entered_by": people.get(d.get("created_by")) or "",
                      "amount": amount_of(module, d), "checked_status": status, "checked_by": people.get(d.get("checked_by") or d.get("flagged_by")) or "",

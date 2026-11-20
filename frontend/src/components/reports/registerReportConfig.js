@@ -35,7 +35,8 @@ const payView = (tables, tiles = payTiles) => ({ hero: true, sticky: true, table
 
 // ── Bills (F02 L03) ──
 const billRows = [text('bill_no', 'Bill no.'), text('party', 'Party'), text('date', 'Date'), text('site', 'Site'),
-  { key: 'bill_type', label: 'Type', get: r => human(r.bill_type) }, text('challan_no', 'From challan'), money('taxable_amount', 'Taxable'),
+  { key: 'bill_type', label: 'Type', get: r => human(r.bill_type) }, text('company_challan_no', 'Company Challan No', { wrap: true }), text('challan_no', 'System Challan No'), text('vehicle_no', 'Vehicle No', { wrap: true }),
+  money('taxable_amount', 'Taxable'),
   money('tax_amount', 'GST'), money('charges_amount', 'Charges'), money('amount', 'Invoice'), money('paid_amount', 'Paid'),
   money('outstanding_amount', 'Outstanding'), chip('payment_status', 'Payment'), checking];
 const billGroup = (key, name, get) => [{ key, label: name, ...(get ? { get } : {}) }, count('count', 'Bills'), money('amount', 'Invoice'),
@@ -51,7 +52,8 @@ const billTiles = [['invoice_amount', 'Invoice value'], ['paid_amount', 'Paid'],
 const billView = tables => ({ hero: true, sticky: true, tables, tiles: billTiles, tableColumns: billColumns, tableLinks: ['bills', 'top_bills'] });
 
 // ── Challans (O49 L09) and mismatch (O59) ──
-const challanRows = [text('challan_no', 'Challan no.'), text('party', 'Party'), text('date', 'Date'), text('site', 'Site'), text('bill_nos', 'Bills', { wrap: true }),
+const challanNos = [text('company_challan_no', 'Company Challan No'), text('challan_no', 'System Challan No')];
+const challanRows = [...challanNos, text('vehicle_no', 'Vehicle No'), text('party', 'Party'), text('date', 'Date'), text('site', 'Site'), text('bill_nos', 'Bills', { wrap: true }),
   text('last_bill_date', 'Last bill'), money('amount', 'Challan value'), money('billed_amount', 'Billed'), money('remaining_amount', 'To bill'),
   count('age_days', 'Age (days)', null), chip('billing', 'Billing'), checking];
 const challanGroup = (key, name, get) => [{ key, label: name, ...(get ? { get } : {}) }, count('count', 'Challans'), money('amount', 'Challan value'),
@@ -60,15 +62,15 @@ const challanColumns = {
   challans: challanRows, by_billing: [chip('billing', 'Billing'), ...challanGroup('billing', '').slice(1)], by_party: challanGroup('party', 'Party'),
   by_site: challanGroup('site', 'Site'), monthly_trend: [text('month', 'Month'), count('count', 'Challans'), money('amount', 'Challan value')],
 };
-const pairRows = [text('challan_no', 'Challan no.'), text('party', 'Party'), text('date', 'Date'), text('site', 'Site'), text('bill_nos', 'Bills', { wrap: true }),
+const pairRows = [...challanNos, text('party', 'Party'), text('date', 'Date'), text('site', 'Site'), text('bill_nos', 'Bills', { wrap: true }),
   money('amount', 'Challan value'), money('billed_amount', 'Billed'), money('difference_amount', 'Difference'), text('quantity_note', 'Quantity gap', { wrap: true }),
   text('reason', 'Reason', { wrap: true })];
-const openRows = [text('challan_no', 'Challan no.'), text('party', 'Party'), text('date', 'Date'), text('site', 'Site'), text('bill_nos', 'Bills so far', { wrap: true }),
+const openRows = [...challanNos, text('party', 'Party'), text('date', 'Date'), text('site', 'Site'), text('bill_nos', 'Bills so far', { wrap: true }),
   money('amount', 'Challan value'), money('billed_amount', 'Billed'), money('remaining_amount', 'To bill'), count('age_days', 'Age (days)', null), chip('billing', 'Billing')];
 
 // ── GRN (I15) ──
 const grnColumns = {
-  register: [text('txn_no', 'GRN / doc no.'), text('supplier', 'Supplier'), text('date', 'Date'), text('site', 'Site'), text('kind', 'Receipt type'),
+  register: [text('txn_no', 'GRN / doc no.'), text('company_challan_no', 'Company Challan No'), text('vehicle_no', 'Vehicle No'), text('supplier', 'Supplier'), text('date', 'Date'), text('site', 'Site'), text('kind', 'Receipt type'),
     text('items', 'Items', { wrap: true }), count('lines', 'Lines'), money('value', 'Value')],
   by_supplier: [text('supplier', 'Supplier'), count('count', 'Receipts'), money('value', 'Value')],
   by_site: [text('site', 'Site'), count('count', 'Receipts'), money('value', 'Value')],

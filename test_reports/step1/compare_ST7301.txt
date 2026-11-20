@@ -1,0 +1,18 @@
+DIFF approval_workflow (0 ids)
+    approval_workflow.sections.waiting[0].ref: 'Challan CH00002/2026-27' -> 'Challan CH00002/2026-27 · Company No 4521'
+    approval_workflow.sections.waiting[1].ref: 'Challan CH00003/2026-27' -> 'Challan CH00003/2026-27 · Company No A/118-B'
+    approval_workflow.sections.waiting[2].ref: 'Challan CH00004/2026-27' -> 'Challan CH00004/2026-27 · Company No a/118-b'
+SAME bills_list (4 ids)
+SAME challan_register (0 ids)
+SAME challans_list (4 ids)
+SAME checking_pending (7 ids)
+SAME detailed_bills (4 ids)
+SAME detailed_challans (4 ids)
+SAME grn_register (0 ids)
+SAME legacy_bills (0 ids)
+SAME legacy_challans (0 ids)
+SAME legacy_payments (0 ids)
+SAME mismatch (0 ids)
+SAME stock (1 ids)
+SAME supplier_unchecked (0 ids)
+RESULT: 1 payloads differ

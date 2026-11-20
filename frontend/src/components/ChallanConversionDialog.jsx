@@ -47,6 +47,11 @@ export const ChallanConversionDialog = ({ challan, onClose, onConverted }) => {
         <DialogTitle data-testid="conversion-title">Convert to bill</DialogTitle>
         <DialogDescription data-testid="conversion-source">{challan.challan_no} · {formatCurrency(challan.grand_total ?? challan.total_amount)}</DialogDescription>
       </DialogHeader>
+      <dl className="grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-3 text-xs" data-testid="conversion-challan-numbers">
+        <div><dt className="text-slate-500">Company Challan No</dt><dd className="break-all font-semibold text-slate-800" data-testid="conversion-company-no">{challan.company_challan_no || '—'}</dd></div>
+        <div><dt className="text-slate-500">System Challan No</dt><dd className="font-mono font-semibold text-slate-800" data-testid="conversion-system-no">{challan.challan_no}</dd></div>
+        <div><dt className="text-slate-500">Vehicle No</dt><dd className="break-all font-semibold text-slate-800" data-testid="conversion-vehicle-no">{challan.vehicle_no || '—'}</dd></div>
+      </dl>
       <form onSubmit={submit} className="space-y-5" data-testid="challan-conversion-form">
         <div>
           <label htmlFor="conversion-quantity-mode" className="mb-2 block text-sm font-medium">Invoice quantity</label>

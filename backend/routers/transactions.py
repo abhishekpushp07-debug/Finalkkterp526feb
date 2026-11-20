@@ -23,6 +23,7 @@ from ledger_periods import validate_period
 from supplier_settlement import PaymentAllocation, resolve_allocations, guard_allocated_bill_edit, external_bill_query
 from material_movements import validate_stages
 from access_control.service import _none
+from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, attach_bill_refs, search_filter
 
 
 async def _empty():
@@ -58,6 +59,8 @@ class ChallanRequest(NonNegativeAmounts):
     party_id: Optional[str] = None
     party_type: str = "supplier"
     vehicle_no: Optional[str] = None
+    company_challan_no: Optional[str] = None  # number on the supplier's paper challan
+    confirm_duplicate: bool = False  # operator saw the same-number warning and saves anyway
     line_items: List[ChallanLineRequest] = []
     discount_type: str = "flat"  # flat or percent
     discount_value: float = 0.0
@@ -93,6 +96,8 @@ class BillRequest(NonNegativeAmounts):
     party_type: str
     source_challan_id: Optional[str] = None
     adjustment_of_bill_id: Optional[str] = None
+    challan_refs: List[BillChallanRef] = Field(default=[], max_length=200)
+    confirm_challan_warnings: bool = False
     line_items: List[BillLineRequest] = []
     subtotal: float = 0.0
     discount_type: str = "flat"
@@ -157,9 +162,10 @@ class CheckRequest(BaseModel):
 @router.get("/challans")
 async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = None, status: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
                        cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
-                       include_total: bool = True,
+                       include_total: bool = True, search: Optional[str] = None,
                        user: dict = Depends(require_permission("challan_view"))):
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
+    if search and search.strip(): query.update(await search_filter("challans", user["company_id"], search))
     if party_id: query["party_id"] = party_id
     if status: query["status"] = status
     if checked_status: query["checked_status"] = checked_status
@@ -248,11 +254,12 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
             expected_amt = round(line.quantity * line.rate, 2)
             if hasattr(line, 'amount') and line.amount and abs(line.amount - expected_amt) > 1.0:
                 raise HTTPException(400, f"Challan line {idx+1}: amount mismatch. Expected {expected_amt}, got {line.amount}")
+    await prepare_challan(request, user["company_id"])
     challan_no = await get_next_number(user["company_id"], "challan", "CH")
     total_amount = sum(line.amount for line in request.line_items)
     # FIX E043: Use 'is not None' for grand_total
     grand_total = request.grand_total
-    challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": grand_total, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": grand_total, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.challans.insert_one(challan)
     resp = {"message": "Challan created", "id": challan["id"], "challan_no": challan_no}
     if line_warnings:
@@ -300,10 +307,11 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     reason = correction_reason(before, request)
     protect_invoiced_receipt(before)
     await protect_used_receipt(before, request)
+    await prepare_challan(request, user["company_id"], before)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     total_amount = sum(line.amount for line in request.line_items)
-    update_data = {"challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    update_data = {"company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     update_data["grand_total"] = request.grand_total
     update_data["correction_reason"] = reason
     await apply_receipt_change(user["company_id"], before, {**before, **update_data})
@@ -385,9 +393,10 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
                     # Cursor pagination (Fix 5): pass last_date + last_id from previous page → skips skip() entirely
                     cursor_date: Optional[str] = None,   # last bill_date from previous page
                     cursor_id:   Optional[str] = None,   # last _id from previous page
-                    include_total: bool = True, include_internal: bool = False,
+                    include_total: bool = True, include_internal: bool = False, search: Optional[str] = None,
                     user: dict = Depends(require_permission("bill_view"))):
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
+    if search and search.strip(): query.update(await search_filter("bills", user["company_id"], search))
     if party_id: query["party_id"] = party_id
     if bill_type: query["bill_type"] = bill_type
     if not include_internal and bill_type != "site_transfer_bill":
@@ -409,6 +418,7 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     for bill in bills:
         bill["site_name"] = site_map.get(bill.get("site_id"))
         bill["party_name"] = party_map.get(bill.get("party_id"))
+    await attach_bill_refs(user["company_id"], bills)
     return {"bills": bills, **meta}
 
 @router.get("/bills/{bill_id}")
@@ -423,6 +433,7 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
     if bill.get("source_challan_id"):
         challan = await db.challans.find_one({"id": bill["source_challan_id"]}, {"_id": 0})
         bill["source_challan_no"] = challan["challan_no"] if challan else None
+    await attach_bill_refs(user["company_id"], [bill])
     return {"bill": bill}
 
 @router.post("/bills")
@@ -514,6 +525,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         expected_gst = round(base_for_gst * request.gst_percent / 100, 2)
         if abs((request.gst_amount or 0) - expected_gst) > 2.0:
             pass  # Warn but don't block — GST computation may vary
+    challan_refs = await prepare_bill_refs(request, user["company_id"])
     bill_no = await get_next_number(user["company_id"], "bill", "BILL")
     # Shared create/edit arithmetic validator includes line tax and paise rounding.
     # FIX E048: Validate retention_amount doesn't exceed grand_total
@@ -546,6 +558,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     bill["physical_receipt_date"] = request.bill_date
     bill["adjustment_of_bill_id"] = request.adjustment_of_bill_id
     bill["correction_reason"] = request.correction_reason
+    bill["challan_refs"] = challan_refs or []
     await db.bills.insert_one(bill)
     # FIX E037: Auto-update item-supplier last_rate
     if flag_enabled("FF_AUTO_UPDATE_LAST_RATE_V1") and request.party_id:
@@ -603,6 +616,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     protect_linked_invoice(before, request)
     await protect_used_receipt(before, request)
     await guard_allocated_bill_edit(user, before, request)
+    challan_refs = await prepare_bill_refs(request, user["company_id"], before)
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
@@ -613,6 +627,8 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     update_data.update(invoice_fields(request))
     # Net correction only: do not undo already-consumed stock or reverse at average cost.
     update_data["correction_reason"] = reason
+    if challan_refs is not None:
+        update_data["challan_refs"] = challan_refs
     if not before.get("source_challan_id"):
         await apply_receipt_change(user["company_id"], before, {**before, **update_data})
     await db.bills.update_one({"id": bill_id}, {"$set": update_data})
@@ -1003,6 +1019,7 @@ async def get_pending_entries(module: Optional[str] = None, user: dict = Depends
     if bill_source_challans:
         entries = [e for e in entries if not (e.get("_module") == "challans" and e.get("id") in bill_source_challans)]
 
+    await attach_bill_refs(company_id, [e for e in entries if e.get("_module") == "bills"])
     entries.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     return {"entries": entries, "total": len(entries)}
 

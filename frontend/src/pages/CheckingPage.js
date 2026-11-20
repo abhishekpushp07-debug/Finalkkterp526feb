@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { useAuth } from '../context/AuthContext';
 import { checkingAPI, formatCurrency, formatDate } from '../services/api';
 import { useNavigate } from 'react-router-dom';
@@ -279,6 +280,8 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             </div>
           ) : (
             <div className="space-y-4">
+              {entry._module==='challans' && detail && <ChallanRefsTable testId="popup-challan-numbers" refs={[{ company_challan_no: detail.company_challan_no, system_challan_no: detail.challan_no, vehicle_no: detail.vehicle_no }]} />}
+              {entry._module==='bills' && detail?.challan_refs?.length > 0 && <ChallanRefsTable testId="popup-challan-numbers" refs={detail.challan_refs} />}
               {(entry._module==='bills'||entry._module==='challans') && detail && <BillDetail detail={detail} />}
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
               {!['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
@@ -420,6 +423,7 @@ const CheckingPage = () => {
       const q = searchQuery.toLowerCase();
       r = r.filter(e =>
         (e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
+        [e.company_challan_no, e.vehicle_no, e.company_challan_nos, e.system_challan_nos, e.vehicle_nos].some(v => (v||'').toLowerCase().includes(q)) ||
         (e.party_name||'').toLowerCase().includes(q) ||
         (e.site_name||'').toLowerCase().includes(q) ||
         (e.remarks||'').toLowerCase().includes(q) ||
@@ -595,6 +599,7 @@ const CheckingPage = () => {
                           </span>
                         </div>
                         <p style={{ fontSize:14,fontWeight:800,color:'#0f172a',margin:0 }}>{getEntryNo(entry)}</p>
+                        {(entry.company_challan_no || entry.company_challan_nos) && <p data-testid={`entry-company-challan-${entry.id}`} style={{ fontSize:11,color:'#475569',margin:'1px 0 0',wordBreak:'break-all' }}>Company Challan No: <b>{entry.company_challan_no || entry.company_challan_nos}</b>{(entry.vehicle_no || entry.vehicle_nos) ? ` · Vehicle ${entry.vehicle_no || entry.vehicle_nos}` : ''}</p>}
                         <div style={{ display:'flex',gap:12,marginTop:2,flexWrap:'wrap' }}>
                           {entry.party_name && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><User style={{ width:10,height:10 }} />{entry.party_name}</span>}
                           {entry.site_name  && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><MapPin style={{ width:10,height:10 }} />{entry.site_name}</span>}

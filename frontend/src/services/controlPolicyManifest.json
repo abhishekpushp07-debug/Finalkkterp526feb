@@ -13775,5 +13775,103 @@
     "owner": "SmartPartySelector",
     "line": 560,
     "code": "onChange={(e) => setSearch(e.target.value)}|onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } }}"
+  },
+  "components/entry/ChallanNumbers.jsx:CompanyChallanNoField:Input:95f222dd3e59": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "CompanyChallanNoField",
+    "line": 32,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/entry/ChallanNumbers.jsx:VehicleNoField:Input:c58d517950cc": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "VehicleNoField",
+    "line": 49,
+    "code": "onChange={e => onChange(vehicleText(e.target.value))}"
+  },
+  "components/entry/ChallanNumbers.jsx:BillChallanLines:Button:2b64e39aec7c": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillChallanLines",
+    "line": 60,
+    "code": "onClick={() => onChange([...lines, blankChallanRef()])}"
+  },
+  "components/entry/ChallanNumbers.jsx:BillChallanLines:Input:1fd4abb22edd": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillChallanLines",
+    "line": 70,
+    "code": "onChange={e => setLine(i, 'company_challan_no', e.target.value)}"
+  },
+  "components/entry/ChallanNumbers.jsx:BillChallanLines:Input:bbf0905242b2": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillChallanLines",
+    "line": 75,
+    "code": "onChange={e => setLine(i, 'vehicle_no', vehicleText(e.target.value))}"
+  },
+  "components/entry/ChallanNumbers.jsx:BillChallanLines:Button:0c301639111c": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillChallanLines",
+    "line": 78,
+    "code": "onClick={() => onChange(lines.filter((_, x) => x !== i))}"
+  },
+  "components/entry/ChallanNumbers.jsx:ChallanWarningDialog:Button:b157e565314b": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "ChallanWarningDialog",
+    "line": 144,
+    "code": "onClick={onBack}"
+  },
+  "components/entry/ChallanNumbers.jsx:ChallanWarningDialog:Button:95e567826dfb": {
+    "action": "write",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "ChallanWarningDialog",
+    "line": 145,
+    "code": "onClick={onSaveAnyway}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:CompanyChallanNoField:93368c36de2b": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 345,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, company_challan_no: v }))}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:VehicleNoField:de44f697cdf2": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 347,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, vehicle_no: v }))}"
+  },
+  "pages/BillFormPage.js:BillFormPage:BillChallanLines:b3a2dd7f38f6": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 390,
+    "code": "onChange={lines => setFormData(prev => ({ ...prev, challan_refs: lines }))}"
+  },
+  "pages/GRNFormPage.js:GRNFormPage:VehicleNoField:94ef24e97b41": {
+    "action": "local",
+    "file": "pages/GRNFormPage.js",
+    "owner": "GRNFormPage",
+    "line": 139,
+    "code": "onChange={v => setForm(prev => ({ ...prev, vehicle_no: v }))}"
+  },
+  "pages/ChallansPage.js:ChallansPage:input:52789fcaa4d7": {
+    "action": "local",
+    "file": "pages/ChallansPage.js",
+    "owner": "ChallansPage",
+    "line": 181,
+    "code": "onChange={e => setSearchText(e.target.value)}|onBlur={applySearch}|onKeyDown={e => { if (e.key === 'Enter') applySearch(); }}"
+  },
+  "pages/BillsPage.js:BillsPage:input:52789fcaa4d7": {
+    "action": "local",
+    "file": "pages/BillsPage.js",
+    "owner": "BillsPage",
+    "line": 196,
+    "code": "onChange={e => setSearchText(e.target.value)}|onBlur={applySearch}|onKeyDown={e => { if (e.key === 'Enter') applySearch(); }}"
   }
 }

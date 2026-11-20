@@ -134,6 +134,7 @@ const INV_TXN_TYPES    = [
 const SKIP_KEYS = new Set(['id','company_id','project_id','site_id','party_id','created_by','updated_by','checked_by','bank_account_id','source_challan_id','transfer_id','attachments','staff_id','slip_id','source_site_id','destination_site_id','lender_party_id','lender_bank_id','loan_id','office_site_id','counterparty_party_id','p2_deal_id','cash_wallet_id','source_wallet_entry_id','custody_site_id','reversal_of','office_site_name','roznamcha_entry_id','wallet_id','reverses_expense_id','reversal_id','reverses_entry_id']);
 const MONEY_KEYS = new Set(['amount','total_amount','grand_total','subtotal','discount_amount','gst_amount','tax_amount','net_amount','gross_amount','tds_deduction','gst_deduction','retention_deduction','other_deduction','bill_amount','commission_amount','net_receivable_amount','pending_amount','received_total','allocation_interest','allocation_principal','interest_due_final','interest_due_system','declared_commission','over_received_amount','amount_received','advance_recovered_on_slip','selected_site_share']);
 
+const FIELD_LABELS = { challan_no: 'System Challan No', company_challan_no: 'Company Challan No', vehicle_no: 'Vehicle No' };
 const fieldValue = (k, v, card) => {
   if (typeof v === 'number' && MONEY_KEYS.has(k)) return formatCurrency(v);
   if (k === 'commission_rate_or_amount' && typeof v === 'number') return card.commission_type === 'PERCENT' ? `${v}%` : formatCurrency(v);
@@ -207,7 +208,7 @@ const TxnCard = ({ card, reportId }) => {
           <div style={{ display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))',gap:'8px 12px' }}>
             {mainFields.map(([k,v])=> v!==null && v!==undefined && v!=='' && (
               <div key={k} style={{ padding:'4px 0' }}>
-                <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 2px',fontWeight:700 }}>{k.replace(/_/g,' ')}</p>
+                <p style={{ fontSize:8,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 2px',fontWeight:700 }}>{FIELD_LABELS[k] || k.replace(/_/g,' ')}</p>
                 <p style={{ fontSize:12,fontWeight:MONEY_KEYS.has(k)?800:600,color:MONEY_KEYS.has(k)?pal.accent:'#1e293b',margin:0 }}>
                   {fieldValue(k, v, card)}
                 </p>

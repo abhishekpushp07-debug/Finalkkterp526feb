@@ -48,7 +48,9 @@ const ChallansPage = () => {
     party_id: '',
     from_date: '',
     to_date: '',
+    search: '',
   });
+  const [searchText, setSearchText] = useState('');
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
   const [conversionTarget, setConversionTarget] = useState(null);
@@ -76,6 +78,7 @@ const ChallansPage = () => {
       if (filters.party_id)            params.party_id     = filters.party_id;
       if (filters.from_date)           params.from_date    = filters.from_date;
       if (filters.to_date)             params.to_date      = filters.to_date;
+      if ((filters.search || '').trim()) params.search    = filters.search.trim();
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await challanAPI.getChallans(params);
       setChallans(response.data.challans || []);
@@ -88,7 +91,8 @@ const ChallansPage = () => {
   if (initialLoad) return <PageSkeleton type="list" title="Challans" />;
 
   const resetFilters = () => {
-    setFilters({ site_ids: [], statuses: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
+    setFilters({ site_ids: [], statuses: [], checked_status: '', party_id: '', from_date: '', to_date: '', search: '' });
+    setSearchText('');
     setPagination(p => ({ ...p, page: 1 }));
   };
 
@@ -98,14 +102,16 @@ const ChallansPage = () => {
     !!filters.checked_status,
     !!filters.party_id,
     !!(filters.from_date || filters.to_date),
+    !!(filters.search || '').trim(),
   ].filter(Boolean).length;
+  const applySearch = () => { if (searchText.trim() !== (filters.search || '')) { setFilters(f => ({ ...f, search: searchText.trim() })); setPagination(p => ({ ...p, page: 1 })); } };
 
   const statusStyles = { draft: 'bg-slate-100 text-slate-700', submitted: 'bg-yellow-100 text-yellow-700', office_edited: 'bg-blue-100 text-blue-700', approved: 'bg-emerald-100 text-emerald-700', converted: 'bg-sky-100 text-sky-700', rejected: 'bg-red-100 text-red-700', pending: 'bg-amber-100 text-amber-700' };
 
   const handleCSV = () => {
     if (!challans.length) return;
-    const rows = [['Challan No','Date','Status','Site','Party','Amount','Checked']];
-    challans.forEach(c => rows.push([c.challan_no, c.challan_date, c.status, c.site_name, c.party_name, c.grand_total ?? c.total_amount ?? 0, c.checked_status]));
+    const rows = [['Company Challan No','System Challan No','Vehicle No','Date','Status','Site','Party','Amount','Checked']];
+    challans.forEach(c => rows.push([c.company_challan_no, c.challan_no, c.vehicle_no, c.challan_date, c.status, c.site_name, c.party_name, c.grand_total ?? c.total_amount ?? 0, c.checked_status]));
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `challans_${new Date().toISOString().slice(0,10)}.csv`; a.click();
@@ -113,12 +119,14 @@ const ChallansPage = () => {
   };
 
   const columns = [
-    { key: 'challan_no', label: 'Challan No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.challan_no}</span> },
+    { key: 'company_challan_no', label: 'Company Challan No', priority: 1, render: r => <span data-testid={`challan-company-no-${r.id}`} className="font-semibold text-slate-800 break-all"><span className="mr-1 text-[10px] font-normal uppercase text-slate-400 md:hidden">Company No</span>{r.company_challan_no || '—'}</span> },
+    { key: 'challan_no', label: 'System Challan No', priority: 1, render: r => <span data-testid={`challan-system-no-${r.id}`} className="font-medium text-slate-600 font-mono text-xs"><span className="mr-1 font-sans text-[10px] font-normal uppercase text-slate-400 md:hidden">System No</span>{r.challan_no}</span> },
     { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`challan-amount-${r.id}`} className="font-semibold text-slate-900">{formatReportMoney(r.grand_total ?? r.total_amount ?? 0)}</span> },
     { key: 'challan_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.challan_date)}</span> },
     { key: 'status', label: 'Status', priority: 1, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusStyles[r.status] || 'bg-slate-100 text-slate-700'}`}>{r.status}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
+    { key: 'vehicle_no', label: 'Vehicle No', priority: 3, render: r => <span data-testid={`challan-vehicle-no-${r.id}`} className="text-slate-600 text-xs break-all">{r.vehicle_no || '—'}</span> },
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
@@ -170,6 +178,9 @@ const ChallansPage = () => {
           style={{ overflow: 'visible' }}>
           <div style={{ padding: '14px 16px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              <input type="search" value={searchText} placeholder="Challan No / Vehicle No" aria-label="Company Challan No, System Challan No ya Vehicle No se dhoondho" data-testid="filter-search"
+                onChange={e => setSearchText(e.target.value)} onBlur={applySearch} onKeyDown={e => { if (e.key === 'Enter') applySearch(); }}
+                style={{ height: 36, padding: '0 10px', fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', color: '#334155', outline: 'none', minWidth: 0, width: '100%' }} />
               {/* Site multi-select */}
               <MultiSelectDropdown
                 options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))}
@@ -268,7 +279,7 @@ const ChallansPage = () => {
           </div>
         </FloatCard>
 
-        <SavedFilters page="challans" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
+        <SavedFilters page="challans" currentFilters={filters} onApply={f => { setFilters(f); setSearchText(f.search || ''); setPagination(p => ({...p, page: 1})); }} />
 
         {loading ? <SkeletonTable rows={8} cols={6} /> : (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">

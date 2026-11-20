@@ -270,7 +270,9 @@ const CeoCompanyPage = () => {
   ];
 
   const CHALLAN_COLS = [
-    { key:'challan_no',   label:'Challan No', bold:true, color:r=>C.text },
+    { key:'company_challan_no', label:'Company Challan No', bold:true, color:r=>C.text },
+    { key:'challan_no',   label:'System Challan No', color:r=>C.text },
+    { key:'vehicle_no',   label:'Vehicle No' },
     { key:'challan_date', label:'Date' },
     { key:'party_name',   label:'Party' },
     { key:'site_name',    label:'Site' },

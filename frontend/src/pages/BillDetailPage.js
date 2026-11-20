@@ -15,6 +15,7 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { BillLineItems } from '../components/BillLineItems';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
+import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -90,6 +91,12 @@ const BillDetailPage = () => {
               <button data-testid="bill-source-challan" className="font-semibold text-sky-600 hover:underline break-all text-left" onClick={() => navigate(`/challans/${bill.source_challan_id}`)}>{bill.source_challan_no || bill.source_challan_id}</button>
             </div>
           </div>
+        </div>
+      )}
+      {bill.challan_refs?.length > 0 && (
+        <div className="glass-card p-4" data-testid="bill-challans-card">
+          <h2 className="text-base font-semibold text-slate-800">Challans</h2>
+          <ChallanRefsTable refs={bill.challan_refs} testId="bill-challan-refs" />
         </div>
       )}
       {bill.adjustment_of_bill_id && <button className="text-sm font-medium text-teal-700 underline" data-testid="bill-adjustment-source-link" onClick={() => navigate(`/bills/${bill.adjustment_of_bill_id}`)}>Original invoice · {bill.adjustment_of_bill_id}</button>}

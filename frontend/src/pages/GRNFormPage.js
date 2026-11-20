@@ -10,7 +10,8 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
-import { SmartItemSelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartItemSelector, SmartSupplierSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { VehicleNoField } from '../components/entry/ChallanNumbers';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
@@ -135,14 +136,7 @@ const GRNFormPage = () => {
               />
               <p className="text-xs text-slate-500">Supplier chunte hi sirf uski categories ke items dikhenge</p>
             </div>
-            <div className="space-y-2">
-              <Label>Vehicle No</Label>
-              <SmartVehicleSelector
-                value={form.vehicle_no}
-                onChange={(val) => setForm({ ...form, vehicle_no: val })}
-                placeholder="Search vehicle..."
-              />
-            </div>
+            <VehicleNoField value={form.vehicle_no} onChange={v => setForm(prev => ({ ...prev, vehicle_no: v }))} testId="grn-vehicle-no" />
           </div>
         </div>
 

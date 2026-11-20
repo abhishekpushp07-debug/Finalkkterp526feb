@@ -203,6 +203,7 @@ const InlineDetailCard = ({ entry, onClose }) => {
               {/* Header row */}
               <div style={{ display:'flex',alignItems:'center',gap:12,marginBottom:10,flexWrap:'wrap' }}>
                 <span style={{fontSize:13,fontWeight:900,color:'#1e293b'}}>{detail.bill_no||detail.payment_no||detail.challan_no||entry.ref_no}</span>
+                {(detail.company_challan_no || detail.company_challan_nos) && <span data-testid="ledger-detail-company-challan" style={{fontSize:10,fontWeight:700,color:'#475569'}}>Company Challan No: {detail.company_challan_no || detail.company_challan_nos}{detail.system_challan_nos ? ` · System Challan No: ${detail.system_challan_nos}` : ''}{(detail.vehicle_no || detail.vehicle_nos) ? ` · Vehicle No: ${detail.vehicle_no || detail.vehicle_nos}` : ''}</span>}
                 {detail.bill_type && <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'rgba(225,29,72,0.1)',color:'#e11d48',textTransform:'capitalize'}}>{detail.bill_type.replace(/_/g,' ')}</span>}
                 {detail.checked_status && <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:detail.checked_status==='checked'?'rgba(5,150,105,0.1)':'rgba(245,158,11,0.1)',color:detail.checked_status==='checked'?'#059669':'#d97706'}}>{detail.checked_status}</span>}
                 {detail.is_cash!==undefined && <span style={{fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,background:'rgba(79,70,229,0.08)',color:'#4f46e5'}}>{detail.is_cash?'Cash':'Bank'}</span>}

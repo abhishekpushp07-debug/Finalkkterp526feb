@@ -22,6 +22,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
+import { BillChallanLines, ChallanRefsTable, ChallanWarningDialog, blankChallanRef, cleanChallanRefs, challanWarning } from '../components/entry/ChallanNumbers';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
@@ -59,8 +60,11 @@ const BillFormPage = () => {
     gst_percent: 0,
     is_audit: false,
     category_filter: '',
+    challan_refs: [blankChallanRef()],
     line_items: [blankLine()]
   });
+  const [warning, setWarning] = useState(null);
+  const fromChallan = Boolean(formData.source_challan_id); // made by Convert to bill: its numbers come from that challan
   const identity = usePartyIdentity(formData.party_id);
   const canAttach = hasPermission('masters.party.edit');
   const blocked = !existing && blocksEntry(identity.reason);
@@ -102,6 +106,9 @@ const BillFormPage = () => {
       setFormData({
         bill_date: adjustmentOf ? new Date().toISOString().slice(0, 10) : b.bill_date ?? '',
         adjustment_of_bill_id: adjustmentOf || null,
+        source_challan_id: adjustmentOf ? null : b.source_challan_id || null,
+        challan_refs: adjustmentOf ? [blankChallanRef()] : b.source_challan_id ? b.challan_refs || [] : b.challan_refs?.length
+          ? b.challan_refs.map(r => ({ company_challan_no: r.company_challan_no || '', vehicle_no: r.vehicle_no || '' })) : [blankChallanRef()],
         bill_type: b.bill_type ?? 'supplier_bill',
         site_id: b.site_id ?? '',
         party_id: b.party_id ?? '',
@@ -213,18 +220,21 @@ const BillFormPage = () => {
     return next;
   });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = (e) => { e.preventDefault(); save(false); };
+
+  const save = async (confirmWarnings) => {
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
     if (blocked) { toast.error('Is party par pehle item category jodiye'); return; }
     if (outside.length) { toast.error(`Line ${outside[0] + 1}: yeh item is party ki category mein nahi hai`); return; }
     const badLine = formData.line_items.findIndex(line => !line.item_name.trim() || (!line.legacy_text && (!line.item_id || !line.unit)));
     if (badLine >= 0) { toast.error(`Line ${badLine + 1}: item aur unit dono chuniye`); return; }
+    const challans = cleanChallanRefs(formData.challan_refs);
+    if (!fromChallan && challans.bad >= 0) { toast.error(`Challan line ${challans.bad + 1}: Company Challan No likhiye, ya line hata dijiye`); return; }
     setLoading(true);
     try {
-      const { category_filter, ...head } = formData;
-      const payload = { ...head, line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
+      const { category_filter, challan_refs, source_challan_id, ...head } = formData;
+      const payload = { ...head, ...(fromChallan ? {} : { challan_refs: challans.refs, confirm_challan_warnings: confirmWarnings }), line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
       if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
@@ -247,7 +257,11 @@ const BillFormPage = () => {
         }
       }
       navigate('/bills');
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save bill'); }
+    } catch (e) {
+      const found = challanWarning(e);
+      setWarning(found);
+      if (!found) toast.error(e.response?.data?.detail || 'Failed to save bill');
+    }
     finally { setLoading(false); setUploadProgress(null); }
   };
 
@@ -266,6 +280,7 @@ const BillFormPage = () => {
         </div>
       </div>
 
+      <ChallanWarningDialog warning={warning} busy={loading} onBack={() => setWarning(null)} onSaveAnyway={() => save(true)} />
       <form onSubmit={handleSubmit} className="space-y-6">
         {(isEdit || adjustmentOf) && <div className="border-l-4 border-amber-400 bg-amber-50 p-4">
           <label htmlFor="bill-correction-reason" className="mb-2 block text-sm font-medium">{adjustmentOf ? 'Additional receipt adjustment reason' : 'Correction reason'}</label>
@@ -365,6 +380,14 @@ const BillFormPage = () => {
             </div>
           </div>
         </div>
+
+        {fromChallan ? (
+          <div className="glass-card p-6" data-testid="bill-challans-locked">
+            <h2 className="text-lg font-semibold text-slate-800">Challans</h2>
+            <p className="mb-3 text-xs text-slate-500">Yeh bill challan se bana hai. Number usi challan se aate hain aur yahan badle nahi jate.</p>
+            <ChallanRefsTable refs={formData.challan_refs} testId="bill-form-challan-refs" />
+          </div>
+        ) : <BillChallanLines lines={formData.challan_refs || []} onChange={lines => setFormData(prev => ({ ...prev, challan_refs: lines }))} />}
 
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">

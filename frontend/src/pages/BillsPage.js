@@ -53,7 +53,9 @@ const BillsPage = () => {
     party_id: '',
     from_date: '',
     to_date: '',
+    search: '',
   });
+  const [searchText, setSearchText] = useState('');
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [nextCursor, setNextCursor] = useState(null); // cursor for O(1) next-page
   const [initialLoad, setInitialLoad] = useState(true); // For page-level skeleton
@@ -81,6 +83,7 @@ const BillsPage = () => {
       if (filters.party_id)         params.party_id = filters.party_id;
       if (filters.from_date)        params.from_date = filters.from_date;
       if (filters.to_date)          params.to_date   = filters.to_date;
+      if ((filters.search || '').trim()) params.search = filters.search.trim();
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await billAPI.getBills(params);
       setBills(response.data.bills || []);
@@ -94,7 +97,8 @@ const BillsPage = () => {
   if (initialLoad) return <PageSkeleton type="list" title="Bills" />;
 
   const resetFilters = () => {
-    setFilters({ site_ids: [], bill_types: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
+    setFilters({ site_ids: [], bill_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', search: '' });
+    setSearchText('');
     setNextCursor(null);
     setPagination(p => ({ ...p, page: 1 }));
   };
@@ -105,7 +109,9 @@ const BillsPage = () => {
     !!filters.checked_status,
     !!filters.party_id,
     !!(filters.from_date || filters.to_date),
+    !!(filters.search || '').trim(),
   ].filter(Boolean).length;
+  const applySearch = () => { if (searchText.trim() !== (filters.search || '')) { setNextCursor(null); setFilters(f => ({ ...f, search: searchText.trim() })); setPagination(p => ({ ...p, page: 1 })); } };
 
   // FIX CM-C002: Type label/style helpers (hook already called above, before early return)
   const typeLabels = { supplier_bill: 'Supplier', subcontractor_bill: 'Subcontractor', labour_bill: 'Labour', staff_claim: 'Staff Claim', office_expense: 'Office', site_transfer_bill: 'Site Transfer' };
@@ -115,8 +121,8 @@ const BillsPage = () => {
 
   const handleCSV = () => {
     if (!bills.length) return;
-    const rows = [['Bill No','Date','Type','Site','Party','Amount','Status']];
-    bills.forEach(b => rows.push([b.bill_no, b.bill_date, b.bill_type, b.site_name, b.party_name, b.total_amount, b.checked_status]));
+    const rows = [['Bill No','Company Challan No','System Challan No','Vehicle No','Date','Type','Site','Party','Amount','Status']];
+    bills.forEach(b => rows.push([b.bill_no, b.company_challan_nos, b.system_challan_nos, b.vehicle_nos, b.bill_date, b.bill_type, b.site_name, b.party_name, b.total_amount, b.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bills_${new Date().toISOString().slice(0,10)}.csv`; a.click();
@@ -130,6 +136,13 @@ const BillsPage = () => {
     { key: 'bill_type', label: 'Type', priority: 2, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeStyles[r.bill_type] || 'bg-slate-100 text-slate-700'}`}>{typeLabels[r.bill_type] || r.bill_type}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
+    { key: 'challans', label: 'Challan No · Vehicle', priority: 2, render: r => (r.challan_refs || []).length === 0 ? <span className="text-slate-300">—</span> : (
+      <div data-testid={`bill-challans-${r.id}`} className="min-w-0 text-xs leading-snug">
+        <p className="font-semibold text-slate-800 break-all" title="Company Challan No">{r.company_challan_nos || '—'}</p>
+        {r.system_challan_nos && <p className="font-mono text-slate-500" title="System Challan No">{r.system_challan_nos}</p>}
+        {r.vehicle_nos && <p className="text-slate-500 break-all" title="Vehicle No">{r.vehicle_nos}</p>}
+      </div>
+    ) },
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex items-center gap-1">
@@ -180,6 +193,9 @@ const BillsPage = () => {
           <div style={{ padding: '14px 16px' }}>
             {/* Row 1: Site + Bill Type + Party + Apply */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
+              <input type="search" value={searchText} placeholder="Bill / Challan / Vehicle No" aria-label="Bill No, Company Challan No ya Vehicle No se dhoondho" data-testid="filter-search"
+                onChange={e => setSearchText(e.target.value)} onBlur={applySearch} onKeyDown={e => { if (e.key === 'Enter') applySearch(); }}
+                style={{ height: 36, padding: '0 10px', fontSize: 12, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', color: '#334155', outline: 'none', minWidth: 0, width: '100%' }} />
               {/* Site multi-select */}
               <MultiSelectDropdown
                 options={sites.map(s => ({ value: s.id, label: siteLabel(s) }))}
@@ -293,7 +309,7 @@ const BillsPage = () => {
           </div>
         </FloatCard>
 
-        <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
+        <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setSearchText(f.search || ''); setPagination(p => ({...p, page: 1})); }} />
 
         {/* ── Table ── */}
         {loading ? <SkeletonTable rows={8} cols={6} /> : (

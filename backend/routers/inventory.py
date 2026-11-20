@@ -405,7 +405,7 @@ async def create_grn(request: GRNRequest, user: dict = Depends(require_permissio
         "site_id": request.site_id, "project_id": site.get("project_id"),
         "party_id": request.party_id, "source_challan_id": request.source_challan_id,
         "items": request.items, "total_amount": total,
-        "vehicle_no": request.vehicle_no, "remarks": request.remarks,
+        "vehicle_no": " ".join(str(request.vehicle_no or "").split()).upper() or None, "remarks": request.remarks,
         "checked_status": "unchecked", "created_by": user["id"],
         "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
     }

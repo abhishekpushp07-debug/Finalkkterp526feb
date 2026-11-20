@@ -762,7 +762,7 @@ async def ceo_company_challans(
     _to   = to_date   or now_ist.strftime("%Y-%m-%d")
     q = {"company_id": company_id, "challan_date": {"$gte": _from, "$lte": _to}}
     total = await db.challans.count_documents(q)
-    challans = await db.challans.find(q, {"_id":0,"id":1,"challan_no":1,"challan_date":1,
+    challans = await db.challans.find(q, {"_id":0,"id":1,"challan_no":1,"company_challan_no":1,"vehicle_no":1,"challan_date":1,
                                           "party_name":1,"site_name":1,"grand_total":1,
                                           "total_amount":1,"challan_type":1}
     ).sort("challan_date",-1).limit(limit).to_list(limit)

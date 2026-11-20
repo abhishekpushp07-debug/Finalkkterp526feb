@@ -8,6 +8,7 @@ from datetime import date
 from fastapi import HTTPException
 
 from bill_settlement_core import positions
+from challan_numbers import refs_of, joined
 from financial_report_common import complete, scoped, report
 from supplier_report_sources import period_bounds
 from supplier_settlement import external_bill_query, money
@@ -195,10 +196,12 @@ async def bill_rows(user, start=None, end=None, site_ids=None, *, party_ids=None
     rows = []
     for b in sorted(docs, key=lambda d: (d.get("bill_date") or "", d.get("created_at") or "", d["id"])):
         pos = settled.get(b["id"], {})
+        numbers = joined(refs_of(b, challans.get(b.get("source_challan_id"))))
         row = {"source_type": "bill", "source_id": b["id"], "bill_no": b.get("bill_no"), "date": b.get("bill_date"), "due_date": b.get("due_date"),
             "bill_type": b.get("bill_type") or "other", "site_id": b.get("site_id"), "site": sites.get(b.get("site_id"), {}).get("name") or "Unassigned",
             "party_id": b.get("party_id"), "party": parties.get(b.get("party_id"), {}).get("name") or "Unknown party",
-            "party_type": b.get("party_type") or "other", "challan_no": challans.get(b.get("source_challan_id"), {}).get("challan_no") or "",
+            "party_type": b.get("party_type") or "other", "company_challan_no": numbers["company_challan_nos"],
+            "challan_no": numbers["system_challan_nos"], "vehicle_no": numbers["vehicle_nos"],
             "taxable_amount": money(b.get("subtotal") if b.get("subtotal") is not None else b.get("total_amount")),
             "discount_amount": money(b.get("discount_amount")),
             "tax_amount": money(b.get("tax_amount") if b.get("tax_amount") is not None else b.get("gst_amount")),
@@ -273,7 +276,8 @@ async def challan_rows(user, start=None, end=None, site_ids=None, *, party_ids=N
     for c in sorted(docs, key=lambda d: (d.get("challan_date") or "", d.get("created_at") or "", d["id"])):
         mine, amount = billed.get(c["id"], []), face(c)
         state, billed_amount = billing_state(c, mine), money(sum(face(b) for b in mine))
-        rows.append({"source_type": "challan", "source_id": c["id"], "challan_no": c.get("challan_no"), "date": c.get("challan_date"),
+        rows.append({"source_type": "challan", "source_id": c["id"], "company_challan_no": c.get("company_challan_no") or "",
+            "challan_no": c.get("challan_no"), "vehicle_no": c.get("vehicle_no") or "", "date": c.get("challan_date"),
             "site_id": c.get("site_id"), "site": sites.get(c.get("site_id"), {}).get("name") or "Unassigned",
             "party_id": c.get("party_id"), "party": parties.get(c.get("party_id"), {}).get("name") or "Unknown party",
             "amount": amount, "billing": state, "bill_count": len(mine), "bill_nos": ", ".join(b.get("bill_no") or "" for b in mine),
@@ -354,7 +358,8 @@ async def grn_register(user, start, end, site_id):
     for r in lines:
         docs[r["source_id"]].append(r)
     kinds = {"grn_receive": "Challan / direct GRN", "bill_receive": "Bill receipt"}
-    rows = [{"source_type": g[0]["source_type"], "source_id": sid, "txn_no": g[0].get("txn_no"), "date": g[0]["date"], "kind": kinds.get(g[0]["txn_type"], g[0]["txn_type"]),
+    rows = [{"source_type": g[0]["source_type"], "source_id": sid, "txn_no": g[0].get("txn_no"), "company_challan_no": g[0].get("company_challan_no") or "",
+             "vehicle_no": g[0].get("vehicle_no") or "", "date": g[0]["date"], "kind": kinds.get(g[0]["txn_type"], g[0]["txn_type"]),
              "site_id": g[0]["site_id"], "site": g[0]["site"], "party_id": g[0]["party_id"], "supplier": g[0]["party"], "lines": len(g),
              "items": ", ".join(sorted({x["item"] for x in g})), "value": money(sum(x["value"] or 0 for x in g)),
              "original_source_id": g[0].get("source_challan_id") or g[0].get("source_bill_id"),
@@ -396,7 +401,8 @@ async def transfer_challans(user, start, end, site_ids, party_ids=None, checked=
     end, dates = span(start, end)
     q = {**scoped(user, site_ids), "challan_date": dates, **TRANSFER_CHALLAN, **checked_query(checked),
          **({"party_id": {"$in": ids(party_ids)}} if ids(party_ids) else {})}
-    return [{"source_type": "challan", "source_id": c["id"], "challan_no": c.get("challan_no"), "date": c.get("challan_date"), "site_id": c.get("site_id"),
+    return [{"source_type": "challan", "source_id": c["id"], "company_challan_no": c.get("company_challan_no") or "", "challan_no": c.get("challan_no"),
+             "vehicle_no": c.get("vehicle_no") or "", "date": c.get("challan_date"), "site_id": c.get("site_id"),
              "amount": face(c), "billing": "internal_transfer", "status": c.get("status") or "", "checked_status": c.get("checked_status") or "unchecked",
              "party": "Internal transfer", "remarks": c.get("remarks") or ""} for c in await complete("challans", q)]
 
@@ -413,14 +419,14 @@ async def detailed_register(kind, user, start, end, sites, page=1, limit=25, *, 
         rows = [] if wanted and not external else (await bill_rows(user, start, end, sites, bill_types=external or None, **filters))[1]
         if not wanted or "site_transfer_bill" in wanted:
             internal = (await bill_rows(user, start, end, sites, internal=True, **filters))[1]
-        fields, summary = ("bill_no", "party", "remarks", "challan_no"), None
+        fields, summary = ("bill_no", "party", "remarks", "challan_no", "company_challan_no", "vehicle_no"), None
     elif kind == "payments":
         rows = (await payment_rows(user, start, end, sites, **filters))[1]
         fields = ("payment_no", "party", "remarks", "reference_no", "against")
     else:
         rows = (await challan_rows(user, start, end, sites, **filters))[1]
         internal = await transfer_challans(user, start, end, sites, filters.get("party_ids"), filters.get("checked"))
-        fields = ("challan_no", "party", "remarks", "bill_nos")
+        fields = ("challan_no", "company_challan_no", "vehicle_no", "party", "remarks", "bill_nos")
     wanted_status = set(ids(challan_status))
     keep = lambda r: matches(r, keyword, amount_min, amount_max, fields) and (not wanted_status or r.get("status") in wanted_status)  # noqa: E731
     rows, internal = [r for r in rows if keep(r)], [r for r in internal if keep(r)]
@@ -445,7 +451,7 @@ async def detailed_register(kind, user, start, end, sites, page=1, limit=25, *, 
         doc = docs[r["source_id"]]
         party, bank = parties.get(doc.get("party_id"), {}), banks.get(doc.get("bank_account_id"))
         extra = {k: v for k, v in r.items() if k in ("entry", "cancelled", "reversal_link", "original_source_type", "original_source_id", "against", "billing", "bill_nos", "billed_amount", "remaining_amount",
-                                                     "paid_amount", "outstanding_amount", "payment_status", "challan_no", "mode")}
+                                                     "paid_amount", "outstanding_amount", "payment_status", "challan_no", "company_challan_no", "vehicle_no", "mode")}
         cards.append({**doc, "site_name": names.get(doc.get("site_id"), {}).get("name") or "—", "party_name": party.get("name") or r.get("party"),
             "party_type_display": (party.get("party_type") or "").replace("_", " ").title(), "bank_display": bank_label(bank) if bank else None,
             "bill_type_display": (doc.get("bill_type") or "").replace("_", " ").title() if kind == "bills" else None,

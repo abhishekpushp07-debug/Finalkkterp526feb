@@ -20,7 +20,8 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { toast } from 'sonner';
-import { SmartItemSelector, SmartPartySelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { SmartItemSelector, SmartPartySelector, SmartUnitSelector } from '../components/SmartSelectors';
+import { CompanyChallanNoField, SystemChallanNoField, VehicleNoField, ChallanWarningDialog, challanWarning } from '../components/entry/ChallanNumbers';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert, OUTSIDE_LINE_TEXT } from '../components/masters/ItemIdentity';
@@ -45,6 +46,7 @@ const ChallanFormPage = () => {
     party_id: '',
     party_name: '',
     party_type: 'supplier',
+    company_challan_no: '',
     vehicle_no: '',
     remarks: '',
     discount_type: 'flat',
@@ -61,6 +63,8 @@ const ChallanFormPage = () => {
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null);
   const [challanPartyTypes, setChallanPartyTypes] = useState([]);
+  const [systemNo, setSystemNo] = useState('');
+  const [warning, setWarning] = useState(null);
   const identity = usePartyIdentity(formData.party_id, 'material');
   const jodo = useCategoryJodo({ formKey, label: 'Challan', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
   const canAttach = hasPermission('masters.party.edit');
@@ -90,18 +94,21 @@ const ChallanFormPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (isEdit && !draft) loadExistingChallan();
+    else if (isEdit) challanAPI.getChallan(id).then(res => setSystemNo(res.data.challan?.challan_no || '')).catch(() => {});
   }, []); // eslint-disable-line
 
   const loadExistingChallan = async () => {
     try {
       const res = await challanAPI.getChallan(id);
       const c = res.data.challan;
+      setSystemNo(c.challan_no || '');
       setFormData({
         challan_date: c.challan_date ?? new Date().toISOString().split('T')[0],
         site_id: c.site_id ?? '',
         party_id: c.party_id ?? '',
         party_name: c.party_name ?? '',
         party_type: c.party_type ?? 'supplier',
+        company_challan_no: c.company_challan_no ?? '',
         vehicle_no: c.vehicle_no ?? '',
         remarks: c.remarks ?? '',
         discount_type: c.discount_type ?? 'flat',
@@ -202,11 +209,12 @@ const ChallanFormPage = () => {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    
+  const handleSubmit = (e) => { e.preventDefault(); save(false); };
+
+  const save = async (confirmDuplicate) => {
     if (!formData.site_id) { toast.error('Site chuniye'); return; }
     if (!formData.party_id) { toast.error('Party chuniye'); return; }
+    if (!String(formData.company_challan_no || '').trim()) { toast.error('Company Challan No likhiye (supplier ke kaagaz par likha number)'); return; }
     if (outside.length) { toast.error(`Line ${outside[0] + 1}: yeh item is party ki category mein nahi hai`); return; }
     const badLine = formData.line_items.findIndex(line => !line.item_id || !line.unit);
     if (badLine >= 0 && !isEdit) { toast.error(`Line ${badLine + 1}: item aur unit dono chuniye`); return; }
@@ -214,7 +222,7 @@ const ChallanFormPage = () => {
     setLoading(true);
     try {
       const { category_filter, ...head } = formData;
-      const submitData = { ...head, line_items: head.line_items.map(({ category_id, category_name, ...line }) => line), discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
+      const submitData = { ...head, confirm_duplicate: confirmDuplicate, line_items: head.line_items.map(({ category_id, category_name, ...line }) => line), discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
       let entityId;
       if (isEdit) {
         await challanAPI.updateChallan(id, submitData);
@@ -236,6 +244,9 @@ const ChallanFormPage = () => {
       }
       navigate('/challans');
     } catch (error) {
+      const duplicate = challanWarning(error);
+      if (duplicate) { setWarning(duplicate); return; }
+      setWarning(null);
       const message = error.response?.data?.detail || 'Failed to create challan';
       toast.error(message);
     } finally {
@@ -264,6 +275,7 @@ const ChallanFormPage = () => {
         </div>
       </div>
 
+      <ChallanWarningDialog warning={warning} busy={loading} onBack={() => setWarning(null)} onSaveAnyway={() => save(true)} />
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {isEdit && <div className="border-l-4 border-amber-400 bg-amber-50 p-4">
@@ -330,15 +342,9 @@ const ChallanFormPage = () => {
               <p className="text-xs text-slate-500">Party chunte hi sirf uski categories ke items dikhenge</p>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="vehicle_no">Vehicle No</Label>
-              <SmartVehicleSelector
-                value={formData.vehicle_no}
-                onChange={(val) => setFormData({ ...formData, vehicle_no: val })}
-                placeholder="Search or enter vehicle..."
-                data-testid="vehicle-no"
-              />
-            </div>
+            <CompanyChallanNoField value={formData.company_challan_no} onChange={v => setFormData(prev => ({ ...prev, company_challan_no: v }))} />
+            <SystemChallanNoField value={systemNo} />
+            <VehicleNoField value={formData.vehicle_no} onChange={v => setFormData(prev => ({ ...prev, vehicle_no: v }))} />
 
             {/* Quick Note — full width, shows in challan list without clicking */}
             <div className="space-y-2 md:col-span-2">

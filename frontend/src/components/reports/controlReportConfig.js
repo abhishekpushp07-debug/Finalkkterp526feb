@@ -21,7 +21,7 @@ const pendingCols = (key, name) => [text(key, name), count('count', 'Entries'), 
 const checkTiles = [['checked_pct', 'Checked', 'pct'], ['entry_count', 'Entries', 'count'], ['checked_count', 'Passed', 'count'], ['unchecked_count', 'Unchecked', 'count', 'warn'],
   ['flagged_count', 'Flagged', 'count', 'warn'], ['rejected_count', 'Rejected', 'count', 'bad'], ['total_amount', 'Value of entries'], ['checked_amount', 'Passed value'],
   ['pending_amount', 'Waiting value'], ['module_count', 'Entry types', 'count'], ['site_count', 'Sites', 'count']];
-const entryCols = [text('ref', 'Ref'), text('party', 'Party'), text('kind', 'Type'), text('date', 'Date'), text('site', 'Site'), text('entered_on', 'Entered on'),
+const entryCols = [text('ref', 'Ref'), text('company_challan_no', 'Company Challan No'), text('party', 'Party'), text('kind', 'Type'), text('date', 'Date'), text('site', 'Site'), text('entered_on', 'Entered on'),
   text('entered_by', 'Entered by')];
 const ageCols = (key, name) => [text(key, name), count('count', 'Entries'), money('amount', 'Value'), count('b0', '0–7 d'), count('b1', '8–15 d'), count('b2', '16–30 d'),
   count('b3', '31–60 d'), count('b4', '61–90 d'), count('b5', '90+ d'), days('oldest_days', 'Oldest (days)', 30), text('avg_days', 'Avg (days)')];

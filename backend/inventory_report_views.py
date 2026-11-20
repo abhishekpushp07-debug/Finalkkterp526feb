@@ -7,6 +7,7 @@ from material_report_sources import material_sources, ids, stock_key
 from report_row_filters import matches
 from reconciliation_proof import balance_proof
 from supplier_settlement import money
+from challan_numbers import refs_of, joined
 
 
 async def purchase_rows(user, source, filters):
@@ -28,7 +29,9 @@ async def purchase_rows(user, source, filters):
         party_id = party_of[r["source_id"]]
         if parties and party_id not in parties:
             continue
+        numbers = joined(refs_of(parent, parent if r.get("source_challan_id") else None)) if parent else {}
         result.append({**r, "party_id": party_id, "party": names.get(party_id) or parent.get("party_name") or "Unallocated",
+            "company_challan_no": numbers.get("company_challan_nos", ""), "vehicle_no": numbers.get("vehicle_nos", ""),
             "rate": round(r["value"] / r["quantity"], 8) if r["quantity"] and r["value"] is not None else None})
     return result
 
