@@ -107,8 +107,8 @@ export const QuickAddItemDialog = ({ initialName = '', kind, categories, onlyCat
 
 const typeLabel = code => (code || '').replace(/_/g, ' ');
 
-export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = false, needCategories = false, onClose, onCreated, testId = 'quick-add-party' }) => {
-  const [form, setForm] = useState({ name: initialName, party_type: partyType || 'supplier', phone: '', item_category_ids: [] });
+export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = false, needCategories = false, initialCategoryIds = [], onClose, onCreated, testId = 'quick-add-party' }) => {
+  const [form, setForm] = useState({ name: initialName, party_type: partyType || 'supplier', phone: '', item_category_ids: initialCategoryIds });
   const [types, setTypes] = useState([]);
   const [saving, setSaving] = useState(false);
   const { categories, loading: catsLoading } = useItemCategories();

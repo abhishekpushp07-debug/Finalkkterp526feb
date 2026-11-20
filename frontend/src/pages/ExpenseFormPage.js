@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import { usePartyIdentity, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
+import { useEntryCategories } from '../components/masters/EntryOrder';
 
 const ExpenseFormPage = () => {
   const { id } = useParams();
@@ -37,8 +38,11 @@ const ExpenseFormPage = () => {
   // An old expense saved without a party opens as it was saved; every new one starts from the party.
   const legacy = isEdit && !formData.party_id;
   const blocked = Boolean(formData.party_id) && !identity.loading && !identity.categories.length;
-  const ready = legacy || (Boolean(formData.party_id) && identity.categories.length > 0);
-  const categoryNames = [...new Set([...identity.categories.map(c => c.name), ...(savedCategory ? [savedCategory] : [])])];
+  // Party first or category first: the form is open from the start; a party without categories still stops it.
+  const ready = legacy || !blocked;
+  const checking = Boolean(formData.party_id) && identity.loading;
+  const { options: categoryOptions, filterCategories } = useEntryCategories({ partyId: formData.party_id, identity, chosenName: formData.category });
+  const categoryNames = [...new Set([...categoryOptions.map(c => c.name), ...(savedCategory ? [savedCategory] : [])])];
 
   useEffect(() => {
     bankAPI.getBankAccounts().then(r => setBanks(r.data.bank_accounts || [])).catch(() => {});
@@ -103,16 +107,16 @@ const ExpenseFormPage = () => {
               <SmartPartySelector
                 value={formData.party_id}
                 initialLabel={formData.party_name}
-                onChange={(partyId) => setFormData(prev => ({ ...prev, party_id: partyId || '', party_name: '', category: '' }))}
+                onChange={(partyId) => setFormData(prev => ({ ...prev, party_id: partyId || '', party_name: '' }))}
                 onPartySelect={party => setFormData(prev => ({ ...prev, party_name: party?.name ?? '' }))}
                 placeholder="Party chuniye..."
                 flagNoCategories
+                filterCategories={filterCategories}
                 testId="expense-party"
               />
-              <p className="text-xs text-slate-500">Party chunte hi sirf uski categories dikhengi</p>
+              <p className="text-xs text-slate-500">Party ya category, jo pehle chuno: dusri list usi hisaab se chhoti ho jaayegi</p>
             </div>
-            {identity.loading && <div className="md:col-span-2 flex justify-center py-4" data-testid="expense-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
-            {!legacy && !formData.party_id && <p className="md:col-span-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="expense-choose-party-first">Pehle party chuniye. Uski categories yahan dikhengi.</p>}
+            {identity.loading && <p className="md:col-span-2 flex items-center gap-2 text-xs text-slate-500" data-testid="expense-party-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Party ki categories check ho rahi hain...</p>}
             {blocked && <div className="md:col-span-2"><PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={jodo} testId="expense-party-identity-notice" /></div>}
             {ready && <>
               <div className="space-y-2"><Label>Category *</Label>
@@ -147,7 +151,7 @@ const ExpenseFormPage = () => {
 
         <div className="flex items-center justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/expenses')} data-testid="cancel-expense-btn">Cancel</Button>
-          <Button type="submit" className="btn-glossy-accent" disabled={loading || !ready} data-testid="submit-expense-btn">
+          <Button type="submit" className="btn-glossy-accent" disabled={loading || !ready || checking} data-testid="submit-expense-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Expense' : 'Create Expense'}</>}
           </Button>
         </div>

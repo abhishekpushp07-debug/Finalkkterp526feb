@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
-import { Search, Loader2, Check, ChevronDown, X, Star } from 'lucide-react';
+import { Search, Loader2, Check, ChevronDown, X, Star, Filter } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import axios from '../services/managedAxios';
@@ -9,6 +9,14 @@ import { AddNewOption, QuickAddItemDialog, QuickAddPartyDialog, QuickAddUnitDial
 
 const API = `/api/masters`;
 // A list that could not load says why, instead of pretending the master is empty.
+// Item first, party after: the party list carries only parties of the categories already chosen.
+const CategoryFilterNote = ({ categories, testId }) => (categories.length ? (
+  <p className="flex items-start gap-1.5 border-b border-sky-100 bg-sky-50/60 px-3 py-1.5 text-xs font-medium text-sky-900" data-testid={testId}>
+    <Filter className="mt-0.5 h-3 w-3 shrink-0" />
+    <span>Sirf {categories.map(c => c.name).join(', ')} wale</span>
+  </p>
+) : null);
+const filteredEmpty = (categories, what) => `${categories.map(c => c.name).join(', ')} category ka koi ${what} nahi mila`;
 const loadError = (err, what) => (err.response?.status === 403
   ? `${what} list dekhne ki permission aapke paas nahi hai. Owner ya admin se kahiye.`
   : `${what} list load nahi hui. Dobara kholiye.`);
@@ -261,6 +269,7 @@ export const SmartSupplierSelector = ({
   disabled = false,
   flagNoCategories = false, // entry forms: mark suppliers that have no item category yet
   allowCreate = true,        // "Naya supplier jodo" from the list
+  filterCategories = [],     // [{id, name}]: only suppliers carrying all of these categories
   testId,
   className
 }) => {
@@ -279,6 +288,7 @@ export const SmartSupplierSelector = ({
   const displaySupplier = (selectedSupplier?.id === value ? selectedSupplier : null) || suppliers.find(s => s.id === value)
     || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
+  const filterIds = filterCategories.map(c => c.id).join(',');
   // Search suppliers
   const searchSuppliers = useCallback(async (query) => {
     setLoading(true);
@@ -287,6 +297,7 @@ export const SmartSupplierSelector = ({
       if (query) params.search = query;
       if (itemId) params.item_id = itemId;
       if (siteId) params.site_id = siteId;
+      if (filterIds) params.category_ids = filterIds;
       
       const res = await axios.get(`${API}/smart/suppliers`, { params });
       setSuppliers(res.data.suppliers || []);
@@ -297,7 +308,7 @@ export const SmartSupplierSelector = ({
     } finally {
       setLoading(false);
     }
-  }, [itemId, siteId]);
+  }, [itemId, siteId, filterIds]);
 
   // The universal supplier list opens at once; typing narrows it.
   useEffect(() => {
@@ -376,14 +387,15 @@ export const SmartSupplierSelector = ({
               className="h-9"
             />
           </div>
+          <CategoryFilterNote categories={filterCategories} testId={`${tid}-category-filter`} />
           <div className="max-h-60 overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-6">
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : suppliers.length === 0 ? (
-              <div className="text-center py-6 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
-                {error ? <span className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</span> : search ? `"${search.trim()}" naam ka koi supplier nahi mila` : 'Parties Master mein abhi koi supplier nahi'}
+              <div className="text-center py-6 px-3 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
+                {error ? <span className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</span> : search ? `"${search.trim()}" naam ka koi supplier nahi mila` : filterIds ? filteredEmpty(filterCategories, 'supplier') : 'Parties Master mein abhi koi supplier nahi'}
               </div>
             ) : (
               suppliers.map(supplier => (
@@ -416,7 +428,7 @@ export const SmartSupplierSelector = ({
         </div>
       )}
       {adding !== null && (
-        <QuickAddPartyDialog initialName={adding} partyType="supplier" lockType needCategories={flagNoCategories}
+        <QuickAddPartyDialog initialName={adding} partyType="supplier" lockType needCategories={flagNoCategories} initialCategoryIds={filterCategories.map(c => c.id)}
           onClose={() => setAdding(null)} onCreated={handleSelect} testId={`${tid}-quick-add`} />
       )}
     </div>
@@ -437,6 +449,7 @@ export const SmartPartySelector = ({
   disabled = false,
   flagNoCategories = false, // entry forms: mark parties that have no item category yet
   allowCreate = true,        // "Naya party jodo" from the list
+  filterCategories = [],     // [{id, name}]: only parties carrying all of these categories
   testId,
   className
 }) => {
@@ -455,6 +468,7 @@ export const SmartPartySelector = ({
   const displayParty = (selectedParty?.id === value ? selectedParty : null) || parties.find(p => p.id === value)
     || (value && initialLabel ? { id: value, name: initialLabel } : null);
 
+  const filterIds = filterCategories.map(c => c.id).join(',');
   const searchParties = useCallback(async (query) => {
     setLoading(true);
     try {
@@ -462,6 +476,7 @@ export const SmartPartySelector = ({
       if (query) params.search = query;
       if (partyType) params.party_type = partyType;
       if (siteId) params.site_id = siteId;
+      if (filterIds) params.category_ids = filterIds;
       
       const res = await axios.get(`${API}/smart/parties`, { params });
       setParties(res.data.parties || []);
@@ -472,7 +487,7 @@ export const SmartPartySelector = ({
     } finally {
       setLoading(false);
     }
-  }, [partyType, siteId]);
+  }, [partyType, siteId, filterIds]);
 
   // The universal party list opens at once; typing narrows it.
   useEffect(() => {
@@ -548,14 +563,15 @@ export const SmartPartySelector = ({
               className="h-9"
             />
           </div>
+          <CategoryFilterNote categories={filterCategories} testId={`${tid}-category-filter`} />
           <div className="max-h-60 overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-6">
                 <Loader2 className="w-5 h-5 animate-spin text-sky-500" />
               </div>
             ) : parties.length === 0 ? (
-              <div className="text-center py-6 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
-                {error ? <span className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</span> : search ? `"${search.trim()}" naam ki koi party nahi mili` : 'Parties Master mein abhi koi party nahi'}
+              <div className="text-center py-6 px-3 text-slate-500 text-sm" data-testid={`${tid}-empty`}>
+                {error ? <span className="font-medium text-red-700" data-testid={`${tid}-error`}>{error}</span> : search ? `"${search.trim()}" naam ki koi party nahi mili` : filterIds ? filteredEmpty(filterCategories, partyType ? partyType.replace(/_/g, ' ') : 'party') : 'Parties Master mein abhi koi party nahi'}
               </div>
             ) : (
               parties.map(party => (
@@ -588,7 +604,7 @@ export const SmartPartySelector = ({
         </div>
       )}
       {adding !== null && (
-        <QuickAddPartyDialog initialName={adding} partyType={partyType} lockType={Boolean(partyType)} needCategories={flagNoCategories}
+        <QuickAddPartyDialog initialName={adding} partyType={partyType} lockType={Boolean(partyType)} needCategories={flagNoCategories} initialCategoryIds={filterCategories.map(c => c.id)}
           onClose={() => setAdding(null)} onCreated={handleSelect} testId={`${tid}-quick-add`} />
       )}
     </div>

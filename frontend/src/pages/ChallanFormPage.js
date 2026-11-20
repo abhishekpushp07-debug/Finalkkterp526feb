@@ -4,7 +4,7 @@ import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI } from '../services/api';
 import { 
-  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle, Star, Upload
+  ArrowLeft, Plus, Trash2, Save, Loader2, AlertCircle, Upload
 } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
 import { Button } from '../components/ui/button';
@@ -21,12 +21,12 @@ import {
 } from '../components/ui/select';
 import { toast } from 'sonner';
 import { SmartItemSelector, SmartPartySelector, SmartSupplierSelector, SmartVehicleSelector, SmartUnitSelector } from '../components/SmartSelectors';
-import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert, OUTSIDE_LINE_TEXT } from '../components/masters/ItemIdentity';
+import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
 
-const API = `/api/masters`;
+const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' });
 
 const ChallanFormPage = () => {
   const navigate = useNavigate();
@@ -54,9 +54,8 @@ const ChallanFormPage = () => {
     other_charge: 0,
     gst_percent: 0,
     is_audit: false,
-    line_items: [
-      { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' }
-    ]
+    category_filter: '',
+    line_items: [blankLine()]
   });
   const [wpStages, setWpStages] = useState([]);
   const [queuedFiles, setQueuedFiles] = useState([]);
@@ -66,11 +65,13 @@ const ChallanFormPage = () => {
   const jodo = useCategoryJodo({ formKey, label: 'Challan', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
   const canAttach = hasPermission('masters.party.edit');
   const blocked = !isEdit && blocksEntry(identity.reason);
-  const showLines = isEdit || (Boolean(formData.party_id) && !identity.loading && !blocked);
-  const blankLine = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' };
+  // Party first or items first: lines are open from the start; a party without categories still stops them.
+  const showLines = isEdit || !blocked;
   // A saved challan opens with its lines; a line whose item is outside the party's material categories stops the save.
   const outside = isEdit ? outsideLines(formData.line_items, identity.itemIds) : [];
-  const checking = isEdit && Boolean(formData.party_id) && identity.loading;
+  const checking = Boolean(formData.party_id) && identity.loading;
+  const { options: categoryOptions, filterCategories } = useEntryCategories({ partyId: formData.party_id, identity, kind: 'material', chosenId: formData.category_filter, lines: formData.line_items });
+  const lastRates = useLastRates(formData.party_id, formData.line_items);
 
   // A challan carries only what its party deals in: lines of another party's items are dropped.
   useEffect(() => {
@@ -78,7 +79,7 @@ const ChallanFormPage = () => {
     const kept = formData.line_items.filter(line => !line.item_id || identity.itemIds.has(line.item_id));
     if (kept.length === formData.line_items.length) return;
     toast.warning(`${formData.line_items.length - kept.length} line hata di gayi: yeh party woh item nahi deti`);
-    setFormData(prev => ({ ...prev, line_items: kept.length ? kept : [{ ...blankLine }] }));
+    setFormData(prev => ({ ...prev, line_items: kept.length ? kept : [blankLine()] }));
   }, [identity.itemIds]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -110,6 +111,7 @@ const ChallanFormPage = () => {
         other_charge: c.other_charge ?? 0,
         gst_percent: c.gst_percent ?? 0,
         is_audit: c.is_audit ?? (c.gst_percent > 0 || c.gst_amount > 0),
+        category_filter: '',
         line_items: (c.line_items && c.line_items.length > 0)
           ? c.line_items.map(l => ({
               item_id: l.item_id ?? '',
@@ -144,52 +146,17 @@ const ChallanFormPage = () => {
     }
   }, [selectedSite]);
 
-  // Handle item selection with smart auto-fill
-  const handleItemSelect = async (index, item) => {
-    const newLines = [...formData.line_items];
-    if (item) {
-      newLines[index].item_id = item.id;
-      newLines[index].item_name = item.name;
-      
-      // Unit: the one this party last used for the item, else the only unit of the category; never a guess.
-      const symbols = (item.valid_units || []).map(u => u.symbol);
-      const lastUnit = symbols.includes(item.last_rate_unit) ? item.last_rate_unit : '';
-      newLines[index].unit = lastUnit || (symbols.length === 1 ? symbols[0] : '');
-      if (item.last_rate && lastUnit) {
-        newLines[index].rate = item.last_rate;
-        newLines[index].amount = (parseFloat(newLines[index].quantity) || 0) * item.last_rate;
-      }
-    } else {
-      newLines[index] = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '' };
-    }
-    setFormData({ ...formData, line_items: newLines });
-  };
-
-  // Handle supplier selection - update rates for all items
-  const handleSupplierSelect = async (supplier) => {
-    if (supplier) {
-      setFormData(prev => ({ ...prev, party_id: supplier.id }));
-      
-      // Update rates for items that have this supplier's rate (only when it was charged in the same unit)
-      const newLines = [...formData.line_items];
-      for (let i = 0; i < newLines.length; i++) {
-        if (newLines[i].item_id) {
-          try {
-            const rateRes = await axios.get(`${API}/smart/rate`, {
-              params: { item_id: newLines[i].item_id, supplier_id: supplier.id }
-            });
-            if (rateRes.data.rate && (!rateRes.data.unit || rateRes.data.unit === newLines[i].unit)) {
-              newLines[i].rate = rateRes.data.rate;
-              newLines[i].amount = (parseFloat(newLines[i].quantity) || 0) * rateRes.data.rate;
-            }
-          } catch (err) {}
-        }
-      }
-      setFormData(prev => ({ ...prev, party_id: supplier.id, line_items: newLines }));
-    } else {
-      setFormData(prev => ({ ...prev, party_id: '' }));
-    }
-  };
+  // Unit: the one this party last used for the item, else the only unit of the category; never a guess.
+  // The party's last rate is only shown under Rate; the operator types the rate.
+  const handleItemSelect = (index, item) => setFormData(prev => {
+    const lines = prev.line_items.map(line => ({ ...line }));
+    if (!item) { lines[index] = { ...blankLine(), wp_stage_id: lines[index].wp_stage_id || '' }; return { ...prev, line_items: lines }; }
+    const symbols = (item.valid_units || []).map(u => u.symbol);
+    const lastUnit = symbols.includes(item.last_rate_unit) ? item.last_rate_unit : '';
+    Object.assign(lines[index], { item_id: item.id, item_name: item.name, category_id: item.category_id || '', category_name: item.category_name || '',
+      unit: lastUnit || (symbols.length === 1 ? symbols[0] : '') });
+    return { ...prev, line_items: lines };
+  });
 
   const handleLineChange = (index, field, value) => {
     const newLines = [...formData.line_items];
@@ -203,15 +170,7 @@ const ChallanFormPage = () => {
     setFormData({ ...formData, line_items: newLines });
   };
 
-  const addLine = () => {
-    setFormData({
-      ...formData,
-      line_items: [
-        ...formData.line_items,
-        { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '' }
-      ]
-    });
-  };
+  const addLine = () => setFormData(prev => ({ ...prev, line_items: [...prev.line_items, blankLine()] }));
 
   const removeLine = (index) => {
     if (formData.line_items.length > 1) {
@@ -254,7 +213,8 @@ const ChallanFormPage = () => {
     
     setLoading(true);
     try {
-      const submitData = { ...formData, discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
+      const { category_filter, ...head } = formData;
+      const submitData = { ...head, line_items: head.line_items.map(({ category_id, category_name, ...line }) => line), discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
       let entityId;
       if (isEdit) {
         await challanAPI.updateChallan(id, submitData);
@@ -352,16 +312,19 @@ const ChallanFormPage = () => {
               </Select>
             </div>
 
+            <EntryCategoryPicker value={formData.category_filter} onChange={v => setFormData(prev => ({ ...prev, category_filter: v }))} options={categoryOptions} testId="challan-category-filter" />
+
             <div className="space-y-2">
               <Label>Supplier / Party *</Label>
               <SmartPartySelector
                 value={formData.party_id}
                 initialLabel={formData.party_name}
-                onChange={(id) => setFormData({ ...formData, party_id: id, party_name: '' })}
-                onPartySelect={s => { handleSupplierSelect(s); setFormData(prev => ({ ...prev, party_name: s?.name ?? '' })); }}
+                onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '' }))}
+                onPartySelect={s => setFormData(prev => ({ ...prev, party_name: s?.name ?? '' }))}
                 partyType={formData.party_type}
                 placeholder={`Search ${(formData.party_type || 'supplier').replace('_', ' ')}...`}
                 flagNoCategories
+                filterCategories={filterCategories}
                 testId="party-select"
               />
               <p className="text-xs text-slate-500">Party chunte hi sirf uski categories ke items dikhenge</p>
@@ -410,8 +373,7 @@ const ChallanFormPage = () => {
             </Button>}
           </div>
 
-          {!isEdit && !formData.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-600" data-testid="challan-choose-party-first">Pehle party chuniye. Uski categories ke items yahan dikhenge.</p>}
-          {!isEdit && identity.loading && <div className="flex justify-center py-8" data-testid="challan-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
+          {!isEdit && identity.loading && <p className="mb-3 flex items-center gap-2 text-xs text-slate-500" data-testid="challan-party-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Party ki categories check ho rahi hain...</p>}
           {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={jodo} onOpenItems={() => navigate('/settings/items')} testId="challan-party-identity-notice" />}
           {showLines && <>
           <OutsideLinesAlert count={outside.length} canEdit={canAttach} onAttach={jodo} testId="challan-outside-lines-alert" />
@@ -430,10 +392,10 @@ const ChallanFormPage = () => {
                       supplierId={formData.party_id}
                       siteId={formData.site_id}
                       kind="material"
-                      requireParty
+                      categoryId={formData.category_filter || undefined}
                       refreshKey={identity.version}
                       onNeedCategories={canAttach ? jodo : undefined}
-                      placeholder={formData.party_id ? 'Item chuniye...' : 'Pehle party chuniye'}
+                      placeholder="Item chuniye..."
                       testId={`line-item-${index}`}
                     />
                     {outside.includes(index) && <p className="text-xs font-semibold text-red-700" data-testid={`line-outside-${index}`}>{OUTSIDE_LINE_TEXT}</p>}
@@ -479,18 +441,14 @@ const ChallanFormPage = () => {
                   {/* Rate */}
                   <div className="md:col-span-2 space-y-2">
                     <Label>Rate</Label>
-                    <div className="relative">
-                      <Input
-                        type="number"
-                        step="0.01"
-                        value={line.rate}
-                        onChange={(e) => handleLineChange(index, 'rate', e.target.value)}
-                        data-testid={`line-rate-${index}`}
-                      />
-                      {line.rate > 0 && formData.party_id && (
-                        <Star className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-400" title="Auto-filled from last rate" />
-                      )}
-                    </div>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={line.rate}
+                      onChange={(e) => handleLineChange(index, 'rate', e.target.value)}
+                      data-testid={`line-rate-${index}`}
+                    />
+                    <LastRateHint last={formData.party_id && line.item_id ? lastRates[line.item_id] : null} testId={`line-last-rate-${index}`} />
                   </div>
 
                   {/* Amount */}

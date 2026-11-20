@@ -6963,5 +6963,14 @@
     "feature": "work_programme",
     "action": "edit",
     "endpoint": "routers.work_programme.save_plan_monthly"
+  },
+  "GET /api/masters/smart/last-rates": {
+    "kind": "business",
+    "permission": "masters.item.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "item",
+    "action": "view",
+    "endpoint": "routers.masters.smart_last_rates"
   }
 }

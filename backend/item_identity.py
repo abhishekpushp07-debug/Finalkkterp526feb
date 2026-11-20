@@ -106,22 +106,29 @@ async def describe_items(company_id, items):
     return items
 
 
+LAST_RATE_SOURCES = (  # collection, date field, lines field, extra filter, label
+    ("bills", "bill_date", "line_items", {}, "Bill"),
+    ("challans", "challan_date", "line_items", {}, "Challan"),
+    ("stock_transactions", "txn_date", "items", {"txn_type": "grn_receive"}, "GRN"),
+)
+
+
 async def last_purchase(company_id, party_id, item_ids):
-    """Latest rate and unit this party actually charged for each item (from its own bills and challans)."""
+    """Latest rate and unit this party actually charged for each item (its own bills, challans and GRNs)."""
     wanted, found = set(item_ids), {}
     if not wanted or not party_id:
         return {}
-    for name, date in (("bills", "bill_date"), ("challans", "challan_date")):
+    for name, date, field, extra, label in LAST_RATE_SOURCES:
         docs = await db[name].find(
-            {"company_id": company_id, "party_id": party_id, "line_items.item_id": {"$in": list(wanted)}},
-            {"_id": 0, date: 1, "created_at": 1, "line_items.item_id": 1, "line_items.rate": 1, "line_items.unit": 1},
+            {"company_id": company_id, "party_id": party_id, f"{field}.item_id": {"$in": list(wanted)}, **extra},
+            {"_id": 0, date: 1, "created_at": 1, f"{field}.item_id": 1, f"{field}.rate": 1, f"{field}.unit": 1},
         ).sort([(date, -1), ("created_at", -1)]).limit(100).to_list(100)
         for doc in docs:
             stamp = (doc.get(date) or "", doc.get("created_at") or "")
-            for line in doc.get("line_items", []):
+            for line in doc.get(field, []):
                 item_id = line.get("item_id")
                 if item_id in wanted and (line.get("rate") or 0) > 0 and (item_id not in found or stamp > found[item_id]["stamp"]):
-                    found[item_id] = {"stamp": stamp, "rate": line["rate"], "unit": line.get("unit"), "date": doc.get(date)}
+                    found[item_id] = {"stamp": stamp, "rate": line["rate"], "unit": line.get("unit"), "date": doc.get(date), "source": label}
     return {item_id: {k: v for k, v in row.items() if k != "stamp"} for item_id, row in found.items()}
 
 

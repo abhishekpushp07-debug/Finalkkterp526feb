@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import PreSubmitAttachments, { uploadQueuedFiles } from '../PreSubmitAttachments';
 import { SmartPartySelector } from '../SmartSelectors';
 import { usePartyIdentity, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../masters/ItemIdentity';
+import { useEntryCategories } from '../masters/EntryOrder';
 
 const today = () => new Date().toISOString().slice(0, 10);
 const blank = () => ({ amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', party_type: '', category: '', remarks: '', bill_ref: '', challan_ref: '' });
@@ -24,7 +25,10 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
   const identity = usePartyIdentity(form.party_id);
   const jodo = useCategoryJodo({ formKey: walletExpenseDraftKey(walletId), label: 'Wallet kharcha', partyId: form.party_id, draft: form, photos: photos.length });
   const blocked = Boolean(form.party_id) && !identity.loading && !identity.categories.length;
-  const ready = Boolean(form.party_id) && identity.categories.length > 0;
+  // Party first or category first: the form is open from the start; a party without categories still stops it.
+  const ready = !blocked;
+  const checking = Boolean(form.party_id) && identity.loading;
+  const { options: categoryOptions, filterCategories } = useEntryCategories({ partyId: form.party_id, identity, chosenName: form.category });
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
 
   const submit = async (e) => {
@@ -56,15 +60,16 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         <SmartPartySelector
           value={form.party_id}
           initialLabel={form.party_name}
-          onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '', category: '' }))}
+          onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '' }))}
           onPartySelect={party => setForm(f => ({ ...f, party_name: party?.name ?? '', party_type: party?.party_type ?? '' }))}
           placeholder="Party chuniye..."
           flagNoCategories
+          filterCategories={filterCategories}
           testId="expense-party"
         />
+        <p className="mt-1 text-[11px] text-slate-500">Party ya category, jo pehle chuno: dusri list usi hisaab se chhoti ho jaayegi</p>
       </div>
-      {identity.loading && <div className="flex justify-center py-4" data-testid="expense-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
-      {!form.party_id && <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-6 text-center text-sm font-medium text-slate-600" data-testid="expense-choose-party-first">Pehle party chuniye. Uski categories yahan dikhengi.</p>}
+      {identity.loading && <p className="flex items-center gap-2 text-xs text-slate-500" data-testid="expense-party-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Party ki categories check ho rahi hain...</p>}
       {blocked && <PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={jodo} testId="expense-party-identity-notice" />}
       {ready && <>
         <div className="grid grid-cols-2 gap-3">
@@ -72,7 +77,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
             <label className={label}>Category *</label>
             <Select value={form.category} onValueChange={v => set('category', v)}>
               <SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select..." /></SelectTrigger>
-              <SelectContent>{identity.categories.map(c => <SelectItem key={c.id} value={c.name} data-testid={`expense-category-option-${c.id}`}>{c.name}</SelectItem>)}</SelectContent>
+              <SelectContent>{categoryOptions.map(c => <SelectItem key={c.id} value={c.name} data-testid={`expense-category-option-${c.id}`}>{c.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
@@ -96,7 +101,7 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
       </>}
       <div className="flex justify-end gap-3 pt-2">
         <Button type="button" variant="outline" onClick={onCancel} data-testid="cancel-expense-btn">Cancel</Button>
-        <Button type="submit" className="bg-red-600 hover:bg-red-700" disabled={saving || !ready} data-testid="submit-expense-btn">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Record Expense'}</Button>
+        <Button type="submit" className="bg-red-600 hover:bg-red-700" disabled={saving || !ready || checking} data-testid="submit-expense-btn">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Record Expense'}</Button>
       </div>
     </form>
   );

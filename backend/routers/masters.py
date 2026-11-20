@@ -992,12 +992,25 @@ async def smart_item_search(
         return {"items": items}
     return {"items": items, "party_categories": attached, **({"allowed_item_ids": allowed_ids} if all_ids else {})}
 
+
+@router.get("/smart/last-rates")
+async def smart_last_rates(party_id: str, item_ids: str = "", user: dict = Depends(get_current_user)):
+    """What this party last charged for each item (bill, challan or GRN). Entry forms show it under Rate, never fill it in."""
+    ids = [i for i in dict.fromkeys(x.strip() for x in item_ids.split(",")) if i][:100]
+    return {"rates": await last_purchase(user["company_id"], party_id, ids)}
+
+
+def category_ids_param(raw):
+    """Comma-separated item categories a party must carry, all of them (order-free entry: item first, party after)."""
+    return [c for c in dict.fromkeys(x.strip() for x in (raw or "").split(",")) if c][:20]
+
 @router.get("/smart/suppliers")
 async def smart_supplier_search(
     search: Optional[str] = Query(None),
     item_id: Optional[str] = None,
     site_id: Optional[str] = None,
     party_type: Optional[str] = None,  # FIX B031: Configurable party_type, defaults to "supplier"
+    category_ids: Optional[str] = None,
     limit: int = 20,
     user: dict = Depends(get_current_user)
 ):
@@ -1011,11 +1024,14 @@ async def smart_supplier_search(
     base_query = {"company_id": cid, "status": "active", "party_type": effective_type}
 
     # If item filter, restrict to parties that deal in this item's category
+    need = category_ids_param(category_ids)
     if item_id:
         item = await db.items.find_one({"id": item_id, "company_id": cid}, {"_id": 0, "category_id": 1})
         if not item or not item.get("category_id"):
             return {"suppliers": []}
-        base_query["item_category_ids"] = item["category_id"]
+        need = list(dict.fromkeys([*need, item["category_id"]]))
+    if need:
+        base_query["item_category_ids"] = {"$all": need}
 
     search_str = (search or "").strip()
     if not search_str:
@@ -1070,6 +1086,7 @@ async def smart_party_search(
     party_type: Optional[str] = None,
     site_id: Optional[str] = None,   # kept for backward compat
     site_ids: Optional[str] = None,  # comma-separated: filter parties that have transactions in those sites
+    category_ids: Optional[str] = None,  # comma-separated: only parties carrying every one of these item categories
     limit: int = 80,
     user: dict = Depends(get_current_user)
 ):
@@ -1082,6 +1099,9 @@ async def smart_party_search(
     base_query = {"company_id": cid, "status": "active"}
     if party_type:
         base_query["party_type"] = party_type
+    need = category_ids_param(category_ids)
+    if need:
+        base_query["item_category_ids"] = {"$all": need}
 
     # ── Site filtering: only parties with activity in the selected sites ──────────
     resolved_site_ids = []

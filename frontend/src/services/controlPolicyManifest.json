@@ -13712,5 +13712,47 @@
     "owner": "WP_MaterialPlanningPage",
     "line": 203,
     "code": "onChange={uom => setNewItem(prev => ({ ...prev, uom }))}"
+  },
+  "pages/BillFormPage.js:BillFormPage:EntryCategoryPicker:c05e11d534d1": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 323,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, category_filter: v }))}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:EntryCategoryPicker:c05e11d534d1": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 315,
+    "code": "onChange={v => setFormData(prev => ({ ...prev, category_filter: v }))}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:SmartPartySelector:fcbe7a195aba": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 319,
+    "code": "onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '' }))}"
+  },
+  "pages/GRNFormPage.js:GRNFormPage:EntryCategoryPicker:6a073c34d768": {
+    "action": "local",
+    "file": "pages/GRNFormPage.js",
+    "owner": "GRNFormPage",
+    "line": 122,
+    "code": "onChange={v => setForm(prev => ({ ...prev, category_filter: v }))}"
+  },
+  "pages/ExpenseFormPage.js:ExpenseFormPage:SmartPartySelector:0763e8be7b9b": {
+    "action": "local",
+    "file": "pages/ExpenseFormPage.js",
+    "owner": "ExpenseFormPage",
+    "line": 107,
+    "code": "onChange={(partyId) => setFormData(prev => ({ ...prev, party_id: partyId || '', party_name: '' }))}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:SmartPartySelector:0a197c5b992d": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 60,
+    "code": "onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '' }))}"
   }
 }
