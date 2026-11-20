@@ -20,6 +20,7 @@ logger = logging.getLogger("feature_flags")
 # Format: 'FLAG_NAME': ('STATE', 'description', 'date_added')
 # ─────────────────────────────────────────────────────────────────────────────
 FLAG_REGISTRY: dict = {
+    "SPECIAL_EXPENSE_SEPARATE_V1":            ("ENABLED",  "Budget Special Expense shown as its own Insights cards / column; never added into Total Expense", "2026-11-20"),
     # ── Phase 1: Canonical Party Reports (Dec 2025) ─────────────────────────
     "PARTY_LENDER_INTEREST_CANONICAL_V2":     ("ENABLED",  "C5: loans_v2 + loan_schedule_v2 instead of orphaned collections", "2025-12-01"),
     "PARTY_STAFF_ADVANCE_SALARY_MODULE_V2":   ("ENABLED",  "C3: salary_payments collection instead of db.payments", "2025-12-01"),

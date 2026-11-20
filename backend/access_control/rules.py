@@ -20,6 +20,10 @@ OVERRIDES = {
     "POST /api/salary-v2/slips/{slip_id}/unlock": {"permission": "finance.salary.edit"},
     "POST /api/loans-v2/{loan_id}/rate-changes": {"permission": "finance.loan.edit"},
     "POST /api/site-transfers/{transfer_id}/quick-complete": {"permission": "operations.site_transfer.approve"},
+    # Owner decision 2026-11-20: whoever can open the Budget module may add, correct or remove a Special Expense.
+    "POST /api/budget/special-expenses": {"permission": "operations.budget.view"},
+    "PUT /api/budget/special-expenses/{entry_id}": {"permission": "operations.budget.view"},
+    "DELETE /api/budget/special-expenses/{entry_id}": {"permission": "operations.budget.view"},
 }
 
 

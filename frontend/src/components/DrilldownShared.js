@@ -35,7 +35,7 @@ export const StatusTag = ({ label }) => {
   if (!label) return null;
   const s = getStatusStyle(label);
   return (
-    <span data-testid="status-tag" style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 20,
+    <span data-testid="status-tag" style={{ fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 20,
       background: s.bg, color: s.color, border: `1px solid ${s.border}`, letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
       {label}
     </span>
@@ -141,7 +141,7 @@ export const GrandTotalCards = ({ totals }) => {
     <div data-testid="drilldown-grand-totals" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 12 }}>
       {totals.map((gt, i) => (
         <div key={i} style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.16)' }}>
-          <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 4px' }}>{gt.label}</p>
+          <p style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 4px' }}>{gt.label}</p>
           <p style={{ fontSize: 20, fontWeight: 900, color: gt.type === 'currency' ? '#fde68a' : '#fff', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
             {gt.type === 'currency' ? fmt(gt.value) : gt.value}
           </p>
@@ -152,7 +152,7 @@ export const GrandTotalCards = ({ totals }) => {
 };
 
 // ═══ DATE ROW: quick buttons + From–To ═══
-const DATE_LABEL = { fontSize: 11, fontWeight: 800, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.08em' };
+const DATE_LABEL = { fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.65)', letterSpacing: '0.08em' };
 const DATE_INPUT = { fontSize: 13, fontWeight: 600, padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.3)', background: 'rgba(255,255,255,0.14)', color: '#fff', outline: 'none', colorScheme: 'dark' };
 
 export const DateRow = ({ dateFrom, dateTo, setDateFrom, setDateTo, testId = 'drilldown' }) => (
@@ -203,13 +203,14 @@ export const ExportBar = ({ columns, groups, config, periodStr, totals }) => {
     filename: (config.title || 'report').replace(/[^a-zA-Z0-9]/g, '_').toLowerCase(), title: config.title || 'Report', period: periodStr,
     ...buildSummaryDetail(columns, groups, totals),
   });
-  if (!groups.length) return null;
+  // The buttons stay even when the list is empty (position reports with nothing active): the file then says so.
+  if (!columns.length) return null;
   return (
     <div data-testid="drilldown-export-bar" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, flexWrap: 'wrap' }}>
-      <button data-testid="export-pdf-btn" onClick={e => { e.stopPropagation(); handleExport('pdf'); }} style={HEAD_BTN}>
+      <button type="button" data-testid="export-pdf-btn" onClick={e => { e.stopPropagation(); handleExport('pdf'); }} style={HEAD_BTN}>
         <Download style={{ width: 14, height: 14 }} /> PDF
       </button>
-      <button data-testid="export-excel-btn" onClick={e => { e.stopPropagation(); handleExport('excel'); }} style={HEAD_BTN}>
+      <button type="button" data-testid="export-excel-btn" onClick={e => { e.stopPropagation(); handleExport('excel'); }} style={HEAD_BTN}>
         <Download style={{ width: 14, height: 14 }} /> Excel
       </button>
       <span data-testid="drilldown-row-count" style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', fontWeight: 600, marginLeft: 'auto' }}>

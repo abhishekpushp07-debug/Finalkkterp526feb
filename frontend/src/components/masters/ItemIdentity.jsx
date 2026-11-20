@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FolderPlus } from 'lucide-react';
+import { AlertTriangle, FolderPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../../services/managedAxios';
 import { Button } from '../ui/button';
@@ -10,7 +10,7 @@ export const identityAPI = {
   categories: (params) => axios.get('/api/masters/item-categories', { params }),
   units: (params) => axios.get('/api/masters/units', { params }),
   party: (id) => axios.get(`/api/parties/${id}`),
-  partyItems: (partyId, kind) => axios.get('/api/masters/smart/items', { params: { supplier_id: partyId, kind, limit: 200 } }),
+  partyItems: (partyId, kind) => axios.get('/api/masters/smart/items', { params: { supplier_id: partyId, kind, limit: 200, all_ids: true } }),
 };
 
 export const useItemCategories = (includeInactive = false) => {
@@ -90,7 +90,7 @@ export const usePartyIdentity = (partyId, kind) => {
       if (!live) return;
       const items = res.data.items || [];
       setState({ key, reason: res.data.reason || (items.length ? null : 'no_items_in_categories'),
-        itemIds: items.length < 200 ? new Set(items.map(i => i.id)) : null,
+        itemIds: res.data.allowed_item_ids ? new Set(res.data.allowed_item_ids) : (items.length < 200 ? new Set(items.map(i => i.id)) : null),
         categories: res.data.party_categories || [], loading: false });
     }).catch(() => live && setState({ ...EMPTY, key }));
     return () => { live = false; };
@@ -127,6 +127,26 @@ export const PartyIdentityNotice = ({ reason, canEdit, onAttach, onOpenItems, te
       {noItems && onOpenItems && (
         <Button type="button" variant="outline" onClick={onOpenItems} data-testid={`${testId}-open-items`} className="mt-4 rounded-full border-amber-500 px-5 text-amber-900 hover:bg-amber-100">Items Master kholo</Button>
       )}
+    </div>
+  );
+};
+
+// A saved entry may carry items its party does not deal in: it cannot be saved again until those lines are fixed.
+export const outsideLines = (lines, itemIds) => (itemIds ? lines.flatMap((line, i) => (line.item_id && !itemIds.has(line.item_id) ? [i] : [])) : []);
+export const OUTSIDE_LINE_TEXT = 'Yeh item is party ki category mein nahi hai. Doosra item chuniye ya yeh line hataiye.';
+
+export const OutsideLinesAlert = ({ count, canEdit, onAttach, testId = 'outside-lines-alert' }) => {
+  if (!count) return null;
+  return (
+    <div role="alert" data-testid={testId} className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-5 py-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700"><AlertTriangle className="h-5 w-5" /></span>
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-red-950" data-testid={`${testId}-title`}>{count} line is party ki category se bahar {count === 1 ? 'hai' : 'hain'}: save band hai</p>
+          <p className="mt-0.5 text-sm text-red-900">Laal line ka item badliye ya line hataiye, ya party mein sahi category jodiye. Tab tak yeh entry save nahi hogi.</p>
+        </div>
+      </div>
+      {canEdit && <Button type="button" onClick={onAttach} data-testid={`${testId}-attach`} className="rounded-full bg-red-600 px-5 text-white hover:bg-red-700">Category jodo</Button>}
     </div>
   );
 };

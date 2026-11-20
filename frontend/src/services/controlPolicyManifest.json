@@ -13270,5 +13270,82 @@
     "owner": "StockUnitSelect",
     "line": 882,
     "code": "onChange={onChange}"
+  },
+  "pages/LoansPage.js:CreateLoanModal:SearchableSelect:0e4980b4d962": {
+    "action": "local",
+    "file": "pages/LoansPage.js",
+    "owner": "CreateLoanModal",
+    "line": 140,
+    "code": "onChange={v => set('lender_party_id', v)}"
+  },
+  "pages/WP_BOQPage.js:WP_BOQPage:SmartUnitSelector:3f6e51f21318": {
+    "action": "local",
+    "file": "pages/WP_BOQPage.js",
+    "owner": "WP_BOQPage",
+    "line": 111,
+    "code": "onChange={unit => setForm(f => ({ ...f, unit }))}"
+  },
+  "pages/WP_StageDetailPage.js:WP_StageDetailPage:SmartUnitSelector:8a0069c2e33c": {
+    "action": "local",
+    "file": "pages/WP_StageDetailPage.js",
+    "owner": "WP_StageDetailPage",
+    "line": 316,
+    "code": "onChange={unit => setBoqForm(f => ({ ...f, unit }))}"
+  },
+  "pages/MappingsPage.js:ItemSupplierMappingsTab:SearchableSelect:95aa86cee2b4": {
+    "action": "local",
+    "file": "pages/MappingsPage.js",
+    "owner": "ItemSupplierMappingsTab",
+    "line": 210,
+    "code": "onChange={(v) => setForm({ ...form, item_id: v })}"
+  },
+  "pages/MappingsPage.js:ItemSupplierMappingsTab:SearchableSelect:741ac4e847cc": {
+    "action": "local",
+    "file": "pages/MappingsPage.js",
+    "owner": "ItemSupplierMappingsTab",
+    "line": 214,
+    "code": "onChange={(v) => setForm({ ...form, supplier_party_id: v })}"
+  },
+  "pages/MappingsPage.js:ItemUnitMappingsTab:SearchableSelect:de0bee6a2bcd": {
+    "action": "local",
+    "file": "pages/MappingsPage.js",
+    "owner": "ItemUnitMappingsTab",
+    "line": 340,
+    "code": "onChange={(v) => setFilterItem(v === 'all' ? '' : v)}"
+  },
+  "pages/MappingsPage.js:ItemUnitMappingsTab:SearchableSelect:95aa86cee2b4": {
+    "action": "local",
+    "file": "pages/MappingsPage.js",
+    "owner": "ItemUnitMappingsTab",
+    "line": 404,
+    "code": "onChange={(v) => setForm({ ...form, item_id: v })}"
+  },
+  "pages/MappingsPage.js:ItemUnitMappingsTab:SearchableSelect:6c0ea332a724": {
+    "action": "local",
+    "file": "pages/MappingsPage.js",
+    "owner": "ItemUnitMappingsTab",
+    "line": 408,
+    "code": "onChange={(v) => setForm({ ...form, unit_id: v })}"
+  },
+  "pages/MastersPage.js:UnitsTab:SearchableSelect:20c35bd4cc00": {
+    "action": "local",
+    "file": "pages/MastersPage.js",
+    "owner": "UnitsTab",
+    "line": 207,
+    "code": "onChange={(v) => setForm({ ...form, base_unit_id: v === 'none' ? '' : v })}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:Select:b4cbd4357c3b": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 332,
+    "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v }))}"
+  },
+  "components/masters/ItemIdentity.jsx:OutsideLinesAlert:Button:e21f247ff456": {
+    "permission": "masters.party.edit",
+    "file": "components/masters/ItemIdentity.jsx",
+    "owner": "OutsideLinesAlert",
+    "line": 149,
+    "code": "onClick={onAttach}"
   }
 }

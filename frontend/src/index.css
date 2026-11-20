@@ -116,6 +116,13 @@ main > div > * {
 .float-card, .glass-card {
   contain: layout style paint;
 }
+/* An open search dropdown must not be cut by its card or hidden under the next card. */
+.float-card:has([role="combobox"][aria-expanded="true"]), .glass-card:has([role="combobox"][aria-expanded="true"]) {
+  contain: none;
+  position: relative;
+  z-index: 40;
+  transform: none;
+}
 
 /* Smooth table scroll */
 [style*="overflow-x: auto"],

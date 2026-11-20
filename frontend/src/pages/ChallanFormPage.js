@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI } from '../services/api';
 import { 
@@ -24,7 +24,7 @@ import { SmartItemSelector, SmartPartySelector, SmartSupplierSelector, SmartVehi
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
-import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert, OUTSIDE_LINE_TEXT } from '../components/masters/ItemIdentity';
 
 const API = `/api/masters`;
 
@@ -34,10 +34,12 @@ const ChallanFormPage = () => {
   const isEdit = !!id;
   const { selectedSite, sites } = useSite();
   const { hasPermission } = useAuth();
+  const formKey = isEdit ? `challan-edit-${id}` : 'challan';
+  const [draft] = useState(() => entryDraft(formKey)); // back from "Category jodo": the form opens as it was left
   const [loading, setLoading] = useState(false);
-  const [loadingData, setLoadingData] = useState(isEdit);
+  const [loadingData, setLoadingData] = useState(isEdit && !draft);
   
-  const [formData, setFormData] = useState(() => (!isEdit && entryDraft('challan')) || {
+  const [formData, setFormData] = useState(() => draft || {
     challan_date: new Date().toISOString().split('T')[0],
     site_id: selectedSite?.id || '',
     party_id: '',
@@ -61,11 +63,14 @@ const ChallanFormPage = () => {
   const [uploadProgress, setUploadProgress] = useState(null);
   const [challanPartyTypes, setChallanPartyTypes] = useState([]);
   const identity = usePartyIdentity(formData.party_id, 'material');
-  const jodo = useCategoryJodo({ formKey: 'challan', label: 'Challan', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
+  const jodo = useCategoryJodo({ formKey, label: 'Challan', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
   const canAttach = hasPermission('masters.party.edit');
   const blocked = !isEdit && blocksEntry(identity.reason);
   const showLines = isEdit || (Boolean(formData.party_id) && !identity.loading && !blocked);
   const blankLine = { item_id: '', item_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' };
+  // A saved challan opens with its lines; a line whose item is outside the party's material categories stops the save.
+  const outside = isEdit ? outsideLines(formData.line_items, identity.itemIds) : [];
+  const checking = isEdit && Boolean(formData.party_id) && identity.loading;
 
   // A challan carries only what its party deals in: lines of another party's items are dropped.
   useEffect(() => {
@@ -83,7 +88,7 @@ const ChallanFormPage = () => {
   // Fetch WP stages when site changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (isEdit) loadExistingChallan();
+    if (isEdit && !draft) loadExistingChallan();
   }, []); // eslint-disable-line
 
   const loadExistingChallan = async () => {
@@ -134,7 +139,7 @@ const ChallanFormPage = () => {
   }, [formData.site_id]);
 
   useEffect(() => {
-    if (selectedSite) {
+    if (selectedSite && !isEdit) {
       setFormData(prev => ({ ...prev, site_id: selectedSite.id }));
     }
   }, [selectedSite]);
@@ -241,11 +246,9 @@ const ChallanFormPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    if (!selectedSite && !isEdit) {
-      toast.error('Please select a site first');
-      return;
-    }
+    if (!formData.site_id) { toast.error('Site chuniye'); return; }
     if (!formData.party_id) { toast.error('Party chuniye'); return; }
+    if (outside.length) { toast.error(`Line ${outside[0] + 1}: yeh item is party ki category mein nahi hai`); return; }
     const badLine = formData.line_items.findIndex(line => !line.item_id || !line.unit);
     if (badLine >= 0 && !isEdit) { toast.error(`Line ${badLine + 1}: item aur unit dono chuniye`); return; }
     
@@ -283,19 +286,6 @@ const ChallanFormPage = () => {
 
   if (loadingData) return <div style={{display:'flex',justifyContent:'center',alignItems:'center',height:'60vh'}}><p style={{fontSize:13,color:'#94a3b8'}}>Loading challan...</p></div>;
 
-  if (!selectedSite && !isEdit) {
-    return (
-      <div className="glass-card p-8 text-center">
-        <AlertCircle className="w-16 h-16 mx-auto text-yellow-500 mb-4" />
-        <h2 className="text-xl font-bold text-slate-800 mb-2">Site Selection Required</h2>
-        <p className="text-slate-500 mb-4">Please select a site from the sidebar to create a challan.</p>
-        <Button onClick={() => navigate('/challans')} variant="outline">
-          Go Back
-        </Button>
-      </div>
-    );
-  }
-
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#f8fafc 100%)' }} data-testid="challan-form-page">
       <div className="max-w-5xl mx-auto px-4 py-6">
@@ -310,7 +300,7 @@ const ChallanFormPage = () => {
         </Button>
         <div>
           <h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit Challan' : 'New Challan'}</h1>
-          <p className="text-slate-500">Site: {selectedSite?.name || sites?.find(s => s.id === formData.site_id)?.name || formData.site_id || 'Loading...'}</p>
+          <p className="text-slate-500">Site: {sites?.find(s => s.id === formData.site_id)?.name || 'Neeche site chuniye'}</p>
         </div>
       </div>
 
@@ -335,6 +325,14 @@ const ChallanFormPage = () => {
                 required
                 data-testid="challan-date"
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label>Site *</Label>
+              <Select value={formData.site_id || ''} disabled={isEdit} onValueChange={(v) => setFormData(prev => ({ ...prev, site_id: v }))}>
+                <SelectTrigger data-testid="challan-site"><SelectValue placeholder="Select site" /></SelectTrigger>
+                <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
@@ -416,9 +414,10 @@ const ChallanFormPage = () => {
           {!isEdit && identity.loading && <div className="flex justify-center py-8" data-testid="challan-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
           {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={jodo} onOpenItems={() => navigate('/settings/items')} testId="challan-party-identity-notice" />}
           {showLines && <>
+          <OutsideLinesAlert count={outside.length} canEdit={canAttach} onAttach={jodo} testId="challan-outside-lines-alert" />
           <div className="space-y-4">
             {formData.line_items.map((line, index) => (
-              <div key={index} className="p-4 bg-slate-50 rounded-xl space-y-4">
+              <div key={index} data-testid={`challan-line-${index}`} data-outside={outside.includes(index) || undefined} className={`p-4 rounded-xl space-y-4 ${outside.includes(index) ? 'bg-red-50 ring-2 ring-red-300' : 'bg-slate-50'}`}>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   {/* Item Selector */}
                   <div className="md:col-span-4 space-y-2">
@@ -429,7 +428,7 @@ const ChallanFormPage = () => {
                       onChange={(id) => handleLineChange(index, 'item_id', id)}
                       onItemSelect={(item) => handleItemSelect(index, item)}
                       supplierId={formData.party_id}
-                      siteId={selectedSite?.id}
+                      siteId={formData.site_id}
                       kind="material"
                       requireParty
                       refreshKey={identity.version}
@@ -437,6 +436,7 @@ const ChallanFormPage = () => {
                       placeholder={formData.party_id ? 'Item chuniye...' : 'Pehle party chuniye'}
                       testId={`line-item-${index}`}
                     />
+                    {outside.includes(index) && <p className="text-xs font-semibold text-red-700" data-testid={`line-outside-${index}`}>{OUTSIDE_LINE_TEXT}</p>}
                   </div>
 
                   {/* Unit Selector */}
@@ -604,7 +604,7 @@ const ChallanFormPage = () => {
           <Button 
             type="submit" 
             className="btn-glossy-accent"
-            disabled={loading || !showLines}
+            disabled={loading || !showLines || checking || outside.length > 0}
             data-testid="submit-challan-btn"
           >
             {loading ? (

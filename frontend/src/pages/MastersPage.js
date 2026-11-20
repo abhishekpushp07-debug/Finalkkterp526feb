@@ -18,6 +18,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { Switch } from '../components/ui/switch';
+import { SearchableSelect } from '../components/SearchableSelect';
 import { useItemCategories, CategoryChips, CategoryNames, KindBadge } from '../components/masters/ItemIdentity';
 
 const API = `/api/masters`;
@@ -203,13 +204,9 @@ const UnitsTab = ({ hasPermission }) => {
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium text-slate-700">1 {form.symbol || 'unit'} =</span>
                 <Input type="number" step="0.0001" min="0" className="w-28" disabled={!form.base_unit_id} value={form.conversion_factor} onChange={(e) => setForm({ ...form, conversion_factor: e.target.value })} data-testid="unit-conversion-factor" />
-                <Select value={form.base_unit_id || 'none'} onValueChange={(v) => setForm({ ...form, base_unit_id: v === 'none' ? '' : v })}>
-                  <SelectTrigger className="w-44" data-testid="unit-base"><SelectValue placeholder="Base unit" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Koi base nahi</SelectItem>
-                    {baseChoices.map(u => <SelectItem key={u.id} value={u.id}>{u.symbol} - {u.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <SearchableSelect testId="unit-base" className="w-52" value={form.base_unit_id || 'none'} placeholder="Base unit"
+                  onChange={(v) => setForm({ ...form, base_unit_id: v === 'none' ? '' : v })}
+                  options={[{ value: 'none', label: 'Koi base nahi' }, ...baseChoices.map(u => ({ value: u.id, label: `${u.symbol} - ${u.name}` }))]} />
                 {baseSymbol && <span className="text-xs text-slate-500">Stock {baseSymbol} mein rahega</span>}
               </div>
             </div>

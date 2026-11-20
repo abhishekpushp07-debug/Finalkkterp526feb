@@ -48,7 +48,7 @@ export const FinanceFDModal = ({ kpi, onClose, token, period }) => {
                     <div key={ri} onClick={() => h.setDrill(row)} style={{ display: 'grid', gridTemplateColumns: h.columns.map(c => c.width || '1fr').join(' '), gap: 4, padding: '8px 4px', cursor: 'pointer', background: 'rgba(255,255,255,0.7)', borderRadius: 8, border: '1px solid rgba(37,99,235,0.1)' }}>
                       {h.columns.map((col, ci) => (
                         <div key={ci} style={{ textAlign: 'center' }}>
-                          <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 1px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.label}</p>
+                          <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 1px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.label}</p>
                           <p style={{ fontSize: 13, fontWeight: 800, color: col.type === 'currency' ? '#2563eb' : '#475569', margin: 0 }}>
                             {col.type === 'currency' && typeof row[col.key] === 'number' ? fmt(row[col.key]) : String(row[col.key] ?? '')}
                           </p>
@@ -98,7 +98,7 @@ export const FinanceBGModal = ({ kpi, onClose, token, period }) => {
                     <div key={ri} onClick={() => h.setDrill(row)} style={{ display: 'grid', gridTemplateColumns: h.columns.map(c => c.width || '1fr').join(' '), gap: 4, padding: '8px 4px', cursor: 'pointer', background: 'rgba(255,255,255,0.7)', borderRadius: 8, border: '1px solid rgba(37,99,235,0.1)' }}>
                       {h.columns.map((col, ci) => (
                         <div key={ci} style={{ textAlign: 'center' }}>
-                          <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 1px', textTransform: 'uppercase' }}>{col.label}</p>
+                          <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 1px', textTransform: 'uppercase' }}>{col.label}</p>
                           <p style={{ fontSize: 13, fontWeight: 800, color: col.type === 'currency' ? '#2563eb' : '#475569', margin: 0 }}>
                             {col.type === 'currency' && typeof row[col.key] === 'number' ? fmt(row[col.key]) : String(row[col.key] ?? '')}
                           </p>

@@ -20,7 +20,7 @@ import { toast } from 'sonner';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
+import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert } from '../components/masters/ItemIdentity';
 
 const blankLine = () => ({ item_id: '', item_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
@@ -36,9 +36,11 @@ const BillFormPage = () => {
   const { sites } = useSite();
   const { hasPermission } = useAuth();
   const existing = isEdit || !!adjustmentOf; // a saved bill keeps its lines exactly as they were entered
+  const formKey = isEdit ? `bill-edit-${id}` : adjustmentOf ? `bill-adjust-${adjustmentOf}` : 'bill';
+  const [draft] = useState(() => entryDraft(formKey)); // back from "Category jodo": the form opens as it was left
   const [loading, setLoading] = useState(false);
-  const [loadingData, setLoadingData] = useState(isEdit || !!adjustmentOf);
-  const [formData, setFormData] = useState(() => (!existing && entryDraft('bill')) || {
+  const [loadingData, setLoadingData] = useState(existing && !draft);
+  const [formData, setFormData] = useState(() => draft || {
     bill_date: new Date().toISOString().split('T')[0], 
     bill_type: 'supplier_bill',
     site_id: '', 
@@ -61,6 +63,9 @@ const BillFormPage = () => {
   const canAttach = hasPermission('masters.party.edit');
   const blocked = !existing && blocksEntry(identity.reason);
   const showLines = existing || (Boolean(formData.party_id) && !identity.loading && !blocked);
+  // A saved bill opens with its lines; a line whose item is outside the party's categories stops the save.
+  const outside = existing ? outsideLines(formData.line_items, identity.itemIds).filter(i => !adjustmentOf || Number(formData.line_items[i].quantity) !== 0) : [];
+  const checking = existing && Boolean(formData.party_id) && identity.loading;
 
   // A bill carries only what its party deals in: lines of another party's items are dropped.
   useEffect(() => {
@@ -73,7 +78,7 @@ const BillFormPage = () => {
   const [wpStages, setWpStages] = useState([]);
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total }
-  const jodo = useCategoryJodo({ formKey: 'bill', label: 'Bill', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
+  const jodo = useCategoryJodo({ formKey, label: 'Bill', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
   const [billPartyTypes, setBillPartyTypes] = useState([]);
 
   useEffect(() => {
@@ -81,7 +86,7 @@ const BillFormPage = () => {
   }, []);
 
   useEffect(() => {
-    if (isEdit || adjustmentOf) loadBill();
+    if (existing && !draft) loadBill();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -207,6 +212,7 @@ const BillFormPage = () => {
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
     if (blocked) { toast.error('Is party par pehle item category jodiye'); return; }
+    if (outside.length) { toast.error(`Line ${outside[0] + 1}: yeh item is party ki category mein nahi hai`); return; }
     const badLine = formData.line_items.findIndex(line => !line.item_name.trim() || (!line.legacy_text && (!line.item_id || !line.unit)));
     if (badLine >= 0) { toast.error(`Line ${badLine + 1}: item aur unit dono chuniye`); return; }
     setLoading(true);
@@ -362,12 +368,13 @@ const BillFormPage = () => {
           {!existing && identity.loading && <div className="flex justify-center py-8" data-testid="bill-party-loading"><Loader2 className="h-5 w-5 animate-spin text-slate-400" /></div>}
           {blocked && <PartyIdentityNotice reason={identity.reason} canEdit={canAttach} onAttach={jodo} onOpenItems={() => navigate('/settings/items')} testId="bill-party-identity-notice" />}
           {showLines && <>
+          <OutsideLinesAlert count={outside.length} canEdit={canAttach} onAttach={jodo} testId="bill-outside-lines-alert" />
           <div className="space-y-4">
             {formData.line_items.map((line, i) => (
-              <div key={i} className="p-4 bg-slate-50 rounded-xl space-y-4">
+              <div key={i} data-testid={`bill-line-${i}`} data-outside={outside.includes(i) || undefined} className={`p-4 rounded-xl space-y-4 ${outside.includes(i) ? 'bg-red-50 ring-2 ring-red-300' : 'bg-slate-50'}`}>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                   <ScopedControl as={BillLineIdentity} policy={{ action: 'local' }} line={line} index={i} partyId={formData.party_id} siteId={formData.site_id}
-                    refreshKey={identity.version} onNeedCategories={canAttach ? jodo : undefined}
+                    refreshKey={identity.version} onNeedCategories={canAttach ? jodo : undefined} outside={outside.includes(i)}
                     onChange={(field, value) => handleLineChange(i, field, value)} onItem={item => handleItemSelect(i, item)} />
 
                   {/* Construction Stage */}
@@ -518,7 +525,7 @@ const BillFormPage = () => {
 
         <div className="flex items-center justify-end gap-4">
           <Button data-testid="cancel-bill-button" type="button" variant="outline" onClick={() => navigate('/bills')}>Cancel</Button>
-          <Button type="submit" className="btn-glossy-secondary" disabled={loading || !showLines} data-testid="submit-bill-btn">
+          <Button type="submit" className="btn-glossy-secondary" disabled={loading || !showLines || checking || outside.length > 0} data-testid="submit-bill-btn">
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Bill' : 'Create Bill'}</>}
           </Button>
         </div>

@@ -930,11 +930,13 @@ async def smart_item_search(
     site_id: Optional[str] = None,
     kind: Optional[str] = None,
     limit: int = 20,
+    all_ids: bool = False,
     user: dict = Depends(get_current_user)
 ):
     """
     Items for an entry form. With supplier_id (any party) only the items of that party's
     item categories are returned; the list opens without typing. kind = material | service.
+    all_ids adds allowed_item_ids: every item of the party's categories (to check a saved entry's lines).
     """
     cid = user["company_id"]
     limit = max(1, min(limit, 200))
@@ -944,8 +946,10 @@ async def smart_item_search(
         attached = await party_categories(cid, supplier_id)
         wanted = [c["id"] for c in attached if not kind or c["kind"] == kind]
         if not wanted:
-            return {"items": [], "party_categories": attached,
+            return {"items": [], "party_categories": attached, **({"allowed_item_ids": []} if all_ids else {}),
                     "reason": "party_has_no_categories" if not attached else f"party_has_no_{kind}_categories"}
+        if all_ids:
+            allowed_ids = await db.items.distinct("id", {"company_id": cid, "category_id": {"$in": wanted}})
     elif kind:
         cats = await db.item_categories.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "kind": 1}).to_list(2000)
         wanted = [c["id"] for c in cats if c.get("kind", "material") == kind]
@@ -984,7 +988,9 @@ async def smart_item_search(
         last = rates.get(item["id"])
         item["last_rate"] = last["rate"] if last else None
         item["last_rate_unit"] = last["unit"] if last else None
-    return {"items": items} if attached is None else {"items": items, "party_categories": attached}
+    if attached is None:
+        return {"items": items}
+    return {"items": items, "party_categories": attached, **({"allowed_item_ids": allowed_ids} if all_ids else {})}
 
 @router.get("/smart/suppliers")
 async def smart_supplier_search(

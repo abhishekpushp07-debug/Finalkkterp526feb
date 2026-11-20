@@ -28,7 +28,7 @@ const loanExport = (loans, no) => ({
   },
 });
 
-const Chip = ({ color, bg, border, children }) => <span style={{ fontSize: 11, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: bg, color, border: `1px solid ${border}`, whiteSpace: 'nowrap' }}>{children}</span>;
+const Chip = ({ color, bg, border, children }) => <span style={{ fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 20, background: bg, color, border: `1px solid ${border}`, whiteSpace: 'nowrap' }}>{children}</span>;
 
 const LoanCard = ({ loan, look }) => {
   const due = loan.interest_due_unpaid > 0;
@@ -54,7 +54,7 @@ const LoanCard = ({ loan, look }) => {
       <div style={{ padding: '14px 18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))', gap: '14px 16px' }}>
         {facts.map(([label, value, color]) => (
           <div key={label}>
-            <p style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 3px', fontWeight: 700 }}>{label}</p>
+            <p style={{ fontSize: 12, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 3px', fontWeight: 700 }}>{label}</p>
             <p style={{ fontSize: 14, fontWeight: 800, color, margin: 0, lineHeight: 1.3, overflowWrap: 'anywhere' }}>{value}</p>
           </div>
         ))}
@@ -85,7 +85,7 @@ export const LoanAggregateModal = ({ kpi, onClose }) => {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 12 }}>
           {tiles.map(([label, value, color]) => (
             <div key={label} style={{ background: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.16)' }}>
-              <p style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 4px' }}>{label}</p>
+              <p style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.65)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 4px' }}>{label}</p>
               <p style={{ fontSize: 20, fontWeight: 900, color, margin: 0 }}>{value}</p>
             </div>
           ))}

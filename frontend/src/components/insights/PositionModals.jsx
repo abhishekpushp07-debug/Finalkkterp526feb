@@ -55,7 +55,7 @@ const Group = ({ testId, color, title, tag, note, open, onToggle, totalName, tot
       <div style={{ width: 32, height: 32, borderRadius: 9, background: color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, fontWeight: 900, color: '#fff', flexShrink: 0 }}>{String(title).charAt(0).toUpperCase()}</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: 15, fontWeight: 900, color, margin: 0, overflowWrap: 'anywhere', textTransform: 'capitalize' }}>
-          {title}{tag && <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', marginLeft: 8, textTransform: 'uppercase' }}>{tag}</span>}
+          {title}{tag && <span style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginLeft: 8, textTransform: 'uppercase' }}>{tag}</span>}
         </p>
         <p style={{ fontSize: 12, color: '#64748b', margin: '2px 0 0' }}>{note} · {open ? 'tap to hide' : 'tap to open'}</p>
       </div>
@@ -319,7 +319,7 @@ export const ConcurrentPartyModal = ({ onClose, period }) => {
                 name={<>
                   {pty.party_name}
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 12, background: `color-mix(in srgb, ${color} 12%, #fff)`, color, textTransform: 'uppercase' }}>{typeName(pty.party_type)}</span>
+                    <span style={{ fontSize: 12, fontWeight: 800, padding: '2px 8px', borderRadius: 12, background: `color-mix(in srgb, ${color} 12%, #fff)`, color, textTransform: 'uppercase' }}>{typeName(pty.party_type)}</span>
                     <button type="button" data-testid={`concurrent-party-sites-${pty.party_id}`} onClick={e => { e.stopPropagation(); setOpen(p => ({ ...p, [pty.party_id]: !showSites })); }} style={{ ...SMALL_BTN, color: COLOR }}>
                       {showSites ? '▲ Hide sites' : `▼ ${plural(siteRows.length, 'site')}`}
                     </button>

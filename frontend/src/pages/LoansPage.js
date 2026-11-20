@@ -12,6 +12,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { ReportModal } from '../components/ReportModal.jsx';
+import { SearchableSelect } from '../components/SearchableSelect';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
@@ -136,16 +137,8 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                       No lender parties found. Go to Parties and add a party with type "Lender".
                     </div>
                   ) : (
-                    <Select value={form.lender_party_id} onValueChange={v => set('lender_party_id', v)}>
-                      <SelectTrigger data-testid="loan-create-party-lender" className="rounded-xl"><SelectValue placeholder="Search lender…" /></SelectTrigger>
-                      <SelectContent>
-                        {lenders.parties.map(p => (
-                          <SelectItem data-testid={`loan-create-lender-${p.id}`} key={p.id} value={p.id}>
-                            <div><p className="font-semibold">{p.name}</p>{p.phone && <p className="text-xs text-slate-400">{p.phone}</p>}</div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <SearchableSelect testId="loan-create-party-lender" value={form.lender_party_id} onChange={v => set('lender_party_id', v)} placeholder="Lender khojiye…"
+                      options={lenders.parties.map(p => ({ value: p.id, label: p.name, subtitle: p.phone || '' }))} />
                   )}
                 </div>
               )}

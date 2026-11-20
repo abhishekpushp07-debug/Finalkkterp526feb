@@ -365,6 +365,8 @@ app.include_router(vehicle_fuel_router)
 
 from routers.budget import router as budget_router
 app.include_router(budget_router)
+from routers.employee_tracking import router as employee_tracking_router
+app.include_router(employee_tracking_router)
 
 from routers.market import router as market_router
 app.include_router(market_router)

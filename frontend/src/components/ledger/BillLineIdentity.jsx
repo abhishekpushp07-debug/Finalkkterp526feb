@@ -3,11 +3,11 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { SmartItemSelector, SmartUnitSelector } from '../SmartSelectors';
 import { ScopedControl } from '../access/ScopedControl';
-import { KindBadge } from '../masters/ItemIdentity';
+import { KindBadge, OUTSIDE_LINE_TEXT } from '../masters/ItemIdentity';
 
 // One list for a bill line: every item of the party's categories. A material item keeps stock, a service item does not.
 // An old service line saved as free text (no item) stays editable as text.
-export const BillLineIdentity = ({ line, index, partyId, siteId, refreshKey, onNeedCategories, onChange, onItem }) => {
+export const BillLineIdentity = ({ line, index, partyId, siteId, refreshKey, onNeedCategories, onChange, onItem, outside = false }) => {
   const legacyText = !line.item_id && Boolean(line.legacy_text);
   return <>
     <div className="md:col-span-6 space-y-2 min-w-0">
@@ -23,6 +23,7 @@ export const BillLineIdentity = ({ line, index, partyId, siteId, refreshKey, onN
             refreshKey={refreshKey} onNeedCategories={onNeedCategories}
             placeholder={partyId ? 'Item ya service chuniye...' : 'Pehle party chuniye'}
             supplierId={partyId} siteId={siteId} testId={`line-item-${index}`} />}
+      {outside && <p className="text-xs font-semibold text-red-700" data-testid={`line-outside-${index}`}>{OUTSIDE_LINE_TEXT}</p>}
     </div>
     <div className="md:col-span-2 space-y-2 min-w-0">
       <Label>Unit</Label>

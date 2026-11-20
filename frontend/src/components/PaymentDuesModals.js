@@ -165,7 +165,7 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
                         <div key={ri} onClick={() => h.setDrill(row)} style={{ display: 'flex', justifyContent: 'space-between', gap: 4, cursor: 'pointer' }}>
                           {[{l:'Opening',k:'opening'},{l:'Bills',k:'bills'},{l:'Total',k:'total_billed'},{l:'Paid',k:'paid'},{l:'Outstanding',k:'outstanding'}].map(col => (
                             <div key={col.k} style={{ flex: 1, textAlign: 'center', padding: '8px 4px', background: col.k === 'outstanding' ? `${color}10` : '#fff', borderRadius: 8, border: `1px solid ${col.k === 'outstanding' ? color + '30' : '#f1f5f9'}` }}>
-                              <p style={{ fontSize: 11, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.l}</p>
+                              <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.l}</p>
                               <p style={{ fontSize: 13, fontWeight: 900, color: col.k === 'outstanding' ? color : '#475569', margin: 0 }}>{fmt(row[col.k] || 0)}</p>
                             </div>
                           ))}

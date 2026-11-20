@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
+import { SearchableSelect } from '../components/SearchableSelect';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE, PAGE_BG, HEADER_CARD } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';
@@ -206,21 +207,11 @@ const ItemSupplierMappingsTab = ({ hasPermission }) => {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Item *</Label>
-              <Select value={form.item_id} onValueChange={(v) => setForm({ ...form, item_id: v })} disabled={!!editItem}>
-                <SelectTrigger><SelectValue placeholder="Select item" /></SelectTrigger>
-                <SelectContent>
-                  {items.map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <SearchableSelect testId="mapping-supplier-item" value={form.item_id} onChange={(v) => setForm({ ...form, item_id: v })} disabled={!!editItem} placeholder="Item khojiye" options={items.map(i => ({ value: i.id, label: i.name }))} />
             </div>
             <div className="space-y-2">
               <Label>Supplier *</Label>
-              <Select value={form.supplier_party_id} onValueChange={(v) => setForm({ ...form, supplier_party_id: v })} disabled={!!editItem}>
-                <SelectTrigger><SelectValue placeholder="Select supplier" /></SelectTrigger>
-                <SelectContent>
-                  {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <SearchableSelect testId="mapping-supplier-party" value={form.supplier_party_id} onChange={(v) => setForm({ ...form, supplier_party_id: v })} disabled={!!editItem} placeholder="Supplier khojiye" options={suppliers.map(p => ({ value: p.id, label: p.name }))} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -346,13 +337,7 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Select value={filterItem || "all"} onValueChange={(v) => setFilterItem(v === "all" ? "" : v)}>
-          <SelectTrigger className="w-64"><SelectValue placeholder="Filter by Item" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Items</SelectItem>
-            {items.map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <SearchableSelect testId="mapping-filter-item" className="w-64" value={filterItem || 'all'} onChange={(v) => setFilterItem(v === 'all' ? '' : v)} placeholder="Filter by Item" options={[{ value: 'all', label: 'All Items' }, ...items.map(i => ({ value: i.id, label: i.name }))]} />
         {hasPermission('master_item') && (
           <Button onClick={openCreate} size="sm" className="bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white shadow-lg shadow-sky-200">
             <Plus className="w-4 h-4 mr-1" />Add Unit Mapping
@@ -416,21 +401,11 @@ const ItemUnitMappingsTab = ({ hasPermission }) => {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label>Item *</Label>
-              <Select value={form.item_id} onValueChange={(v) => setForm({ ...form, item_id: v })}>
-                <SelectTrigger><SelectValue placeholder="Select item" /></SelectTrigger>
-                <SelectContent>
-                  {items.map(i => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <SearchableSelect testId="mapping-unit-item" value={form.item_id} onChange={(v) => setForm({ ...form, item_id: v })} placeholder="Item khojiye" options={items.map(i => ({ value: i.id, label: i.name }))} />
             </div>
             <div className="space-y-2">
               <Label>Unit *</Label>
-              <Select value={form.unit_id} onValueChange={(v) => setForm({ ...form, unit_id: v })}>
-                <SelectTrigger><SelectValue placeholder="Select unit" /></SelectTrigger>
-                <SelectContent>
-                  {units.map(u => <SelectItem key={u.id} value={u.id}>{u.symbol} - {u.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+              <SearchableSelect testId="mapping-unit-unit" value={form.unit_id} onChange={(v) => setForm({ ...form, unit_id: v })} placeholder="Unit khojiye" options={units.map(u => ({ value: u.id, label: `${u.symbol} - ${u.name}` }))} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">

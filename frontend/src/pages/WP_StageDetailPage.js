@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { SmartUnitSelector } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 
 const API = '';
@@ -312,7 +313,7 @@ const WP_StageDetailPage = () => {
           <div className="space-y-3">
             <Input value={boqForm.item_name} onChange={e => setBoqForm({...boqForm, item_name: e.target.value})} placeholder="Item name" />
             <div className="grid grid-cols-3 gap-2">
-              <Input value={boqForm.unit} onChange={e => setBoqForm({...boqForm, unit: e.target.value})} placeholder="Unit" />
+              <SmartUnitSelector value={boqForm.unit} onChange={unit => setBoqForm(f => ({ ...f, unit }))} testId="stage-boq-unit" />
               <Input type="number" value={boqForm.quantity} onChange={e => setBoqForm({...boqForm, quantity: parseFloat(e.target.value)||0})} placeholder="Qty" />
               <Input type="number" value={boqForm.unit_cost} onChange={e => setBoqForm({...boqForm, unit_cost: parseFloat(e.target.value)||0})} placeholder="Rate" />
             </div>

@@ -36,7 +36,7 @@ export const sumPositions = list => {
 export const RemarkTag = ({ r, testId }) => {
   const m = { DUE: ['#fef2f2', '#dc2626', '#fecaca'], ADVANCE: ['#f0fdf4', '#059669', '#bbf7d0'], SETTLED: ['#f8fafc', '#64748b', '#e2e8f0'] };
   const [bg, txt, bdr] = m[r] || m.SETTLED;
-  return <span data-testid={testId} style={{ fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{r}</span>;
+  return <span data-testid={testId} style={{ fontSize: 12, fontWeight: 800, padding: '3px 9px', borderRadius: 20, background: bg, color: txt, border: `1px solid ${bdr}`, letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{r}</span>;
 };
 
 export const PartsList = ({ parts, labels, testId }) => {
@@ -45,7 +45,7 @@ export const PartsList = ({ parts, labels, testId }) => {
   return (
     <div data-testid={testId} style={{ marginTop: 3 }}>
       {items.map(([k, v]) => (
-        <p key={k} style={{ fontSize: 11, color: '#94a3b8', margin: 0, lineHeight: 1.4, fontWeight: 600 }}>{labels[k] || k} {fmt(v)}</p>
+        <p key={k} style={{ fontSize: 12, color: '#94a3b8', margin: 0, lineHeight: 1.4, fontWeight: 600 }}>{labels[k] || k} {fmt(v)}</p>
       ))}
     </div>
   );
@@ -74,7 +74,7 @@ export const PosCells = ({ pos, testId, parts = true, size = 13 }) => (
     <p data-testid={`${testId}-status`} style={{ ...NUM, fontSize: size, color: statusColor(pos.status), textAlign: 'right', padding: '0 6px' }}>{fmt(pos.status)}</p>
     <div style={{ textAlign: 'right', padding: '0 6px' }}>
       <p data-testid={`${testId}-balance`} style={{ ...NUM, fontSize: size + 1, fontWeight: 900, color: statusColor(pos.balance) }}>{fmt(pos.balance)}</p>
-      {paise(pos.before_balance) !== 0 && <p data-testid={`${testId}-before`} style={{ fontSize: 11, color: '#94a3b8', margin: 0, fontWeight: 600 }}>incl. earlier {fmt(pos.before_balance)}</p>}
+      {paise(pos.before_balance) !== 0 && <p data-testid={`${testId}-before`} style={{ fontSize: 12, color: '#94a3b8', margin: 0, fontWeight: 600 }}>incl. earlier {fmt(pos.before_balance)}</p>}
     </div>
     <div style={{ padding: '0 6px' }}><RemarkTag r={pos.balance_remarks || remarkOf(pos.balance)} testId={`${testId}-remark`} /></div>
   </>

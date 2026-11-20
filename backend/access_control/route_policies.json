@@ -8,9 +8,26 @@
     "action": "delete",
     "endpoint": "routers.access_control.delete_role"
   },
+  "DELETE /api/budget/special-expenses/{entry_id}": {
+    "kind": "business",
+    "permission": "operations.budget.delete",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "budget",
+    "action": "delete",
+    "endpoint": "routers.budget.remove_special_expense"
+  },
   "DELETE /api/ceo/broadcasts/{broadcast_id}": {
     "kind": "platform",
     "endpoint": "routers.ceo.ceo_delete_broadcast"
+  },
+  "DELETE /api/documents/entries/{module}/{entity_id}/files/{file_id}": {
+    "kind": "self",
+    "endpoint": "routers.documents.remove_document"
+  },
+  "DELETE /api/documents/uploads/{upload_id}": {
+    "kind": "self",
+    "endpoint": "routers.documents.cancel_upload"
   },
   "DELETE /api/masters/item-unit-mappings/{mapping_id}": {
     "kind": "business",
@@ -327,6 +344,24 @@
     "feature": "budget",
     "action": "view",
     "endpoint": "routers.budget.get_monthly_budget"
+  },
+  "GET /api/budget/range": {
+    "kind": "business",
+    "permission": "operations.budget.view",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "budget",
+    "action": "view",
+    "endpoint": "routers.budget.budget_range"
+  },
+  "GET /api/budget/special-expenses": {
+    "kind": "business",
+    "permission": "operations.budget.view",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "budget",
+    "action": "view",
+    "endpoint": "routers.budget.list_special_expenses"
   },
   "GET /api/business-commands/{command_id}": {
     "kind": "business",
@@ -890,6 +925,40 @@
     "feature": "detailed_reports",
     "action": "view",
     "endpoint": "routers.reports_detailed.detailed_total_expense"
+  },
+  "GET /api/documents/entries/{module}/{entity_id}": {
+    "kind": "self",
+    "endpoint": "routers.documents.list_documents"
+  },
+  "GET /api/documents/files/{file_id}/{variant}": {
+    "kind": "self",
+    "endpoint": "routers.documents.file_content"
+  },
+  "GET /api/documents/status": {
+    "kind": "self",
+    "endpoint": "routers.documents.document_status"
+  },
+  "GET /api/employee-tracking/checks": {
+    "kind": "business",
+    "permission": "admin.employee_tracking.view",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "employee_tracking",
+    "action": "view",
+    "endpoint": "routers.employee_tracking.tracking_checks"
+  },
+  "GET /api/employee-tracking/me": {
+    "kind": "self",
+    "endpoint": "routers.employee_tracking.my_tracking"
+  },
+  "GET /api/employee-tracking/summary": {
+    "kind": "business",
+    "permission": "admin.employee_tracking.view",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "employee_tracking",
+    "action": "view",
+    "endpoint": "routers.employee_tracking.tracking_summary"
   },
   "GET /api/expense-reports/budget-vs-actual": {
     "kind": "business",
@@ -3946,6 +4015,42 @@
     "action": "view",
     "endpoint": "routers.reports_simple.a5_supplier_unchecked"
   },
+  "GET /api/site-inactive/events/{event_id}": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.event_detail"
+  },
+  "GET /api/site-inactive/events/{event_id}/statement": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.event_statement"
+  },
+  "GET /api/site-inactive/overview": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.overview"
+  },
+  "GET /api/site-inactive/{site_id}/precheck": {
+    "kind": "business",
+    "permission": "masters.site.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "site",
+    "action": "view",
+    "endpoint": "routers.site_inactive.precheck"
+  },
   "GET /api/site-transfer-kpi/1-summary": {
     "kind": "business",
     "permission": "operations.site_transfer_kpi.view",
@@ -4903,6 +5008,17 @@
     "action": "edit",
     "endpoint": "routers.masters.toggle_vehicle_status"
   },
+  "PATCH /api/parties/{party_id}/item-categories": {
+    "kind": "business",
+    "permission": "masters.party.edit",
+    "legacy_permissions": [
+      "master_party"
+    ],
+    "module": "masters",
+    "feature": "party",
+    "action": "edit",
+    "endpoint": "routers.settings.set_party_item_categories"
+  },
   "PATCH /api/parties/{party_id}/status": {
     "kind": "business",
     "permission": "masters.party.edit",
@@ -5113,6 +5229,15 @@
     "action": "create",
     "endpoint": "routers.budget.recalculate_auto"
   },
+  "POST /api/budget/special-expenses": {
+    "kind": "business",
+    "permission": "operations.budget.create",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "budget",
+    "action": "create",
+    "endpoint": "routers.budget.add_special_expense"
+  },
   "POST /api/cache/flush": {
     "kind": "business",
     "permission": "operations.cache.create",
@@ -5241,6 +5366,18 @@
     "feature": "designation",
     "action": "create",
     "endpoint": "routers.auth.create_designation"
+  },
+  "POST /api/documents/entries/{module}/{entity_id}/uploads": {
+    "kind": "self",
+    "endpoint": "routers.documents.start_upload"
+  },
+  "POST /api/documents/uploads/{upload_id}/complete": {
+    "kind": "self",
+    "endpoint": "routers.documents.complete_upload"
+  },
+  "POST /api/employee-tracking/heartbeat": {
+    "kind": "self",
+    "endpoint": "routers.employee_tracking.heartbeat"
   },
   "POST /api/expenses": {
     "kind": "business",
@@ -6034,6 +6171,28 @@
     "action": "create",
     "endpoint": "routers.seed.run_golden_dataset"
   },
+  "POST /api/site-inactive/{site_id}/deactivate": {
+    "kind": "business",
+    "permission": "masters.site.edit",
+    "legacy_permissions": [
+      "master_site"
+    ],
+    "module": "masters",
+    "feature": "site",
+    "action": "edit",
+    "endpoint": "routers.site_inactive.deactivate"
+  },
+  "POST /api/site-inactive/{site_id}/reactivate": {
+    "kind": "business",
+    "permission": "masters.site.edit",
+    "legacy_permissions": [
+      "master_site"
+    ],
+    "module": "masters",
+    "feature": "site",
+    "action": "edit",
+    "endpoint": "routers.site_inactive.reactivate"
+  },
   "POST /api/site-transfers": {
     "kind": "business",
     "permission": "operations.site_transfer.create",
@@ -6408,6 +6567,24 @@
     "action": "edit",
     "endpoint": "routers.transactions.update_bill"
   },
+  "PUT /api/budget/monthly/bulk": {
+    "kind": "business",
+    "permission": "operations.budget.edit",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "budget",
+    "action": "edit",
+    "endpoint": "routers.budget.provide_budget"
+  },
+  "PUT /api/budget/special-expenses/{entry_id}": {
+    "kind": "business",
+    "permission": "operations.budget.edit",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "budget",
+    "action": "edit",
+    "endpoint": "routers.budget.edit_special_expense"
+  },
   "PUT /api/challans/{challan_id}": {
     "kind": "business",
     "permission": "operations.challan.edit",
@@ -6429,6 +6606,10 @@
     "feature": "designation",
     "action": "edit",
     "endpoint": "routers.auth.update_designation"
+  },
+  "PUT /api/documents/uploads/{upload_id}/chunks/{index}": {
+    "kind": "self",
+    "endpoint": "routers.documents.put_chunk"
   },
   "PUT /api/expenses/{expense_id}": {
     "kind": "business",
@@ -6782,106 +6963,5 @@
     "feature": "work_programme",
     "action": "edit",
     "endpoint": "routers.work_programme.save_plan_monthly"
-  },
-  "GET /api/documents/status": {
-    "kind": "self",
-    "endpoint": "routers.documents.document_status"
-  },
-  "GET /api/documents/entries/{module}/{entity_id}": {
-    "kind": "self",
-    "endpoint": "routers.documents.list_documents"
-  },
-  "POST /api/documents/entries/{module}/{entity_id}/uploads": {
-    "kind": "self",
-    "endpoint": "routers.documents.start_upload"
-  },
-  "PUT /api/documents/uploads/{upload_id}/chunks/{index}": {
-    "kind": "self",
-    "endpoint": "routers.documents.put_chunk"
-  },
-  "POST /api/documents/uploads/{upload_id}/complete": {
-    "kind": "self",
-    "endpoint": "routers.documents.complete_upload"
-  },
-  "DELETE /api/documents/uploads/{upload_id}": {
-    "kind": "self",
-    "endpoint": "routers.documents.cancel_upload"
-  },
-  "GET /api/documents/files/{file_id}/{variant}": {
-    "kind": "self",
-    "endpoint": "routers.documents.file_content"
-  },
-  "DELETE /api/documents/entries/{module}/{entity_id}/files/{file_id}": {
-    "kind": "self",
-    "endpoint": "routers.documents.remove_document"
-  },
-  "GET /api/site-inactive/overview": {
-    "kind": "business",
-    "permission": "masters.site.view",
-    "legacy_permissions": [],
-    "module": "masters",
-    "feature": "site",
-    "action": "view",
-    "endpoint": "routers.site_inactive.overview"
-  },
-  "GET /api/site-inactive/{site_id}/precheck": {
-    "kind": "business",
-    "permission": "masters.site.view",
-    "legacy_permissions": [],
-    "module": "masters",
-    "feature": "site",
-    "action": "view",
-    "endpoint": "routers.site_inactive.precheck"
-  },
-  "GET /api/site-inactive/events/{event_id}": {
-    "kind": "business",
-    "permission": "masters.site.view",
-    "legacy_permissions": [],
-    "module": "masters",
-    "feature": "site",
-    "action": "view",
-    "endpoint": "routers.site_inactive.event_detail"
-  },
-  "GET /api/site-inactive/events/{event_id}/statement": {
-    "kind": "business",
-    "permission": "masters.site.view",
-    "legacy_permissions": [],
-    "module": "masters",
-    "feature": "site",
-    "action": "view",
-    "endpoint": "routers.site_inactive.event_statement"
-  },
-  "POST /api/site-inactive/{site_id}/deactivate": {
-    "kind": "business",
-    "permission": "masters.site.edit",
-    "legacy_permissions": [
-      "master_site"
-    ],
-    "module": "masters",
-    "feature": "site",
-    "action": "edit",
-    "endpoint": "routers.site_inactive.deactivate"
-  },
-  "POST /api/site-inactive/{site_id}/reactivate": {
-    "kind": "business",
-    "permission": "masters.site.edit",
-    "legacy_permissions": [
-      "master_site"
-    ],
-    "module": "masters",
-    "feature": "site",
-    "action": "edit",
-    "endpoint": "routers.site_inactive.reactivate"
-  },
-  "PATCH /api/parties/{party_id}/item-categories": {
-    "kind": "business",
-    "permission": "masters.party.edit",
-    "legacy_permissions": [
-      "master_party"
-    ],
-    "module": "masters",
-    "feature": "party",
-    "action": "edit",
-    "endpoint": "routers.settings.set_party_item_categories"
   }
 }

@@ -31,7 +31,7 @@ const ReceiptRow = ({ row, columns, accent, onDrill }) => (
           const val = row[col.key];
           return val ? (
             <div key={col.key} style={{ display: 'flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 6, background: '#f1f5f9' }}>
-              <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>{col.label}:</span>
+              <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>{col.label}:</span>
               <span style={{ fontSize: 12, fontWeight: 800, color: '#dc2626' }}>{fmt(val)}</span>
             </div>
           ) : null;

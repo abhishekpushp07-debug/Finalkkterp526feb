@@ -1525,6 +1525,25 @@ async def company_detailed_analysis(
             "Retention is income only on the day it actually comes; a deduction refund is income on the day it comes. Already inside Effective Revenue.",
             [])}); n += 1
 
+    # Special Expense (Budget, typed by hand): its own cards beside the totals, never inside them (owner rule 2026-11-20).
+    if flag_enabled("SPECIAL_EXPENSE_SEPARATE_V1", company_id=cid):
+        from special_expenses import special_summary
+        special = await special_summary(cid, df, dt) if not site_ids else {"total": 0.0, "heads": []}
+        total_with_special = round(agg_expense_total + special["total"], 2)
+        expense_breakdown.update({"special_expense": special["total"], "special_heads": special["heads"], "total_with_special": total_with_special})
+        special_note = "Budget page par haath se dala kharcha (jaise zameen, FD, agreement). Total Expense mein nahi juda, kyunki aisa kharcha asset bhi ho sakta hai."
+        kpis.append({"no": n, "group": "Expense", "label": "Special Expense (Budget, alag se)", "value": special["total"], "type": "currency", "drilldown_type": None,
+            "details": detail("Sum of Special Expense entries in the period, head-wise", "Budget → Special Expense",
+                special_note + (" Site filter laga hai: Special Expense company level ka hai, isliye yahan 0 hai." if site_ids else ""), [],
+                [{"title": "Special Expense head-wise", "rows": [{"label": h["name"], "value": h["amount"]} for h in special["heads"]]
+                    + [{"label": "= SPECIAL EXPENSE", "value": special["total"]}]}])}); n += 1
+        kpis.append({"no": n, "group": "Expense", "label": "Total Expense with Special Expense", "value": total_with_special, "type": "currency", "drilldown_type": None,
+            "details": detail("Total Expense + Special Expense", "Aggregate All Expense + Budget → Special Expense",
+                "Grand total sirf dekhne ke liye. Total Expense aur profit ke figures jaise the waise hi hain.", [],
+                [{"title": "Grand Total", "rows": [{"label": "Total Expense", "value": agg_expense_total},
+                    {"label": "+ Special Expense (alag se)", "value": special["total"]},
+                    {"label": "= TOTAL WITH SPECIAL EXPENSE", "value": total_with_special}]}])}); n += 1
+
 
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)

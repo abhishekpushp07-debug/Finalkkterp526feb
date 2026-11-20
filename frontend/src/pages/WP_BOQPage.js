@@ -7,6 +7,7 @@ import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { SmartUnitSelector } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -107,7 +108,7 @@ const WP_BOQPage = () => {
           <div className="space-y-3">
             <Input value={form.item_name} onChange={e => setForm({...form, item_name: e.target.value})} placeholder="Item name" />
             <div className="grid grid-cols-3 gap-2">
-              <Input value={form.unit} onChange={e => setForm({...form, unit: e.target.value})} placeholder="Unit" />
+              <SmartUnitSelector value={form.unit} onChange={unit => setForm(f => ({ ...f, unit }))} testId="boq-unit" />
               <Input type="number" value={form.quantity||''} onChange={e => setForm({...form, quantity: parseFloat(e.target.value)||0})} placeholder="Qty" />
               <Input type="number" value={form.unit_cost||''} onChange={e => setForm({...form, unit_cost: parseFloat(e.target.value)||0})} placeholder="Rate" />
             </div>

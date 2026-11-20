@@ -24,6 +24,26 @@ def actual_basis(key):
     return "Manual planning category."
 
 
+async def range_actuals(company_id, key, site_id, date_from, date_to):
+    """Automatic spend of one head between two dates; None when the head has no feature to read from."""
+    if key == "p2_commission":
+        from p2_reconciliation import commission_cost
+        return money((await commission_cost(company_id, date_from, date_to))[0])
+    if key == "salaries":
+        collection, field, match = "salary_payments", "payment_date", {}
+    elif key == "daily_kharch":
+        collection, field, match = "expenses", "expense_date", {"expense_type": {"$ne": "salary"}}
+    elif key.startswith("site_") and site_id:
+        collection, field, match = "expenses", "expense_date", {"site_id": site_id}
+    else:
+        return None
+    rows = await db[collection].aggregate([
+        {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+    ], maxTimeMS=10000).to_list(1)
+    return money(rows[0]["total"]) if rows else 0.0
+
+
 async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
     end = (date.fromisoformat(month_start) + relativedelta(months=1) - timedelta(days=1)).isoformat()
     today_in_month = month_start <= today <= end
