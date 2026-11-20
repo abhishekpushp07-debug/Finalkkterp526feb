@@ -1923,6 +1923,15 @@
     "action": "view",
     "endpoint": "routers.masters.get_rate_contracts"
   },
+  "GET /api/masters/retired-mappings": {
+    "kind": "business",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "item_unit_mapping",
+    "permission": "masters.item_unit_mapping.view",
+    "action": "view",
+    "endpoint": "routers.masters.retired_mappings"
+  },
   "GET /api/masters/site-party-mappings": {
     "kind": "business",
     "permission": "masters.site_party_mapping.view",
@@ -1949,6 +1958,15 @@
     "feature": "item",
     "action": "view",
     "endpoint": "routers.masters.smart_item_search"
+  },
+  "GET /api/masters/smart/last-rates": {
+    "kind": "business",
+    "permission": "masters.item.view",
+    "legacy_permissions": [],
+    "module": "masters",
+    "feature": "item",
+    "action": "view",
+    "endpoint": "routers.masters.smart_last_rates"
   },
   "GET /api/masters/smart/parties": {
     "kind": "business",
@@ -5820,6 +5838,28 @@
     "action": "create",
     "endpoint": "routers.masters.create_rate_contract"
   },
+  "POST /api/masters/retired-mappings/shift": {
+    "kind": "business",
+    "legacy_permissions": [
+      "master_item"
+    ],
+    "module": "masters",
+    "feature": "item_unit_mapping",
+    "permission": "masters.item_unit_mapping.delete",
+    "action": "delete",
+    "endpoint": "routers.masters.shift_retired_mappings"
+  },
+  "POST /api/masters/retired-mappings/remove": {
+    "kind": "business",
+    "legacy_permissions": [
+      "master_item"
+    ],
+    "module": "masters",
+    "feature": "item_unit_mapping",
+    "permission": "masters.item_unit_mapping.delete",
+    "action": "delete",
+    "endpoint": "routers.masters.remove_retired_mappings"
+  },
   "POST /api/masters/site-party-mappings": {
     "kind": "business",
     "permission": "masters.site_party_mapping.create",
@@ -6963,14 +7003,5 @@
     "feature": "work_programme",
     "action": "edit",
     "endpoint": "routers.work_programme.save_plan_monthly"
-  },
-  "GET /api/masters/smart/last-rates": {
-    "kind": "business",
-    "permission": "masters.item.view",
-    "legacy_permissions": [],
-    "module": "masters",
-    "feature": "item",
-    "action": "view",
-    "endpoint": "routers.masters.smart_last_rates"
   }
 }

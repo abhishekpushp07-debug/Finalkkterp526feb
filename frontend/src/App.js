@@ -53,7 +53,6 @@ const LoansPage              = React.lazy(() => import('./pages/LoansPage'));
 const StaffAdvancesPage      = React.lazy(() => import('./pages/StaffAdvancesPage'));
 const AuditTrailPage         = React.lazy(() => import('./pages/AuditTrailPage'));
 const MastersPage            = React.lazy(() => import('./pages/MastersPage'));
-const MappingsPage           = React.lazy(() => import('./pages/MappingsPage'));
 const InventoryDashboardPage = React.lazy(() => import('./pages/InventoryDashboardPage'));
 const InventoryStockPage     = React.lazy(() => import('./pages/InventoryStockPage'));
 const StockLedgerPage        = React.lazy(() => import('./pages/StockLedgerPage'));
@@ -397,7 +396,6 @@ function AppRoutes() {
         <Route path="settings/users" element={<PermissionGate permission="user_manage"><UsersPage /></PermissionGate>} />
         <Route path="settings/designations" element={<PermissionGate permission="designation_manage"><DesignationsPage /></PermissionGate>} />
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />
-        <Route path="settings/mappings" element={<PermissionGate permission="master_item"><MappingsPage /></PermissionGate>} />
         <Route path="settings/backups" element={<BackupPage />} />
         <Route path="settings/seed-center" element={<SeedCenterPage />} />
         <Route path="settings/ci-pipeline" element={<CIDashboardPage />} />

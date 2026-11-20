@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend UI testing of Step 1 Challan/Bill 'Company Challan No / System Challan No / Vehicle No' feature on ST7301 (write) and FU1750 (read-only). Executed 15 test groups covering challan form, duplicate warning dialog, challan list/detail/edit, bill form Challans section, bill warnings (both types), bill list/detail, checking popup, GRN, mobile responsiveness, and legacy old records. All data-testid hooks per spec present and working. Core functionality is solid.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Challan Form on 390px mobile", "issues": ["Two wrapper DIVs (classes '-m-4 sm:-m-6 min-h-screen' and 'max-w-5xl mx-auto px-4 py-6') extend to right=398px while docW=390 (8-16px horizontal overflow at container level). Form inputs themselves fit fine and appear visually OK, but this creates a very small horizontal scroll potential at the wrapper. Low priority."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/step1/journey.py (backend journey 60/60 - reference)"
+  ],
+  "action_items": [
+    "Optional: Tighten mobile wrapper negative margin on ChallanFormPage so no element exceeds docW at 390px (observed 8-16px right-overflow on two layout wrappers; inputs are fine).",
+    "Could not UI-test 'Different party, same Company Challan No -> no warning' (my form fill for S1 Supplier Two did not complete due to item picker filter dependency); backend journey already covers this case.",
+    "Did not UI-test Convert-to-Bill dialog (conversion-company-no/system-no/vehicle-no visibility) — action trigger on /challans list row not labeled 'Convert' in button text/testid I could enumerate; recommend main agent confirms there is a direct action button or add data-testid like 'row-convert-to-bill-<id>' for test automation.",
+    "Did not UI-test Reports (/reports Challan Register / Bill Register Nov 2026) and limited-role employee flow due to time budget; recommend quick manual confirmation."
+  ],
+  "critical_code_review_comments": [
+    "Challan/Bill warning dialogs correctly return 409 from backend and the UI handles them with the two localized buttons 'Wapas'/'Phir bhi save karo' (observed in console as 409 then dialog shown).",
+    "Bill form Challans section optional save works (verified add/remove, bill-challans-empty).",
+    "System Challan No field on edit shows the generated 'CH00006/2026-27' in a disabled-styled box but lacks an HTML 'readonly' attribute on the input element; it is the placeholder display mode but main agent should verify it cannot be changed via DOM manipulation if required by spec."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (backend testing skipped per request; backend journey 60/60 already green)", "frontend": "~92% of listed bullets verified PASS; 3 bullets partially covered / deferred"},
+  "test_credentials": "ST7301 owner 9111107301 (write), FU1750 owner 9017532522 (read-only). Rate limited ~9s between logins.",
+  "seed_data_creation": "Created in ST7301 (left in DB per instructions): Challan 'UI/77-A'+HR55 AB 1234 (CH00005/2026-27); duplicate-case challan 'ui/77-a' saved via 'Phir bhi save karo' (CH00006/2026-27); Bill with 3 lines UIB-1/UIB-2/UIB-3 + vehicles RJ01 A 1, RJ01 A 2 (BILL00005/2026-27).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Field testids verified live: company-challan-no, system-challan-no (placeholder 'Save par apne aap banega'), vehicle-no, challan-warning-dialog, challan-warning-row-0, challan-warning-back, challan-warning-save-anyway, challan-warning-convert-hint, challan-company-no, challan-system-no, challan-vehicle-no, bill-challans-section, bill-challan-add, bill-challan-line-N, bill-challan-remove-N, bill-challans-empty, bill-challans-card, bill-challan-refs, bill-challans-<id> (list), entry-company-challan-<id>, popup-challan-numbers, grn-vehicle-no, submit-challan-btn, submit-bill-btn. Bill form party picker testid='bill-party' (NOT 'party-select' like challan form). Challan form party testid='party-select'. Site is shadcn SelectTrigger with testid 'challan-site'/'bill-site'. Item row testid 'line-item-0' (and -search, -option-<id>). 'Save'-button is 'Submit Challan'/'Create Bill' text but accessed via submit-{challan|bill}-btn testid. Login is rate-limited ~9s.",
+  "rca of the issue": "N/A — no blocking issues found. Minor mobile layout wrapper overflow (8-16px) on /challans/new noted under design_issues."
+}

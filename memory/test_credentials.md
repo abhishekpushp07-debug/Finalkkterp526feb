@@ -33,6 +33,15 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 
 - Cross-company actor for FU1750 tests = JO2026 owner 9000000201 (replaces deleted XX0000/1).
 
+## Throwaway step-test company ST7301 "Step One Test Co" (created 2026-11-20 by normal signup, preview only)
+
+| Name | Company code | Phone | Role intent |
+|---|---|---|---|
+| Step1 Owner | ST7301 | 9111107301 | owner |
+
+- All write tests of the 26-step plan (Step 1 onward) happen here, never in FU1750/JO2026 and never on live. Each run of `/app/tests/step1/journey.py` makes its own site / parties / item (names end with the run tag).
+- NOT deleted yet: the owner must say so (no hard delete without the owner's explicit action). It can be archived from the CEO panel.
+
 ## LIVE test accounts (production, untouched by preview cleanup)
 
 | Name | Company code | Phone | Role intent |

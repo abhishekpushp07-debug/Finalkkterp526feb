@@ -10658,7 +10658,7 @@
     "file": "components/PeriodDropdown.js",
     "owner": "CustomRange",
     "line": 185,
-    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}"
+    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} \u2192 ${to||'Today'}` }); }}"
   },
   "components/PeriodDropdown.js:PeriodDropdown:button:d8e9fc99e61d": {
     "action": "local",
@@ -12464,7 +12464,7 @@
     "file": "pages/CompanyReportPage.js",
     "owner": "CompanyReportPage",
     "line": 2601,
-    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites \u00b7 Grand Total' })}"
   },
   "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
     "action": "local",
@@ -13873,5 +13873,11 @@
     "owner": "BillsPage",
     "line": 196,
     "code": "onChange={e => setSearchText(e.target.value)}|onBlur={applySearch}|onKeyDown={e => { if (e.key === 'Enter') applySearch(); }}"
+  },
+  "pages/MastersPage.js:ItemCategoriesTab:CategoryUnitPicker:fb54ce86d157": {
+    "action": "local",
+    "file": "pages/MastersPage.js",
+    "owner": "ItemCategoriesTab",
+    "code": "reviewed step2: form-state only"
   }
 }

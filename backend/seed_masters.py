@@ -145,8 +145,13 @@ EQUIPMENT_TYPES = [
     {"name": "Scaffolding Set", "type": "tools", "hourly_rate": 0.0, "daily_rate": 500.0},
 ]
 
+RETIRED = ("Retired for good (owner rule, 2026-11): SitePe never fills units, item categories, items or parties by itself. "
+           "Every master is made by the owner on the Data Masters screens.")
+
+
 async def seed_masters_for_company(company_id: str, user_id: str):
-    """Seed all master data for a specific company"""
+    """Retired: kept only so that an old command fails loudly instead of filling a company."""
+    raise RuntimeError(RETIRED)
     client = AsyncIOMotorClient(mongo_url)
     db = client[db_name]
     
@@ -373,7 +378,8 @@ async def seed_masters_for_company(company_id: str, user_id: str):
     print("Master data seeding complete!")
 
 async def main():
-    """Run seeding for all companies"""
+    """Retired: see RETIRED."""
+    raise SystemExit(RETIRED)
     client = AsyncIOMotorClient(mongo_url)
     db = client[db_name]
     

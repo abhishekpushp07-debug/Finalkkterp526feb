@@ -137,10 +137,10 @@ const BillsPage = () => {
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },
     { key: 'party_name', label: 'Party', priority: 2, render: r => <span className="text-slate-700">{r.party_name || '-'}</span> },
     { key: 'challans', label: 'Challan No · Vehicle', priority: 2, render: r => (r.challan_refs || []).length === 0 ? <span className="text-slate-300">—</span> : (
-      <div data-testid={`bill-challans-${r.id}`} className="min-w-0 text-xs leading-snug">
-        <p className="font-semibold text-slate-800 break-all" title="Company Challan No">{r.company_challan_nos || '—'}</p>
-        {r.system_challan_nos && <p className="font-mono text-slate-500" title="System Challan No">{r.system_challan_nos}</p>}
-        {r.vehicle_nos && <p className="text-slate-500 break-all" title="Vehicle No">{r.vehicle_nos}</p>}
+      <div data-testid={`bill-challans-${r.id}`} className="min-w-[6.5rem] max-w-[14rem] text-xs leading-snug">
+        <p className="font-semibold text-slate-800 break-words" title="Company Challan No">{r.company_challan_nos || '—'}</p>
+        {r.system_challan_nos && <p className="whitespace-nowrap font-mono text-slate-500" title="System Challan No">{r.system_challan_nos}</p>}
+        {r.vehicle_nos && <p className="text-slate-500 break-words" title="Vehicle No">{r.vehicle_nos}</p>}
       </div>
     ) },
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },

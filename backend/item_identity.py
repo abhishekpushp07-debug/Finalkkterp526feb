@@ -178,13 +178,9 @@ async def unit_fields(company_id, request, before=None):
             base_id and abs(factor - float(before.get("conversion_factor") or 1)) > 1e-12)
         if (symbol != before["symbol"] or conversion_changed) and await unit_used(company_id, before["symbol"]):
             raise HTTPException(409, "This unit is already used in entries; its symbol and conversion cannot be changed. Add a new unit instead.")
+    # A unit needs no category of its own: a category ticks the units it uses (owner's order: units first).
     kept = (before or {}).get("item_category_ids") or []
-    if request.item_category_ids is None and before:
-        categories = kept
-    else:
-        categories = await category_links(company_id, request.item_category_ids, kept)
-    if not categories:
-        raise HTTPException(400, "Choose at least one item category for this unit")
+    categories = kept if request.item_category_ids is None else await category_links(company_id, request.item_category_ids, kept)
     return {"name": name, "symbol": symbol, "unit_type": unit_type, "conversion_factor": factor,
             "base_unit_id": base_id, "item_category_ids": categories}
 
@@ -206,6 +202,38 @@ async def category_fields(company_id, request, before=None):
         raise HTTPException(409, "This category already has items; its type (material/service) cannot be changed")
     return {"name": name, "code": tidy(request.code) or None, "parent_id": request.parent_id,
             "description": tidy(request.description) or None, "kind": kind}
+
+
+async def category_unit_ids(company_id, request, before=None):
+    """Units ticked on the category form. None = an edit that did not send them (links stay as they are)."""
+    if request.unit_ids is None and before:
+        return None
+    ids = list(dict.fromkeys(i for i in (request.unit_ids or []) if i))
+    if not ids:
+        raise HTTPException(400, "Tick at least one unit for this category (add the unit first if the list is empty)")
+    linked = set(await db.units.distinct("id", {"company_id": company_id, "item_category_ids": before["id"]})) if before else set()
+    fresh = [i for i in ids if i not in linked]
+    if fresh and len(await db.units.distinct("id", {"company_id": company_id, "id": {"$in": fresh}, "status": "active"})) != len(fresh):
+        raise HTTPException(400, "Choose active units of this company only")
+    return ids
+
+
+async def link_units(company_id, category_id, unit_ids, now):
+    """The ticks of the category form ARE the unit-category mapping. Inactive units are not on the form, so they are left alone."""
+    await db.units.update_many({"company_id": company_id, "status": "active", "item_category_ids": category_id, "id": {"$nin": unit_ids}},
+                               {"$pull": {"item_category_ids": category_id}, "$set": {"updated_at": now}})
+    await db.units.update_many({"company_id": company_id, "id": {"$in": unit_ids}, "item_category_ids": {"$ne": category_id}},
+                               {"$addToSet": {"item_category_ids": category_id}, "$set": {"updated_at": now}})
+
+
+async def category_units(company_id):
+    """{category_id: [{id, symbol, name}]} of active units, by symbol."""
+    grouped = {}
+    rows = await db.units.find({"company_id": company_id, "status": "active"}, {"_id": 0, "id": 1, "symbol": 1, "name": 1, "item_category_ids": 1}).sort("symbol", 1).to_list(2000)
+    for unit in rows:
+        for category_id in unit.get("item_category_ids") or []:
+            grouped.setdefault(category_id, []).append({"id": unit["id"], "symbol": unit["symbol"], "name": unit["name"]})
+    return grouped
 
 
 async def item_fields(company_id, request, before=None):

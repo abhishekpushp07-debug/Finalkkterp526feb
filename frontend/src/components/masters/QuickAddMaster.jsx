@@ -25,9 +25,11 @@ export const AddNewOption = ({ label, query, permission, onClick, testId }) => (
   </ScopedControl>
 );
 
-const Shell = ({ title, hint, icon: Icon, testId, saving, permission, onClose, onSave, children }) => (
+// `above`: opened from inside a ReportModal (z 10001); stays under select lists (z 10050).
+const Shell = ({ title, hint, icon: Icon, testId, saving, permission, above, onClose, onSave, children }) => (
   <Dialog open onOpenChange={v => !v && onClose()}>
-    <DialogContent className="sm:max-w-md" data-testid={testId} onCloseAutoFocus={e => e.preventDefault()}>
+    <DialogContent className="sm:max-w-md" data-testid={testId} onCloseAutoFocus={e => e.preventDefault()}
+      {...(above ? { overlayStyle: { zIndex: 10020 }, style: { zIndex: 10021 } } : {})}>
       <DialogHeader className="text-left">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700"><Icon className="h-5 w-5" /></span>
@@ -153,14 +155,15 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
 
 const UNIT_TYPES = [['count', 'Ginti (nos, pcs)'], ['weight', 'Wajan (kg, ton)'], ['volume', 'Volume (ltr, cum)'], ['length', 'Lambai (m, ft)'], ['area', 'Area (sqft, sqm)'], ['time', 'Samay (hr, day)'], ['pack', 'Pack (bag, box)'], ['lumpsum', 'Lumpsum (job)'], ['other', 'Other']];
 
-export const QuickAddUnitDialog = ({ initialName = '', categoryId, onClose, onCreated, testId = 'quick-add-unit' }) => {
+// askCategories=false: opened from the category form, which ticks the new unit itself.
+export const QuickAddUnitDialog = ({ initialName = '', categoryId, askCategories = true, above = false, onClose, onCreated, testId = 'quick-add-unit' }) => {
   const [form, setForm] = useState({ name: initialName, symbol: initialName.replace(/\s+/g, '').slice(0, 12), unit_type: 'count', item_category_ids: categoryId ? [categoryId] : [] });
   const [saving, setSaving] = useState(false);
   const { categories, loading: catsLoading } = useItemCategories();
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const save = async () => {
     if (!form.name.trim() || !form.symbol.trim()) { toast.error('Unit ka naam aur symbol dono likhiye'); return; }
-    if (!form.item_category_ids.length) { toast.error('Yeh unit kis category ka hai: kam se kam ek chuniye'); return; }
+    if (askCategories && !form.item_category_ids.length) { toast.error('Yeh unit kis category ka hai: kam se kam ek chuniye'); return; }
     setSaving(true);
     try {
       const res = await axios.post('/api/masters/units', { name: form.name.trim(), symbol: form.symbol.trim(), unit_type: form.unit_type, conversion_factor: 1, item_category_ids: form.item_category_ids });
@@ -172,7 +175,7 @@ export const QuickAddUnitDialog = ({ initialName = '', categoryId, onClose, onCr
     finally { setSaving(false); }
   };
   return (
-    <Shell title="Naya unit jodo" hint="Units master mein judega; chuni hui categories ke items ke saath dikhega" icon={Ruler} testId={testId} saving={saving} permission="masters.unit.create" onClose={onClose} onSave={save}>
+    <Shell title="Naya unit jodo" hint={askCategories ? 'Units master mein judega; chuni hui categories ke items ke saath dikhega' : 'Units master mein judega aur is category par tick ho jayega'} icon={Ruler} testId={testId} saving={saving} permission="masters.unit.create" above={above} onClose={onClose} onSave={save}>
       <div className="grid grid-cols-2 gap-3">
         <TextField label="Naam *" testId={`${testId}-name`} value={form.name} onChange={v => set('name', v)} placeholder="Jaise: Bag" autoFocus maxLength={60} />
         <TextField label="Symbol *" testId={`${testId}-symbol`} value={form.symbol} onChange={v => set('symbol', v)} placeholder="Jaise: BAG" maxLength={12} />
@@ -183,10 +186,10 @@ export const QuickAddUnitDialog = ({ initialName = '', categoryId, onClose, onCr
           <SelectContent>{UNIT_TYPES.map(([code, label]) => <SelectItem key={code} value={code}>{label}</SelectItem>)}</SelectContent>
         </ScopedControl>
       </Field>
-      <Field label="Item categories *">
+      {askCategories && <Field label="Item categories *">
         {catsLoading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-categories-loading`} />
           : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}
-      </Field>
+      </Field>}
     </Shell>
   );
 };

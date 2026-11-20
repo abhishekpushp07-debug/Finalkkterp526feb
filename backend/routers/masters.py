@@ -10,8 +10,9 @@ import uuid
 import re
 
 from deps import db, get_current_user, require_permission, serialize_doc, create_audit_log
+from access_control.service import require_super
 from item_identity import (unit_fields, category_fields, category_counts, party_categories, describe_items,
-                           last_purchase, units_by_category, unit_choice)
+                           last_purchase, units_by_category, unit_choice, category_unit_ids, link_units, category_units)
 
 router = APIRouter(prefix="/api/masters", tags=["Masters"])
 
@@ -32,6 +33,7 @@ class ItemCategoryRequest(BaseModel):
     parent_id: Optional[str] = None
     description: Optional[str] = None
     kind: Optional[str] = None  # material (keeps stock) | service (no stock)
+    unit_ids: Optional[List[str]] = None  # units ticked on the category form: this is the unit-category mapping
 
 class RateContractRequest(BaseModel):
     supplier_party_id: str
@@ -134,7 +136,7 @@ async def get_units(
 
 @router.post("/units")
 async def create_unit(request: UnitRequest, user: dict = Depends(require_permission("master_item"))):
-    """Create a unit; it must say which item categories it belongs to."""
+    """Create a unit from name, symbol and type; item categories tick the units they use."""
     now = datetime.now(timezone.utc).isoformat()
     unit = {"id": str(uuid.uuid4()), "company_id": user["company_id"],
             **await unit_fields(user["company_id"], request), "status": "active",
@@ -186,10 +188,13 @@ async def get_item_categories(
 
     categories = await db.item_categories.find(query, {"_id": 0}).sort("name", 1).to_list(500)
     counts = await category_counts(user["company_id"]) if with_counts else {}
+    units = await category_units(user["company_id"]) if with_counts else {}
     for c in categories:
         c.setdefault("kind", "material")
         if with_counts:
             c["counts"] = counts.get(c["id"], {"items": 0, "units": 0, "parties": 0})
+            c["units"] = units.get(c["id"], [])
+            c["unit_ids"] = [u["id"] for u in c["units"]]
     if tree:
         cat_map = {c["id"]: {**c, "children": []} for c in categories}
         roots = []
@@ -206,12 +211,15 @@ async def get_item_categories(
 async def create_item_category(request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
     """Create item category (material = keeps stock, service = no stock)."""
     now = datetime.now(timezone.utc).isoformat()
-    category = {"id": str(uuid.uuid4()), "company_id": user["company_id"],
-                **await category_fields(user["company_id"], request), "status": "active",
+    fields = await category_fields(user["company_id"], request)
+    unit_ids = await category_unit_ids(user["company_id"], request)
+    category = {"id": str(uuid.uuid4()), "company_id": user["company_id"], **fields, "status": "active",
                 "created_by": user["id"], "created_at": now, "updated_at": now}
     await db.item_categories.insert_one(category)
-    await create_audit_log(user["company_id"], "item_category", category["id"], "create", user["id"], user["name"], after_data=category)
-    return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
+    await link_units(user["company_id"], category["id"], unit_ids, now)
+    category = {k: v for k, v in category.items() if k != "_id"}
+    await create_audit_log(user["company_id"], "item_category", category["id"], "create", user["id"], user["name"], after_data={**category, "unit_ids": unit_ids})
+    return {"message": "Category created", "category": {**category, "unit_ids": unit_ids}}
 
 @router.put("/item-categories/{category_id}")
 async def update_item_category(category_id: str, request: ItemCategoryRequest, user: dict = Depends(require_permission("master_item"))):
@@ -220,11 +228,17 @@ async def update_item_category(category_id: str, request: ItemCategoryRequest, u
     if not before:
         raise HTTPException(status_code=404, detail="Category not found")
     changes = {**await category_fields(user["company_id"], request, before), "updated_at": datetime.now(timezone.utc).isoformat()}
+    unit_ids = await category_unit_ids(user["company_id"], request, before)
+    old_units = await db.units.distinct("id", {"company_id": user["company_id"], "status": "active", "item_category_ids": category_id})
     await db.item_categories.update_one({"id": category_id, "company_id": user["company_id"]}, {"$set": changes})
+    if unit_ids is not None:
+        await link_units(user["company_id"], category_id, unit_ids, changes["updated_at"])
     if changes["name"] != before.get("name"):
         await db.items.update_many({"company_id": user["company_id"], "category_id": category_id}, {"$set": {"category": changes["name"]}})
-    await create_audit_log(user["company_id"], "item_category", category_id, "update", user["id"], user["name"], before, {**before, **changes})
-    return {"message": "Category updated", "category": {**before, **changes}}
+    now_units = old_units if unit_ids is None else unit_ids
+    await create_audit_log(user["company_id"], "item_category", category_id, "update", user["id"], user["name"],
+                           {**before, "unit_ids": sorted(old_units)}, {**before, **changes, "unit_ids": sorted(now_units)})
+    return {"message": "Category updated", "category": {**before, **changes, "unit_ids": now_units}}
 
 @router.patch("/item-categories/{category_id}/status")
 async def toggle_item_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
@@ -275,6 +289,59 @@ async def update_item_supplier_mapping(mapping_id: str, user: dict = Depends(req
 @router.patch("/item-supplier-mappings/{mapping_id}/status")
 async def toggle_item_supplier_mapping_status(mapping_id: str, user: dict = Depends(require_permission("master_item"))):
     raise HTTPException(410, MAPPINGS_RETIRED)
+
+RETIRED_MAPPING_COLLECTIONS = ("item_supplier_mappings", "item_unit_mappings")
+
+
+class RemoveRetiredMappings(BaseModel):
+    confirm: str
+
+
+@router.get("/retired-mappings")
+async def retired_mappings(user: dict = Depends(get_current_user)):
+    """Old Mappings (Rates) link rows still stored for this company. No screen or calculation reads them any more."""
+    require_super(user)
+    counts = {name: await db[name].count_documents({"company_id": user["company_id"]}) for name in RETIRED_MAPPING_COLLECTIONS}
+    return {"counts": counts, "total": sum(counts.values())}
+
+
+@router.post("/retired-mappings/shift")
+async def shift_retired_mappings(user: dict = Depends(get_current_user)):
+    """Owner action: every old item-unit pair becomes a tick of that unit on the item's category. Nothing is deleted."""
+    require_super(user)
+    cid = user["company_id"]
+    rows = await db.item_unit_mappings.find({"company_id": cid, "status": {"$ne": "inactive"}}, {"_id": 0, "item_id": 1, "unit_id": 1}).to_list(20000)
+    item_ids = list({r["item_id"] for r in rows if r.get("item_id")})
+    cat_of = {i["id"]: i.get("category_id") for i in await db.items.find({"company_id": cid, "id": {"$in": item_ids}}, {"_id": 0, "id": 1, "category_id": 1}).to_list(20000)}
+    pairs = {(r.get("unit_id"), cat_of.get(r.get("item_id"))) for r in rows}
+    pairs = {(u, c) for u, c in pairs if u and c}
+    now = datetime.now(timezone.utc).isoformat()
+    linked = 0
+    for unit_id, category_id in pairs:
+        result = await db.units.update_one({"company_id": cid, "id": unit_id, "item_category_ids": {"$ne": category_id}},
+                                           {"$addToSet": {"item_category_ids": category_id}, "$set": {"updated_at": now}})
+        linked += result.modified_count
+    skipped = sum(1 for r in rows if not cat_of.get(r.get("item_id")))
+    await create_audit_log(cid, "item_unit_mappings", "retired-mappings", "update", user["id"], user["name"], None,
+                           {"shifted_pairs": sorted(f"{u}:{c}" for u, c in pairs), "new_links": linked, "skipped_no_category": skipped})
+    return {"message": "Old mappings shifted to category units", "pairs": len(pairs), "new_links": linked, "skipped_no_category": skipped}
+
+
+@router.post("/retired-mappings/remove")
+async def remove_retired_mappings(request: RemoveRetiredMappings, user: dict = Depends(get_current_user)):
+    """The owner's own action: removes this company's old mapping link rows. A copy of every row stays in the audit log."""
+    require_super(user)
+    if request.confirm.strip().upper() != "HATAO":
+        raise HTTPException(400, "Type HATAO to confirm")
+    removed = {}
+    for name in RETIRED_MAPPING_COLLECTIONS:
+        rows = await db[name].find({"company_id": user["company_id"]}, {"_id": 0}).limit(20000).to_list(20000)
+        if rows:
+            await create_audit_log(user["company_id"], name, "retired-mappings", "delete", user["id"], user["name"], {"rows": rows})
+            result = await db[name].delete_many({"company_id": user["company_id"], "id": {"$in": [r["id"] for r in rows]}})
+            removed[name] = result.deleted_count
+    return {"message": "Old mapping links removed", "removed": removed, "total": sum(removed.values())}
+
 
 # ==================== Site-Party Mapping Routes ====================
 

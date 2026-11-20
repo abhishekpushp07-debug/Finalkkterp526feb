@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, FolderPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../../services/managedAxios';
@@ -40,7 +40,7 @@ export const KindBadge = ({ kind, short = false }) => (
 export const CategoryChips = ({ categories, value = [], onChange, testId = 'category-chips' }) => {
   const shown = categories.filter(c => c.status !== 'inactive' || value.includes(c.id));
   if (!shown.length) {
-    return <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid={`${testId}-empty`}>Abhi koi item category nahi bani. Pehle Data Masters → Item Categories mein category banaiye.</p>;
+    return <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid={`${testId}-empty`}>Abhi koi item category nahi bani. Pehle <Link to="/settings/masters?tab=item-categories" className="font-semibold underline" data-testid={`${testId}-go-categories`}>Data Masters → Item Categories</Link> mein category banaiye.</p>;
   }
   return (
     <div className="flex flex-wrap gap-2" data-testid={testId}>

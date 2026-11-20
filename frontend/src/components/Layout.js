@@ -12,7 +12,7 @@ import { TrackingAlert } from './tracking/TrackingAlert';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
-  Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale, Link2,
+  Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power, Timer
 } from 'lucide-react';
@@ -244,7 +244,6 @@ const Layout = () => {
     { path: '/settings/items', label: 'Items', icon: Package, permission: 'master_item' },
     { path: '/settings/masters', label: 'Data Masters', icon: Scale, permission: 'master_item' },
     { path: '/settings/opening-balances', label: 'Opening Balances', icon: Scale, permission: 'masters.opening_balance.view' },
-    { path: '/settings/mappings', label: 'Mappings (Rates)', icon: Link2, permission: 'master_item' },
     { path: '/settings/banks', label: 'Bank Accounts', icon: Landmark, permission: 'master_bank' },
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },

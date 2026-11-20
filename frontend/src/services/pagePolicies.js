@@ -33,7 +33,6 @@ const specs = [
   ['settings/items', 'masters.item'], ['settings/banks', 'masters.bank'], ['settings/users', 'admin.user'],
   ['settings/designations', 'masters.designation'],
   ['settings/masters', ['masters.unit', 'masters.item_category', 'masters.expense_category', 'masters.vehicle', 'masters.labour_category', 'masters.equipment', 'masters.cost_center', 'masters.hsn_code', 'masters.department', 'masters.party_type', 'masters.payment_type', 'masters.bill_type']],
-  ['settings/mappings', ['masters.item_unit_mapping', 'masters.item_supplier_mapping', 'masters.site_party_mapping', 'masters.rate_contract']],
   ['settings/backups', 'operations.admin'], ['settings/seed-center', 'operations.seed'], ['settings/ci-pipeline', 'operations.ci'],
   ['work-programme|work-programme/matrix/:siteId|work-programme/stage/:stageId|work-programme/boq/:siteId|work-programme/materials/:siteId|work-programme/reconciliation/:siteId|work-programme/approvals|work-programme/templates', 'operations.work_programme'],
   ['work-programme/reports|work-programme/reports/real-stock-status', 'reports.wp_reports'],

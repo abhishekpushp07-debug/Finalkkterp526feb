@@ -147,7 +147,7 @@ const ItemsPage = () => {
               </div>
               <div>
                 <h1 style={{ fontSize: 18, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid="items-title">Items Master</h1>
-                <p style={{ fontSize: 12, color: '#64748b', margin: '2px 0 0' }} data-testid="items-total">{totalCount} items · har item ek item category ke andar banta hai</p>
+                <p style={{ fontSize: 12, color: '#64748b', margin: '2px 0 0' }} data-testid="items-total">{totalCount} items · har item ek item category ke andar banta hai; unit category se aati hai</p>
               </div>
             </div>
             {hasPermission('master_item') && (
@@ -199,7 +199,7 @@ const ItemsPage = () => {
             <div style={{ textAlign: 'center', padding: '48px 20px' }} data-testid="items-empty">
               <Package style={{ width: 48, height: 48, color: '#94a3b8', margin: '0 auto 12px' }} />
               <p style={{ color: '#475569', fontWeight: 600 }}>No items found</p>
-              {!activeCategories.length && <p className="mt-1 text-sm text-slate-500">Pehle <Link to="/settings/masters" data-testid="items-go-masters" className="font-semibold text-emerald-700 underline">Data Masters</Link> mein item category banaiye.</p>}
+              {!activeCategories.length && <p className="mt-1 text-sm text-slate-500">Item se pehle item category chahiye. {units.length ? <Link to="/settings/masters?tab=item-categories" data-testid="items-go-masters" className="font-semibold text-emerald-700 underline">Data Masters → Item Categories</Link> : <Link to="/settings/masters?tab=units" data-testid="items-go-masters" className="font-semibold text-emerald-700 underline">Data Masters → Units</Link>} {units.length ? 'mein category banaiye.' : 'mein pehle unit banaiye, phir category.'}</p>}
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
@@ -229,7 +229,7 @@ const ItemsPage = () => {
                           {category ? <span className="inline-flex flex-wrap items-center gap-2"><span className="font-medium text-slate-800">{category.name}</span><KindBadge kind={category.kind} short /></span>
                             : <span className="text-xs font-semibold text-amber-700">Bina category{item.category ? ` (${item.category})` : ''}</span>}
                         </td>
-                        <td style={{ padding: '8px 12px', color: '#475569' }} data-testid={`item-units-${item.id}`}>{itemUnits.length ? itemUnits.join(', ') : <span className="text-xs text-amber-700">{category ? 'Is category mein unit nahi' : item.unit || '-'}</span>}</td>
+                        <td style={{ padding: '8px 12px', color: '#475569' }} data-testid={`item-units-${item.id}`}>{itemUnits.length ? itemUnits.join(', ') : <span className="text-xs text-amber-700">{category ? 'Category par unit tick nahi' : item.unit || '-'}</span>}</td>
                         <td style={{ padding: '8px 12px', color: '#94a3b8', fontFamily: 'monospace' }}>{item.hsn_code || '-'}</td>
                         <td style={{ padding: '8px 12px' }}>
                           {hasPermission('master_item') && (
@@ -268,10 +268,10 @@ const ItemsPage = () => {
               {form.category_id && (
                 <p className="text-xs text-slate-600" data-testid="item-category-units">
                   {categoryById[form.category_id]?.kind === 'service' ? 'Service: iska stock nahi banega. ' : 'Material: iska stock banega. '}
-                  Units: {(unitsByCategory[form.category_id] || []).join(', ') || 'abhi koi unit nahi (Data Masters → Units mein jodiye)'}
+                  Is item ko yeh units milengi: {(unitsByCategory[form.category_id] || []).join(', ') || <Link to="/settings/masters?tab=item-categories" data-testid="item-category-no-units" className="font-semibold text-amber-700 underline">abhi koi unit nahi: Item Categories mein is category par unit tick kijiye</Link>}
                 </p>
               )}
-              {!formCategories.length && <p className="text-xs font-medium text-amber-700">Abhi koi item category nahi bani. Pehle Data Masters mein category banaiye.</p>}
+              {!formCategories.length && <p className="text-xs font-medium text-amber-700" data-testid="item-form-no-categories">Abhi koi item category nahi bani. Pehle <Link to="/settings/masters?tab=item-categories" className="underline">Data Masters → Item Categories</Link> mein category banaiye.</p>}
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Item name" data-testid="item-name" /></div>

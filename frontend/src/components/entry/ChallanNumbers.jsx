@@ -46,7 +46,7 @@ export const SystemChallanNoField = ({ value }) => (
 export const VehicleNoField = ({ value, onChange, testId = 'vehicle-no' }) => (
   <div className="space-y-2">
     <Label htmlFor={testId}>Vehicle No</Label>
-    <Input id={testId} data-testid={testId} value={value || ''} maxLength={MAX_NO} autoComplete="off" className="input-glossy uppercase"
+    <Input id={testId} data-testid={testId} value={value || ''} maxLength={MAX_NO} autoComplete="off" className="input-glossy uppercase placeholder:normal-case"
       placeholder="Gaadi ka number likhiye, ya khaali chhodiye" onChange={e => onChange(vehicleText(e.target.value))} />
   </div>
 );
@@ -72,7 +72,7 @@ export const BillChallanLines = ({ lines, onChange }) => {
             </div>
             <div className="space-y-1">
               <Label htmlFor={`bill-challan-vehicle-${i}`} className="text-xs">Vehicle No</Label>
-              <Input id={`bill-challan-vehicle-${i}`} data-testid={`bill-challan-vehicle-${i}`} value={line.vehicle_no || ''} maxLength={MAX_NO} autoComplete="off" className="uppercase"
+              <Input id={`bill-challan-vehicle-${i}`} data-testid={`bill-challan-vehicle-${i}`} value={line.vehicle_no || ''} maxLength={MAX_NO} autoComplete="off" className="uppercase placeholder:normal-case"
                 placeholder="Gaadi ho to likhiye" onChange={e => setLine(i, 'vehicle_no', vehicleText(e.target.value))} />
             </div>
             <Button type="button" variant="ghost" size="sm" aria-label="Challan line hatao" data-testid={`bill-challan-remove-${i}`}
