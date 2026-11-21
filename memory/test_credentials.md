@@ -42,6 +42,15 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 - All write tests of the 26-step plan (Step 1 onward) happen here, never in FU1750/JO2026 and never on live. Each run of `/app/tests/step1/journey.py` makes its own site / parties / item (names end with the run tag).
 - NOT deleted yet: the owner must say so (no hard delete without the owner's explicit action). It can be archived from the CEO panel.
 
+## Throwaway Step 9 company NI0901 "Nine Final Co" (created 2026-11-21 by normal signup, preview only, started EMPTY)
+
+| Name | Company code | Phone | Role intent |
+|---|---|---|---|
+| Step9 Owner | NI0901 | 9111100901 | owner |
+
+- Phase 1 end-to-end journey (Step 9) and Phase 2 audit write-tests run here. Employees are added by normal employee signup (`POST /api/auth/signup/employee` or `/signup/employee` page) + owner approval; suggested phones 9111100902–9111100909.
+- NOT deleted: owner decides.
+
 ## LIVE test accounts (production, untouched by preview cleanup)
 
 | Name | Company code | Phone | Role intent |

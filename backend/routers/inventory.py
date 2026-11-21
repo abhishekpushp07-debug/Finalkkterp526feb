@@ -374,8 +374,10 @@ async def create_grn(request: GRNRequest, user: dict = Depends(require_permissio
             raise HTTPException(400, "Receipt quantity/rate is invalid")
         item["amount"] = round(quantity * rate, 2)
         item["quantity"], item["rate"] = quantity, rate
-    from item_identity import reject_service_items
+    from item_identity import reject_service_items, assert_party_items
     await reject_service_items(user["company_id"], [item.get("item_id") for item in request.items])
+    if not request.source_challan_id:
+        await assert_party_items(user["company_id"], request.party_id, [item.get("item_id") for item in request.items])
     if request.source_challan_id:
         source = await db.challans.find_one({"company_id": user["company_id"], "id": request.source_challan_id}, {"_id": 0})
         if not source or source["site_id"] != request.site_id or source.get("party_id") != request.party_id:

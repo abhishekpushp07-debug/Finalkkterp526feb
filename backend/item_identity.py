@@ -44,6 +44,19 @@ async def party_categories(company_id, party_id):
     return [{"id": c["id"], "name": c["name"], "kind": c.get("kind", "material")} for c in rows]
 
 
+async def assert_party_items(company_id, party_id, item_ids, already=()):
+    """Server side of 'Category jodo': an entry of a party carries only items of the categories attached to that party."""
+    ids = [i for i in dict.fromkeys(item_ids) if i and i not in set(already)]
+    if not ids or not party_id:
+        return
+    allowed = [c["id"] for c in await party_categories(company_id, party_id)]
+    if not allowed:
+        raise HTTPException(400, "Is party par koi item category nahi judi hai. Pehle party mein 'Category jodo', phir entry save karo.")
+    outside = await db.items.find_one({"company_id": company_id, "id": {"$in": ids}, "category_id": {"$nin": allowed}}, {"_id": 0, "name": 1})
+    if outside:
+        raise HTTPException(400, f"Item '{outside['name']}' is party ki item categories mein nahi hai. Party mein woh category jodo ya doosra item chuno.")
+
+
 async def category_counts(company_id):
     """{category_id: {"items": n, "units": n, "parties": n}} of active records."""
     counts = {}

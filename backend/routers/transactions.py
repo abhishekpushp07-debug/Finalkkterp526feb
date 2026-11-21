@@ -15,7 +15,12 @@ from transaction_validation import NonNegativeAmounts, validate_invoice
 from transaction_queries import transaction_page, site_scope, assert_site_access
 from stock_receipts import sync_stock_receipt, apply_receipt_change
 from stock_units import unit_table, stock_line
-from item_identity import reject_service_items, service_item_ids
+from item_identity import reject_service_items, service_item_ids, assert_party_items
+
+
+def kept_items(before, request):
+    """Items an old entry already carries for the same party: an edit may keep them; only newly added items are checked."""
+    return [line.get("item_id") for line in before.get("line_items", [])] if before.get("party_id") == request.party_id else []
 from payment_reversals import PaymentReversalRequest, reverse_payment
 from materialized_changes import on_source_change
 from conversion_models import ChallanConversionRequest
@@ -220,6 +225,7 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     guard_site_active(site)
     if request.party_id and not party_check:
         raise HTTPException(status_code=404, detail="Party not found")
+    await assert_party_items(user["company_id"], request.party_id, [line.item_id for line in request.line_items])
     if not user.get("is_admin") and not user.get("is_owner"):
         if user.get("assigned_site_ids") and request.site_id not in user["assigned_site_ids"]:
             raise HTTPException(status_code=403, detail="You don't have access to this site")
@@ -304,6 +310,7 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     if not before: raise HTTPException(status_code=404, detail="Challan not found")
     assert_site_access(user, before["site_id"])
     assert_site_access(user, request.site_id)
+    await assert_party_items(user["company_id"], request.party_id, [line.item_id for line in request.line_items], kept_items(before, request))
     reason = correction_reason(before, request)
     protect_invoiced_receipt(before)
     await protect_used_receipt(before, request)
@@ -475,6 +482,8 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
     if not party: raise HTTPException(status_code=404, detail="Party not found")
+    if not request.adjustment_of_bill_id:
+        await assert_party_items(user["company_id"], request.party_id, [line.item_id for line in request.line_items])
     # FIX D002, D005: Validate party_type and bill_type (flag-gated)
     if check_types:
         if not pt_valid:
@@ -606,6 +615,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     guard_site_active(site)
     from validators import validate_party_exists
     await validate_party_exists(user["company_id"], request.party_id, request.party_type)
+    await assert_party_items(user["company_id"], request.party_id, [line.item_id for line in request.line_items], kept_items(before, request))
     if request.due_date and request.due_date < request.bill_date:
         raise HTTPException(400, "due_date cannot be before bill_date")
     if request.retention_amount > request.grand_total:

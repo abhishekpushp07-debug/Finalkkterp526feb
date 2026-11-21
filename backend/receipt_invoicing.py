@@ -87,6 +87,6 @@ async def invoice_challan(challan_id, request, user):
         "updated_by": user["id"], "updated_at": now}, "$addToSet": {"bill_ids": bill["id"]}})
     await create_audit_log(cid, "challan", challan_id, "invoice", user["id"], user["name"],
                            after_data={"bill_id": bill["id"], "bill_date": bill_date, "quantities": wanted})
-    await on_bill_create(cid, bill["site_id"], bill_date, bill["grand_total"], "unchecked")
+    await on_bill_create(cid, bill["site_id"], bill_date, bill["total_amount"], bill["grand_total"])
     return {"message": "Receipt invoiced without a second stock receipt", "bill": serialize_doc(bill),
             "remaining_quantities": [round(line["quantity"] - used_after[i], 4) for i, line in enumerate(source_lines)]}

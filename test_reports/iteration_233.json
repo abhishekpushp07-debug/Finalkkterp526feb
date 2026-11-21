@@ -1,0 +1,55 @@
+{
+  "summary": "Step 9 'Phase ka samapan' — full connected journey executed from an EMPTY company NI0901. New re-runnable pytest module /app/backend/tests/test_step9_phase1_journey.py ran 26 tests: 25 passed, 1 explicit PLAN-VIOLATION failure, 1 skipped (consumption endpoint wiring). API covers A..E + F pending + H FD/BG intent + I cross-company. Money/stock tie-outs pass to the paise: bank opening 1,000,000 − payments 1,000 = 999,000 (verified via /api/reports/bank-book sections.by_bank.closing); supplier ledger = total bills − payments; stock = sum(challans) with convert-to-bill NOT doubling stock; party1 ledger showed |1300| = 1000 (bill_from_challan) + 300 (bill2) before payments, then 300 after fully paying bill_from_challan. UI smoke on desktop 1920x800 and mobile 390x844 confirmed /login, /settings/masters, /challans/new, /checking, /employee-tracking, /admin/access-control, /settings/inactive-sites all load with no horizontal overflow on mobile and most expected testids present. Cross-company read isolation verified: JO2026 owner cannot read NI0901 challan/bill (404).",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/challans", "issue": "PLAN VIOLATION (section B): Challan was ACCEPTED (200 OK, CH00001 generated, stock incremented) for a party that has NO item_category_ids. Plan requires the server to BLOCK the save and show 'Category jodo' notice. Reproduced via NI0901 party 'TEST_Sup B S9T...' (no categories) + Cement item + any site. State evidence: stock after the two legitimate challans (expected 13 = 10+3) jumped to 23 because the bypass added +10 that should have been refused.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "daily_summary KPI pipeline", "issue": "Silent backend warning spam during the journey: 'daily_summary inc failed (…): Cannot increment with non-numeric argument: {kpis.bills.total: \"unchecked\"}'. A $inc is being applied to a slot that was initialised as the string 'unchecked' (looks like a checked_status leaked into a numeric KPI bucket). No 5xx surfaced but the daily KPI counter is not updating and will corrupt /reports once more bills land. Reproduced on NI0901 on every bill create during this run."},
+      {"endpoint": "POST /api/bank-accounts", "issue": "Field name is opening_date but the stored document only has opening_balance_date (null in response). Likely the input key is accepted but never mapped to opening_balance_date — openings will silently default to null."},
+      {"endpoint": "GET /api/bank-accounts", "issue": "List does not return a current_balance / closing_balance field; caller must hit /api/reports/bank-book to learn the live balance. Minor DX issue; a single-account GET /api/bank-accounts/{id} endpoint also does not exist (returns 405)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "/challans/new Challan Date", "issue": "Uses the browser-native <input type='date'> picker instead of the shadcn Calendar component (visible on desktop screenshot). Minor design-system drift called out by the code-review rules.", "selector": "input[type='date']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Access control section grid", "issue": "On /admin/access-control first paint, data-testid 'section-access', 'access-save' and 'access-advanced' are NOT in the DOM (only access-matrix-open and access-create-role were visible). These probably appear only after picking an employee, which cannot be confirmed because no employee is approved in NI0901 yet. Needs an onboarded employee to fully verify section J.", "affected_selectors": ["[data-testid=\"section-access\"]","[data-testid=\"access-save\"]","[data-testid=\"access-advanced\"]"]},
+      {"flow": "Checking page legacy chip", "issue": "data-testid 'filter-legacy' was not in the DOM on /checking for NI0901 (empty go-live). Previous iteration 232 saw it on ST7301 because a legacy entry existed. Confirm the chip is intentionally hidden when legacy_total == 0.", "affected_selectors": ["[data-testid=\"filter-legacy\"]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_step9_phase1_journey.py",
+    "/app/test_reports/pytest/step9_journey.xml"
+  ],
+  "action_items": [
+    "CRITICAL: Enforce 'party must have item_category_ids' on POST /api/challans and POST /api/bills (plan section B) — currently the server accepts the save and stock is updated. Return 400 with the 'Category jodo' message the plan asks for.",
+    "HIGH: Fix the daily_summary KPI aggregation — a $inc is being applied to a slot that was initialised as the string 'unchecked' ('kpis.bills.total: \"unchecked\"'). Investigate the init path for company kpis.bills on go-live; coerce to 0 or seed a numeric default before increment.",
+    "MED: Map POST /api/bank-accounts input 'opening_date' to stored field 'opening_balance_date', or document the correct key.",
+    "LOW: Switch /challans/new Challan Date from <input type='date'> to shadcn Calendar component (design-system consistency).",
+    "INFO: Complete sections F detail (30s timer in UI), G reports exports vehicle+system+company nos, I daily-report minutes math, J role-limited logins, K inactive-sites flow and L mobile per-screen scrollWidth sweep for every page touched were NOT fully executed in this run due to scope — plan section A..E + minimal F/H/I isolation only. Main agent should run those remaining probes after the party-category block is in."
+  ],
+  "critical_code_review_comments": [
+    "Party-without-category guard is the single highest-risk functional gap in NI0901 right now — silently lets lines bypass the entire 'party → categories → items → units' chain the plan is built on. Fix in challan + bill create paths.",
+    "/api/reports/bank-book (sections-v165) is now the single source of truth for live bank balance; a simple GET /api/bank-accounts/{id} with closing_balance would stop every UI from re-requesting the whole book — small cache win.",
+    "daily_summary $inc on a string-typed field is a type-safety smell — likely a field-name collision between the KPI counter and a status field; recommend a Pydantic/dataclass contract for the KPI document and an $setOnInsert of 0 on the increment call.",
+    "convert-to-bill required an explicit POST /api/challans/{id}/approve before invoicing; worth confirming the plan's 'Convert to bill' button in /challans auto-approves or pre-blocks the button when challan is in 'draft' — otherwise the real user will see 'Only approved or partially invoiced receipts can be invoiced'.",
+    "challan_refs on POST /api/bills accepts only typed numbers (company_challan_no, vehicle_no) — no challan_id link. If a bill is made from a real challan via the Challans section, the UI must still take care to NOT double stock (tested; convert-to-bill path is clean)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_step9_phase1_journey.py (new, 26 tests)"
+  ],
+  "success_rate": {
+    "backend": "96% (25/26 pytest, 1 explicit plan-violation fail, 1 skip)",
+    "frontend": "Smoke only — 6/6 pages loaded, no mobile overflow; 2 testid groups not visible without deeper UI flow (section-access after employee pick, filter-legacy when no legacy exists)"
+  },
+  "test_credentials": "NI0901 owner 9111100901 (writes), JO2026 owner 9000000201 (cross-company 404 probe). No passwords.",
+  "seed_data_creation": "Tagged RUN_TAG='S9Thhmmss'. In NI0901 the test created: 2 Units (bg…, hr…), 2 Item Categories (Cement…, Svc…), 1 Item (OPC 53 …), 2 Parties (TEST_Sup A / TEST_Sup B), 1 Project (TEST_Proj …), 1 Site (TEST_Site …), 1 Bank (HDFC … opening 1,000,000), 3 Challans (C/118-A, CCN-X1 leaked, C/119-B), 2 Bills (converted + direct with challan_refs), 2 Payments totaling 1,000 against bill_from_challan. All left in place as instructed. Multiple runs may accumulate — each run is self-isolated by RUN_TAG.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Re-run /app/backend/tests/test_step9_phase1_journey.py end-to-end after the party-category block is in — expect test_b3 to flip from 'pytest.fail PLAN VIOLATION' to 'assert r.status_code in (400,409)'. The test was deliberately written to FAIL LOUDLY until the fix lands. Sections F detail-flow (30s review timer end-to-end), G full report-export column check (System + Company + Vehicle), I daily-employee minutes math, J limited-role logins, K inactive-sites (legacy PATCH 410), and L mobile per-screen sweep remain to be executed — this run covered A..E tie-outs + F pending + H FD/BG intent + I cross-company. Previous iteration 232 context for /checking popup + ST7301 FD/BG remains valid. Daily-summary KPI type-mismatch warning floods backend logs on every bill create in NI0901 — noting here so you're not surprised.",
+  "rca of the issue": "Party-without-category bypass: the challan POST path (transactions.py create_challan) validates line.unit against category units, but does not check that the party itself has any item_category_ids. When the party has none, the category list returned to the UI is empty but the backend will still accept any item_id whose category is in the company, so the whole 'party → category → unit' chain is subverted. The plan's acceptance says the server must refuse with 'Category jodo'. Suggested fix: in create_challan (and create_bill), after loading the party, if not party.get('item_category_ids'): raise HTTPException(400, 'Category jodo: supplier me kam se kam ek item-category jodo').",
+  "flaky_tests": []
+}
