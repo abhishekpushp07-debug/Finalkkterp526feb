@@ -52,10 +52,13 @@ class ExpenseDebitRequest(BaseModel):
     amount: float = Field(gt=0, allow_inf_nan=False)
     entry_date: str
     site_id: str  # expense MUST be allocated to a site
-    paid_to_name: str
+    paid_to_name: Optional[str] = None
     linked_party_id: Optional[str] = None
     linked_party_type: Optional[str] = None  # supplier/staff/labour/subcontractor/other
-    category: str  # from expense/payment categories
+    category: Optional[str] = None  # legacy free category name
+    # Owner rule 2026-11-22: "Kharch ka type" first — individual (any party, a real Payment) or a Kharch Category.
+    spend_type: Optional[str] = None  # individual | category
+    kharch_category_id: Optional[str] = None
     purpose: Optional[str] = None
     bill_ref: Optional[str] = None
     challan_ref: Optional[str] = None
@@ -323,11 +326,33 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         raise HTTPException(status_code=404, detail="Wallet not found")
 
     wallet = await get_wallet_source(user, req.wallet_id)
-    await require_available(user, wallet, req.amount, req.entry_date)
+    from daily_kharch import wallet_cash, kharch_category, require_remarks
+    await wallet_cash(user, wallet, req.amount, req.entry_date)
     site = await valid_site(user, req.site_id)
     site_name = site["name"]
     if req.payment_mode != "cash":
         raise HTTPException(409, "A cash wallet expense must use cash; bank expenses use their bank source")
+    kharch_cat = None
+    if req.spend_type == "individual":
+        party = await db.parties.find_one({"id": req.linked_party_id, "company_id": cid}, {"_id": 0, "id": 1, "name": 1, "party_type": 1}) \
+            if req.linked_party_id else None
+        if not party:
+            raise HTTPException(400, "Individual kharch me Parties master se party chuniye")
+        req.linked_party_type, req.paid_to_name = party["party_type"], party["name"]
+        if req.kharch_category_id:
+            kharch_cat = await kharch_category(cid, req.kharch_category_id, "wallet", individual=True)
+        req.category = kharch_cat["name"] if kharch_cat else "Individual"
+    elif req.spend_type == "category":
+        kharch_cat = await kharch_category(cid, req.kharch_category_id, "wallet")
+        req.paid_to_name = " ".join((req.paid_to_name or "").split())
+        if not req.paid_to_name:
+            raise HTTPException(400, "Naam likhiye: kisko diya / kis cheez par kharch hua")
+        require_remarks(req.remarks)
+        req.category, req.linked_party_id, req.linked_party_type = kharch_cat["name"], None, None
+    elif req.spend_type:
+        raise HTTPException(400, "Kharch ka type individual ya category hona chahiye")
+    elif not (req.paid_to_name or "").strip() or not (req.category or "").strip():
+        raise HTTPException(400, "Paid to aur category zaroori hain")
     if req.linked_party_id and not await db.parties.find_one({"id": req.linked_party_id,
         "company_id": cid, "party_type": req.linked_party_type}, {"_id": 0, "id": 1}):
         raise HTTPException(400, "Expense party must match this company and party type")
@@ -381,6 +406,8 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         "challan_ref": req.challan_ref,
         "remarks": req.remarks,
         "attachment": req.attachment,
+        "spend_type": req.spend_type or ("individual" if req.linked_party_id else None),
+        "kharch_category_id": kharch_cat["id"] if kharch_cat else None,
         "checked_status": "unchecked",
         "created_by": user["id"], "created_by_name": user["name"],
         "created_at": now, "updated_at": now,
@@ -392,10 +419,14 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
 
     await create_audit_log(cid, "roznamcha_expense", expense_id, "create", user["id"], user["name"],
                            after_data={"wallet": wallet["name"], "amount": req.amount, "category": req.category, "site": site_name})
+    # 4. Money given to a party from a wallet is that party's real payment (ledger, Payments list, Checking).
+    from wallet_payments import mirror_payment
+    payment_id = await mirror_payment(cid, expense_record, debit_entry, actor=user)
 
     return {
-        "message": "Expense recorded",
+        "message": "Payment ban gaya aur party ke ledger me jud gaya" if payment_id else "Expense recorded",
         "expense_id": expense_id,
+        "payment_id": payment_id,
         "wallet_balance": new_bal,
     }
 
@@ -498,15 +529,20 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
     assert_site_access(user, entry["site_id"])
     if status not in ("checked", "rejected"):
         raise HTTPException(status_code=400, detail="Status must be 'checked' or 'rejected'")
+    from maker_checker import assert_not_maker
+    assert_not_maker(user, entry)
+    stamp_now = datetime.now(timezone.utc).isoformat()
     r = await db.roznamcha_expenses.update_one(
         {"id": expense_id, "company_id": cid},
-        {"$set": {"checked_status": status, "checked_by": user["id"], "checked_at": datetime.now(timezone.utc).isoformat()}}
+        {"$set": {"checked_status": status, "checked_by": user["id"], "checked_at": stamp_now}}
     )
     # Also update the linked roznamcha entry
     await db.roznamcha_entries.update_one(
         {"expense_id": expense_id, "company_id": cid},
         {"$set": {"checked_status": status}}
     )
+    from wallet_payments import sync_check
+    await sync_check(cid, wallet_expense=entry, fields={"checked_status": status, "checked_by": user["id"], "checked_at": stamp_now})
     if r.matched_count == 0:
         raise HTTPException(status_code=404, detail="Expense not found")
     await create_audit_log(cid, "roznamcha_expense", expense_id, status, user["id"], user["name"],
@@ -517,6 +553,43 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
 # ═══════════════════════════════════════
 # EXPENSE CATEGORIES (for dropdown)
 # ═══════════════════════════════════════
+
+@router.get("/kharch-categories")
+async def wallet_kharch_categories(user: dict = Depends(get_current_user)):
+    """Kharch Category master entries ticked 'Wallet Spend me dikhe' (Diesel, Food, Mess, Petty, Site, Other + owner's own)."""
+    from daily_kharch import list_categories, can
+    return {"categories": await list_categories(user["company_id"], "wallet"),
+            "can_add_category": can(user, "masters.expense_category.create")}
+
+
+class WalletSpendReverse(BaseModel):
+    date: str
+    reason: str = Field(min_length=3, max_length=500)
+
+
+@router.post("/expenses/{expense_id}/reverse")
+async def reverse_wallet_spend(expense_id: str, req: WalletSpendReverse, user: dict = Depends(get_current_user)):
+    """Galti = Reverse + nayi entry. Only the owner or an Edit right; every reverse stays in history."""
+    from daily_kharch import can
+    from source_corrections import SourceCorrection
+    from wallet_expense_reversals import reverse_cash_expense
+    if not can(user, "finance.roznamcha.edit"):
+        raise HTTPException(403, "Reverse sirf owner ya Edit haq wale kar sakte hain")
+    source = await db.roznamcha_expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not source:
+        raise HTTPException(404, "Wallet kharch nahi mila")
+    assert_site_access(user, source.get("site_id"))
+    return await reverse_cash_expense(source, SourceCorrection(action="reverse_expense", date=req.date, reason=req.reason), user)
+
+
+@router.get("/wallet-links")
+async def wallet_link_reports(user: dict = Depends(get_current_user)):
+    """Owner's report: old wallet spends to a party that were joined to that party's ledger (after a backup)."""
+    from wallet_payments import latest_reports
+    if not (user.get("is_owner") or user.get("is_admin") or user.get("is_super_admin")):
+        return {"reports": []}
+    return {"reports": await latest_reports(user["company_id"])}
+
 
 @router.get("/expense-categories")
 async def get_expense_categories(user: dict = Depends(get_current_user)):

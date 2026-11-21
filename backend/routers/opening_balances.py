@@ -146,6 +146,8 @@ async def verify_opening(entry_id: str, user: dict = Depends(get_current_user)):
     entry = await get_entry(user, entry_id)
     if entry["status"] != "posted":
         raise HTTPException(409, "Post the source before verifying it")
+    from maker_checker import assert_not_maker
+    assert_not_maker(user, entry)
     update = {"checked_status": "checked", "checked_by": user["id"], "checked_at": stamp()}
     await db.opening_balances.update_one({"company_id": user["company_id"], "id": entry_id}, {"$set": update})
     return OpeningResult(entry={**entry, **update})

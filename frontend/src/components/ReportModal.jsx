@@ -64,7 +64,7 @@ export const ReportModal = ({
           borderBottom: `1px solid rgba(${pal.shadow},0.1)`,
           flexShrink: 0,
         }}>
-          <div style={{ minWidth: 0, paddingRight: 28, overflowWrap: 'anywhere' }}>
+          <div style={{ minWidth: 0, paddingRight: 64, overflowWrap: 'anywhere' }}>
             <DialogTitle style={{ fontSize: 15, fontWeight: 900, color: '#0f172a', margin: 0 }} data-testid={`${testId}-title`}>{title}</DialogTitle>
             {subtitle && <DialogDescription data-testid={`${testId}-subtitle`} style={{ fontSize: 10, color: '#64748b', margin: '2px 0 0' }}>{subtitle}</DialogDescription>}
           </div>

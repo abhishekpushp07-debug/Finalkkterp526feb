@@ -22,6 +22,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { PHOTO_MODULES } from '../services/documentPipeline';
+import { isMyEntry, MAKER_NOTE } from '../services/makerChecker';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -134,6 +135,7 @@ const GenericDetail = ({ detail }) => (
 // ── Verify Popup — instant header, skeleton loading for detail ────────────
 export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [detail, setDetail]           = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(true);
   const [secondsLeft, setSecondsLeft] = useState(null); // null = waiting for /open
@@ -223,6 +225,8 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
     } finally { setVerifying(false); }
   };
 
+  const mine        = isMyEntry(entry, user);
+  const blockedMaker = mine || isMyEntry(detail, user);
   const sl         = secondsLeft ?? MIN_REVIEW_SECONDS;
   const canVerify  = secondsLeft !== null && secondsLeft === 0;
   const progressPct = secondsLeft === null ? 0 : Math.round(((MIN_REVIEW_SECONDS - sl) / MIN_REVIEW_SECONDS) * 100);
@@ -332,8 +336,14 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
             </div>
           )}
 
+          {blockedMaker && (
+            <div data-testid="maker-checker-banner" style={{ display:'flex',alignItems:'flex-start',gap:8,marginBottom:10,padding:'8px 10px',background:'rgba(79,70,229,0.07)',border:'1.5px solid rgba(79,70,229,0.2)',borderRadius:8 }}>
+              <ShieldCheck style={{ width:14,height:14,color:'#4f46e5',flexShrink:0,marginTop:1 }} />
+              <span style={{ fontSize:12,fontWeight:600,color:'#3730a3',lineHeight:1.4 }}>Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti — koi doosra check karega.</span>
+            </div>
+          )}
           {/* Confirmation checkbox — must tick before verify/reject */}
-          {canVerify && (
+          {canVerify && !blockedMaker && (
             <label data-testid="confirm-checkbox-label"
               style={{ display:'flex',alignItems:'flex-start',gap:8,marginBottom:10,padding:'8px 10px',
                 background: confirmed ? 'rgba(5,150,105,0.06)' : 'rgba(100,116,139,0.04)',
@@ -362,6 +372,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
                 <Edit3 style={{width:12,height:12}}/>Edit
               </button>
             )}
+            {!blockedMaker && <>
             <button disabled={verifying}
               onClick={() => { if(actionMode!=='flag'){setActionMode('flag');setComment('');}else if(comment.trim())handleAction('flagged');else toast.error('Add a reason'); }}
               data-testid="flag-btn"
@@ -382,6 +393,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
                 display:'flex',alignItems:'center',justifyContent:'center',gap:4 }}>
               {verifying?<Loader2 style={{width:12,height:12,animation:'spin 1s linear infinite'}}/>:<><CheckCircle style={{width:12,height:12}}/>Verify</>}
             </button>
+            </>}
           </div>
         </div>
       </DialogContent>
@@ -391,7 +403,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
 
 // ═══════════════════════════════════════════════════════════════════════════
 const CheckingPage = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const { sites } = useSite();
   const navigate = useNavigate();
   const [entries,         setEntries]         = useState([]);
@@ -634,7 +646,13 @@ const CheckingPage = () => {
                       <div style={{ textAlign:'right' }}>
                         <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
                       </div>
-                      {hasPermission('checking_verify') && (
+                      {hasPermission('checking_verify') && isMyEntry(entry, user) && (
+                        <span data-testid={`maker-note-${entry.id}`} title="Maker-checker: apni entry khud check nahi hoti"
+                          style={{ display:'inline-flex',alignItems:'center',gap:5,padding:'6px 10px',borderRadius:10,background:'rgba(79,70,229,0.07)',color:'#4338ca',fontSize:11,fontWeight:700,maxWidth:170,lineHeight:1.3 }}>
+                          <ShieldCheck style={{width:13,height:13,flexShrink:0}}/>{MAKER_NOTE}
+                        </span>
+                      )}
+                      {hasPermission('checking_verify') && !isMyEntry(entry, user) && (
                         <button
                           onClick={() => setActiveEntry(entry)}
                           data-testid={`verify-${entry.id}`}

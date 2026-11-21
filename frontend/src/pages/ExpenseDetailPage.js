@@ -11,6 +11,7 @@ import { CashWalletCard } from '../components/wallet/CashWalletCard';
 import { toast } from 'sonner';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
 
 const ExpenseDetailPage = () => {
   const { id } = useParams();
@@ -18,6 +19,7 @@ const ExpenseDetailPage = () => {
   const { hasPermission } = useAuth();
   const [expense, setExpense] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [reversing, setReversing] = useState(false);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadExpense(); }, [id]);
@@ -66,6 +68,8 @@ const ExpenseDetailPage = () => {
   }
 
   if (!expense) return null;
+  const reversed = Boolean(expense.reversal_id), isReversal = Boolean(expense.reverses_expense_id);
+  const canReverse = expense.wallet_kharch && expense.amount > 0 && !reversed && !isReversal && hasPermission('finance.expense.edit');
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#fff7ed 0%,#fed7aa 50%,#f8fafc 100%)' }}>
@@ -87,11 +91,14 @@ const ExpenseDetailPage = () => {
               <span className={expense.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
                 {expense.checked_status}
               </span>
+              {reversed && <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700" data-testid="expense-reversed-badge">Reversed {formatDate(expense.reversal_date)}</span>}
+              {isReversal && <button type="button" onClick={() => navigate(`/expenses/${expense.reverses_expense_id}`)} className="px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800 hover:bg-teal-200" data-testid="expense-reversal-of">Reverse entry · asli entry dekhiye</button>}
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {hasPermission('expense_edit') && (
+          {canReverse && <ReverseButton onClick={() => setReversing(true)} testId="reverse-expense-btn" />}
+          {hasPermission('expense_edit') && !reversed && !isReversal && (
             <Button variant="outline" onClick={() => navigate(`/expenses/${id}/edit`)} data-testid="edit-expense-btn">
               <Edit className="w-4 h-4 mr-2" />Edit
             </Button>
@@ -148,9 +155,12 @@ const ExpenseDetailPage = () => {
           <div className="flex items-center gap-2 text-slate-500 text-sm mb-1">
             <User className="w-4 h-4" />Paid To
           </div>
-          <p className="font-semibold text-slate-800">{expense.paid_to || expense.party_name || '-'}</p>
+          <p className="font-semibold text-slate-800" data-testid="expense-paid-to">{expense.paid_to || expense.party_name || '-'}</p>
         </div>
       </div>
+
+
+      <ReverseKharchDialog kind="daily" entry={reversing ? expense : null} onClose={() => setReversing(false)} onDone={() => { setReversing(false); loadExpense(); }} />
 
       {/* Bank Details */}
       {expense.is_cash && <CashWalletCard source={expense} testId="expense-cash-wallet" />}

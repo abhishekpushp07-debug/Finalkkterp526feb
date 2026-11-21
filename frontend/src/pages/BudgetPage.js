@@ -13,6 +13,7 @@ import { ProvideBudgetDialog } from '../components/budget/ProvideBudgetDialog';
 import { SpecialExpensePanel } from '../components/budget/SpecialExpensePanel';
 import { BudgetRangePanel } from '../components/budget/BudgetRangePanel';
 import { BudgetTabs } from '../components/budget/BudgetTabs';
+import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -189,16 +190,16 @@ const AddCategoryModal = ({ onClose, onAdded }) => {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       onClick={onClose}>
-      <div onClick={e => e.stopPropagation()}
+      <div data-fs-panel="" onClick={e => e.stopPropagation()}
         style={{ width: '90%', maxWidth: 400, background: '#fff', borderRadius: 20, overflow: 'hidden', boxShadow: '0 -8px 48px rgba(0,0,0,0.2)' }}>
         <div style={{ background: 'linear-gradient(135deg,#0d9488,#0891b2)', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Plus style={{ width: 18, height: 18, color: '#fff' }} />
             <p style={{ fontSize: 15, fontWeight: 900, color: '#fff', margin: 0 }}>Add Custom Category</p>
           </div>
-          <button onClick={onClose} style={{ padding: 6, borderRadius: 8, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer' }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="budget-popup-fullscreen-1" /><button onClick={onClose} style={{ padding: 6, borderRadius: 8, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer' }}>
             <X style={{ width: 14, height: 14, color: '#fff' }} />
-          </button>
+          </button></div>
         </div>
         <div style={{ padding: '20px' }}>
           <div style={{ marginBottom: 14 }}>

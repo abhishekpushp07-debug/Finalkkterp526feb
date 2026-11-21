@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -394,7 +395,8 @@ const WP_OverviewPage = () => {
       {/* Config Dialog */}
       {showConfig && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center" onClick={() => setShowConfig(false)}>
-          <div className="bg-white rounded-xl p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
+          <div data-fs-panel="" className="relative bg-white rounded-xl p-6 w-full max-w-sm mx-4" onClick={e => e.stopPropagation()}>
+            <FullscreenToggle className="absolute right-3 top-3" testId="wp-config-fullscreen" />
             <h3 className="text-lg font-bold text-slate-800 mb-4">Project Settings</h3>
             <div className="space-y-4">
               <div>

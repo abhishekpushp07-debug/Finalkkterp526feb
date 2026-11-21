@@ -17,6 +17,7 @@ import { ScopedControl } from '../components/access/ScopedControl';
 import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
 import { InactiveChip, InactiveSegmentHeading } from '../components/reports/InactiveSegment';
+import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -282,13 +283,13 @@ const DrillPanel = ({ drill, onClose, color, titleKey, typeKey }) => {
   if (!drill) return null;
   return (
     <div style={{ position:'fixed',inset:0,zIndex:10000,background:'rgba(15,23,42,0.6)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)' }}>
+      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:420,margin:'0 auto',maxHeight:'65vh',background:'#fff',borderRadius:'20px 20px 0 0',overflow:'hidden',display:'flex',flexDirection:'column',animation:'slideUp 0.22s cubic-bezier(.4,0,.2,1)' }}>
         <div style={{ padding:'14px 20px 12px',background:'linear-gradient(135deg,#f0fdfa,#ccfbf1)',borderBottom:'1px solid #ccfbf1',display:'flex',justifyContent:'space-between',alignItems:'flex-start' }}>
           <div>
             <p style={{ fontSize:13,fontWeight:900,color,margin:'0 0 2px' }}>{drill[titleKey]}</p>
             {typeKey && <span style={{ fontSize:9,fontWeight:800,padding:'1px 7px',borderRadius:12,background:`${color}18`,color,textTransform:'uppercase' }}>{drill[typeKey]}</span>}
           </div>
-          <button onClick={onClose} style={{ padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer' }}><X style={{ width:14,height:14,color:'#64748b' }}/></button>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="company-popup-fullscreen-1" /><button onClick={onClose} style={{ padding:6,borderRadius:8,background:'rgba(0,0,0,0.06)',border:'none',cursor:'pointer' }}><X style={{ width:14,height:14,color:'#64748b' }}/></button></div>
         </div>
         <div style={{ overflowY:'auto',padding:16 }}>
           {[['Total Bill Value',fmt(drill.bill_total),'#7c3aed'],['Total Payments',fmt(drill.pay_total),'#0891b2'],['Status',fmt(drill.status),drill.status<0?'#dc2626':'#059669'],['Remark',drill.remarks,drill.remarks==='DUE'?'#dc2626':'#059669']].map(([l,v,c],i)=>(
@@ -318,14 +319,14 @@ const ConcurrentSupplierModal = ({ onClose, period }) => {
 
   return (
     <div style={{ position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)' }}>
+      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)' }}>
         <div style={{ background:`linear-gradient(135deg,${COLOR},#0891b2)`,padding:'18px 20px 12px',flexShrink:0 }}>
           <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8 }}>
             <div style={{ display:'flex',alignItems:'center',gap:10 }}>
               <span style={{ fontSize:20 }}>🏭</span>
               <div><p style={{ fontSize:14,fontWeight:900,color:'#fff',margin:0 }}>Concurrent Supplier</p><p style={{ fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0' }}>KPI #36 · {data?.period?.from} → {data?.period?.to} · {filtered.length} suppliers</p></div>
             </div>
-            <button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}><X style={{ width:16,height:16,color:'#fff' }}/></button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-2" /><button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}><X style={{ width:16,height:16,color:'#fff' }}/></button></div>
           </div>
           <SiteFilterBar allSites={data?.all_sites||[]} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll} />
           <div style={{ display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)' }}>
@@ -396,14 +397,14 @@ const ConcurrentPartyModal = ({ onClose, period }) => {
 
   return (
     <div style={{ position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)' }}>
+      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{ width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)' }}>
         <div style={{ background:`linear-gradient(135deg,${COLOR},#7c3aed)`,padding:'18px 20px 12px',flexShrink:0 }}>
           <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8 }}>
             <div style={{ display:'flex',alignItems:'center',gap:10 }}>
               <span style={{ fontSize:20 }}>👥</span>
               <div><p style={{ fontSize:14,fontWeight:900,color:'#fff',margin:0 }}>Concurrent Party</p><p style={{ fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0' }}>KPI #37 · {data?.period?.from} → {data?.period?.to} · {filtered.length} parties</p></div>
             </div>
-            <button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}><X style={{ width:16,height:16,color:'#fff' }}/></button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-3" /><button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}><X style={{ width:16,height:16,color:'#fff' }}/></button></div>
           </div>
           <SiteFilterBar allSites={data?.all_sites||[]} selSites={selSites} toggleSite={toggleSite} selectAll={selectAll} />
           <div style={{ display:'flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.12)',borderRadius:9,padding:'6px 12px',border:'1px solid rgba(255,255,255,0.2)' }}>
@@ -479,7 +480,7 @@ const LoanAggregateModal = ({ kpi, onClose }) => {
 
   return (
     <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
 
         {/* Header */}
         <div style={{background:'linear-gradient(135deg,#78350f,#b45309,#d97706)',padding:'18px 20px 14px',flexShrink:0}}>
@@ -491,7 +492,7 @@ const LoanAggregateModal = ({ kpi, onClose }) => {
                 <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #40 · {filtered.length} active loan{filtered.length!==1?'s':''}</p>
               </div>
             </div>
-            <button onClick={onClose} style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-4" /><button onClick={onClose} style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button></div>
           </div>
 
           {/* Summary strip */}
@@ -618,7 +619,7 @@ const ExpenseAggregateModal = ({ kpi, onClose }) => {
 
   return (
     <div style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end'}} onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
+      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:680,margin:'0 auto',maxHeight:'94vh',background:'#f8fafc',borderRadius:'24px 24px 0 0',display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 -8px 48px rgba(0,0,0,0.2)',animation:'slideUp 0.28s cubic-bezier(.4,0,.2,1)'}}>
 
         {/* Header with total */}
         <div style={{background:'linear-gradient(135deg,#7f1d1d,#dc2626,#ef4444)',padding:'18px 20px 14px',flexShrink:0}}>
@@ -630,7 +631,7 @@ const ExpenseAggregateModal = ({ kpi, onClose }) => {
                 <p style={{fontSize:10,color:'rgba(255,255,255,0.5)',margin:'2px 0 0'}}>KPI #41 · {eb.period?.from} → {eb.period?.to}</p>
               </div>
             </div>
-            <button onClick={onClose} style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-5" /><button onClick={onClose} style={{padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer'}}><X style={{width:16,height:16,color:'#fff'}}/></button></div>
           </div>
 
           {/* Total Expense — hero */}
@@ -768,7 +769,7 @@ const PartyAggModal = ({ onClose, period }) => {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
       onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{
+      <div data-fs-panel="" onClick={e => e.stopPropagation()} style={{
         width: '100%', maxWidth: 680, margin: '0 auto', maxHeight: '94vh',
         background: '#f8fafc', borderRadius: '24px 24px 0 0',
         display: 'flex', flexDirection: 'column', overflow: 'hidden',
@@ -787,9 +788,9 @@ const PartyAggModal = ({ onClose, period }) => {
                 </p>
               </div>
             </div>
-            <button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.12)', border: 'none', cursor: 'pointer' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-6" /><button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.12)', border: 'none', cursor: 'pointer' }}>
               <X style={{ width: 16, height: 16, color: '#fff' }} />
-            </button>
+            </button></div>
           </div>
 
           {/* Search + Party type filter */}
@@ -952,7 +953,7 @@ const PartyAggModal = ({ onClose, period }) => {
       {drill && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
           onClick={() => setDrill(null)}>
-          <div onClick={e => e.stopPropagation()} style={{
+          <div data-fs-panel="" onClick={e => e.stopPropagation()} style={{
             width: '100%', maxWidth: 420, margin: '0 auto', maxHeight: '65vh',
             background: '#fff', borderRadius: '20px 20px 0 0', overflow: 'hidden',
             display: 'flex', flexDirection: 'column',
@@ -969,9 +970,9 @@ const PartyAggModal = ({ onClose, period }) => {
                         <p style={{ fontSize: 13, fontWeight: 900, color: '#0f172a', margin: '0 0 2px' }}>{drill.partyName}</p>
                         <p style={{ fontSize: 10, color: '#64748b', margin: 0 }}>{drill.site_name} · Row #{drill.serial}</p>
                       </div>
-                      <button onClick={() => setDrill(null)} style={{ padding: 6, borderRadius: 8, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }}>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="company-popup-fullscreen-1" /><button onClick={() => setDrill(null)} style={{ padding: 6, borderRadius: 8, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }}>
                         <X style={{ width: 14, height: 14, color: '#64748b' }} />
-                      </button>
+                      </button></div>
                     </div>
                     <div style={{ width: 32, height: 3, borderRadius: 2, background: 'rgba(0,0,0,0.1)', margin: '10px auto 0' }} />
                   </div>
@@ -1059,7 +1060,7 @@ const SupplierAggModal = ({ onClose, period }) => {
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
       onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{
+      <div data-fs-panel="" onClick={e => e.stopPropagation()} style={{
         width: '100%', maxWidth: 680, margin: '0 auto', maxHeight: '94vh',
         background: '#f8fafc', borderRadius: '24px 24px 0 0',
         display: 'flex', flexDirection: 'column', overflow: 'hidden',
@@ -1079,9 +1080,9 @@ const SupplierAggModal = ({ onClose, period }) => {
                 </p>
               </div>
             </div>
-            <button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-7" /><button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: 'none', cursor: 'pointer' }}>
               <X style={{ width: 16, height: 16, color: '#fff' }} />
-            </button>
+            </button></div>
           </div>
           {/* Search */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,0.15)', borderRadius: 10, padding: '7px 12px', border: '1px solid rgba(255,255,255,0.25)' }}>
@@ -1212,7 +1213,7 @@ const SupplierAggModal = ({ onClose, period }) => {
       {drill && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end' }}
           onClick={() => setDrill(null)}>
-          <div onClick={e => e.stopPropagation()} style={{
+          <div data-fs-panel="" onClick={e => e.stopPropagation()} style={{
             width: '100%', maxWidth: 480, margin: '0 auto', maxHeight: '70vh',
             background: '#fff', borderRadius: '20px 20px 0 0', overflow: 'hidden',
             display: 'flex', flexDirection: 'column',
@@ -1224,9 +1225,9 @@ const SupplierAggModal = ({ onClose, period }) => {
                   <p style={{ fontSize: 12, fontWeight: 800, color: '#0f766e', margin: '0 0 2px' }}>{drill.supplierName}</p>
                   <p style={{ fontSize: 10, color: '#64748b', margin: 0 }}>{drill.site_name} · Row #{drill.serial}</p>
                 </div>
-                <button onClick={() => setDrill(null)} style={{ padding: 6, borderRadius: 8, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }}>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="company-popup-fullscreen-2" /><button onClick={() => setDrill(null)} style={{ padding: 6, borderRadius: 8, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer' }}>
                   <X style={{ width: 14, height: 14, color: '#64748b' }} />
-                </button>
+                </button></div>
               </div>
               <div style={{ width: 32, height: 3, borderRadius: 2, background: 'rgba(0,0,0,0.1)', margin: '10px auto 0' }} />
             </div>
@@ -1287,7 +1288,7 @@ const KpiModal = ({ kpi, onClose }) => {
       display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
       padding: '0 0 0 0',
     }} onClick={onClose}>
-      <div
+      <div data-fs-panel=""
         onClick={e => e.stopPropagation()}
         style={{
           width: '100%', maxWidth: 520, maxHeight: '90vh',
@@ -1311,9 +1312,9 @@ const KpiModal = ({ kpi, onClose }) => {
               <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a', margin: '0 0 8px', lineHeight: 1.3 }}>{kpi.label}</p>
               <p style={{ fontSize: 22, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
             </div>
-            <button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="company-popup-fullscreen-8" /><button onClick={onClose} style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
               <X style={{ width: 16, height: 16, color: '#64748b' }} />
-            </button>
+            </button></div>
           </div>
           {/* Drag handle */}
           <div style={{ width: 36, height: 4, borderRadius: 2, background: 'rgba(0,0,0,0.12)', margin: '12px auto 0' }} />
@@ -1496,7 +1497,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
   return (
     <div style={{ position:'fixed',inset:0,zIndex:10001,background:'rgba(15,23,42,0.55)',backdropFilter:'blur(4px)',display:'flex',alignItems:'flex-end' }}
       onClick={onClose}>
-      <div onClick={e=>e.stopPropagation()} style={{
+      <div data-fs-panel="" onClick={e=>e.stopPropagation()} style={{
         width:'100%',maxWidth:720,margin:'0 auto',maxHeight:'90vh',
         background:'#f8fafc',borderRadius:'24px 24px 0 0',
         display:'flex',flexDirection:'column',overflow:'hidden',
@@ -1519,9 +1520,9 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                 </p>
               </div>
             </div>
-            <button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-9" /><button onClick={onClose} style={{ padding:8,borderRadius:10,background:'rgba(255,255,255,0.15)',border:'none',cursor:'pointer' }}>
               <X style={{ width:16,height:16,color:'#fff' }}/>
-            </button>
+            </button></div>
           </div>
 
           {/* Formula + Total */}
@@ -2429,7 +2430,7 @@ const CompanyReportPage = () => {
                 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
                 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
               `}</style>
-              <div role="dialog" aria-modal="true" aria-label="Current Status site summary" data-testid="current-status-modal"
+              <div data-fs-panel="" role="dialog" aria-modal="true" aria-label="Current Status site summary" data-testid="current-status-modal"
                 onClick={e => e.stopPropagation()}
                 style={{
                   width: '100%',
@@ -2469,7 +2470,7 @@ const CompanyReportPage = () => {
                         </p>
                       </div>
                     </div>
-                    <button aria-label="Close site summary" data-testid="company-modal-close"
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-1" /><button aria-label="Close site summary" data-testid="company-modal-close"
                       onClick={() => setShowSiteSummary(false)}
                       style={{
                         width: 40, height: 40, borderRadius: 10,
@@ -2479,7 +2480,7 @@ const CompanyReportPage = () => {
                       }}
                     >
                       <X style={{ width: 20, height: 20, color: '#fff' }} />
-                    </button>
+                    </button></div>
                   </div>
                   
                 </div>

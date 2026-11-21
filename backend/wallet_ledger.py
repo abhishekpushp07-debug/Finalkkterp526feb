@@ -45,6 +45,11 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
         }},
     ], maxTimeMS=10000).to_list(1)
     body = result[0]
+    page_ids = [e["id"] for e in body["entries"]]
+    if page_ids:
+        reversed_ids = set(await db.roznamcha_entries.distinct("reverses_entry_id", {**base, "reverses_entry_id": {"$in": page_ids}}))
+        for e in body["entries"]:
+            e["reversed"] = e["id"] in reversed_ids
     totals = (body["summary"] or [{"total": 0, "credit": 0, "debit": 0, "expense": 0}])[0]
     closing = money(opening + introduced + totals["credit"] - totals["debit"])
     return {"wallet": wallet, "entries": body["entries"], "total": totals["total"], "page": page,

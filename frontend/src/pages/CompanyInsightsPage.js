@@ -17,6 +17,7 @@ import {
 import { getDrilldownModal } from '../components/DrilldownRegistry';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { ExportButtons, QuickRange, exportSummaryDetail } from '../components/reports/rangeExportKit';
+import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const API = '';
 
@@ -229,7 +230,7 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
           position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(15,23,42,0.55)',
           backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
         }} />
-        <DialogPrimitive.Content data-testid="kpi-detail-modal" aria-describedby={undefined} style={{
+        <DialogPrimitive.Content data-testid="kpi-detail-modal" data-fs-panel="" aria-describedby={undefined} style={{
           position: 'fixed', left: '50%', bottom: 0, zIndex: 10000,
           transform: 'translateX(-50%)',
           width: 'min(980px, 100vw)', maxHeight: '94vh',
@@ -255,6 +256,7 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
                 <p data-testid="kpi-modal-value" style={{ fontSize: 22, fontWeight: 900, color: valColor, margin: 0, letterSpacing: '-0.02em' }}>{displayVal}</p>
               </div>
               <div style={{ marginRight: 8 }}><ExportButtons testId="kpi-modal-export" onExport={format => exportSummaryDetail(format, kpiExport(kpi, period))} /></div>
+              <FullscreenToggle testId="kpi-modal-fullscreen" style={{ marginRight: 8 }} />
               <DialogPrimitive.Close asChild>
                 <button data-testid="kpi-modal-close-x" style={{ padding: 8, borderRadius: 10, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4L12 12M12 4L4 12" stroke="#64748b" strokeWidth="1.5" strokeLinecap="round"/></svg>

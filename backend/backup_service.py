@@ -43,7 +43,7 @@ DAILY_HOUR_IST = 2
 KEEP_DAYS = 30
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 KIND_LABELS = {"daily": "Daily", "manual": "Manual", "pre_restore": "Safety before restore", "pre_reset": "Safety before reset",
-               "pre_undo": "Safety before undo", "uploaded": "From downloaded file"}
+               "pre_undo": "Safety before undo", "uploaded": "From downloaded file", "pre_wallet_link": "Safety before wallet → ledger link"}
 
 
 def module_of(collection):

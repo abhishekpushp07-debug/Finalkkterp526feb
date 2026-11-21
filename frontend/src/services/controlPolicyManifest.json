@@ -13715,5 +13715,356 @@
     "owner": "ActivitySection",
     "line": 101,
     "code": "onClick={() => setShow(true)}"
+  },
+  "components/nav/NavSearch.jsx:NavSearch:input:dceb57e7cb56": {
+    "action": "local",
+    "file": "components/nav/NavSearch.jsx",
+    "owner": "NavSearch",
+    "line": 104,
+    "code": "onChange={e => setQuery(e.target.value)}|onKeyDown={handleKey}"
+  },
+  "components/nav/NavSearch.jsx:NavSearch:button:8c408a5f06e9": {
+    "action": "local",
+    "file": "components/nav/NavSearch.jsx",
+    "owner": "NavSearch",
+    "line": 110,
+    "code": "onClick={() => { setQuery(''); inputRef.current?.focus(); }}"
+  },
+  "components/nav/NavSearch.jsx:NavSearch:button:c0fa62239d4e": {
+    "action": "local",
+    "file": "components/nav/NavSearch.jsx",
+    "owner": "NavSearch",
+    "line": 119,
+    "code": "onClick={() => open(item)}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:tick:input:cc7b4a7dad04": {
+    "action": "local",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "tick",
+    "line": 37,
+    "code": "onChange={e => setForm(f => ({ ...f, [key]: e.target.checked }))}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:QuickAdd:Input:2e146c17fcf6": {
+    "action": "local",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "QuickAdd",
+    "line": 43,
+    "code": "onChange={e => setForm(f => ({ ...f, name: e.target.value }))}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:QuickAdd:button:66c8bf31338a": {
+    "permission": "masters.expense_category.create",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "QuickAdd",
+    "line": 44,
+    "code": "onClick={save}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:QuickAdd:button:2cd3e7beb51e": {
+    "action": "local",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "QuickAdd",
+    "line": 47,
+    "code": "onClick={onCancel}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:KharchCategoryPicker:button:8e2791070782": {
+    "permission": "masters.expense_category.create",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "KharchCategoryPicker",
+    "line": 62,
+    "code": "onClick={() => setAdding(true)}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:KharchCategoryPicker:Select:53dcf694670d": {
+    "action": "local",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "KharchCategoryPicker",
+    "line": 64,
+    "code": "onValueChange={onChange}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:SpendType:button:dfa5c627fb1d": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "SpendType",
+    "line": 28,
+    "code": "onClick={() => onChange(t.key)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:SpendType:2eaf6daf88f2": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 85,
+    "code": "onChange={changeType}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:SmartPartySelector:fdfd86d45de2": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 89,
+    "code": "onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '' }))}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:Input:08b45e7c578d": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 98,
+    "code": "onChange={e => set('paid_to_name', e.target.value)}"
+  },
+  "components/wallet/WalletExpenseForm.jsx:WalletExpenseForm:KharchCategoryPicker:315ab9c75f74": {
+    "action": "local",
+    "file": "components/wallet/WalletExpenseForm.jsx",
+    "owner": "WalletExpenseForm",
+    "line": 109,
+    "code": "onChange={v => set('kharch_category_id', v)}"
+  },
+  "components/wallet/ReverseKharchDialog.jsx:ReverseKharchDialog:ReportModalBtn:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/wallet/ReverseKharchDialog.jsx",
+    "owner": "ReverseKharchDialog",
+    "line": 32,
+    "code": "onClick={onClose}"
+  },
+  "components/wallet/ReverseKharchDialog.jsx:ReverseKharchDialog:ReportModalBtn:0392f83b59fc": {
+    "action": "explicit",
+    "file": "components/wallet/ReverseKharchDialog.jsx",
+    "owner": "ReverseKharchDialog",
+    "line": 33,
+    "code": "onClick={submit}",
+    "note": "Opened only behind finance.expense.edit / finance.roznamcha.edit; server checks the same right."
+  },
+  "components/wallet/ReverseKharchDialog.jsx:ReverseKharchDialog:Input:75edc80b4b85": {
+    "action": "local",
+    "file": "components/wallet/ReverseKharchDialog.jsx",
+    "owner": "ReverseKharchDialog",
+    "line": 41,
+    "code": "onChange={e => setForm(f => ({ ...f, date: e.target.value }))}"
+  },
+  "components/wallet/ReverseKharchDialog.jsx:ReverseKharchDialog:Textarea:137118eb2c96": {
+    "action": "local",
+    "file": "components/wallet/ReverseKharchDialog.jsx",
+    "owner": "ReverseKharchDialog",
+    "line": 44,
+    "code": "onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"
+  },
+  "components/wallet/ReverseKharchDialog.jsx:ReverseButton:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/wallet/ReverseKharchDialog.jsx",
+    "owner": "ReverseButton",
+    "line": 53,
+    "code": "onClick={onClick}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:form:a2c996449184": {
+    "action": "write",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 68,
+    "code": "onSubmit={handleSubmit}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Input:84b932c6c235": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 73,
+    "code": "onChange={(e) => setFormData({ ...formData, expense_date: e.target.value })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Select:0f99c95c20e1": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 75,
+    "code": "onValueChange={(v) => setFormData({ ...formData, site_id: v })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:SmartPartySelector:0763e8be7b9b": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 80,
+    "code": "onChange={(partyId) => setFormData(prev => ({ ...prev, party_id: partyId || '', party_name: '' }))}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Select:c4a2beb771b8": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 95,
+    "code": "onValueChange={(v) => setFormData({ ...formData, category: v })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Input:624d74cd492e": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 98,
+    "code": "onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Input:5d2e36bab782": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 99,
+    "code": "onChange={(e) => setFormData({ ...formData, description: e.target.value })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Switch:2dee483119f2": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 110,
+    "code": "onCheckedChange={(v) => setFormData({ ...formData, is_cash: v, bank_account_id: v ? '' : formData.bank_account_id })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Select:ef8c58066333": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 115,
+    "code": "onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Textarea:3bcd278d8004": {
+    "action": "local",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 121,
+    "code": "onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Button:42d1804e42e1": {
+    "action": "navigate",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 125,
+    "code": "onClick={() => navigate('/expenses')}"
+  },
+  "components/expenses/LegacyExpenseForm.jsx:LegacyExpenseForm:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/expenses/LegacyExpenseForm.jsx",
+    "owner": "LegacyExpenseForm",
+    "line": 126,
+    "code": "SUBMIT"
+  },
+  "components/expenses/DailyKharchForm.jsx:WalletField:Select:53dcf694670d": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "WalletField",
+    "line": 42,
+    "code": "onValueChange={onChange}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Button:f2e327ea5238": {
+    "action": "navigate",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 74,
+    "code": "onClick={() => navigate(`/expenses/${expense.reverses_expense_id || expense.id}`)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:form:8b7df9cd4cbc": {
+    "action": "write",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 104,
+    "code": "onSubmit={submit}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:WalletField:33b3fdd0712a": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 108,
+    "code": "onChange={v => set('wallet_id', v)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Input:31aa19a838bf": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 110,
+    "code": "onChange={e => set('paid_to', e.target.value)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Select:84f504bd55c3": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 112,
+    "code": "onValueChange={v => set('site_id', v)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:KharchCategoryPicker:315ab9c75f74": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 116,
+    "code": "onChange={v => set('kharch_category_id', v)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Input:708b7477608c": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 121,
+    "code": "onChange={e => set('amount', e.target.value)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Input:ec975c2dd194": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 123,
+    "code": "onChange={e => set('expense_date', e.target.value)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Textarea:793a4442f890": {
+    "action": "local",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 126,
+    "code": "onChange={e => set('remarks', e.target.value)}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Button:7d3a9e84e888": {
+    "action": "navigate",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 132,
+    "code": "onClick={() => navigate(locked ? `/expenses/${expense.id}` : '/expenses')}"
+  },
+  "components/expenses/DailyKharchForm.jsx:DailyKharchForm:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/expenses/DailyKharchForm.jsx",
+    "owner": "DailyKharchForm",
+    "line": 133,
+    "code": "SUBMIT"
+  },
+  "pages/ExpenseFormPage.js:ExpenseFormPage:Button:806f84c3bfd3": {
+    "action": "navigate",
+    "file": "pages/ExpenseFormPage.js",
+    "owner": "ExpenseFormPage",
+    "line": 31,
+    "code": "onClick={() => navigate(id ? `/expenses/${id}` : '/expenses')}"
+  },
+  "pages/ExpenseDetailPage.js:ExpenseDetailPage:button:96d96e47a142": {
+    "action": "navigate",
+    "file": "pages/ExpenseDetailPage.js",
+    "owner": "ExpenseDetailPage",
+    "line": 95,
+    "code": "onClick={() => navigate(`/expenses/${expense.reverses_expense_id}`)}"
+  },
+  "pages/ExpenseDetailPage.js:ExpenseDetailPage:ReverseButton:f610294ab58b": {
+    "permission": "finance.expense.edit",
+    "file": "pages/ExpenseDetailPage.js",
+    "owner": "ExpenseDetailPage",
+    "line": 100,
+    "code": "onClick={() => setReversing(true)}"
+  },
+  "pages/RoznamchaExpenseReviewPage.js:ExpenseReviewPage:ReverseButton:52f4ec7b74c5": {
+    "permission": "finance.roznamcha.edit",
+    "file": "pages/RoznamchaExpenseReviewPage.js",
+    "owner": "ExpenseReviewPage",
+    "line": 173,
+    "code": "onClick={() => setReversing(e)}"
+  },
+  "pages/RoznamchaLedgerPage.js:RoznamchaLedgerPage:ReverseButton:22eac9538df0": {
+    "permission": "finance.roznamcha.edit",
+    "file": "pages/RoznamchaLedgerPage.js",
+    "owner": "RoznamchaLedgerPage",
+    "line": 201,
+    "code": "onClick={() => setReversing({ id: e.expense_id, entry_no: e.entry_no, amount: e.amount, expense_date: e.entry_date, paid_to: e.narration, category: 'Wallet Spend', wallet_name: wallet?.name })}"
+  },
+  "pages/MastersPage.js:ExpenseCategoriesTab:input:49e6249a5714": {
+    "action": "local",
+    "file": "pages/MastersPage.js",
+    "owner": "ExpenseCategoriesTab",
+    "line": 461,
+    "code": "onChange={(e) => setForm({ ...form, show_in_wallet: e.target.checked })}"
+  },
+  "pages/MastersPage.js:ExpenseCategoriesTab:input:69213e7ea1da": {
+    "action": "local",
+    "file": "pages/MastersPage.js",
+    "owner": "ExpenseCategoriesTab",
+    "line": 465,
+    "code": "onChange={(e) => setForm({ ...form, show_in_daily_kharch: e.target.checked })}"
   }
 }

@@ -9,6 +9,7 @@ import { createCancelGroup, cancelGroup } from '../services/requestManager';
 import { prefetchCommonRoutes } from '../services/routePrefetch';
 import { useActivityTracker } from '../hooks/useActivityTracker';
 import { TrackingAlert } from './tracking/TrackingAlert';
+import { NavSearch } from './nav/NavSearch';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
@@ -295,6 +296,14 @@ const Layout = () => {
     item => (!item.ownerOnly || user?.is_owner) && (!item.adminOnly || user?.is_owner || user?.is_admin) && canVisitPage(user, item.path)
   );
 
+  const visible = items => items.filter(item => canVisitPage(user, item.path));
+  const navGroups = [
+    { title: 'Menu', items: filteredMenuItems }, { title: 'Insight', items: visible(insightItems) },
+    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'P2', items: visible(p2Items) },
+    { title: 'FD & BG', items: visible(fdBgItems) }, { title: 'Settings', items: filteredSettingsItems },
+    { title: 'Work Programme', items: visible(wpNavItems) },
+  ];
+
   const isActive = (path) => {
     // Exact match for report sub-routes to avoid multiple highlights
     if (path.startsWith('/reports/')) return location.pathname === path;
@@ -451,6 +460,8 @@ const Layout = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+
+          <NavSearch groups={navGroups} onPick={() => setSidebarOpen(false)} />
 
           {/* Navigation */}
           <ScrollArea className="sidebar-nav flex-1 min-h-0 p-4">

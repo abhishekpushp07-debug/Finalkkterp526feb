@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useItemCategories } from '../components/masters/ItemIdentity';
+import axios from '../services/managedAxios';
 import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -23,8 +23,8 @@ const DATE_PRESETS = [
 ];
 
 const ExpensesPage = () => {
-  const { categories: itemCategories } = useItemCategories(true);
-  const CAT_OPTS = itemCategories.map(c => ({ value: c.name, label: c.name }));
+  const [kharchCategories, setKharchCategories] = useState([]);
+  const CAT_OPTS = kharchCategories.map(c => ({ value: c.name, label: c.name }));
   const navigate = useNavigate();
   const { sites } = useSite();
   const { hasPermission } = useAuth();
@@ -42,6 +42,7 @@ const ExpensesPage = () => {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadExpenses(); }, [filters, pagination.page]);
+  useEffect(() => { axios.get('/api/daily-kharch/options').then(r => setKharchCategories(r.data.categories || [])).catch(() => {}); }, []);
 
   const loadExpenses = async () => {
     setLoading(true);
@@ -74,8 +75,8 @@ const ExpensesPage = () => {
 
   const handleCSV = () => {
     if (!expenses.length) return;
-    const rows = [['Expense No','Date','Category','Site','Description','Mode','Amount','Status']];
-    expenses.forEach(e => rows.push([e.expense_no, e.expense_date, e.category, e.site_name, e.description, e.is_cash?'Cash':'Bank', e.amount, e.checked_status]));
+    const rows = [['Expense No','Date','Wallet','Naam','Category','Site','Remarks','Mode','Amount','Status']];
+    expenses.forEach(e => rows.push([e.expense_no, e.expense_date, e.wallet_name, e.paid_to || e.description, e.category, e.site_name, e.remarks, e.wallet_kharch ? 'Wallet' : e.is_cash ? 'Cash' : 'Bank', e.amount, e.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v||''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `expenses_${new Date().toISOString().slice(0,10)}.csv`; a.click();
@@ -88,7 +89,8 @@ const ExpensesPage = () => {
     { key: 'expense_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.expense_date)}</span> },
     { key: 'category', label: 'Category', priority: 2, render: r => <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">{r.category}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.site_name || '-'}</span> },
-    { key: 'description', label: 'Description', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.description}</span> },
+    { key: 'paid_to', label: 'Naam', priority: 2, render: r => <span className="text-slate-700 text-xs truncate max-w-[160px] block">{r.paid_to || r.description}{r.reverses_expense_id && <span className="ml-1 rounded bg-teal-100 px-1 text-[10px] font-bold text-teal-800">REVERSE</span>}{r.reversal_id && <span className="ml-1 rounded bg-red-100 px-1 text-[10px] font-bold text-red-700">REVERSED</span>}</span> },
+    { key: 'wallet_name', label: 'Wallet', priority: 3, render: r => <span className="text-slate-600 text-xs">{r.wallet_name || (r.is_cash ? 'Cash' : 'Bank')}</span> },
     { key: 'checked_status', label: 'Check', priority: 3, render: r => <span className={r.checked_status === 'unchecked' ? 'text-amber-600 text-xs' : 'text-emerald-600 text-xs'}>{r.checked_status}</span> },
     { key: 'actions', label: '', priority: 1, render: r => (
       <div className="flex gap-1">
@@ -123,7 +125,7 @@ const ExpensesPage = () => {
             {hasPermission('expense_create') && (
               <button onClick={() => navigate('/expenses/new')} data-testid="new-expense-btn"
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#ca8a04,#b45309)', border: 'none', boxShadow: '0 4px 12px rgba(202,138,4,0.3)' }}>
-                <Plus style={{ width: 13, height: 13 }} />New Expense
+                <Plus style={{ width: 13, height: 13 }} />Nayi Daily Kharch
               </button>
             )}
           </div>

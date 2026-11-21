@@ -6,6 +6,7 @@ import { downloadFile, errorMessage } from '../../services/fileDownload';
 import { formatReportMoney as money } from '../../services/reportMoney';
 import { ScopedControl } from '../access/ScopedControl';
 import { fmtWhen } from '../backups/backupFormat';
+import { FullscreenToggle } from '../ui/fullscreen-toggle';
 
 const GROUPS = [
   ['cost', 'Cost side', 'text-rose-700'], ['transfer', 'Site transfers', 'text-sky-700'],
@@ -56,7 +57,7 @@ const Head = ({ trace, siteName, onClose }) => (
         <p className="mt-1 truncate text-lg font-black" data-testid="site-trace-title">{trace?.site.name || siteName}</p>
         {trace && <p className="text-xs text-teal-50">{trace.period.from} → {trace.period.to} · every number next to the entries behind it</p>}
       </div>
-      <button type="button" onClick={onClose} aria-label="Close trace" data-testid="site-trace-close-btn" className="rounded-xl bg-white/15 p-2 hover:bg-white/25"><X className="h-5 w-5" /></button>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="site-trace-fullscreen-1" /><button type="button" onClick={onClose} aria-label="Close trace" data-testid="site-trace-close-btn" className="rounded-xl bg-white/15 p-2 hover:bg-white/25"><X className="h-5 w-5" /></button></div>
     </div>
     {trace && <div className="mt-3 flex flex-wrap items-center gap-2">
       <span className="rounded-lg bg-white/15 px-3 py-1.5 text-sm font-black" data-testid="site-trace-status">Status {money(trace.status_value)}</span>
@@ -84,7 +85,7 @@ export const SiteCardTracePanel = ({ siteId, siteName, period, onClose, onDrill 
   };
   return (
     <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-slate-900/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose} data-testid="site-card-trace-overlay">
-      <div role="dialog" aria-modal="true" aria-label="Site trace" onClick={e => e.stopPropagation()} data-testid="site-card-trace-panel"
+      <div data-fs-panel="" role="dialog" aria-modal="true" aria-label="Site trace" onClick={e => e.stopPropagation()} data-testid="site-card-trace-panel"
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-3xl bg-slate-50 shadow-2xl sm:rounded-3xl">
         <Head trace={trace} siteName={siteName} onClose={onClose} />
         <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">

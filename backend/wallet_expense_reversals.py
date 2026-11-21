@@ -37,12 +37,15 @@ async def reverse_cash_expense(source, request, user):
         "remarks": request.reason, "checked_status": "unchecked", "created_by": user["id"],
         "created_by_name": user["name"], "created_at": now, "updated_at": now}
     for row in (credit, reversal):
-        for field in ("_id", "checked_at", "checked_by", "opened_by", "first_opened_at", "reversal_id", "attachment"):
+        for field in ("_id", "checked_at", "checked_by", "opened_by", "first_opened_at", "reversal_id", "attachment", "wallet_payment_id",
+                      "updated_by", "reversal_date", "page_session_id", "open_count"):
             row.pop(field, None)
     # /api/source-actions runs inside the existing atomic financial command boundary.
     await db.roznamcha_entries.insert_one(dict(credit))
     await db.roznamcha_expenses.insert_one(dict(reversal))
     await db.roznamcha_expenses.update_one({"company_id": cid, "id": source["id"]}, {"$set": {"reversal_id": rid, "reversal_date": when}})
+    from wallet_payments import mirror_reversal
+    await mirror_reversal(cid, source, reversal, credit, actor=user)
     current = await balance_of(wallet, cid)
     await db.roznamcha_wallets.update_one({"company_id": cid, "id": wallet["id"]}, {"$set": {"current_balance": current, "updated_at": now}})
     from materialization import rebuild_day

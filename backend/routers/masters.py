@@ -58,6 +58,8 @@ class ExpenseCategoryRequest(BaseModel):
     is_reimbursable: bool = False
     requires_approval: bool = False
     gl_code: Optional[str] = None
+    show_in_wallet: bool = True
+    show_in_daily_kharch: bool = True
 
 class VehicleRequest(BaseModel):
     vehicle_no: str
@@ -422,12 +424,10 @@ async def delete_site_party_mapping(mapping_id: str, user: dict = Depends(requir
 # ==================== Expense Category Routes ====================
 
 @router.get("/expense-categories")
-async def get_expense_categories(tree: bool = False, user: dict = Depends(get_current_user)):
-    """Get expense categories. FIX C016: Support hierarchy tree building."""
-    categories = await db.expense_categories.find(
-        {"company_id": user["company_id"], "status": "active"},
-        {"_id": 0}
-    ).to_list(500)
+async def get_expense_categories(tree: bool = False, include_inactive: bool = False, user: dict = Depends(get_current_user)):
+    """Kharch Category master: the six defaults are always there; FIX C016 hierarchy tree kept."""
+    from daily_kharch import list_categories
+    categories = await list_categories(user["company_id"], include_inactive=include_inactive)
     if tree:
         cat_map = {c["id"]: {**c, "children": []} for c in categories}
         roots = []
@@ -442,41 +442,52 @@ async def get_expense_categories(tree: bool = False, user: dict = Depends(get_cu
 
 @router.post("/expense-categories")
 async def create_expense_category(request: ExpenseCategoryRequest, user: dict = Depends(require_permission("master_item"))):
-    """Create expense category"""
+    """Create expense category (one name once per company)"""
+    from daily_kharch import assert_unique
+    key = await assert_unique(user["company_id"], request.name)
+    if not (request.show_in_wallet or request.show_in_daily_kharch):
+        raise HTTPException(400, "Category kam se kam ek jagah dikhni chahiye: Wallet Spend ya Daily Kharch")
     category = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
-        "name": request.name,
+        "name": " ".join(request.name.split()),
+        "name_key": key,
         "code": request.code,
         "parent_id": request.parent_id,
         "is_reimbursable": request.is_reimbursable,
         "requires_approval": request.requires_approval,
         "gl_code": request.gl_code,
+        "show_in_wallet": request.show_in_wallet,
+        "show_in_daily_kharch": request.show_in_daily_kharch,
         "status": "active",
         "created_by": user["id"],
         "created_at": datetime.now(timezone.utc).isoformat(),
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
     await db.expense_categories.insert_one(category)
+    await create_audit_log(user["company_id"], "expense_category", category["id"], "create", user["id"], user.get("name", ""),
+                           after_data={k: v for k, v in category.items() if k != "_id"})
     return {"message": "Category created", "category": {k: v for k, v in category.items() if k != "_id"}}
 
 @router.put("/expense-categories/{category_id}")
 async def update_expense_category(category_id: str, request: ExpenseCategoryRequest, user: dict = Depends(require_permission("master_item"))):
-    """Update expense category"""
-    result = await db.expense_categories.update_one(
-        {"id": category_id, "company_id": user["company_id"]},
-        {"$set": {
-            "name": request.name,
-            "code": request.code,
-            "parent_id": request.parent_id,
-            "is_reimbursable": request.is_reimbursable,
-            "requires_approval": request.requires_approval,
-            "gl_code": request.gl_code,
-            "updated_at": datetime.now(timezone.utc).isoformat()
-        }}
-    )
-    if result.modified_count == 0:
+    """Update expense category; old entries keep the name they were saved with."""
+    from daily_kharch import assert_unique
+    before = await db.expense_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not before:
         raise HTTPException(status_code=404, detail="Category not found")
+    key = await assert_unique(user["company_id"], request.name, exclude_id=category_id)
+    if before.get("individual_only"):
+        request.show_in_wallet, request.show_in_daily_kharch = True, False  # Payment stays only for Individual wallet spends
+    if not (request.show_in_wallet or request.show_in_daily_kharch):
+        raise HTTPException(400, "Category kam se kam ek jagah dikhni chahiye: Wallet Spend ya Daily Kharch")
+    change = {"name": " ".join(request.name.split()), "name_key": key, "code": request.code, "parent_id": request.parent_id,
+              "is_reimbursable": request.is_reimbursable, "requires_approval": request.requires_approval, "gl_code": request.gl_code,
+              "show_in_wallet": request.show_in_wallet, "show_in_daily_kharch": request.show_in_daily_kharch,
+              "updated_at": datetime.now(timezone.utc).isoformat()}
+    await db.expense_categories.update_one({"id": category_id, "company_id": user["company_id"]}, {"$set": change})
+    await create_audit_log(user["company_id"], "expense_category", category_id, "update", user["id"], user.get("name", ""),
+                           before_data=before, after_data={**before, **change})
     return {"message": "Category updated"}
 
 # ==================== Vehicle Routes ====================
@@ -744,6 +755,8 @@ async def toggle_expense_category_status(category_id: str, user: dict = Depends(
     if not cat: raise HTTPException(404, "Expense category not found")
     new_status = "inactive" if cat.get("status") == "active" else "active"
     await db.expense_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(user["company_id"], "expense_category", category_id, "status", user["id"], user.get("name", ""),
+                           before_data={"status": cat.get("status")}, after_data={"status": new_status})
     return {"message": f"Expense category status changed to {new_status}", "status": new_status}
 
 # ==================== Cost Center Routes ====================

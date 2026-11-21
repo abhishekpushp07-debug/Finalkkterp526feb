@@ -358,62 +358,62 @@ const ItemCategoriesTab = ({ hasPermission, goTab }) => {
   );
 };
 
-// Expense Categories Tab
+// Kharch Categories Tab: one list for Wallet Spend and Daily Kharch (owner rule); Payment only for Individual wallet spends.
+const blankKharch = () => ({ name: '', code: '', gl_code: '', is_reimbursable: false, requires_approval: false, show_in_wallet: true, show_in_daily_kharch: true });
+const KharchTick = ({ on, testId }) => <span data-testid={testId} className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${on ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'}`}>{on ? 'Haan' : 'Nahi'}</span>;
+
 const ExpenseCategoriesTab = ({ hasPermission }) => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editItem, setEditItem] = useState(null);
-  const [form, setForm] = useState({ name: '', code: '', gl_code: '', is_reimbursable: false, requires_approval: false });
+  const [form, setForm] = useState(blankKharch());
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
     try {
       const res = await mastersAPI.getExpenseCategories();
-      setCategories(res.data.categories || []);
-    } catch { toast.error('Failed to load categories'); }
+      const rows = res.data.categories || [];
+      setCategories(rows.slice().sort((a, b) => Number(Boolean(b.individual_only)) - Number(Boolean(a.individual_only)) || Number(Boolean(b.kharch_default)) - Number(Boolean(a.kharch_default)) || a.name.localeCompare(b.name)));
+    } catch { toast.error('Kharch categories load nahi hui'); }
     finally { setLoading(false); }
   }, []);
 
   useEffect(() => { loadCategories(); }, [loadCategories]);
 
-  const openCreate = () => {
-    setEditItem(null);
-    setForm({ name: '', code: '', gl_code: '', is_reimbursable: false, requires_approval: false });
-    setDialogOpen(true);
-  };
-
+  const openCreate = () => { setEditItem(null); setForm(blankKharch()); setDialogOpen(true); };
   const openEdit = (item) => {
     setEditItem(item);
-    setForm({ name: item.name, code: item.code || '', gl_code: item.gl_code || '', is_reimbursable: item.is_reimbursable || false, requires_approval: item.requires_approval || false });
+    setForm({ name: item.name, code: item.code || '', gl_code: item.gl_code || '', is_reimbursable: item.is_reimbursable || false, requires_approval: item.requires_approval || false,
+      show_in_wallet: item.show_in_wallet !== false, show_in_daily_kharch: item.show_in_daily_kharch !== false });
     setDialogOpen(true);
   };
 
   const handleSave = async () => {
-    if (!form.name) { toast.error('Name is required'); return; }
+    if (!form.name.trim()) { toast.error('Category ka naam likhiye'); return; }
+    if (!form.show_in_wallet && !form.show_in_daily_kharch) { toast.error('Kam se kam ek jagah tick kijiye: Wallet Spend ya Daily Kharch'); return; }
     setSaving(true);
     try {
-      if (editItem) {
-        await mastersAPI.updateExpenseCategory(editItem.id, form);
-        toast.success('Category updated');
-      } else {
-        await mastersAPI.createExpenseCategory(form);
-        toast.success('Category created');
-      }
+      if (editItem) { await mastersAPI.updateExpenseCategory(editItem.id, form); toast.success('Category badal gayi'); }
+      else { await mastersAPI.createExpenseCategory(form); toast.success('Category jud gayi'); }
       setDialogOpen(false);
       loadCategories();
-    } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
+    } catch (e) { toast.error(e.response?.data?.detail || 'Save nahi hua'); }
     finally { setSaving(false); }
   };
+  const fixed = Boolean(editItem?.individual_only);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-slate-500">{categories.length} expense categories</p>
+    <div className="space-y-4" data-testid="kharch-categories-tab">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-slate-700">{categories.length} Kharch Categories</p>
+          <p className="text-xs text-slate-500">Ek hi list: Wallet Spend aur Daily Kharch dono yahin se. "Payment" sirf Individual (party ko diya) wallet kharch me aata hai.</p>
+        </div>
         {hasPermission('masters.expense_category.create') && (
           <Button onClick={openCreate} size="sm" className="btn-glossy-primary" data-testid="new-expense-category-btn">
-            <Plus className="w-4 h-4 mr-1" />Add Category
+            <Plus className="w-4 h-4 mr-1" />Nayi Category
           </Button>
         )}
       </div>
@@ -422,19 +422,24 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
         <div className="flex items-center justify-center h-48"><Loader2 className="w-8 h-8 animate-spin text-sky-500" /></div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full table-glossy">
-            <thead><tr><th>Code</th><th>Name</th><th>GL Code</th><th>Flags</th><th>Actions</th></tr></thead>
+          <table className="w-full table-glossy" data-testid="kharch-categories-table">
+            <thead><tr><th>Naam</th><th>Wallet Spend me dikhe</th><th>Daily Kharch me dikhe</th><th>Code</th><th>Flags</th><th>Actions</th></tr></thead>
             <tbody>
               {categories.map(cat => (
-                <tr key={cat.id}>
-                  <td className="font-medium text-slate-500">{cat.code || '-'}</td>
-                  <td className="font-medium text-slate-800">{cat.name}</td>
-                  <td className="text-sm text-slate-500">{cat.gl_code || '-'}</td>
+                <tr key={cat.id} data-testid={`kharch-category-row-${cat.id}`}>
+                  <td className="font-medium text-slate-800">
+                    {cat.name}
+                    {cat.kharch_default && <span className="ml-2 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">DEFAULT</span>}
+                    {cat.individual_only && <span className="ml-1 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700" data-testid={`kharch-individual-only-${cat.id}`}>SIRF INDIVIDUAL</span>}
+                  </td>
+                  <td><KharchTick on={cat.show_in_wallet !== false} testId={`kharch-wallet-flag-${cat.id}`} /></td>
+                  <td><KharchTick on={cat.show_in_daily_kharch !== false} testId={`kharch-daily-flag-${cat.id}`} /></td>
+                  <td className="text-sm text-slate-500">{cat.code || '-'}</td>
                   <td>
                     {cat.is_reimbursable && <span className="px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs mr-1">Reimb.</span>}
                     {cat.requires_approval && <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-700 text-xs">Approval</span>}
                   </td>
-                  <td>{hasPermission('masters.expense_category.edit') && <Button data-access-action="edit" data-testid={`edit-expense-category-${cat.id}`} aria-label="Edit expense category" size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}</td>
+                  <td>{hasPermission('masters.expense_category.edit') && <Button data-access-action="edit" data-testid={`edit-expense-category-${cat.id}`} aria-label="Edit kharch category" size="sm" variant="ghost" onClick={() => openEdit(cat)}><Edit className="w-4 h-4" /></Button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -442,14 +447,25 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
         </div>
       )}
 
-      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title="Expense Category" palette={PALETTE[0]} size="md" testId="masters-dialog">
-          <DialogHeader><DialogTitle>{editItem ? 'Edit Expense Category' : 'New Expense Category'}</DialogTitle></DialogHeader>
+      <ReportModal open={dialogOpen} onClose={() => setDialogOpen(false)} title={editItem ? 'Kharch Category badliye' : 'Nayi Kharch Category'} palette={PALETTE[0]} size="md" testId="masters-dialog">
           {editItem && <GlobalHistoryButton module="expense_categories" recordId={editItem.id} testId="expense-category-history" />}
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="col-span-2 space-y-2"><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Fuel & Diesel" /></div>
+              <div className="col-span-2 space-y-2"><Label>Naam *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Jaise: Diesel, Mess" data-testid="kharch-category-name" /></div>
               <div className="space-y-2"><Label>Code</Label><Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} placeholder="FUEL" /></div>
               <div className="space-y-2"><Label>GL Code</Label><Input value={form.gl_code} onChange={(e) => setForm({ ...form, gl_code: e.target.value })} placeholder="5001" /></div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2" data-testid="kharch-category-scope">
+              <p className="text-xs font-semibold text-slate-600">Kahan dikhe?</p>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={form.show_in_wallet} disabled={fixed} onChange={(e) => setForm({ ...form, show_in_wallet: e.target.checked })} className="rounded" data-testid="kharch-category-show-wallet" />
+                <span className="text-sm">Wallet Spend me dikhe</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={form.show_in_daily_kharch} disabled={fixed} onChange={(e) => setForm({ ...form, show_in_daily_kharch: e.target.checked })} className="rounded" data-testid="kharch-category-show-daily" />
+                <span className="text-sm">Daily Kharch me dikhe</span>
+              </label>
+              {fixed && <p className="text-[11px] text-indigo-700" data-testid="kharch-category-fixed-note">Payment sirf Individual (party ko diya) wallet kharch ke liye hai; isliye yeh tick badle nahi jaate.</p>}
             </div>
             <div className="flex gap-4">
               <label className="flex items-center gap-2 cursor-pointer">
@@ -464,7 +480,7 @@ const ExpenseCategoriesTab = ({ hasPermission }) => {
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary">
+            <Button onClick={handleSave} disabled={saving} className="btn-glossy-primary" data-testid="kharch-category-save">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Save className="w-4 h-4 mr-2" />{editItem ? 'Update' : 'Create'}</>}
             </Button>
           </div>
@@ -879,7 +895,7 @@ const MastersPage = () => {
   const [retired, setRetired] = useState(0);
   const isOwner = Boolean(user?.is_owner || user?.is_super_admin);
   useEffect(() => { if (isOwner) axios.get(`${API}/retired-mappings`).then(res => setRetired(res.data.total || 0)).catch(() => {}); }, [isOwner]);
-  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['expense-categories','expense_category','Expense Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
+  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['expense-categories','expense_category','Kharch Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
   const allowedTabs = tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`));
   const visibleTab = allowedTabs.some(([value]) => value === activeTab) ? activeTab : allowedTabs[0]?.[0];
 

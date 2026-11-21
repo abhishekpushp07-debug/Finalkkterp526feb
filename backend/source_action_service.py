@@ -7,17 +7,22 @@ from source_corrections import recheck_update, dated
 from deposit_positions import deposit_position, lien_total
 
 
-def can_edit(user, resource):
+def can_edit(user, resource, module=None):
+    """Owner rule: corrections and reversals only by the owner or a user with the Edit right."""
     return bool(user.get("is_owner") or user.get("is_super_admin") or f"{resource}.edit" in user.get("permission_keys", []))
 
 
 async def action_options(user, module, source, resource, deleted=False):
-    if deleted or not can_edit(user, resource):
+    if deleted or not can_edit(user, resource, module):
         return []
     scope = {"company_id": user["company_id"]}
     def option(key, title, **more):
         return {"key": key, "title": title, "permission": f"{resource}.edit", **more}
     options = []
+    if module == "expenses":
+        from daily_kharch import wallet_kharch_options
+        if wallet_kharch_options(source):
+            options.append(option("reverse_kharch", "Reverse Daily Kharch and return cash to wallet"))
     if module == "roznamcha_expenses" and source.get("amount", 0) > 0 and not source.get("reverses_expense_id"):
         existing = await db.roznamcha_expenses.find_one({**scope, "reverses_expense_id": source["id"]}, {"_id": 0, "id": 1})
         if not existing:
@@ -87,7 +92,7 @@ async def action_options(user, module, source, resource, deleted=False):
 
 async def perform_correction(module, record_id, req, user):
     source, resource, _ = await authorized_record(user, module, record_id)
-    if not can_edit(user, resource):
+    if not can_edit(user, resource, module):
         raise HTTPException(403, "Source edit permission required")
     # Authorization failures are not business-state conflicts. Evaluate every
     # affected source's authority before filtering available correction choices.
@@ -125,6 +130,9 @@ async def perform_correction(module, record_id, req, user):
     if module == "roznamcha_expenses":
         from wallet_expense_reversals import reverse_cash_expense
         return await reverse_cash_expense(source, req, user)
+    if module == "expenses":
+        from daily_kharch import reverse_daily_kharch
+        return await reverse_daily_kharch(source, req, user)
     if module == "loans_v2":
         from loan_commands import reverse_drawdown
         return await reverse_drawdown(source, req, user)

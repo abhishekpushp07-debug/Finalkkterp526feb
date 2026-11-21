@@ -145,13 +145,17 @@ class ExpenseRequest(NonNegativeAmounts):
     equipment_id: Optional[str] = None
     expense_date: str
     site_id: str
-    category: str
-    description: str
+    category: str = ""
+    description: str = ""
     party_id: Optional[str] = None
     bank_account_id: Optional[str] = None
     is_cash: bool = True
     amount: float = Field(gt=0, allow_inf_nan=False)
     remarks: Optional[str] = None
+    # Daily Kharch (owner rule 2026-11-22): paid only from a staff / site wallet, naam typed, category from the Kharch master.
+    wallet_id: Optional[str] = None
+    paid_to: Optional[str] = None
+    kharch_category_id: Optional[str] = None
 
 class OpenEntryRequest(BaseModel):
     page_session_id: Optional[str] = None
@@ -845,33 +849,18 @@ async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = 
 async def create_expense(request: ExpenseRequest, user: dict = Depends(require_permission("expense_create"))):
     assert_site_access(user, request.site_id)
     from equipment_sources import equipment_charge_fields
+    from daily_kharch import wallet_kharch_fields
     equipment_fields = await equipment_charge_fields(request, user)
     # FIX E013: Validate expense amount > 0
     if request.amount <= 0:
         raise HTTPException(400, "Expense amount must be greater than 0")
-    if not request.is_cash and not request.bank_account_id:
-        raise HTTPException(400, "Bank account is required for non-cash expense")
-    # FIX D007: Validate expense category (flag-gated)
-    if flag_enabled("FF_VALIDATE_TXN_TYPES_V1") and request.category:
-        cat_exists = await db.expense_categories.find_one(
-            {"company_id": user["company_id"], "name": request.category}, {"_id": 0, "id": 1})
-        if not cat_exists:
-            pass  # Soft validation: log but don't block (some categories are free-text)
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     guard_site_active(site)
-    # FIX D057: Validate bank account exists
-    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.bank_account_id:
-        bank = await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
-        if not bank:
-            raise HTTPException(400, f"Invalid bank_account_id: '{request.bank_account_id}'")
-    # FIX D053: Validate party_id if provided
-    if flag_enabled("FF_VALIDATE_MASTER_FK_V1") and request.party_id:
-        party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "id": 1})
-        if not party:
-            raise HTTPException(400, f"Invalid party_id: '{request.party_id}'")
+    kharch = await wallet_kharch_fields(user, request)
     expense_no = await get_next_number(user["company_id"], "expense", "EXP")
-    expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "category": request.category, "description": request.description, "party_id": request.party_id, "bank_account_id": request.bank_account_id, "is_cash": request.is_cash, "amount": request.amount, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    now = datetime.now(timezone.utc).isoformat()
+    expense = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "expense_no": expense_no, "expense_date": request.expense_date, "site_id": request.site_id, "project_id": site["project_id"], "amount": request.amount, "attachments": [], "checked_status": "unchecked", "created_by": user["id"], "created_by_name": user.get("name", ""), "created_at": now, "updated_at": now, **kharch}
     expense.update(equipment_fields)
     from factory_cash import prepare_cash, commit_cash
     cash_leg = await prepare_cash(user, expense, "expenses")
@@ -879,7 +868,7 @@ async def create_expense(request: ExpenseRequest, user: dict = Depends(require_p
     await commit_cash(user, cash_leg)
     await create_audit_log(user["company_id"], "expense", expense["id"], "create", user["id"], user["name"], after_data=expense)
     await on_expense_create(user["company_id"], expense["site_id"], expense["expense_date"], expense.get("amount",0))
-    return {"message": "Expense created", "expense": serialize_doc(expense)}
+    return {"message": "Daily Kharch saved", "expense": serialize_doc(expense)}
 
 @router.get("/expenses/{expense_id}")
 async def get_expense(expense_id: str, user: dict = Depends(require_permission("expense_view"))):
@@ -906,6 +895,22 @@ async def update_expense(expense_id: str, request: ExpenseRequest, user: dict = 
     from source_corrections import recheck_update
     if before.get("equipment_id") and not request.equipment_id:
         raise HTTPException(409, "A linked equipment charge cannot silently lose its source reference")
+    if before.get("wallet_kharch") or before.get("reverses_expense_id"):
+        from daily_kharch import kharch_edit
+        site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
+        if not site: raise HTTPException(status_code=404, detail="Site not found")
+        guard_site_active(site)
+        update_data = {**await kharch_edit(user, before, request), **await equipment_charge_fields(request, user, previous=before),
+                       "site_id": request.site_id, "project_id": site["project_id"], "updated_by": user["id"], "checked_status": "unchecked"}
+        await db.expenses.update_one({"id": expense_id, "company_id": user["company_id"]}, recheck_update(update_data))
+        if request.site_id != before.get("site_id") and before.get("cash_wallet_entry_id"):
+            await db.roznamcha_entries.update_one({"company_id": user["company_id"], "id": before["cash_wallet_entry_id"]},
+                                                  {"$set": {"source_site_id": request.site_id, "updated_at": datetime.now(timezone.utc).isoformat()}})
+        await on_source_change(user["company_id"], "expenses", before, {**before, **update_data})
+        await create_audit_log(user["company_id"], "expense", expense_id, "update", user["id"], user["name"], before, {**before, **update_data})
+        return {"message": "Daily Kharch updated"}
+    if not request.category.strip() or not request.description.strip():
+        raise HTTPException(400, "Category aur description zaroori hain")
     if not request.is_cash and not request.bank_account_id:
         raise HTTPException(400, "Bank account is required for non-cash expense")
     equipment_fields = await equipment_charge_fields(request, user, previous=before)
@@ -1032,7 +1037,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
         entries = [e for e in entries if not (e.get("_module") == "challans" and e.get("id") in bill_source_challans)]
 
     await attach_bill_refs(company_id, [e for e in entries if e.get("_module") == "bills"])
-    labels = {"challans": "Challan", "bills": "Bill", "payments": "Payment", "expenses": "Other expense", "govt_receipts": "Govt receipt",
+    labels = {"challans": "Challan", "bills": "Bill", "payments": "Payment", "expenses": "Daily Kharch", "govt_receipts": "Govt receipt",
               "staff_advances": "Staff advance", "salary_slips": "Salary slip"}
     for e in entries:
         e["_label"] = labels.get(e["_module"], e["_module"])
@@ -1144,6 +1149,8 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     valid_statuses = {"checked", "rejected", "flagged"}
     if request.checked_status not in valid_statuses:
         raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+    from maker_checker import assert_not_maker
+    assert_not_maker(user, entry)
 
     # For flagged: skip timer + checkbox enforcement (operator just wants to tag)
     if request.checked_status == "flagged":
@@ -1218,6 +1225,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         "checked_by": user["id"], "checked_at": now.isoformat(),
         "checker_comment": request.comment
     }})
+    if module == "payments" and entry.get("source_module") == "wallet_spend":
+        from wallet_payments import sync_check
+        await sync_check(user["company_id"], payment=entry, fields={"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": now.isoformat()})
 
     # Audit log: successful verification
     await db.verification_audit.insert_one({

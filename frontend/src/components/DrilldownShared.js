@@ -6,6 +6,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { X, Loader2, ChevronDown, ChevronUp, Search, Download } from 'lucide-react';
 import { QuickRange, exportSummaryDetail, todayText } from './reports/rangeExportKit';
 import { DRILL_CSS, ddGrid, ddMinWidth } from './reports/drillStyles';
+import { FullscreenToggle } from './ui/fullscreen-toggle';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -107,7 +108,7 @@ export const ModalShell = ({ onClose, children, testId = 'drilldown-modal', afte
   return (
     <div data-testid="drilldown-overlay" style={OVERLAY} onClick={onClose}>
       <style>{DRILL_CSS}</style>
-      <div data-testid={testId} className="dd-sheet" onClick={e => e.stopPropagation()}>
+      <div data-testid={testId} className="dd-sheet" data-fs-panel="" onClick={e => e.stopPropagation()}>
         {children}
       </div>
       {after}
@@ -126,9 +127,12 @@ export const ModalHeader = ({ icon, title, subtitle, gradient, onClose, children
           <p data-testid={subtitleTestId} style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', margin: '3px 0 0' }}>{subtitle}</p>
         </div>
       </div>
-      <button onClick={onClose} data-testid={closeTestId} aria-label="Close" style={{ padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
-        <X style={{ width: 18, height: 18, color: '#fff' }} />
-      </button>
+      <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+        <FullscreenToggle tone="light" testId={`${closeTestId}-fullscreen`} />
+        <button onClick={onClose} data-testid={closeTestId} aria-label="Close" style={{ padding: 10, borderRadius: 12, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', flexShrink: 0 }}>
+          <X style={{ width: 18, height: 18, color: '#fff' }} />
+        </button>
+      </div>
     </div>
     {children}
   </div>
@@ -301,10 +305,10 @@ export const DrillPanel = ({ row, columns, gradient, onClose }) => {
   if (!row) return null;
   return (
     <div data-testid="drill-panel-overlay" style={{ ...OVERLAY, zIndex: 10001, background: 'rgba(15,23,42,0.6)' }} onClick={onClose}>
-      <div className="dd-panel" data-testid="drill-panel" onClick={e => e.stopPropagation()}>
+      <div className="dd-panel" data-fs-panel="" data-testid="drill-panel" onClick={e => e.stopPropagation()}>
         <div style={{ padding: '16px 20px 14px', background: `linear-gradient(135deg,${gradient[0]},${gradient[1]})`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <p style={{ fontSize: 16, fontWeight: 900, color: '#fff', margin: 0 }}>Row Detail</p>
-          <button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X style={{ width: 16, height: 16, color: '#fff' }} /></button>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="drill-panel-fullscreen" /><button onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(255,255,255,0.18)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><X style={{ width: 16, height: 16, color: '#fff' }} /></button></div>
         </div>
         <div style={{ overflowY: 'auto', padding: 16 }}>
           {columns.map((col, i) => {

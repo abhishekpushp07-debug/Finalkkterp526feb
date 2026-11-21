@@ -1,46 +1,73 @@
-import React, { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Loader2, User, Tag } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../../services/managedAxios';
-import { useAuth } from '../../context/AuthContext';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../PreSubmitAttachments';
 import { SmartPartySelector } from '../SmartSelectors';
-import { usePartyIdentity, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../masters/ItemIdentity';
-import { useEntryCategories } from '../masters/EntryOrder';
+import { entryDraft } from '../masters/ItemIdentity';
+import { KharchCategoryPicker, orderCategories, useWalletKharchCategories } from './KharchCategoryPicker';
 
 const today = () => new Date().toISOString().slice(0, 10);
-const blank = () => ({ amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', party_type: '', category: '', remarks: '', bill_ref: '', challan_ref: '' });
+const blank = () => ({ spend_type: 'individual', amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', paid_to_name: '',
+  kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '' });
 const label = 'text-xs text-slate-500 block mb-1';
 export const walletExpenseDraftKey = walletId => `wallet-expense:${walletId}`;
+const TYPES = [
+  { key: 'individual', title: 'Individual', note: 'Party ko diya · Payment banega', icon: User },
+  { key: 'category', title: 'Category', note: 'Kharch · naam likhiye', icon: Tag },
+];
 
-// Cash spent from a wallet: paid to a party of the Parties master, under one of that party's categories.
+const SpendType = ({ value, onChange }) => (
+  <div>
+    <label className={label}>Kharch ka type *</label>
+    <div className="grid grid-cols-2 gap-2" role="radiogroup" data-testid="spend-type">
+      {TYPES.map(t => (
+        <button key={t.key} type="button" role="radio" aria-checked={value === t.key} onClick={() => onChange(t.key)} data-testid={`spend-type-${t.key}`}
+          className={`flex items-start gap-2 rounded-xl border px-3 py-2.5 text-left transition-[border-color,background-color,box-shadow] duration-150 ${value === t.key ? 'border-red-400 bg-red-50 shadow-sm ring-1 ring-red-200' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
+          <t.icon className={`mt-0.5 h-4 w-4 shrink-0 ${value === t.key ? 'text-red-600' : 'text-slate-400'}`} />
+          <span className="min-w-0"><span className="block text-sm font-semibold text-slate-800">{t.title}</span><span className="block text-[11px] text-slate-500">{t.note}</span></span>
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
+// Cash spent from a wallet: Individual = a party of the Parties master (a real Payment in its ledger), Category = a Kharch Category.
 export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
-  const { hasPermission } = useAuth();
-  const [form, setForm] = useState(() => entryDraft(walletExpenseDraftKey(walletId)) || blank());
+  const [form, setForm] = useState(() => ({ ...blank(), ...(entryDraft(walletExpenseDraftKey(walletId)) || {}) }));
   const [photos, setPhotos] = useState([]);
   const [saving, setSaving] = useState(false);
-  const identity = usePartyIdentity(form.party_id);
-  const jodo = useCategoryJodo({ formKey: walletExpenseDraftKey(walletId), label: 'Wallet kharcha', partyId: form.party_id, draft: form, photos: photos.length });
-  const blocked = Boolean(form.party_id) && !identity.loading && !identity.categories.length;
-  // Party first or category first: the form is open from the start; a party without categories still stops it.
-  const ready = !blocked;
-  const checking = Boolean(form.party_id) && identity.loading;
-  const { options: categoryOptions, filterCategories } = useEntryCategories({ partyId: form.party_id, identity, chosenName: form.category });
+  const kharch = useWalletKharchCategories();
+  const individual = form.spend_type === 'individual';
+  const options = orderCategories(kharch.categories, individual);
+  const paymentId = kharch.categories.find(c => c.individual_only)?.id || '';
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
+
+  // Owner rule: Payment is the first and pre-selected category for an Individual spend.
+  useEffect(() => {
+    if (individual && !form.kharch_category_id && paymentId) set('kharch_category_id', paymentId);
+  }, [individual, paymentId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const changeType = type => setForm(f => ({ ...f, spend_type: type, kharch_category_id: type === 'individual' ? paymentId : '',
+    party_id: type === 'individual' ? f.party_id : '', party_name: type === 'individual' ? f.party_name : '' }));
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.party_id) { toast.error('Party chuniye'); return; }
-    if (!form.amount || !form.site_id || !form.category) { toast.error('Fill all required fields'); return; }
+    if (individual && !form.party_id) { toast.error('Party chuniye'); return; }
+    if (!individual && !form.paid_to_name.trim()) { toast.error('Naam likhiye: kisko diya / kis cheez par kharch hua'); return; }
+    if (!individual && !form.kharch_category_id) { toast.error('Kharch category chuniye'); return; }
+    if (!individual && !form.remarks.trim()) { toast.error('Remarks likhiye: kya aur kyun'); return; }
+    if (!form.amount || Number(form.amount) <= 0 || !form.site_id) { toast.error('Site aur rakam bhariye'); return; }
     setSaving(true);
     try {
       const res = await axios.post('/api/roznamcha/expense', {
-        wallet_id: walletId, amount: parseFloat(form.amount), entry_date: form.entry_date, site_id: form.site_id,
-        paid_to_name: form.party_name, linked_party_id: form.party_id, linked_party_type: form.party_type,
-        category: form.category, payment_mode: 'cash', remarks: form.remarks, bill_ref: form.bill_ref, challan_ref: form.challan_ref,
+        wallet_id: walletId, amount: parseFloat(form.amount), entry_date: form.entry_date, site_id: form.site_id, spend_type: form.spend_type,
+        kharch_category_id: form.kharch_category_id || null, linked_party_id: individual ? form.party_id : null,
+        paid_to_name: individual ? form.party_name : form.paid_to_name.trim(), payment_mode: 'cash', remarks: form.remarks.trim(),
+        bill_ref: form.bill_ref, challan_ref: form.challan_ref,
       });
       toast.success(res.data.message);
       if (photos.length && res.data.expense_id) {
@@ -49,59 +76,55 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
         else toast.success(`${sent.success} photo${sent.success === 1 ? '' : 's'} attached`);
       }
       onSaved();
-    } catch (err) { toast.error(err.response?.data?.detail || 'Expense failed'); }
+    } catch (err) { toast.error(err.response?.data?.detail || 'Kharch save nahi hua'); }
     finally { setSaving(false); }
   };
 
   return (
     <form onSubmit={submit} className="space-y-3" data-testid="wallet-expense-form">
-      <div>
-        <label className={label}>Paid To (Party) *</label>
-        <SmartPartySelector
-          value={form.party_id}
-          initialLabel={form.party_name}
-          onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '', party_type: '' }))}
-          onPartySelect={party => setForm(f => ({ ...f, party_name: party?.name ?? '', party_type: party?.party_type ?? '' }))}
-          placeholder="Party chuniye..."
-          flagNoCategories
-          filterCategories={filterCategories}
-          testId="expense-party"
-        />
-        <p className="mt-1 text-[11px] text-slate-500">Party ya category, jo pehle chuno: dusri list usi hisaab se chhoti ho jaayegi</p>
+      <SpendType value={form.spend_type} onChange={changeType} />
+      {individual ? (
+        <div>
+          <label className={label}>Party (Parties master se) *</label>
+          <SmartPartySelector value={form.party_id} initialLabel={form.party_name}
+            onChange={(partyId) => setForm(f => ({ ...f, party_id: partyId || '', party_name: '' }))}
+            onPartySelect={party => setForm(f => ({ ...f, party_name: party?.name ?? '' }))}
+            placeholder="Party chuniye..." testId="expense-party" />
+          <p className="mt-1 text-[11px] text-slate-500" data-testid="individual-payment-note">Is party ke ledger, Payments list aur Checking me Payment ban jaayega</p>
+        </div>
+      ) : (
+        <div>
+          <label className={label}>Naam (kisko diya / kis cheez par) *</label>
+          <Input value={form.paid_to_name} onChange={e => set('paid_to_name', e.target.value)} placeholder="Jaise: Ramesh chai wala, JCB diesel" data-testid="expense-paid-to" />
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label className={label}>Site *</label>
+          <Select value={form.site_id || undefined} onValueChange={v => set('site_id', v)}>
+            <SelectTrigger data-testid="expense-site"><SelectValue placeholder="Site chuniye..." /></SelectTrigger>
+            <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <KharchCategoryPicker categories={options} value={form.kharch_category_id} onChange={v => set('kharch_category_id', v)}
+          label={individual ? 'Category (Payment pehle se chuna)' : 'Category *'} canAdd={kharch.canAdd} testId="expense-category"
+          onAdded={cat => { kharch.reload(); set('kharch_category_id', cat.show_in_wallet ? cat.id : form.kharch_category_id); }} />
       </div>
-      {identity.loading && <p className="flex items-center gap-2 text-xs text-slate-500" data-testid="expense-party-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Party ki categories check ho rahi hain...</p>}
-      {blocked && <PartyIdentityNotice reason="party_has_no_categories" canEdit={hasPermission('masters.party.edit')} onAttach={jodo} testId="expense-party-identity-notice" />}
-      {ready && <>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={label}>Category *</label>
-            <Select value={form.category} onValueChange={v => set('category', v)}>
-              <SelectTrigger data-testid="expense-category"><SelectValue placeholder="Select..." /></SelectTrigger>
-              <SelectContent>{categoryOptions.map(c => <SelectItem key={c.id} value={c.name} data-testid={`expense-category-option-${c.id}`}>{c.name}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label className={label}>Allocate to Site *</label>
-            <Select value={form.site_id} onValueChange={v => set('site_id', v)}>
-              <SelectTrigger data-testid="expense-site"><SelectValue placeholder="Select site..." /></SelectTrigger>
-              <SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div><label className={label}>Amount *</label><Input type="number" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
-          <div><label className={label}>Date *</label><Input type="date" value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>
-        </div>
-        <div><label className={label}>Purpose / Remarks</label><Input value={form.remarks} onChange={e => set('remarks', e.target.value)} placeholder="Details..." data-testid="expense-remarks" /></div>
-        <div className="grid grid-cols-2 gap-3">
-          <div><label className={label}>Bill Ref</label><Input value={form.bill_ref} onChange={e => set('bill_ref', e.target.value)} placeholder="Optional" data-testid="expense-bill-ref" /></div>
-          <div><label className={label}>Challan Ref</label><Input value={form.challan_ref} onChange={e => set('challan_ref', e.target.value)} placeholder="Optional" data-testid="expense-challan-ref" /></div>
-        </div>
-        <PreSubmitAttachments files={photos} setFiles={setPhotos} siteId={form.site_id} />
-      </>}
+      <div className="grid grid-cols-2 gap-3">
+        <div><label className={label}>Rakam *</label><Input type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
+        <div><label className={label}>Tareekh *</label><Input type="date" value={form.entry_date} onChange={e => set('entry_date', e.target.value)} data-testid="expense-date" /></div>
+      </div>
+      <div><label className={label}>Remarks {individual ? '' : '*'}</label><Input value={form.remarks} onChange={e => set('remarks', e.target.value)} placeholder="Kya aur kyun..." data-testid="expense-remarks" /></div>
+      <div className="grid grid-cols-2 gap-3">
+        <div><label className={label}>Bill Ref</label><Input value={form.bill_ref} onChange={e => set('bill_ref', e.target.value)} placeholder="Optional" data-testid="expense-bill-ref" /></div>
+        <div><label className={label}>Challan Ref</label><Input value={form.challan_ref} onChange={e => set('challan_ref', e.target.value)} placeholder="Optional" data-testid="expense-challan-ref" /></div>
+      </div>
+      <PreSubmitAttachments files={photos} setFiles={setPhotos} siteId={form.site_id} />
       <div className="flex justify-end gap-3 pt-2">
         <Button type="button" variant="outline" onClick={onCancel} data-testid="cancel-expense-btn">Cancel</Button>
-        <Button type="submit" className="bg-red-600 hover:bg-red-700" disabled={saving || !ready || checking} data-testid="submit-expense-btn">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Record Expense'}</Button>
+        <Button type="submit" className="bg-red-600 hover:bg-red-700" disabled={saving || kharch.loading} data-testid="submit-expense-btn">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : individual ? 'Payment Save' : 'Kharch Save'}
+        </Button>
       </div>
     </form>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -13,7 +14,10 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { useItemCategories } from '../components/masters/ItemIdentity';
+import { useAuth } from '../context/AuthContext';
+import { useWalletKharchCategories } from '../components/wallet/KharchCategoryPicker';
+import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
+import { isMyEntry, MAKER_NOTE } from '../services/makerChecker';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -21,7 +25,10 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const ExpenseReviewPage = () => {
   const { sites } = useSite();
-  const { categories: itemCategories } = useItemCategories(true);
+  const { user, hasPermission } = useAuth();
+  const { categories: kharchCategories } = useWalletKharchCategories();
+  const [reversing, setReversing] = useState(null);
+  const canReverse = hasPermission('finance.roznamcha.edit');
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -92,7 +99,7 @@ const ExpenseReviewPage = () => {
         </div>
         <div style={{ minWidth: 160 }}>
           <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Category</label>
-          <MultiSelectDropdown options={itemCategories.map(c => ({ value: c.name, label: c.name }))} selected={filters.category ? [filters.category] : []} onChange={v => setFilters(f => ({ ...f, category: v.length === 1 ? v[0] : '' }))} placeholder="All Categories" allLabel="All" data-testid="filter-category" />
+          <MultiSelectDropdown options={kharchCategories.map(c => ({ value: c.name, label: c.name }))} selected={filters.category ? [filters.category] : []} onChange={v => setFilters(f => ({ ...f, category: v.length === 1 ? v[0] : '' }))} placeholder="All Categories" allLabel="All" data-testid="filter-category" />
         </div>
         <div>
           <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>From</label>
@@ -108,7 +115,7 @@ const ExpenseReviewPage = () => {
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <Input className="pl-10" placeholder="Search paid to, category, site..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-expenses" />
+        <Input className="pl-10" placeholder="Naam, category, site dhoondhiye..." value={search} onChange={e => setSearch(e.target.value)} data-testid="search-expenses" />
       </div>
 
       {/* Table */}
@@ -139,7 +146,13 @@ const ExpenseReviewPage = () => {
                     <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">{formatDate(e.expense_date)}</td>
                     <td className="py-2.5 px-3 text-slate-700 font-medium">{e.wallet_name}</td>
                     <td className="py-2.5 px-3 text-slate-600">{e.site_name}</td>
-                    <td className="py-2.5 px-3 text-slate-700">{e.paid_to}</td>
+                    <td className="py-2.5 px-3 text-slate-700">
+                      {e.paid_to}
+                      {e.party_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-700" data-testid={`individual-chip-${i}`}>INDIVIDUAL</span>}
+                      {e.wallet_payment_id && e.amount > 0 && <Link to={`/payments/${e.wallet_payment_id}`} className="ml-1.5 text-[11px] font-semibold text-teal-700 underline" data-testid={`payment-link-${i}`}>Payment</Link>}
+                      {e.reverses_expense_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-teal-100 text-teal-800">REVERSE</span>}
+                      {e.reversal_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700" data-testid={`reversed-chip-${i}`}>REVERSED</span>}
+                    </td>
                     <td className="py-2.5 px-3"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{e.category}</span></td>
                     <td className="py-2.5 px-3 text-right font-semibold text-slate-900">{formatCurrency(e.amount)}</td>
                     <td className="py-2.5 px-3 text-center"><AttachmentHeartBadge entityType="roznamcha_expense" entityId={e.id} count={(e.attachments || []).length} /></td>
@@ -149,12 +162,16 @@ const ExpenseReviewPage = () => {
                       {e.checked_status === 'rejected' && <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">Rejected</span>}
                     </td>
                     <td className="py-2.5 px-3 text-center">
-                      {e.checked_status === 'unchecked' && (
+                      <div className="flex flex-wrap items-center justify-center gap-1">
+                      {e.checked_status === 'unchecked' && isMyEntry(e, user) && <span className="text-[10px] font-semibold text-slate-500" data-testid={`maker-note-${i}`}>{MAKER_NOTE}</span>}
+                      {e.checked_status === 'unchecked' && !isMyEntry(e, user) && (
                         <div className="flex justify-center gap-1">
                           <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'checked')} className="text-emerald-600 hover:text-emerald-700 h-7 px-2" data-testid={`check-${i}`}><CheckCircle className="w-4 h-4" /></Button>
                           <Button size="sm" variant="ghost" onClick={() => checkExpense(e.id, 'rejected')} className="text-red-600 hover:text-red-700 h-7 px-2" data-testid={`reject-${i}`}><XCircle className="w-4 h-4" /></Button>
                         </div>
                       )}
+                      {canReverse && e.amount > 0 && !e.reversal_id && !e.reverses_expense_id && <ReverseButton compact onClick={() => setReversing(e)} testId={`reverse-${i}`} />}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -178,6 +195,7 @@ const ExpenseReviewPage = () => {
           )}
         </div>
       )}
+      <ReverseKharchDialog kind="wallet" entry={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); load(); }} />
     </div>
     </div>
   );

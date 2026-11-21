@@ -1,0 +1,9 @@
+[
+  {"match": ["LegacyExpenseForm|form|", "onSubmit"], "decision": {"action": "write"}},
+  {"match": ["DailyKharchForm|form|", "onSubmit"], "decision": {"action": "write"}},
+  {"match": ["pages/ExpenseDetailPage.js", "ReverseButton"], "decision": {"permission": "finance.expense.edit"}},
+  {"match": ["pages/RoznamchaExpenseReviewPage.js", "ReverseButton"], "decision": {"permission": "finance.roznamcha.edit"}},
+  {"match": ["pages/RoznamchaLedgerPage.js", "ReverseButton"], "decision": {"permission": "finance.roznamcha.edit"}},
+  {"match": ["KharchCategoryPicker|button|", "setAdding(true)"], "decision": {"permission": "masters.expense_category.create"}},
+  {"match": ["QuickAdd|button|", "onClick={save}"], "decision": {"permission": "masters.expense_category.create"}}
+]

@@ -94,6 +94,11 @@ async def prepare_cash(user, row, kind="payments"):
             raise HTTPException(409, "Cancellation must restore exactly the original cash payment")
         entry_type, sub_type, amount = "CREDIT", "CASH_PAYMENT_REVERSAL", money(-amount)
         narration = f"Cancelled {original.get('source_no')}: cash restored"
+    elif amount > 0 and kind == "expenses" and row.get("wallet_kharch"):
+        from daily_kharch import spend_wallet
+        wallet = await spend_wallet(user, row.get("wallet_id"), amount, when)
+        entry_type, sub_type = "DEBIT", "CASH_PAYMENT"
+        narration = f"Daily Kharch {row.get(no_key)}: {row.get('category')} · {row.get('paid_to')}"
     elif amount > 0:
         wallet = await outflow_wallet(user, amount, when)
         entry_type, sub_type, narration = "DEBIT", "CASH_PAYMENT", f"{label} {row.get(no_key)}"

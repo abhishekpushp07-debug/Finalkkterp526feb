@@ -51,6 +51,16 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 - Phase 1 end-to-end journey (Step 9) and Phase 2 audit write-tests run here. Employees are added by normal employee signup (`POST /api/auth/signup/employee` or `/signup/employee` page) + owner approval; suggested phones 9111100902–9111100909.
 - NOT deleted: owner decides.
 
+## Wallet & Daily Kharch test company WA2606 "Wallet Kharch Test Co" (preview only, created 2026-11-21 by normal signup)
+
+| Name | Company code | Phone | Role intent |
+|---|---|---|---|
+| WK Owner | WA2606 | 9111102606 | owner (maker of most test entries; may reverse) |
+| WK Checker | WA2606 | 9111102607 | checker: workflow.checking.view/approve, finance.roznamcha.view/create/approve, finance.expense.view/create, masters.party.view, masters.site.view, finance.payment.view — NO edit right (cannot reverse) |
+
+- Wallets: WK Staff Wallet (STAFF), WK Site Wallet (SITE), WK Factory Cash (OFFICE, never offered in Daily Kharch). Site: WK Site A. Party: WK Supplier.
+- Maker-checker: an entry made by WK Owner can only be checked by WK Checker (and vice versa).
+
 ## LIVE test accounts (production, untouched by preview cleanup)
 
 | Name | Company code | Phone | Role intent |

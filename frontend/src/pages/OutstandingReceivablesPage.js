@@ -12,6 +12,7 @@ import { SmartPartySelector } from '../components/SmartSelectors';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
+import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const OutstandingReceivablesPage = () => {
   const { sites } = useSite();
@@ -212,9 +213,9 @@ const OutstandingReceivablesPage = () => {
       {/* New Receivable Entry Modal */}
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" data-testid="receivable-entry-modal">
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg mx-4 p-6">            <div className="flex items-center justify-between mb-4">
+          <div data-fs-panel="" className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg mx-4 p-6">            <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-bold text-slate-900">New Receivable Entry</h2>
-              <button onClick={() => setShowForm(false)} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="close-modal-btn"><X className="w-5 h-5 text-slate-500" /></button>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="receivable-entry-fullscreen-1" /><button onClick={() => setShowForm(false)} className="p-1.5 hover:bg-slate-100 rounded-lg" data-testid="close-modal-btn"><X className="w-5 h-5 text-slate-500" /></button></div>
             </div>
             <form onSubmit={submitEntry} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">

@@ -3,6 +3,7 @@ import { DOCS_EVENT } from '../hooks/useEntryDocuments';
 import { Heart, X } from 'lucide-react';
 import { EntryDocuments } from './documents/EntryDocuments';
 import { PHOTO_MODULES } from '../services/documentPipeline';
+import { FullscreenToggle } from './ui/fullscreen-toggle';
 
 const MODULE_OF = { bill: 'bills', challan: 'challans', payment: 'payments', roznamcha_expense: 'roznamcha_expenses', expense: 'expenses' };
 const moduleOf = type => MODULE_OF[type] || (PHOTO_MODULES.includes(type) ? type : null);
@@ -42,10 +43,10 @@ const AttachmentViewer = ({ entityType, entityId, title, onClose, onChange }) =>
   return (
     <div className="fixed inset-0 z-[10040] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm" onClick={e => { e.stopPropagation(); onClose(); }}
       data-testid={`attachment-viewer-${entityType}-${entityId}`}>
-      <div className="mx-4 flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div data-fs-panel="" className="mx-4 flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <p className="text-sm font-bold capitalize text-slate-800">{title || `${(entityType || '').replace(/_v2$/, '').replace(/_/g, ' ')} photos`}</p>
-          <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100" data-testid="close-viewer" aria-label="Close"><X className="h-4 w-4 text-slate-500" /></button>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="dark" testId="attachment-viewer-fullscreen-1" /><button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100" data-testid="close-viewer" aria-label="Close"><X className="h-4 w-4 text-slate-500" /></button></div>
         </div>
         <div className="overflow-y-auto p-5">
           {module ? <EntryDocuments module={module} entityId={entityId} compact title="Photos & documents" onChange={onChange} />

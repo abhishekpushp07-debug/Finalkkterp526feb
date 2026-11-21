@@ -16,6 +16,8 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { useAuth } from '../context/AuthContext';
+import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -33,6 +35,9 @@ const RoznamchaLedgerPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { sites } = useSite();
+  const { hasPermission } = useAuth();
+  const canReverse = hasPermission('finance.roznamcha.edit');
+  const [reversing, setReversing] = useState(null);
   const [wallet, setWallet] = useState(null);
   const [entries, setEntries] = useState([]);
   const [summary, setSummary] = useState({});
@@ -120,7 +125,7 @@ const RoznamchaLedgerPage = () => {
             <Send className="w-4 h-4 mr-1.5" />Transfer
           </Button>
           <Button onClick={() => setShowExpense(true)} className="bg-red-600 hover:bg-red-700" data-testid="expense-btn">
-            <DollarSign className="w-4 h-4 mr-1.5" />Spend (Expense)
+            <DollarSign className="w-4 h-4 mr-1.5" />Wallet Spend
           </Button>
         </div>
       </div>
@@ -191,6 +196,11 @@ const RoznamchaLedgerPage = () => {
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TYPE_STYLES[e.sub_type] || 'bg-slate-100 text-slate-600'}`} data-testid={`ledger-type-${i}`}>
                       {typeLabel(e.sub_type)}
                     </span>
+                    {e.is_expense && e.entry_type === 'DEBIT' && e.expense_id && e.reversed && <span className="ml-1.5 text-[10px] font-bold text-red-700" data-testid={`ledger-reversed-${i}`}>REVERSED</span>}
+                    {canReverse && e.is_expense && e.entry_type === 'DEBIT' && e.expense_id && !e.reversed && (
+                      <span className="ml-1.5 inline-block align-middle"><ReverseButton compact testId={`ledger-reverse-${i}`}
+                        onClick={() => setReversing({ id: e.expense_id, entry_no: e.entry_no, amount: e.amount, expense_date: e.entry_date, paid_to: e.narration, category: 'Wallet Spend', wallet_name: wallet?.name })} /></span>
+                    )}
                   </td>
                   <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">{e.entry_type === 'CREDIT' ? formatCurrency(e.amount) : ''}</td>
                   <td className="py-2.5 px-3 text-right font-semibold text-red-700">{e.entry_type === 'DEBIT' ? formatCurrency(e.amount) : ''}</td>
@@ -247,14 +257,15 @@ const RoznamchaLedgerPage = () => {
       <ReportModal
         open={showExpense}
         onClose={() => setShowExpense(false)}
-        title="Record Expense"
-        subtitle="This IS a company expense — counts in profit reports"
+        title="Wallet Spend"
+        subtitle="Individual = party ka Payment · Category = company ka kharch"
         palette={PALETTE[4]}
         size="md"
         testId="expense-modal"
       >
             <WalletExpenseForm walletId={walletId} sites={sites} onCancel={() => setShowExpense(false)} onSaved={() => { setShowExpense(false); load(); }} />
       </ReportModal>
+      <ReverseKharchDialog kind="wallet" entry={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); load(); }} />
     </div>
       </div>
   );
