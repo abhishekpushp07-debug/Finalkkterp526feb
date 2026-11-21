@@ -156,15 +156,17 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   useEffect(() => {
     let mounted = true;
 
-    // (1) /open — get remaining seconds, pass page_session_id
+    // (1) /open — get remaining seconds, pass page_session_id. Detail loads after it: /open is a save, and a read that overlaps a save is retried.
     checkingAPI.openEntry(entry._module, entry.id, { page_session_id: pageSessionId })
       .then(r => { if (mounted) setSecondsLeft(r.data?.remaining_seconds ?? 0); })
-      .catch(() => { if (mounted) { setSecondsLeft(null); toast.error('Review session could not start. Reopen the receipt to retry.'); } });
+      .catch(() => { if (mounted) { setSecondsLeft(null); toast.error('Review session could not start. Reopen the receipt to retry.'); } })
+      .finally(() => { if (mounted) loadDetail(); });
 
     // (2) detail fetch
     const modMap = { bills:'bills', challans:'challans', payments:'payments', expenses:'expenses', govt_receipts:'govt-receipts' };
     const detailKey = { bills:'bill', challans:'challan', payments:'payment', expenses:'expense', govt_receipts:'receipt' };
     const mod = modMap[entry._module];
+    const loadDetail = () => {
     if (entry._generic) {
       api.get(`/api/checking/${entry._module}/${entry.id}/detail`)
         .then(r => { if (mounted) setDetail(r.data || {}); })
@@ -176,6 +178,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
         .catch(() => { if (mounted) { setDetail({}); toast.error('Entry ki detail load nahi hui. Band karke dobara kholo.'); } })
         .finally(() => { if (mounted) setLoadingDetail(false); });
     } else { setLoadingDetail(false); }
+    };
 
     return () => { mounted = false; clearInterval(timerRef.current); };
   }, []); // eslint-disable-line
