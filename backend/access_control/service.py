@@ -74,6 +74,9 @@ async def load_access(db, user, rows=None):
         keys.update(legacy_keys(old_codes, bool((designation or {}).get("is_admin"))))
     keys.intersection_update(CATALOG)
     if super_admin: keys = set(CATALOG)
+    else:
+        from .sections import implied_keys
+        keys.update(implied_keys(keys))
     return {"permission_keys": sorted(keys), "permissions": sorted(set(old_codes if legacy else aliases_for(keys))),
         "is_super_admin": super_admin, "is_admin": super_admin or (legacy and bool((designation or {}).get("is_admin"))), "rbac_version": user.get("rbac_version", 1),
         "access_revision": user.get("access_revision", 0), "roles": [{"id": r["id"], "name": r["name"], "protected": r.get("protected", False)} for r in roles],

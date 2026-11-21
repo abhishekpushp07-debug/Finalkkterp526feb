@@ -44,6 +44,17 @@ def layout():
     return out
 
 
+_ENTRY_KEYS = None
+
+
+def implied_keys(keys):
+    """Dependent permissions travel together: any Add/Edit right of an entry section brings the lists its forms read."""
+    global _ENTRY_KEYS
+    if _ENTRY_KEYS is None:
+        _ENTRY_KEYS = {k for row in layout() if row["section"] in ENTRY_SECTIONS for col in ("add", "edit") for k in row["columns"][col]}
+    return {k for k in FORM_LISTS if k in CATALOG} if _ENTRY_KEYS & set(keys) else set()
+
+
 def ticks(keys):
     """Effective keys -> {section: {column: full | part | none}}."""
     have = set(keys)
