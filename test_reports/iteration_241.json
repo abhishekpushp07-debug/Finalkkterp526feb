@@ -1,0 +1,14 @@
+{
+  "summary": "Checked that the 'Reset Company Data' link is gone from the sidebar (Layout.js companyNavItems entry and unused Trash2 import removed). Logged in as owner NI0901/9111100901 using the production build. Desktop 1920x1080: the sidebar has 59 links, 0 point to company-reset, the text 'Reset Company' is absent, and data-testid nav-admin/company-reset is absent. Users, Designations, Backup & Restore, Access Control and Audit Logs are still there. Rail (icon) mode: no Reset link or title. Toggling back works. Mobile 390x844 drawer: no Reset link. Backup & Restore is present and opens /settings/backups. Typing /admin/company-reset directly still loads the Reset Company Data page with its preview counts (2004 records of NI0901) and the locked PIN/DELETE form. The reset was NOT run. The build's main bundle no longer contains the label; it only appears in the lazy CompanyResetPage chunk. No other source file links to /admin/company-reset; the route in App.js and the pagePolicies.js entry are unchanged as intended.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["The reset page is now reachable only by typing the URL. That is fine if it is intended. If owners should still find it, link to it from the Backups page."],
+  "updated_files": ["/app/test_reports/iteration_241.json"],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100%"},
+  "seed_data_creation": "None. No writes were made and the reset was not run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Reset Company Data was removed from the sidebar nav only. The route admin/company-reset still works by direct URL. Owner NI0901/9111100901 was used for the UI checks."
+}
