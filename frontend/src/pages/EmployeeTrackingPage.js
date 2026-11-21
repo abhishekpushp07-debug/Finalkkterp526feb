@@ -7,7 +7,7 @@ import { exportTracking } from '../components/tracking/trackingExport';
 import { DailyReport } from '../components/tracking/DailyReport';
 import { duration, presetDays, TRACK_PRESETS } from '../components/tracking/trackingFormat';
 
-const RULE = 'Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya scroll nahi to ghadi ruk jaati hai. Din mein 7 ghante se kam = laal alert (Sunday chhutti).';
+const RULE = 'Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya scroll nahi to ghadi ruk jaati hai. Din mein 7 ghante se kam = laal alert (Sunday chhutti). Har din ke andar: kis screen par kitna samay, kya check kiya, kya edit kiya, kaunsi photo lagayi.';
 
 const Loading = ({ testId }) => <div className="space-y-2" data-testid={testId}>{[0, 1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-200/70" />)}</div>;
 const ErrorNote = ({ text, testId }) => <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" data-testid={testId}>{text}</p>;
@@ -17,8 +17,8 @@ const EmployeeCard = ({ person, canSeeChecks }) => {
   return (
     <div data-testid={`tracking-employee-${person.user_id}`} className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${person.alert_days ? 'border-red-200' : 'border-slate-200'}`}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} data-testid={`tracking-employee-toggle-${person.user_id}`}
-        className="grid w-full grid-cols-1 gap-4 px-5 py-4 text-left md:grid-cols-[minmax(0,1.4fr)_repeat(5,minmax(0,1fr))_auto] md:items-center">
-        <div className="flex min-w-0 items-center gap-3">
+        className="grid w-full grid-cols-2 gap-4 px-5 py-4 text-left md:grid-cols-[minmax(0,1.4fr)_repeat(7,minmax(0,1fr))_auto] md:items-center">
+        <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-black ${person.alert_days ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>{person.name.charAt(0)}</span>
           <div className="min-w-0">
             <p className="truncate font-bold text-slate-900">{person.name}</p>
@@ -30,6 +30,8 @@ const EmployeeCard = ({ person, canSeeChecks }) => {
         <Stat label="Aaj" value={person.today_seconds == null ? '—' : duration(person.today_seconds)} />
         <Stat label="Laal din" value={person.alert_days} red={person.alert_days > 0} testId={`tracking-employee-alerts-${person.user_id}`} sub={`${person.short_days} kam · ${person.absent_days} absent`} />
         <Stat label="Checks" value={person.checks} />
+        <Stat label="Edits" value={person.edits ?? 0} testId={`tracking-employee-edits-${person.user_id}`} />
+        <Stat label="Photos" value={person.photos ?? 0} testId={`tracking-employee-photos-${person.user_id}`} />
         <ChevronDown className={`hidden h-5 w-5 text-slate-400 transition-transform md:block ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="border-t border-slate-100 bg-slate-50/60 p-4"><DayList days={person.days} userId={person.user_id} canSeeChecks={canSeeChecks} testId={`tracking-employee-days-${person.user_id}`} /></div>}
@@ -57,11 +59,12 @@ const TeamView = ({ from, to }) => {
   const t = data.totals;
   return (
     <div className="space-y-5" data-testid="tracking-team-view">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Tile label="Employees" value={t.employees} testId="tracking-tile-employees" />
         <Tile label="Laal din" value={t.alert_days} sub={`${t.short_days} din 7 ghante se kam · ${t.absent_days} din absent`} tone={t.alert_days ? 'red' : 'green'} testId="tracking-tile-alert-days" />
         <Tile label="Alert wale employees" value={t.employees_with_alert} tone={t.employees_with_alert ? 'red' : 'green'} testId="tracking-tile-alert-employees" />
         <Tile label="Checking decisions" value={t.checks} tone="sky" testId="tracking-tile-checks" />
+        <Tile label="Edits · Photos" value={`${t.edits ?? 0} · ${t.photos ?? 0}`} sub="Kitni entries banayi/badli · kitni photo lagayi/hatayi" tone="sky" testId="tracking-tile-edits" />
       </div>
       {t.employees_with_alert > 0 && (
         <div role="alert" data-testid="tracking-team-alert" className="flex items-start gap-3 rounded-2xl border border-red-300 bg-red-50 px-5 py-4">

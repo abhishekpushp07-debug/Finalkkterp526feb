@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ClipboardCheck, Loader2, MonitorSmartphone } from 'lucide-react';
+import { ChevronDown, ClipboardCheck, Loader2, MonitorSmartphone, PencilLine } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { duration, clock, dayLabel, TRACK_PRESETS, presetDays, STATUS, screenName } from './trackingFormat';
+import { ActivityList } from './ActivityList';
 
 const TARGET = 7 * 3600;
 const MODULES = { challan: 'Challan', challans: 'Challan', bill: 'Bill', bills: 'Bill', payment: 'Payment', payments: 'Payment', expense: 'Daily Kharch', expenses: 'Daily Kharch', roznamcha: 'Roznamcha', p2: 'P2', receipt: 'Govt Receipt', receipts: 'Govt Receipt' };
@@ -91,6 +92,18 @@ const ChecksList = ({ userId, day }) => {
   );
 };
 
+const ActivitySection = ({ day, userId }) => {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="md:col-span-2" data-testid={`tracking-activity-section-${day.date}`}>
+      <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><PencilLine className="h-4 w-4" />Kya edit kiya ({day.edits ?? 0}) · Photos ({day.photos ?? 0})</p>
+      {show ? <ActivityList userId={userId} day={day.date} /> : (
+        <button type="button" onClick={() => setShow(true)} data-testid={`tracking-show-activity-${day.date}`} className="rounded-full border border-amber-300 px-4 py-1.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-50">Har edit aur photo dekhiye</button>
+      )}
+    </div>
+  );
+};
+
 const DayDetail = ({ day, userId, canSeeChecks }) => {
   const [showChecks, setShowChecks] = useState(false);
   const top = day.screens[0]?.seconds || 1;
@@ -123,6 +136,7 @@ const DayDetail = ({ day, userId, canSeeChecks }) => {
           <button type="button" onClick={() => setShowChecks(true)} data-testid={`tracking-show-checks-${day.date}`} className="rounded-full border border-violet-300 px-4 py-1.5 text-sm font-semibold text-violet-800 transition-colors hover:bg-violet-50">Har checking dekhiye</button>
         ))}
       </div>
+      <ActivitySection day={day} userId={userId} />
     </div>
   );
 };
@@ -145,7 +159,7 @@ export const DayRow = ({ day, userId, canSeeChecks }) => {
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className={`text-lg font-black tabular-nums ${day.alert ? 'text-red-700' : 'text-slate-900'}`} data-testid={`tracking-day-time-${day.date}`}>{duration(day.seconds)}</p>
-            <p className="text-xs text-slate-500">{clock(day.first_seen)} – {clock(day.last_seen)} · {day.checks} check</p>
+            <p className="text-xs text-slate-500" data-testid={`tracking-day-counts-${day.date}`}>{clock(day.first_seen)} – {clock(day.last_seen)} · {day.checks} check · {day.edits ?? 0} edit · {day.photos ?? 0} photo</p>
           </div>
           <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
         </div>

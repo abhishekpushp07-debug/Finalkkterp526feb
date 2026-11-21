@@ -4,6 +4,7 @@ import { ScopedControl } from '../access/ScopedControl';
 import { clock, dayLabel, duration, isoDay, lastWorkingDay, screenName } from './trackingFormat';
 import { ExportButtons } from '../reports/rangeExportKit';
 import { exportDaily } from './trackingExport';
+import { ActivityList } from './ActivityList';
 
 const LOCAL = { action: 'local' };
 const MODES = [['day', 'Din'], ['week', 'Hafta'], ['month', 'Mahina']];
@@ -27,6 +28,17 @@ const SectionBars = ({ sections, total, screens, testId }) => {
           )}
         </div>
       ))}
+    </div>
+  );
+};
+
+const DayActivity = ({ userId, day }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-3 border-t border-slate-100 pt-3">
+      <ScopedControl as="button" policy={LOCAL} type="button" onClick={() => setOpen(o => !o)} data-testid={`daily-show-activity-${userId}`}
+        className="rounded-full border border-amber-300 px-3 py-1 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50">{open ? 'Band kijiye' : 'Kya edit kiya / photos dekhiye'}</ScopedControl>
+      {open && <div className="mt-3"><ActivityList userId={userId} day={day} /></div>}
     </div>
   );
 };
@@ -71,8 +83,10 @@ export const DailyReport = () => {
               </div>
               {mode === 'day' && <p className="mt-1 text-xs text-slate-600">Pehli baar {clock(e.first_seen)} · Aakhri baar {clock(e.last_seen)} · {e.checks} entries check ki</p>}
               {mode !== 'day' && <p className="mt-1 text-xs text-slate-600">{e.present_days} din aaye · {e.alert_days} din laal · {e.checks} entries check ki</p>}
+              <p className="mt-0.5 text-xs text-slate-600" data-testid={`daily-activity-counts-${e.user_id}`}>{e.edits ?? 0} entries banayi/badli · {e.photos ?? 0} photo lagayi/hatayi</p>
               {e.alert && <p className="mt-1 text-xs font-bold text-red-700" data-testid={`daily-alert-${e.user_id}`}>{mode === 'day' ? '7 ghante se kam' : `${e.alert_days} din 7 ghante se kam`}</p>}
               <div className="mt-3"><SectionBars sections={e.sections || []} total={e.total} screens={mode === 'day' ? e.screens : null} testId={`daily-sections-${e.user_id}`} /></div>
+              {mode === 'day' && (e.edits > 0 || e.photos > 0) && <DayActivity userId={e.user_id} day={day} />}
             </article>
           ))}
         </div>

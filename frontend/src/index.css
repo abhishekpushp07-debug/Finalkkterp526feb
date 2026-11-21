@@ -331,6 +331,28 @@ th[style*="sticky"] {
   color: #0d9488;
 }
 
+/* Desktop icon rail (sidebar minimised). Mobile drawer is never affected. */
+.rail-only { display: none; }
+@media (min-width: 1024px) {
+  .sidebar-rail .rail-hide { display: none !important; }
+  .sidebar-rail .rail-only { display: inline-flex; }
+  .sidebar-rail .sidebar-head { padding: 14px 8px; }
+  .sidebar-rail .sidebar-head-row { flex-direction: column; justify-content: center; gap: 8px; }
+  .sidebar-rail .sidebar-site { padding: 10px 8px; }
+  .sidebar-rail .sidebar-site button { justify-content: center; padding: 0; }
+  .sidebar-rail .sidebar-nav { padding-left: 8px; padding-right: 8px; }
+  .sidebar-rail .sidebar-item { justify-content: center; gap: 0; padding: 10px 0; }
+  .sidebar-rail .sidebar-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sidebar-rail .sidebar-item.active { padding-left: 0; }
+  .sidebar-rail .sidebar-heading { padding: 10px 8px 6px; }
+  .sidebar-rail .sidebar-heading > span { display: none; }
+  .sidebar-rail .sidebar-heading::after { content: ''; display: block; border-top: 1px solid #e2e8f0; }
+  .sidebar-rail .sidebar-user { padding: 12px 8px; }
+  .sidebar-rail .sidebar-user-row { justify-content: center; margin-bottom: 8px; }
+  .sidebar-rail [data-testid="logout-btn"] { justify-content: center; padding: 0; }
+  .sidebar-rail .sidebar-logout-icon { margin-right: 0; }
+}
+
 .sidebar-item.active {
   background: linear-gradient(135deg,rgba(13,148,136,0.12),rgba(13,148,136,0.06));
   color: #0d9488;

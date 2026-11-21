@@ -14,7 +14,8 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power, Timer
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power, Timer,
+  PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -29,12 +30,17 @@ import { ScrollArea } from '../components/ui/scroll-area';
 // Lazy load support widget (company users only)
 const SupportWidget = lazy(() => import('./SupportWidget'));
 
+const RAIL_KEY = 'sitepe_sidebar_rail';
+
 const Layout = () => {
   const { user, company, logout, hasPermission } = useAuth();
   const { sites, selectedSite, selectSite, clearSite } = useSite();
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Desktop only: the sidebar can shrink to a thin icon rail; the choice is remembered on this browser.
+  const [rail, setRail] = useState(() => localStorage.getItem(RAIL_KEY) === '1');
+  const toggleRail = () => setRail(r => { localStorage.setItem(RAIL_KEY, r ? '0' : '1'); return !r; });
 
   // ── WEB6P: Cancel all pending requests on route change ────────────────
   const prevPathRef = useRef(location.pathname);
@@ -323,6 +329,8 @@ const Layout = () => {
       to={item.path}
       onClick={onClick}
       onMouseEnter={() => handleHoverPrefetch(item.path)}
+      title={rail ? item.label : undefined}
+      aria-label={rail ? item.label : undefined}
       className={`sidebar-item ${isActive(item.path) ? 'active' : ''}`}
       data-testid={`nav-${item.path.replace('/', '')}`}
     >
@@ -356,22 +364,31 @@ const Layout = () => {
       </header>
 
       {/* Sidebar */}
-      <aside id="app-sidebar" data-testid="app-sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-72 overflow-hidden transform transition-transform duration-300 lg:block lg:translate-x-0 lg:visible ${
+      <aside id="app-sidebar" data-testid="app-sidebar" data-rail={rail ? 'true' : 'false'}
+        className={`fixed inset-y-0 left-0 z-40 w-72 overflow-hidden transform transition-[transform,width] duration-300 lg:block lg:translate-x-0 lg:visible ${
           sidebarOpen ? 'block translate-x-0 visible' : 'hidden -translate-x-full invisible'
-        }`}
+        } ${rail ? 'sidebar-rail lg:w-[76px]' : ''}`}
         style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f8fafc 100%)', borderRight: '1px solid rgba(13,148,136,0.12)', boxShadow: '4px 0 24px rgba(13,148,136,0.07)' }}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="p-6 shrink-0 border-b border-slate-200/60">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
+          <div className="sidebar-head p-6 shrink-0 border-b border-slate-200/60">
+            <div className="sidebar-head-row flex items-center justify-between gap-2">
+              <span className="rail-only h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-lg font-black text-white" title={company?.name} data-testid="sidebar-rail-badge">
+                {(company?.name || 'S').charAt(0)}
+              </span>
+              <div className="rail-hide min-w-0">
                 <h1 data-testid="sidebar-company-name" className="break-words text-xl font-bold text-slate-800">
                   {company?.name || 'Site Pe'}
                 </h1>
                 <p data-testid="sidebar-company-code" className="text-sm text-slate-500 mt-0.5">Code: {company?.code}</p>
               </div>
+              <button type="button" onClick={toggleRail} data-testid="sidebar-rail-toggle"
+                aria-label={rail ? 'Sidebar kholiye' : 'Sidebar chhota kijiye'} title={rail ? 'Sidebar kholiye' : 'Sidebar chhota kijiye'}
+                className="hidden lg:inline-flex shrink-0 p-2 rounded-lg text-slate-500 hover:bg-teal-50 hover:text-teal-700 transition-colors"
+              >
+                {rail ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+              </button>
               <button type="button" aria-label="Close navigation" data-testid="mobile-menu-close-button"
                 onClick={() => setSidebarOpen(false)}
                 className="lg:hidden shrink-0 p-2 hover:bg-slate-100 rounded-lg"
@@ -382,21 +399,21 @@ const Layout = () => {
           </div>
 
           {/* Site Selector */}
-          <div className="p-4 border-b border-slate-200/60">
+          <div className="sidebar-site p-4 border-b border-slate-200/60">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button 
                   variant="outline" 
                   className="w-full justify-between h-12 rounded-xl border-slate-200 hover:border-sky-400 hover:bg-sky-50/50"
-                  data-testid="site-selector"
+                  data-testid="site-selector" title={selectedSite ? selectedSite.name : 'Select Site'}
                 >
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-sky-500" />
-                    <span className="truncate">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <MapPin className="w-4 h-4 shrink-0 text-sky-500" />
+                    <span className="rail-hide truncate">
                       {selectedSite ? selectedSite.name : 'Select Site'}
                     </span>
                   </div>
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                  <ChevronDown className="rail-hide w-4 h-4 text-slate-400" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-64">
@@ -437,7 +454,7 @@ const Layout = () => {
           </div>
 
           {/* Navigation */}
-          <ScrollArea className="flex-1 min-h-0 p-4">
+          <ScrollArea className="sidebar-nav flex-1 min-h-0 p-4">
             <nav className="space-y-1">
               {filteredMenuItems.map((item) => (
                 <NavItem 
@@ -448,7 +465,7 @@ const Layout = () => {
               ))}
 
               {/* Insight Section */}
-              {insightItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2" data-testid="nav-section-insight">
+              {insightItems.some(item => canVisitPage(user, item.path)) && <div className="sidebar-heading pt-6 pb-2" data-testid="nav-section-insight">
                 <span className="text-xs font-semibold text-teal-500 uppercase tracking-wider px-4">
                   Insight
                 </span>
@@ -462,7 +479,7 @@ const Layout = () => {
               ))}
 
               {/* Roznamcha Section */}
-              {roznamchaItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
+              {roznamchaItems.some(item => canVisitPage(user, item.path)) && <div className="sidebar-heading pt-6 pb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                   Roznamcha
                 </span>
@@ -476,7 +493,7 @@ const Layout = () => {
               ))}
 
               {/* P2 Section */}
-              {p2Items.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
+              {p2Items.some(item => canVisitPage(user, item.path)) && <div className="sidebar-heading pt-6 pb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                   P2
                 </span>
@@ -490,7 +507,7 @@ const Layout = () => {
               ))}
 
               {/* FD & BG Section */}
-              {fdBgItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
+              {fdBgItems.some(item => canVisitPage(user, item.path)) && <div className="sidebar-heading pt-6 pb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                   FD & BG
                 </span>
@@ -505,7 +522,7 @@ const Layout = () => {
 
               {filteredSettingsItems.length > 0 && (
                 <>
-                  <div className="pt-6 pb-2">
+                  <div className="sidebar-heading pt-6 pb-2">
                     <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
                       Settings
                     </span>
@@ -521,7 +538,7 @@ const Layout = () => {
               )}
 
               {/* Work Programme Section */}
-              {wpNavItems.some(item => canVisitPage(user, item.path)) && <div className="pt-6 pb-2">
+              {wpNavItems.some(item => canVisitPage(user, item.path)) && <div className="sidebar-heading pt-6 pb-2">
                 <span className="text-xs font-semibold text-violet-400 uppercase tracking-wider px-4">
                   Work Programme
                 </span>
@@ -537,12 +554,12 @@ const Layout = () => {
           </ScrollArea>
 
           {/* User Info */}
-          <div className="p-4 shrink-0 border-t border-slate-200/60">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-pink-500 flex items-center justify-center text-white font-bold">
+          <div className="sidebar-user p-4 shrink-0 border-t border-slate-200/60">
+            <div className="sidebar-user-row flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-sky-400 to-pink-500 flex items-center justify-center text-white font-bold" title={user?.name}>
                 {user?.name?.charAt(0) || 'U'}
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="rail-hide flex-1 min-w-0">
                 <p className="font-medium text-slate-800 truncate">{user?.name}</p>
                 <p className="text-xs text-slate-500 truncate">{user?.designation || 'User'}</p>
               </div>
@@ -551,10 +568,10 @@ const Layout = () => {
               variant="ghost" 
               className="w-full justify-start text-slate-600 hover:text-red-600 hover:bg-red-50"
               onClick={handleLogout}
-              data-testid="logout-btn"
+              data-testid="logout-btn" title="Logout"
             >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout
+              <LogOut className="sidebar-logout-icon w-4 h-4 mr-2" />
+              <span className="rail-hide">Logout</span>
             </Button>
           </div>
         </div>
@@ -569,7 +586,7 @@ const Layout = () => {
       )}
 
       {/* Main Content */}
-      <main className="lg:ml-72 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner"
+      <main className={`${rail ? 'lg:ml-[76px]' : 'lg:ml-72'} transition-[margin] duration-300 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner`}
         data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />

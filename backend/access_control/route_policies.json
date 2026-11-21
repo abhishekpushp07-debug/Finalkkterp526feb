@@ -7096,5 +7096,9 @@
     "feature": "admin",
     "action": "create",
     "endpoint": "routers.backup.import_backup_file"
+  },
+  "GET /api/employee-tracking/activity": {
+    "kind": "self",
+    "endpoint": "routers.employee_tracking.tracking_activity"
   }
 }

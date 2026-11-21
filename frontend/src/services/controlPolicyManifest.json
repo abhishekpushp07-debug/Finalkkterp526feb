@@ -13701,5 +13701,19 @@
     "owner": "BackupDetailSheet",
     "line": 119,
     "code": "onClick={downloadData}"
+  },
+  "components/Layout.js:Layout:button:a62183c59c85": {
+    "action": "local",
+    "file": "components/Layout.js",
+    "owner": "Layout",
+    "line": 386,
+    "code": "onClick={toggleRail}"
+  },
+  "components/tracking/TrackingParts.jsx:ActivitySection:button:3ef18f0c53f5": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "ActivitySection",
+    "line": 101,
+    "code": "onClick={() => setShow(true)}"
   }
 }

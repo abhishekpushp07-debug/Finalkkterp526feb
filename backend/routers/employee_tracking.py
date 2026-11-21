@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
 from deps import raw_db, get_current_user
+from employee_activity import edit_counts, edit_list, photo_counts, photo_list
 
 router = APIRouter(prefix="/api/employee-tracking", tags=["Employee Tracking"])
 
@@ -15,6 +16,7 @@ IDLE_MINUTES = 3                  # no click or typing for this long: the clock 
 DAY_TARGET_SECONDS = 7 * 3600     # less than this on a working day: red alert
 MAX_BEAT_SECONDS = 90
 MAX_RANGE_DAYS = 92
+REPORT_VERSION = 2               # saved daily copies carry edits + photos from this version
 ID_PART = re.compile(r"^([0-9a-f]{8}-[0-9a-f-]{20,}|\d+|(?=.*\d)[A-Za-z0-9_-]{16,})$")
 _indexed = False
 
@@ -60,6 +62,8 @@ async def ensure_indexes():
     await raw_db.employee_day_time.create_index([("company_id", 1), ("date", 1)], name="employee_day_range")
     await raw_db.employee_screen_time.create_index([("company_id", 1), ("user_id", 1), ("date", 1), ("screen", 1)], unique=True, name="employee_screen")
     await raw_db.employee_screen_time.create_index([("company_id", 1), ("date", 1)], name="employee_screen_range")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("uploaded_at", 1)], name="docs_uploaded_at")
+    await raw_db.uploaded_files.create_index([("company_id", 1), ("deleted_at", 1)], name="docs_deleted_at", sparse=True)
     _indexed = True
 
 
@@ -168,7 +172,10 @@ def period(date_from: str, date_to: str):
 
 
 async def tracked_rows(company_id, start: date, end: date, user_id=None):
-    """Day times, screen times and checking counts of the period, keyed by (user, day); and the day tracking began."""
+    """Day times, screen times, checking / edit / photo counts of the period, keyed by (user, day); and the day tracking began."""
+    await ensure_indexes()
+    lo, hi = utc_bounds(start, end)
+    edits, photos = await edit_counts(company_id, lo, hi, user_id), await photo_counts(company_id, lo, hi, user_id)
     first = await raw_db.employee_day_time.find({"company_id": company_id}, {"_id": 0, "date": 1}).sort("date", 1).limit(1).to_list(1)
     span = {"company_id": company_id, **({"user_id": user_id} if user_id else {}), "date": {"$gte": start.isoformat(), "$lte": end.isoformat()}}
     times = {(r["user_id"], r["date"]): r for r in await raw_db.employee_day_time.find(span, {"_id": 0}).to_list(200000)}
@@ -179,10 +186,11 @@ async def tracked_rows(company_id, start: date, end: date, user_id=None):
     for action in await checking_actions(company_id, start, end, user_id):
         by_module = checks.setdefault((action["user_id"], ist_day(action["at"])), {})
         by_module[action["module"]] = by_module.get(action["module"], 0) + 1
-    return (first[0]["date"] if first else None), times, screens, checks
+    return (first[0]["date"] if first else None), times, screens, {"checks": checks, "edits": edits, "photos": photos}
 
 
-def person_report(person, designation, start, end, today, started, times, screens, checks):
+def person_report(person, designation, start, end, today, started, times, screens, counts):
+    checks = counts["checks"]
     joined = ist_day(person.get("approved_at") or person.get("created_at") or "")
     begins = max(started or "9999", joined)   # no alert before tracking began or before the person joined
     days, total, counted = [], 0.0, 0.0
@@ -202,7 +210,8 @@ def person_report(person, designation, start, end, today, started, times, screen
                      "alert": status in ("short", "absent"), "first_seen": row.get("first_seen"), "last_seen": row.get("last_seen"),
                      "screens": sorted(({**s, "section": section_of(s["screen"])} for s in screens.get(key, [])), key=lambda s: -s["seconds"]),
                      "sections": sections_of(screens.get(key, [])),
-                     "checks": sum(day_checks.values()), "checks_by_module": day_checks})
+                     "checks": sum(day_checks.values()), "checks_by_module": day_checks,
+                     "edits": counts["edits"].get(key, 0), "photos": counts["photos"].get(key, 0)})
         day -= timedelta(days=1)
     working = sum(tally.values())
     return {"user_id": person["id"], "name": person.get("name", ""), "phone": person.get("phone", ""), "designation": designation,
@@ -210,7 +219,8 @@ def person_report(person, designation, start, end, today, started, times, screen
             "absent_days": tally["absent"], "short_days": tally["short"], "alert_days": tally["short"] + tally["absent"],
             "avg_seconds": round(counted / working) if working else 0,
             "today_seconds": next((d["seconds"] for d in days if d["date"] == today.isoformat()), None),
-            "checks": sum(d["checks"] for d in days), "days": days,
+            "checks": sum(d["checks"] for d in days), "edits": sum(d["edits"] for d in days),
+            "photos": sum(d["photos"] for d in days), "days": days,
             "sections": _merge_sections(days)}
 
 
@@ -236,8 +246,9 @@ async def build_daily(company_id, day: date):
             rows.append({k: report[k] for k in ("user_id", "name", "phone", "designation")} | report["days"][0])
     rows.sort(key=lambda r: (not r["alert"], -r["seconds"], r["name"].lower()))
     return {"date": day.isoformat(), "weekday": day.strftime("%A"), "target_seconds": DAY_TARGET_SECONDS, "employees": rows,
+            "version": REPORT_VERSION,
             "totals": {"employees": len(rows), "alerts": sum(r["alert"] for r in rows), "seconds": sum(r["seconds"] for r in rows),
-                       "checks": sum(r["checks"] for r in rows)}}
+                       "checks": sum(r["checks"] for r in rows), "edits": sum(r["edits"] for r in rows), "photos": sum(r["photos"] for r in rows)}}
 
 
 async def save_daily(company_id, day: date):
@@ -263,7 +274,9 @@ async def daily_report(day: str, user: dict = Depends(get_current_user)):
     if on == today:
         return {**await build_daily(user["company_id"], on), "live": True, "generated_at": None}
     saved = await raw_db.employee_daily_reports.find_one({"company_id": user["company_id"], "date": on.isoformat()}, {"_id": 0, "company_id": 0})
-    return {**(saved or await save_daily(user["company_id"], on)), "live": False}
+    if not saved or saved.get("version") != REPORT_VERSION:   # copies made before edits/photos were counted are rebuilt once
+        saved = await save_daily(user["company_id"], on)
+    return {**saved, "live": False}
 
 
 @router.get("/me")
@@ -307,7 +320,8 @@ async def tracking_summary(date_from: str, date_to: str, user: dict = Depends(ge
             "totals": {"employees": len(employees), "alert_days": sum(e["alert_days"] for e in employees),
                        "absent_days": sum(e["absent_days"] for e in employees), "short_days": sum(e["short_days"] for e in employees),
                        "employees_with_alert": sum(1 for e in employees if e["alert_days"]),
-                       "checks": sum(e["checks"] for e in employees)}}
+                       "checks": sum(e["checks"] for e in employees), "edits": sum(e["edits"] for e in employees),
+                       "photos": sum(e["photos"] for e in employees)}}
 
 
 @router.get("/checks")
@@ -316,3 +330,16 @@ async def tracking_checks(user_id: str, day: str, user: dict = Depends(get_curre
     on = parse_day(day)
     actions = await checking_actions(user["company_id"], on, on, user_id)
     return {"user_id": user_id, "date": on.isoformat(), "checks": actions}
+
+
+@router.get("/activity")
+async def tracking_activity(user_id: str, day: str, user: dict = Depends(get_current_user)):
+    """Kisne kya badla aur kaunsi photo lagayi/hatayi: one employee, one day. Team viewers see anyone; others only themselves."""
+    team = user.get("is_super_admin") or "admin.employee_tracking.view" in user.get("permission_keys", [])
+    if user_id != user["id"] and not team:
+        raise HTTPException(403, "Sirf apna kaam dekh sakte hain")
+    on = parse_day(day)
+    first, after = utc_bounds(on, on)
+    edits = await edit_list(user["company_id"], first, after, user_id)
+    photos = await photo_list(user["company_id"], first, after, user_id)
+    return {"user_id": user_id, "date": on.isoformat(), "edits": edits, "photos": photos}
