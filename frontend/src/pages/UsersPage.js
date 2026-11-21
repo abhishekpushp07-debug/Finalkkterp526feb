@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { userAPI, designationAPI, siteAPI } from '../services/api';
+import api from '../services/managedAxios';
 import { 
   Users, CheckCircle, XCircle, Clock, Edit, Shield, MapPin
 } from 'lucide-react';
@@ -34,20 +35,24 @@ const UsersPage = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedDesignation, setSelectedDesignation] = useState('');
   const [selectedSites, setSelectedSites] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [selectedRoles, setSelectedRoles] = useState([]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [usersRes, pendingRes, desigRes, sitesRes] = await Promise.all([
+      const [usersRes, pendingRes, desigRes, sitesRes, rolesRes] = await Promise.all([
         userAPI.getUsers(),
         hasPermission('user_approve') ? userAPI.getPendingUsers() : Promise.resolve({ data: { users: [] } }),
         designationAPI.getDesignations(),
-        siteAPI.getSites()
+        siteAPI.getSites(),
+        api.get('/api/access-control/roles').catch(() => ({ data: { roles: [] } }))
       ]);
       setUsers(usersRes.data.users || []);
       setPendingUsers(pendingRes.data.users || []);
       setDesignations(desigRes.data.designations || []);
       setSites(sitesRes.data.sites || []);
+      setRoles((rolesRes.data.roles || []).filter(r => !r.protected && r.active !== false));
     } catch (error) {
       console.error('Failed to load data:', error);
       toast.error('Failed to load users');
@@ -64,6 +69,7 @@ const UsersPage = () => {
     setSelectedUser(user);
     setSelectedDesignation('');
     setSelectedSites([]);
+    setSelectedRoles([]);
     setApproveDialog(true);
   };
 
@@ -77,7 +83,8 @@ const UsersPage = () => {
       await userAPI.approveUser({
         user_id: selectedUser.id,
         designation_id: selectedDesignation,
-        assigned_site_ids: selectedSites
+        assigned_site_ids: selectedSites,
+        role_ids: selectedRoles
       });
       toast.success('User approved successfully!');
       setApproveDialog(false);
@@ -104,6 +111,10 @@ const UsersPage = () => {
         ? prev.filter(id => id !== siteId)
         : [...prev, siteId]
     );
+  };
+
+  const toggleRole = (roleId) => {
+    setSelectedRoles(prev => (prev.includes(roleId) ? prev.filter(id => id !== roleId) : [...prev, roleId]));
   };
 
   const getStatusBadge = (status) => {
@@ -228,7 +239,7 @@ const UsersPage = () => {
                     <td>
                       <span className="flex items-center gap-1">
                         <Shield className="w-3 h-3 text-sky-500" />
-                        {user.designation_name || user.is_owner ? 'Owner' : '-'}
+                        {user.designation_name || (user.is_owner ? 'Owner' : '-')}
                       </span>
                     </td>
                     <td>{getStatusBadge(user.status)}</td>
@@ -274,6 +285,23 @@ const UsersPage = () => {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2" data-testid="approve-roles">
+              <label className="text-sm font-medium text-slate-700">Access role</label>
+              <p className="text-xs text-slate-500 mb-2">Role = sections par ticks ka naam diya hua set. Baad mein Access Control se badal sakte hain.</p>
+              {roles.length === 0 ? (
+                <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900" data-testid="approve-roles-empty">Abhi koi role nahi bana. Approve ke baad Access Control mein is employee ko sections par tick dijiye, warna use koi screen nahi dikhegi.</p>
+              ) : (
+                <div className="max-h-40 overflow-y-auto space-y-2 p-2 bg-slate-50 rounded-xl">
+                  {roles.map(role => (
+                    <label key={role.id} className="flex items-center gap-3 p-2 hover:bg-white rounded-lg cursor-pointer">
+                      <Checkbox checked={selectedRoles.includes(role.id)} onCheckedChange={() => toggleRole(role.id)} data-testid={`approve-role-${role.id}`} />
+                      <span className="text-sm text-slate-700">{role.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

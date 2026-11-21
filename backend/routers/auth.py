@@ -85,6 +85,7 @@ class ApproveUserRequest(BaseModel):
     user_id: str
     designation_id: str
     assigned_site_ids: List[str] = []
+    role_ids: List[str] = []
 
 class DesignationRequest(BaseModel):
     name: str
@@ -413,11 +414,21 @@ async def approve_user(request: ApproveUserRequest, user: dict = Depends(require
     await protect_user(db, target, user)
     if designation.get("name", "").lower() == "super admin" or designation.get("is_admin"):
         raise HTTPException(409, "Approve without privileged designation; assign access explicitly in Access Control")
-    await db.users.update_one({"id": request.user_id}, {"$set": {
+    cid, now = user["company_id"], datetime.now(timezone.utc).isoformat()
+    site_ids, role_ids = list(dict.fromkeys(request.assigned_site_ids)), sorted(set(request.role_ids))
+    if site_ids and await db.sites.count_documents({"company_id": cid, "id": {"$in": site_ids}}) != len(site_ids):
+        raise HTTPException(400, "A site is outside this company")
+    # Approval screen gives the access role too: a role is a named set of section ticks; Super Admin is never given here.
+    if role_ids and await db.roles.count_documents({"company_id": cid, "id": {"$in": role_ids}, "active": True, "protected": {"$ne": True}}) != len(role_ids):
+        raise HTTPException(400, "A role is missing, inactive or cannot be given at approval")
+    if role_ids:
+        await db.user_has_roles.update_one({"company_id": cid, "user_id": request.user_id}, {"$set": {
+            "id": f"{cid}:{request.user_id}:roles", "role_ids": role_ids, "updated_by": user["id"], "updated_at": now}}, upsert=True)
+    await db.users.update_one({"id": request.user_id, "company_id": cid}, {"$set": {
         "status": "approved", "designation_id": request.designation_id,
-        "assigned_site_ids": request.assigned_site_ids, "approved_by": user["id"],
-        "approved_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
-    }})
+        "assigned_site_ids": site_ids, "approved_by": user["id"],
+        "approved_at": now, "updated_at": now
+    }, "$inc": {"access_revision": 1 if role_ids else 0}})
     auth_cache_invalidate(request.user_id)
     return {"message": "User approved successfully"}
 

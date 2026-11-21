@@ -563,3 +563,76 @@ class TestStep7Acceptance:
         row = next(e for e in owner.get(f"{BASE_URL}/api/access-control/matrix", timeout=60).json()["employees"] if e["user_id"] == user["id"])
         assert row["sections"]["Payments"]["view"] == "full" and row["sections"]["Payments"]["add"] == "full"
         assert row["sections"]["Challans"]["view"] == "none" and row["sections"]["Checking"]["check"] == "none"
+
+
+# ─── Plan 9: the approval screen gives role and sites together ───────────────
+class TestApproveWithRole:
+    PHONE, NAME, ROLE = "9111100908", "S9 Role Joiner", "S9 Challan Reader"
+
+    def _role(self, owner):
+        found = next((r for r in owner.get(f"{BASE_URL}/api/access-control/roles", timeout=60).json()["roles"] if r["name"] == self.ROLE), None)
+        if found:
+            return found["id"]
+        r = owner.post(f"{BASE_URL}/api/access-control/roles", json={"name": self.ROLE, "permission_keys": STATE["sections"]["Challans"]["columns"]["view"]}, timeout=60)
+        assert r.status_code == 200, r.text
+        return r.json()["id"]
+
+    def test_approval_refuses_foreign_site_and_protected_role(self, owner, cross_owner):
+        user = _find_user(owner, self.PHONE)
+        if not user:
+            r = requests.post(f"{BASE_URL}/api/auth/signup/employee", json={"company_code": COMPANY, "phone": self.PHONE, "name": self.NAME}, timeout=60)
+            assert r.status_code == 200, r.text
+            user = _find_user(owner, self.PHONE)
+        STATE["role_joiner"] = user
+        base = {"user_id": user["id"], "designation_id": _find_desig(owner, "Challan Section")}
+        foreign = cross_owner.get(f"{BASE_URL}/api/sites", timeout=60).json()["sites"][0]["id"]
+        protected = next(r["id"] for r in owner.get(f"{BASE_URL}/api/access-control/roles", timeout=60).json()["roles"] if r.get("protected"))
+        for bad in ({"assigned_site_ids": [foreign]}, {"role_ids": [protected]}, {"role_ids": ["no-such-role"]}):
+            r = owner.post(f"{BASE_URL}/api/users/approve", json={**base, **bad}, timeout=60)
+            assert r.status_code == 400, (bad, r.status_code, r.text[:200])
+        assert _find_user(owner, self.PHONE)["status"] == user["status"]
+
+    def test_approved_with_role_and_site_works_at_once(self, owner):
+        user, role_id = STATE["role_joiner"], self._role(owner)
+        if user["status"] != "approved":
+            r = owner.post(f"{BASE_URL}/api/users/approve", json={"user_id": user["id"], "designation_id": _find_desig(owner, "Challan Section"),
+                                                                 "assigned_site_ids": [STATE["site_a"]], "role_ids": [role_id]}, timeout=60)
+            assert r.status_code == 200, r.text
+        access = owner.get(f"{BASE_URL}/api/access-control/users/{user['id']}", timeout=60).json()
+        assert role_id in access["role_ids"], access["role_ids"]
+        s = login_session(COMPANY, self.PHONE)
+        assert s.get(f"{BASE_URL}/api/challans", timeout=60).status_code == 200
+        assert s.get(f"{BASE_URL}/api/payments", timeout=60).status_code == 403
+        assert s.post(f"{BASE_URL}/api/challans", json={"site_id": STATE["site_a"]}, timeout=60).status_code == 403
+        row = next(e for e in owner.get(f"{BASE_URL}/api/access-control/matrix", timeout=60).json()["employees"] if e["user_id"] == user["id"])
+        assert row["sections"]["Challans"]["view"] == "full" and row["sections"]["Challans"]["add"] == "none"
+        assert "S9 Site A" in row["sites"] and "S9 Site B" not in row["sites"]
+
+
+class TestSiteInchargeScope:
+    """Dashboard + Reports View/Export, only S9 Site B: figures, reports and exports stay inside Site B."""
+
+    def test_reports_and_exports_stay_in_site_b(self):
+        s = login_session(COMPANY, EMPS[3][1])
+        a, b = STATE["site_a"], STATE["site_b"]
+        cards = s.get(f"{BASE_URL}/api/detailed-reports/challans", params={"site_id": a}, timeout=60).json()["cards"]
+        assert cards and {c["site_id"] for c in cards} == {b}
+        by_site = s.get(f"{BASE_URL}/api/reports/operations/challan-register", timeout=60).json()["sections"]["by_site"]
+        assert by_site and {r["site_id"] for r in by_site} == {b}
+        assert s.get(f"{BASE_URL}/api/reports/operations/challan-register", params={"site_id": a}, timeout=60).status_code == 403
+        period = {"from_date": "2026-04-01", "to_date": "2026-12-31"}
+        assert s.get(f"{BASE_URL}/api/source-reports/site-cost", params={"site_id": a, **period}, timeout=60).status_code == 403
+        assert s.get(f"{BASE_URL}/api/source-reports/site-cost/export", params={"site_id": a, "format": "excel", **period}, timeout=60).status_code == 403
+        assert s.get(f"{BASE_URL}/api/source-reports/site-cost", params={"site_id": b, **period}, timeout=60).status_code == 200
+        assert s.get(f"{BASE_URL}/api/source-reports/site-cost/export", params={"site_id": b, "format": "excel", **period}, timeout=60).status_code == 200
+
+    def test_kpis_count_only_site_b(self, owner):
+        mine = login_session(COMPANY, EMPS[3][1]).get(f"{BASE_URL}/api/kpi/pack", timeout=60).json()
+        site_b = owner.get(f"{BASE_URL}/api/challans", params={"site_id": STATE["site_b"], "limit": 200}, timeout=60).json()["challans"]
+        kpis = mine.get("kpis", mine)
+        assert kpis["challans"]["total"] == len(site_b), (kpis["challans"], len(site_b))
+
+    def test_dashboard_brings_own_widget_choice(self):
+        viewer = login_session(COMPANY, EMPS[3][1])
+        assert viewer.get(f"{BASE_URL}/api/user/widget-settings", timeout=60).status_code == 200
+        assert login_session(COMPANY, EMPS[0][1]).get(f"{BASE_URL}/api/user/widget-settings", timeout=60).status_code == 403

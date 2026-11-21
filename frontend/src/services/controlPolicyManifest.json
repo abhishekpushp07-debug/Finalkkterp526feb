@@ -8358,6 +8358,13 @@
     "line": 288,
     "code": "onCheckedChange={() => toggleSite(site.id)}"
   },
+  "pages/UsersPage.js:UsersPage:Checkbox:dfdbd94b399d": {
+    "action": "local",
+    "file": "pages/UsersPage.js",
+    "owner": "UsersPage",
+    "line": 299,
+    "code": "onCheckedChange={() => toggleRole(role.id)}"
+  },
   "pages/UsersPage.js:UsersPage:Button:9ea5fb87fd7b": {
     "action": "local",
     "file": "pages/UsersPage.js",

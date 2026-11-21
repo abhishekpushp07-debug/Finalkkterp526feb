@@ -4,7 +4,7 @@ from .catalog import CATALOG
 COLUMNS = {"view": ("view",), "add": ("create",), "edit": ("edit", "delete"), "check": ("approve",), "export": ("export",)}
 # section -> features ("module.feature"); the names match Employee Tracking's main sections.
 SECTIONS = {
-    "Dashboard": ("reports.dashboard", "reports.kpi"),
+    "Dashboard": ("reports.dashboard", "reports.kpi", "operations.user"),
     "Challans": ("operations.challan", "reports.challan_register"),
     "Bills": ("finance.bill", "reports.bill_register", "operations.supplier_settlements"),
     "Payments": ("finance.payment", "reports.payment_register", "reports.dues_summary"),
@@ -25,13 +25,16 @@ SECTIONS = {
     "Masters": ("masters.bank", "masters.bill_type", "masters.cost_center", "masters.department", "masters.designation", "masters.equipment", "masters.expense_category",
                 "masters.hsn_code", "masters.item", "masters.item_category", "masters.labour_category", "masters.opening_balance", "masters.party", "masters.party_type",
                 "masters.payment_type", "masters.project", "masters.rate_contract", "masters.site", "masters.site_party_mapping", "masters.unit", "masters.vehicle"),
-    "Settings & Access": ("admin.user", "admin.employee_tracking", "audit.history", "operations.user", "operations.saved_filters", "operations.support"),
+    "Settings & Access": ("admin.user", "admin.employee_tracking", "audit.history", "operations.saved_filters", "operations.support"),
 }
 # Whoever may add or edit entries of these sections also needs the lists the forms read (party, item, unit, category, site).
 ENTRY_SECTIONS = ("Challans", "Bills", "Payments", "Receipts & Income", "Expenses & Daily Kharch", "Stock & Transfers", "P2", "Work Programme")
 FORM_LISTS = ("masters.party.view", "masters.item.view", "masters.unit.view", "masters.item_category.view", "masters.site.view", "masters.bank.view",
               "masters.party_type.view", "masters.bill_type.view", "masters.payment_type.view", "masters.expense_category.view", "masters.vehicle.view",
               "operations.suppliers.view", "operations.suppliers_for_item.view", "operations.units_for_item.view", "operations.upload.view", "operations.upload.create")
+
+
+OWN_DASHBOARD = ("operations.user.view", "operations.user.edit")   # a person's own dashboard widget choice
 
 
 def layout():
@@ -48,11 +51,15 @@ _ENTRY_KEYS = None
 
 
 def implied_keys(keys):
-    """Dependent permissions travel together: any Add/Edit right of an entry section brings the lists its forms read."""
+    """Dependent permissions travel together: Add/Edit of an entry section brings the lists its forms read; Dashboard brings the person's own widget choice."""
     global _ENTRY_KEYS
     if _ENTRY_KEYS is None:
         _ENTRY_KEYS = {k for row in layout() if row["section"] in ENTRY_SECTIONS for col in ("add", "edit") for k in row["columns"][col]}
-    return {k for k in FORM_LISTS if k in CATALOG} if _ENTRY_KEYS & set(keys) else set()
+    have = set(keys)
+    out = {k for k in FORM_LISTS if k in CATALOG} if _ENTRY_KEYS & have else set()
+    if have & {"reports.dashboard.view", "reports.kpi.view"}:
+        out.update(k for k in OWN_DASHBOARD if k in CATALOG)
+    return out
 
 
 def ticks(keys):
