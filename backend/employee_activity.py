@@ -9,7 +9,8 @@ from deps import raw_db
 
 # Rows the system writes as a side effect, or that other columns already show (checks, photos).
 NOT_EDITS = ["report_versions", "inventory_stock", "uploaded_files", "verification_audit", "permissions", "site_status_events",
-             "employee_day_time", "employee_screen_time", "employee_daily_reports", "upload_sessions", "upload_chunks"]
+             "employee_day_time", "employee_screen_time", "employee_daily_reports", "upload_sessions", "upload_chunks",
+             "user_settings", "saved_filters", "loan_schedule_v2", "budget_audit"]   # personal screen settings + derived logs
 # Field changes that are not an employee's edit: opening a record, checking, photos, counters, timestamps.
 NOISE_FIELDS = ["revision", "pending", "updated_at", "updated_by", "updated_by_name", "access_revision", "first_opened_at",
                 "opened_by", "open_count", "page_session_id", "last_opened_at", "name_key", "name_lower", "native_source_id",
@@ -144,4 +145,5 @@ async def _label_entries(company_id, photos):
         found = {d["id"]: _summary({"new_values": d}) for d in docs}
         for p in photos:
             if p["module"] == module:
-                p.update(found.get(p["entity_id"], {"number": None, "name": None, "amount": None, "parent_id": None}))
+                # An entry that no longer exists gets no link.
+                p.update(found.get(p["entity_id"], {"number": None, "name": None, "amount": None, "parent_id": None, "missing": True}))

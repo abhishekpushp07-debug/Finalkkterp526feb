@@ -38,7 +38,7 @@ const DayActivity = ({ userId, day }) => {
     <div className="mt-3 border-t border-slate-100 pt-3">
       <ScopedControl as="button" policy={LOCAL} type="button" onClick={() => setOpen(o => !o)} data-testid={`daily-show-activity-${userId}`}
         className="rounded-full border border-amber-300 px-3 py-1 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50">{open ? 'Band kijiye' : 'Kya edit kiya / photos dekhiye'}</ScopedControl>
-      {open && <div className="mt-3"><ActivityList userId={userId} day={day} /></div>}
+      {open && <div className="mt-3"><ActivityList userId={userId} day={day} stacked /></div>}
     </div>
   );
 };

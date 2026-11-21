@@ -11,6 +11,11 @@ const LABELS = {
   users: 'Employee', user_has_roles: 'Employee role', user_has_direct_permissions: 'Employee permission', roles: 'Role',
   role_has_permissions: 'Role permission', designations: 'Designation', monthly_budgets: 'Budget', budget_categories: 'Budget head',
   special_expenses: 'Special Expense', wp_stage: 'Work Programme stage', checking_settings: 'Checking setting',
+  bg_expenses: 'BG expense', bg_lien_events: 'BG lien', fd_income: 'FD income', p2_expenses: 'P2 expense', loans: 'Loan (old)',
+  staff_advance_settlements: 'Advance settlement', bill_types: 'Bill type', party_types: 'Party type', payment_types: 'Payment type',
+  bill_retention_events: 'Bill retention', bill_withholding_remittances: 'Withholding remittance', govt_receipt_events: 'Govt Receipt event',
+  loan_rate_events: 'Loan rate change', wp_site_config: 'Work Programme setup', wp_stage_achieved_monthly: 'Work Programme progress',
+  wp_stage_material_exec: 'Work Programme material', wp_stage_material_plan: 'Work Programme material plan', wp_stage_plan_monthly: 'Work Programme plan',
 };
 const DETAIL = { bills: '/bills', challans: '/challans', payments: '/payments', expenses: '/expenses', govt_receipts: '/receipts',
   p2_deals: '/p2', site_transfers_v2: '/site-transfers', roznamcha_wallets: '/roznamcha/ledger', wp_stage: '/work-programme/stage' };
@@ -24,7 +29,11 @@ const LIST = {
   units: '/settings/masters', sites: '/settings/sites', projects: '/settings/projects', bank_accounts: '/settings/banks', users: '/settings/users',
   user_has_roles: '/settings/users', user_has_direct_permissions: '/settings/users', roles: '/admin/access-control',
   role_has_permissions: '/admin/access-control', designations: '/settings/designations', monthly_budgets: '/budget', budget_categories: '/budget',
-  special_expenses: '/budget', checking_settings: '/checking', work_programme: '/work-programme',
+  special_expenses: '/budget', checking_settings: '/checking', bg_expenses: '/bg', bg_lien_events: '/bg', fd_income: '/fd', p2_expenses: '/p2',
+  loans: '/loans', loan_rate_events: '/loans', staff_advance_settlements: '/advances', bill_types: '/settings/masters', party_types: '/settings/masters',
+  payment_types: '/settings/masters', bill_retention_events: '/bills', bill_withholding_remittances: '/bills', govt_receipt_events: '/receipts',
+  wp_site_config: '/work-programme', wp_stage_achieved_monthly: '/work-programme', wp_stage_material_exec: '/work-programme',
+  wp_stage_material_plan: '/work-programme', wp_stage_plan_monthly: '/work-programme',
 };
 
 export const entryLabel = module => LABELS[module] || (module || 'Entry').replace(/_/g, ' ');

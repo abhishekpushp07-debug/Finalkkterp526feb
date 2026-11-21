@@ -94,12 +94,14 @@ const ChecksList = ({ userId, day }) => {
 
 const ActivitySection = ({ day, userId }) => {
   const [show, setShow] = useState(false);
+  const any = (day.edits || 0) + (day.photos || 0) > 0;
   return (
     <div className="md:col-span-2" data-testid={`tracking-activity-section-${day.date}`}>
-      <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><PencilLine className="h-4 w-4" />Kya edit kiya ({day.edits ?? 0}) · Photos ({day.photos ?? 0})</p>
-      {show ? <ActivityList userId={userId} day={day.date} /> : (
-        <button type="button" onClick={() => setShow(true)} data-testid={`tracking-show-activity-${day.date}`} className="rounded-full border border-amber-300 px-4 py-1.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-50">Har edit aur photo dekhiye</button>
-      )}
+      {show ? <ActivityList userId={userId} day={day.date} /> : <>
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><PencilLine className="h-4 w-4" />Kya edit kiya ({day.edits ?? 0}) · Photos ({day.photos ?? 0})</p>
+        {any ? <button type="button" onClick={() => setShow(true)} data-testid={`tracking-show-activity-${day.date}`} className="rounded-full border border-amber-300 px-4 py-1.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-50">Har edit aur photo dekhiye</button>
+          : <p className="text-sm text-slate-500">Is din koi entry ya photo nahi badli.</p>}
+      </>}
     </div>
   );
 };

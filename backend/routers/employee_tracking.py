@@ -16,7 +16,7 @@ IDLE_MINUTES = 3                  # no click or typing for this long: the clock 
 DAY_TARGET_SECONDS = 7 * 3600     # less than this on a working day: red alert
 MAX_BEAT_SECONDS = 90
 MAX_RANGE_DAYS = 92
-REPORT_VERSION = 2               # saved daily copies carry edits + photos from this version
+REPORT_VERSION = 3               # saved daily copies carry edits + photos (v3: personal screen settings are not edits)
 ID_PART = re.compile(r"^([0-9a-f]{8}-[0-9a-f-]{20,}|\d+|(?=.*\d)[A-Za-z0-9_-]{16,})$")
 _indexed = False
 

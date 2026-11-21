@@ -46,14 +46,16 @@ const EditRow = ({ row, canHistory, index }) => {
           {canHistory && row.record_id && <Link to={historyLink(row.module, row.record_id)} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:underline" data-testid={`activity-edit-history-${index}`}><History className="h-3 w-3" />History</Link>}
         </span>
       </div>
-      {row.also.length > 0 && <p className="ml-[4.5rem] mt-0.5 text-[11px] text-slate-500">Saath mein: {row.also.map(entryLabel).join(', ')}</p>}
+      {row.also.length > 0 && <p className="mt-0.5 pl-1 text-[11px] text-slate-500">Saath mein: {row.also.map(entryLabel).join(', ')}</p>}
       {open && (
-        <div className="ml-[4.5rem] mt-1 space-y-1">
+        <div className="mt-1 space-y-1.5 pl-1">
           {row.changes.map(c => (
-            <div key={c.field} className="grid grid-cols-1 gap-1 text-[11px] sm:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)]">
-              <span className="font-semibold text-slate-700 break-all">{c.field.replace(/_/g, ' ')}</span>
-              <span className="rounded bg-red-50 px-2 py-0.5 text-red-800 break-all">{c.old}</span>
-              <span className="rounded bg-emerald-50 px-2 py-0.5 text-emerald-800 break-all">{c.new}</span>
+            <div key={c.field} className="text-[11px]">
+              <p className="font-semibold text-slate-700 break-words">{c.field.replace(/_/g, ' ')}</p>
+              <div className="mt-0.5 grid grid-cols-2 gap-1">
+                <span className="min-w-0 rounded bg-red-50 px-2 py-0.5 text-red-800 break-words">{c.old}</span>
+                <span className="min-w-0 rounded bg-emerald-50 px-2 py-0.5 text-emerald-800 break-words">{c.new}</span>
+              </div>
             </div>
           ))}
         </div>
@@ -70,7 +72,7 @@ const PhotoRow = ({ row, index }) => (
     <span className="min-w-0 truncate text-xs text-slate-600" title={row.file_name}>{row.file_name}</span>
     <span className="text-xs text-slate-400">par</span>
     <Title row={row} />
-    <span className="ml-auto"><OpenLink to={entryLink(row.module, row.entity_id, row.parent_id)} testId={`activity-photo-open-${index}`} /></span>
+    <span className="ml-auto"><OpenLink to={row.missing ? null : entryLink(row.module, row.entity_id, row.parent_id)} testId={`activity-photo-open-${index}`} /></span>
   </li>
 );
 
@@ -82,7 +84,7 @@ const Block = ({ icon: Icon, title, empty, children, count, testId }) => (
 );
 
 // Kya edit kiya + kaunsi photo lagayi/hatayi, for one employee on one day. Every row links to its entry.
-export const ActivityList = ({ userId, day }) => {
+export const ActivityList = ({ userId, day, stacked = false }) => {
   const { user } = useAuth();
   const [state, setState] = useState({ data: null, loading: true, error: null });
   useEffect(() => {
@@ -97,7 +99,7 @@ export const ActivityList = ({ userId, day }) => {
   const { edits, photos } = state.data;
   const canHistory = Boolean(user?.is_owner || user?.is_super_admin);
   return (
-    <div className="grid gap-4 lg:grid-cols-2" data-testid={`activity-${userId}-${day}`}>
+    <div className={`grid gap-4 ${stacked ? '' : 'xl:grid-cols-2'}`} data-testid={`activity-${userId}-${day}`}>
       <Block icon={PencilLine} title="Kya edit kiya" count={edits.length} empty="Is din koi entry banayi ya badli nahi." testId="activity-edits">
         {edits.map((row, i) => <EditRow key={`${row.at}-${i}`} row={row} index={i} canHistory={canHistory} />)}
       </Block>
