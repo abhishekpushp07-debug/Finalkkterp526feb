@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite, siteLabel } from '../context/SiteContext';
+import { useSite, siteLabel, useTransferTargets } from '../context/SiteContext';
 import { inventoryAPI } from '../services/api';
 import { ArrowLeft, ArrowLeftRight, Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -15,6 +15,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 const TransferFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
+  const targets = useTransferTargets();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     transfer_date: new Date().toISOString().split('T')[0], 
@@ -111,7 +112,7 @@ const TransferFormPage = () => {
               <Select value={form.to_site_id} onValueChange={(v) => setForm({ ...form, to_site_id: v })}>
                 <SelectTrigger data-testid="transfer-to"><SelectValue placeholder="Destination site" /></SelectTrigger>
                 <SelectContent>
-                  {sites.filter(s => s.id !== form.from_site_id).map(s => (
+                  {targets.filter(s => s.id !== form.from_site_id).map(s => (
                     <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>

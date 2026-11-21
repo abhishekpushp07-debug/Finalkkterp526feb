@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSite } from '../context/SiteContext';
+import { useSite, useTransferTargets } from '../context/SiteContext';
 import { siteTransferAPI, formatCurrency } from '../services/api';
 import {
   ArrowLeftRight, ArrowLeft, Plus, Trash2, Loader2, Save, Search, AlertTriangle, TrendingDown, TrendingUp, Info
@@ -116,6 +116,7 @@ const StageMaterialPopup = ({ open, onClose, onConfirm, itemName, stageName, sav
 const SiteTransferFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
+  const targets = useTransferTargets();
   const [saving, setSaving] = useState(false);
   const [sourceStock, setSourceStock] = useState([]);
   const [loadingStock, setLoadingStock] = useState(false);
@@ -388,7 +389,7 @@ const SiteTransferFormPage = () => {
               <Select value={form.destination_site_id} onValueChange={v => setForm(f => ({ ...f, destination_site_id: v }))}>
                 <SelectTrigger data-testid="dest-site"><SelectValue placeholder="Select destination..." /></SelectTrigger>
                 <SelectContent>
-                  {(sites || []).filter(s => s.id !== form.source_site_id).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                  {targets.filter(s => s.id !== form.source_site_id).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

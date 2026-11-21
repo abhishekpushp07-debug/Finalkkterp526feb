@@ -26,6 +26,13 @@ export const useInactiveSites = () => {
   return useMemo(() => directoryOf(sites), [sites]);
 };
 
+// Destination choices of a stock transfer: every site of the company, even for a site-limited employee.
+export const useTransferTargets = () => {
+  const [targets, setTargets] = useState([]);
+  useEffect(() => { axios.get(`${API}/sites`, { params: { transfer_targets: true } }).then(r => setTargets(r.data.sites || [])).catch(() => setTargets([])); }, []);
+  return targets;
+};
+
 export const SiteProvider = ({ children }) => {
   const { isAuthenticated, canAccessSite, user } = useAuth();
   const canSites = !!(user?.is_owner || user?.is_super_admin || user?.legacy_access || user?.permission_keys?.includes('masters.site.view'));

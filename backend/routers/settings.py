@@ -14,6 +14,7 @@ from deps import (
 )
 from feature_flags import flag_enabled
 from site_status import money_counted
+from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api")
 
@@ -222,9 +223,17 @@ async def get_sites(
     page: int = 1,
     limit: int = 500,
     search: Optional[str] = None,
+    transfer_targets: bool = False,
     user: dict = Depends(get_current_user),
 ):
     query = {"company_id": user["company_id"]}
+    # A site-limited employee lists only his sites; a transfer may still name any site as destination (names only).
+    limited = site_scope(user)
+    projection = {"_id": 0}
+    if limited and transfer_targets:
+        projection = {"_id": 0, "id": 1, "name": 1, "status": 1, "is_office": 1}
+    elif limited:
+        query["id"] = limited["site_id"]
     if project_id:
         query["project_id"] = project_id
     if status:
@@ -242,7 +251,7 @@ async def get_sites(
     skip = (page - 1) * limit
     total, sites = await asyncio.gather(
         db.sites.count_documents(query),
-        db.sites.find(query, {"_id": 0}).sort([("status", 1), ("name", 1)]).skip(skip).limit(limit).to_list(limit))
+        db.sites.find(query, projection).sort([("status", 1), ("name", 1)]).skip(skip).limit(limit).to_list(limit))
     proj_ids = {s.get("project_id") for s in sites if s.get("project_id")}
     proj_map = {}
     if proj_ids:
