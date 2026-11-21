@@ -1,5 +1,9 @@
 # SitePe: Roadmap / prioritised backlog
 
+Updated 2026-11-21. DONE 2026-11-21: Phase 2 audit (Steps 10–21 docs in `/app/memory/audit/`), 500-user speed (247 req/s, p50 63 ms), nightly backup 2 AM IST + 30-day keep + Excel/full data file download + upload, optional photos on Expense/Advance/Loan/Salary payment forms.
+PENDING from owner: Supabase keys (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) → then verify a real photo lands in Supabase bucket `sitepe-documents` and fallback to Emergent when Supabase is down.
+Next ideas (not asked yet): photo on remaining small entries (loan drawdown/repayment, FD/BG movements, opening balances), 750+ heavy users = more server copies on deploy.
+
 Updated 2026-11-20. DONE 2026-11-20: Category Jodo on all entry forms, Employee Tracking (page + red alert), Budget Provide Budget + Special Expense separate column (see PRD checkpoint 2026-11-20). Owner language: Hinglish. Owner does not test himself: reviewer + testing agent after every step.
 
 ## NOW: Phase 1 (owner: "far more important"). PLAN ONLY so far, no code written

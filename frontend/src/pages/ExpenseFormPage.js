@@ -47,7 +47,7 @@ const ExpenseFormPage = () => {
   const categoryNames = [...new Set([...categoryOptions.map(c => c.name), ...(savedCategory ? [savedCategory] : [])])];
 
   useEffect(() => {
-    bankAPI.getBankAccounts().then(r => setBanks(r.data.bank_accounts || [])).catch(() => {});
+    bankAPI.getBankAccounts().then(r => setBanks(r.data.accounts || r.data.bank_accounts || [])).catch(() => {});
     if (isEdit) loadExpense();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

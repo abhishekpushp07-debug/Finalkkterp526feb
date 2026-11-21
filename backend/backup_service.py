@@ -138,7 +138,7 @@ def public(record):
     return out
 
 
-async def create_backup(cid, kind, actor=None, *, own_command=None, note=None, docs=None, revision=None):
+async def create_backup(cid, kind, actor=None, *, own_command=None, note=None, docs=None, revision=None, extra=None):
     if docs is None:
         docs, revision = await consistent_snapshot(cid, own_command)
     company = (docs.get("companies") or [{}])[0]
@@ -153,7 +153,7 @@ async def create_backup(cid, kind, actor=None, *, own_command=None, note=None, d
               "created_by": (actor or {}).get("name") or "Automatic", "created_by_id": (actor or {}).get("id"), "revision": revision,
               "counts": counts, "total_records": sum(counts.values()), "size_bytes": len(blob), "sha256": store.sha256(blob),
               "content_sha256": store.sha256(plain), "key_fingerprint": store.key_fingerprint(), "expired": False,
-              "local_ok": False, "remote_ok": False, "remote_verified": False, "errors": []}
+              "local_ok": False, "remote_ok": False, "remote_verified": False, "errors": [], **(extra or {})}
     path = store.local_path(cid, day, backup_id)
     try:
         await asyncio.to_thread(store.write_local, path, blob)
@@ -315,10 +315,14 @@ async def import_file(cid, data, actor):
     source = await raw_db.backup_records.find_one({"company_id": cid, "content_sha256": store.sha256(data)})
     if not source:
         raise HTTPException(409, "This file is not an untouched SitePe backup of this company, so it cannot be used")
+    # Same file uploaded again: hand back the copy already made instead of piling up duplicates.
+    again = await raw_db.backup_records.find_one({"company_id": cid, "kind": "uploaded", "expired": False, "uploaded_from": source["_id"]})
+    if again:
+        return again
     manifest, docs = await asyncio.to_thread(unpack, data)
     when = datetime.fromisoformat(source["created_at"]).astimezone(IST).strftime("%d %b %Y, %I:%M %p")
     return await create_backup(cid, "uploaded", actor, docs=docs, revision=manifest.get("revision"),
-                               note=f"Uploaded copy of the backup of {when} IST")
+                               note=f"Uploaded copy of the backup of {when} IST", extra={"uploaded_from": source["_id"]})
 
 
 async def run_daily(run_id):

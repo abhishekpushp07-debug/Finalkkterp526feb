@@ -8,7 +8,8 @@ export function useFormPhotos() {
   const [files, setFiles] = useState([]);
   const [progress, setProgress] = useState(null);
   const saveTo = useCallback(async (module, entityId) => {
-    if (!files.length || !entityId) return;
+    if (!files.length) return;
+    if (!entityId) { toast.warning('Entry saved, but photos could not be linked — add them from the entry page'); return; }
     setProgress({ current: 0, total: files.length });
     try {
       const result = await uploadQueuedFiles(module, entityId, files, (current, total) => setProgress({ current, total }));

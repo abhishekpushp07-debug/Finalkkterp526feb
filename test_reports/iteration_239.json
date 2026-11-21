@@ -1,0 +1,52 @@
+{
+  "summary": "Backup full-data-file + import, retention/schedule text, cron auth, orjson/pure-ASGI regression (backend pytest 24/24) and frontend /settings/backups, optional photos on 4 create forms, expense photo E2E, desktop/mobile smoke. Found and FIXED one real bug: /expenses/new bank dropdown was always empty (read r.data.bank_accounts, API returns accounts). Together with NI0901 having no Factory Cash Wallet, that made any expense impossible to save from the UI. After the fix and yarn build, the photo E2E passed: photo shown on the detail page with label 'Emergent secure storage'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/backups/import", "issue": "Uploading the same untouched file again adds a new 'uploaded' backup each time (no dedupe). With 30-day retention this can pile up storage. Consider returning the existing uploaded record when the content_sha256 is already present for the same company."},
+      {"endpoint": "Cache-Control (environment note, not an app bug)", "issue": "The backend sends 'private, no-store' (verified on localhost:8001). The preview ingress/Cloudflare rewrites it to 'no-store, no-cache, must-revalidate', so the public URL never shows 'private'. no-store is kept, so the result is safe."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ExpenseFormPage bank select", "issue": "FIXED by testing agent: bankAPI.getBankAccounts() result read as r.data.bank_accounts, but the API returns {accounts:[...]}. Bank dropdown was empty, so no bank expense could be saved. Now uses r.data.accounts || r.data.bank_accounts.", "selector": "[data-testid=expense-bank]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Expense / advance / loan / salary forms", "issues": ["Date fields use the browser's native date input instead of the shadcn calendar (pre-existing)"]}
+    ]
+  },
+  "passed_tests": [
+    "GET /api/admin/backups for FU1750 and NI0901: retention text and 'Every night at 2:00 AM IST' exact",
+    "GET /{id}/file: application/gzip, filename SitePe_<CODE>_full_backup_YYYY-MM-DD_HHMM.json.gz, first gunzipped line = {\"manifest\":{...company_code...}}. Note: company_code is nested under 'manifest'",
+    "Import untouched file -> 200 kind=uploaded, kind_label 'From downloaded file', status ready. Modified content, 1-byte flip, junk, empty, and JO2026 owner uploading the NI0901 file -> 409. JO2026 GET of an NI0901 backup file -> 403/404. NI0901 employee 9111100907 -> 403 on /file and /import. Unauthenticated -> 401",
+    "POST /api/cron/daily-backup with no auth and with a wrong bearer -> 401 (real secret not used)",
+    "9 GET routes: 200 JSON, no NaN/Infinity, ISO dates, headers X-Request-Id, Server-Timing, X-Service erp-api, nosniff, no-store, X-Company-Revision",
+    "UI /settings/backups: all 4 header buttons present. Subtitle mentions 2:00 AM IST and 30 days. Retention note correct",
+    "UI Back up now: toast 'Backup saved · 2,838 records' and the detail sheet opens. Data-file button downloads .json.gz and Excel button downloads .xlsx",
+    "UI 'Download latest backup file' downloads .json.gz. Uploading it gives toast 'Backup file checked and added' and the sheet opens with 'From downloaded file'. Junk upload gives an error toast and adds nothing (count unchanged)",
+    "pre-submit-attachments present on /expenses/new, the new-advance dialog, loan create step 2 (BANK lender) and the salary payment form",
+    "Expense with photo: upload + complete 200, toast '1 photo attached', detail page shows 1 photo with 'Emergent secure storage'. Expense without photo saves 200 and no upload call is made",
+    "Smoke: /dashboard, /bills, /reports, /settings/backups at 1920 and 390 widths: no horizontal overflow, no page errors, no 5xx"
+  ],
+  "not_tested": [
+    "Saving an advance or salary payment without photos through the UI: NI0901 has no staff parties or salary staff. The code path was checked instead: saveTo returns early when there are no files, and the response keys advance.id / payment.id / loan.id match the backend",
+    "Restore (not pressed, per instructions)"
+  ],
+  "critical_code_review_comments": [
+    "backup_service.import_file: no dedupe of repeat uploads (see minor issue)",
+    "useFormPhotos.saveTo silently drops photos if entityId is missing (no warning toast). The current response shapes match, but a toast would guard against future API shape changes",
+    "The NI0901 nightly backup from 12:47 UTC holds 1000 extra users/roles/grants: load_test.py fixture users (is_load_fixture) that existed at that moment and were removed later. This is not a bug, but the nightly file contains load fixtures. Team & access is 'kept as is' on restore, so a restore would not bring them back"
+  ],
+  "test_report_links": ["/app/backend/tests/test_backup_file_import_perf.py", "/app/test_reports/pytest/iter239_backup.xml"],
+  "action_items": [
+    "Review the ExpenseFormPage bank-list fix made by the testing agent (one line) and check other pages for the same bank_accounts vs accounts key mismatch",
+    "Optional: dedupe repeat backup-file uploads"
+  ],
+  "updated_files": ["/app/frontend/src/pages/ExpenseFormPage.js (bank list key fix, yarn build run)", "/app/backend/tests/test_backup_file_import_perf.py (new)"],
+  "success_rate": {"backend": "100% (24/24)", "frontend": "100% after fix (expense save was broken before fix)"},
+  "seed_data_creation": "NI0901 only. Expenses EXP00013 (0138011a-51bf-475a-aa71-eef3f9a1af83, with photo, Rs 123) and 0e58f3e2-5f06-45b2-a3f3-9f37a797e832 (no photo, Rs 50), both 'TEST_... iter239' on bank HDFC S9T064013. There is no DELETE /api/expenses route (405), so they could not be removed. Backup records added: 1 manual and 3 'uploaded' (2 from pytest, 1 from the UI). There is no delete API; they expire after 30 days.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login via auth_session_helper (9.2s pacing). Backup file manifest line is {\"manifest\":{company_code,...}}. Public Cache-Control is rewritten by ingress. Each pytest run adds one 'uploaded' backup in NI0901. In NI0901 the loan lender testid is loan-create-lender-type-BANK (uppercase), the factory cash wallet is not set (cash expenses 409), and there is no staff (advance and salary saves not possible)."
+}
