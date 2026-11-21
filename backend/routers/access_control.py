@@ -4,7 +4,7 @@ import re
 from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, ConfigDict
-from deps import db, raw_db, get_current_user
+from deps import db, raw_db, get_current_user, auth_cache_invalidate
 from access_control.catalog import CATALOG, POLICIES
 from access_control.service import load_access, validate_keys, ensure_roles, require_super
 
@@ -106,8 +106,14 @@ async def save_access(user_id: str, request: AccessSave, user=Depends(admin)):
     now = datetime.now(timezone.utc).isoformat()
     await db.user_has_roles.update_one({"company_id": cid, "user_id": user_id}, {"$set": {"id": f"{cid}:{user_id}:roles", "role_ids": role_ids, "updated_by": user["id"], "updated_at": now}}, upsert=True)
     await db.user_has_direct_permissions.update_one({"company_id": cid, "user_id": user_id}, {"$set": {"id": f"{cid}:{user_id}:grants", "permission_keys": keys, "updated_by": user["id"], "updated_at": now}}, upsert=True)
-    await db.users.update_one({"id": user_id, "company_id": cid}, {"$set": {"rbac_version": 2, "updated_at": now}, "$inc": {"access_revision": 1}})
-    return {"message": "Access saved; effective on the next request", "access_revision": request.expected_revision + 1}
+    fields = {"rbac_version": 2, "updated_at": now}
+    # Giving access to a sign-up that is still waiting is the approval: otherwise login keeps saying "pending" (EG9708 incident).
+    if target.get("status") == "pending" and (role_ids or keys):
+        fields.update({"status": "approved", "approved_by": user["id"], "approved_at": now})
+    await db.users.update_one({"id": user_id, "company_id": cid}, {"$set": fields, "$inc": {"access_revision": 1}})
+    auth_cache_invalidate(user_id)
+    return {"message": "Access saved; effective on the next request", "access_revision": request.expected_revision + 1,
+            "status": fields.get("status", target.get("status"))}
 
 
 @router.get("/roles", response_model=DataResponse)

@@ -760,6 +760,24 @@ async def access_audit_indexes():
     for field in ("module_name", "record_id", "user_id"):
         await raw_db.audit_logs.create_index([("company_id", 1), ("audit_version", 1), (field, 1), ("created_at", -1), ("id", -1)], name=f"global_audit_{field}")
     await raw_db.audit_logs.create_index([("company_id", 1), ("audit_version", 1), ("created_at", -1), ("id", -1)], name="global_audit_cursor")
+    await activate_granted_pending()
+
+
+async def activate_granted_pending():
+    """One-time repair, safe to repeat: sign-ups that were given access in Access Control but never left 'pending'."""
+    from deps import auth_cache_invalidate
+    now = datetime.now(timezone.utc).isoformat()
+    async for person in raw_db.users.find({"status": "pending", "access_revision": {"$gt": 0}}, {"_id": 0, "id": 1, "company_id": 1}):
+        key = {"company_id": person["company_id"], "user_id": person["id"]}
+        roles = await raw_db.user_has_roles.find_one(key, {"_id": 0, "role_ids": 1, "updated_by": 1})
+        grants = await raw_db.user_has_direct_permissions.find_one(key, {"_id": 0, "permission_keys": 1, "updated_by": 1})
+        if not ((roles or {}).get("role_ids") or (grants or {}).get("permission_keys")):
+            continue
+        by = (roles or {}).get("updated_by") or (grants or {}).get("updated_by")
+        await db.users.update_one({"id": person["id"], "company_id": person["company_id"], "status": "pending"},
+                                  {"$set": {"status": "approved", "approved_by": by, "approved_at": now, "updated_at": now}})
+        auth_cache_invalidate(person["id"])
+        perf_logger.warning("ACCESS_REPAIR|activated pending user with granted access|%s|%s", person["company_id"], person["id"])
 
 
 @app.on_event("startup")

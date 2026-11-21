@@ -280,11 +280,12 @@ const UsersPage = () => {
                   <SelectValue placeholder="Select designation" />
                 </SelectTrigger>
                 <SelectContent>
-                  {designations.map(d => (
+                  {designations.filter(d => !d.is_admin && (d.name || '').toLowerCase() !== 'super admin').map(d => (
                     <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <p className="text-xs text-slate-500" data-testid="approve-super-admin-hint">Super Admin banana hai? Pehle yahan approve kijiye, phir Access Control mein Super Admin role dijiye.</p>
             </div>
 
             <div className="space-y-2" data-testid="approve-roles">
