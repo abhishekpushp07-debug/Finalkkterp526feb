@@ -5,7 +5,7 @@ from fastapi import HTTPException
 
 from deps import db
 from transaction_queries import assert_site_access
-from .drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, supabase_config
+from .drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, supabase_config, supabase_key_problem
 
 
 def kind(collection, perm, date, site="site_id", party="party_id", name=None, edit=True, parent=None):
@@ -124,11 +124,14 @@ def locked_for(entity, user):
 
 async def storage_status():
     name = await choose()
-    preferred = "supabase" if supabase_config() else name
+    key_problem = supabase_key_problem()
+    preferred = "supabase" if supabase_config() or key_problem else name
     fallback = bool(name and preferred == "supabase" and name != "supabase")
     message = None
     if not name:
         message = "Photo storage is not set up yet"
+    elif key_problem:
+        message = key_problem + ". Until then new photos are kept safely in Emergent storage"
     elif fallback:
         message = "Supabase is not reachable right now, so new photos are kept safely in Emergent storage"
     return {"ready": bool(name), "driver": name, "preferred": preferred, "fallback": fallback,

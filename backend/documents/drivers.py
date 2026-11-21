@@ -2,6 +2,8 @@
 
 Every stored file remembers its driver, so files saved before a switch stay readable.
 """
+import base64
+import json
 import os
 import time
 
@@ -15,10 +17,36 @@ MAX_BYTES = 15 * 1024 * 1024
 ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"]
 
 
+def _raw_supabase():
+    return (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/"), (os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+
+
+def supabase_key_problem():
+    """A public (publishable / anon) key cannot write to a private bucket; say so instead of failing quietly."""
+    url, key = _raw_supabase()
+    if not (url and key):
+        return None
+    if key.startswith("sb_publishable_"):
+        return "Supabase key is the public (publishable) key; the secret key (sb_secret_… or service_role) is needed"
+    if key.startswith("eyJ"):
+        try:
+            part = key.split(".")[1]
+            role = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))).get("role")
+        except Exception:
+            role = None
+        if role != "service_role":
+            return "Supabase key is the anon key; the service_role key is needed"
+    return None
+
+
 def supabase_config():
-    url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
-    key = (os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
-    return (url, key) if url and key else None
+    url, key = _raw_supabase()
+    return (url, key) if url and key and not supabase_key_problem() else None
+
+
+def supabase_headers(key):
+    # New sb_secret_ keys are not JWTs: they go only in the apikey header.
+    return {"apikey": key} if key.startswith("sb_") else {"Authorization": f"Bearer {key}", "apikey": key}
 
 
 _health = {}
@@ -73,7 +101,7 @@ class SupabaseDriver:
         if not config:
             raise HTTPException(503, "Supabase storage keys are not set")
         url, key = config
-        headers = {"Authorization": f"Bearer {key}", "apikey": key, **kwargs.pop("headers", {})}
+        headers = {**supabase_headers(key), **kwargs.pop("headers", {})}
         try:
             async with httpx.AsyncClient(timeout=90) as client:
                 response = await client.request(method, f"{url}/storage/v1{path}", headers=headers, **kwargs)
