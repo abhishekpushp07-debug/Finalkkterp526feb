@@ -48,6 +48,31 @@ async def catalogue(user=Depends(admin)):
         "basis": "Exact method/template inventory; not handler/site-scope or full ERP certification"}}
 
 
+@router.get("/sections", response_model=DataResponse)
+async def section_layout(user=Depends(admin)):
+    """Section access grid: 17 main sections x View / Add / Edit / Check / Export, each with the keys a tick gives."""
+    from access_control.sections import layout
+    return {"sections": layout()}
+
+
+@router.get("/matrix", response_model=DataResponse)
+async def who_has_what(user=Depends(admin)):
+    """Kiske paas kya hai: every approved employee x every section, from the access that is really in force."""
+    from access_control.sections import ticks, COLUMNS
+    people = await db.users.find({"company_id": user["company_id"], "status": "approved"}, {"_id": 0, "password_hash": 0}).sort("name", 1).to_list(2000)
+    sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)}
+    rows = []
+    for person in people:
+        access = await load_access(raw_db, person)
+        boss = bool(access["is_super_admin"] or person.get("is_owner"))
+        own = person.get("assigned_site_ids") or []
+        rows.append({"user_id": person["id"], "name": person.get("name", ""), "phone": person.get("phone", ""), "all_access": boss,
+                     "roles": [r["name"] for r in access.get("roles") or []], "legacy_access": bool(access.get("legacy_access")),
+                     "sites": "Sab sites" if boss or not own else ", ".join(sites.get(s, "?") for s in own),
+                     "sections": ticks(access["permission_keys"]) if not boss else None})
+    return {"columns": list(COLUMNS), "employees": rows}
+
+
 @router.get("/users", response_model=DataResponse)
 async def users(search: str = Query("", max_length=100), after: Optional[str] = None, limit: int = Query(25, ge=1, le=100), user=Depends(admin)):
     q = {"company_id": user["company_id"]}
@@ -62,7 +87,7 @@ async def users(search: str = Query("", max_length=100), after: Optional[str] = 
 async def user_access(user_id: str, user=Depends(admin)):
     target = await db.users.find_one({"id": user_id, "company_id": user["company_id"]}, {"_id": 0, "password_hash": 0})
     if not target: raise HTTPException(404, "User not found")
-    return {"user": {k: target.get(k) for k in ("id", "name", "status", "is_owner")}, **await load_access(raw_db, target)}
+    return {"user": {k: target.get(k) for k in ("id", "name", "status", "is_owner", "assigned_site_ids")}, **await load_access(raw_db, target)}
 
 
 @router.put("/users/{user_id}", response_model=DataResponse)

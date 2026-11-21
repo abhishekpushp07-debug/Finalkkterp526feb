@@ -1,4 +1,4 @@
-"""Batch15 party controls: V43 Credit Analysis, V44 New Parties, V45 Inactive Parties (180 days), V47 Party Compliance Status.
+"""Batch15 party controls: V43 Credit Analysis, V44 New Parties, V45 Inactive Parties (1800 days), V47 Party Compliance Status.
 Party master is read through the scoped report reader (site users see only parties used on their sites)."""
 import asyncio
 import re
@@ -13,7 +13,7 @@ from supplier_settlement import external_bill_query, money
 
 BILL_GST = {"$cond": [{"$gt": [{"$ifNull": ["$gst_amount", 0]}, 0]}, "$gst_amount", {"$ifNull": ["$tax_amount", 0]}]}
 
-INACTIVE_DAYS = 180
+INACTIVE_DAYS = 1800
 GSTIN = re.compile(r"^[0-3][0-9][A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
 PAN = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]$")
 TRADE = {"supplier", "subcontractor", "labour_contractor"}
@@ -146,7 +146,7 @@ async def new_parties(user, start=None, end=None, site_ids=None):
 
 
 async def inactive_parties(user, end=None, site_ids=None):
-    """V45: parties with no entry for more than 180 days on the cutoff (or never used), with any money still open."""
+    """V45: parties with no entry for more than 1800 days on the cutoff (or never used), with any money still open."""
     end = end or today_ist()
     cutoff = (date.fromisoformat(end) - timedelta(days=INACTIVE_DAYS)).isoformat()
     parties, act, (data, _) = await asyncio.gather(parties_in_scope(user, site_ids), activity(user, site_ids, end), positions(user, end, site_ids))

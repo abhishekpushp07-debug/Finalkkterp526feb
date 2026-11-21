@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, ChevronDown, Search, Timer, UserRound, Users } from 'lucide-react';
+import { AlertTriangle, CalendarDays, ChevronDown, Search, Timer, UserRound, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ExportButtons } from '../components/reports/rangeExportKit';
 import { DayList, PeriodBar, Tile, useTrackingData } from '../components/tracking/TrackingParts';
 import { exportTracking } from '../components/tracking/trackingExport';
+import { DailyReport } from '../components/tracking/DailyReport';
 import { duration, presetDays, TRACK_PRESETS } from '../components/tracking/trackingFormat';
 
 const RULE = 'Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya scroll nahi to ghadi ruk jaati hai. Din mein 7 ghante se kam = laal alert (Sunday chhutti).';
@@ -113,10 +114,10 @@ export default function EmployeeTrackingPage() {
   const { user, hasPermission } = useAuth();
   const canTeam = hasPermission('admin.employee_tracking.view');
   const tracked = Boolean(user) && !user.is_owner && !user.is_ceo;
-  const [tab, setTab] = useState(canTeam ? 'team' : 'me');
+  const [tab, setTab] = useState(canTeam ? 'daily' : 'me');
   const [[from, to], setRange] = useState(() => presetDays(TRACK_PRESETS.find(p => p.key === 'last7')));
-  const tabs = [canTeam && { key: 'team', label: 'Sab employees', icon: Users }, tracked && { key: 'me', label: 'Mera samay', icon: UserRound }].filter(Boolean);
-  const view = canTeam && tab === 'team' ? 'team' : 'me';
+  const tabs = [canTeam && { key: 'daily', label: 'Roz ki report', icon: CalendarDays }, canTeam && { key: 'team', label: 'Sab employees', icon: Users }, tracked && { key: 'me', label: 'Mera samay', icon: UserRound }].filter(Boolean);
+  const view = canTeam && tab !== 'me' ? tab : 'me';
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 pb-10" data-testid="employee-tracking-page">
       <header className="rounded-3xl bg-slate-950 px-6 py-6 text-white shadow-xl md:px-8">
@@ -140,11 +141,11 @@ export default function EmployeeTrackingPage() {
           )}
         </div>
       </header>
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      {view !== 'daily' && <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <PeriodBar from={from} to={to} onChange={(a, b) => setRange([a, b])} />
         {from > to && <p className="mt-3 text-sm font-semibold text-red-700" data-testid="tracking-range-error">From taarikh, To taarikh se pehle honi chahiye.</p>}
-      </section>
-      {view === 'team' ? <TeamView from={from} to={to} /> : <MyView from={from} to={to} />}
+      </section>}
+      {view === 'daily' ? <DailyReport /> : view === 'team' ? <TeamView from={from} to={to} /> : <MyView from={from} to={to} />}
     </div>
   );
 }

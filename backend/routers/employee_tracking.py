@@ -25,6 +25,33 @@ def screen_of(path: str) -> str:
     return "/" + "/".join(":id" if ID_PART.match(p) else p[:40] for p in parts)
 
 
+# Screen path prefix -> main section (the same names the access screen uses). First match wins.
+SECTION_RULES = (
+    ("/dashboard", "Dashboard"), ("/challans", "Challans"), ("/bills", "Bills"), ("/payments", "Payments"), ("/outstanding/payables", "Payments"),
+    ("/receipts", "Receipts & Income"), ("/other-income", "Receipts & Income"), ("/outstanding", "Receipts & Income"),
+    ("/expenses", "Expenses & Daily Kharch"), ("/other-expenses", "Expenses & Daily Kharch"), ("/roznamcha", "Expenses & Daily Kharch"),
+    ("/inventory", "Stock & Transfers"), ("/site-transfers", "Stock & Transfers"), ("/salary", "Salary & Advances"), ("/advances", "Salary & Advances"),
+    ("/loans", "Loans"), ("/fd", "FD & BG"), ("/bg", "FD & BG"), ("/reports/fd-bg", "FD & BG"), ("/p2", "P2"), ("/checking", "Checking"),
+    ("/reports", "Reports & Insights"), ("/insights", "Reports & Insights"), ("/company-report", "Reports & Insights"), ("/ledgers", "Reports & Insights"),
+    ("/market-rates", "Reports & Insights"), ("/audit-trail", "Reports & Insights"), ("/work-programme", "Work Programme"), ("/budget", "Budget"),
+    ("/settings/masters", "Masters"), ("/settings/items", "Masters"), ("/settings/parties", "Masters"), ("/settings/opening-balances", "Masters"),
+    ("/settings/sites", "Masters"), ("/settings/banks", "Masters"),
+)
+
+
+def section_of(screen: str) -> str:
+    return next((name for prefix, name in SECTION_RULES if screen == prefix or screen.startswith(prefix + "/")), "Settings & Access")
+
+
+def sections_of(screens):
+    """Screen rows -> main sections, biggest first. Minutes are rounded only for display; seconds stay exact."""
+    total = {}
+    for row in screens:
+        name = section_of(row["screen"])
+        total[name] = total.get(name, 0) + row["seconds"]
+    return [{"section": k, "seconds": v, "minutes": round(v / 60)} for k, v in sorted(total.items(), key=lambda kv: -kv[1])]
+
+
 async def ensure_indexes():
     global _indexed
     if _indexed:
@@ -173,7 +200,8 @@ def person_report(person, designation, start, end, today, started, times, screen
         day_checks = checks.get(key, {})
         days.append({"date": day.isoformat(), "weekday": day.strftime("%a"), "seconds": seconds, "status": status,
                      "alert": status in ("short", "absent"), "first_seen": row.get("first_seen"), "last_seen": row.get("last_seen"),
-                     "screens": sorted(screens.get(key, []), key=lambda s: -s["seconds"]),
+                     "screens": sorted(({**s, "section": section_of(s["screen"])} for s in screens.get(key, [])), key=lambda s: -s["seconds"]),
+                     "sections": sections_of(screens.get(key, [])),
                      "checks": sum(day_checks.values()), "checks_by_module": day_checks})
         day -= timedelta(days=1)
     working = sum(tally.values())
@@ -182,7 +210,60 @@ def person_report(person, designation, start, end, today, started, times, screen
             "absent_days": tally["absent"], "short_days": tally["short"], "alert_days": tally["short"] + tally["absent"],
             "avg_seconds": round(counted / working) if working else 0,
             "today_seconds": next((d["seconds"] for d in days if d["date"] == today.isoformat()), None),
-            "checks": sum(d["checks"] for d in days), "days": days}
+            "checks": sum(d["checks"] for d in days), "days": days,
+            "sections": _merge_sections(days)}
+
+
+def _merge_sections(days):
+    total = {}
+    for d in days:
+        for s in d["sections"]:
+            total[s["section"]] = total.get(s["section"], 0) + s["seconds"]
+    return [{"section": k, "seconds": v, "minutes": round(v / 60)} for k, v in sorted(total.items(), key=lambda kv: -kv[1])]
+
+
+async def build_daily(company_id, day: date):
+    """One day's report of every employee: first seen, last seen, total, minutes per main section, checks, red line."""
+    today = datetime.now(IST).date()
+    people = await raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
+                                     {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1}).sort("name", 1).to_list(5000)
+    designations = {d["id"]: d.get("name", "") for d in await raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000)}
+    started, times, screens, checks = await tracked_rows(company_id, day, day)
+    rows = []
+    for person in people:
+        report = person_report(person, designations.get(person.get("designation_id"), ""), day, day, today, started, times, screens, checks)
+        if report["days"]:
+            rows.append({k: report[k] for k in ("user_id", "name", "phone", "designation")} | report["days"][0])
+    rows.sort(key=lambda r: (not r["alert"], -r["seconds"], r["name"].lower()))
+    return {"date": day.isoformat(), "weekday": day.strftime("%A"), "target_seconds": DAY_TARGET_SECONDS, "employees": rows,
+            "totals": {"employees": len(rows), "alerts": sum(r["alert"] for r in rows), "seconds": sum(r["seconds"] for r in rows),
+                       "checks": sum(r["checks"] for r in rows)}}
+
+
+async def save_daily(company_id, day: date):
+    report = await build_daily(company_id, day)
+    report["generated_at"] = datetime.now(timezone.utc).isoformat()
+    await raw_db.employee_daily_reports.update_one({"company_id": company_id, "date": report["date"]}, {"$set": {**report, "company_id": company_id}}, upsert=True)
+    return report
+
+
+async def run_daily_reports(run_id=None):
+    """Nightly: yesterday's report of every company is made and kept, without anyone opening a screen."""
+    day = datetime.now(IST).date() - timedelta(days=1)
+    for company_id in await raw_db.employee_day_time.distinct("company_id"):
+        await save_daily(company_id, day)
+
+
+@router.get("/daily")
+async def daily_report(day: str, user: dict = Depends(get_current_user)):
+    """Roz ki report. A past day opens from the saved copy (made at night); today is live."""
+    on, today = parse_day(day), datetime.now(IST).date()
+    if on > today:
+        raise HTTPException(400, "Aane wale din ki report nahi hoti")
+    if on == today:
+        return {**await build_daily(user["company_id"], on), "live": True, "generated_at": None}
+    saved = await raw_db.employee_daily_reports.find_one({"company_id": user["company_id"], "date": on.isoformat()}, {"_id": 0, "company_id": 0})
+    return {**(saved or await save_daily(user["company_id"], on)), "live": False}
 
 
 @router.get("/me")

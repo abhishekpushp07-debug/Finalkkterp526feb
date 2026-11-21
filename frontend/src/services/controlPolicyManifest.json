@@ -13921,5 +13921,11 @@
     "file": "components/fdbg/BreakIntent.jsx",
     "owner": "IntentSwitch",
     "code": "reviewed step2: form-state only"
+  },
+  "pages/AccessControlPage.jsx:AccessControlPage:SectionAccess:cc1176f15154": {
+    "action": "local",
+    "file": "pages/AccessControlPage.jsx",
+    "owner": "AccessControlPage",
+    "code": "reviewed step2: form-state only"
   }
 }

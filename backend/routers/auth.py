@@ -450,6 +450,9 @@ async def update_user(user_id: str, designation_id: Optional[str] = None, assign
     if designation_id:
         update_data["designation_id"] = designation_id
     if assigned_site_ids is not None:
+        assigned_site_ids = list(dict.fromkeys(assigned_site_ids))
+        if assigned_site_ids and await db.sites.count_documents({"company_id": user["company_id"], "id": {"$in": assigned_site_ids}}) != len(assigned_site_ids):
+            raise HTTPException(400, "A site is outside this company")
         update_data["assigned_site_ids"] = assigned_site_ids
     if status:
         update_data["status"] = status

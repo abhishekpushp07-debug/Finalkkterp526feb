@@ -1,0 +1,49 @@
+{
+  "summary": "Step 3/4/5 end-to-end testing on ST7301 (writes) + JO2026 (cross-company read-only). Backend: 17/17 pytest passed in /app/backend/tests/test_step3_4_5_checking_intent.py covering: (Step 4) created FD + linked BG + BG charge + Other-income entries all showing up in GET /api/checking/pending with _module/_label/_ref/_amount/_generic=true/checked_status='unchecked', types[] with per-type counts and legacy_total; module filter returns only that module; include_legacy=true returns only _legacy=true rows; detail returns entry/fields[]/lines[]/attachments[]; 400 for unknown module; 404 for wrong id; cross-company (JO2026 asking for ST7301 FD) returns 404; open then verify <30s -> 429, missing checkbox -> 400, flag bypasses timer+checkbox 200, after 31s with checkbox -> 200 and entry leaves pending; verification_audit row created with action='checked' result='success'; (BG close re-queue) BG close puts a previously-checked BG back in pending with _label='BG close'; (Control parity) /api/reports/checking-summary sections.by_module includes FD + Other income kinds and the FD pending count equals /api/checking/pending?module=fd_master count; (Permission) JO2026 owner does not see ST7301 fd_master rows and gets 404 on cross-company open. (Step 5) /api/fd-bg/intent-summary buckets split ongoing + to_be_broken and counts sum to running; invalid break_date -> 400; marking to_be_broken writes break_intent/break_date/break_note and does NOT change FD position (principal_remaining unchanged); switching back to ongoing clears break_date/break_note; BG rows carry linked_fd_number + linked_fd_to_be_broken=true when linked ACTIVE FD is marked; FD rows carry active_bg_numbers; CLOSED BG intent -> 400 and closed BG leaves ACTIVE list. Frontend: /checking has filter-module (visible) + filter-legacy (visible, 'Purani: check nahi hui (1)') + checking-entry-fields popup opens on Verify click with 30s review timer and Tag/Reject/Verify footer; /fd and /bg and /reports/fd-bg each render all four buttons intent-ongoing_fd / intent-fd_to_be_broken / intent-ongoing_bg / intent-bg_to_be_broken with corresponding -count and -amount nodes; /payments/new has payment-party; /p2/new (not /p2/deals/new) has party-select; /outstanding/receivables (not /receivables) new-entry-btn opens modal with entry-party. Mobile 390x844: /checking, /fd, /bg all have scrollWidth == clientWidth == 390 (no horizontal overflow).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Step 3 Wallet setup STAFF owner picker",
+        "issue": "data-testid='owner-select' was NOT found on /roznamcha/wallets on initial page load. The STAFF owner picker is likely nested inside a 'New wallet' modal (owner_type='STAFF' branch). Could not confirm it renders the SmartPartySelector with testId='owner-select' in that branch. Needs main-agent verification that opening the new-wallet dialog and switching owner_type to STAFF exposes the picker with the expected testid.",
+        "affected_selectors": ["[data-testid=\"owner-select\"]"]
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_step3_4_5_checking_intent.py",
+    "/app/test_reports/pytest/step345_checking_intent.xml"
+  ],
+  "action_items": [
+    "Confirm /roznamcha/wallets 'new wallet' modal renders the STAFF owner picker with data-testid='owner-select' (not visible on initial page load). The underlying SmartPartySelector takes testId prop; verify that WalletSetupPage passes testId='owner-select' for STAFF owner_type branch.",
+    "Review-request used paths '/p2/deals/new' and '/receivables' that do NOT exist in the router. Real routes are '/p2/new' (P2DealFormPage) and '/outstanding/receivables' (OutstandingReceivablesPage). Both testids (party-select, entry-party) are present under the correct paths — update plan/task wording to match actual routes.",
+    "Checking popup is opened via the row-level 'Verify' button (not by clicking the card body). This works but may be surprising; consider making the whole row clickable to also open the popup for consistency with existing bills/challans rows."
+  ],
+  "critical_code_review_comments": [
+    "checking_types.pending() + decorate() correctly emit _module/_label/_ref/_amount/_generic=true/_legacy and types[] + legacy_total - single registry drives both the screen and Control report (good).",
+    "checking_types.state() uses created_at string comparison against go_live stamp; both are ISO UTC so this works, but if a legacy entry has no created_at at all it falls into the 'unchecked' bucket silently. Consider treating missing created_at as legacy.",
+    "routers/transactions.py get_pending_entries() hard-codes modules_to_check = ['challans','bills',...] and then also calls checking_types.pending(); the two paths are joined with entries.extend(extra). Risk: if a user lacks all legacy module permissions but has new-type permissions, the pending flow still works - verified.",
+    "fd_bg.py _set_intent() uses assert_site_access but does not require any new permission (uses fd_bg.view dependency only). That matches Step 5 'mark only, no money move' intent; acceptable.",
+    "fd_bg.py close_bg() sets checked_status='unchecked' on close so the BG re-enters the Checking queue with label 'BG close' (confirmed). Good.",
+    "control_sources.new_type_rows passes site_ids as a comma-split str from requested_sites(); when site_ids is a list it short-circuits correctly. Idempotent and matches population with checking_types.control_docs().",
+    "/api/fd-bg/intent-summary iterates all ACTIVE FDs/BGs with a flat find() to a 5000 limit — fine for Step 5, but should move to count aggregation when company has >5000 active records."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_step3_4_5_checking_intent.py (new)"
+  ],
+  "success_rate": {
+    "backend": "100% (17/17)",
+    "frontend": "11/12 UI acceptance bullets verified (owner-select on wallets modal not reachable without further click sequence)"
+  },
+  "test_credentials": "ST7301 owner 9111107301 (writes). JO2026 owner 9000000201 (cross-company read-only).",
+  "seed_data_creation": "Tagged RUN_TAG='S4T<ts>'. Created in ST7301: 1 bank account (S4T...-Bank), 2 FDs (S4T...-FD plus leftovers from prior run visible in UI), 2 BGs (one still ACTIVE/CLOSED per test), 1 BG charge, 1 other-income entry. All records left in place for inspection — do NOT bulk delete. The 30s timer was triggered with real wall-clock sleeps (not mocked).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Checking popup opens via [data-testid^='verify-<uuid>'] button (a row-level Verify button), NOT by clicking the entry card. Popup testids seen: 'checking-entry-fields', 'popup-entry-no', dialog uses scoped-id pattern 'checking-page-local-xxxx-_r_xx_'. Legacy toggle visible chip is 'Purani: check nahi hui (N)' and has data-testid='filter-legacy'. Step-3 routes for testing: /payments/new, /p2/new, /outstanding/receivables, /roznamcha/wallets. Real sites in ST7301 include OFFICE + 'S1 Site'; use non-OFFICE site for FD/BG. The fdbg/intent-summary bucketing uses break_intent field; marking never touches principal_remaining (confirmed). GO-live stamp for ST7301 is set so all newly-created new-type entries are 'pending', not 'legacy'. Use /app/backend/tests/auth_session_helper.py for paced logins (9.2s).",
+  "rca of the issue": "No blocking issue. The two frontend paths flagged in the request ('/p2/deals/new', '/receivables') do not exist in /app/frontend/src/App.js — the actual routes are '/p2/new' and '/outstanding/receivables', and the two testids (party-select, entry-party) render correctly under the correct routes. Wallet owner-select probably only renders after opening the New-wallet modal and choosing owner_type=STAFF — needs a UI click sequence to confirm."
+}

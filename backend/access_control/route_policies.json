@@ -7047,5 +7047,36 @@
     "feature": "fd_bg",
     "action": "edit",
     "endpoint": "routers.fd_bg.set_bg_intent"
+  },
+  "GET /api/employee-tracking/daily": {
+    "kind": "business",
+    "permission": "admin.employee_tracking.view",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "employee_tracking",
+    "action": "view",
+    "endpoint": "routers.employee_tracking.daily_report"
+  },
+  "POST /api/cron/employee-daily-report": {
+    "kind": "public",
+    "endpoint": "routers.cron_jobs.employee_daily_report"
+  },
+  "GET /api/access-control/sections": {
+    "kind": "business",
+    "permission": "admin.access_control.view",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "access_control",
+    "action": "view",
+    "endpoint": "routers.access_control.section_layout"
+  },
+  "GET /api/access-control/matrix": {
+    "kind": "business",
+    "permission": "admin.access_control.view",
+    "legacy_permissions": [],
+    "module": "admin",
+    "feature": "access_control",
+    "action": "view",
+    "endpoint": "routers.access_control.who_has_what"
   }
 }

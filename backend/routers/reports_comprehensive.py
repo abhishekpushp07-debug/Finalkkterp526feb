@@ -774,7 +774,7 @@ async def get_report_catalog(user: dict = Depends(get_current_user)):
                     {"id": 42, "name": "Payment History", "endpoint": "/parties/payment-history", "description": "Every payment by month, bank, party and site — pick a party or see all", "party_optional": True},
                     {"id": 43, "name": "Credit Analysis", "endpoint": "/parties/credit-analysis", "description": "What we owe each party and what they owe us, with idle-party risk (on the To date)"},
                     {"id": 44, "name": "New Parties", "endpoint": "/parties/new-parties", "description": "Parties added in the period: in use yet, GSTIN / PAN, billed and paid"},
-                    {"id": 45, "name": "Inactive Parties", "endpoint": "/parties/inactive-parties", "description": "No entry for 180+ days or never used, with money still open"},
+                    {"id": 45, "name": "Inactive Parties", "endpoint": "/parties/inactive-parties", "description": "No entry for 1800+ days or never used, with money still open"},
                     {"id": 46, "name": "Rate Comparison", "endpoint": "/parties/rate-comparison", "description": "Compare rates across suppliers"},
                     {"id": 47, "name": "Compliance Status", "endpoint": "/parties/compliance-status", "description": "GSTIN / PAN format and match, phone, bank, GST charged without GSTIN"},
                     {"id": 48, "name": "Transaction Summary", "endpoint": "/parties/transaction-summary", "description": "Party transaction overview", "requires_party": True}

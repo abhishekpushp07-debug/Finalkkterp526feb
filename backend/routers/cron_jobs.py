@@ -54,3 +54,12 @@ async def lender_statements(request: Request, authorization: str | None = Header
     from lender_statements import previous_month
     start(run_monthly, run_id or f"statements:{previous_month()}", "STATEMENTS")
     return {"accepted": True}
+
+
+@router.post("/employee-daily-report", status_code=202)
+async def employee_daily_report(request: Request, authorization: str | None = Header(None), x_webhook_id: str | None = Header(None)):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    run_id = await accept(request, authorization, x_webhook_id)
+    from routers.employee_tracking import run_daily_reports
+    start(run_daily_reports, run_id or "employee-daily", "EMPLOYEE_DAILY")
+    return {"accepted": True}
