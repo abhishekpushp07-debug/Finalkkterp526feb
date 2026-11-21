@@ -1,0 +1,31 @@
+{
+  "summary": "Tested the EG9708 fix (giving access to a pending sign-up now activates the account) in NI0901 only. Backend: 6 of 6 pytest pass. (1) Access Control PUT with a normal role on a pending user: response status 'approved', access_revision 1, approved_by and approved_at set, login 403 before and 200 after. (2) Protected Super Admin role: 409 without confirm_super_admin and the user stays pending. With confirm it returns 200, the user is approved, login and /auth/me work, is_super_admin is true. (3) Saving a direct permission key alone also approves. (4) Empty role_ids and empty keys: stays pending, login still 403. (5) Stale expected_revision gives 409 and the user stays pending. (6) /api/users/approve with a privileged designation still gives 409 and stays pending; with a normal designation it gives 200, approved, and login works. Startup repair: a fresh pending sign-up was given access_revision=1 and a user_has_roles row in Mongo, then the backend was restarted. The user became approved (approved_by = owner id), exactly one ACCESS_REPAIR line was logged, and login returned 200. Frontend: the /settings/users Approve dialog lists only the 5 non-privileged designations (Super Admin and Central Office Admin are hidden), the hint approve-super-admin-hint shows, and approving with Site Supervisor shows a success toast and removes the user from Pending. The Challan form vehicle-no and the Bill form bill-challan-vehicle-0 are free-text boxes that turn text upper-case (BR01AB 1234, JH05X9999), with no master. Nothing was saved in Challan, Bill or FU1750. The production customer case (EG9708 user 42ed1380) cannot be reached from preview; it was checked by code reading only.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/access-control/users/{id}", "issue": "A user approved through Access Control keeps designation_id=None, so Settings > Users shows Designation '-'. For a Super Admin given through Access Control the column also shows '-', while the owner shows 'Super Admin'. This is a display mismatch only; it does not affect access."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "UsersPage approve dialog", "issues": ["The hint text says 'approve here first, then give Super Admin in Access Control'. Access Control can now approve a pending user directly, so the hint could say that too (optional)."]},
+      {"screen": "Challan/Bill forms", "issues": ["Challan Date, Bill Date and Due Date use the browser's native date input instead of the shadcn calendar. This was already there before this change."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_pending_access_activation_iter242.py", "/app/backend/tests/repair_signup_iter242.py", "/app/test_reports/pytest/iter242.xml"],
+  "action_items": ["Optional: when Access Control approves a pending user, also show or set a designation so the Users list does not show '-'."],
+  "critical_code_review_comments": [
+    "save_access only approves when status=='pending'. A 'rejected' user who is given roles stays rejected; this looks intended but should be confirmed with the owner.",
+    "activate_granted_pending reads with raw_db but updates with db (the scoped wrapper). It worked in the test; keep both on the same handle for consistency.",
+    "activate_granted_pending scans every pending user with access_revision>0 at each startup, one by one (N+1 lookups). This is fine at the current size but should get an index or a one-time flag later."
+  ],
+  "updated_files": ["/app/backend/tests/test_pending_access_activation_iter242.py", "/app/backend/tests/repair_signup_iter242.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "NI0901 only: 9 TEST_ employee sign-ups (random phones starting 98). All were rejected afterwards except TEST_acc_super (id 06f3aa6f-3452-44b7-897d-d1739130a9f0). It is now a protected Super Admin and the reject API refuses it ('Super Admin access/status/site scope cannot be restricted'), so it is left approved in NI0901. TEST_approve_reg was rejected too. For the repair test, the Mongo fields access_revision=1 and a user_has_roles row were set on TEST_repair_pending (d29caebd...), which has also been rejected since.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Rerun the backend tests with: pytest tests/test_pending_access_activation_iter242.py -p no:randomly. It paces auth calls 9.5s apart, because signup and login share the limit of 10 per minute per IP, and takes about 105s. The backend was restarted once for the startup repair test. FU1750 was not touched.",
+  "rca of the issue": "Before the fix, save_access wrote the roles and bumped access_revision but never changed users.status. The login check at auth.py:229 still returned 403 for a pending user, and /users/approve gives 409 for a privileged designation, so a pending sign-up that was given Super Admin had no way to become active. Now save_access sets status 'approved' when roles or keys are non-empty, and the startup repair fixes users who are already stuck. Both were verified in preview."
+}

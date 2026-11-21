@@ -50,3 +50,12 @@ Build a world-class construction ERP (SitePe) with comprehensive site, bill, cha
 - **Tests:** `/app/test_reports/iteration_227.json` (15/15 pytest `backend/tests/test_tracking_budget_iter227.py`, frontend ~95%); fixes after report self-verified (drilldown 100/1, 60/1, 1 item; heartbeat 60/0/2; monthly Agreement special 500 separate; pytest rerun 15/15). Test data cleaned (special_expenses 0, tracking rows 0, budgets 0).
 
 
+
+## Checkpoint 2026-11-21 (d): PRODUCTION bug — approved employee stays pending (EG9708) — FIXED in preview (iteration_242), needs redeploy
+- RCA (deployer, prod): Access Control grant (PUT /api/access-control/users/{id}) gave Super Admin but never changed users.status; /api/users/approve refuses privileged designations (409) → login 403 "pending" forever. Company is EG9708 (owner said EG9706), user 42ed1380-…, phone 7004186276.
+- Fix: save_access now approves a pending user when any role/direct key is given (+auth_cache_invalidate, returns status). Startup repair `activate_granted_pending()` in server.py approves already-stuck users (logs ACCESS_REPAIR) → ABHIS gets fixed automatically on the next deploy. Users approve dialog hides privileged designations + hint (approve-super-admin-hint).
+- Vehicle no: preview Bill/Challan/GRN/Site transfer already have free-text vehicle boxes (no master); vehicle master only for own-vehicle fuel issue. Second deployer check (prod build/vehicle) was queued — read its reply.
+
+## NEXT (owner approved 2026-11-21, build one by one)
+Owner email: Abhishek@billpe.com. Email = Emergent Managed Email (Resend) — playbook: POST https://integrations.emergentagent.com/api/v1/email/send, header X-Email-Key (EMERGENT_EMAIL_KEY in backend/.env, provisioned), EMAIL_FROM_NAME required ("SitePe"), guardrail gate `_assert_safe_email` on every send; NO attachments supported → weekly backup email carries an https link to the app's /settings/backups page.
+1. Checked entry changed → red alert to owner. 2. Employee monthly score. 3. Monday team report email (cron). 4. Backup failed → red banner on dashboard. 5. Photo storage usage view (company/month). 6. Weekly backup email (link). 7. Company Drive (Google-Drive-like): big company card, built-in folders per site + FD + BG (+ sections), files photo/PDF/Excel/Word, Supabase first → Emergent fallback (same pipeline), folder access = user's site access (owner/admin all), shortcuts to each folder inside its own section. 8. Owner-only month-wise delete of bill/challan/payment photos → Recycle Bin 30 days, then permanent delete from storage.
