@@ -7078,5 +7078,23 @@
     "feature": "access_control",
     "action": "view",
     "endpoint": "routers.access_control.who_has_what"
+  },
+  "GET /api/admin/backups/{backup_id}/file": {
+    "kind": "business",
+    "permission": "operations.admin.view",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "admin",
+    "action": "view",
+    "endpoint": "routers.backup.backup_file"
+  },
+  "POST /api/admin/backups/import": {
+    "kind": "business",
+    "permission": "operations.admin.create",
+    "legacy_permissions": [],
+    "module": "operations",
+    "feature": "admin",
+    "action": "create",
+    "endpoint": "routers.backup.import_backup_file"
   }
 }

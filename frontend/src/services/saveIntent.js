@@ -1,9 +1,10 @@
-const protectedPath = /^\/api\/(challans|bills|payments|site-transfers|inventory|checking|stock-counts|grn|supplier-settlements|salary-v2|loans-v2|govt-receipts|staff-advances|fd-bg|roznamcha|p2)(\/|$)/;
+// Every save carries a key so a double click or a network retry never makes a second entry.
+const unkeyedPath = /^\/api\/(auth|client-errors|business-commands)(\/|$)/;
 
 export async function prepareSaveIntent(config) {
   const method = (config.method || 'get').toLowerCase();
   const path = (config.url || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0];
-  if (!['post', 'put', 'patch', 'delete'].includes(method) || !protectedPath.test(path)
+  if (!['post', 'put', 'patch', 'delete'].includes(method) || !path.startsWith('/api/') || unkeyedPath.test(path)
       || config.data instanceof FormData || config.headers?.['Idempotency-Key']) return null;
   // Per-tab storage distinguishes separately opened entry forms. Store only a
   // fingerprint + random key, never tokens, amounts, documents or bank details.

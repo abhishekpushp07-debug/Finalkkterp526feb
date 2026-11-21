@@ -4,7 +4,7 @@ async def run_test(page, output_dir, page_url):
         page.on("console", lambda msg: print(f"CONSOLE: {msg.type}: {msg.text}"))
 
         print("Step 1: Open login page")
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com", wait_until="domcontentloaded")
         await page.wait_for_timeout(1000)
 
         print("Step 2: Fill login credentials")
@@ -38,7 +38,7 @@ async def run_test(page, output_dir, page_url):
 
         for r in routes:
             try:
-                await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com{r}", wait_until="domcontentloaded")
+                await page.goto(f"https://construction-erp-43--7rkx8lyi.preview.emergentagent.com{r}", wait_until="domcontentloaded")
                 await page.wait_for_timeout(1200)
                 h1 = await page.locator("h1, h2").first.text_content()
                 print(f"Route {r} loaded. Heading: {h1}")

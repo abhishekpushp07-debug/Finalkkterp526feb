@@ -20,6 +20,8 @@ import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { toast } from 'sonner';
 import { IntentBar, IntentSwitch, matchesIntent } from '../components/fdbg/BreakIntent';
 import axios from '../services/managedAxios';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -40,6 +42,7 @@ const FDPage = () => {
   const [banks, setBanks] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [showClose, setShowClose] = useState(null);
+  const photos = useFormPhotos();
   const [filters, setFilters] = useState({ site_id: '', status: '' });
   const [form, setForm] = useState({ site_id: '', bank_account_id: '', fd_number: '', principal_amount: '', start_date: new Date().toISOString().slice(0, 10), maturity_date: '', interest_rate: '', notes: '' });
   const [closeForm, setCloseForm] = useState({ amount_received: '', interest_earned: '0', close_date: new Date().toISOString().slice(0, 10), interest_to_site: true });
@@ -76,8 +79,8 @@ const FDPage = () => {
     e.preventDefault();
     if (!form.site_id || !form.bank_account_id || !form.fd_number || !form.principal_amount) { toast.error('Fill required fields'); return; }
     try {
-      await api.post('/api/fd-bg/fd', { ...form, principal_amount: parseFloat(form.principal_amount), interest_rate: parseFloat(form.interest_rate) || null });
-      toast.success('FD created'); setShowForm(false); load();
+      const res = await api.post('/api/fd-bg/fd', { ...form, principal_amount: parseFloat(form.principal_amount), interest_rate: parseFloat(form.interest_rate) || null });
+      toast.success('FD created'); await photos.saveTo('fd_master', res.data?.fd?.id); setShowForm(false); load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
 
@@ -149,7 +152,7 @@ const FDPage = () => {
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
             { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
             { key: 'intent', label: 'Plan', priority: 1, render: f => <div><IntentSwitch kind="fd" record={f} onChanged={load} />{f.status === 'ACTIVE' && <p className="mt-1 text-[11px] text-slate-500" data-testid={`fd-bgs-${f.id}`}>{f.active_bg_numbers?.length ? `BG: ${f.active_bg_numbers.join(', ')}` : 'Koi BG nahi'}</p>}</div> },
-            { key: 'history', label: '', priority: 1, render: f => <GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /> },
+            { key: 'history', label: '', priority: 1, render: f => <div className="flex items-center gap-1"><AttachmentHeartBadge entityType="fd_master" entityId={f.id} count={f.attachments?.length || 0} title={`FD ${f.fd_number} photos`} /><GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /></div> },
             { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
           ]}
           data={fds.filter(f => matchesIntent(f, intent))}
@@ -183,6 +186,7 @@ const FDPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Start Date *</label><Input type="date" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">Maturity Date *</label><Input type="date" value={form.maturity_date} onChange={e => setForm(f => ({ ...f, maturity_date: e.target.value }))} data-testid="fd-maturity" /></div>
               </div>
+              <FormPhotos photos={photos} siteId={form.site_id} />
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
                 <Button type="submit" className="bg-cyan-600 hover:bg-cyan-700" data-testid="create-fd-btn">Create FD</Button>

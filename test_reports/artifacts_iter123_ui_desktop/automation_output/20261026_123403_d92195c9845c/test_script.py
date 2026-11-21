@@ -12,7 +12,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_selector('[data-testid="app-main-content"]', timeout=20000)
         print("Step 3: Dashboard loaded")
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/loans', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/loans', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         print("Step 4: Loans page opened")
 

@@ -4,7 +4,7 @@ Real data created. Manual math. Honest results.
 """
 import requests, json, sys
 
-API = "https://party-category-link--3hslts4i.preview.emergentagent.com"
+API = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

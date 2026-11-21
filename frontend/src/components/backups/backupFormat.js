@@ -35,6 +35,7 @@ export const KIND_STYLE = {
   pre_restore: 'bg-amber-50 text-amber-800 border-amber-200',
   pre_undo: 'bg-amber-50 text-amber-800 border-amber-200',
   pre_reset: 'bg-rose-50 text-rose-800 border-rose-200',
+  uploaded: 'bg-sky-50 text-sky-800 border-sky-200',
 };
 
 export const SAFETY_KINDS = ['pre_restore', 'pre_undo', 'pre_reset'];

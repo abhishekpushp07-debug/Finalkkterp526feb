@@ -9,7 +9,7 @@ import {
   CheckCircle, XCircle, AlertCircle, FileText, Receipt,
   CreditCard, Wallet, Clock, Filter, Timer, Search,
   Building2, MapPin, User, Package, ChevronDown, Loader2,
-  Paperclip, ShieldCheck, Flag, Edit3, RotateCcw
+  ShieldCheck, Flag, Edit3, RotateCcw
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
@@ -20,7 +20,8 @@ import { useSite } from '../context/SiteContext';
 import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
-import { downloadPrivateFile } from '../services/privateFiles';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
+import { PHOTO_MODULES } from '../services/documentPipeline';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -295,19 +296,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
               {entry._generic && detail && <EntryFields detail={detail} />}
               {!entry._generic && !['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
-              {detail?.attachments?.length > 0 && (
-                <div>
-                  <p style={{ fontSize:10,fontWeight:800,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.1em',marginBottom:6 }}>Attachments ({detail.attachments.length})</p>
-                  <div style={{ display:'flex',gap:6,flexWrap:'wrap' }}>
-                    {detail.attachments.map((att,i)=>(
-                      <button key={i} type="button" data-testid={`review-download-attachment-${i}`} onClick={() => downloadPrivateFile({ ...(typeof att === 'object' ? att : { filename: att }), path: att.path || `/uploads/${detail.company_id}/${att.filename || att}` })}
-                        style={{ display:'flex',alignItems:'center',gap:5,padding:'5px 10px',background:'rgba(79,70,229,0.06)',borderRadius:8,fontSize:11,color:'#4f46e5',fontWeight:600,textDecoration:'none' }}>
-                        <Paperclip style={{width:10,height:10}}/>{att.original_name||att.filename||`File ${i+1}`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+              {PHOTO_MODULES.includes(entry._module) && <div data-testid="popup-entry-photos"><EntryDocuments module={entry._module} entityId={entry.id} compact title="Photos" /></div>}
               {(entry.remarks||detail?.remarks) && (
                 <div style={{ padding:'8px 10px',background:'#f8fafc',borderRadius:9,borderLeft:'3px solid #cbd5e1' }}>
                   <p style={{ fontSize:9,fontWeight:700,color:'#94a3b8',margin:'0 0 2px',textTransform:'uppercase' }}>Remarks</p>

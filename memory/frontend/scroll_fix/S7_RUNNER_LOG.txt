@@ -1,6 +1,6 @@
 STAGE 7 — FINAL SCROLL REGRESSION PACK
 Timestamp: 2026-02-27T15:48:00Z
-Domain: https://party-category-link--3hslts4i.preview.emergentagent.com
+Domain: https://construction-erp-43--7rkx8lyi.preview.emergentagent.com
 Debug: ?debugScroll=1
 
 ═══ A) MOBILE 375x667 ═══

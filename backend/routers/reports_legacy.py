@@ -48,10 +48,10 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
     """
     company_id = user["company_id"]
     ck = cache_key("rpt:site-profit-v5", company_id, fd=from_date, td=to_date)
-    cached = await report_cache.get(ck)
-    if cached:
-        return cached
+    return await report_cache.get_or_compute(ck, company_id, lambda: _site_profit(company_id, from_date, to_date), ttl=120)
 
+
+async def _site_profit(company_id, from_date, to_date):
     # Use canonical profit_engine — covers grand_total, excludes site_transfer_bill,
     # uses salary_payments (not expenses), interest from loan_schedule_v2
     from access_control.report_reader import scoped_profit_by_site as calculate_profit_by_site
@@ -90,7 +90,6 @@ async def report_site_profit(from_date: Optional[str] = None, to_date: Optional[
               "total_revenue": round(sum(r["total_revenue"] for r in results), 2),
               "total_profit": round(sum(r["profit"] for r in results), 2),
               "basis": "Per site: revenue = recognised client revenue + other income; cost = bills + salary earned + interest + other recognised cost; profit = revenue − cost. Internal transfers excluded."}
-    await report_cache.set(ck, result, ttl=120)
     return result
 
 @router.get("/reports/party-outstanding")

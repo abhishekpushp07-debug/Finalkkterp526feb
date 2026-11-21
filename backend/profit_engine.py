@@ -148,12 +148,18 @@ async def calculate_profit_by_site(company_id, date_from=None, date_to=None, che
     sites = await db.sites.find(
         counted_sites({"company_id": company_id, **({"id": {"$in": site_ids}} if site_ids else {})}), {"_id": 0}
     ).to_list(500)
+    # Step 14 audit: sites are independent, so they are worked out side by side (same formula, same order).
+    import asyncio
+    gate = asyncio.Semaphore(6)
+
+    async def one(site):
+        async with gate:
+            return await calculate_profit(company_id, site_ids=[site["id"]],
+                                          date_from=date_from, date_to=date_to, checked=checked)
+
+    profits = await asyncio.gather(*(one(site) for site in sites))
     results = []
-    for site in sites:
-        p = await calculate_profit(
-            company_id, site_ids=[site["id"]],
-            date_from=date_from, date_to=date_to, checked=checked
-        )
+    for site, p in zip(sites, profits):
         results.append({
             "site_id":               site["id"],
             "site_name":             site["name"],

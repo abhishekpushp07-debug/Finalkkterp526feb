@@ -8,7 +8,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(3000)
         print(f"Login URL: {page.url}")
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills/6186dd9b-ff86-49fb-9ad1-7f50569db718', wait_until='domcontentloaded')
         await page.wait_for_timeout(2500)
 
         # Desktop verification at exact size requested

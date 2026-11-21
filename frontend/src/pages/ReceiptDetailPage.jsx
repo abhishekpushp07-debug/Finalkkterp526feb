@@ -12,6 +12,7 @@ import { DeductionTracker } from '../components/receipts/DeductionTracker';
 import { ReceiptEvents } from '../components/receipts/ReceiptEvents';
 import { pendingOf, rupee } from '../components/receipts/receiptMath';
 import { VerifyPopup } from './CheckingPage';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 
 const Position = ({ position }) => (
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 border-y py-5" data-testid="receipt-position">
@@ -65,6 +66,7 @@ export default function ReceiptDetailPage() {
       </div>
       <section className="space-y-3"><h2 className="text-base md:text-lg font-semibold">History</h2><ReceiptEvents events={position.events} canReverse={canAct} onReverse={e => setAction({ kind: 'reverse', event: e })} /></section>
     </>}
+    {(receipt.record_type === 'original' || !receipt.record_type) && <EntryDocuments module="govt_receipts" entityId={receipt.id} title="Receipt photos & documents" />}
     {action && <ReceiptAction receipt={receipt} action={action} asOf={asOf} events={position?.events} pending={pendingOf(position)} onClose={() => setAction(null)} onSaved={when => { setAsOf(when); setRevision(r => r + 1); }} />}
     {review && <VerifyPopup entry={{ ...receipt, _module: 'govt_receipts' }} pageSessionId={pageSession.current} onClose={() => setReview(false)} onVerified={() => { setReview(false); setRevision(r => r + 1); }} />}
   </div>;

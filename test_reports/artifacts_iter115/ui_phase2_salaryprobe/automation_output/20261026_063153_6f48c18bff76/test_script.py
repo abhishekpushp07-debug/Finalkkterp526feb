@@ -9,7 +9,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_url('**/dashboard**', timeout=20000)
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
 
         await page.click('[data-testid="payment-type"]', force=True)

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { SmartPartySelector } from './SmartSelectors';
 import { Loader2, Save } from 'lucide-react';
 import { FactoryCashHint } from './wallet/FactoryCashHint';
+import { FormPhotos } from './documents/FormPhotos';
 
 const BankField = ({ value, onChange, banks, prefix }) => (
   <div className="space-y-2"><Label htmlFor={`${prefix}-bank`}>Bank account</Label>
@@ -17,7 +18,7 @@ const BankField = ({ value, onChange, banks, prefix }) => (
   </div>
 );
 
-export const AdvanceDialogs = ({ mode, onClose, form, setForm, advance, sites, banks, slips, saving, error, onSubmit }) => {
+export const AdvanceDialogs = ({ mode, onClose, form, setForm, advance, sites, banks, slips, saving, error, onSubmit, photos }) => {
   const create = mode === 'create';
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
   const chooseSlip = id => {
@@ -46,6 +47,7 @@ export const AdvanceDialogs = ({ mode, onClose, form, setForm, advance, sites, b
         {create && form.is_cash && <FactoryCashHint amount={form.amount} testId="advance-factory-cash" />}
         {(create ? !form.is_cash : form.settlement_type === 'bank_refund') && <BankField prefix="advance" banks={banks} value={form.bank_account_id} onChange={v => set('bank_account_id', v)} />}
         <div className="space-y-2"><Label htmlFor="advance-remarks">{create ? 'Purpose / reference' : 'Settlement reason'}</Label><Input id="advance-remarks" data-testid="advance-remarks" required minLength={3} maxLength={500} value={form.remarks || ''} onChange={e => set('remarks', e.target.value)} /></div>
+        {create && photos && <FormPhotos photos={photos} siteId={form.site_id} />}
         {error && <p role="alert" data-testid="advance-action-error" className="text-sm text-red-700 break-words">{error}</p>}
         <div className="flex justify-end gap-3"><Button data-testid="advance-cancel" type="button" variant="outline" disabled={saving} onClick={onClose}>Cancel</Button><Button data-testid="advance-save" type="submit" disabled={saving}>{saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}Save</Button></div>
       </form>

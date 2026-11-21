@@ -4,11 +4,12 @@ Fully modularized: Only Settings routes remain here. All other modules in /route
 """
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
 from starlette.middleware.cors import CORSMiddleware
-from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 from typing import Optional
 from datetime import datetime, timezone
 import os, uuid, time, logging, re, asyncio
+import fast_json
+fast_json.install()
 
 perf_logger = logging.getLogger("perf")
 perf_logger.setLevel(logging.INFO)
@@ -29,6 +30,16 @@ from deps import (
 app = FastAPI(title="Site Pe API")
 from readiness import StartupReadiness
 app.state.readiness = StartupReadiness()
+
+
+from pymongo.errors import ConnectionFailure
+
+
+@app.exception_handler(ConnectionFailure)
+async def database_busy(request: Request, exc: ConnectionFailure):
+    # Database briefly unreachable/overloaded: 503 + Retry-After lets the app retry reads quietly instead of a hard error.
+    perf_logger.warning("DB_BUSY|%s|%s|%s", request.method, request.url.path, type(exc).__name__)
+    return JSONResponse({"detail": "Server is busy for a moment. Please try again."}, status_code=503, headers={"Retry-After": "2"})
 
 # ── TASK 4: ERP-Only Endpoint Enforcement ────────────────────────────────
 # Paths that MUST NEVER be served by app-api
@@ -52,86 +63,15 @@ def _is_erp_only(path: str) -> bool:
             return True
     return False
 
-# ── TASK 3 + TASK 4: Client Identity + Service Header + ERP-Only Guard ──
-class ServiceIsolationMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        if not request.url.path.startswith("/api"):
-            return await call_next(request)
-        try:
-            # TASK 4: Block ERP-only endpoints on app-api
-            if SERVICE_ROLE == "APP_API" and _is_erp_only(request.url.path):
-                return JSONResponse(
-                    status_code=403,
-                    content={"detail": "This endpoint is not available on app-api"},
-                    headers={"X-Service": "app-api"}
-                )
-
-            response = await call_next(request)
-
-            # TASK 3: Add X-Service header
-            service_name = "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api"
-            response.headers["X-Service"] = service_name
-
-            # STEP 9 + 9.1 patch: Cache headers (GET only, PRIVATE for multi-tenant security)
-            if request.method == "GET":
-                path = request.url.path
-                if path.startswith("/api/masters/"):
-                    # Masters must show a new unit/category the moment it is saved (live showed a 60s-old list).
-                    response.headers["Cache-Control"] = "private, no-store"
-                    response.headers["Vary"] = "Authorization, Cookie, X-Client"
-                elif any(path.startswith(p) for p in ["/api/designations", "/api/feature-flags"]):
-                    response.headers["Cache-Control"] = "private, max-age=60, stale-while-revalidate=300"
-                    response.headers["Vary"] = "Authorization, Cookie, X-Client"
-                elif path in ("/api/kpi/pack", "/api/dashboard/stats", "/api/reports/bank-book"):
-                    response.headers["Cache-Control"] = "private, no-store"
-                    response.headers["Vary"] = "Authorization, Cookie, X-Client"
-                elif path.startswith("/api/report/company/v1/"):
-                    response.headers["Cache-Control"] = "private, max-age=10, stale-while-revalidate=30"
-                    response.headers["Vary"] = "Authorization, Cookie, X-Client"
-                elif path.startswith("/api/dashboard/company-report/"):
-                    response.headers["Cache-Control"] = "private, no-store"
-                    response.headers["Vary"] = "Authorization, Cookie, X-Client"
-
-            return response
-        except Exception as exc:
-            perf_logger.error("MIDDLEWARE_ERROR|ServiceIsolation|%s|%s", request.url.path, exc)
-            return JSONResponse(status_code=500, content={"detail": "Internal server error"})
-
-app.add_middleware(ServiceIsolationMiddleware)
-
-# ── Performance instrumentation middleware (enhanced PERF logging) ────────
-class PerfMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        if not request.url.path.startswith("/api"):
-            return await call_next(request)
-        req_id = str(uuid.uuid4())[:8]
-        start = time.perf_counter()
-        try:
-            response = await call_next(request)
-        except Exception as exc:
-            perf_logger.error("PERF_ERROR|%s|%s|%s|%s", req_id, request.method, request.url.path, exc)
-            return JSONResponse(status_code=500, content={"detail": "Internal server error"})
-        total_ms = (time.perf_counter() - start) * 1000
-        resp_bytes = int(response.headers.get("content-length", 0))
-
-        x_client = request.headers.get("x-client", "")
-        if not x_client:
-            x_client = "erp" if SERVICE_ROLE == "ERP_API" else "mobile"
-        service_name = "erp-api" if SERVICE_ROLE == "ERP_API" else "app-api"
-
-        perf_logger.info(
-            "PERF|%s|%s|%s|%s|%s|%.0fms|%dB|status=%d",
-            req_id, service_name, x_client, request.method, request.url.path,
-            total_ms, resp_bytes, response.status_code,
-        )
-        response.headers["X-Request-Id"] = req_id
-        response.headers["Server-Timing"] = f"total;dur={total_ms:.0f}"
-        return response
-
-app.add_middleware(PerfMiddleware)
+# ── TASK 3 + TASK 4 + perf log: pure ASGI (asgi_middlewares.py) ──
+from asgi_middlewares import ServiceIsolationMiddleware, PerfMiddleware, BusinessRequestMetadata
+app.add_middleware(ServiceIsolationMiddleware, service_role=SERVICE_ROLE, is_erp_only=_is_erp_only)
+app.add_middleware(PerfMiddleware, service_role=SERVICE_ROLE)
 
 from bank_read_cache import BankWriteFenceMiddleware
 app.add_middleware(BankWriteFenceMiddleware)
+from request_limits import QueryLimitClampMiddleware
+app.add_middleware(QueryLimitClampMiddleware)
 
 # Settings router (Projects, Sites, Parties, Items, Banks)
 api_router = APIRouter(prefix="/api")
@@ -188,6 +128,7 @@ async def metrics_dump():
         db_info = {"error": "serverStatus unavailable"}
     return {
         "service": SERVICE_ROLE,
+        "shared_state": __import__("shared_state").backend_name(),
         "pool": pool_info,
         "cache": cache_info,
         "db": db_info,
@@ -259,35 +200,18 @@ async def root():
 
 @api_router.get("/health")
 async def health_check():
-    # INTENTION: Provide stable health contract for env/commit verification and release smoke checks.
+    # Step 19 audit: public, so it says only whether the app and DB answer (no DB host, no allowed-host list).
     import subprocess
     try:
         await db.command("ping")
-        raw_url = os.environ.get('MONGO_URL', 'NOT_SET')
-        safe_url = re.sub(r'://([^:]+):([^@]+)@', r'://\1:***@', raw_url)
-
         commit = "unknown"
         try:
             commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd="/app", timeout=2).decode().strip()
         except Exception:
             pass
-
-        allowed_hosts_raw = os.environ.get("ALLOWED_FRONTEND_HOSTS", "")
-        allowed_hosts = [h.strip() for h in allowed_hosts_raw.split(",") if h.strip()]
-
-        return {
-            "status": "healthy",
-            "db": "connected",
-            "mongo_host": safe_url[:60],
-            "envName": os.environ.get("ENV_NAME", "preview"),
-            "backendCommit": commit,
-            "allowedFrontendHosts": allowed_hosts,
-            "apiBaseHint": "/api",
-        }
+        return {"status": "healthy", "db": "connected", "envName": os.environ.get("ENV_NAME", "preview"), "backendCommit": commit}
     except Exception as e:
-        raw_url = os.environ.get('MONGO_URL', 'NOT_SET')
-        safe_url = re.sub(r'://([^:]+):([^@]+)@', r'://\1:***@', raw_url)
-        raise HTTPException(status_code=503, detail=f"DB unavailable: {type(e).__name__} | mongo_url_used: {safe_url[:60]}")
+        raise HTTPException(status_code=503, detail=f"DB unavailable: {type(e).__name__}")
 
 
 @api_router.get("/admin/feature-flags")
@@ -584,6 +508,18 @@ async def server_warm():
         raise
 
 
+ID_LOOKUP_COLLECTIONS = (
+    "backup_records", "bank_accounts", "bg_charges", "bg_expenses", "bg_lien_events", "bg_master", "bill_types",
+    "budget_categories", "ceo_broadcasts", "designations", "fd_income", "fd_master", "govt_receipt_events",
+    "inventory_stock", "item_categories", "loan_disbursements_v2", "loan_payments_v2", "loan_rate_events",
+    "loan_schedule_v2", "loans_v2", "opening_balances", "other_income", "p2_expenses", "p2_receipts", "party_types",
+    "payment_types", "roznamcha_entries", "roznamcha_wallets", "salary_payments", "site_transfers_v2",
+    "staff_advance_settlements", "staff_advances", "units", "wp_stage", "wp_stage_material_plan",
+    "wp_stage_plan_monthly", "salary_slips", "salary_staff", "p2_deals", "sites", "projects", "parties", "items",
+    "special_expenses", "monthly_budgets", "fd_cash_movements", "govt_receipts",
+)
+
+
 async def _ensure_master_indexes():
     """FIX H001-H008: Create compound indexes on master collections. Idempotent."""
     try:
@@ -688,7 +624,22 @@ async def _ensure_master_indexes():
                 IndexModel([("company_id", ASCENDING), ("txn_date", -1)], name="ix_stocktxn_cid_date"),
                 IndexModel([("company_id", ASCENDING), ("site_id", ASCENDING), ("txn_type", ASCENDING)], name="ix_stocktxn_cid_site_type"),
             ],
+            # Step 11 audit: one series row, one company code, one login per phone inside a company.
+            "number_series": [
+                IndexModel([("company_id", ASCENDING), ("series_type", ASCENDING), ("financial_year", ASCENDING)], unique=True, name="ux_number_series_scope"),
+            ],
+            "companies": [
+                IndexModel([("code", ASCENDING)], unique=True, partialFilterExpression={"code": {"$type": "string"}}, name="ux_companies_code"),
+            ],
+            "users": [
+                IndexModel([("company_id", ASCENDING), ("phone", ASCENDING)], unique=True, partialFilterExpression={"phone": {"$type": "string"}}, name="ux_users_company_phone"),
+            ],
         }
+        # Step 11 audit: every record is opened by its id; without an index each open scans the collection.
+        for coll_name in ID_LOOKUP_COLLECTIONS:
+            existing = await db[coll_name].index_information()
+            if not any(list(info["key"])[0][0] == "id" for info in existing.values()):
+                idx_specs.setdefault(coll_name, []).append(IndexModel([("id", ASCENDING)], name=f"ix_{coll_name}_id"))
         from transaction_indexes import transaction_index_specs, migrate_deposit_event_indexes, migrate_advance_opening_indexes
         await migrate_advance_opening_indexes(db)
         await migrate_deposit_event_indexes(db)
@@ -813,6 +764,8 @@ async def access_audit_indexes():
 
 @app.on_event("startup")
 async def command_and_settlement_indexes():
+    from shared_state import ensure_ready
+    await ensure_ready()
     await raw_db.business_commands.create_index([("company_id", 1), ("created_at", -1)])
     await raw_db.payments.create_index([("company_id", 1), ("allocations.bill_id", 1)],
                                       name="payment_invoice_allocations")
@@ -822,24 +775,4 @@ async def command_and_settlement_indexes():
     await raw_db.site_transfers_v2.create_index([("company_id", 1), ("transfer_date", -1), ("_id", -1)], name="transfer_cursor_scope")
 
 
-@app.middleware("http")
-async def business_request_metadata(request, call_next):
-    context = {"path": request.url.path, "method": request.method,
-               "key": request.headers.get("Idempotency-Key"), "request_id": str(__import__('uuid').uuid4()), "peer_ip": request.client.host if request.client else None,
-               "inner_read": request.headers.get("X-Inner-Read")}
-    token = request_context.set(context)
-    try:
-        response = await call_next(request)
-        if context.get("company_id") and context["method"] == "GET" and not context.get("own_lock"):
-            from business_commands.service import read_was_disturbed
-            if await read_was_disturbed(raw_db, context):
-                from starlette.responses import JSONResponse
-                return JSONResponse({"detail": "Company data changed during this read. Retry for a consistent result."},
-                                    status_code=423, headers={"Retry-After": "2"})
-        if context.get("command_id"):
-            response.headers["X-Business-Command-ID"] = context["command_id"]
-        if context.get("command_state"):
-            response.headers["X-Business-Command-State"] = context["command_state"]
-        return response
-    finally:
-        request_context.reset(token)
+app.add_middleware(BusinessRequestMetadata, request_context=request_context, raw_db=raw_db)

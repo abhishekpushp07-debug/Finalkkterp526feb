@@ -7,6 +7,21 @@
  */
 
 import { prepareSaveIntent, signalSaveStatus } from './saveIntent';
+import { toast } from 'sonner';
+
+// Step 18 audit: a list or report that could not load must never look like "no data".
+// Pages may still handle the error themselves; this is one short, de-duplicated notice.
+let lastLoadNoticeAt = 0;
+function noticeFailedLoad(error, isWrite) {
+  const status = error?.response?.status;
+  if (isWrite || error?.code === 'ERR_CANCELED' || error?.name === 'CanceledError') return;
+  if (status && status < 500 && status !== 423) return;
+  if (Date.now() - lastLoadNoticeAt < 8000) return;
+  lastLoadNoticeAt = Date.now();
+  toast.error(status === 423
+    ? 'Someone is saving right now. Open this page again in a moment.'
+    : 'Some data could not be loaded. Check the connection and open the page again.');
+}
 
 // Browsers multiplex over HTTP/2; 4 forced most pages into 2-3 serial waves on mobile networks.
 const MAX_CONCURRENT = 8;
@@ -31,7 +46,16 @@ function _emit(type, detail) {
 // ── Short-lived master-data cache ───────────────────────────────────────
 // Only slow-changing master lists (never money, reports or ledgers). Any successful
 // write, permission change or new token clears it, so the user's own edits show at once.
-const MASTER_TTL_MS = 60000;
+// Short copy only to absorb a page's burst of identical list requests; any save by anyone
+// (seen as a new X-Company-Revision on any reply) drops it at once.
+const MASTER_TTL_MS = 5000;
+let lastRevision = null;
+function noteRevision(response) {
+  const rev = response?.headers?.['x-company-revision'];
+  if (!rev) return;
+  if (lastRevision !== null && rev !== lastRevision) masterCache.clear();
+  lastRevision = rev;
+}
 const MASTER_PATH = /^\/api\/(sites|projects|party-types|payment-types|bill-types|bank-accounts|saved-filters|user\/widget-settings|masters\/(units|smart\/parties))\/?$/;
 const masterCache = new Map(); // key → { at, response }
 export function clearMasterCache() { masterCache.clear(); }
@@ -85,6 +109,24 @@ export function cancelGroup(groupId) {
 }
 
 // ── Managed request ─────────────────────────────────────────────────────
+// A keyed save that meets another user's save (423) is resent with the SAME key: the server
+// either saves it once or replays the first answer, so a busy company never makes the user click again.
+const BUSY_WRITE_DELAYS_MS = [300, 600, 900, 1200, 1500, 2000];
+
+async function sendWithBusyRetry(axiosInstance, config, isWrite) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await axiosInstance.request(config);
+    } catch (error) {
+      const keyed = isWrite && config.headers?.['Idempotency-Key'];
+      const recovery = error.response?.headers?.['x-business-command-state'] === 'recovery_required';
+      if (!keyed || recovery || error.response?.status !== 423 || attempt >= BUSY_WRITE_DELAYS_MS.length
+          || config.signal?.aborted) throw error;
+      await new Promise(resolve => setTimeout(resolve, BUSY_WRITE_DELAYS_MS[attempt]));
+    }
+  }
+}
+
 export function managedRequest(axiosInstance, config) {
   const method = (config.method || 'get').toLowerCase();
   const isWrite = ['post', 'put', 'delete', 'patch'].includes(method);
@@ -115,7 +157,8 @@ export function managedRequest(axiosInstance, config) {
   const run = async () => {
     const clearIntent = await prepareSaveIntent(config);
     try {
-      const response = await axiosInstance.request(config);
+      const response = await sendWithBusyRetry(axiosInstance, config, isWrite);
+      noteRevision(response);
       if (response.status >= 200 && response.status < 300) {
         clearIntent?.();
         if (isWrite) clearMasterCache();
@@ -127,6 +170,7 @@ export function managedRequest(axiosInstance, config) {
       return response;
     } catch (error) {
       if (isWrite) clearMasterCache();
+      noticeFailedLoad(error, isWrite);
       const status = error.response?.status;
       // Preserve identity on uncertain outcomes and busy saves. A conclusive
       // validation/permission rejection can safely begin a corrected attempt.

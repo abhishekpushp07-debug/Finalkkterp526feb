@@ -29,7 +29,7 @@ const Header = ({ data, compact, title }) => (
         {title}{data && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800" data-testid="entry-docs-count">{data.count}</span>}
       </p>
       {data && <p className="flex items-center gap-1 text-[11px] text-slate-500" data-testid="entry-docs-storage">
-        {data.storage.ready ? <><ShieldCheck className="h-3 w-3 text-emerald-600" />Private · fingerprint-checked · {data.storage.label}</> : <><CloudOff className="h-3 w-3 text-amber-600" />{data.storage.message}</>}
+        {data.storage.ready ? <><ShieldCheck className="h-3 w-3 text-emerald-600" />Private · fingerprint-checked · {data.storage.label}{data.storage.fallback && <span className="text-amber-700" data-testid="entry-docs-fallback"> · Supabase offline, kept safe here</span>}</> : <><CloudOff className="h-3 w-3 text-amber-600" />{data.storage.message}</>}
       </p>}
     </div>
   </div>

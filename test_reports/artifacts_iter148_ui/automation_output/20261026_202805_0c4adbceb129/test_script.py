@@ -30,7 +30,7 @@ async def run_test(page, output_dir, page_url):
             print(f"[{label}] No error messages found on the page")
 
     async def login(code, phone):
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/login", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
         await page.fill('[data-testid="login-company-code"]', code)
         await page.fill('[data-testid="login-phone"]', phone)
@@ -98,7 +98,7 @@ async def run_test(page, output_dir, page_url):
         script_ok = await page.evaluate("""() => Array.from(document.scripts).some(s => (s.src || '').includes('/static/js/main.3a4b4015.js'))""")
         print(f"Loaded expected static bundle main.3a4b4015.js: {script_ok}")
 
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/bg", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bg", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="bg-page"]', timeout=20000)
         await page.wait_for_timeout(1200)
 
@@ -156,7 +156,7 @@ async def run_test(page, output_dir, page_url):
 
     async def owner_mobile_checks_and_history():
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/bg", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bg", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="bg-page"]', timeout=20000)
         await page.wait_for_timeout(1500)
 
@@ -194,7 +194,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="bg-cancel-btn"]', force=True)
 
         await page.set_viewport_size({"width": 1920, "height": 1080})
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/bg", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bg", wait_until="domcontentloaded")
         await page.wait_for_selector(f'[data-testid="bg-history-{TARGET_BG_ID}"]', timeout=15000)
         await page.click(f'[data-testid="bg-history-{TARGET_BG_ID}"]', force=True)
         await page.wait_for_selector('[data-testid="global-history-dialog"]', timeout=15000)
@@ -213,7 +213,7 @@ async def run_test(page, output_dir, page_url):
         await check_errors("owner_history")
 
     async def responsive_regression_bills_fd_loans():
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/bills", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="bills-page"]', timeout=20000)
         await page.wait_for_selector('[data-testid="bills-container"]', timeout=20000)
 
@@ -232,7 +232,7 @@ async def run_test(page, output_dir, page_url):
         restored = await page.locator('[data-testid^="view-bill-"]').count()
         print(f"Bills rows after reset: {restored}")
 
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/fd", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/fd", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="fd-page"]', timeout=20000)
         await page.wait_for_timeout(1200)
         await pick_status_filter("Broken")
@@ -247,7 +247,7 @@ async def run_test(page, output_dir, page_url):
         fd_rows = await page.locator('[data-testid^="fd-history-"]').count()
         print(f"FD rows after reset status: {fd_rows}")
 
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/loans", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/loans", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="loans-page"]', timeout=20000)
         await page.wait_for_selector(f'[data-testid="loan-card-{CLOSED_LOAN_ID}"]', timeout=15000)
         await page.click(f'[data-testid="loan-card-{CLOSED_LOAN_ID}"]', force=True)
@@ -259,7 +259,7 @@ async def run_test(page, output_dir, page_url):
         await check_errors("responsive_regression")
 
     async def budget_owner_and_employee():
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/budget", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/budget", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="budget-page"]', timeout=20000)
         await page.wait_for_selector('[data-testid="budget-ledger-table"]', timeout=20000)
 
@@ -275,7 +275,7 @@ async def run_test(page, output_dir, page_url):
             await page.wait_for_timeout(300)
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/budget", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/budget", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="budget-page"]', timeout=20000)
         overflow_mobile_budget = await get_overflow_offenders()
         print(f"Mobile Budget OVERFLOW[] => {overflow_mobile_budget}")
@@ -284,7 +284,7 @@ async def run_test(page, output_dir, page_url):
         await page.evaluate("""() => { localStorage.clear(); sessionStorage.clear(); }""")
         await page.set_viewport_size({"width": 1920, "height": 1080})
         await login(EMP_CODE, EMP_PHONE)
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/budget", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/budget", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="budget-page"]', timeout=20000)
 
         add_cat = await page.locator('[data-testid="budget-add-category"]').count()

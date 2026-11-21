@@ -1,8 +1,9 @@
-"""Where entry photos live: Supabase when its keys are set, otherwise Emergent object storage.
+"""Where entry photos live: Supabase when its keys are set and it answers, otherwise Emergent object storage.
 
 Every stored file remembers its driver, so files saved before a switch stay readable.
 """
 import os
+import time
 
 import httpx
 from fastapi import HTTPException
@@ -20,10 +21,34 @@ def supabase_config():
     return (url, key) if url and key else None
 
 
-def active_name():
-    if supabase_config():
+_health = {}
+
+
+async def healthy(name):
+    """Cached health: a good answer is trusted 5 min, a bad one is re-checked after 30 s."""
+    at, ok = _health.get(name, (0.0, False))
+    if time.monotonic() - at < (300 if ok else 30):
+        return ok
+    try:
+        await DRIVERS[name].health()
+        ok = True
+    except Exception:
+        ok = False
+    _health[name] = (time.monotonic(), ok)
+    return ok
+
+
+def mark_down(name):
+    _health[name] = (time.monotonic(), False)
+
+
+async def choose():
+    """Owner rule: Supabase first when its keys are set and it answers; otherwise Emergent storage."""
+    if supabase_config() and await healthy("supabase"):
         return "supabase"
-    return "emergent" if os.environ.get("EMERGENT_LLM_KEY") else None
+    if os.environ.get("EMERGENT_LLM_KEY") and await healthy("emergent"):
+        return "emergent"
+    return None
 
 
 class EmergentDriver:

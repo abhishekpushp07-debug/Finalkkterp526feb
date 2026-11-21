@@ -2,7 +2,7 @@ async def run_test(page, output_dir, page_url):
     try:
         await page.set_viewport_size({"width": 1920, "height": 1080})
         print("Step 1: Open login page")
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded", timeout=30000)
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/login", wait_until="domcontentloaded", timeout=30000)
         await page.wait_for_selector('[data-testid="login-company-code"]', timeout=10000)
         print("Step 1 success: Login form loaded")
 

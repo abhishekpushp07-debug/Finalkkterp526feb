@@ -40,8 +40,10 @@ MODULES = [
     ("History & system", ("audit_logs", "business_commands", "daily_summary", "number_series", "master_audit_trails", "companies")),
 ]
 DAILY_HOUR_IST = 2
+KEEP_DAYS = 30
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 KIND_LABELS = {"daily": "Daily", "manual": "Manual", "pre_restore": "Safety before restore", "pre_reset": "Safety before reset",
-               "pre_undo": "Safety before undo"}
+               "pre_undo": "Safety before undo", "uploaded": "From downloaded file"}
 
 
 def module_of(collection):
@@ -176,7 +178,7 @@ async def get_record(cid, backup_id):
     return record
 
 
-async def load(record):
+async def open_plain(record):
     """Prefer the server copy; fall back to the off-server copy. Every byte is checksum-checked before it is trusted."""
     blob, source = None, None
     if record.get("local_ok"):
@@ -195,6 +197,11 @@ async def load(record):
         raise HTTPException(409, str(error)) from None
     if store.sha256(plain) != record["content_sha256"]:
         raise HTTPException(409, "Backup content check failed")
+    return plain, source
+
+
+async def load(record):
+    plain, source = await open_plain(record)
     manifest, docs = unpack(plain)
     return manifest, docs, source
 
@@ -286,25 +293,8 @@ async def restore(cid, backup_id, actor, own_command, *, kind="pre_restore"):
 
 
 def keep_set(records, today):
-    """7 days of everything · newest per week for 5 weeks · newest per month for 12 months · safety/manual copies 30 days."""
-    keep = set()
-    week_seen, month_seen = set(), set()
-    for r in sorted(records, key=lambda r: r["created_at"], reverse=True):
-        day = datetime.fromisoformat(r["day"]).date()
-        age = (today - day).days
-        if age <= 7 or (r["kind"] != "daily" and age <= 30):
-            keep.add(r["_id"])
-            continue
-        if r["kind"] != "daily" or r.get("status") == "failed":
-            continue
-        week, month = day.isocalendar()[:2], (day.year, day.month)
-        if age <= 35 and week not in week_seen:
-            week_seen.add(week)
-            keep.add(r["_id"])
-        elif age <= 366 and month not in month_seen:
-            month_seen.add(month)
-            keep.add(r["_id"])
-    return keep
+    """Owner rule: every backup (nightly, manual, safety, uploaded) is kept for the last 30 days, then removed."""
+    return {r["_id"] for r in records if (today - datetime.fromisoformat(r["day"]).date()).days < KEEP_DAYS}
 
 
 async def apply_retention(cid):
@@ -315,6 +305,20 @@ async def apply_retention(cid):
         await asyncio.to_thread(store.delete_local, r.get("local_path"))
         await raw_db.backup_records.update_one({"_id": r["_id"]}, {"$set": {"expired": True, "expired_at": now_utc().isoformat()}})
     return len(expired)
+
+
+async def import_file(cid, data, actor):
+    """A full data file downloaded from this app comes back as a normal backup (then restorable with undo).
+    Only an untouched file of this company is accepted: its fingerprint must match the backup it was made from."""
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "This file is too large to be a SitePe backup")
+    source = await raw_db.backup_records.find_one({"company_id": cid, "content_sha256": store.sha256(data)})
+    if not source:
+        raise HTTPException(409, "This file is not an untouched SitePe backup of this company, so it cannot be used")
+    manifest, docs = await asyncio.to_thread(unpack, data)
+    when = datetime.fromisoformat(source["created_at"]).astimezone(IST).strftime("%d %b %Y, %I:%M %p")
+    return await create_backup(cid, "uploaded", actor, docs=docs, revision=manifest.get("revision"),
+                               note=f"Uploaded copy of the backup of {when} IST")
 
 
 async def run_daily(run_id):

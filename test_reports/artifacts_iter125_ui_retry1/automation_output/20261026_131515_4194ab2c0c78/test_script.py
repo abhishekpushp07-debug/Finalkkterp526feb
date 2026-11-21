@@ -20,7 +20,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print("Login success")
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/receipts/new', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/receipts/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="receipt-form-page"]', timeout=15000)
 
         await page.fill('[data-testid="receipt-date"]', '2029-05-01')
@@ -63,7 +63,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter125_ui_retry1/automation_output/20261026_131515_4194ab2c0c78/desktop_receipt_post_review_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto(f'https://party-category-link--3hslts4i.preview.emergentagent.com/receipts/{receipt_id}', wait_until='domcontentloaded')
+        await page.goto(f'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/receipts/{receipt_id}', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="receipt-detail-page"]', timeout=15000)
         await page.fill('[data-testid="receipt-as-of"]', '2029-05-02')
 
@@ -115,7 +115,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter125_ui_retry1/automation_output/20261026_131515_4194ab2c0c78/mobile_receipt_final_390x844.jpeg', type="jpeg", quality=40, full_page=False)
 
         await page.set_viewport_size({"width": 1920, "height": 800})
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=15000)
         await page.fill('[data-testid="consume-date"]', '2029-05-05')
 
@@ -157,7 +157,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="consumption-return-save"]', force=True)
         await page.wait_for_timeout(1800)
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/vehicle-fuel', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=15000)
         await page.click('[data-testid="fuel-filter-vehicle-trigger"]', force=True)
         await page.wait_for_selector('[data-testid="fuel-filter-vehicle-search"]', timeout=10000)

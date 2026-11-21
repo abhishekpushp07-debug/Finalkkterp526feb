@@ -9,6 +9,8 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { AdvanceDialogs } from '../components/AdvanceDialogs';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { toast } from 'sonner';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -32,6 +34,7 @@ export default function StaffAdvancesPage() {
   const [actionError, setActionError] = useState('');
   const [slips, setSlips] = useState([]);
   const [history, setHistory] = useState(null);
+  const photos = useFormPhotos();
   const headers = { Authorization: `Bearer ${token}` };
   const [sourceParams] = useSearchParams();
   const sourceId = sourceParams.get('source');
@@ -67,7 +70,10 @@ export default function StaffAdvancesPage() {
       const payload = { ...form, amount: Number(form.amount), bank_account_id: form.bank_account_id || null, salary_slip_id: form.salary_slip_id || null };
       const path = mode === 'create' ? '/api/staff-advances' : `/api/staff-advances/${selected.id}/settle`;
       const result = await axios.post(`${API}${path}`, payload, { headers });
-      toast.success(result.data.message); setMode(null); load();
+      toast.success(result.data.message);
+      if (mode === 'create') await photos.saveTo('staff_advances', result.data.advance?.id);
+      setMode(null);
+      load();
     } catch (e) { setActionError(errorMessage(e)); }
     finally { setSaving(false); }
   };
@@ -95,11 +101,11 @@ export default function StaffAdvancesPage() {
       {data.advances.map(a => <article key={a.id} data-testid={`advance-row-${a.id}`} className="py-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-4">
         <div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`advance-staff-name-${a.id}`}>{a.staff_name}</h2><p className="text-xs text-slate-500 break-words" data-testid={`advance-reference-${a.id}`}>{a.advance_no} · {formatDate(a.advance_date)} · {a.site_name || 'Legacy site unassigned'}</p><p className="text-sm mt-1 break-words" data-testid={`advance-purpose-${a.id}`}>{a.purpose || a.remarks}</p><span data-testid={`advance-status-${a.id}`} className="text-xs text-teal-700">{a.status?.replaceAll('_', ' ')}</span>{a.requires_reconciliation && <p data-testid={`advance-legacy-warning-${a.id}`} className="text-xs text-amber-700">Legacy entry · source reconciliation required</p>}</div>
         <div className="grid grid-cols-3 gap-4 text-sm"><div>Issued<strong className="block" data-testid={`advance-issued-${a.id}`}>{formatCurrency(a.amount)}</strong></div><div>Settled<strong className="block" data-testid={`advance-settled-${a.id}`}>{formatCurrency(a.settled_amount)}</strong></div><div>Remaining<strong className="block" data-testid={`advance-remaining-${a.id}`}>{formatCurrency(a.remaining_amount)}</strong></div></div>
-        <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" data-testid={`advance-history-${a.id}`} onClick={() => showHistory(a)}><History className="w-4 h-4 mr-1" />History</Button>{a.source_payment_id && <Button asChild variant="ghost" size="sm"><Link data-testid={`advance-payment-${a.id}`} to={`/payments/${a.source_payment_id}`}><ExternalLink className="w-4 h-4 mr-1" />Payment</Link></Button>}{a.remaining_amount > 0 && !a.requires_reconciliation && hasPermission('advance_create') && <Button size="sm" data-testid={`settle-${a.id}`} onClick={() => settle(a)}><ArrowDownLeft className="w-4 h-4 mr-1" />Settle</Button>}</div>
+        <div className="flex flex-wrap items-center gap-2"><AttachmentHeartBadge entityType="staff_advances" entityId={a.id} count={a.attachments?.length || 0} title={`Advance ${a.advance_no} photos`} /><Button variant="outline" size="sm" data-testid={`advance-history-${a.id}`} onClick={() => showHistory(a)}><History className="w-4 h-4 mr-1" />History</Button>{a.source_payment_id && <Button asChild variant="ghost" size="sm"><Link data-testid={`advance-payment-${a.id}`} to={`/payments/${a.source_payment_id}`}><ExternalLink className="w-4 h-4 mr-1" />Payment</Link></Button>}{a.remaining_amount > 0 && !a.requires_reconciliation && hasPermission('advance_create') && <Button size="sm" data-testid={`settle-${a.id}`} onClick={() => settle(a)}><ArrowDownLeft className="w-4 h-4 mr-1" />Settle</Button>}</div>
       </article>)}
     </div>}
     <nav className="flex justify-end gap-3" aria-label="Advance pages"><Button data-testid="advances-previous-page" variant="outline" disabled={!trail.length || loading} onClick={() => { setCursor(trail[trail.length - 1]); setTrail(t => t.slice(0, -1)); }}><ChevronLeft className="w-4 h-4" />Previous</Button><Button data-testid="advances-next-page" variant="outline" disabled={!data.has_more || loading} onClick={() => { setTrail(t => [...t, cursor]); setCursor(data.next_cursor); }}>Next<ChevronRight className="w-4 h-4" /></Button></nav>
-    <AdvanceDialogs mode={mode} onClose={() => setMode(null)} form={form} setForm={setForm} advance={selected} sites={sites || []} banks={banks} slips={slips} saving={saving} error={actionError} onSubmit={submit} />
+    <AdvanceDialogs mode={mode} onClose={() => setMode(null)} form={form} setForm={setForm} advance={selected} sites={sites || []} banks={banks} slips={slips} saving={saving} error={actionError} onSubmit={submit} photos={photos} />
     <Dialog open={!!history} onOpenChange={v => !v && setHistory(null)}><DialogContent style={{ transform: 'translate(-50%, -50%)', width: 'min(32rem, calc(100vw - 2rem))' }} className="max-h-[85dvh] overflow-y-auto" data-testid="advance-history-dialog"><DialogHeader><DialogTitle>Advance history</DialogTitle></DialogHeader><p data-testid="advance-history-reference" className="font-mono text-sm">{history?.advance?.advance_no}</p>{history?.settlements?.length ? history.settlements.map(row => <div key={row.id} className="border-t py-3 space-y-1" data-testid={`advance-settlement-${row.id}`}><p className="font-semibold">{row.settlement_type.replaceAll('_', ' ')} · {formatCurrency(row.amount)}</p><p className="text-xs">{formatDate(row.settlement_date)} · {row.remarks}</p>{row.source_payment_id && <Link className="text-sm text-teal-700 underline" data-testid={`settlement-payment-${row.id}`} to={`/payments/${row.source_payment_id}`}>Refund payment</Link>}{row.salary_slip_id && <Link className="text-sm text-teal-700 underline" data-testid={`settlement-salary-${row.id}`} to="/salary/slips">Salary {row.salary_slip_id.slice(0, 8)}</Link>}</div>) : <p data-testid="advance-no-settlements">No settlements yet.</p>}{history?.has_more_settlements && <p data-testid="advance-history-more">Showing latest50 settlements.</p>}</DialogContent></Dialog>
   </section>;
 }

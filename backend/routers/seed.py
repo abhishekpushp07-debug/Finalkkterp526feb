@@ -53,6 +53,8 @@ def _base_fields():
 
 async def _require_admin_seed(user: dict = Depends(get_current_user)):
     """Security gate: admin-only + seed_center flag."""
+    from test_tools import require_test_tools
+    require_test_tools()
     if not flag_enabled("seed_center"):
         raise HTTPException(status_code=403, detail="seed_center feature flag is DISABLED")
     if not (user.get("is_admin") or user.get("is_owner")):

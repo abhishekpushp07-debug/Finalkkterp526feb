@@ -76,6 +76,8 @@ async def ci_run_detail(run_id: str, user: dict = Depends(get_current_user)):
 @router.post("/ci/trigger")
 async def ci_trigger(background_tasks: BackgroundTasks, user: dict = Depends(get_current_user)):
     """Manually trigger a regression run."""
+    from test_tools import require_test_tools
+    require_test_tools()
     global _is_running
     if _is_running:
         return {"status": "already_running", "message": "A regression run is already in progress."}

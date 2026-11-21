@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { ReportModal } from '../components/ReportModal.jsx';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
@@ -27,6 +29,7 @@ const OtherIncomePage = () => {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const photos = useFormPhotos();
   const [form, setForm] = useState({ site_id: '', income_source: 'Service Income', received_from: '', income_date: new Date().toISOString().slice(0, 10), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' });
   const [saving, setSaving] = useState(false);
   const [siteFilter, setSiteFilter] = useState([]);
@@ -52,8 +55,9 @@ const OtherIncomePage = () => {
     if (form.cash_amount + form.bank_amount <= 0) { toast.error('Amount must be > 0'); return; }
     setSaving(true);
     try {
-      await api.post('/api/other-income/entries', form);
+      const res = await api.post('/api/other-income/entries', form);
       toast.success('Income entry created');
+      await photos.saveTo('other_income', res.data?.entry?.id);
       setShowForm(false);
       load();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
@@ -110,7 +114,7 @@ const OtherIncomePage = () => {
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Date</th><th className="p-3">Entry No</th><th className="p-3">Site</th><th className="p-3">Source</th><th className="p-3">From</th><th className="p-3 text-right">Cash</th><th className="p-3 text-right">Bank</th><th className="p-3 text-right font-bold">Total</th><th className="p-3"></th></tr></thead>
+            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Date</th><th className="p-3">Entry No</th><th className="p-3">Site</th><th className="p-3">Source</th><th className="p-3">From</th><th className="p-3 text-right">Cash</th><th className="p-3 text-right">Bank</th><th className="p-3 text-right font-bold">Total</th><th className="p-3">Photos</th><th className="p-3"></th></tr></thead>
             <tbody>
               {entries.map(e => (
                 <tr key={e.id} className="border-b border-slate-100 hover:bg-slate-50">
@@ -122,10 +126,11 @@ const OtherIncomePage = () => {
                   <td className="p-3 text-right text-xs">{e.cash_amount > 0 ? formatCurrency(e.cash_amount) : '-'}</td>
                   <td className="p-3 text-right text-xs">{e.bank_amount > 0 ? formatCurrency(e.bank_amount) : '-'}</td>
                   <td className="p-3 text-right font-bold">{formatCurrency(e.total_amount)}</td>
+                  <td className="p-3"><AttachmentHeartBadge entityType="other_income" entityId={e.id} count={e.attachments?.length || 0} title={`Income ${e.entry_no} photos`} /></td>
                   <td className="p-3"><button onClick={() => handleDelete(e.id)} className="p-1 text-slate-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></td>
                 </tr>
               ))}
-              {entries.length === 0 && <tr><td colSpan={9} className="p-8 text-center text-slate-400">No income entries. Click "Add Income" to start.</td></tr>}
+              {entries.length === 0 && <tr><td colSpan={10} className="p-8 text-center text-slate-400">No income entries. Click "Add Income" to start.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -133,7 +138,7 @@ const OtherIncomePage = () => {
 
       {/* Add Form Dialog */}
       <Dialog open={showForm} onOpenChange={setShowForm}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">
           <DialogHeader><DialogTitle>Add Other Income</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
@@ -167,6 +172,7 @@ const OtherIncomePage = () => {
             </div>
             <div className="bg-slate-50 rounded-lg p-2 text-center"><span className="text-xs text-slate-500">Total: </span><span className="font-bold text-lg">{formatCurrency(form.cash_amount + form.bank_amount)}</span></div>
             <div><label className="text-xs text-slate-500">Reference / Remarks</label><Input value={form.remarks || ''} onChange={e => setForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
+            <FormPhotos photos={photos} siteId={form.site_id} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>

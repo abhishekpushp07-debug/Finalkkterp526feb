@@ -29,7 +29,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Desktop overflow flags: {overflow_desktop}")
 
         # Desktop loan split save
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
 
         await page.click('[data-testid="payment-type"]', force=True)
@@ -96,7 +96,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Bank book before={before_bank.get('data',{}).get('banks',[])} after={after_bank.get('data',{}).get('banks',[])}")
 
         # Salary source + overpay inline error + stale clear
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
         await page.click('[data-testid="payment-type"]', force=True)
         await page.wait_for_timeout(250)
@@ -137,7 +137,7 @@ async def run_test(page, output_dir, page_url):
 
         # Mobile reuse same login session
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
         overflow_mobile = await page.evaluate("""() => ({
             body: document.body.scrollWidth > window.innerWidth,

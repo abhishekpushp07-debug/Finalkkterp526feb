@@ -28,7 +28,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print('PASS: Login once complete')
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
 
         overflow_desktop = await page.evaluate("""() => document.documentElement.scrollWidth > window.innerWidth""")
@@ -92,7 +92,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Bank day before={before_bank.get('data',{}).get('banks',[])} after={after_bank.get('data',{}).get('banks',[])}")
 
         # salary + overpay
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
         await pick_first_option('[data-testid="payment-type"]', '[data-testid="payment-type-option-staff_salary"]')
         await pick_first_option('[data-testid="payment-site"]', '[data-testid^="payment-site-option-"]')
@@ -138,7 +138,7 @@ async def run_test(page, output_dir, page_url):
 
         # mobile same browser session
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
         overflow_mobile = await page.evaluate("""() => document.documentElement.scrollWidth > window.innerWidth""")
         print(f"Mobile overflow={overflow_mobile}")

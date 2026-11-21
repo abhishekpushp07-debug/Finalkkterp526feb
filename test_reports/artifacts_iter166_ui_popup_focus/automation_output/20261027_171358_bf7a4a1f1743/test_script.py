@@ -24,7 +24,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(4000)
 
         # FD popup from report row
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(2500)
         await page.get_by_text('FD Summary', exact=True).first.click(force=True)
         await page.wait_for_timeout(1200)
@@ -37,7 +37,7 @@ async def run_test(page, output_dir, page_url):
         await popup_click('[data-testid="source-positions-0-source-link"]', 'FD source', '/app/test_reports/artifacts_iter166_ui_popup_focus/fd_popup_1920x800.jpeg')
 
         # BG popup from BG summary
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(2200)
         await page.get_by_text('BG Summary', exact=True).first.click(force=True)
         await page.wait_for_timeout(1300)
@@ -50,7 +50,7 @@ async def run_test(page, output_dir, page_url):
         await popup_click('[data-testid="source-positions-0-source-link"]', 'BG source', '/app/test_reports/artifacts_iter166_ui_popup_focus/bg_popup_1920x800.jpeg')
 
         # Loan popup from reports old q15 links
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/old')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/old')
         await page.wait_for_timeout(4500)
         if await page.get_by_text('People', exact=True).count() > 0:
             await page.get_by_text('People', exact=True).first.click(force=True)
@@ -69,7 +69,7 @@ async def run_test(page, output_dir, page_url):
         await popup_click('a[href*="/loans?source="]', 'Loan source', '/app/test_reports/artifacts_iter166_ui_popup_focus/loan_popup_1920x800.jpeg')
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(2200)
         await page.get_by_text('FD Summary', exact=True).first.click(force=True)
         await page.wait_for_timeout(1200)

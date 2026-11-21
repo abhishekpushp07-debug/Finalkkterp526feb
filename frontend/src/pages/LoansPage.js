@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { LoanLifecycleDetail } from '../components/loans/LoanLifecycleDetail';
 import { useSite } from '../context/SiteContext';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -54,6 +55,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
     tenure_months: '', notes: '', principal_basis: 'drawdowns', site_id: '',
   });
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }));
+  const photos = useFormPhotos();
 
   useEffect(() => {
     loanAPI.getLenders().then(r => setLenders(r.data)).catch(() => {});
@@ -80,6 +82,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
       };
       const res = await loanAPI.createLoanV2(payload);
       toast.success(`Loan created! ${res.data.schedules_generated} schedule periods generated.`);
+      await photos.saveTo('loans_v2', res.data.loan?.id);
       onCreated();
     } catch (e) {
       toast.error(e.response?.data?.detail || 'Failed to create loan');
@@ -210,6 +213,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                   <p className="text-xs text-slate-400">= Principal × Rate/12</p>
                 </div>
               )}
+              <FormPhotos photos={photos} siteId={form.site_id} />
             </>
           )}
         </div>

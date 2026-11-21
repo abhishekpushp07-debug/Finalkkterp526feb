@@ -1,0 +1,68 @@
+{
+ "run": "094922",
+ "site_id": "800a4db5-7b7b-43b5-b68b-e11dafa85844",
+ "passed": 12,
+ "total": 12,
+ "results": [
+  {
+   "check": "A double click with one key makes exactly one expense",
+   "pass": true,
+   "detail": "[200, 423]"
+  },
+  {
+   "check": "A second click is refused as pending (423) or replayed (200), never a new save",
+   "pass": true,
+   "detail": "[200, 423]"
+  },
+  {
+   "check": "B retry with same key returns the saved entry, still one row",
+   "pass": true,
+   "detail": "200"
+  },
+  {
+   "check": "C same key with different values is refused (409)",
+   "pass": true,
+   "detail": "409"
+  },
+  {
+   "check": "D five parallel saves: busy ones get 423, never 500",
+   "pass": true,
+   "detail": "[423, 423, 423, 200, 423]"
+  },
+  {
+   "check": "D after retry with the same keys exactly five entries exist",
+   "pass": true,
+   "detail": "(5, [200, 200, 200, 200, 200])"
+  },
+  {
+   "check": "D amounts are exact (10+11+12+13+14 = 60)",
+   "pass": true,
+   "detail": "60.0"
+  },
+  {
+   "check": "E negative amount refused (422) and nothing saved",
+   "pass": true,
+   "detail": "422"
+  },
+  {
+   "check": "E unknown site refused (4xx) and nothing saved",
+   "pass": true,
+   "detail": "404"
+  },
+  {
+   "check": "F bill for an unknown party refused and no bill left behind",
+   "pass": true,
+   "detail": "(404, 0)"
+  },
+  {
+   "check": "G site expense total = 111 + 60 = 171",
+   "pass": true,
+   "detail": "171.0"
+  },
+  {
+   "check": "G no company lock or half-finished save left behind",
+   "pass": true,
+   "detail": "0"
+  }
+ ]
+}

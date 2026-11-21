@@ -12,11 +12,13 @@ import {
 } from '../components/ui/select';
 import { toast } from 'sonner';
 import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction'];
 
 const ReceiptFormPage = () => {
   const navigate = useNavigate();
+  const photos = useFormPhotos();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
   const [banks, setBanks] = useState([]);
@@ -50,6 +52,7 @@ const ReceiptFormPage = () => {
     try {
       const response = await receiptAPI.createReceipt({ ...formData, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(formData[k]) || 0])) });
       toast.success('Receipt created successfully!');
+      await photos.saveTo('govt_receipts', response.data.receipt.id);
       navigate(`/receipts/${response.data.receipt.id}`);
     } catch (error) {
       toast.error(typeof error.response?.data?.detail === 'string' ? error.response.data.detail : 'Check the amounts, receiving bank and bank reference.');
@@ -158,6 +161,8 @@ const ReceiptFormPage = () => {
           <Label>Remarks</Label>
           <Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Any additional notes..." rows={3} className="mt-2" data-testid="receipt-remarks" />
         </div>
+
+        <FormPhotos photos={photos} siteId={formData.site_id} />
 
         <div className="flex items-center justify-end gap-4">
           <Button data-testid="receipt-create-cancel" type="button" variant="outline" onClick={() => navigate('/receipts')}>Cancel</Button>

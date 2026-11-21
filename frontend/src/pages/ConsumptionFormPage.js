@@ -14,9 +14,11 @@ import { SmartItemSelector, StockUnitSelect } from '../components/SmartSelectors
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { VehicleFuelFields } from '../components/VehicleFuelFields';
 import { ServerSelect } from '../components/ServerSelect';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const ConsumptionFormPage = () => {
   const navigate = useNavigate();
+  const photos = useFormPhotos();
   const [searchParams] = useSearchParams();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
@@ -105,6 +107,7 @@ const ConsumptionFormPage = () => {
     try { 
       const result = await inventoryAPI.createConsumption({ ...form, items: form.items.filter(item => Number(item.quantity) > 0) });
       toast.success('Consumption recorded! Stock deducted.'); 
+      await photos.saveTo('stock_transactions', result.data.consumption.id);
       navigate(`/inventory/consumptions/${result.data.consumption.id}/return`);
     }
     catch (e) { setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Consumption could not be saved'); }
@@ -268,6 +271,8 @@ const ConsumptionFormPage = () => {
             placeholder="Additional notes..."
           />
         </div>
+
+        <FormPhotos photos={photos} siteId={form.site_id} />
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/inventory')}>Cancel</Button>

@@ -274,7 +274,12 @@ async def get_party_type_codes(company_id: str, category: str = None) -> list:
     Uses in-memory cache with 5min TTL to avoid repeated DB queries.
     category: optional filter (e.g., 'payable', 'receivable') — for future use.
     """
-    cache_key = f"{company_id}:{category or 'all'}"
+    # Step 15 audit: bound to the company's DB revision, so a new party type shows at once on every server.
+    from business_commands.context import request_context
+    revision = (request_context.get() or {}).get("read_revision", "na")
+    cache_key = f"{company_id}:{category or 'all'}:{revision}"
+    if len(_PARTY_TYPE_CACHE) > 500:
+        _PARTY_TYPE_CACHE.clear()
     cached = _PARTY_TYPE_CACHE.get(cache_key)
     if cached and time.time() < cached[1]:
         return cached[0]

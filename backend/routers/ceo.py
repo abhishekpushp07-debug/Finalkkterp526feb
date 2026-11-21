@@ -591,7 +591,7 @@ async def ceo_alerts(
     ago_30    = (now_ist - timedelta(days=30)).strftime("%Y-%m-%d")
 
     companies, bills_recent, payments_recent = await asyncio.gather(
-        db.companies.find({}, {"_id":0,"id":1,"company_name":1,"code":1}).to_list(200),
+        db.companies.find({}, {"_id":0,"id":1,"name":1,"company_name":1,"code":1}).to_list(200),
         db.bills.aggregate([
             {"$match": {"bill_date": {"$gte": ago_7}}},
             {"$group": {"_id": "$company_id", "count": {"$sum":1}}}
@@ -609,9 +609,20 @@ async def ceo_alerts(
     bills_map = {r["_id"]:r for r in all_bills}
 
     alerts = []
+    # Step 17 audit: a failed or missing night job is a platform alert (owner of the jobs = CEO panel).
+    from routers.cron_jobs import CRON_JOBS
+    since = (now_ist - timedelta(days=3)).strftime("%Y-%m-%d")
+    for run in await db.cron_runs.find({"day": {"$gte": since}, "status": "failed"}, {"_id": 0}).to_list(50):
+        alerts.append({"company_id": None, "company_name": "Platform", "type": "night_job_failed", "severity": "critical",
+                       "message": f"{run['job']} failed on {run['day']}: {run.get('error', '')}", "created_at": run["day"]})
+    yesterday = (now_ist - timedelta(days=1)).strftime("%Y-%m-%d")
+    for job in CRON_JOBS.values():
+        if not await db.cron_runs.find_one({"job": job, "status": "succeeded", "day": {"$gte": yesterday}}, {"_id": 1}):
+            alerts.append({"company_id": None, "company_name": "Platform", "type": "night_job_missing", "severity": "high",
+                           "message": f"{job} has not finished successfully since {yesterday}", "created_at": today})
     for co in companies:
         cid  = co.get("id","")
-        name = co.get("company_name","Unnamed")
+        name = co.get("name") or co.get("company_name") or "Unnamed"
         if not name or name == "None": continue
 
         bm = bills_map.get(cid, {})

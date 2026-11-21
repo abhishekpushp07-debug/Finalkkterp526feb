@@ -6,7 +6,7 @@ async def run_test(page, output_dir, page_url):
         await page.get_by_role('button', name='Sign In', exact=True).click(force=True)
         await page.wait_for_timeout(4500)
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/fd-bg')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/fd-bg')
         await page.wait_for_timeout(3000)
         body_text = await page.locator('body').inner_text()
         denied = ('access denied' in body_text.lower()) or ('not authorized' in body_text.lower()) or ('forbidden' in body_text.lower())

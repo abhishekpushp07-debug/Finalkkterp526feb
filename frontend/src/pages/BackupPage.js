@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { DatabaseBackup, Download, Loader2, LockKeyhole, RefreshCw, Undo2 } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { DatabaseBackup, Download, FileArchive, Loader2, LockKeyhole, RefreshCw, Undo2, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
@@ -30,12 +30,25 @@ const AccessDenied = () => (
   </div>
 );
 
-const Header = ({ canManage, busy, loading, onRun, onExcel, onRefresh }) => (
+const UploadButton = ({ busy, onFile }) => {
+  const ref = useRef(null);
+  return (
+    <>
+      <input ref={ref} type="file" accept=".gz,application/gzip" className="hidden" data-testid="backup-upload-file-input"
+        onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
+      <Button variant="outline" onClick={() => ref.current?.click()} disabled={!!busy} data-testid="backup-upload-file-button">
+        {busy === 'upload' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Upload backup file
+      </Button>
+    </>
+  );
+};
+
+const Header = ({ canManage, busy, loading, latest, onRun, onExcel, onLatest, onUpload, onRefresh }) => (
   <header className="flex flex-wrap items-end justify-between gap-4">
     <div className="min-w-0">
       <p className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Owner · Super Admin</p>
       <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl" data-testid="backup-title">Backups &amp; Data Protection</h1>
-      <p className="mt-1 text-sm text-slate-500" data-testid="backup-subtitle">Automatic copy every night · one-tap restore with undo · readable Excel of every entry</p>
+      <p className="mt-1 text-sm text-slate-500" data-testid="backup-subtitle">Automatic copy every night at 2:00 AM IST · kept 30 days · one-tap restore with undo · Excel + full data file download</p>
     </div>
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" onClick={onRefresh} disabled={loading} data-testid="backup-refresh-button"><RefreshCw className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Refresh</Button>
@@ -43,6 +56,10 @@ const Header = ({ canManage, busy, loading, onRun, onExcel, onRefresh }) => (
         <Button variant="outline" onClick={onExcel} disabled={!!busy} data-testid="backup-download-excel-button">
           {busy === 'excel' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Download all data (Excel)
         </Button>
+        <Button variant="outline" onClick={onLatest} disabled={!!busy || !latest} data-testid="backup-download-latest-file-button">
+          {busy === 'file' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileArchive className="mr-2 h-4 w-4" />}Download latest backup file
+        </Button>
+        <UploadButton busy={busy} onFile={onUpload} />
         <Button onClick={onRun} disabled={!!busy} data-testid="backup-run-now-button" className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-[0_6px_18px_rgba(13,148,136,0.3)] hover:from-teal-700 hover:to-cyan-700">
           {busy === 'run' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <DatabaseBackup className="mr-2 h-4 w-4" />}{busy === 'run' ? 'Backing up…' : 'Back up now'}
         </Button>
@@ -85,6 +102,20 @@ export default function BackupPage() {
     try { await downloadFile('/api/admin/backups/live/excel', {}, 'SitePe_all_entries.xlsx'); toast.success('Excel of all entries downloaded'); }
     catch (e) { toast.error(await errorMessage(e, 'Excel could not be made')); } finally { setBusy(''); }
   };
+  const latestReady = segments.flatMap(s => s.backups).find(b => b.status === 'ready');
+  const latestFile = async () => {
+    setBusy('file');
+    try { await downloadFile(`/api/admin/backups/${latestReady.id}/file`, {}, 'SitePe_full_backup.json.gz'); toast.success('Latest full backup file downloaded'); }
+    catch (e) { toast.error(await errorMessage(e, 'Data file could not be made')); } finally { setBusy(''); }
+  };
+  const upload = async file => {
+    setBusy('upload');
+    try {
+      const r = await api.post('/api/admin/backups/import', file, { headers: { 'Content-Type': 'application/gzip' }, timeout: 600000 });
+      toast.success(`Backup file checked and added · ${r.data.backup.total_records.toLocaleString('en-IN')} records — open it to restore`);
+      await load(); setSelected(r.data.backup.id);
+    } catch (e) { toast.error(await errorMessage(e, 'Backup file could not be used')); } finally { setBusy(''); }
+  };
 
   if (!allowed) return <AccessDenied />;
   const all = segments.flatMap(s => s.backups);
@@ -95,7 +126,8 @@ export default function BackupPage() {
   return (
     <div className="min-h-screen min-w-0 bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200/70" data-testid="backup-page">
       <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-        <Header canManage={canManage} busy={busy} loading={loading} onRun={runNow} onExcel={liveExcel} onRefresh={load} />
+        <Header canManage={canManage} busy={busy} loading={loading} latest={latestReady} onRun={runNow} onExcel={liveExcel}
+          onLatest={latestFile} onUpload={upload} onRefresh={load} />
         {error && <div role="alert" data-testid="backup-error" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</div>}
         {loading && !health && <p role="status" className="flex items-center gap-2 text-sm text-slate-500" data-testid="backup-loading"><Loader2 className="h-4 w-4 animate-spin" />Checking protection status…</p>}
         {health && <>

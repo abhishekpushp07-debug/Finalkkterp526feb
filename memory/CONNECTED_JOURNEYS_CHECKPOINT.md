@@ -15,7 +15,7 @@ Read-only RCA determined Suresh18080 vs18380 = three probe payments, and stock0/
 Iteration92 tested main's actual arithmetic/source-stock fixes. It added a zero-total bill and a stock-sync bill using Suresh's original cement item, polluting the story again; main diagnosed ₹21,080 ledger as ₹18,380 original +₹3,000 test bill −₹300 probes. Main repaired test to explicitly assert exact probe identities/amounts and fixed test to restore before-state in pytest finalizer. **11/11 focused regression tests now pass**, no skips. This proves current limited checks, not full journey completion.
 
 ## Current stable IDs / login
-URL MUST read frontend.env; at checkpoint `https://party-category-link--3hslts4i.preview.emergentagent.com`.
+URL MUST read frontend.env; at checkpoint `https://construction-erp-43--7rkx8lyi.preview.emergentagent.com`.
 GC0001 owner9000000001; staff9000000102..108, true roles in `/app/memory/test_credentials.md`; XX0000 owner1 for tenant control. Phone/company code only, no password. Pace auth, reuse sessions; never bypass limits.
 
 GC company `d584ffa5-3c0f-5558-9f95-eda8944789ae`

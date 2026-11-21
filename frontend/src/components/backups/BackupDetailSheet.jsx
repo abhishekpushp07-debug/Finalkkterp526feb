@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, Download, Loader2, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ChevronDown, Download, FileArchive, Loader2, RotateCcw, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import api from '../../services/managedAxios';
 import { downloadFile, errorMessage } from '../../services/fileDownload';
@@ -81,6 +81,11 @@ export const BackupDetailSheet = ({ backupId, canManage, onClose, onRestore, onC
     try { await downloadFile(`/api/admin/backups/${backupId}/excel`, {}, 'SitePe_backup.xlsx'); toast.success('Excel of this backup downloaded'); }
     catch (e) { toast.error(await errorMessage(e, 'Excel could not be made')); } finally { setBusy(''); }
   };
+  const downloadData = async () => {
+    setBusy('file');
+    try { await downloadFile(`/api/admin/backups/${backupId}/file`, {}, 'SitePe_full_backup.json.gz'); toast.success('Full data file downloaded — keep it safe, it can be uploaded back later'); }
+    catch (e) { toast.error(await errorMessage(e, 'Data file could not be made')); } finally { setBusy(''); }
+  };
   const b = detail?.backup;
   return (
     <Sheet open={!!backupId} onOpenChange={open => !open && onClose()}>
@@ -110,6 +115,9 @@ export const BackupDetailSheet = ({ backupId, canManage, onClose, onRestore, onC
             </Button>
             <Button variant="outline" onClick={download} disabled={!!busy} data-testid="backup-download-single-excel-btn">
               {busy === 'excel' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}Download as Excel
+            </Button>
+            <Button variant="outline" onClick={downloadData} disabled={!!busy} data-testid="backup-download-data-file-btn">
+              {busy === 'file' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileArchive className="mr-2 h-4 w-4" />}Download full data file
             </Button>
             <Button onClick={() => onRestore(b)} disabled={!!busy} data-testid="backup-restore-action-btn" className="bg-rose-600 text-white hover:bg-rose-700">
               <RotateCcw className="mr-2 h-4 w-4" />Restore this backup

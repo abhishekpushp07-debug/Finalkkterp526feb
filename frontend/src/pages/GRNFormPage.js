@@ -15,11 +15,13 @@ import { VehicleNoField } from '../components/entry/ChallanNumbers';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', unit: '', quantity: 0, rate: 0, amount: 0 });
 
 const GRNFormPage = () => {
   const navigate = useNavigate();
+  const photos = useFormPhotos();
   const { sites } = useSite();
   const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -88,8 +90,9 @@ const GRNFormPage = () => {
     setLoading(true);
     try {
       const { category_filter, ...head } = form;
-      await inventoryAPI.createGRN({ ...head, items: head.items.map(({ category_id, category_name, ...line }) => line) });
+      const res = await inventoryAPI.createGRN({ ...head, items: head.items.map(({ category_id, category_name, ...line }) => line) });
       toast.success('GRN created! Stock updated.');
+      await photos.saveTo('stock_transactions', res.data?.grn?.id);
       navigate('/inventory');
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
     finally { setLoading(false); }
@@ -225,6 +228,8 @@ const GRNFormPage = () => {
           <Label>Remarks</Label>
           <Textarea value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} placeholder="Notes..." rows={2} className="mt-2" />
         </div>
+
+        <FormPhotos photos={photos} siteId={form.site_id} />
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => navigate('/inventory')}>Cancel</Button>

@@ -2,7 +2,7 @@ async def run_test(page, output_dir, page_url):
     import re
     from datetime import datetime
 
-    base_url = "https://party-category-link--3hslts4i.preview.emergentagent.com"
+    base_url = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
     site_id = "6f0fab95-ecff-4c3a-bb12-21c0dcaaad6a"
     bank_id = "9d866707-c163-4030-9a3b-cb78f03bbcc1"
     item_id = "d1b98c72-4c41-4ac0-8511-c978248091b3"

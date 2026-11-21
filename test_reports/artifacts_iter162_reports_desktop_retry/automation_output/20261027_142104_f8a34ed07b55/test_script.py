@@ -9,7 +9,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(1200)
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/p2', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/p2', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-reports-home"]', timeout=15000)
         for i in range(1, 6):
             await page.wait_for_selector(f'[data-testid="p2-report-card-{i}"]', timeout=10000)

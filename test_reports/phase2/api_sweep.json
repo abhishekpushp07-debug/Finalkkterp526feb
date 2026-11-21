@@ -1,0 +1,4953 @@
+{
+ "routes": 451,
+ "own": {
+  "/api/": [
+   200,
+   209,
+   44
+  ],
+  "/api/access-control/catalog": [
+   200,
+   343,
+   100381
+  ],
+  "/api/access-control/matrix": [
+   200,
+   4578,
+   1708740
+  ],
+  "/api/access-control/me": [
+   200,
+   215,
+   7037
+  ],
+  "/api/access-control/roles": [
+   200,
+   213,
+   6661
+  ],
+  "/api/access-control/sections": [
+   200,
+   216,
+   9778
+  ],
+  "/api/access-control/users": [
+   200,
+   190,
+   3714
+  ],
+  "/api/access-control/users/{user_id}": [
+   200,
+   163,
+   4693
+  ],
+  "/api/admin/company-reset/preview": [
+   200,
+   197,
+   664
+  ],
+  "/api/admin/factory-reset/preview": [
+   403,
+   148,
+   43
+  ],
+  "/api/admin/feature-flags": [
+   200,
+   139,
+   21940
+  ],
+  "/api/admin/jobs/list": [
+   200,
+   141,
+   11
+  ],
+  "/api/admin/summary-health": [
+   200,
+   140,
+   225
+  ],
+  "/api/audit-logs": [
+   200,
+   181,
+   84163
+  ],
+  "/api/auth/me": [
+   200,
+   149,
+   7395
+  ],
+  "/api/bank-accounts": [
+   200,
+   151,
+   6838
+  ],
+  "/api/bg": [
+   200,
+   235,
+   20
+  ],
+  "/api/bill-types": [
+   200,
+   155,
+   1628
+  ],
+  "/api/bills": [
+   200,
+   153,
+   33988
+  ],
+  "/api/bills/{bill_id}": [
+   200,
+   146,
+   1882
+  ],
+  "/api/budget/categories": [
+   200,
+   223,
+   10065
+  ],
+  "/api/budget/monthly": [
+   422,
+   149,
+   91
+  ],
+  "/api/budget/range": [
+   422,
+   139,
+   176
+  ],
+  "/api/budget/special-expenses": [
+   422,
+   134,
+   176
+  ],
+  "/api/cache/stats": [
+   200,
+   148,
+   95
+  ],
+  "/api/challans": [
+   200,
+   162,
+   43617
+  ],
+  "/api/challans/{challan_id}": [
+   200,
+   146,
+   1154
+  ],
+  "/api/checking/audit": [
+   200,
+   149,
+   1838
+  ],
+  "/api/checking/pending": [
+   200,
+   240,
+   99508
+  ],
+  "/api/checking/{module}/{entry_id}/detail": [
+   404,
+   140,
+   27
+  ],
+  "/api/dashboard": [
+   200,
+   257,
+   504
+  ],
+  "/api/dashboard/analytics": [
+   200,
+   152,
+   2274
+  ],
+  "/api/dashboard/company-insights/insights_registry_v1": [
+   200,
+   143,
+   40838
+  ],
+  "/api/dashboard/company-insights/insights_v1": [
+   200,
+   245,
+   5870
+  ],
+  "/api/dashboard/company-report/current_status_contract_v1": [
+   200,
+   247,
+   97
+  ],
+  "/api/dashboard/company-report/current_status_contract_v2": [
+   200,
+   173,
+   97
+  ],
+  "/api/dashboard/company-report/current_status_registry_v1": [
+   200,
+   142,
+   97
+  ],
+  "/api/dashboard/company-report/current_status_v1": [
+   200,
+   246,
+   30045
+  ],
+  "/api/dashboard/company-report/current_status_v2": [
+   200,
+   146,
+   79
+  ],
+  "/api/dashboard/company-report/summary_v1": [
+   200,
+   159,
+   29947
+  ],
+  "/api/dashboard/company-report/widget1_site_summary_v2": [
+   200,
+   138,
+   78
+  ],
+  "/api/dashboard/recent-activity": [
+   200,
+   145,
+   1698
+  ],
+  "/api/dashboard/stats": [
+   200,
+   143,
+   504
+  ],
+  "/api/designations": [
+   200,
+   132,
+   4654
+  ],
+  "/api/detailed-reports/bills": [
+   200,
+   195,
+   42345
+  ],
+  "/api/detailed-reports/catalog": [
+   200,
+   141,
+   2367
+  ],
+  "/api/detailed-reports/challans": [
+   200,
+   253,
+   35380
+  ],
+  "/api/detailed-reports/fd-bg": [
+   200,
+   161,
+   1708
+  ],
+  "/api/detailed-reports/filter-options/expense-categories": [
+   200,
+   197,
+   23
+  ],
+  "/api/detailed-reports/filter-options/income-sources": [
+   200,
+   156,
+   14
+  ],
+  "/api/detailed-reports/filter-options/items": [
+   200,
+   144,
+   1271
+  ],
+  "/api/detailed-reports/filter-options/party-types": [
+   200,
+   140,
+   2701
+  ],
+  "/api/detailed-reports/filter-options/roznamcha-categories": [
+   200,
+   160,
+   17
+  ],
+  "/api/detailed-reports/filter-options/staff": [
+   200,
+   164,
+   12
+  ],
+  "/api/detailed-reports/inventory-transactions": [
+   200,
+   165,
+   12424
+  ],
+  "/api/detailed-reports/loans": [
+   200,
+   152,
+   1609
+  ],
+  "/api/detailed-reports/other-income": [
+   200,
+   153,
+   843
+  ],
+  "/api/detailed-reports/p2-deals": [
+   200,
+   138,
+   165
+  ],
+  "/api/detailed-reports/payments": [
+   200,
+   190,
+   22464
+  ],
+  "/api/detailed-reports/receipts": [
+   200,
+   166,
+   1497
+  ],
+  "/api/detailed-reports/roznamcha": [
+   200,
+   154,
+   80
+  ],
+  "/api/detailed-reports/salary-payments": [
+   200,
+   167,
+   112
+  ],
+  "/api/detailed-reports/site-transfers": [
+   200,
+   242,
+   4975
+  ],
+  "/api/detailed-reports/total-expense": [
+   200,
+   299,
+   24020
+  ],
+  "/api/documents/entries/{module}/{entity_id}": [
+   200,
+   146,
+   451
+  ],
+  "/api/documents/files/{file_id}/{variant}": [
+   422,
+   133,
+   175
+  ],
+  "/api/documents/status": [
+   200,
+   153,
+   252
+  ],
+  "/api/employee-tracking/checks": [
+   422,
+   149,
+   170
+  ],
+  "/api/employee-tracking/daily": [
+   422,
+   142,
+   89
+  ],
+  "/api/employee-tracking/me": [
+   422,
+   148,
+   176
+  ],
+  "/api/employee-tracking/summary": [
+   422,
+   155,
+   176
+  ],
+  "/api/expense-reports/budget-vs-actual": [
+   200,
+   138,
+   79
+  ],
+  "/api/expense-reports/by-category": [
+   200,
+   230,
+   24229
+  ],
+  "/api/expense-reports/by-party": [
+   200,
+   203,
+   27801
+  ],
+  "/api/expense-reports/by-site": [
+   200,
+   203,
+   24036
+  ],
+  "/api/expense-reports/cash-vs-accrual": [
+   200,
+   197,
+   39001
+  ],
+  "/api/expense-reports/catalog": [
+   200,
+   166,
+   1223
+  ],
+  "/api/expense-reports/checking-status": [
+   200,
+   234,
+   24244
+  ],
+  "/api/expense-reports/daily": [
+   200,
+   163,
+   24578
+  ],
+  "/api/expense-reports/monthly-trend": [
+   200,
+   161,
+   24269
+  ],
+  "/api/expense-reports/summary": [
+   200,
+   179,
+   24037
+  ],
+  "/api/expense-reports/top-expenses": [
+   200,
+   194,
+   36775
+  ],
+  "/api/expenses": [
+   200,
+   172,
+   8547
+  ],
+  "/api/expenses/{expense_id}": [
+   200,
+   205,
+   715
+  ],
+  "/api/fd": [
+   200,
+   215,
+   20
+  ],
+  "/api/fd-bg-reports/bg-charges": [
+   200,
+   144,
+   587
+  ],
+  "/api/fd-bg-reports/bg-summary": [
+   200,
+   140,
+   595
+  ],
+  "/api/fd-bg-reports/catalog": [
+   200,
+   135,
+   727
+  ],
+  "/api/fd-bg-reports/fd-bg-linked": [
+   200,
+   133,
+   631
+  ],
+  "/api/fd-bg-reports/fd-ledger": [
+   200,
+   135,
+   1053
+  ],
+  "/api/fd-bg-reports/fd-maturity": [
+   200,
+   145,
+   861
+  ],
+  "/api/fd-bg-reports/fd-summary": [
+   200,
+   136,
+   856
+  ],
+  "/api/fd-bg/bg": [
+   200,
+   167,
+   20
+  ],
+  "/api/fd-bg/bg/{bg_id}": [
+   404,
+   136,
+   25
+  ],
+  "/api/fd-bg/bg/{bg_id}/charges": [
+   404,
+   141,
+   25
+  ],
+  "/api/fd-bg/fd": [
+   200,
+   133,
+   20
+  ],
+  "/api/fd-bg/fd/{fd_id}": [
+   404,
+   146,
+   25
+  ],
+  "/api/fd-bg/intent-summary": [
+   200,
+   143,
+   239
+  ],
+  "/api/files/{company_id}/{filename}": [
+   404,
+   138,
+   27
+  ],
+  "/api/global-audit": [
+   200,
+   160,
+   49137
+  ],
+  "/api/global-audit/effects": [
+   422,
+   146,
+   175
+  ],
+  "/api/global-audit/record": [
+   422,
+   152,
+   175
+  ],
+  "/api/govt-receipts": [
+   200,
+   142,
+   89
+  ],
+  "/api/govt-receipts-summary": [
+   200,
+   136,
+   108
+  ],
+  "/api/govt-receipts/{receipt_id}": [
+   404,
+   149,
+   30
+  ],
+  "/api/govt-receipts/{receipt_id}/position": [
+   404,
+   171,
+   30
+  ],
+  "/api/health": [
+   200,
+   158,
+   84
+  ],
+  "/api/inventory-reports/by-item": [
+   200,
+   181,
+   81104
+  ],
+  "/api/inventory-reports/by-site": [
+   200,
+   154,
+   80818
+  ],
+  "/api/inventory-reports/catalog": [
+   200,
+   165,
+   1528
+  ],
+  "/api/inventory-reports/consumption": [
+   200,
+   165,
+   22688
+  ],
+  "/api/inventory-reports/dead-stock": [
+   200,
+   160,
+   73453
+  ],
+  "/api/inventory-reports/low-stock": [
+   200,
+   155,
+   73456
+  ],
+  "/api/inventory-reports/movement": [
+   200,
+   173,
+   97753
+  ],
+  "/api/inventory-reports/rate-history": [
+   200,
+   194,
+   87638
+  ],
+  "/api/inventory-reports/supplier-purchase": [
+   200,
+   182,
+   84935
+  ],
+  "/api/inventory-reports/transfers": [
+   200,
+   127,
+   4098
+  ],
+  "/api/inventory-reports/valuation": [
+   200,
+   156,
+   84880
+  ],
+  "/api/inventory/dashboard": [
+   200,
+   251,
+   11284
+  ],
+  "/api/inventory/fuel-stock-options": [
+   422,
+   159,
+   93
+  ],
+  "/api/inventory/items-company": [
+   200,
+   153,
+   1432
+  ],
+  "/api/inventory/reports/movement": [
+   200,
+   137,
+   156
+  ],
+  "/api/inventory/reports/valuation": [
+   200,
+   166,
+   3372
+  ],
+  "/api/inventory/stock": [
+   200,
+   161,
+   8093
+  ],
+  "/api/inventory/stock-ledger-multi": [
+   200,
+   154,
+   36584
+  ],
+  "/api/inventory/stock-ledger/{item_id}": [
+   200,
+   68204,
+   1910
+  ],
+  "/api/inventory/transactions": [
+   200,
+   68107,
+   42659
+  ],
+  "/api/inventory/transactions/{transaction_id}": [
+   404,
+   68101,
+   37
+  ],
+  "/api/inventory/transfers": [
+   200,
+   36271,
+   760
+  ],
+  "/api/inventory/vehicle-fuel": [
+   200,
+   283,
+   258
+  ],
+  "/api/inventory/vehicle-options": [
+   200,
+   132,
+   15
+  ],
+  "/api/items": [
+   200,
+   136,
+   7144
+  ],
+  "/api/kpi/pack": [
+   200,
+   145,
+   3870
+  ],
+  "/api/ledgers/{party_id}": [
+   200,
+   134,
+   1140
+  ],
+  "/api/ledgers/{party_id}/export/{fmt}": [
+   400,
+   155,
+   52
+  ],
+  "/api/ledgers/{party_id}/statement": [
+   200,
+   170,
+   2937
+  ],
+  "/api/lender-statements/months": [
+   200,
+   143,
+   129
+  ],
+  "/api/lender-statements/{month}": [
+   200,
+   137,
+   494
+  ],
+  "/api/lender-statements/{month}/excel": [
+   404,
+   137,
+   48
+  ],
+  "/api/lender-statements/{month}/pdf": [
+   404,
+   150,
+   48
+  ],
+  "/api/livez": [
+   200,
+   131,
+   14
+  ],
+  "/api/loans": [
+   200,
+   133,
+   12
+  ],
+  "/api/loans-v2": [
+   200,
+   135,
+   57
+  ],
+  "/api/loans-v2/by-party/{party_id}": [
+   200,
+   134,
+   12
+  ],
+  "/api/loans-v2/lenders": [
+   200,
+   140,
+   1875
+  ],
+  "/api/loans-v2/{loan_id}": [
+   404,
+   136,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/audit": [
+   404,
+   125,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/disbursements": [
+   404,
+   146,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/history": [
+   404,
+   200,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/payments": [
+   404,
+   136,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/position": [
+   404,
+   142,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/schedule": [
+   404,
+   129,
+   27
+  ],
+  "/api/loans/{loan_id}/interest-entries": [
+   404,
+   129,
+   27
+  ],
+  "/api/market/item-rates": [
+   200,
+   132,
+   13674
+  ],
+  "/api/masters/cost-centers": [
+   200,
+   134,
+   19
+  ],
+  "/api/masters/departments": [
+   200,
+   141,
+   18
+  ],
+  "/api/masters/equipment": [
+   200,
+   138,
+   16
+  ],
+  "/api/masters/expense-categories": [
+   200,
+   136,
+   17
+  ],
+  "/api/masters/hsn-codes": [
+   200,
+   131,
+   16
+  ],
+  "/api/masters/item-categories": [
+   200,
+   138,
+   10636
+  ],
+  "/api/masters/item-supplier-mappings": [
+   410,
+   138,
+   91
+  ],
+  "/api/masters/item-unit-mappings": [
+   410,
+   139,
+   91
+  ],
+  "/api/masters/labour-categories": [
+   200,
+   136,
+   17
+  ],
+  "/api/masters/rate-contracts": [
+   200,
+   196,
+   16
+  ],
+  "/api/masters/retired-mappings": [
+   200,
+   142,
+   72
+  ],
+  "/api/masters/site-party-mappings": [
+   200,
+   143,
+   15
+  ],
+  "/api/masters/smart/expense-categories": [
+   200,
+   131,
+   17
+  ],
+  "/api/masters/smart/items": [
+   200,
+   131,
+   11036
+  ],
+  "/api/masters/smart/last-rates": [
+   422,
+   137,
+   94
+  ],
+  "/api/masters/smart/parties": [
+   200,
+   133,
+   17088
+  ],
+  "/api/masters/smart/rate": [
+   422,
+   133,
+   178
+  ],
+  "/api/masters/smart/suppliers": [
+   200,
+   141,
+   12785
+  ],
+  "/api/masters/smart/suppliers-for-item/{item_id}": [
+   200,
+   147,
+   733
+  ],
+  "/api/masters/smart/units-for-item/{item_id}": [
+   200,
+   142,
+   238
+  ],
+  "/api/masters/smart/vehicles": [
+   200,
+   132,
+   15
+  ],
+  "/api/masters/units": [
+   200,
+   137,
+   12911
+  ],
+  "/api/masters/vehicles": [
+   200,
+   143,
+   15
+  ],
+  "/api/metrics": [
+   200,
+   130,
+   593
+  ],
+  "/api/opening-balances": [
+   200,
+   130,
+   33
+  ],
+  "/api/opening-balances/catalog": [
+   200,
+   133,
+   1554
+  ],
+  "/api/opening-balances/existing": [
+   200,
+   163,
+   2444
+  ],
+  "/api/opening-balances/export": [
+   200,
+   132,
+   158
+  ],
+  "/api/opening-balances/sources": [
+   422,
+   135,
+   90
+  ],
+  "/api/opening-balances/{entry_id}": [
+   404,
+   152,
+   30
+  ],
+  "/api/opening-balances/{entry_id}/position": [
+   404,
+   137,
+   30
+  ],
+  "/api/other-expenses/summary": [
+   200,
+   139,
+   2065
+  ],
+  "/api/other-income/entries": [
+   200,
+   141,
+   33
+  ],
+  "/api/other-income/entries/{entry_id}": [
+   404,
+   141,
+   28
+  ],
+  "/api/other-income/reports/all-source": [
+   200,
+   140,
+   619
+  ],
+  "/api/other-income/reports/catalog": [
+   200,
+   138,
+   228
+  ],
+  "/api/other-income/reports/ledger": [
+   200,
+   134,
+   613
+  ],
+  "/api/other-income/reports/source-wise": [
+   200,
+   133,
+   612
+  ],
+  "/api/outstanding/payables": [
+   200,
+   150,
+   3169
+  ],
+  "/api/outstanding/receivable-entries": [
+   200,
+   135,
+   14
+  ],
+  "/api/outstanding/receivables": [
+   200,
+   140,
+   246
+  ],
+  "/api/p2-reports/catalog": [
+   200,
+   142,
+   656
+  ],
+  "/api/p2-reports/commission-cost": [
+   200,
+   131,
+   579
+  ],
+  "/api/p2-reports/deal-summary": [
+   200,
+   135,
+   462
+  ],
+  "/api/p2-reports/party-statement": [
+   200,
+   133,
+   261
+  ],
+  "/api/p2-reports/pending": [
+   200,
+   223,
+   639
+  ],
+  "/api/p2-reports/receipts": [
+   200,
+   130,
+   475
+  ],
+  "/api/p2/collection-options": [
+   200,
+   148,
+   14
+  ],
+  "/api/p2/dashboard": [
+   200,
+   148,
+   395
+  ],
+  "/api/p2/deals": [
+   200,
+   134,
+   41
+  ],
+  "/api/p2/deals/{deal_id}": [
+   404,
+   137,
+   27
+  ],
+  "/api/p2/receipts": [
+   200,
+   135,
+   44
+  ],
+  "/api/p2/supplier-summary": [
+   200,
+   136,
+   369
+  ],
+  "/api/parties": [
+   200,
+   133,
+   17260
+  ],
+  "/api/parties/{party_id}": [
+   200,
+   139,
+   624
+  ],
+  "/api/party-types": [
+   200,
+   139,
+   2109
+  ],
+  "/api/payment-types": [
+   200,
+   131,
+   853
+  ],
+  "/api/payments": [
+   200,
+   154,
+   18665
+  ],
+  "/api/payments/{payment_id}": [
+   200,
+   141,
+   1161
+  ],
+  "/api/permissions": [
+   200,
+   138,
+   10722
+  ],
+  "/api/projects": [
+   200,
+   139,
+   9099
+  ],
+  "/api/readyz": [
+   200,
+   130,
+   14
+  ],
+  "/api/reports/bank-book": [
+   200,
+   150,
+   20945
+  ],
+  "/api/reports/bill-register": [
+   200,
+   207,
+   69956
+  ],
+  "/api/reports/catalog": [
+   200,
+   130,
+   9035
+  ],
+  "/api/reports/challan-register": [
+   200,
+   148,
+   82477
+  ],
+  "/api/reports/checking-summary": [
+   200,
+   153,
+   5690
+  ],
+  "/api/reports/dues-summary": [
+   200,
+   150,
+   25968
+  ],
+  "/api/reports/expense-register": [
+   200,
+   149,
+   24059
+  ],
+  "/api/reports/export/excel": [
+   400,
+   126,
+   34
+  ],
+  "/api/reports/export/pdf": [
+   400,
+   139,
+   34
+  ],
+  "/api/reports/export/{section}/{report_slug}": [
+   400,
+   134,
+   34
+  ],
+  "/api/reports/financial/bank-reconciliation": [
+   200,
+   141,
+   5570
+  ],
+  "/api/reports/financial/bills-analysis": [
+   200,
+   167,
+   32166
+  ],
+  "/api/reports/financial/budget-variance": [
+   200,
+   140,
+   96
+  ],
+  "/api/reports/financial/cash-flow": [
+   200,
+   151,
+   18733
+  ],
+  "/api/reports/financial/expenses-analysis": [
+   200,
+   154,
+   28687
+  ],
+  "/api/reports/financial/outstanding-payables": [
+   200,
+   146,
+   4556
+  ],
+  "/api/reports/financial/outstanding-receivables": [
+   200,
+   148,
+   749
+  ],
+  "/api/reports/financial/payments-analysis": [
+   200,
+   132,
+   15526
+  ],
+  "/api/reports/financial/profitability": [
+   200,
+   235,
+   5956
+  ],
+  "/api/reports/financial/receipts-analysis": [
+   200,
+   145,
+   905
+  ],
+  "/api/reports/financial/summary": [
+   200,
+   184,
+   8060
+  ],
+  "/api/reports/financial/tax-summary": [
+   200,
+   151,
+   8983
+  ],
+  "/api/reports/inventory/abc-analysis": [
+   200,
+   136,
+   2953
+  ],
+  "/api/reports/inventory/consumption-analysis": [
+   200,
+   155,
+   582
+  ],
+  "/api/reports/inventory/dead-stock": [
+   200,
+   153,
+   570
+  ],
+  "/api/reports/inventory/expiry-tracking": [
+   200,
+   140,
+   6518
+  ],
+  "/api/reports/inventory/grn-register": [
+   200,
+   141,
+   91631
+  ],
+  "/api/reports/inventory/movement-summary": [
+   200,
+   132,
+   18461
+  ],
+  "/api/reports/inventory/rate-variance": [
+   200,
+   373,
+   27468
+  ],
+  "/api/reports/inventory/reorder-analysis": [
+   200,
+   150,
+   715
+  ],
+  "/api/reports/inventory/site-wise-stock": [
+   200,
+   134,
+   9695
+  ],
+  "/api/reports/inventory/stock-summary": [
+   200,
+   157,
+   13197
+  ],
+  "/api/reports/inventory/supplier-wise-purchase": [
+   200,
+   138,
+   9189
+  ],
+  "/api/reports/inventory/transfer-register": [
+   200,
+   4269,
+   4088
+  ],
+  "/api/reports/operations/approval-workflow": [
+   200,
+   237,
+   37186
+  ],
+  "/api/reports/operations/audit-trail": [
+   200,
+   185,
+   102698
+  ],
+  "/api/reports/operations/challan-register": [
+   200,
+   155,
+   31773
+  ],
+  "/api/reports/operations/checking-status": [
+   200,
+   164,
+   7454
+  ],
+  "/api/reports/operations/compliance-checklist": [
+   200,
+   165,
+   3569
+  ],
+  "/api/reports/operations/data-quality": [
+   200,
+   150,
+   21076
+  ],
+  "/api/reports/operations/document-aging": [
+   200,
+   165,
+   61711
+  ],
+  "/api/reports/operations/exception-report": [
+   200,
+   152,
+   24883
+  ],
+  "/api/reports/operations/kpi-dashboard": [
+   200,
+   157,
+   3581
+  ],
+  "/api/reports/operations/mismatch-report": [
+   200,
+   138,
+   26734
+  ],
+  "/api/reports/operations/summary-dashboard": [
+   200,
+   201,
+   7187
+  ],
+  "/api/reports/operations/user-activity": [
+   200,
+   210,
+   233955
+  ],
+  "/api/reports/parties/compliance-status": [
+   200,
+   128,
+   8479
+  ],
+  "/api/reports/parties/credit-analysis": [
+   200,
+   156,
+   3496
+  ],
+  "/api/reports/parties/inactive-parties": [
+   200,
+   153,
+   1961
+  ],
+  "/api/reports/parties/labour-contractor-analysis": [
+   200,
+   138,
+   1033
+  ],
+  "/api/reports/parties/ledger/{party_id}": [
+   200,
+   145,
+   735
+  ],
+  "/api/reports/parties/new-parties": [
+   200,
+   147,
+   5630
+  ],
+  "/api/reports/parties/outstanding-summary": [
+   200,
+   165,
+   4926
+  ],
+  "/api/reports/parties/payment-history": [
+   200,
+   151,
+   15524
+  ],
+  "/api/reports/parties/rate-comparison": [
+   200,
+   137,
+   11796
+  ],
+  "/api/reports/parties/subcontractor-analysis": [
+   200,
+   131,
+   1029
+  ],
+  "/api/reports/parties/supplier-analysis": [
+   200,
+   145,
+   25979
+  ],
+  "/api/reports/parties/transaction-summary": [
+   422,
+   137,
+   94
+  ],
+  "/api/reports/party-outstanding": [
+   200,
+   156,
+   4926
+  ],
+  "/api/reports/payment-register": [
+   200,
+   138,
+   36560
+  ],
+  "/api/reports/projects/cost-analysis": [
+   200,
+   159,
+   3516
+  ],
+  "/api/reports/projects/daily-progress": [
+   200,
+   159,
+   743
+  ],
+  "/api/reports/projects/equipment-utilization": [
+   200,
+   131,
+   516
+  ],
+  "/api/reports/projects/labour-analysis": [
+   200,
+   159,
+   613
+  ],
+  "/api/reports/projects/material-consumption-vs-budget": [
+   200,
+   157,
+   861
+  ],
+  "/api/reports/projects/monthly-review": [
+   200,
+   160,
+   1725
+  ],
+  "/api/reports/projects/overview": [
+   200,
+   225,
+   5274
+  ],
+  "/api/reports/projects/progress-tracking": [
+   200,
+   153,
+   708
+  ],
+  "/api/reports/projects/resource-utilization": [
+   200,
+   161,
+   3957
+  ],
+  "/api/reports/projects/site-performance": [
+   200,
+   342,
+   10393
+  ],
+  "/api/reports/projects/subcontractor-performance": [
+   200,
+   152,
+   585
+  ],
+  "/api/reports/projects/weekly-summary": [
+   200,
+   155,
+   1462
+  ],
+  "/api/reports/site-profit": [
+   200,
+   337,
+   6523
+  ],
+  "/api/roznamcha-reports/catalog": [
+   200,
+   140,
+   813
+  ],
+  "/api/roznamcha-reports/pending-expenses": [
+   200,
+   130,
+   1074
+  ],
+  "/api/roznamcha-reports/site-expenses": [
+   200,
+   143,
+   1018
+  ],
+  "/api/roznamcha-reports/staff-expenses": [
+   200,
+   151,
+   1019
+  ],
+  "/api/roznamcha-reports/transfers-summary": [
+   200,
+   135,
+   1119
+  ],
+  "/api/roznamcha-reports/wallet-balances": [
+   200,
+   135,
+   981
+  ],
+  "/api/roznamcha/expense-categories": [
+   200,
+   142,
+   213
+  ],
+  "/api/roznamcha/expenses": [
+   200,
+   141,
+   44
+  ],
+  "/api/roznamcha/factory-cash": [
+   200,
+   145,
+   44
+  ],
+  "/api/roznamcha/ledger/{wallet_id}": [
+   404,
+   137,
+   29
+  ],
+  "/api/roznamcha/wallets": [
+   200,
+   131,
+   14
+  ],
+  "/api/roznamcha/wallets/{wallet_id}": [
+   404,
+   199,
+   29
+  ],
+  "/api/salary": [
+   200,
+   219,
+   43
+  ],
+  "/api/salary-v2/ctc-reports/catalog": [
+   200,
+   129,
+   388
+  ],
+  "/api/salary-v2/ctc-reports/month-wise": [
+   200,
+   136,
+   775
+  ],
+  "/api/salary-v2/ctc-reports/period-wise": [
+   200,
+   134,
+   776
+  ],
+  "/api/salary-v2/ctc-reports/site-wise": [
+   200,
+   140,
+   774
+  ],
+  "/api/salary-v2/dropdown/months": [
+   200,
+   129,
+   13
+  ],
+  "/api/salary-v2/dropdown/staff": [
+   200,
+   151,
+   12
+  ],
+  "/api/salary-v2/export/salary-register": [
+   200,
+   135,
+   113
+  ],
+  "/api/salary-v2/home-kpis": [
+   200,
+   163,
+   321
+  ],
+  "/api/salary-v2/ledger/{staff_id}": [
+   404,
+   135,
+   28
+  ],
+  "/api/salary-v2/payments": [
+   200,
+   176,
+   34
+  ],
+  "/api/salary-v2/pending-slips-by-party/{party_id}": [
+   200,
+   177,
+   12
+  ],
+  "/api/salary-v2/reports/catalog": [
+   200,
+   168,
+   2405
+  ],
+  "/api/salary-v2/reports/components-breakdown": [
+   200,
+   144,
+   965
+  ],
+  "/api/salary-v2/reports/designation-summary": [
+   200,
+   180,
+   1009
+  ],
+  "/api/salary-v2/reports/payment-status": [
+   200,
+   183,
+   729
+  ],
+  "/api/salary-v2/reports/salary-register": [
+   200,
+   224,
+   865
+  ],
+  "/api/salary-v2/reports/site-cost-summary": [
+   200,
+   173,
+   649
+  ],
+  "/api/salary-v2/reports/staff-ledger-summary": [
+   200,
+   168,
+   980
+  ],
+  "/api/salary-v2/reports/total-report": [
+   200,
+   157,
+   980
+  ],
+  "/api/salary-v2/slips": [
+   200,
+   215,
+   41
+  ],
+  "/api/salary-v2/slips/{slip_id}": [
+   404,
+   229,
+   27
+  ],
+  "/api/salary-v2/staff": [
+   200,
+   140,
+   22
+  ],
+  "/api/salary-v2/staff/{staff_id}": [
+   404,
+   167,
+   28
+  ],
+  "/api/salary/entries": [
+   200,
+   145,
+   43
+  ],
+  "/api/salary/site-resolution/{staff_party_id}": [
+   404,
+   144,
+   41
+  ],
+  "/api/saved-filters": [
+   200,
+   142,
+   14
+  ],
+  "/api/service-info": [
+   200,
+   133,
+   312
+  ],
+  "/api/simple-reports/catalog": [
+   200,
+   150,
+   3111
+  ],
+  "/api/simple-reports/company/cashflow": [
+   200,
+   171,
+   18541
+  ],
+  "/api/simple-reports/company/concurrent-parties": [
+   200,
+   173,
+   12423
+  ],
+  "/api/simple-reports/company/concurrent-suppliers": [
+   200,
+   141,
+   12497
+  ],
+  "/api/simple-reports/company/detailed-analysis": [
+   200,
+   259,
+   55932
+  ],
+  "/api/simple-reports/company/gross-profit": [
+   200,
+   235,
+   5567
+  ],
+  "/api/simple-reports/company/money-summary": [
+   200,
+   222,
+   11094
+  ],
+  "/api/simple-reports/company/net-profit": [
+   200,
+   215,
+   6008
+  ],
+  "/api/simple-reports/company/partb-drilldown": [
+   200,
+   157,
+   2104
+  ],
+  "/api/simple-reports/company/party-individual-aggregate": [
+   200,
+   179,
+   2857
+  ],
+  "/api/simple-reports/company/site-trace": [
+   200,
+   433,
+   5231
+  ],
+  "/api/simple-reports/company/site-trace/excel": [
+   200,
+   444,
+   17862
+  ],
+  "/api/simple-reports/company/supplier-aggregate": [
+   200,
+   200,
+   10418
+  ],
+  "/api/simple-reports/company/total-party-dues": [
+   200,
+   215,
+   9316
+  ],
+  "/api/simple-reports/company/where-money-went": [
+   200,
+   162,
+   15944
+  ],
+  "/api/simple-reports/kpi-drilldown": [
+   422,
+   141,
+   90
+  ],
+  "/api/simple-reports/payments/by-bank": [
+   200,
+   156,
+   15543
+  ],
+  "/api/simple-reports/payments/by-party-type": [
+   200,
+   140,
+   15541
+  ],
+  "/api/simple-reports/payments/due-vs-paid": [
+   200,
+   167,
+   25995
+  ],
+  "/api/simple-reports/payments/recent": [
+   200,
+   142,
+   11390
+  ],
+  "/api/simple-reports/payments/summary": [
+   200,
+   156,
+   15534
+  ],
+  "/api/simple-reports/people/labour-subcontract": [
+   200,
+   149,
+   1017
+  ],
+  "/api/simple-reports/people/lender-interest": [
+   200,
+   130,
+   982
+  ],
+  "/api/simple-reports/people/party-summary": [
+   200,
+   5261,
+   4936
+  ],
+  "/api/simple-reports/people/staff-advance": [
+   200,
+   160,
+   915
+  ],
+  "/api/simple-reports/people/transactions": [
+   200,
+   322,
+   20726
+  ],
+  "/api/simple-reports/sites/cost-split": [
+   200,
+   159,
+   19948
+  ],
+  "/api/simple-reports/sites/due-snapshot": [
+   200,
+   148,
+   19066
+  ],
+  "/api/simple-reports/sites/material-summary": [
+   200,
+   135,
+   33745
+  ],
+  "/api/simple-reports/sites/money-snapshot": [
+   200,
+   179,
+   37987
+  ],
+  "/api/simple-reports/sites/unchecked-control": [
+   200,
+   163,
+   2255
+  ],
+  "/api/simple-reports/suppliers/due-summary": [
+   200,
+   157,
+   25966
+  ],
+  "/api/simple-reports/suppliers/item-spend": [
+   200,
+   179,
+   39392
+  ],
+  "/api/simple-reports/suppliers/rate-compare": [
+   200,
+   184,
+   39399
+  ],
+  "/api/simple-reports/suppliers/transactions": [
+   200,
+   153,
+   38853
+  ],
+  "/api/simple-reports/suppliers/unchecked": [
+   200,
+   395,
+   56197
+  ],
+  "/api/site-inactive/events/{event_id}": [
+   404,
+   370,
+   29
+  ],
+  "/api/site-inactive/events/{event_id}/statement": [
+   404,
+   362,
+   29
+  ],
+  "/api/site-inactive/overview": [
+   200,
+   205,
+   9316
+  ],
+  "/api/site-inactive/{site_id}/precheck": [
+   200,
+   235,
+   1053
+  ],
+  "/api/site-transfer-kpi/1-summary": [
+   200,
+   159,
+   238
+  ],
+  "/api/site-transfer-kpi/2-site-volume": [
+   200,
+   36313,
+   461
+  ],
+  "/api/site-transfer-kpi/3-item-register": [
+   200,
+   68447,
+   267
+  ],
+  "/api/site-transfer-kpi/4-income": [
+   200,
+   36259,
+   151
+  ],
+  "/api/site-transfer-kpi/5-cost": [
+   200,
+   230,
+   147
+  ],
+  "/api/site-transfer-kpi/6-valuation-impact": [
+   200,
+   135,
+   246
+  ],
+  "/api/site-transfer-kpi/7-ageing": [
+   200,
+   134,
+   457
+  ],
+  "/api/site-transfer-kpi/8-stock-utilization": [
+   200,
+   35838,
+   331
+  ],
+  "/api/site-transfer-kpi/catalog": [
+   200,
+   263,
+   1244
+  ],
+  "/api/site-transfer-kpi/filter-options": [
+   200,
+   235,
+   2850
+  ],
+  "/api/site-transfer-reports/by-destination": [
+   200,
+   146,
+   3370
+  ],
+  "/api/site-transfer-reports/by-item": [
+   200,
+   149,
+   3339
+  ],
+  "/api/site-transfer-reports/by-source": [
+   200,
+   140,
+   3353
+  ],
+  "/api/site-transfer-reports/catalog": [
+   200,
+   149,
+   1207
+  ],
+  "/api/site-transfer-reports/delayed-receipts": [
+   200,
+   149,
+   1336
+  ],
+  "/api/site-transfer-reports/exceptions": [
+   200,
+   142,
+   2928
+  ],
+  "/api/site-transfer-reports/in-transit": [
+   200,
+   149,
+   1330
+  ],
+  "/api/site-transfer-reports/register": [
+   200,
+   132,
+   4098
+  ],
+  "/api/site-transfer-reports/summary": [
+   200,
+   145,
+   4097
+  ],
+  "/api/site-transfer-reports/value-impact": [
+   200,
+   153,
+   3084
+  ],
+  "/api/site-transfer-reports/warehouse-movement": [
+   200,
+   151,
+   3250
+  ],
+  "/api/site-transfers": [
+   200,
+   127,
+   760
+  ],
+  "/api/site-transfers/accounting/{report_name}": [
+   404,
+   150,
+   38
+  ],
+  "/api/site-transfers/available-stock/{site_id}": [
+   200,
+   158,
+   358
+  ],
+  "/api/site-transfers/latest-purchase-rate/{item_id}": [
+   200,
+   145,
+   245
+  ],
+  "/api/site-transfers/{transfer_id}": [
+   200,
+   155,
+   1099
+  ],
+  "/api/sites": [
+   200,
+   133,
+   10116
+  ],
+  "/api/source-reports/bank-book": [
+   422,
+   149,
+   101
+  ],
+  "/api/source-reports/bank-book/export": [
+   422,
+   144,
+   101
+  ],
+  "/api/source-reports/bank-book/options": [
+   200,
+   149,
+   1429
+  ],
+  "/api/source-reports/loan-interest": [
+   200,
+   141,
+   325
+  ],
+  "/api/source-reports/loan-interest/export": [
+   200,
+   145,
+   131
+  ],
+  "/api/source-reports/loan-interest/options": [
+   200,
+   136,
+   12
+  ],
+  "/api/source-reports/site-cost": [
+   422,
+   138,
+   93
+  ],
+  "/api/source-reports/site-cost/export": [
+   422,
+   148,
+   93
+  ],
+  "/api/source-reports/site-cost/options": [
+   200,
+   132,
+   1710
+  ],
+  "/api/staff-advances": [
+   200,
+   137,
+   138
+  ],
+  "/api/staff-advances/{advance_id}": [
+   404,
+   143,
+   30
+  ],
+  "/api/staff/salary-site/{party_id}": [
+   200,
+   135,
+   97
+  ],
+  "/api/stock-count/sessions": [
+   200,
+   137,
+   25
+  ],
+  "/api/stock-count/sessions/{session_id}": [
+   404,
+   142,
+   42
+  ],
+  "/api/stock-count/site-stock/{site_id}": [
+   200,
+   124,
+   151
+  ],
+  "/api/supplier-settlements/bills/{bill_id}/position": [
+   200,
+   139,
+   635
+  ],
+  "/api/supplier-settlements/{party_id}": [
+   200,
+   147,
+   513
+  ],
+  "/api/support/tickets": [
+   200,
+   137,
+   24
+  ],
+  "/api/support/tickets/{ticket_id}": [
+   404,
+   144,
+   46
+  ],
+  "/api/user/widget-settings": [
+   200,
+   131,
+   147
+  ],
+  "/api/users": [
+   200,
+   191,
+   276435
+  ],
+  "/api/users/pending": [
+   200,
+   138,
+   12
+  ],
+  "/api/work-programme/approvals": [
+   200,
+   137,
+   26
+  ],
+  "/api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}": [
+   200,
+   139,
+   32
+  ],
+  "/api/work-programme/helpers/latest-rate": [
+   422,
+   139,
+   93
+  ],
+  "/api/work-programme/helpers/site-achieved-suggestion": [
+   422,
+   129,
+   174
+  ],
+  "/api/work-programme/site-config": [
+   422,
+   136,
+   93
+  ],
+  "/api/work-programme/site-stages-dropdown/{site_id}": [
+   200,
+   130,
+   159
+  ],
+  "/api/work-programme/sites/{site_id}/alerts": [
+   200,
+   134,
+   24
+  ],
+  "/api/work-programme/sites/{site_id}/inventory-match": [
+   200,
+   132,
+   57
+  ],
+  "/api/work-programme/sites/{site_id}/progress-snapshot": [
+   200,
+   153,
+   266
+  ],
+  "/api/work-programme/sites/{site_id}/schedule-summary": [
+   200,
+   128,
+   221
+  ],
+  "/api/work-programme/sites/{site_id}/stages": [
+   200,
+   143,
+   443
+  ],
+  "/api/work-programme/sites/{site_id}/timeline-grid": [
+   200,
+   211,
+   964
+  ],
+  "/api/work-programme/stages": [
+   422,
+   134,
+   93
+  ],
+  "/api/work-programme/stages/{stage_id}": [
+   200,
+   134,
+   430
+  ],
+  "/api/work-programme/stages/{stage_id}/achieved-monthly": [
+   200,
+   151,
+   31
+  ],
+  "/api/work-programme/stages/{stage_id}/materials": [
+   200,
+   136,
+   26
+  ],
+  "/api/work-programme/stages/{stage_id}/plan-monthly": [
+   200,
+   139,
+   48
+  ],
+  "/api/work-programme/templates": [
+   200,
+   149,
+   16
+  ],
+  "/api/wp-reports/M1-target-vs-executed": [
+   200,
+   172,
+   873
+  ],
+  "/api/wp-reports/M2-material-by-stage": [
+   200,
+   142,
+   855
+  ],
+  "/api/wp-reports/M3-monthly-trend": [
+   200,
+   140,
+   684
+  ],
+  "/api/wp-reports/R1-stage-stock-summary": [
+   422,
+   133,
+   93
+  ],
+  "/api/wp-reports/R2-stage-material-inflow": [
+   422,
+   136,
+   93
+  ],
+  "/api/wp-reports/R3-stage-consumption-vs-target": [
+   422,
+   137,
+   93
+  ],
+  "/api/wp-reports/S1-stock-vs-planned": [
+   200,
+   142,
+   542
+  ],
+  "/api/wp-reports/S2-upcoming-need": [
+   200,
+   135,
+   561
+  ],
+  "/api/wp-reports/S3-availability-risk": [
+   200,
+   146,
+   578
+  ],
+  "/api/wp-reports/S4-movement-variance": [
+   200,
+   134,
+   506
+  ],
+  "/api/wp-reports/S5-excess-stock": [
+   200,
+   143,
+   551
+  ],
+  "/api/wp-reports/T1-planned-vs-achieved": [
+   200,
+   162,
+   718
+  ],
+  "/api/wp-reports/T2-slippage": [
+   200,
+   135,
+   977
+  ],
+  "/api/wp-reports/catalog": [
+   200,
+   128,
+   1411
+  ],
+  "/api/wp-reports/real-stock-status": [
+   200,
+   151,
+   10002
+  ]
+ },
+ "warm": {
+  "/api/": [
+   200,
+   251,
+   44
+  ],
+  "/api/access-control/catalog": [
+   200,
+   292,
+   100381
+  ],
+  "/api/access-control/matrix": [
+   200,
+   4624,
+   1708740
+  ],
+  "/api/access-control/me": [
+   200,
+   296,
+   7037
+  ],
+  "/api/access-control/roles": [
+   200,
+   149,
+   6661
+  ],
+  "/api/access-control/sections": [
+   200,
+   156,
+   9778
+  ],
+  "/api/access-control/users": [
+   200,
+   171,
+   3714
+  ],
+  "/api/access-control/users/{user_id}": [
+   200,
+   143,
+   4693
+  ],
+  "/api/admin/company-reset/preview": [
+   200,
+   182,
+   664
+  ],
+  "/api/admin/factory-reset/preview": [
+   403,
+   160,
+   43
+  ],
+  "/api/admin/feature-flags": [
+   200,
+   147,
+   21940
+  ],
+  "/api/admin/jobs/list": [
+   200,
+   185,
+   11
+  ],
+  "/api/admin/summary-health": [
+   200,
+   188,
+   225
+  ],
+  "/api/audit-logs": [
+   200,
+   170,
+   81740
+  ],
+  "/api/auth/me": [
+   200,
+   153,
+   7395
+  ],
+  "/api/bank-accounts": [
+   200,
+   161,
+   6838
+  ],
+  "/api/bg": [
+   200,
+   241,
+   20
+  ],
+  "/api/bill-types": [
+   200,
+   148,
+   1628
+  ],
+  "/api/bills": [
+   200,
+   175,
+   33988
+  ],
+  "/api/bills/{bill_id}": [
+   200,
+   151,
+   1882
+  ],
+  "/api/budget/categories": [
+   200,
+   239,
+   10065
+  ],
+  "/api/budget/monthly": [
+   422,
+   134,
+   91
+  ],
+  "/api/budget/range": [
+   422,
+   128,
+   176
+  ],
+  "/api/budget/special-expenses": [
+   422,
+   144,
+   176
+  ],
+  "/api/cache/stats": [
+   200,
+   134,
+   95
+  ],
+  "/api/challans": [
+   200,
+   160,
+   43617
+  ],
+  "/api/challans/{challan_id}": [
+   200,
+   141,
+   1154
+  ],
+  "/api/checking/audit": [
+   200,
+   142,
+   1838
+  ],
+  "/api/checking/pending": [
+   200,
+   202,
+   99508
+  ],
+  "/api/checking/{module}/{entry_id}/detail": [
+   404,
+   129,
+   27
+  ],
+  "/api/dashboard": [
+   200,
+   238,
+   504
+  ],
+  "/api/dashboard/analytics": [
+   200,
+   154,
+   2274
+  ],
+  "/api/dashboard/company-insights/insights_registry_v1": [
+   200,
+   143,
+   40838
+  ],
+  "/api/dashboard/company-insights/insights_v1": [
+   200,
+   255,
+   5870
+  ],
+  "/api/dashboard/company-report/current_status_contract_v1": [
+   200,
+   202,
+   97
+  ],
+  "/api/dashboard/company-report/current_status_contract_v2": [
+   200,
+   153,
+   97
+  ],
+  "/api/dashboard/company-report/current_status_registry_v1": [
+   200,
+   138,
+   97
+  ],
+  "/api/dashboard/company-report/current_status_v1": [
+   200,
+   165,
+   30045
+  ],
+  "/api/dashboard/company-report/current_status_v2": [
+   200,
+   134,
+   79
+  ],
+  "/api/dashboard/company-report/summary_v1": [
+   200,
+   175,
+   29947
+  ],
+  "/api/dashboard/company-report/widget1_site_summary_v2": [
+   200,
+   133,
+   78
+  ],
+  "/api/dashboard/recent-activity": [
+   200,
+   139,
+   1698
+  ],
+  "/api/dashboard/stats": [
+   200,
+   146,
+   504
+  ],
+  "/api/designations": [
+   200,
+   147,
+   4654
+  ],
+  "/api/detailed-reports/bills": [
+   200,
+   186,
+   42345
+  ],
+  "/api/detailed-reports/catalog": [
+   200,
+   157,
+   2367
+  ],
+  "/api/detailed-reports/challans": [
+   200,
+   172,
+   35380
+  ],
+  "/api/detailed-reports/fd-bg": [
+   200,
+   147,
+   1708
+  ],
+  "/api/detailed-reports/filter-options/expense-categories": [
+   200,
+   140,
+   23
+  ],
+  "/api/detailed-reports/filter-options/income-sources": [
+   200,
+   143,
+   14
+  ],
+  "/api/detailed-reports/filter-options/items": [
+   200,
+   135,
+   1271
+  ],
+  "/api/detailed-reports/filter-options/party-types": [
+   200,
+   158,
+   2701
+  ],
+  "/api/detailed-reports/filter-options/roznamcha-categories": [
+   200,
+   138,
+   17
+  ],
+  "/api/detailed-reports/filter-options/staff": [
+   200,
+   146,
+   12
+  ],
+  "/api/detailed-reports/inventory-transactions": [
+   200,
+   154,
+   12424
+  ],
+  "/api/detailed-reports/loans": [
+   200,
+   154,
+   1609
+  ],
+  "/api/detailed-reports/other-income": [
+   200,
+   135,
+   843
+  ],
+  "/api/detailed-reports/p2-deals": [
+   200,
+   158,
+   165
+  ],
+  "/api/detailed-reports/payments": [
+   200,
+   210,
+   22464
+  ],
+  "/api/detailed-reports/receipts": [
+   200,
+   188,
+   1497
+  ],
+  "/api/detailed-reports/roznamcha": [
+   200,
+   146,
+   80
+  ],
+  "/api/detailed-reports/salary-payments": [
+   200,
+   159,
+   112
+  ],
+  "/api/detailed-reports/site-transfers": [
+   200,
+   143,
+   4975
+  ],
+  "/api/detailed-reports/total-expense": [
+   200,
+   179,
+   24020
+  ],
+  "/api/documents/entries/{module}/{entity_id}": [
+   200,
+   166,
+   451
+  ],
+  "/api/documents/files/{file_id}/{variant}": [
+   422,
+   146,
+   175
+  ],
+  "/api/documents/status": [
+   200,
+   170,
+   252
+  ],
+  "/api/employee-tracking/checks": [
+   422,
+   198,
+   170
+  ],
+  "/api/employee-tracking/daily": [
+   422,
+   184,
+   89
+  ],
+  "/api/employee-tracking/me": [
+   422,
+   151,
+   176
+  ],
+  "/api/employee-tracking/summary": [
+   422,
+   185,
+   176
+  ],
+  "/api/expense-reports/budget-vs-actual": [
+   200,
+   169,
+   79
+  ],
+  "/api/expense-reports/by-category": [
+   200,
+   299,
+   24229
+  ],
+  "/api/expense-reports/by-party": [
+   200,
+   207,
+   27801
+  ],
+  "/api/expense-reports/by-site": [
+   200,
+   208,
+   24036
+  ],
+  "/api/expense-reports/cash-vs-accrual": [
+   200,
+   256,
+   39001
+  ],
+  "/api/expense-reports/catalog": [
+   200,
+   301,
+   1223
+  ],
+  "/api/expense-reports/checking-status": [
+   200,
+   287,
+   24244
+  ],
+  "/api/expense-reports/daily": [
+   200,
+   151,
+   24578
+  ],
+  "/api/expense-reports/monthly-trend": [
+   200,
+   178,
+   24269
+  ],
+  "/api/expense-reports/summary": [
+   200,
+   156,
+   24037
+  ],
+  "/api/expense-reports/top-expenses": [
+   200,
+   153,
+   36775
+  ],
+  "/api/expenses": [
+   200,
+   162,
+   8547
+  ],
+  "/api/expenses/{expense_id}": [
+   200,
+   150,
+   715
+  ],
+  "/api/fd": [
+   200,
+   208,
+   20
+  ],
+  "/api/fd-bg-reports/bg-charges": [
+   200,
+   141,
+   587
+  ],
+  "/api/fd-bg-reports/bg-summary": [
+   200,
+   150,
+   595
+  ],
+  "/api/fd-bg-reports/catalog": [
+   200,
+   146,
+   727
+  ],
+  "/api/fd-bg-reports/fd-bg-linked": [
+   200,
+   150,
+   631
+  ],
+  "/api/fd-bg-reports/fd-ledger": [
+   200,
+   162,
+   1053
+  ],
+  "/api/fd-bg-reports/fd-maturity": [
+   200,
+   132,
+   861
+  ],
+  "/api/fd-bg-reports/fd-summary": [
+   200,
+   148,
+   856
+  ],
+  "/api/fd-bg/bg": [
+   200,
+   298,
+   20
+  ],
+  "/api/fd-bg/bg/{bg_id}": [
+   404,
+   285,
+   25
+  ],
+  "/api/fd-bg/bg/{bg_id}/charges": [
+   404,
+   257,
+   25
+  ],
+  "/api/fd-bg/fd": [
+   200,
+   214,
+   20
+  ],
+  "/api/fd-bg/fd/{fd_id}": [
+   404,
+   166,
+   25
+  ],
+  "/api/fd-bg/intent-summary": [
+   200,
+   182,
+   239
+  ],
+  "/api/files/{company_id}/{filename}": [
+   404,
+   184,
+   27
+  ],
+  "/api/global-audit": [
+   200,
+   207,
+   49137
+  ],
+  "/api/global-audit/effects": [
+   422,
+   129,
+   175
+  ],
+  "/api/global-audit/record": [
+   422,
+   139,
+   175
+  ],
+  "/api/govt-receipts": [
+   200,
+   155,
+   89
+  ],
+  "/api/govt-receipts-summary": [
+   200,
+   151,
+   108
+  ],
+  "/api/govt-receipts/{receipt_id}": [
+   404,
+   140,
+   30
+  ],
+  "/api/govt-receipts/{receipt_id}/position": [
+   404,
+   137,
+   30
+  ],
+  "/api/health": [
+   200,
+   149,
+   84
+  ],
+  "/api/inventory-reports/by-item": [
+   200,
+   183,
+   81104
+  ],
+  "/api/inventory-reports/by-site": [
+   200,
+   143,
+   80818
+  ],
+  "/api/inventory-reports/catalog": [
+   200,
+   137,
+   1528
+  ],
+  "/api/inventory-reports/consumption": [
+   200,
+   140,
+   22688
+  ],
+  "/api/inventory-reports/dead-stock": [
+   200,
+   175,
+   73453
+  ],
+  "/api/inventory-reports/low-stock": [
+   200,
+   152,
+   73456
+  ],
+  "/api/inventory-reports/movement": [
+   200,
+   166,
+   97753
+  ],
+  "/api/inventory-reports/rate-history": [
+   200,
+   139,
+   87638
+  ],
+  "/api/inventory-reports/supplier-purchase": [
+   200,
+   179,
+   84935
+  ],
+  "/api/inventory-reports/transfers": [
+   200,
+   151,
+   4098
+  ],
+  "/api/inventory-reports/valuation": [
+   200,
+   180,
+   84880
+  ],
+  "/api/inventory/dashboard": [
+   200,
+   148,
+   11284
+  ],
+  "/api/inventory/fuel-stock-options": [
+   422,
+   147,
+   93
+  ],
+  "/api/inventory/items-company": [
+   200,
+   133,
+   1432
+  ],
+  "/api/inventory/reports/movement": [
+   200,
+   137,
+   156
+  ],
+  "/api/inventory/reports/valuation": [
+   200,
+   142,
+   3372
+  ],
+  "/api/inventory/stock": [
+   200,
+   139,
+   8093
+  ],
+  "/api/inventory/stock-ledger-multi": [
+   200,
+   186,
+   36584
+  ],
+  "/api/inventory/stock-ledger/{item_id}": [
+   200,
+   155,
+   1910
+  ],
+  "/api/inventory/transactions": [
+   200,
+   183,
+   42659
+  ],
+  "/api/inventory/transactions/{transaction_id}": [
+   404,
+   132,
+   37
+  ],
+  "/api/inventory/transfers": [
+   200,
+   147,
+   760
+  ],
+  "/api/inventory/vehicle-fuel": [
+   200,
+   154,
+   258
+  ],
+  "/api/inventory/vehicle-options": [
+   200,
+   132,
+   15
+  ],
+  "/api/items": [
+   200,
+   140,
+   7144
+  ],
+  "/api/kpi/pack": [
+   200,
+   143,
+   3869
+  ],
+  "/api/ledgers/{party_id}": [
+   200,
+   141,
+   1140
+  ],
+  "/api/ledgers/{party_id}/export/{fmt}": [
+   400,
+   150,
+   52
+  ],
+  "/api/ledgers/{party_id}/statement": [
+   200,
+   163,
+   2937
+  ],
+  "/api/lender-statements/months": [
+   200,
+   163,
+   129
+  ],
+  "/api/lender-statements/{month}": [
+   200,
+   144,
+   494
+  ],
+  "/api/lender-statements/{month}/excel": [
+   404,
+   136,
+   48
+  ],
+  "/api/lender-statements/{month}/pdf": [
+   404,
+   138,
+   48
+  ],
+  "/api/livez": [
+   200,
+   134,
+   14
+  ],
+  "/api/loans": [
+   200,
+   148,
+   12
+  ],
+  "/api/loans-v2": [
+   200,
+   150,
+   57
+  ],
+  "/api/loans-v2/by-party/{party_id}": [
+   200,
+   139,
+   12
+  ],
+  "/api/loans-v2/lenders": [
+   200,
+   132,
+   1875
+  ],
+  "/api/loans-v2/{loan_id}": [
+   404,
+   131,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/audit": [
+   404,
+   131,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/disbursements": [
+   404,
+   136,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/history": [
+   404,
+   136,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/payments": [
+   404,
+   141,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/position": [
+   404,
+   134,
+   27
+  ],
+  "/api/loans-v2/{loan_id}/schedule": [
+   404,
+   133,
+   27
+  ],
+  "/api/loans/{loan_id}/interest-entries": [
+   404,
+   124,
+   27
+  ],
+  "/api/market/item-rates": [
+   200,
+   158,
+   13674
+  ],
+  "/api/masters/cost-centers": [
+   200,
+   138,
+   19
+  ],
+  "/api/masters/departments": [
+   200,
+   131,
+   18
+  ],
+  "/api/masters/equipment": [
+   200,
+   129,
+   16
+  ],
+  "/api/masters/expense-categories": [
+   200,
+   138,
+   17
+  ],
+  "/api/masters/hsn-codes": [
+   200,
+   142,
+   16
+  ],
+  "/api/masters/item-categories": [
+   200,
+   133,
+   10636
+  ],
+  "/api/masters/item-supplier-mappings": [
+   410,
+   127,
+   91
+  ],
+  "/api/masters/item-unit-mappings": [
+   410,
+   158,
+   91
+  ],
+  "/api/masters/labour-categories": [
+   200,
+   136,
+   17
+  ],
+  "/api/masters/rate-contracts": [
+   200,
+   134,
+   16
+  ],
+  "/api/masters/retired-mappings": [
+   200,
+   139,
+   72
+  ],
+  "/api/masters/site-party-mappings": [
+   200,
+   176,
+   15
+  ],
+  "/api/masters/smart/expense-categories": [
+   200,
+   169,
+   17
+  ],
+  "/api/masters/smart/items": [
+   200,
+   167,
+   11036
+  ],
+  "/api/masters/smart/last-rates": [
+   422,
+   133,
+   94
+  ],
+  "/api/masters/smart/parties": [
+   200,
+   187,
+   17088
+  ],
+  "/api/masters/smart/rate": [
+   422,
+   184,
+   178
+  ],
+  "/api/masters/smart/suppliers": [
+   200,
+   184,
+   12785
+  ],
+  "/api/masters/smart/suppliers-for-item/{item_id}": [
+   200,
+   188,
+   733
+  ],
+  "/api/masters/smart/units-for-item/{item_id}": [
+   200,
+   196,
+   238
+  ],
+  "/api/masters/smart/vehicles": [
+   200,
+   193,
+   15
+  ],
+  "/api/masters/units": [
+   200,
+   192,
+   12911
+  ],
+  "/api/masters/vehicles": [
+   200,
+   188,
+   15
+  ],
+  "/api/metrics": [
+   200,
+   201,
+   593
+  ],
+  "/api/opening-balances": [
+   200,
+   200,
+   33
+  ],
+  "/api/opening-balances/catalog": [
+   200,
+   208,
+   1554
+  ],
+  "/api/opening-balances/existing": [
+   200,
+   219,
+   2444
+  ],
+  "/api/opening-balances/export": [
+   200,
+   171,
+   158
+  ],
+  "/api/opening-balances/sources": [
+   422,
+   167,
+   90
+  ],
+  "/api/opening-balances/{entry_id}": [
+   404,
+   195,
+   30
+  ],
+  "/api/opening-balances/{entry_id}/position": [
+   404,
+   168,
+   30
+  ],
+  "/api/other-expenses/summary": [
+   200,
+   195,
+   2065
+  ],
+  "/api/other-income/entries": [
+   200,
+   164,
+   33
+  ],
+  "/api/other-income/entries/{entry_id}": [
+   404,
+   181,
+   28
+  ],
+  "/api/other-income/reports/all-source": [
+   200,
+   171,
+   619
+  ],
+  "/api/other-income/reports/catalog": [
+   200,
+   134,
+   228
+  ],
+  "/api/other-income/reports/ledger": [
+   200,
+   144,
+   613
+  ],
+  "/api/other-income/reports/source-wise": [
+   200,
+   159,
+   612
+  ],
+  "/api/outstanding/payables": [
+   200,
+   148,
+   3169
+  ],
+  "/api/outstanding/receivable-entries": [
+   200,
+   147,
+   14
+  ],
+  "/api/outstanding/receivables": [
+   200,
+   148,
+   246
+  ],
+  "/api/p2-reports/catalog": [
+   200,
+   141,
+   656
+  ],
+  "/api/p2-reports/commission-cost": [
+   200,
+   152,
+   579
+  ],
+  "/api/p2-reports/deal-summary": [
+   200,
+   133,
+   462
+  ],
+  "/api/p2-reports/party-statement": [
+   200,
+   148,
+   261
+  ],
+  "/api/p2-reports/pending": [
+   200,
+   159,
+   639
+  ],
+  "/api/p2-reports/receipts": [
+   200,
+   138,
+   475
+  ],
+  "/api/p2/collection-options": [
+   200,
+   129,
+   14
+  ],
+  "/api/p2/dashboard": [
+   200,
+   130,
+   395
+  ],
+  "/api/p2/deals": [
+   200,
+   166,
+   41
+  ],
+  "/api/p2/deals/{deal_id}": [
+   404,
+   152,
+   27
+  ],
+  "/api/p2/receipts": [
+   200,
+   137,
+   44
+  ],
+  "/api/p2/supplier-summary": [
+   200,
+   152,
+   369
+  ],
+  "/api/parties": [
+   200,
+   155,
+   17260
+  ],
+  "/api/parties/{party_id}": [
+   200,
+   135,
+   624
+  ],
+  "/api/party-types": [
+   200,
+   141,
+   2109
+  ],
+  "/api/payment-types": [
+   200,
+   134,
+   853
+  ],
+  "/api/payments": [
+   200,
+   162,
+   18665
+  ],
+  "/api/payments/{payment_id}": [
+   200,
+   166,
+   1161
+  ],
+  "/api/permissions": [
+   200,
+   148,
+   10722
+  ],
+  "/api/projects": [
+   200,
+   134,
+   9099
+  ],
+  "/api/readyz": [
+   200,
+   149,
+   14
+  ],
+  "/api/reports/bank-book": [
+   200,
+   202,
+   20945
+  ],
+  "/api/reports/bill-register": [
+   200,
+   200,
+   69956
+  ],
+  "/api/reports/catalog": [
+   200,
+   136,
+   9035
+  ],
+  "/api/reports/challan-register": [
+   200,
+   194,
+   82477
+  ],
+  "/api/reports/checking-summary": [
+   200,
+   246,
+   5690
+  ],
+  "/api/reports/dues-summary": [
+   200,
+   199,
+   25968
+  ],
+  "/api/reports/expense-register": [
+   200,
+   210,
+   24059
+  ],
+  "/api/reports/export/excel": [
+   400,
+   141,
+   34
+  ],
+  "/api/reports/export/pdf": [
+   400,
+   153,
+   34
+  ],
+  "/api/reports/export/{section}/{report_slug}": [
+   400,
+   150,
+   34
+  ],
+  "/api/reports/financial/bank-reconciliation": [
+   200,
+   149,
+   5570
+  ],
+  "/api/reports/financial/bills-analysis": [
+   200,
+   141,
+   32166
+  ],
+  "/api/reports/financial/budget-variance": [
+   200,
+   149,
+   96
+  ],
+  "/api/reports/financial/cash-flow": [
+   200,
+   165,
+   18733
+  ],
+  "/api/reports/financial/expenses-analysis": [
+   200,
+   157,
+   28687
+  ],
+  "/api/reports/financial/outstanding-payables": [
+   200,
+   152,
+   4556
+  ],
+  "/api/reports/financial/outstanding-receivables": [
+   200,
+   142,
+   749
+  ],
+  "/api/reports/financial/payments-analysis": [
+   200,
+   153,
+   15526
+  ],
+  "/api/reports/financial/profitability": [
+   200,
+   169,
+   5956
+  ],
+  "/api/reports/financial/receipts-analysis": [
+   200,
+   152,
+   905
+  ],
+  "/api/reports/financial/summary": [
+   200,
+   178,
+   8060
+  ],
+  "/api/reports/financial/tax-summary": [
+   200,
+   148,
+   8983
+  ],
+  "/api/reports/inventory/abc-analysis": [
+   200,
+   164,
+   2953
+  ],
+  "/api/reports/inventory/consumption-analysis": [
+   200,
+   148,
+   582
+  ],
+  "/api/reports/inventory/dead-stock": [
+   200,
+   141,
+   570
+  ],
+  "/api/reports/inventory/expiry-tracking": [
+   200,
+   146,
+   6518
+  ],
+  "/api/reports/inventory/grn-register": [
+   200,
+   148,
+   91631
+  ],
+  "/api/reports/inventory/movement-summary": [
+   200,
+   144,
+   18461
+  ],
+  "/api/reports/inventory/rate-variance": [
+   200,
+   142,
+   27468
+  ],
+  "/api/reports/inventory/reorder-analysis": [
+   200,
+   140,
+   715
+  ],
+  "/api/reports/inventory/site-wise-stock": [
+   200,
+   150,
+   9695
+  ],
+  "/api/reports/inventory/stock-summary": [
+   200,
+   166,
+   13197
+  ],
+  "/api/reports/inventory/supplier-wise-purchase": [
+   200,
+   146,
+   9189
+  ],
+  "/api/reports/inventory/transfer-register": [
+   200,
+   139,
+   4088
+  ],
+  "/api/reports/operations/approval-workflow": [
+   200,
+   151,
+   37186
+  ],
+  "/api/reports/operations/audit-trail": [
+   200,
+   171,
+   102698
+  ],
+  "/api/reports/operations/challan-register": [
+   200,
+   155,
+   31773
+  ],
+  "/api/reports/operations/checking-status": [
+   200,
+   179,
+   7454
+  ],
+  "/api/reports/operations/compliance-checklist": [
+   200,
+   151,
+   3569
+  ],
+  "/api/reports/operations/data-quality": [
+   200,
+   1722,
+   21076
+  ],
+  "/api/reports/operations/document-aging": [
+   200,
+   149,
+   61711
+  ],
+  "/api/reports/operations/exception-report": [
+   200,
+   179,
+   24883
+  ],
+  "/api/reports/operations/kpi-dashboard": [
+   200,
+   167,
+   3581
+  ],
+  "/api/reports/operations/mismatch-report": [
+   200,
+   159,
+   26734
+  ],
+  "/api/reports/operations/summary-dashboard": [
+   200,
+   198,
+   7187
+  ],
+  "/api/reports/operations/user-activity": [
+   200,
+   238,
+   233955
+  ],
+  "/api/reports/parties/compliance-status": [
+   200,
+   138,
+   8479
+  ],
+  "/api/reports/parties/credit-analysis": [
+   200,
+   153,
+   3496
+  ],
+  "/api/reports/parties/inactive-parties": [
+   200,
+   154,
+   1961
+  ],
+  "/api/reports/parties/labour-contractor-analysis": [
+   200,
+   152,
+   1033
+  ],
+  "/api/reports/parties/ledger/{party_id}": [
+   200,
+   135,
+   735
+  ],
+  "/api/reports/parties/new-parties": [
+   200,
+   157,
+   5630
+  ],
+  "/api/reports/parties/outstanding-summary": [
+   200,
+   152,
+   4926
+  ],
+  "/api/reports/parties/payment-history": [
+   200,
+   153,
+   15524
+  ],
+  "/api/reports/parties/rate-comparison": [
+   200,
+   155,
+   11796
+  ],
+  "/api/reports/parties/subcontractor-analysis": [
+   200,
+   164,
+   1029
+  ],
+  "/api/reports/parties/supplier-analysis": [
+   200,
+   134,
+   25979
+  ],
+  "/api/reports/parties/transaction-summary": [
+   422,
+   139,
+   94
+  ],
+  "/api/reports/party-outstanding": [
+   200,
+   152,
+   4926
+  ],
+  "/api/reports/payment-register": [
+   200,
+   129,
+   36560
+  ],
+  "/api/reports/projects/cost-analysis": [
+   200,
+   139,
+   3516
+  ],
+  "/api/reports/projects/daily-progress": [
+   200,
+   150,
+   743
+  ],
+  "/api/reports/projects/equipment-utilization": [
+   200,
+   141,
+   516
+  ],
+  "/api/reports/projects/labour-analysis": [
+   200,
+   139,
+   613
+  ],
+  "/api/reports/projects/material-consumption-vs-budget": [
+   200,
+   133,
+   861
+  ],
+  "/api/reports/projects/monthly-review": [
+   200,
+   150,
+   1725
+  ],
+  "/api/reports/projects/overview": [
+   200,
+   152,
+   5274
+  ],
+  "/api/reports/projects/progress-tracking": [
+   200,
+   145,
+   708
+  ],
+  "/api/reports/projects/resource-utilization": [
+   200,
+   146,
+   3957
+  ],
+  "/api/reports/projects/site-performance": [
+   200,
+   149,
+   10393
+  ],
+  "/api/reports/projects/subcontractor-performance": [
+   200,
+   132,
+   585
+  ],
+  "/api/reports/projects/weekly-summary": [
+   200,
+   153,
+   1462
+  ],
+  "/api/reports/site-profit": [
+   200,
+   155,
+   6523
+  ],
+  "/api/roznamcha-reports/catalog": [
+   200,
+   135,
+   813
+  ],
+  "/api/roznamcha-reports/pending-expenses": [
+   200,
+   140,
+   1074
+  ],
+  "/api/roznamcha-reports/site-expenses": [
+   200,
+   134,
+   1018
+  ],
+  "/api/roznamcha-reports/staff-expenses": [
+   200,
+   145,
+   1019
+  ],
+  "/api/roznamcha-reports/transfers-summary": [
+   200,
+   155,
+   1119
+  ],
+  "/api/roznamcha-reports/wallet-balances": [
+   200,
+   164,
+   981
+  ],
+  "/api/roznamcha/expense-categories": [
+   200,
+   137,
+   213
+  ],
+  "/api/roznamcha/expenses": [
+   200,
+   138,
+   44
+  ],
+  "/api/roznamcha/factory-cash": [
+   200,
+   140,
+   44
+  ],
+  "/api/roznamcha/ledger/{wallet_id}": [
+   404,
+   154,
+   29
+  ],
+  "/api/roznamcha/wallets": [
+   200,
+   141,
+   14
+  ],
+  "/api/roznamcha/wallets/{wallet_id}": [
+   404,
+   140,
+   29
+  ],
+  "/api/salary": [
+   200,
+   212,
+   43
+  ],
+  "/api/salary-v2/ctc-reports/catalog": [
+   200,
+   140,
+   388
+  ],
+  "/api/salary-v2/ctc-reports/month-wise": [
+   200,
+   166,
+   775
+  ],
+  "/api/salary-v2/ctc-reports/period-wise": [
+   200,
+   138,
+   776
+  ],
+  "/api/salary-v2/ctc-reports/site-wise": [
+   200,
+   126,
+   774
+  ],
+  "/api/salary-v2/dropdown/months": [
+   200,
+   144,
+   13
+  ],
+  "/api/salary-v2/dropdown/staff": [
+   200,
+   137,
+   12
+  ],
+  "/api/salary-v2/export/salary-register": [
+   200,
+   141,
+   113
+  ],
+  "/api/salary-v2/home-kpis": [
+   200,
+   133,
+   321
+  ],
+  "/api/salary-v2/ledger/{staff_id}": [
+   404,
+   155,
+   28
+  ],
+  "/api/salary-v2/payments": [
+   200,
+   154,
+   34
+  ],
+  "/api/salary-v2/pending-slips-by-party/{party_id}": [
+   200,
+   128,
+   12
+  ],
+  "/api/salary-v2/reports/catalog": [
+   200,
+   140,
+   2405
+  ],
+  "/api/salary-v2/reports/components-breakdown": [
+   200,
+   163,
+   965
+  ],
+  "/api/salary-v2/reports/designation-summary": [
+   200,
+   179,
+   1009
+  ],
+  "/api/salary-v2/reports/payment-status": [
+   200,
+   167,
+   729
+  ],
+  "/api/salary-v2/reports/salary-register": [
+   200,
+   128,
+   865
+  ],
+  "/api/salary-v2/reports/site-cost-summary": [
+   200,
+   150,
+   649
+  ],
+  "/api/salary-v2/reports/staff-ledger-summary": [
+   200,
+   169,
+   980
+  ],
+  "/api/salary-v2/reports/total-report": [
+   200,
+   175,
+   980
+  ],
+  "/api/salary-v2/slips": [
+   200,
+   167,
+   41
+  ],
+  "/api/salary-v2/slips/{slip_id}": [
+   404,
+   151,
+   27
+  ],
+  "/api/salary-v2/staff": [
+   200,
+   153,
+   22
+  ],
+  "/api/salary-v2/staff/{staff_id}": [
+   404,
+   179,
+   28
+  ],
+  "/api/salary/entries": [
+   200,
+   166,
+   43
+  ],
+  "/api/salary/site-resolution/{staff_party_id}": [
+   404,
+   141,
+   41
+  ],
+  "/api/saved-filters": [
+   200,
+   134,
+   14
+  ],
+  "/api/service-info": [
+   200,
+   137,
+   312
+  ],
+  "/api/simple-reports/catalog": [
+   200,
+   152,
+   3111
+  ],
+  "/api/simple-reports/company/cashflow": [
+   200,
+   151,
+   18541
+  ],
+  "/api/simple-reports/company/concurrent-parties": [
+   200,
+   134,
+   12423
+  ],
+  "/api/simple-reports/company/concurrent-suppliers": [
+   200,
+   151,
+   12497
+  ],
+  "/api/simple-reports/company/detailed-analysis": [
+   200,
+   143,
+   55932
+  ],
+  "/api/simple-reports/company/gross-profit": [
+   200,
+   154,
+   5567
+  ],
+  "/api/simple-reports/company/money-summary": [
+   200,
+   170,
+   11094
+  ],
+  "/api/simple-reports/company/net-profit": [
+   200,
+   145,
+   6008
+  ],
+  "/api/simple-reports/company/partb-drilldown": [
+   200,
+   139,
+   2104
+  ],
+  "/api/simple-reports/company/party-individual-aggregate": [
+   200,
+   137,
+   2857
+  ],
+  "/api/simple-reports/company/site-trace": [
+   200,
+   369,
+   5231
+  ],
+  "/api/simple-reports/company/site-trace/excel": [
+   200,
+   357,
+   17863
+  ],
+  "/api/simple-reports/company/supplier-aggregate": [
+   200,
+   264,
+   10418
+  ],
+  "/api/simple-reports/company/total-party-dues": [
+   200,
+   212,
+   9316
+  ],
+  "/api/simple-reports/company/where-money-went": [
+   200,
+   164,
+   15944
+  ],
+  "/api/simple-reports/kpi-drilldown": [
+   422,
+   135,
+   90
+  ],
+  "/api/simple-reports/payments/by-bank": [
+   200,
+   158,
+   15543
+  ],
+  "/api/simple-reports/payments/by-party-type": [
+   200,
+   143,
+   15541
+  ],
+  "/api/simple-reports/payments/due-vs-paid": [
+   200,
+   164,
+   25995
+  ],
+  "/api/simple-reports/payments/recent": [
+   200,
+   150,
+   11390
+  ],
+  "/api/simple-reports/payments/summary": [
+   200,
+   155,
+   15534
+  ],
+  "/api/simple-reports/people/labour-subcontract": [
+   200,
+   155,
+   1017
+  ],
+  "/api/simple-reports/people/lender-interest": [
+   200,
+   154,
+   982
+  ],
+  "/api/simple-reports/people/party-summary": [
+   200,
+   157,
+   4936
+  ],
+  "/api/simple-reports/people/staff-advance": [
+   200,
+   166,
+   915
+  ],
+  "/api/simple-reports/people/transactions": [
+   200,
+   277,
+   20726
+  ],
+  "/api/simple-reports/sites/cost-split": [
+   200,
+   162,
+   19948
+  ],
+  "/api/simple-reports/sites/due-snapshot": [
+   200,
+   152,
+   19066
+  ],
+  "/api/simple-reports/sites/material-summary": [
+   200,
+   138,
+   33745
+  ],
+  "/api/simple-reports/sites/money-snapshot": [
+   200,
+   171,
+   37987
+  ],
+  "/api/simple-reports/sites/unchecked-control": [
+   200,
+   162,
+   2255
+  ],
+  "/api/simple-reports/suppliers/due-summary": [
+   200,
+   141,
+   25966
+  ],
+  "/api/simple-reports/suppliers/item-spend": [
+   200,
+   138,
+   39392
+  ],
+  "/api/simple-reports/suppliers/rate-compare": [
+   200,
+   167,
+   39399
+  ],
+  "/api/simple-reports/suppliers/transactions": [
+   200,
+   224,
+   38853
+  ],
+  "/api/simple-reports/suppliers/unchecked": [
+   200,
+   239,
+   56197
+  ],
+  "/api/site-inactive/events/{event_id}": [
+   404,
+   204,
+   29
+  ],
+  "/api/site-inactive/events/{event_id}/statement": [
+   404,
+   140,
+   29
+  ],
+  "/api/site-inactive/overview": [
+   200,
+   212,
+   9316
+  ],
+  "/api/site-inactive/{site_id}/precheck": [
+   200,
+   213,
+   1053
+  ],
+  "/api/site-transfer-kpi/1-summary": [
+   200,
+   163,
+   238
+  ],
+  "/api/site-transfer-kpi/2-site-volume": [
+   200,
+   140,
+   461
+  ],
+  "/api/site-transfer-kpi/3-item-register": [
+   200,
+   130,
+   267
+  ],
+  "/api/site-transfer-kpi/4-income": [
+   200,
+   170,
+   151
+  ],
+  "/api/site-transfer-kpi/5-cost": [
+   200,
+   171,
+   147
+  ],
+  "/api/site-transfer-kpi/6-valuation-impact": [
+   200,
+   186,
+   246
+  ],
+  "/api/site-transfer-kpi/7-ageing": [
+   200,
+   137,
+   457
+  ],
+  "/api/site-transfer-kpi/8-stock-utilization": [
+   200,
+   165,
+   331
+  ],
+  "/api/site-transfer-kpi/catalog": [
+   200,
+   153,
+   1244
+  ],
+  "/api/site-transfer-kpi/filter-options": [
+   200,
+   145,
+   2850
+  ],
+  "/api/site-transfer-reports/by-destination": [
+   200,
+   134,
+   3370
+  ],
+  "/api/site-transfer-reports/by-item": [
+   200,
+   162,
+   3339
+  ],
+  "/api/site-transfer-reports/by-source": [
+   200,
+   187,
+   3353
+  ],
+  "/api/site-transfer-reports/catalog": [
+   200,
+   176,
+   1207
+  ],
+  "/api/site-transfer-reports/delayed-receipts": [
+   200,
+   151,
+   1336
+  ],
+  "/api/site-transfer-reports/exceptions": [
+   200,
+   36211,
+   2928
+  ],
+  "/api/site-transfer-reports/in-transit": [
+   200,
+   137,
+   1330
+  ],
+  "/api/site-transfer-reports/register": [
+   200,
+   150,
+   4098
+  ],
+  "/api/site-transfer-reports/summary": [
+   200,
+   68381,
+   4097
+  ],
+  "/api/site-transfer-reports/value-impact": [
+   200,
+   68252,
+   3084
+  ],
+  "/api/site-transfer-reports/warehouse-movement": [
+   200,
+   68234,
+   3250
+  ],
+  "/api/site-transfers": [
+   200,
+   264,
+   760
+  ],
+  "/api/site-transfers/accounting/{report_name}": [
+   404,
+   12425,
+   38
+  ],
+  "/api/site-transfers/available-stock/{site_id}": [
+   200,
+   215,
+   358
+  ],
+  "/api/site-transfers/latest-purchase-rate/{item_id}": [
+   200,
+   159,
+   245
+  ],
+  "/api/site-transfers/{transfer_id}": [
+   200,
+   141,
+   1099
+  ],
+  "/api/sites": [
+   200,
+   6321,
+   10116
+  ],
+  "/api/source-reports/bank-book": [
+   422,
+   203,
+   101
+  ],
+  "/api/source-reports/bank-book/export": [
+   422,
+   168,
+   101
+  ],
+  "/api/source-reports/bank-book/options": [
+   200,
+   148,
+   1429
+  ],
+  "/api/source-reports/loan-interest": [
+   200,
+   134,
+   325
+  ],
+  "/api/source-reports/loan-interest/export": [
+   200,
+   135,
+   131
+  ],
+  "/api/source-reports/loan-interest/options": [
+   200,
+   144,
+   12
+  ],
+  "/api/source-reports/site-cost": [
+   422,
+   127,
+   93
+  ],
+  "/api/source-reports/site-cost/export": [
+   422,
+   140,
+   93
+  ],
+  "/api/source-reports/site-cost/options": [
+   200,
+   127,
+   1710
+  ],
+  "/api/staff-advances": [
+   200,
+   151,
+   138
+  ],
+  "/api/staff-advances/{advance_id}": [
+   404,
+   149,
+   30
+  ],
+  "/api/staff/salary-site/{party_id}": [
+   200,
+   132,
+   97
+  ],
+  "/api/stock-count/sessions": [
+   200,
+   126,
+   25
+  ],
+  "/api/stock-count/sessions/{session_id}": [
+   404,
+   133,
+   42
+  ],
+  "/api/stock-count/site-stock/{site_id}": [
+   200,
+   137,
+   151
+  ],
+  "/api/supplier-settlements/bills/{bill_id}/position": [
+   200,
+   144,
+   635
+  ],
+  "/api/supplier-settlements/{party_id}": [
+   200,
+   136,
+   513
+  ],
+  "/api/support/tickets": [
+   200,
+   141,
+   24
+  ],
+  "/api/support/tickets/{ticket_id}": [
+   404,
+   139,
+   46
+  ],
+  "/api/user/widget-settings": [
+   200,
+   125,
+   147
+  ],
+  "/api/users": [
+   200,
+   236,
+   276435
+  ],
+  "/api/users/pending": [
+   200,
+   136,
+   12
+  ],
+  "/api/work-programme/approvals": [
+   200,
+   160,
+   26
+  ],
+  "/api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}": [
+   200,
+   127,
+   32
+  ],
+  "/api/work-programme/helpers/latest-rate": [
+   422,
+   68585,
+   93
+  ],
+  "/api/work-programme/helpers/site-achieved-suggestion": [
+   422,
+   271,
+   174
+  ],
+  "/api/work-programme/site-config": [
+   422,
+   272,
+   93
+  ],
+  "/api/work-programme/site-stages-dropdown/{site_id}": [
+   200,
+   274,
+   159
+  ],
+  "/api/work-programme/sites/{site_id}/alerts": [
+   200,
+   159,
+   24
+  ],
+  "/api/work-programme/sites/{site_id}/inventory-match": [
+   200,
+   187,
+   57
+  ],
+  "/api/work-programme/sites/{site_id}/progress-snapshot": [
+   200,
+   163,
+   266
+  ],
+  "/api/work-programme/sites/{site_id}/schedule-summary": [
+   200,
+   144,
+   221
+  ],
+  "/api/work-programme/sites/{site_id}/stages": [
+   200,
+   151,
+   443
+  ],
+  "/api/work-programme/sites/{site_id}/timeline-grid": [
+   200,
+   141,
+   964
+  ],
+  "/api/work-programme/stages": [
+   422,
+   137,
+   93
+  ],
+  "/api/work-programme/stages/{stage_id}": [
+   200,
+   151,
+   430
+  ],
+  "/api/work-programme/stages/{stage_id}/achieved-monthly": [
+   200,
+   152,
+   31
+  ],
+  "/api/work-programme/stages/{stage_id}/materials": [
+   200,
+   153,
+   26
+  ],
+  "/api/work-programme/stages/{stage_id}/plan-monthly": [
+   200,
+   147,
+   48
+  ],
+  "/api/work-programme/templates": [
+   200,
+   145,
+   16
+  ],
+  "/api/wp-reports/M1-target-vs-executed": [
+   200,
+   140,
+   873
+  ],
+  "/api/wp-reports/M2-material-by-stage": [
+   200,
+   141,
+   855
+  ],
+  "/api/wp-reports/M3-monthly-trend": [
+   200,
+   154,
+   684
+  ],
+  "/api/wp-reports/R1-stage-stock-summary": [
+   422,
+   135,
+   93
+  ],
+  "/api/wp-reports/R2-stage-material-inflow": [
+   422,
+   133,
+   93
+  ],
+  "/api/wp-reports/R3-stage-consumption-vs-target": [
+   422,
+   131,
+   93
+  ],
+  "/api/wp-reports/S1-stock-vs-planned": [
+   200,
+   157,
+   542
+  ],
+  "/api/wp-reports/S2-upcoming-need": [
+   200,
+   135,
+   561
+  ],
+  "/api/wp-reports/S3-availability-risk": [
+   200,
+   149,
+   578
+  ],
+  "/api/wp-reports/S4-movement-variance": [
+   200,
+   201,
+   506
+  ],
+  "/api/wp-reports/S5-excess-stock": [
+   200,
+   157,
+   551
+  ],
+  "/api/wp-reports/T1-planned-vs-achieved": [
+   200,
+   157,
+   718
+  ],
+  "/api/wp-reports/T2-slippage": [
+   200,
+   137,
+   977
+  ],
+  "/api/wp-reports/catalog": [
+   200,
+   148,
+   1411
+  ],
+  "/api/wp-reports/real-stock-status": [
+   200,
+   142,
+   10002
+  ]
+ },
+ "cross": {
+  "/api/access-control/users/{user_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/bills/{bill_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/challans/{challan_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/checking/{module}/{entry_id}/detail": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/documents/entries/{module}/{entity_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/documents/files/{file_id}/{variant}": {
+   "status": 422,
+   "leak": false
+  },
+  "/api/expenses/{expense_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/fd-bg/bg/{bg_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/fd-bg/bg/{bg_id}/charges": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/fd-bg/fd/{fd_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/files/{company_id}/{filename}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/govt-receipts/{receipt_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/govt-receipts/{receipt_id}/position": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/inventory/stock-ledger/{item_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/inventory/transactions/{transaction_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/ledgers/{party_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/ledgers/{party_id}/export/{fmt}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/ledgers/{party_id}/statement": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/lender-statements/{month}": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/lender-statements/{month}/excel": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/lender-statements/{month}/pdf": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/loans-v2/by-party/{party_id}": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}/audit": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}/disbursements": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}/history": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}/payments": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}/position": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans-v2/{loan_id}/schedule": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/loans/{loan_id}/interest-entries": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/masters/smart/suppliers-for-item/{item_id}": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/masters/smart/units-for-item/{item_id}": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/opening-balances/{entry_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/opening-balances/{entry_id}/position": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/other-income/entries/{entry_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/p2/deals/{deal_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/parties/{party_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/payments/{payment_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/reports/export/{section}/{report_slug}": {
+   "status": 400,
+   "leak": false
+  },
+  "/api/reports/parties/ledger/{party_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/roznamcha/ledger/{wallet_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/roznamcha/wallets/{wallet_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/salary-v2/ledger/{staff_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/salary-v2/pending-slips-by-party/{party_id}": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/salary-v2/slips/{slip_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/salary-v2/staff/{staff_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/salary/site-resolution/{staff_party_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/site-inactive/events/{event_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/site-inactive/events/{event_id}/statement": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/site-inactive/{site_id}/precheck": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/site-transfers/accounting/{report_name}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/site-transfers/available-stock/{site_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/site-transfers/latest-purchase-rate/{item_id}": {
+   "status": 200,
+   "leak": true
+  },
+  "/api/site-transfers/{transfer_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/staff-advances/{advance_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/staff/salary-site/{party_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/stock-count/sessions/{session_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/stock-count/site-stock/{site_id}": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/supplier-settlements/bills/{bill_id}/position": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/supplier-settlements/{party_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/support/tickets/{ticket_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/work-programme/site-stages-dropdown/{site_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/work-programme/sites/{site_id}/alerts": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/work-programme/sites/{site_id}/inventory-match": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/work-programme/sites/{site_id}/progress-snapshot": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/work-programme/sites/{site_id}/schedule-summary": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/work-programme/sites/{site_id}/stages": {
+   "status": 200,
+   "leak": false
+  },
+  "/api/work-programme/sites/{site_id}/timeline-grid": {
+   "status": 200,
+   "leak": true
+  },
+  "/api/work-programme/stages/{stage_id}": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/work-programme/stages/{stage_id}/achieved-monthly": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/work-programme/stages/{stage_id}/materials": {
+   "status": 404,
+   "leak": false
+  },
+  "/api/work-programme/stages/{stage_id}/plan-monthly": {
+   "status": 404,
+   "leak": false
+  }
+ },
+ "summary": {
+  "server_errors": {},
+  "cross_company_leaks": [
+   "/api/site-transfers/latest-purchase-rate/{item_id}",
+   "/api/work-programme/sites/{site_id}/timeline-grid"
+  ],
+  "slowest_warm": [
+   [
+    68585,
+    "/api/work-programme/helpers/latest-rate",
+    422
+   ],
+   [
+    68381,
+    "/api/site-transfer-reports/summary",
+    200
+   ],
+   [
+    68252,
+    "/api/site-transfer-reports/value-impact",
+    200
+   ],
+   [
+    68234,
+    "/api/site-transfer-reports/warehouse-movement",
+    200
+   ],
+   [
+    36211,
+    "/api/site-transfer-reports/exceptions",
+    200
+   ],
+   [
+    12425,
+    "/api/site-transfers/accounting/{report_name}",
+    404
+   ],
+   [
+    6321,
+    "/api/sites",
+    200
+   ],
+   [
+    4624,
+    "/api/access-control/matrix",
+    200
+   ],
+   [
+    1722,
+    "/api/reports/operations/data-quality",
+    200
+   ],
+   [
+    369,
+    "/api/simple-reports/company/site-trace",
+    200
+   ],
+   [
+    357,
+    "/api/simple-reports/company/site-trace/excel",
+    200
+   ],
+   [
+    301,
+    "/api/expense-reports/catalog",
+    200
+   ],
+   [
+    299,
+    "/api/expense-reports/by-category",
+    200
+   ],
+   [
+    298,
+    "/api/fd-bg/bg",
+    200
+   ],
+   [
+    296,
+    "/api/access-control/me",
+    200
+   ],
+   [
+    292,
+    "/api/access-control/catalog",
+    200
+   ],
+   [
+    287,
+    "/api/expense-reports/checking-status",
+    200
+   ],
+   [
+    285,
+    "/api/fd-bg/bg/{bg_id}",
+    404
+   ],
+   [
+    277,
+    "/api/simple-reports/people/transactions",
+    200
+   ],
+   [
+    274,
+    "/api/work-programme/site-stages-dropdown/{site_id}",
+    200
+   ],
+   [
+    272,
+    "/api/work-programme/site-config",
+    422
+   ],
+   [
+    271,
+    "/api/work-programme/helpers/site-achieved-suggestion",
+    422
+   ],
+   [
+    264,
+    "/api/site-transfers",
+    200
+   ],
+   [
+    264,
+    "/api/simple-reports/company/supplier-aggregate",
+    200
+   ],
+   [
+    257,
+    "/api/fd-bg/bg/{bg_id}/charges",
+    404
+   ]
+  ],
+  "status_counts": {
+   "200": 383,
+   "400": 4,
+   "403": 1,
+   "404": 34,
+   "410": 2,
+   "422": 27
+  }
+ }
+}

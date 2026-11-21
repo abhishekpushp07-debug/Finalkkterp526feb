@@ -7,6 +7,7 @@ import { Input } from '../ui/input';
 import { LoanAction, loanError, loanMoney, loanActionPermission } from './LoanAction';
 import { LoanHistory } from './LoanHistory';
 import { GlobalHistoryButton } from '../access/GlobalHistory';
+import { EntryDocuments } from '../documents/EntryDocuments';
 
 export const LoanLifecycleDetail = ({ initialLoan, onBack }) => {
   const { hasPermission } = useAuth();
@@ -46,6 +47,7 @@ export const LoanLifecycleDetail = ({ initialLoan, onBack }) => {
         <div className="divide-y border-y">{rows.slice((schedulePage - 1) * 12, schedulePage * 12).map(row => <div className="py-3 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm" key={row.id} data-testid={`loan-period-${row.period_start_date}`}><div><p className="font-semibold">{row.period_start_date}</p><p className="text-xs text-slate-500">Due {row.due_date}</p></div><div><p className="text-xs text-slate-500">Period estimate / agreed</p><p data-testid={`loan-period-final-${row.id}`}>{loanMoney(row.interest_due_final)}</p></div><div><p className="text-xs text-slate-500">Earned</p><p data-testid={`loan-period-earned-${row.id}`}>{loanMoney(row.interest_accrued)}</p></div><div><p className="text-xs text-slate-500">Earned covered</p><p data-testid={`loan-period-covered-${row.id}`}>{loanMoney(row.interest_earned_covered)}</p></div><p className="text-xs self-center font-semibold" data-testid={`loan-period-status-${row.id}`}>{row.status}</p></div>)}</div>
         <div className="flex gap-3 items-center"><Button size="sm" variant="outline" disabled={schedulePage === 1} onClick={() => setSchedulePage(p => p - 1)} data-testid="loan-periods-previous">Previous</Button><span className="text-xs" data-testid="loan-periods-page">{schedulePage} / {Math.max(1, Math.ceil(rows.length / 12))}</span><Button size="sm" variant="outline" disabled={schedulePage * 12 >= rows.length} onClick={() => setSchedulePage(p => p + 1)} data-testid="loan-periods-next">Next</Button></div>
       </section>
+      <EntryDocuments module="loans_v2" entityId={loan.id} title="Loan agreement & documents" />
       <LoanHistory loan={loan} revision={revision} canManage={canManage} onReverse={source => setAction({ kind: 'reverse', source })} />
       {action && <LoanAction key={action.kind} action={action} loan={loan} position={position} onClose={() => setAction(null)} onSaved={saved} />}
     </>}

@@ -21,7 +21,7 @@ async def run_test(page, output_dir, page_url):
         print('Step 1 PASS: Logged in as XX0000 owner')
 
         # Salary slips warning check (desktop)
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
         await page.wait_for_timeout(1200)
         history_selector_desktop = f'[data-testid="salary-history-{slip_id}"]'
         await page.wait_for_selector(history_selector_desktop, timeout=20000)
@@ -47,7 +47,7 @@ async def run_test(page, output_dir, page_url):
         # Mobile salary warning check
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(600)
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/salary/slips', wait_until='domcontentloaded')
         await page.wait_for_timeout(1200)
         history_selector_mobile = f'[data-testid="mobile-salary-history-{slip_id}"]'
         await page.wait_for_selector(history_selector_mobile, timeout=20000)
@@ -75,7 +75,7 @@ async def run_test(page, output_dir, page_url):
         # Budget desktop checks
         await page.set_viewport_size({"width": 1920, "height": 800})
         await page.wait_for_timeout(500)
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/budget', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/budget', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="budget-page"]', timeout=15000)
         await page.wait_for_selector('[data-testid="budget-reconciliation-note"]', timeout=15000)
         await page.wait_for_selector('[data-testid="budget-planning-row-total"]', timeout=15000)
@@ -97,7 +97,7 @@ async def run_test(page, output_dir, page_url):
         # Budget mobile checks
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(500)
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/budget', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/budget', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="budget-page"]', timeout=15000)
         await page.wait_for_selector('[data-testid="budget-reconciliation-note"]', timeout=15000)
         await page.wait_for_selector('[data-testid="budget-planning-row-total"]', timeout=15000)

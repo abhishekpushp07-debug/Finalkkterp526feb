@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from deps import db, get_current_user, UPLOAD_DIR
-from object_storage import get_object, put_object
+from object_storage import put_object
 from transaction_queries import assert_site_access
 
 router = APIRouter(prefix="/api", tags=["Uploads"])
@@ -32,7 +32,7 @@ async def entity_access(module, entity_id, user, *, write=False):
     assert_site_access(user, entity["site_id"])
     if write:
         from documents.service import photo_block
-        note = await photo_block(entity, user["company_id"])
+        note = await photo_block(module, entity, user["company_id"])
         if note:
             raise HTTPException(409, note)
     return entity
@@ -99,7 +99,8 @@ async def serve_file(company_id: str, filename: str, user: dict = Depends(get_cu
                 raise HTTPException(404, "Attachment removed")
         elif record.get("uploaded_by") != user["id"] and not (user.get("is_owner") or user.get("is_admin")):
             raise HTTPException(403, "File access is not permitted")
-        data = await get_object(record["storage_path"])
+        from documents.drivers import driver
+        data = await driver(record.get("driver") or "emergent").get(record["storage_path"])
         return Response(data, media_type=record["content_type"], headers={
             "Content-Disposition": f'attachment; filename="{filename}"', "X-Content-Type-Options": "nosniff",
             "Cache-Control": "private, no-store"})

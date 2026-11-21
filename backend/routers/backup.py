@@ -4,7 +4,7 @@ from collections import OrderedDict
 from datetime import datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict
 
@@ -16,7 +16,7 @@ from deps import create_audit_log, get_current_user, raw_db, require_ceo
 router = APIRouter(prefix="/api/admin/backups", tags=["Backup & Restore"])
 ceo_router = APIRouter(prefix="/api/ceo/backups", tags=["CEO Backups"])
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-RETENTION = "Every backup for 7 days · newest per week for 5 weeks · newest per month for 12 months · safety copies 30 days"
+RETENTION = "Every backup is kept for the last 30 days, then removed automatically"
 
 
 class RestoreRequest(BaseModel):
@@ -155,6 +155,34 @@ async def backup_excel(backup_id: str, user: dict = Depends(get_current_user)):
     when = datetime.fromisoformat(record["created_at"]).astimezone(svc.IST)
     data = data_workbook.build(docs, company, f"Backup of {when.strftime('%d %b %Y, %I:%M %p IST')} ({svc.KIND_LABELS.get(record['kind'])})")
     return xlsx(data, f"SitePe_{company.get('code', 'company')}_backup_{when.strftime('%Y-%m-%d_%H%M')}.xlsx")
+
+
+@router.get("/{backup_id}/file")
+async def backup_file(backup_id: str, user: dict = Depends(get_current_user)):
+    """Full data file: every record of the backup, restorable later through the upload button."""
+    require_owner(user, "download backups")
+    cid = user["company_id"]
+    record = await svc.get_record(cid, backup_id)
+    plain, _ = await svc.open_plain(record)
+    when = datetime.fromisoformat(record["created_at"]).astimezone(svc.IST)
+    code = (await raw_db.companies.find_one({"id": cid}, {"_id": 0, "code": 1}) or {}).get("code", "company")
+    await create_audit_log(cid, "company", cid, "company_backup_file_downloaded", user["id"], user.get("name", ""), after_data={"backup_id": backup_id})
+    return Response(plain, media_type="application/gzip",
+                    headers={"Content-Disposition": f'attachment; filename="SitePe_{code}_full_backup_{when.strftime("%Y-%m-%d_%H%M")}.json.gz"'})
+
+
+@router.post("/import")
+async def import_backup_file(request: Request, user: dict = Depends(get_current_user)):
+    require_owner(user, "upload a backup file")
+    if int(request.headers.get("content-length") or 0) > svc.MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "This file is too large to be a SitePe backup")
+    record = await svc.import_file(user["company_id"], await request.body(), user)
+    await svc.apply_retention(user["company_id"])
+    if record["status"] == "failed":
+        raise HTTPException(503, "Backup file could not be saved: " + "; ".join(record["errors"]))
+    await create_audit_log(user["company_id"], "company", user["company_id"], "company_backup_file_uploaded", user["id"], user.get("name", ""),
+                           after_data={"backup_id": record["id"], "records": record["total_records"]})
+    return {"backup": svc.public(record)}
 
 
 @ceo_router.get("")

@@ -78,6 +78,9 @@ function serveFile(req, res, filePath, urlPath) {
   const headers = {
     "Content-Type": contentType,
     "Vary": "Accept-Encoding",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=31536000",
   };
 
   // Cache rules

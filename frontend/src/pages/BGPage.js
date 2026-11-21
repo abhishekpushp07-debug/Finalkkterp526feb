@@ -18,6 +18,9 @@ import { IntentBar, IntentSwitch, FdBreakWarning, matchesIntent } from '../compo
 import { BGLienField } from '../components/access/SourceFields';
 import { loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -40,6 +43,8 @@ const BGPage = () => {
   const [showForm, setShowForm] = useState(false);
   const [showCharge, setShowCharge] = useState(null);
   const [showDetail, setShowDetail] = useState(null);
+  const photos = useFormPhotos();
+  const chargePhotos = useFormPhotos();
   const [detailData, setDetailData] = useState(null);
   const [filters, setFilters] = useState({ site_id: '', status: '' });
   const [form, setForm] = useState({ site_id: '', bg_number: '', bank_account_id: '', beneficiary_name: '', bg_amount: '', issue_date: new Date().toISOString().slice(0, 10), expiry_date: '', linked_fd_id: '', notes: '' });
@@ -71,8 +76,8 @@ const BGPage = () => {
     e.preventDefault();
     if (!form.site_id || !form.bg_number || !form.bank_account_id || !form.bg_amount) { toast.error('Fill required fields'); return; }
     try {
-      await api.post('/api/fd-bg/bg', { ...form, bg_amount: parseFloat(form.bg_amount), linked_fd_id: form.linked_fd_id || null, lien_amount: form.linked_fd_id && form.lien_amount !== '' && form.lien_amount != null ? Number(form.lien_amount) : null });
-      toast.success('BG created'); setShowForm(false); load();
+      const res = await api.post('/api/fd-bg/bg', { ...form, bg_amount: parseFloat(form.bg_amount), linked_fd_id: form.linked_fd_id || null, lien_amount: form.linked_fd_id && form.lien_amount !== '' && form.lien_amount != null ? Number(form.lien_amount) : null });
+      toast.success('BG created'); await photos.saveTo('bg_master', res.data?.bg?.id); setShowForm(false); load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
 
@@ -80,8 +85,8 @@ const BGPage = () => {
     e.preventDefault();
     if (!chargeForm.amount) { toast.error('Amount required'); return; }
     try {
-      await api.post(`/api/fd-bg/bg/${showCharge}/charges`, { ...chargeForm, amount: parseFloat(chargeForm.amount), gst_amount: parseFloat(chargeForm.gst_amount) || 0 });
-      toast.success('Charge added'); setShowCharge(null); load();
+      const res = await api.post(`/api/fd-bg/bg/${showCharge}/charges`, { ...chargeForm, amount: parseFloat(chargeForm.amount), gst_amount: parseFloat(chargeForm.gst_amount) || 0 });
+      toast.success('Charge added'); await chargePhotos.saveTo('bg_charges', res.data?.charge?.id); setShowCharge(null); load();
       if (showDetail) loadDetail(showDetail);
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed'); }
   };
@@ -162,6 +167,7 @@ const BGPage = () => {
             { key: 'status', label: 'Status', priority: 1, render: b => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> },
             { key: 'actions', label: '', priority: 1, render: b => (
               <div className="flex gap-1 flex-wrap">
+                <AttachmentHeartBadge entityType="bg_master" entityId={b.id} count={b.attachments?.length || 0} title={`BG ${b.bg_number} photos`} />
                 <GlobalHistoryButton module="bg_master" recordId={b.id} testId={`bg-history-${b.id}`} />
                 <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }} data-testid={`bg-view-${b.id}`} aria-label={`View bank guarantee ${b.bg_number}`}><Eye className="w-4 h-4" /></Button>
                 {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
@@ -211,6 +217,7 @@ const BGPage = () => {
                   <SelectContent><SelectItem value="none">None</SelectItem>{filteredFDs.map(f => <SelectItem key={f.id} value={f.id} data-testid={`bg-fd-option-${f.id}`}>{f.fd_number} · {f.site_name} · {formatCurrency(f.principal_remaining ?? f.principal_amount)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
+          <FormPhotos photos={photos} siteId={form.site_id} />
         </form>
       </ReportModal>
 
@@ -240,6 +247,7 @@ const BGPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">GST</label><Input type="number" value={chargeForm.gst_amount} onChange={e => setChargeForm(f => ({ ...f, gst_amount: e.target.value }))} /></div>
               </div>
               <div><label className="text-xs text-slate-500 block mb-1">Reference</label><Input value={chargeForm.payment_reference} onChange={e => setChargeForm(f => ({ ...f, payment_reference: e.target.value }))} /></div>
+          <FormPhotos photos={chargePhotos} />
         </form>
       </ReportModal>
 
@@ -270,12 +278,13 @@ const BGPage = () => {
             <h3 className="font-semibold text-slate-700 mb-2">Charges ({detailData.charges.length})</h3>
             {detailData.charges.length === 0 ? <p className="text-sm text-slate-400">No charges yet</p> : (
               <table className="w-full text-sm">
-                <thead><tr className="border-b"><th className="text-left py-2 px-2 text-xs text-slate-500">Date</th><th className="text-left py-2 px-2 text-xs text-slate-500">Type</th><th className="text-right py-2 px-2 text-xs text-slate-500">Amount</th><th className="text-right py-2 px-2 text-xs text-slate-500">GST</th><th className="text-right py-2 px-2 text-xs text-slate-500">Total</th></tr></thead>
+                <thead><tr className="border-b"><th className="text-left py-2 px-2 text-xs text-slate-500">Date</th><th className="text-left py-2 px-2 text-xs text-slate-500">Type</th><th className="text-right py-2 px-2 text-xs text-slate-500">Amount</th><th className="text-right py-2 px-2 text-xs text-slate-500">GST</th><th className="text-right py-2 px-2 text-xs text-slate-500">Total</th><th className="py-2 px-2 text-xs text-slate-500">Photos</th></tr></thead>
                 <tbody>{detailData.charges.map((c, i) => (
-                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{c.charge_type}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td></tr>
+                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{c.charge_type}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
                 ))}</tbody>
               </table>
             )}
+            <div className="mt-5"><EntryDocuments module="bg_master" entityId={detailData.bg.id} title="BG photos & documents" /></div>
           </>
         )}
       </ReportModal>

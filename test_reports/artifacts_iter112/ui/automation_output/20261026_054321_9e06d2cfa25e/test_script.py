@@ -9,7 +9,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 1080})
         print("STEP 1: Desktop viewport set")
 
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com", wait_until="domcontentloaded")
         await page.wait_for_timeout(1200)
 
         await page.get_by_placeholder("E.G. KK5524", exact=False).fill("XX0000")
@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP 2: Login completed")
 
         # Payment save action (real API call)
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new", wait_until="domcontentloaded")
         await page.wait_for_timeout(1800)
 
         await page.get_by_test_id("payment-site").click(force=True)
@@ -43,7 +43,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP 3: Payment save action completed")
 
         # Partial transfer receipt action via UI
-        await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com/site-transfers/{transfer_id}", wait_until="domcontentloaded")
+        await page.goto(f"https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/site-transfers/{transfer_id}", wait_until="domcontentloaded")
         await page.wait_for_timeout(2000)
         await page.get_by_test_id("transfer-receive-button").click(force=True)
         await page.wait_for_timeout(300)
@@ -63,7 +63,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP 5: Transfer source return saved")
 
         # Consumption return action via UI
-        await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumptions/{consumption_id}/return", wait_until="domcontentloaded")
+        await page.goto(f"https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/consumptions/{consumption_id}/return", wait_until="domcontentloaded")
         await page.wait_for_timeout(1800)
         await page.get_by_test_id("issue-return-qty-0").fill("0.50")
         await page.get_by_test_id("consumption-return-reason").fill("PH1V112 UI consumption return")
@@ -75,7 +75,7 @@ async def run_test(page, output_dir, page_url):
 
         # Mobile dashboard wrapping/overflow check
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/", wait_until="domcontentloaded")
         await page.wait_for_timeout(2000)
 
         overflow_probe = await page.evaluate("""() => {

@@ -3838,197 +3838,6 @@
     "line": 741,
     "code": "onClick={() => setCursorStack(p => [...p, nextCursor])}"
   },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:MultiSelectDropdown:0bbbb9692eaf": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 114,
-    "code": "onChange={v => setFilterItem(v.length === 1 ? v[0] : '')}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:MultiSelectDropdown:3201b6c98543": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 115,
-    "code": "onChange={v => setFilterSupplier(v.length === 1 ? v[0] : '')}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Button:9979f300d3ff": {
-    "action": "create",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 118,
-    "code": "onClick={openCreate}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Button:cd6b6ef9d54b": {
-    "action": "edit",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 179,
-    "code": "onClick={() => openEdit(m)}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Button:bcd0395bdccd": {
-    "action": "delete",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 182,
-    "code": "onClick={() => handleDelete(m.id)}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Select:4b1b63f817c0": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 209,
-    "code": "onValueChange={(v) => setForm({ ...form, item_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Select:5dcedb872fd3": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 218,
-    "code": "onValueChange={(v) => setForm({ ...form, supplier_party_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Input:0fa9cc5a7c92": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 228,
-    "code": "onChange={(e) => setForm({ ...form, last_rate: parseFloat(e.target.value) || 0 })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Input:c83ae3008002": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 238,
-    "code": "onChange={(e) => setForm({ ...form, min_order_qty: parseFloat(e.target.value) || 0 })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Input:0f5879a911ed": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 248,
-    "code": "onChange={(e) => setForm({ ...form, lead_time_days: parseInt(e.target.value) || 0 })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:input:7ccd48bf4b5c": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 256,
-    "code": "onChange={(e) => setForm({ ...form, is_preferred: e.target.checked })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Button:dea53139b98b": {
-    "action": "local",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 269,
-    "code": "onClick={() => setDialogOpen(false)}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:Button:7f441e8d9389": {
-    "action": "write",
-    "resource": "masters.item_supplier_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 270,
-    "code": "onClick={handleSave}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Select:5ca25d8333ed": {
-    "action": "local",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 349,
-    "code": "onValueChange={(v) => setFilterItem(v === \"all\" ? \"\" : v)}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Button:9979f300d3ff": {
-    "action": "create",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 357,
-    "code": "onClick={openCreate}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Button:bcd0395bdccd": {
-    "action": "delete",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 394,
-    "code": "onClick={() => handleDelete(m.id)}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Select:4b1b63f817c0": {
-    "action": "local",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 419,
-    "code": "onValueChange={(v) => setForm({ ...form, item_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Select:8993ad3fc5c1": {
-    "action": "local",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 428,
-    "code": "onValueChange={(v) => setForm({ ...form, unit_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Input:1b21fb5aabcb": {
-    "action": "local",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 438,
-    "code": "onChange={(e) => setForm({ ...form, conversion_factor: parseFloat(e.target.value) || 1 })}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:input:7148297e2e0e": {
-    "action": "local",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 447,
-    "code": "onChange={(e) => setForm({ ...form, is_primary: e.target.checked })}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Button:dea53139b98b": {
-    "action": "local",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 460,
-    "code": "onClick={() => setDialogOpen(false)}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:Button:7f441e8d9389": {
-    "action": "write",
-    "resource": "masters.item_unit_mapping",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 461,
-    "code": "onClick={handleSave}"
-  },
-  "pages/MappingsPage.js:MappingsPage:Button:5e1b7517aad0": {
-    "action": "navigate",
-    "destination": "/settings/masters",
-    "file": "pages/MappingsPage.js",
-    "owner": "MappingsPage",
-    "line": 482,
-    "code": "onClick={() => navigate('/settings/masters')}"
-  },
-  "pages/MappingsPage.js:MappingsPage:Tabs:11078dc5cf6c": {
-    "action": "local",
-    "file": "pages/MappingsPage.js",
-    "owner": "MappingsPage",
-    "line": 493,
-    "code": "onValueChange={setActiveTab}"
-  },
   "pages/MarketRatesPage.js:ItemRateCard:button:21f04b1f02e1": {
     "action": "local",
     "file": "pages/MarketRatesPage.js",
@@ -9407,34 +9216,6 @@
     "line": 149,
     "code": "onClick={() => setSelectedImg(null)}"
   },
-  "components/AttachmentManager.js:AttachmentManager:input:4d29ade18502": {
-    "action": "local",
-    "file": "components/AttachmentManager.js",
-    "owner": "AttachmentManager",
-    "line": 56,
-    "code": "onChange={handleUpload}"
-  },
-  "components/AttachmentManager.js:AttachmentManager:Button:f3cfd13c80ad": {
-    "permission": "operations.upload.create",
-    "file": "components/AttachmentManager.js",
-    "owner": "AttachmentManager",
-    "line": 57,
-    "code": "onClick={() => fileRef.current?.click()}"
-  },
-  "components/AttachmentManager.js:AttachmentManager:button:89f58140250a": {
-    "action": "local",
-    "file": "components/AttachmentManager.js",
-    "owner": "AttachmentManager",
-    "line": 74,
-    "code": "onClick={() => downloadPrivateFile(att)}"
-  },
-  "components/AttachmentManager.js:AttachmentManager:Button:a0ea67401684": {
-    "permission": "operations.upload.delete",
-    "file": "components/AttachmentManager.js",
-    "owner": "AttachmentManager",
-    "line": 79,
-    "code": "onClick={() => handleRemove(att.filename)}"
-  },
   "components/BillLiabilityPanel.jsx:BillLiabilityPanel:Input:4e2d15b3786d": {
     "action": "local",
     "file": "components/BillLiabilityPanel.jsx",
@@ -10665,7 +10446,7 @@
     "file": "components/PeriodDropdown.js",
     "owner": "CustomRange",
     "line": 185,
-    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} \u2192 ${to||'Today'}` }); }}"
+    "code": "onClick={() => { if (from || to) onSelect({ from, to, label: `${from||'Start'} → ${to||'Today'}` }); }}"
   },
   "components/PeriodDropdown.js:PeriodDropdown:button:d8e9fc99e61d": {
     "action": "local",
@@ -10743,13 +10524,6 @@
     "owner": "PreSubmitAttachments",
     "line": 155,
     "code": "onClick={() => removeFile(i)}"
-  },
-  "components/PrivateAttachmentTile.js:PrivateAttachmentTile:button:9e1cb966e2b9": {
-    "action": "local",
-    "file": "components/PrivateAttachmentTile.js",
-    "owner": "PrivateAttachmentTile",
-    "line": 24,
-    "code": "onClick={() => url ? onPreview(url) : downloadPrivateFile(attachment)}"
   },
   "components/ProfitModals.js:ProfitGroupCard:div:fc2216898fdc": {
     "action": "local",
@@ -12471,7 +12245,7 @@
     "file": "pages/CompanyReportPage.js",
     "owner": "CompanyReportPage",
     "line": 2601,
-    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites \u00b7 Grand Total' })}"
+    "code": "onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })}"
   },
   "pages/CompanyReportPage.js:CompanyReportPage:TraceButton:01235e53e827": {
     "action": "local",
@@ -13299,41 +13073,6 @@
     "line": 316,
     "code": "onChange={unit => setBoqForm(f => ({ ...f, unit }))}"
   },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:SearchableSelect:95aa86cee2b4": {
-    "action": "local",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 210,
-    "code": "onChange={(v) => setForm({ ...form, item_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemSupplierMappingsTab:SearchableSelect:741ac4e847cc": {
-    "action": "local",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemSupplierMappingsTab",
-    "line": 214,
-    "code": "onChange={(v) => setForm({ ...form, supplier_party_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:SearchableSelect:de0bee6a2bcd": {
-    "action": "local",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 340,
-    "code": "onChange={(v) => setFilterItem(v === 'all' ? '' : v)}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:SearchableSelect:95aa86cee2b4": {
-    "action": "local",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 404,
-    "code": "onChange={(v) => setForm({ ...form, item_id: v })}"
-  },
-  "pages/MappingsPage.js:ItemUnitMappingsTab:SearchableSelect:6c0ea332a724": {
-    "action": "local",
-    "file": "pages/MappingsPage.js",
-    "owner": "ItemUnitMappingsTab",
-    "line": 408,
-    "code": "onChange={(v) => setForm({ ...form, unit_id: v })}"
-  },
   "pages/MastersPage.js:UnitsTab:SearchableSelect:20c35bd4cc00": {
     "action": "local",
     "file": "pages/MastersPage.js",
@@ -13934,5 +13673,33 @@
     "file": "pages/AccessControlPage.jsx",
     "owner": "AccessControlPage",
     "code": "reviewed step2: form-state only"
+  },
+  "pages/BackupPage.js:UploadButton:input:602986ed9f87": {
+    "action": "explicit",
+    "file": "pages/BackupPage.js",
+    "owner": "UploadButton",
+    "line": 37,
+    "code": "onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }}"
+  },
+  "pages/BackupPage.js:UploadButton:Button:a712ff5bf548": {
+    "action": "local",
+    "file": "pages/BackupPage.js",
+    "owner": "UploadButton",
+    "line": 39,
+    "code": "onClick={() => ref.current?.click()}"
+  },
+  "pages/BackupPage.js:Header:Button:7f082d83f28a": {
+    "action": "explicit",
+    "file": "pages/BackupPage.js",
+    "owner": "Header",
+    "line": 59,
+    "code": "onClick={onLatest}"
+  },
+  "components/backups/BackupDetailSheet.jsx:BackupDetailSheet:Button:afc46b34d4a3": {
+    "action": "explicit",
+    "file": "components/backups/BackupDetailSheet.jsx",
+    "owner": "BackupDetailSheet",
+    "line": 119,
+    "code": "onClick={downloadData}"
   }
 }

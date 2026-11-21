@@ -13,6 +13,7 @@ import { SmartPartySelector } from '../components/SmartSelectors';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -20,6 +21,7 @@ api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if 
 
 const P2DealFormPage = () => {
   const navigate = useNavigate();
+  const photos = useFormPhotos();
   const [saving, setSaving] = useState(false);
   const save = useFinancialSave();
   const [form, setForm] = useState({
@@ -52,6 +54,7 @@ const P2DealFormPage = () => {
         commission_rate_or_amount: commRate,
       });
       toast.success('P2 deal created');
+      await photos.saveTo('p2_deals', response.data.deal.id);
       navigate(`/p2/${response.data.deal.id}`);
     } catch (err) { toast.error(financialError(err, 'Failed to create deal')); }
     finally { setSaving(false); }
@@ -124,6 +127,8 @@ const P2DealFormPage = () => {
           </div>
           <p className="text-xs text-slate-500 text-center">Commission posts as Office Site expense. Net receivable tracked as P2 outstanding.</p>
         </div>
+
+        <FormPhotos photos={photos} />
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={() => navigate('/p2')}>Cancel</Button>

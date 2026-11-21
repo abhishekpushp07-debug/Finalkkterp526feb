@@ -2266,7 +2266,11 @@ async def total_party_dues(
     active_sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "name": 1}).to_list(500)
     site_map = {s["id"]: s["name"] for s in active_sites}
     active_ids = list(site_map.keys())
-
+    # Step 13 audit: a site user's dues cover only his own sites.
+    from transaction_queries import site_scope
+    allowed = site_scope(user, sites).get("site_id", {}).get("$in")
+    if allowed is not None:
+        active_ids = [sid for sid in active_ids if sid in allowed]
     if sites:
         sel_sites = [s.strip() for s in sites.split(",") if s.strip()]
         if sel_sites:

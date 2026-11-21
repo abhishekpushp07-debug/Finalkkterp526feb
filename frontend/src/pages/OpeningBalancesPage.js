@@ -12,6 +12,7 @@ import { downloadSourceReport } from '../components/reports/SourcePositionReport
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../components/ui/dialog';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 
 export default function OpeningBalancesPage() {
   const [params] = useSearchParams();
@@ -70,6 +71,7 @@ export default function OpeningBalancesPage() {
         <div className="min-w-0 flex-1"><p className="font-semibold break-words" data-testid={`opening-name-${row.id}`}>{row.entity_name}</p><p className="text-sm text-slate-500 break-words" data-testid={`opening-reference-${row.id}`}>{row.reference} · {kinds.find(k => k.key === row.kind)?.label || row.kind}</p>
           <p className="text-xs mt-1" data-testid={`opening-date-${row.id}`}>{row.effective_date} · <span data-testid={`opening-status-${row.id}`} className={row.status === 'posted' ? 'text-teal-700' : 'text-amber-700'}>{row.status} / {row.checked_status}</span></p></div>
         <div className="text-right"><p className="font-semibold tabular-nums" data-testid={`opening-amount-${row.id}`}>{formatReportMoney(row.kind === 'bank' && row.direction === 'debit' ? -row.amount : row.amount)} {row.kind === 'party' ? row.direction : ''}</p>
+          <AttachmentHeartBadge entityType="opening_balances" entityId={row.id} count={row.attachments?.length || 0} title="Opening balance proof" />
           <ScopedControl as={Button} policy={{ action: 'local' }} data-testid={`opening-review-${row.id}`} size="sm" variant="ghost" onClick={() => setSelected(row)}>View / review</ScopedControl></div>
       </article>)}</div>}
     <div className="flex items-center justify-between gap-3">

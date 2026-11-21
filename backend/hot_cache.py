@@ -19,7 +19,10 @@ def _make_key(company_id: str, path: str, params: dict) -> str:
     """Deterministic cache key from company + path + sorted params."""
     ph = hashlib.md5(json.dumps(params, sort_keys=True, default=str).encode()).hexdigest()[:12]
     from deps import SERVICE_ROLE
-    return f"{SERVICE_ROLE}:{company_id}:{path}:{ph}"
+    from business_commands.context import request_context
+    # Step 15 audit: a save on any server bumps the revision, so no stale entry is ever served.
+    revision = (request_context.get() or {}).get("read_revision", "na")
+    return f"{SERVICE_ROLE}:{company_id}:{path}:{ph}:r{revision}"
 
 def cache_get(company_id: str, path: str, params: dict):
     """Return (value, True) if HIT, (None, False) if MISS."""

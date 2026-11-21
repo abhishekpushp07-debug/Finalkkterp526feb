@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -115,6 +116,7 @@ const StageMaterialPopup = ({ open, onClose, onConfirm, itemName, stageName, sav
 
 const SiteTransferFormPage = () => {
   const navigate = useNavigate();
+  const photos = useFormPhotos();
   const { sites } = useSite();
   const targets = useTransferTargets();
   const [saving, setSaving] = useState(false);
@@ -316,7 +318,7 @@ const SiteTransferFormPage = () => {
 
     setSaving(true);
     try {
-      await siteTransferAPI.create({
+      const created = await siteTransferAPI.create({
         ...form,
         line_items: validLines.map(li => ({
           item_id: li.item_id,
@@ -336,6 +338,7 @@ const SiteTransferFormPage = () => {
         })),
       });
       toast.success('Transfer request created');
+      await photos.saveTo('site_transfers_v2', created.data?.transfer?.id);
       navigate('/site-transfers');
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Failed to create transfer');
@@ -557,6 +560,8 @@ const SiteTransferFormPage = () => {
             </div>
           </div>
         </div>
+
+        <FormPhotos photos={photos} siteId={form.source_site_id} />
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={() => navigate('/site-transfers')} data-testid="cancel-btn">Cancel</Button>

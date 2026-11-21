@@ -4,9 +4,9 @@
 
 ## CONNECTION
 ```
-BASE_URL: https://party-category-link--3hslts4i.preview.emergentagent.com
-SWAGGER: https://party-category-link--3hslts4i.preview.emergentagent.com/docs
-OPENAPI: https://party-category-link--3hslts4i.preview.emergentagent.com/api/openapi-spec
+BASE_URL: https://construction-erp-43--7rkx8lyi.preview.emergentagent.com
+SWAGGER: https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/docs
+OPENAPI: https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/openapi-spec
 AUTH: POST /api/auth/login {company_code,phone} → {token,user,company}
 HEADER: Authorization: Bearer <token>
 TEST: code=3345 phone=9876543210

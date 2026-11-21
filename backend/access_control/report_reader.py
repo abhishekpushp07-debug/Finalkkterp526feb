@@ -261,6 +261,10 @@ class ReportCacheProxy:
     async def set(self, key, value, **kwargs):
         return await self.cache.set(self.scoped_key(key), value, **kwargs)
 
+    async def get_or_compute(self, key, company_id, compute, ttl=60):
+        # Single flight: when many users open the same report at once, it is calculated once.
+        return await self.cache.get_or_compute(self.scoped_key(key), company_id, compute, ttl=ttl)
+
 
 async def scoped_profit(company_id, **kwargs):
     from profit_engine import calculate_profit

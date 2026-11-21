@@ -248,8 +248,6 @@ const Layout = () => {
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null, adminOnly: true },
-    { path: '/settings/seed-center', label: 'Seed Center', icon: Database, permission: null },
-    { path: '/settings/ci-pipeline', label: 'CI Pipeline', icon: Activity, permission: null },
     { path: '/admin/company-reset', label: 'Reset Company Data', icon: Trash2, permission: null, ownerOnly: true },
   ];
 

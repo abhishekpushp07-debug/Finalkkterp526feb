@@ -14,7 +14,7 @@ async def run_test(page, output_dir, page_url):
         print(f"INFO: Post-login URL {page.url}")
 
         # Navigate FD page
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/fd')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/fd')
         await page.wait_for_selector('[data-testid="fd-page"]', timeout=20000)
         await page.wait_for_timeout(1200)
         print("PASS: FD page loaded")
@@ -115,7 +115,7 @@ async def run_test(page, output_dir, page_url):
 
         # Mobile checks
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/fd')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/fd')
         await page.wait_for_selector('[data-testid="fd-page"]', timeout=20000)
         await page.click('[data-testid="new-fd-btn"]', force=True)
         await page.wait_for_selector('[data-testid="fd-form-modal"]', timeout=10000)

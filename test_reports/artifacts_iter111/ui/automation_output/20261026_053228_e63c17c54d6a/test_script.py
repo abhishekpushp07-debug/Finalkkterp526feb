@@ -11,7 +11,7 @@ async def run_test(page, output_dir, page_url):
         print("Step 2: Logged in on desktop")
 
         # Payment form controls smoke
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/payments/new', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="payment-form-page"]', timeout=15000)
         await page.wait_for_selector('[data-testid="payment-date"]', timeout=8000)
         await page.wait_for_selector('[data-testid="payment-site"]', timeout=8000)
@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
         print("Step 3: Payment form controls loaded")
 
         # Site transfer form controls smoke
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/site-transfers/new', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/site-transfers/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="site-transfer-form-page"]', timeout=15000)
         await page.wait_for_selector('[data-testid="source-site"]', timeout=8000)
         await page.wait_for_selector('[data-testid="dest-site"]', timeout=8000)
@@ -28,7 +28,7 @@ async def run_test(page, output_dir, page_url):
         print("Step 4: Site transfer controls loaded")
 
         # Consumption form controls smoke
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/consumption/new', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="consume-date"]', timeout=15000)
         await page.wait_for_selector('[data-testid="consume-site"]', timeout=8000)
         await page.wait_for_selector('[data-testid="submit-consumption"]', timeout=8000)
@@ -36,7 +36,7 @@ async def run_test(page, output_dir, page_url):
 
         # Mobile dashboard overflow diagnostics
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
         await page.wait_for_timeout(2200)
 
         overflow_report = await page.evaluate("""() => {

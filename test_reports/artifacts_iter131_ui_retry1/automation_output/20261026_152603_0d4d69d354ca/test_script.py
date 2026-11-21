@@ -28,7 +28,7 @@ async def run_test(page, output_dir, page_url):
         await page.set_viewport_size({"width": 1920, "height": 800})
         print("STEP: Desktop viewport set 1920x800")
 
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/login", wait_until="domcontentloaded", timeout=90000)
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/login", wait_until="domcontentloaded", timeout=90000)
         await page.wait_for_selector('[data-testid="login-form"]', timeout=20000)
         await page.fill('[data-testid="login-company-code"]', COMPANY_CODE)
         await page.fill('[data-testid="login-phone"]', PHONE)
@@ -37,7 +37,7 @@ async def run_test(page, output_dir, page_url):
         result["login"] = True
         print("STEP: Login successful")
 
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
         await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=30000)
         print("STEP: Fuel issue form opened")
 
@@ -172,7 +172,7 @@ async def run_test(page, output_dir, page_url):
             await page.set_viewport_size({"width": 390, "height": 844})
             await page.wait_for_timeout(700)
 
-            await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
+            await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/consumption/new?usage=vehicle_fuel", wait_until="domcontentloaded", timeout=90000)
             await page.wait_for_selector('[data-testid="consumption-form-page"]', timeout=30000)
             await page.screenshot(path="/app/test_reports/artifacts_iter131_ui_retry1/automation_output/20261026_152603_0d4d69d354ca/mobile_fuel_issue_form_390x844.jpeg", type="jpeg", quality=40, full_page=False)
             result["overflow"]["mobile_issue"] = await page.evaluate("""() => ({
@@ -182,7 +182,7 @@ async def run_test(page, output_dir, page_url):
             })""")
 
             if result["consumption_id"]:
-                await page.goto(f"https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/consumptions/{result['consumption_id']}/return", wait_until="domcontentloaded", timeout=90000)
+                await page.goto(f"https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/consumptions/{result['consumption_id']}/return", wait_until="domcontentloaded", timeout=90000)
                 await page.wait_for_selector('[data-testid="consumption-detail-page"]', timeout=30000)
                 await page.screenshot(path="/app/test_reports/artifacts_iter131_ui_retry1/automation_output/20261026_152603_0d4d69d354ca/mobile_fuel_return_page_390x844.jpeg", type="jpeg", quality=40, full_page=False)
                 result["overflow"]["mobile_return"] = await page.evaluate("""() => ({
@@ -191,7 +191,7 @@ async def run_test(page, output_dir, page_url):
                   hasOverflow: document.documentElement.scrollWidth > window.innerWidth
                 })""")
 
-            await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/inventory/vehicle-fuel", wait_until="domcontentloaded", timeout=90000)
+            await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/inventory/vehicle-fuel", wait_until="domcontentloaded", timeout=90000)
             await page.wait_for_selector('[data-testid="vehicle-fuel-page"]', timeout=30000)
             await page.wait_for_timeout(1200)
             await page.screenshot(path="/app/test_reports/artifacts_iter131_ui_retry1/automation_output/20261026_152603_0d4d69d354ca/mobile_vehicle_fuel_register_390x844.jpeg", type="jpeg", quality=40, full_page=False)

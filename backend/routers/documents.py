@@ -1,6 +1,7 @@
 """Entry photos and documents: resumable chunked upload, private viewing, safe removal."""
 import asyncio
 import hashlib
+import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -12,7 +13,7 @@ from pydantic import BaseModel, Field
 from pymongo import ReturnDocument
 
 from deps import db, get_current_user, raw_db
-from documents.drivers import ALLOWED_TYPES, MAX_BYTES, active_name, driver
+from documents.drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, mark_down
 from documents.images import preview, sniff
 from documents.service import (CHUNK_BYTES, MODULES, PER_ENTRY, can, files_of, load_entity, locked_for,
                                photo_block, storage_status, tags_for, thumbs)
@@ -58,7 +59,7 @@ async def list_documents(module: str, entity_id: str, user: dict = Depends(get_c
               for a in entity.get("attachments") or [] if not (isinstance(a, dict) and a.get("id"))]
     storage = await storage_status()
     locked = locked_for(entity, user)
-    site_note = await photo_block(entity, user["company_id"])
+    site_note = await photo_block(module, entity, user["company_id"])
     return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy),
             "checked": entity.get("checked_status") == "checked", "locked": locked, "site_note": site_note,
             "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY and not site_note,
@@ -133,15 +134,31 @@ async def assemble(session):
     return data
 
 
+async def put_pair(name, base, ext, data, content_type, thumb):
+    storage = driver(name)
+    path = await storage.put(f"{base}.{ext}", data, content_type)
+    thumb_path = await storage.put(f"{base}_t.webp", thumb, "image/webp") if thumb else None
+    return path, thumb_path
+
+
 async def store(user, session, data, sha256, tags):
     content_type, ext = sniff(data)
     photo = content_type.startswith("image/")
     thumb, width, height = await asyncio.to_thread(preview, data) if photo else (None, None, None)
-    file_id, stamp, name = str(uuid.uuid4()), now(), active_name()
+    file_id, stamp = str(uuid.uuid4()), now()
     base = f"sitepe/{user['company_id']}/{tags['site_id'] or 'company'}/{session['module']}/{stamp:%Y/%m}/{file_id}"
-    storage = driver(name)
-    path = await storage.put(f"{base}.{ext}", data, content_type)
-    thumb_path = await storage.put(f"{base}_t.webp", thumb, "image/webp") if thumb else None
+    name = await choose()
+    if not name:
+        raise HTTPException(503, "Photo storage is not set up yet")
+    try:
+        path, thumb_path = await put_pair(name, base, ext, data, content_type, thumb)
+    except HTTPException as error:
+        # Supabase first; if it fails mid-save the photo still lands safely in Emergent storage.
+        if name != "supabase" or error.status_code != 503 or not os.environ.get("EMERGENT_LLM_KEY"):
+            raise
+        mark_down("supabase")
+        name = "emergent"
+        path, thumb_path = await put_pair(name, base, ext, data, content_type, thumb)
     original = session["file_name"]
     if not original.lower().endswith(f".{ext}") and not (ext == "jpg" and original.lower().endswith(".jpeg")):
         original = f"{original.rsplit('.', 1)[0]}.{ext}"
@@ -176,7 +193,7 @@ async def complete_upload(upload_id: str, user: dict = Depends(get_current_user)
             result = {"duplicate": True, "file": same}
         else:
             ref = await store(user, session, data, sha256, await tags_for(session["module"], entity, user["company_id"]))
-            collection = MODULES[session["module"]][0]
+            collection = MODULES[session["module"]]["collection"]
             # One atomic step: only attach if there is room and no file with the same fingerprint arrived meanwhile.
             pushed = await db[collection].update_one(
                 {"id": session["entity_id"], "company_id": user["company_id"],
@@ -247,7 +264,7 @@ async def remove_document(module: str, entity_id: str, file_id: str, user: dict 
     if not any(f["id"] == file_id for f in files_of(entity)):
         raise HTTPException(404, "File not found on this entry")
     cid = user["company_id"]
-    await db[MODULES[module][0]].update_one({"id": entity_id, "company_id": cid}, {"$pull": {"attachments": {"id": file_id}}})
+    await db[MODULES[module]["collection"]].update_one({"id": entity_id, "company_id": cid}, {"$pull": {"attachments": {"id": file_id}}})
     shared = module == "challans" and await raw_db.bills.count_documents({"company_id": cid, "attachments.id": file_id}, limit=1)
     if not shared:
         # Soft delete: the stored object is kept so a backup restore can bring the photo back.

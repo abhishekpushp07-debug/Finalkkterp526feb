@@ -1,0 +1,17 @@
+{
+ "checked": 188,
+ "status_counts": {
+  "404": 87,
+  "400": 4,
+  "410": 13,
+  "422": 255,
+  "200": 2,
+  "409": 2
+ },
+ "server_error_or_accepted": {
+  "POST /api/masters/retired-mappings/shift": [
+   200,
+   200
+  ]
+ }
+}

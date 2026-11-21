@@ -100,7 +100,7 @@ async def settle_advance(advance_id: str, request: SettlementRequest, user: dict
 # ═══ AUDIT LOGS ═══
 
 @router.get("/audit-logs")
-async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[str] = None, user_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50, user: dict = Depends(require_permission("audit_view"))):
+async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[str] = None, user_id: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = Query(1, ge=1), limit: int = Query(50, ge=0, le=500), user: dict = Depends(require_permission("audit_view"))):
     query = {"company_id": user["company_id"]}
     if entity_type: query["entity_type"] = entity_type
     if entity_id: query["entity_id"] = entity_id
@@ -109,7 +109,8 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
     if to_date: query.setdefault("created_at", {})["$lte"] = to_date
     skip = (page - 1) * limit
     total = await db.audit_logs.count_documents(query)
-    logs = await db.audit_logs.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
+    # limit=0 asks only for the total and the entity types (filter dropdown), never for every row.
+    logs = await db.audit_logs.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit) if limit else []
     # Bulk prefetch user data
     _log_uids = {log.get("user_id") for log in logs if log.get("user_id")}
     _log_um = {u["id"]: u for u in await db.users.find({"id": {"$in": list(_log_uids)}}, {"_id": 0, "id": 1, "name": 1, "phone": 1}).to_list(500)} if _log_uids else {}
@@ -124,4 +125,4 @@ async def get_audit_logs(entity_type: Optional[str] = None, entity_id: Optional[
     # FIX D043: Include distinct entity_types for dynamic frontend dropdowns
     entity_types = await db.audit_logs.distinct("entity_type", {"company_id": user["company_id"]})
     entity_types = sorted([t for t in entity_types if t])
-    return {"logs": logs, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit, "entity_types": entity_types}
+    return {"logs": logs, "total": total, "page": page, "limit": limit, "pages": (total + limit - 1) // limit if limit else 0, "entity_types": entity_types}

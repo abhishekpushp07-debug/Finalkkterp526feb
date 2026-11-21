@@ -16,6 +16,7 @@ import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import { usePartyIdentity, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 import { useEntryCategories } from '../components/masters/EntryOrder';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 const ExpenseFormPage = () => {
   const { id } = useParams();
@@ -25,6 +26,7 @@ const ExpenseFormPage = () => {
   const { hasPermission } = useAuth();
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(isEdit);
+  const photos = useFormPhotos();
   const [banks, setBanks] = useState([]);
   const [savedCategory, setSavedCategory] = useState('');
   const draftKey = `expense:${id || 'new'}`;
@@ -77,7 +79,7 @@ const ExpenseFormPage = () => {
     try {
       const { party_name, ...payload } = { ...formData, party_id: formData.party_id || null };
       if (isEdit) { await expenseAPI.updateExpense(id, payload); toast.success('Expense updated!'); }
-      else { await expenseAPI.createExpense(payload); toast.success('Expense created!'); }
+      else { const res = await expenseAPI.createExpense(payload); toast.success('Expense created!'); await photos.saveTo('expenses', res.data?.expense?.id); }
       navigate('/expenses');
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed to save'); }
     finally { setLoading(false); }
@@ -147,6 +149,7 @@ const ExpenseFormPage = () => {
         </div>
 
         <div className="glass-card p-6"><Label>Remarks</Label><Textarea value={formData.remarks} onChange={(e) => setFormData({ ...formData, remarks: e.target.value })} placeholder="Notes..." rows={3} className="mt-2" data-testid="expense-remarks" /></div>
+        {!isEdit && <FormPhotos photos={photos} siteId={formData.site_id} />}
         </>}
 
         <div className="flex items-center justify-end gap-4">

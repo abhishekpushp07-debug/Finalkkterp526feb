@@ -4,15 +4,30 @@ NO BOQ. Stage-month overlap allowed. Unlimited materials per stage.
 6 material columns: Planned Qty/Amt, Target Qty/Amt, Executed Qty/Amt + Variance.
 Inventory matching (READ-ONLY from ERP).
 """
-from fastapi import APIRouter, HTTPException, Depends, Query
+from fastapi import APIRouter, HTTPException, Depends, Query, Request
 from pydantic import BaseModel, Field
 from typing import Optional, List
 from datetime import datetime, timezone
 import uuid as uuid_mod
 
 from deps import db, get_current_user, create_audit_log
+from transaction_queries import assert_site_access, site_scope
 
-router = APIRouter(prefix="/api/work-programme", tags=["Work Programme"])
+
+async def _wp_site_guard(request: Request, user: dict = Depends(get_current_user)):
+    """Step 13 audit: a site user reaches only the work programme of his own sites (site or stage in path/query)."""
+    for site_id in (request.path_params.get("site_id"), request.query_params.get("site_id")):
+        if site_id:
+            assert_site_access(user, site_id)
+    stage_id = request.path_params.get("stage_id") or request.query_params.get("stage_id")
+    if stage_id:
+        stage = await db.wp_stage.find_one({"id": stage_id, "company_id": user["company_id"]}, {"_id": 0, "site_id": 1})
+        if not stage:
+            raise HTTPException(404, "Stage not found")
+        assert_site_access(user, stage["site_id"])
+
+router = APIRouter(prefix="/api/work-programme", tags=["Work Programme"], dependencies=[Depends(_wp_site_guard)])
+
 
 
 def _now():
@@ -110,6 +125,9 @@ async def site_stages_dropdown(site_id: str, user: dict = Depends(get_current_us
     cid = user["company_id"]
     from transaction_queries import assert_site_access
     assert_site_access(user, site_id)
+    # Step 13 audit: never create a stage row for a site of another company or a site that does not exist.
+    if not await db.sites.find_one({"id": site_id, "company_id": cid}, {"_id": 1}):
+        raise HTTPException(404, "Site not found")
     # Ensure Unstaged exists
     await ensure_unstaged(cid, site_id, user["id"])
     stages = await db.wp_stage.find(
@@ -173,6 +191,7 @@ async def get_site_config(site_id: str, user: dict = Depends(get_current_user)):
 @router.put("/site-config")
 async def save_site_config(req: SiteConfigSave, user: dict = Depends(get_current_user)):
     cid = user["company_id"]
+    assert_site_access(user, req.site_id)
     site = await db.sites.find_one({"id": req.site_id, "company_id": cid}, {"_id": 0})
     if not site:
         raise HTTPException(404, "Site not found")
@@ -803,7 +822,7 @@ async def get_alerts(site_id: str, user: dict = Depends(get_current_user)):
 @router.get("/approvals")
 async def list_approvals(status: str = "pending", user: dict = Depends(get_current_user)):
     cid = user["company_id"]
-    approvals = await db.wp_approvals.find({"company_id": cid, "status": status}, {"_id": 0}).to_list(100)
+    approvals = await db.wp_approvals.find({"company_id": cid, "status": status, **site_scope(user)}, {"_id": 0}).to_list(100)
     return {"approvals": approvals, "total": len(approvals)}
 
 

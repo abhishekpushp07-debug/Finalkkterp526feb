@@ -17,6 +17,9 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -36,6 +39,7 @@ const P2DealDetailPage = () => {
   const [banks, setBanks] = useState([]);
   const [saving, setSaving] = useState(false);
   const save = useFinancialSave();
+  const receiptPhotos = useFormPhotos();
 
   const load = async () => {
     setLoading(true);
@@ -61,7 +65,7 @@ const P2DealDetailPage = () => {
     if (receiptForm.mode === 'cash' && !receiptForm.cash_wallet_id) { toast.error('Select the actual receiving cash custody'); return; }
     setSaving(true);
     try {
-      await save('/api/p2/receipts', {
+      const saved = await save('/api/p2/receipts', {
         p2_deal_id: dealId,
         receipt_date: receiptForm.receipt_date,
         amount_received: parseFloat(receiptForm.amount_received),
@@ -72,6 +76,7 @@ const P2DealDetailPage = () => {
         remarks: receiptForm.remarks,
       });
       toast.success('Receipt recorded');
+      await receiptPhotos.saveTo('p2_receipts', saved?.data?.receipt?.id);
       setShowReceipt(false);
       setReceiptForm({ receipt_date: new Date().toISOString().slice(0, 10), amount_received: '', mode: 'bank', bank_account_id: '', cash_wallet_id: '', reference_no: '', remarks: '' });
       load();
@@ -153,9 +158,12 @@ const P2DealDetailPage = () => {
             { key: 'mode', label: 'Mode', priority: 2 },
             { key: 'receiving_account_name', label: 'Received into', priority: 1, render: r => <span data-testid={`p2-receipt-custody-${r.id}`} className="break-words">{r.receiving_account_name || r.cash_custody_name || 'Historical custody unresolved'}{r.receiving_account_last4 ? ` · ${r.receiving_account_last4}` : ''}</span> },
             { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-all">{r.reference_no || '-'}</span> },
+            { key: 'photos', label: 'Photos', priority: 1, render: r => <AttachmentHeartBadge entityType="p2_receipts" entityId={r.id} count={r.attachments?.length || 0} title="P2 receipt photos" /> },
           ]} />
         )}
       </div>
+
+      <div className="mt-6"><EntryDocuments module="p2_deals" entityId={deal.id} title="Deal photos & documents" /></div>
 
       {/* Add Receipt Modal — ReportModal wrapper only, form unchanged */}
       <ReportModal
@@ -186,6 +194,7 @@ const P2DealDetailPage = () => {
               {receiptForm.mode !== 'cash' && <P2BankField banks={banks} value={receiptForm.bank_account_id} onBankChange={value => setReceiptForm(f => ({ ...f, bank_account_id: value }))} />}
               {receiptForm.mode === 'cash' && <P2CashField value={receiptForm.cash_wallet_id} disabled={saving} onChange={value => setReceiptForm(f => ({ ...f, cash_wallet_id: value }))} />}
               <div><label className="text-xs text-slate-500 block mb-1">Remarks</label><Input value={receiptForm.remarks} onChange={e => setReceiptForm(f => ({ ...f, remarks: e.target.value }))} data-testid="p2-receipt-remarks" /></div>
+              <FormPhotos photos={receiptPhotos} siteId={deal.office_site_id} />
               <div className="flex justify-end gap-3 pt-2">
                 <Button type="button" variant="outline" disabled={saving} onClick={() => setShowReceipt(false)} data-testid="p2-receipt-dismiss">Cancel</Button>
                 <Button type="submit" disabled={saving} className="bg-emerald-600 hover:bg-emerald-700" data-testid="submit-receipt-btn">{saving ? 'Saving…' : 'Record Receipt'}</Button>

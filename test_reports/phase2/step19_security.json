@@ -1,0 +1,361 @@
+{
+ "passed": 57,
+ "total": 59,
+ "rows": [
+  {
+   "area": "session",
+   "probe": "no token /api/auth/me",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "no token /api/bills",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "no token /api/payments",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "no token /api/reports/site-profit",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "no token /api/documents/status",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "no token /api/admin/backups",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "tampered signature",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "forged company claim",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "alg=none token",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "forged CEO claim",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "session",
+   "probe": "company token on CEO route",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU bills",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU bills photos",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU payments",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU payments photos",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU challans",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU challans photos",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU expenses",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU expenses photos",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU govt_receipts",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU govt_receipts photos",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU p2_deals",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU p2_deals photos",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU parties",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO owner -> FU sites",
+   "pass": false,
+   "info": "405"
+  },
+  {
+   "area": "isolation",
+   "probe": "JO bill list has no FU rows",
+   "pass": true,
+   "info": "0"
+  },
+  {
+   "area": "isolation",
+   "probe": "file path other company",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "isolation",
+   "probe": "file path traversal",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/bills",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/payments",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/reports/site-profit",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/employee-tracking/summary",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/access-control/users",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/admin/backups",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/users",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "no-access GET /api/admin/backups/live/excel",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST access-control/roles",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user PUT access-control/users/db7d6974-9a0d-41b8-",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user PUT users/db7d6974-9a0d-41b8-aa99-6fad071fb9",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST users/approve",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST admin/company-reset",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST admin/factory-reset",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST admin/backups/run",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST admin/jobs/create",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "low user POST admin/summary-rebuild",
+   "pass": true,
+   "info": "403"
+  },
+  {
+   "area": "roles",
+   "probe": "self-escalation blocked (still not owner)",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "input",
+   "probe": "NoSQL operator in login",
+   "pass": true,
+   "info": "422"
+  },
+  {
+   "area": "input",
+   "probe": "huge page size clamped",
+   "pass": true,
+   "info": "200"
+  },
+  {
+   "area": "input",
+   "probe": "regex-breaking search",
+   "pass": true,
+   "info": "200"
+  },
+  {
+   "area": "headers",
+   "probe": "CORS does not trust random origin",
+   "pass": false,
+   "info": "https://evil.example"
+  },
+  {
+   "area": "headers",
+   "probe": "nosniff on API",
+   "pass": true,
+   "info": "nosniff"
+  },
+  {
+   "area": "secrets",
+   "probe": "me response has no secret fields",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "secrets",
+   "probe": "/.env not served",
+   "pass": true,
+   "info": "200"
+  },
+  {
+   "area": "secrets",
+   "probe": "/backend/.env not served",
+   "pass": true,
+   "info": "200"
+  },
+  {
+   "area": "secrets",
+   "probe": "/api/.env not served",
+   "pass": true,
+   "info": "404"
+  },
+  {
+   "area": "secrets",
+   "probe": "/static/js/../../.env not served",
+   "pass": true,
+   "info": "200"
+  },
+  {
+   "area": "secrets",
+   "probe": "no .env tracked in git",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "secrets",
+   "probe": "no secret value in frontend bundle/src",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "area": "login",
+   "probe": "brute force hits 429",
+   "pass": true,
+   "info": "[401, 401, 401, 401, 401, 429, 429, 429, 429, 429, 429, 429, 429, 429]"
+  }
+ ],
+ "at": "2026-11-21 10:24"
+}

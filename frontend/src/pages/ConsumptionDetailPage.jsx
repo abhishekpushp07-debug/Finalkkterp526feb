@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 
 export default function ConsumptionDetailPage() {
   const { id } = useParams();
@@ -52,5 +53,6 @@ export default function ConsumptionDetailPage() {
       </>}
     </form>
     {data.recent_returns.length > 0 && <section className="space-y-3" data-testid="consumption-return-history"><h2 className="text-lg font-semibold">Recent returns</h2>{data.recent_returns.map(row => <div key={row.id} data-testid={`consumption-return-${row.id}`} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-2 text-sm"><span>{formatDate(row.txn_date)} · {row.txn_no}</span><span>{formatCurrency(row.total_amount)}</span><p className="w-full break-words text-xs text-slate-500">{row.remarks}</p></div>)}</section>}
+    <EntryDocuments module="stock_transactions" entityId={txn.id} title="Issue photos & documents" />
   </div>;
 }

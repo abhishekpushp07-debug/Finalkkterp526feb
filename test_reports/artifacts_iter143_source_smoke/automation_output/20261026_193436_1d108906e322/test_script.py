@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(1800)
 
-        await page.goto('https://party-category-link--3hslts4i.preview.emergentagent.com/reports/loan-interest', wait_until='domcontentloaded')
+        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/loan-interest', wait_until='domcontentloaded')
         await page.wait_for_timeout(1800)
 
         if await page.locator('[data-testid="page-access-denied"]').count() > 0:

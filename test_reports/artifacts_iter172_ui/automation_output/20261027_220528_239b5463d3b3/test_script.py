@@ -17,7 +17,7 @@ async def run_test(page, output_dir, page_url):
         print("Step 2: Login submitted")
 
         # ---- Expense reports ----
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
         await page.wait_for_timeout(1500)
         await page.wait_for_selector('[data-testid="expense-reports-home"]', timeout=15000)
         print("Step 3: Expense reports home loaded")
@@ -60,7 +60,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path="/app/test_reports/artifacts_iter172_ui/automation_output/20261027_220528_239b5463d3b3/expense_desktop_1920x800.jpeg", type="jpeg", quality=40, full_page=False)
 
         # ---- Salary reports ----
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
         await page.wait_for_timeout(1500)
         await page.wait_for_selector('[data-testid="salary-reports-home"]', timeout=15000)
         print("Step 8: Salary reports home loaded")
@@ -107,7 +107,7 @@ async def run_test(page, output_dir, page_url):
 
         # ---- Mobile overflow check ----
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/expenses", wait_until="domcontentloaded")
         await page.wait_for_timeout(1500)
         await page.click('[data-testid="expense-report-card-1"]', force=True)
         await page.wait_for_timeout(1500)
@@ -121,7 +121,7 @@ async def run_test(page, output_dir, page_url):
         print(f"Step 14: Mobile expense overflow check={mobile_overflow_1}")
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto("https://party-category-link--3hslts4i.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
+        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/salary/reports", wait_until="domcontentloaded")
         await page.wait_for_timeout(1500)
         await page.click('[data-testid="salary-report-7"]', force=True)
         await page.wait_for_selector('[data-testid="salary-report-date-from"]', timeout=15000)

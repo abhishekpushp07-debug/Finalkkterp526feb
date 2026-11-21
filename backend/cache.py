@@ -38,6 +38,12 @@ def _versioned(key: str) -> Optional[str]:
     return f"{key}|db-rev:{ctx['company_id']}:{ctx['read_revision']}"
 
 
+def _shared():
+    """Redis second level (only when REDIS_URL is set). Keys carry the DB revision, so it can never serve stale data."""
+    from shared_state import shared_cache
+    return shared_cache()
+
+
 class InMemoryTTLCache:
     """Thread-safe in-memory cache with TTL support."""
     
@@ -61,6 +67,16 @@ class InMemoryTTLCache:
                 return json.loads(val)
             else:
                 del self._store[key]
+        shared = _shared()
+        if shared:
+            try:
+                raw = await shared.cache_get(key)
+            except Exception:
+                raw = None
+            if raw:
+                self._hits += 1
+                self._store[key] = (raw.decode() if isinstance(raw, bytes) else raw, time.time() + 30)
+                return json.loads(raw)
         self._misses += 1
         return None
     
@@ -79,6 +95,12 @@ class InMemoryTTLCache:
                 oldest_key = min(self._store, key=lambda k: self._store[k][1])
                 del self._store[oldest_key]
         self._store[key] = (json.dumps(value, default=str), time.time() + ttl)
+        shared = _shared()
+        if shared:
+            try:
+                await shared.cache_set(key, self._store[key][0], ttl)
+            except Exception:
+                logger.warning("CACHE|shared set failed; local copy kept")
     
     async def delete(self, key: str):
         versioned = _versioned(key)

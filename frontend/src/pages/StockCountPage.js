@@ -14,6 +14,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -158,6 +159,7 @@ const StockCountPage = () => {
           <div className="bg-white border rounded-lg p-3"><p className="text-xs text-slate-500">Variance Value</p><p className={`text-lg font-bold ${s.total_variance_value < 0 ? 'text-red-600' : s.total_variance_value > 0 ? 'text-green-600' : ''}`}>{formatCurrency(s.total_variance_value)}</p></div>
           <div className="bg-white border rounded-lg p-3"><p className="text-xs text-slate-500">Remarks</p><p className="text-sm text-slate-700">{s.remarks || '-'}</p></div>
         </div>
+        <EntryDocuments module="stock_counts" entityId={s.id} title="Count sheet photos" />
 
         <div className="bg-white border rounded-lg overflow-hidden">
           <table className="w-full text-sm" data-testid="count-items-table">

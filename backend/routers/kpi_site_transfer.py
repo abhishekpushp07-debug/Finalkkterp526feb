@@ -49,7 +49,10 @@ async def _fetch_accounting(cid, entry_type=None, site_id=None, date_from=None, 
 async def filter_options(user: dict = Depends(get_current_user)):
     """Get all available filter options for dropdowns."""
     cid = user["company_id"]
-    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(500)
+    from transaction_queries import site_scope
+    allowed = site_scope(user).get("site_id", {}).get("$in")
+    sites = await db.sites.find({"company_id": cid, **({"id": {"$in": allowed}} if allowed is not None else {})},
+                                {"_id": 0, "id": 1, "name": 1}).to_list(500)
     items = await db.items.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
     return {
         "sites": [{"value": s["id"], "label": s["name"]} for s in sites],

@@ -1,6 +1,7 @@
 """Auth, Users, Designations, Permissions router"""
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
+from pymongo.errors import DuplicateKeyError
 from typing import List, Optional
 from datetime import datetime, timezone
 from collections import defaultdict
@@ -44,25 +45,15 @@ def _validate_company_code(code):
         return raw
     return ""
 
-# ── Rate Limiter (in-memory, per-IP) ──
-_rate_limit_store = defaultdict(list)  # ip -> [timestamps]
+# ── Rate Limiter (shared by every server copy; real client IP, not the spoofable left end of X-Forwarded-For) ──
 RATE_LIMIT_WINDOW = 60  # seconds
 RATE_LIMIT_MAX = 10  # max attempts per window
 LOCKOUT_DURATION = 300  # 5 min lockout after exceeding limit
-_lockout_store = {}  # ip -> lockout_until_timestamp
 
-def _check_rate_limit(ip: str):
-    now = time.time()
-    # Check lockout
-    if ip in _lockout_store and _lockout_store[ip] > now:
-        remaining = int(_lockout_store[ip] - now)
-        raise HTTPException(status_code=429, detail=f"Too many attempts. Try again in {remaining}s")
-    # Clean old entries
-    _rate_limit_store[ip] = [t for t in _rate_limit_store[ip] if now - t < RATE_LIMIT_WINDOW]
-    if len(_rate_limit_store[ip]) >= RATE_LIMIT_MAX:
-        _lockout_store[ip] = now + LOCKOUT_DURATION
-        raise HTTPException(status_code=429, detail=f"Rate limit exceeded. Locked for {LOCKOUT_DURATION}s")
-    _rate_limit_store[ip].append(now)
+
+async def _check_rate_limit(req: Request):
+    from shared_state import client_ip, hit_limit
+    await hit_limit(f"auth-ip:{client_ip(req)}", RATE_LIMIT_MAX, RATE_LIMIT_WINDOW, LOCKOUT_DURATION)
 
 # ── Request Models ──
 
@@ -98,8 +89,7 @@ class DesignationRequest(BaseModel):
 @router.post("/auth/signup/company")
 async def signup_company(request: CompanySignupRequest, req: Request):
     # Rate limit signup to prevent abuse
-    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown").split(",")[0].strip()
-    _check_rate_limit(client_ip)
+    await _check_rate_limit(req)
     # Build 6-char company code: 2 letters from name + 4 digits from owner
     code = _build_company_code(request.company_name, request.owner_digits_4)
     if not code or not _validate_company_code(code):
@@ -115,7 +105,10 @@ async def signup_company(request: CompanySignupRequest, req: Request):
         "phone": request.phone, "created_at": datetime.now(timezone.utc).isoformat(),
         "updated_at": datetime.now(timezone.utc).isoformat()
     }
-    await db.companies.insert_one(company)
+    try:
+        await db.companies.insert_one(company)
+    except DuplicateKeyError:
+        raise HTTPException(status_code=400, detail=f"Company code {code} is already taken. Please choose different digits.") from None
     for perm in DEFAULT_PERMISSIONS:
         await db.permissions.insert_one({"id": str(uuid.uuid4()), "company_id": company["id"], **perm})
     for desig in DEFAULT_DESIGNATIONS:
@@ -161,8 +154,7 @@ async def signup_company(request: CompanySignupRequest, req: Request):
 @router.post("/auth/signup/employee")
 async def signup_employee(request: EmployeeSignupRequest, req: Request):
     # Rate limit signup to prevent abuse
-    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown").split(",")[0].strip()
-    _check_rate_limit(client_ip)
+    await _check_rate_limit(req)
     normalized = _validate_company_code(request.company_code)
     if not normalized:
         raise HTTPException(status_code=400, detail="Invalid company code. Must be 6 characters like KK5524")
@@ -178,7 +170,10 @@ async def signup_employee(request: EmployeeSignupRequest, req: Request):
         "designation_id": None, "assigned_site_ids": [], "status": "pending", "is_owner": False, "rbac_version": 2, "access_revision": 0,
         "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()
     }
-    await db.users.insert_one(user)
+    try:
+        await db.users.insert_one(user)
+    except DuplicateKeyError:
+        raise HTTPException(status_code=400, detail="Phone number already registered in this company") from None
     return {"message": "Registration successful. Please wait for admin approval.", "user_id": user["id"], "status": "pending"}
 
 
@@ -209,8 +204,7 @@ async def login(request: LoginRequest, req: Request):
     # ══════════════════════════════════════════════════════════════════════
 
     # Rate limit check (proxy-aware IP detection)
-    client_ip = req.headers.get("x-forwarded-for", req.client.host if req.client else "unknown").split(",")[0].strip()
-    _check_rate_limit(client_ip)
+    await _check_rate_limit(req)
 
     # Normalize company code (6-char: AA0000). CEO fast-lane uses raw code above.
     login_code = _validate_company_code(request.company_code) or request.company_code.strip()

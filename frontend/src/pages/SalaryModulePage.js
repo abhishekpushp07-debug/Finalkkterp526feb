@@ -29,6 +29,8 @@ const formatCurrency = value => formatLedgerMoney(value ?? 0);
 import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
+import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -334,6 +336,7 @@ const SalarySlipsPage = () => {
   const [payDialog, setPayDialog] = useState({ open: false, slip: null });
   const [payForm, setPayForm] = useState({ amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', bank_account_id: '', remarks: '' });
   const [paying, setPaying] = useState(false);
+  const photos = useFormPhotos();
 
   const loadSlips = useCallback(() => {
     setLoading(true);
@@ -353,6 +356,7 @@ const SalarySlipsPage = () => {
     try {
       const r = await api.post('/api/salary-v2/payments', { slip_id: payDialog.slip.id, ...payForm, bank_account_id: payForm.payment_mode === 'cash' ? null : payForm.bank_account_id });
       toast.success(`Payment recorded. Balance: ${formatCurrency(r.data.new_balance)}`);
+      await photos.saveTo('salary_payments', r.data?.payment?.id);
       setPayDialog({ open: false, slip: null });
       loadSlips();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
@@ -433,6 +437,7 @@ const SalarySlipsPage = () => {
             <SalaryBankField mode={payForm.payment_mode} value={payForm.bank_account_id} onChange={v => setPayForm(f => ({ ...f, bank_account_id: v }))} testId="slip-payment-bank" />
             {payForm.payment_mode === 'cash' && <FactoryCashHint amount={payForm.amount} testId="slip-payment-factory-cash" />}
             <div><label className="text-xs text-slate-500">Remarks</label><Input data-testid="slip-payment-remarks" value={payForm.remarks} onChange={e => setPayForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
+            <FormPhotos photos={photos} />
           </div>
           <DialogFooter>
             <Button data-testid="slip-payment-cancel" variant="outline" onClick={() => setPayDialog({ open: false, slip: null })}>Cancel</Button>
@@ -706,6 +711,7 @@ const PayoutAction = ({ payment, onReverse, prefix = '' }) => {
 
 const SalaryPaymentsPage = () => {
   const navigate = useNavigate();
+  const photos = useFormPhotos();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -748,7 +754,7 @@ const SalaryPaymentsPage = () => {
     }
     setSaving(true);
     try {
-      await api.post('/api/salary-v2/payments', {
+      const r = await api.post('/api/salary-v2/payments', {
         staff_id: formData.staff_id,
         slip_id: formData.slip_id || null,
         amount: parseFloat(formData.amount),
@@ -758,6 +764,7 @@ const SalaryPaymentsPage = () => {
         bank_account_id: formData.payment_mode === 'cash' ? null : formData.bank_account_id,
       });
       toast.success('Payment recorded successfully');
+      await photos.saveTo('salary_payments', r.data?.payment?.id);
       setShowForm(false);
       setFormData({ staff_id: '', slip_id: '', amount: '', payment_mode: 'bank', payment_date: new Date().toISOString().slice(0, 10), reference: '', bank_account_id: '' });
       loadPayments();
@@ -835,6 +842,7 @@ const SalaryPaymentsPage = () => {
               <label className="text-xs font-medium text-slate-700 block mb-1">Reference / Notes</label>
               <Input data-testid="native-salary-reference" placeholder="e.g. Bank ref #, cheque no" value={formData.reference} onChange={e => setFormData(p => ({ ...p, reference: e.target.value }))} />
             </div>
+            <FormPhotos photos={photos} />
             <DialogFooter>
               <Button data-testid="native-salary-cancel" type="button" variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
               <Button data-testid="native-salary-save" type="submit" className="bg-purple-600 hover:bg-purple-700" disabled={saving}>
@@ -848,9 +856,9 @@ const SalaryPaymentsPage = () => {
       {reversing && <SalaryPayoutReverseDialog api={api} payment={reversing} onClose={() => setReversing(null)} onDone={() => { setReversing(null); loadPayments(); }} />}
       {loading ? <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin" /></div> : (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
-          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold"><span data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</span> <span className="text-xs font-normal">{p.payment_mode}</span></p><PayoutAction payment={p} onReverse={setReversing} prefix="mobile-" /></article>)}</div>
+          <div className="md:hidden divide-y" data-testid="mobile-salary-payments">{payments.map(p => <article key={p.id} data-testid={`mobile-salary-payment-${p.id}`} className="p-4 space-y-2 min-w-0"><h2 className="font-semibold break-words">{p.staff_name}</h2><p className="text-xs text-slate-500 break-words">{p.pay_no} · {p.month} · {p.payment_date}</p><p className="font-semibold"><span data-testid={`mobile-salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</span> <span className="text-xs font-normal">{p.payment_mode}</span></p><div className="flex items-center gap-2"><AttachmentHeartBadge entityType="salary_payments" entityId={p.id} count={p.attachments?.length || 0} title={`Salary payment ${p.pay_no} photos`} /><PayoutAction payment={p} onReverse={setReversing} prefix="mobile-" /></div></article>)}</div>
           <table className="hidden md:table w-full text-sm">
-            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th><th className="p-3">Correction</th></tr></thead>
+            <thead className="bg-slate-800 text-white text-xs"><tr><th className="p-3 text-left">Pay No</th><th className="p-3">Staff</th><th className="p-3">Month</th><th className="p-3 text-right">Amount</th><th className="p-3">Mode</th><th className="p-3">Date</th><th className="p-3">Photos</th><th className="p-3">Correction</th></tr></thead>
             <tbody>
               {payments.map(p => (
                 <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50">
@@ -860,10 +868,11 @@ const SalaryPaymentsPage = () => {
                   <td className="p-3 text-right font-bold" data-testid={`salary-payment-amount-${p.id}`}>{formatLedgerMoney(p.amount)}</td>
                   <td className="p-3 text-center text-xs"><span className="px-2 py-0.5 rounded-full bg-slate-100">{p.payment_mode}</span></td>
                   <td className="p-3 text-xs">{p.payment_date}</td>
+                  <td className="p-3 text-xs"><AttachmentHeartBadge entityType="salary_payments" entityId={p.id} count={p.attachments?.length || 0} title={`Salary payment ${p.pay_no} photos`} /></td>
                   <td className="p-3 text-xs"><PayoutAction payment={p} onReverse={setReversing} /></td>
                 </tr>
               ))}
-              {payments.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}
+              {payments.length === 0 && <tr><td colSpan={8} className="p-8 text-center text-slate-400">No payments yet. Click "New Payment" to add one.</td></tr>}
             </tbody>
           </table>
         </div>

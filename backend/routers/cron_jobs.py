@@ -26,12 +26,33 @@ async def accept(request, authorization, webhook_id):
     return webhook_id or body.get("run_id") or body.get("schedule_id")
 
 
-def start(job, run_id, name):
+CRON_JOBS = {"BACKUP": "nightly-backup", "STATEMENTS": "lender-statements", "EMPLOYEE_DAILY": "employee-daily-report"}
+
+
+async def start(job, run_id, name):
+    """Step 17 audit: one run per firing on ANY server copy (claim row in Mongo), and every outcome is
+    recorded in cron_runs so a failed or missing night shows up in the CEO alerts."""
+    from datetime import datetime, timedelta, timezone
+    from pymongo.errors import DuplicateKeyError
+    from deps import raw_db
+    day = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+    claim = f"{name}:{run_id}:{day}"
+    now = lambda: datetime.now(timezone.utc).isoformat()
+    try:
+        await raw_db.cron_runs.insert_one({"_id": claim, "job": CRON_JOBS.get(name, name), "run_id": run_id, "day": day,
+                                           "status": "running", "started_at": now()})
+    except DuplicateKeyError:
+        logger.info("CRON_%s_DUPLICATE run=%s (already claimed)", name, run_id)
+        return
+
     async def run():
         try:
             await job(run_id)
-        except Exception:
+            await raw_db.cron_runs.update_one({"_id": claim}, {"$set": {"status": "succeeded", "finished_at": now()}})
+        except Exception as exc:
             logger.exception("CRON_%s_FAILED run=%s", name, run_id)
+            await raw_db.cron_runs.update_one({"_id": claim}, {"$set": {"status": "failed", "finished_at": now(),
+                                                                         "error": f"{type(exc).__name__}: {str(exc)[:300]}"}})
     task = asyncio.create_task(run())
     _running.add(task)
     task.add_done_callback(_running.discard)
@@ -42,7 +63,7 @@ async def daily_backup(request: Request, authorization: str | None = Header(None
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     run_id = await accept(request, authorization, x_webhook_id)
     from backup_service import ist_day, run_daily
-    start(run_daily, run_id or f"backup:{ist_day()}", "BACKUP")
+    await start(run_daily, run_id or f"backup:{ist_day()}", "BACKUP")
     return {"accepted": True}
 
 
@@ -52,7 +73,7 @@ async def lender_statements(request: Request, authorization: str | None = Header
     run_id = await accept(request, authorization, x_webhook_id)
     from routers.lender_statements import run_monthly
     from lender_statements import previous_month
-    start(run_monthly, run_id or f"statements:{previous_month()}", "STATEMENTS")
+    await start(run_monthly, run_id or f"statements:{previous_month()}", "STATEMENTS")
     return {"accepted": True}
 
 
@@ -61,5 +82,5 @@ async def employee_daily_report(request: Request, authorization: str | None = He
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     run_id = await accept(request, authorization, x_webhook_id)
     from routers.employee_tracking import run_daily_reports
-    start(run_daily_reports, run_id or "employee-daily", "EMPLOYEE_DAILY")
+    await start(run_daily_reports, run_id or "employee-daily", "EMPLOYEE_DAILY")
     return {"accepted": True}

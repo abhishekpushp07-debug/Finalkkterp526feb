@@ -31,7 +31,9 @@ async def get_item_rates(
 
     # Build bill-level match
     bill_match: dict = {"company_id": company_id}
-    if site_id:     bill_match["site_id"]  = site_id
+    # Step 13 audit: a site user sees rates only from his own sites' bills.
+    from transaction_queries import site_scope
+    bill_match.update(site_scope(user, site_id))
     if supplier_id: bill_match["party_id"] = supplier_id
     if from_date:   bill_match.setdefault("bill_date", {})["$gte"] = from_date
     if to_date:     bill_match.setdefault("bill_date", {})["$lte"] = to_date

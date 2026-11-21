@@ -7,6 +7,7 @@ import { siteTransferAPI, formatCurrency, formatDate } from '../services/api';
 import api from '../services/managedAxios';
 import { Button } from '../components/ui/button';
 import { TransferMovementDialog } from '../components/TransferMovementDialog';
+import { EntryDocuments } from '../components/documents/EntryDocuments';
 
 export default function SiteTransferDetailPage() {
   const { id } = useParams();
@@ -78,5 +79,6 @@ export default function SiteTransferDetailPage() {
     {[...(transfer.receipts || []), ...(transfer.returns || [])].length > 0 && <section className="space-y-3" data-testid="transfer-movement-history"><h2 className="text-lg font-semibold">Movement history</h2>
       {[...(transfer.receipts || []).map(x => ({ ...x, kind: 'Receipt' })), ...(transfer.returns || []).map(x => ({ ...x, kind: 'Source return' }))].sort((a, b) => a.date.localeCompare(b.date)).map(row => <div key={row.id} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-2 text-sm" data-testid={`transfer-movement-${row.id}`}><span>{formatDate(row.date)} · {row.kind}</span><span>{formatCurrency(row.amount)}</span>{row.reason && <p className="w-full break-words text-xs text-slate-500">{row.reason}</p>}</div>)}
     </section>}
+    <EntryDocuments module="site_transfers_v2" entityId={transfer.id} title="Transfer photos & documents" />
   </div>;
 }
