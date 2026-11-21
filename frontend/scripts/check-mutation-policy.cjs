@@ -6,6 +6,7 @@ const byFile={};
 for(const [key,r] of Object.entries(manifest)) if(['local','navigate'].includes(r.action)) (byFile[r.file]??=[]).push({key,...r});
 function walk(n,fn){if(!n||typeof n!=='object')return;fn(n);for(const [k,v]of Object.entries(n)){if(['loc','comments','tokens'].includes(k))continue;if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&typeof v==='object')walk(v,fn);}}
 for(const [file,controls]of Object.entries(byFile)){
+ if(!fs.existsSync(path.join(root,file))){console.error('stale manifest entries (file deleted): '+file);continue;}
  const src=fs.readFileSync(path.join(root,file),'utf8');
  const ast=parser.parse(src,{sourceType:'module',plugins:['jsx','typescript']});
  const functions={};

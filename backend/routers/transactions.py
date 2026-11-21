@@ -1050,8 +1050,11 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
 
 @router.get("/checking/{module}/{entry_id}/detail")
 async def checking_entry_detail(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
-    """Full saved detail of a Step-4 entry type, for the checker's window."""
+    """Full saved detail of an entry for the checker's window: a checker reads what he checks, under the checking right and his site limit."""
     import checking_types
+    classic = {"challans": get_challan, "bills": get_bill, "payments": get_payment, "expenses": get_expense, "govt_receipts": get_govt_receipt}
+    if module in classic:
+        return await classic[module](entry_id, user)
     if module not in checking_types.TYPES:
         raise HTTPException(status_code=400, detail="Invalid module")
     return await checking_types.detail(user, module, entry_id)

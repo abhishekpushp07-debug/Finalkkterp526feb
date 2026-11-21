@@ -171,9 +171,9 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
         .catch(() => { if (mounted) setDetail({}); })
         .finally(() => { if (mounted) setLoadingDetail(false); });
     } else if (mod) {
-      api.get(`/api/${mod}/${entry.id}`)
+      api.get(`/api/checking/${entry._module}/${entry.id}/detail`)
         .then(r => { if (mounted) setDetail(r.data?.[detailKey[entry._module]] || r.data?.bill || r.data?.challan || r.data?.payment || r.data?.expense || r.data?.receipt || r.data || {}); })
-        .catch(() => { if (mounted) setDetail({}); })
+        .catch(() => { if (mounted) { setDetail({}); toast.error('Entry ki detail load nahi hui. Band karke dobara kholo.'); } })
         .finally(() => { if (mounted) setLoadingDetail(false); });
     } else { setLoadingDetail(false); }
 

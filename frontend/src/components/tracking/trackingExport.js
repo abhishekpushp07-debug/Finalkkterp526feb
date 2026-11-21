@@ -4,6 +4,23 @@ import { duration, clock, STATUS, screenName } from './trackingFormat';
 const hours = seconds => Math.round(((seconds || 0) / 3600) * 100) / 100;
 const topScreens = day => day.screens.slice(0, 3).map(s => `${screenName(s.screen)} ${duration(s.seconds)}`).join(', ');
 
+const minutes = seconds => Math.floor((seconds || 0) / 60);
+
+// Roz ki report: Summary = one line per employee; Detail = one line per employee per main section.
+export const exportDaily = (format, rows, label, slug) => exportSummaryDetail(format, {
+  filename: `roz_ki_report_${slug}`, title: 'Roz ki employee report', period: label,
+  note: `${label} · sirf kaam ka samay (3 minute bina kaam = ghadi band) · 7 ghante se kam = laal (Sunday chhod kar)`,
+  summary: {
+    totals: [['Employees', rows.length], ['Laal', rows.filter(e => e.alert).length]],
+    head: ['Employee', 'Designation', 'Total time', 'Total minutes', 'First seen', 'Last seen', 'Checks', '7 ghante se kam'],
+    rows: rows.map(e => [e.name, e.designation || '', duration(e.total), minutes(e.total), clock(e.first_seen), clock(e.last_seen), e.checks, e.alert ? 'Haan' : '']),
+  },
+  detail: {
+    head: ['Employee', 'Section', 'Minutes'],
+    rows: rows.flatMap(e => (e.sections || []).map(s => [e.name, s.section, s.minutes ?? minutes(s.seconds)])),
+  },
+});
+
 // Summary = one line per employee; Detail = one line per employee per day.
 export const exportTracking = (format, employees, from, to, title = 'Employee Tracking') => exportSummaryDetail(format, {
   filename: `employee_tracking_${from}_to_${to}`, title, period: `${from} to ${to}`,

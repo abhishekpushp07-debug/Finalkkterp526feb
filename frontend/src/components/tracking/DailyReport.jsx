@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import axios from '../../services/managedAxios';
 import { ScopedControl } from '../access/ScopedControl';
 import { clock, dayLabel, duration, isoDay, lastWorkingDay, screenName } from './trackingFormat';
+import { ExportButtons } from '../reports/rangeExportKit';
+import { exportDaily } from './trackingExport';
 
 const LOCAL = { action: 'local' };
 const MODES = [['day', 'Din'], ['week', 'Hafta'], ['month', 'Mahina']];
@@ -56,6 +58,7 @@ export const DailyReport = () => {
         </div>
         <ScopedControl as="input" policy={LOCAL} type="date" value={day} max={isoDay(new Date())} onChange={e => e.target.value && setDay(e.target.value)} data-testid="daily-date" className="h-9 rounded-lg border border-slate-300 px-3 text-sm" />
         <p className="text-sm text-slate-600" data-testid="daily-note">{state.note}</p>
+        <div className="ml-auto"><ExportButtons testId="daily-export" disabled={state.loading || !state.rows.length} onExport={format => exportDaily(format, state.rows, state.note, `${mode}_${day}`)} /></div>
       </div>
       {state.error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" data-testid="daily-error">{String(state.error)}</p>}
       {state.loading ? <p className="px-2 text-sm text-slate-500">Load ho raha hai...</p> : !state.rows.length && !state.error ? <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600" data-testid="daily-empty">Is din ke liye koi employee report nahi</p> : (

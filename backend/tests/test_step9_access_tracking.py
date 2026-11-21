@@ -430,3 +430,136 @@ class TestI3Privacy:
         r = requests.post(f"{BASE_URL}/api/cron/employee-daily-report", timeout=60)
         # kind=public but a secret header is still required by the handler per plan
         assert r.status_code in (401, 403), (r.status_code, r.text[:300])
+
+
+# ─── Step 9 fixes: site-limited site list, checker reads what he checks ──────
+class TestStep9Fixes:
+    def _site_a_challan(self, owner):
+        body = owner.get(f"{BASE_URL}/api/challans", params={"site_id": STATE["site_a"]}, timeout=60).json()
+        rows = body.get("challans", [])
+        if not rows:
+            pytest.skip("no challan at S9 Site A")
+        return rows[0]
+
+    def test_site_limited_employee_lists_only_his_sites(self):
+        s = login_session(COMPANY, EMPS[0][1])
+        names = [x["name"] for x in s.get(f"{BASE_URL}/api/sites", timeout=60).json()["sites"]]
+        assert names == ["S9 Site A"], names
+        targets = s.get(f"{BASE_URL}/api/sites", params={"transfer_targets": "true"}, timeout=60).json()["sites"]
+        assert "S9 Site B" in [x["name"] for x in targets]
+        assert all(set(x) <= {"id", "name", "status", "is_office", "project_name"} for x in targets), targets[0]
+
+    def test_checker_reads_entry_detail_through_checking(self, owner):
+        challan = self._site_a_challan(owner)
+        checker = login_session(COMPANY, EMPS[1][1])
+        assert checker.get(f"{BASE_URL}/api/challans/{challan['id']}", timeout=60).status_code == 403
+        r = checker.get(f"{BASE_URL}/api/checking/challans/{challan['id']}/detail", timeout=60)
+        assert r.status_code == 200, r.text[:200]
+        assert r.json()["challan"]["challan_no"] == challan["challan_no"]
+        assert r.json()["challan"].get("company_challan_no") == challan.get("company_challan_no")
+        no_right = login_session(COMPANY, EMPS[0][1])
+        assert no_right.get(f"{BASE_URL}/api/checking/challans/{challan['id']}/detail", timeout=60).status_code == 403
+
+    def test_checker_site_limit_applies_to_detail(self, owner):
+        challan = self._site_a_challan(owner)
+        uid = STATE["checker"]["id"]
+        checker = login_session(COMPANY, EMPS[1][1])
+        assert owner.put(f"{BASE_URL}/api/users/{uid}", json=[STATE["site_b"]], timeout=60).status_code == 200
+        try:
+            r = checker.get(f"{BASE_URL}/api/checking/challans/{challan['id']}/detail", timeout=60)
+            assert r.status_code == 403, (r.status_code, r.text[:200])
+        finally:
+            assert owner.put(f"{BASE_URL}/api/users/{uid}", json=[], timeout=60).status_code == 200
+        assert checker.get(f"{BASE_URL}/api/checking/challans/{challan['id']}/detail", timeout=60).status_code == 200
+
+
+# ─── Step 7 acceptance, remaining lines: accountant role; site limit in list, report and export ──
+ACCOUNTANT = ("accountant", "9111100907", "S9 Accountant", "Accounts Manager")
+
+
+def _save_access(owner, user_id, keys):
+    rev = owner.get(f"{BASE_URL}/api/access-control/users/{user_id}", timeout=60).json().get("access_revision", 0)
+    r = owner.put(f"{BASE_URL}/api/access-control/users/{user_id}",
+                  json={"role_ids": [], "direct_permission_keys": sorted(set(keys)), "expected_revision": rev}, timeout=60)
+    assert r.status_code == 200, r.text[:300]
+
+
+def _sheet_text(content):
+    import io
+    import openpyxl
+    book = openpyxl.load_workbook(io.BytesIO(content), read_only=True)
+    return " | ".join(str(cell) for sheet in book for row in sheet.iter_rows(values_only=True) for cell in row if cell is not None)
+
+
+class TestStep7Acceptance:
+    def test_site_b_challan_exists(self, owner):
+        rows = owner.get(f"{BASE_URL}/api/challans", params={"site_id": STATE["site_a"]}, timeout=60).json()["challans"]
+        if not rows:
+            pytest.skip("no challan at S9 Site A to copy")
+        source = owner.get(f"{BASE_URL}/api/challans/{rows[0]['id']}", timeout=60).json()["challan"]
+        STATE["challan_a"] = source
+        number = "S7B-" + RUN_TAG
+        line = source["line_items"][0]
+        body = {"challan_date": datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat(), "site_id": STATE["site_b"],
+                "party_id": source["party_id"], "party_type": source.get("party_type", "supplier"), "company_challan_no": number,
+                "line_items": [{k: line[k] for k in ("item_id", "item_name", "unit", "quantity", "rate", "amount")}], "grand_total": line["amount"]}
+        r = owner.post(f"{BASE_URL}/api/challans", json=body, timeout=60)
+        assert r.status_code == 200, r.text[:300]
+        STATE["challan_b"] = r.json()["challan"]
+
+    def test_site_limit_in_list(self):
+        s = login_session(COMPANY, EMPS[0][1])
+        rows = s.get(f"{BASE_URL}/api/challans", params={"limit": 200}, timeout=60).json()["challans"]
+        assert rows and {c["site_id"] for c in rows} == {STATE["site_a"]}
+        assert s.get(f"{BASE_URL}/api/challans/{STATE['challan_b']['id']}", timeout=60).status_code == 403
+        assert s.get(f"{BASE_URL}/api/challans", params={"site_id": STATE["site_b"]}, timeout=60).status_code == 403
+
+    def test_site_limit_in_report(self):
+        s = login_session(COMPANY, EMPS[0][1])
+        r = s.get(f"{BASE_URL}/api/reports/challan-register", timeout=60)
+        assert r.status_code == 200, r.text[:200]
+        rows = r.json()["data"]
+        assert rows and {c["site_id"] for c in rows} == {STATE["site_a"]}
+        assert STATE["challan_b"]["challan_no"] not in {c["challan_no"] for c in rows}
+        assert s.get(f"{BASE_URL}/api/reports/challan-register", params={"site_id": STATE["site_b"]}, timeout=60).status_code == 403
+
+    def test_site_limit_in_export(self, owner):
+        user, keys = STATE["data_entry"], STATE["data_entry_keys"]
+        export_keys = STATE["sections"]["Reports & Insights"]["columns"]["export"]
+        _save_access(owner, user["id"], keys + export_keys)
+        try:
+            s = login_session(COMPANY, EMPS[0][1])
+            r = s.get(f"{BASE_URL}/api/reports/export/excel", params={"report_type": "challan-register"}, timeout=60)
+            assert r.status_code == 200, r.text[:200]
+            text = _sheet_text(r.content)
+            assert STATE["challan_a"]["challan_no"] in text
+            assert STATE["challan_b"]["challan_no"] not in text and STATE["challan_b"]["company_challan_no"] not in text
+            r = s.get(f"{BASE_URL}/api/reports/export/excel", params={"report_type": "challan-register", "site_id": STATE["site_b"]}, timeout=60)
+            assert r.status_code == 403, (r.status_code, r.text[:200])
+        finally:
+            _save_access(owner, user["id"], keys)
+        full = _sheet_text(owner.get(f"{BASE_URL}/api/reports/export/excel", params={"report_type": "challan-register"}, timeout=60).content)
+        assert STATE["challan_b"]["challan_no"] in full
+
+    def test_accountant_role(self, owner):
+        key, phone, name, desig = ACCOUNTANT
+        user = _find_user(owner, phone)
+        if not user:
+            r = requests.post(f"{BASE_URL}/api/auth/signup/employee", json={"company_code": COMPANY, "phone": phone, "name": name}, timeout=60)
+            assert r.status_code == 200, r.text
+            user = _find_user(owner, phone)
+        if user["status"] != "approved":
+            r = owner.post(f"{BASE_URL}/api/users/approve", json={"user_id": user["id"], "designation_id": _find_desig(owner, desig), "assigned_site_ids": []}, timeout=60)
+            assert r.status_code == 200, r.text
+        sec = STATE["sections"]
+        _save_access(owner, user["id"], _keys_for(sec, "Payments", ["view", "add", "edit"]) + _keys_for(sec, "Receipts & Income", ["view", "add"])
+                     + _keys_for(sec, "Expenses & Daily Kharch", ["view", "add"]))
+        s = login_session(COMPANY, phone)
+        for path in ("/api/payments", "/api/expenses", "/api/govt-receipts", "/api/parties", "/api/bank-accounts", "/api/sites"):
+            assert s.get(f"{BASE_URL}{path}", timeout=60).status_code == 200, path
+        for path in ("/api/challans", "/api/bills", "/api/access-control/matrix", "/api/inventory/stock", "/api/checking/pending"):
+            assert s.get(f"{BASE_URL}{path}", timeout=60).status_code == 403, path
+        assert s.post(f"{BASE_URL}/api/challans", json={"site_id": STATE["site_a"]}, timeout=60).status_code == 403
+        row = next(e for e in owner.get(f"{BASE_URL}/api/access-control/matrix", timeout=60).json()["employees"] if e["user_id"] == user["id"])
+        assert row["sections"]["Payments"]["view"] == "full" and row["sections"]["Payments"]["add"] == "full"
+        assert row["sections"]["Challans"]["view"] == "none" and row["sections"]["Checking"]["check"] == "none"
