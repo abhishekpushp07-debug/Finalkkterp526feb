@@ -14,7 +14,7 @@ import {
   CheckCircle, BookOpen, BarChart3, Settings, LogOut, Menu, X,
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
-  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, Trash2, BadgeIndianRupee, Table2, Power, Timer,
+  Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
   PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -254,7 +254,6 @@ const Layout = () => {
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null, adminOnly: true },
-    { path: '/admin/company-reset', label: 'Reset Company Data', icon: Trash2, permission: null, ownerOnly: true },
   ];
 
   const wpNavItems = [
