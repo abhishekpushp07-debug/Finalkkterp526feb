@@ -58,10 +58,11 @@ export const KharchCategoryPicker = ({ categories, value, onChange, canAdd, onAd
   return (
     <div data-testid={`${testId}-field`}>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <label className={labelClass}>{label}</label>
-        {canAdd && !adding && <button type="button" onClick={() => setAdding(true)} className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-teal-700 transition-colors hover:text-teal-900" data-testid={`${testId}-add-btn`}><Plus className="h-3 w-3" />Nayi category</button>}
+        <label className={`${labelClass} min-w-0 truncate`}>{label}</label>
+        {canAdd && !adding && <button type="button" onClick={() => setAdding(true)} className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[11px] font-semibold text-teal-700 transition-colors hover:text-teal-900" data-testid={`${testId}-add-btn`}><Plus className="h-3 w-3" />Nayi category</button>}
       </div>
-      <Select value={value || undefined} onValueChange={onChange}>
+      {/* Radix Select inside a form reports '' while a just-added value is not yet in the list; ignore that. */}
+      <Select value={value || undefined} onValueChange={v => { if (v) onChange(v); }}>
         <SelectTrigger data-testid={testId}><SelectValue placeholder="Category chuniye..." /></SelectTrigger>
         <SelectContent>
           {categories.map(c => <SelectItem key={c.id} value={c.id} data-testid={`${testId}-option-${c.id}`}>

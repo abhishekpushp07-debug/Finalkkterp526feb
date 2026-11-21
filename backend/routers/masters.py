@@ -753,8 +753,10 @@ async def toggle_equipment_status(equipment_id: str, user: dict = Depends(requir
 async def toggle_expense_category_status(category_id: str, user: dict = Depends(require_permission("master_item"))):
     cat = await db.expense_categories.find_one({"id": category_id, "company_id": user["company_id"]}, {"_id": 0})
     if not cat: raise HTTPException(404, "Expense category not found")
+    if cat.get("individual_only") and cat.get("status", "active") == "active":
+        raise HTTPException(409, "Payment category band nahi hoti: Individual wallet kharch ka default yahi hai")
     new_status = "inactive" if cat.get("status") == "active" else "active"
-    await db.expense_categories.update_one({"id": category_id}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await db.expense_categories.update_one({"id": category_id, "company_id": user["company_id"]}, {"$set": {"status": new_status, "updated_at": datetime.now(timezone.utc).isoformat()}})
     await create_audit_log(user["company_id"], "expense_category", category_id, "status", user["id"], user.get("name", ""),
                            before_data={"status": cat.get("status")}, after_data={"status": new_status})
     return {"message": f"Expense category status changed to {new_status}", "status": new_status}

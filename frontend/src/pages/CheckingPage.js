@@ -233,14 +233,14 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent style={{ maxWidth:660, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
+      <DialogContent data-testid="verify-modal" style={{ maxWidth:660, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
         <DialogTitle style={{ position:'absolute', width:1, height:1, overflow:'hidden', clip:'rect(0,0,0,0)', whiteSpace:'nowrap' }}>
           Verify {cfg.label}: {entryNo}
         </DialogTitle>
 
         {/* ── HEADER — shows INSTANTLY from props, no API needed ── */}
         <div style={{ background:cfg.accentBg, padding:'16px 20px', borderBottom:`2px solid ${cfg.color}22` }}>
-          <div style={{ display:'flex',alignItems:'center',gap:11,marginBottom:3 }}>
+          <div style={{ display:'flex',alignItems:'center',gap:11,marginBottom:3,paddingRight:64 }}>
             <div style={{ width:38,height:38,borderRadius:11,background:cfg.bg,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
               <Icon style={{ width:18,height:18,color:cfg.color }} />
             </div>

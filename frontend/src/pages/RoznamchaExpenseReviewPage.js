@@ -83,7 +83,7 @@ const ExpenseReviewPage = () => {
       <div style={{ background: 'linear-gradient(145deg,#ffffff,#f8fafc)', borderRadius: 16, borderTop: '1.5px solid rgba(255,255,255,0.9)', borderBottom: '3px solid rgba(100,116,139,0.1)', boxShadow: '0 2px 4px rgba(100,116,139,0.06)', padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }} data-testid="review-filters">
         <div>
           <label style={{ fontSize: 10, color: '#94a3b8', fontWeight: 700, display: 'block', marginBottom: 4 }}>Status</label>
-          <Select value={filters.checked_status || 'all'} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === 'all_status' ? '' : v }))}>
+          <Select value={filters.checked_status || 'all_status'} onValueChange={v => setFilters(f => ({ ...f, checked_status: v === 'all_status' ? '' : v }))}>
             <SelectTrigger className="w-[140px] h-9" data-testid="filter-status"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all_status">All</SelectItem>
@@ -154,7 +154,7 @@ const ExpenseReviewPage = () => {
                       {e.reversal_id && <span className="ml-1.5 inline-flex rounded px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700" data-testid={`reversed-chip-${i}`}>REVERSED</span>}
                     </td>
                     <td className="py-2.5 px-3"><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{e.category}</span></td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-slate-900">{formatCurrency(e.amount)}</td>
+                    <td className="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">{formatCurrency(e.amount)}</td>
                     <td className="py-2.5 px-3 text-center"><AttachmentHeartBadge entityType="roznamcha_expense" entityId={e.id} count={(e.attachments || []).length} /></td>
                     <td className="py-2.5 px-3 text-center">
                       {e.checked_status === 'checked' && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Checked</span>}

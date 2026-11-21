@@ -14066,5 +14066,12 @@
     "owner": "ExpenseCategoriesTab",
     "line": 465,
     "code": "onChange={(e) => setForm({ ...form, show_in_daily_kharch: e.target.checked })}"
+  },
+  "components/wallet/KharchCategoryPicker.jsx:KharchCategoryPicker:Select:b2fe2e94126d": {
+    "action": "local",
+    "file": "components/wallet/KharchCategoryPicker.jsx",
+    "owner": "KharchCategoryPicker",
+    "line": 65,
+    "code": "onValueChange={v => { if (v) onChange(v); }}"
   }
 }

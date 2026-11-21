@@ -190,7 +190,7 @@ const RoznamchaLedgerPage = () => {
                   <td className="py-2.5 px-3 font-mono text-xs text-slate-500">{e.entry_no}</td>
                   <td className="py-2.5 px-3 text-slate-700 max-w-[280px] truncate">
                     {sourceLink(e) ? <button type="button" onClick={() => navigate(sourceLink(e))} className="text-teal-700 underline hover:text-teal-900" data-testid={`ledger-source-link-${i}`}>{e.narration}</button> : e.narration}
-                    {e.is_expense && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}
+                    {e.is_expense && e.entry_type === 'DEBIT' && <span className="ml-1.5 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700">EXPENSE</span>}
                   </td>
                   <td className="py-2.5 px-3">
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${TYPE_STYLES[e.sub_type] || 'bg-slate-100 text-slate-600'}`} data-testid={`ledger-type-${i}`}>

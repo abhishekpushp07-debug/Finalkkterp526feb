@@ -115,7 +115,7 @@ export const DailyKharchForm = ({ expense }) => {
             </Select></div>
           <div className="space-y-2"><KharchCategoryPicker categories={categories} value={form.kharch_category_id} onChange={v => set('kharch_category_id', v)} label="Category *"
             canAdd={opts.can_add_category} testId="kharch-category" labelClass="text-sm font-medium leading-none"
-            onAdded={cat => { opts.reload(); if (cat.show_in_daily_kharch) set('kharch_category_id', cat.id); }} /></div>
+            onAdded={cat => opts.reload().then(() => { if (cat.show_in_daily_kharch) set('kharch_category_id', cat.id); })} /></div>
           <div className="space-y-2"><Label>Rakam *</Label>
             <div className="relative"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">₹</span>
               <Input type="number" min="0" step="0.01" value={form.amount} disabled={locked} onChange={e => set('amount', e.target.value)} className="input-glossy !pl-8 text-xl font-bold" data-testid="kharch-amount" /></div></div>

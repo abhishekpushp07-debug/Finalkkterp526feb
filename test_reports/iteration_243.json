@@ -1,0 +1,41 @@
+{
+  "summary": "Tested Wallet Spend, Daily Kharch, Kharch Categories master, Reverse, Maker-checker, full-screen toggle and drawer search on WA2606 as WK Owner and WK Checker, via the API and the UI at 1920 and 390 wide. Backend: 14/14 pytest pass. They cover Payment category only for Individual spends and fixed ticks, no Factory Cash or Payment in Daily Kharch, locked rakam/date on edit, the Reverse right (checker gets 403, owner gets 200, cash goes back to the wallet, the original is kept, a second reverse is blocked), Individual spend creating a PAY payment for WK Supplier, the owner check/verify blocked with the exact maker message (403), and the checker able to check. UI: Daily Kharch create/edit/detail/reverse works and the list shows the Naam and Wallet columns. Wallet Spend: Individual is the default, Payment is the first option and pre-selected, and both Individual and Category saves work. Masters tab, ledger reverse, Expense Review (INDIVIDUAL chip, Payment link, maker notes, checker check), Checking (owner sees maker-note, checker verify works), the drawer search (Ctrl+K, suggestions, Enter, empty state, clear, mobile drawer closes) and the legacy form (FU1750, opened read-only) all work. Found 1 functional bug: the 'Nayi category' quick-add saves to the master but does NOT select the new category, in both Daily Kharch and Wallet Spend. In Wallet Spend it also clears the default Payment. Found 1 visual bug: in the Checking verify popup the full-screen toggle and X overlap the 'Total' amount.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PATCH /api/masters/expense-categories/{id}/status", "issue": "Nothing stops someone from switching off the individual_only 'Payment' category. If it is switched off, the Individual default breaks. Not executed, found in code review (seed data left untouched)."},
+      {"endpoint": "GET /api/daily-kharch/options and /api/roznamcha/kharch-categories", "issue": "can_add_category checks 'masters.expense_category.create', but POST /api/masters/expense-categories needs require_permission('master_item'). A user with only one of these rights would see 'Nayi category' and then get a 403, or the other way round."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "KharchCategoryPicker quick-add (Daily Kharch + Wallet Spend)", "issue": "After 'Jodo' the toast says the category was added and it shows up in the master and in the list. But the select goes back to 'Category chuniye...'. In Wallet Spend Individual the pre-selected Payment is cleared too. Saving Daily Kharch then gives 'Kharch category chuniye'. RCA: onAdded calls set(cat.id) before reload() returns, so the native hidden <select> inside the form (Radix SelectBubbleInput) has no <option> for that id. Its value becomes '' and it fires a change event, so onValueChange('') wipes the field. Fix: ignore empty values in KharchCategoryPicker (onValueChange={v => v && onChange(v)}), or put the new category into the options before setting the value (await reload, then set).", "selector": "[data-testid=kharch-category-new-save], [data-testid=expense-category-new-save]", "priority": "HIGH"},
+      {"component": "CheckingPage verify popup header", "issue": "The full-screen toggle (absolute right-10 top-3) and the X sit on top of the 'Total' label and amount at the top right of the header. Seen at 1920x800 and 390x844; at 390 the X covers the amount (-₹6). The header needs right padding (~80px) or the total moved. The toggle's testid is also auto-generated and changes between renders (checking-page-local-bbf00c748144-_r_61_-fullscreen). Give the DialogContent a fixed data-testid (e.g. verify-modal).", "selector": "[role=dialog] .fs-toggle", "priority": "MEDIUM"},
+      {"component": "RoznamchaExpenseReviewPage Status filter", "issue": "Picking 'All' leaves the Status select trigger blank (the value is probably an empty string, which Radix treats as no value).", "selector": "main [role=combobox] (Status)", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Wallet ledger", "issues": ["Reversal (credit) rows such as 'TEST cleanup' still show the red EXPENSE badge next to the narration, which is confusing next to 'Expense reversed'."]},
+      {"screen": "Expense Review", "issues": ["Negative amounts like -₹1,500 wrap onto two lines ('-' on its own line). Add whitespace-nowrap."]},
+      {"screen": "Wallet Spend modal", "issues": ["The label 'Category (Payment pehle se chuna)' and '+ Nayi category' both wrap onto 2 lines in the narrow column."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_wallet_kharch_maker_checker.py", "/app/test_reports/pytest/wallet_kharch.xml"],
+  "action_items": [
+    "Fix the KharchCategoryPicker quick-add so it selects the new category, and so Wallet Spend does not lose the Payment default (see RCA).",
+    "Checking verify popup: stop the full-screen toggle and X overlapping 'Total ₹' (desktop and 390). Give the DialogContent a stable data-testid.",
+    "Optional: block status toggling for the individual_only Payment category, and use the same permission key for can_add_category and POST expense-categories.",
+    "Minor: Expense Review Status 'All' shows a blank trigger; nowrap on negative amounts; no EXPENSE badge on ledger reversal rows."
+  ],
+  "critical_code_review_comments": [
+    "KharchCategoryPicker: Radix Select inside a <form> resets to '' when the value is not among its items. Guard onValueChange against ''.",
+    "masters.py toggle_expense_category_status: no individual_only guard and no permission parity with create. update_one has no company_id filter (uses id only).",
+    "create_expense_debit checks the wallet cash balance before validating spend_type/party, so a low-balance error can hide validation messages (minor)."
+  ],
+  "updated_files": ["/app/backend/tests/test_wallet_kharch_maker_checker.py"],
+  "success_rate": {"backend": "100% (14/14)", "frontend": "~88% (quick-add selection fails in 2 forms; checking popup overlap)"},
+  "seed_data_creation": "WA2606 only. All money entries were reversed (history kept as designed). Staff wallet is back to ₹14,473 and the Site wallet to ₹4,800. Created and then deactivated categories TEST_UIKharchCat, TEST_UIWalletCat, TEST_cat_2368d (there is no delete endpoint). Created and reversed: EXP00006 (UI), the EXP from the API test (reversal REV00005), wallet spends 11/11/3 (API) and 4/3 (UI), with payments PAY00009/PAY00010/PAY00013 plus their REV contras. The checker checked/verified a few of the test entries. The TEST_UIWalletCat ticks were changed to Daily-only during testing. FU1750: read-only (legacy edit page opened, not saved).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Tokens are cached in /tmp/wk_tokens.json (owner/checker). The owner JWT is also in backend/tests/wallet_kharch/state.json. The Checking verify popup has a 30s minimum review: wait 31s, tick confirm-checkbox, then approve-btn. The masters dialog save button is 'Update'. The KPI drilldown is reached via dashboard company-insights-btn → an insight card (drilldown-close-btn-fullscreen works, no overlap). Not verified: the Expense Review Category filter option list (it is a custom select) and the payments-page dialog regression beyond the dialogs used in these flows."
+}

@@ -327,7 +327,6 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
 
     wallet = await get_wallet_source(user, req.wallet_id)
     from daily_kharch import wallet_cash, kharch_category, require_remarks
-    await wallet_cash(user, wallet, req.amount, req.entry_date)
     site = await valid_site(user, req.site_id)
     site_name = site["name"]
     if req.payment_mode != "cash":
@@ -356,6 +355,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
     if req.linked_party_id and not await db.parties.find_one({"id": req.linked_party_id,
         "company_id": cid, "party_type": req.linked_party_type}, {"_id": 0, "id": 1}):
         raise HTTPException(400, "Expense party must match this company and party type")
+    await wallet_cash(user, wallet, req.amount, req.entry_date)
 
     entry_no = await get_next_number(cid, "roznamcha", "RZ")
     expense_id = str(uuid.uuid4())
@@ -557,9 +557,8 @@ async def check_expense(expense_id: str, status: str = "checked", user: dict = D
 @router.get("/kharch-categories")
 async def wallet_kharch_categories(user: dict = Depends(get_current_user)):
     """Kharch Category master entries ticked 'Wallet Spend me dikhe' (Diesel, Food, Mess, Petty, Site, Other + owner's own)."""
-    from daily_kharch import list_categories, can
-    return {"categories": await list_categories(user["company_id"], "wallet"),
-            "can_add_category": can(user, "masters.expense_category.create")}
+    from daily_kharch import list_categories, can_add_category
+    return {"categories": await list_categories(user["company_id"], "wallet"), "can_add_category": can_add_category(user)}
 
 
 class WalletSpendReverse(BaseModel):

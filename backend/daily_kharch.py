@@ -28,6 +28,12 @@ def can(user, key):
     return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
 
 
+def can_add_category(user):
+    """Same right as POST /api/masters/expense-categories (route key, or the old master_item right for legacy users)."""
+    return can(user, "masters.expense_category.create") or bool(
+        user.get("legacy_access") and (user.get("is_admin") or "master_item" in (user.get("permissions") or [])))
+
+
 async def ensure_defaults(cid):
     """Owner choice: every company starts with these seven in the Kharch master; more can be added, none is ever deleted."""
     if await db.expense_categories.count_documents({"company_id": cid, "kharch_default": True}, limit=len(DEFAULTS)) >= len(DEFAULTS):
@@ -213,7 +219,7 @@ async def form_options(user):
         row["balance"] = await balance_of(w, cid) if show_cash else None
         wallets.append(row)
     return {"wallets": wallets, "categories": await list_categories(cid, "daily_kharch"),
-            "can_add_category": can(user, "masters.expense_category.create")}
+            "can_add_category": can_add_category(user)}
 
 
 async def kharch_report(user, date_from, date_to, site_ids):

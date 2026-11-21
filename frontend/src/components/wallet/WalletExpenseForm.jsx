@@ -107,8 +107,8 @@ export const WalletExpenseForm = ({ walletId, sites, onSaved, onCancel }) => {
           </Select>
         </div>
         <KharchCategoryPicker categories={options} value={form.kharch_category_id} onChange={v => set('kharch_category_id', v)}
-          label={individual ? 'Category (Payment pehle se chuna)' : 'Category *'} canAdd={kharch.canAdd} testId="expense-category"
-          onAdded={cat => { kharch.reload(); set('kharch_category_id', cat.show_in_wallet ? cat.id : form.kharch_category_id); }} />
+          label={individual ? 'Category' : 'Category *'} hint={individual ? 'Payment pehle se chuna hai' : undefined} canAdd={kharch.canAdd} testId="expense-category"
+          onAdded={cat => kharch.reload().then(() => { if (cat.show_in_wallet) set('kharch_category_id', cat.id); })} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div><label className={label}>Rakam *</label><Input type="number" min="0" step="0.01" value={form.amount} onChange={e => set('amount', e.target.value)} data-testid="expense-amount" /></div>
