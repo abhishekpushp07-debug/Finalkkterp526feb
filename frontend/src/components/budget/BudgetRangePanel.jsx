@@ -67,7 +67,7 @@ export const BudgetRangePanel = () => {
                   <td className="px-4 py-3"><p className="font-semibold text-slate-900">{r.category_name}</p><p className="text-xs text-slate-500">{r.manual_head ? 'Special Expense head' : r.category_type}</p></td>
                   {COLS.map(([key]) => (
                     <td key={key} className={`px-4 py-3 text-right font-bold tabular-nums ${key === 'special_expense' ? 'bg-amber-50/70 text-amber-800' : key === 'budget_left' && r.budget_left < 0 ? 'text-red-700' : 'text-slate-800'}`}>
-                      {key === 'special_expense' && !r.manual_head ? '—' : money(r[key])}
+                      {key === 'special_expense' && !r.manual_head && !r.special_expense ? '—' : money(r[key])}
                     </td>
                   ))}
                 </tr>

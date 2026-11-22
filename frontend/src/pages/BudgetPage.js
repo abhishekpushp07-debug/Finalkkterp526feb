@@ -556,7 +556,7 @@ const BudgetPage = () => {
 
                         {/* Special Expense: its own column, typed on the Special Expense tab */}
                         <td style={{ padding: '10px 12px', textAlign: 'right', background: row.manual_head ? 'rgba(254,243,199,0.45)' : 'transparent' }} data-testid={`budget-special-${row.monthly_budget_id}`}>
-                          <span style={{ fontSize: 12, fontWeight: 800, color: row.manual_head ? '#b45309' : '#cbd5e1' }}>{row.manual_head ? fmt(row.special_expense) : '—'}</span>
+                          <span style={{ fontSize: 12, fontWeight: 800, color: (row.manual_head || row.special_expense) ? '#b45309' : '#cbd5e1' }}>{(row.manual_head || row.special_expense) ? fmt(row.special_expense) : '—'}</span>
                         </td>
 
                         {/* Budget Left */}

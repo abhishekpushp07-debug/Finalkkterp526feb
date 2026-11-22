@@ -10,6 +10,8 @@ import { Switch } from '../ui/switch';
 import { Textarea } from '../ui/textarea';
 import { SearchPick } from './SearchPick';
 import { OfficerDialog } from './OfficerQuickAdd';
+import { FormPhotos, useFormPhotos } from '../documents/FormPhotos';
+import { EntryDocuments } from '../documents/EntryDocuments';
 import { cashText, errText, PC, pcApi } from './pcKit';
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -25,6 +27,7 @@ export const PcEntryForm = ({ entry }) => {
   const [canAdd, setCanAdd] = useState(false);
   const [adding, setAdding] = useState(null);
   const [saving, setSaving] = useState(false);
+  const photos = useFormPhotos();
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
 
   const loadOfficers = useCallback(() => pcApi.officers().then(d => { setOfficers(d.officers || []); setCanAdd(Boolean(d.rights?.create)); })
@@ -46,6 +49,7 @@ export const PcEntryForm = ({ entry }) => {
     setSaving(true);
     try {
       const res = await pcApi.saveEntry({ ...form, amount: Number(form.amount), given_by: form.given_by.trim(), remarks: form.remarks.trim(), reason: form.reason.trim() }, entry?.id);
+      if (!entry) await photos.saveTo('pc_entries', res.entry?.id);
       toast.success(res.message);
       navigate('/pc');
     } catch (err) { toast.error(errText(err, 'PC entry save nahi hui')); }
@@ -89,6 +93,9 @@ export const PcEntryForm = ({ entry }) => {
         <p className="mt-5 rounded-lg bg-stone-100 px-3 py-2 text-xs text-stone-600" data-testid="pc-form-note">
           PC entry kisi wallet ya bank ka balance nahi ghatati. Save hote hi yeh site ke PC tab me gin li jati hai aur Checking me jati hai.
         </p>
+      </div>
+      <div data-testid="pc-photos">
+        {entry ? <EntryDocuments module="pc_entries" entityId={entry.id} title="Parchi / Photos" /> : <FormPhotos photos={photos} siteId={form.site_id} />}
       </div>
       <div className="flex items-center justify-end gap-3">
         <Button type="button" variant="outline" onClick={() => navigate('/pc')} data-testid="pc-form-cancel">Cancel</Button>

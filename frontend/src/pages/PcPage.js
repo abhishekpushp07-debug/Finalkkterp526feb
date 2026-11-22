@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BarChart3, Loader2, Plus, Search, Users } from 'lucide-react';
+import { BarChart3, Loader2, Paperclip, Plus, Search, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -26,7 +26,7 @@ const Row = ({ entry, onOpen }) => (
   <tr onClick={() => onOpen(entry)} data-testid={`pc-row-${entry.id}`}
     className={`cursor-pointer border-b border-slate-100 transition-colors last:border-0 hover:bg-teal-50/50 ${entry.counted === false ? 'opacity-60' : ''}`}>
     <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">{formatDate(entry.pc_date)}</td>
-    <td className="whitespace-nowrap px-4 py-3 font-bold text-slate-900">{entry.pc_no}<KindChip entry={entry} /></td>
+    <td className="whitespace-nowrap px-4 py-3 font-bold text-slate-900">{entry.pc_no}<KindChip entry={entry} />{entry.attachments?.length > 0 && <span data-testid={`pc-row-photos-${entry.id}`} title="Parchi / photos" className="ml-1.5 inline-flex items-center gap-0.5 rounded-full bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-800"><Paperclip className="h-3 w-3" />{entry.attachments.length}</span>}</td>
     <td className="px-4 py-3 text-slate-700">{entry.site_name}</td>
     <td className="px-4 py-3 font-semibold text-slate-900">{entry.officer_name}</td>
     <td className={`whitespace-nowrap px-4 py-3 text-right font-black tabular-nums ${entry.amount < 0 ? 'text-rose-700' : 'text-slate-900'} ${entry.counted === false ? 'line-through' : ''}`} data-testid={`pc-row-amount-${entry.id}`}>{formatCurrency(entry.amount)}</td>

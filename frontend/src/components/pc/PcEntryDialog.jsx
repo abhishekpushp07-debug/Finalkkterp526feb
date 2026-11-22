@@ -7,6 +7,7 @@ import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { formatCurrency, formatDate } from '../../services/api';
 import { MAKER_NOTE } from '../../services/makerChecker';
+import { EntryDocuments } from '../documents/EntryDocuments';
 import { cashText, errText, KindChip, PC, pcApi, StatusChip } from './pcKit';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -66,6 +67,8 @@ export const PcEntryDialog = ({ entry, isMine, onClose, onChanged }) => {
           {entry.edit_reason && <Field label={`Badli gayi (${entry.edits?.length || 1} baar) · aakhri wajah`} wide>{entry.edit_reason}</Field>}
           {entry.reversal_reason && <Field label="Reverse ki wajah" wide>{entry.reversal_reason}</Field>}
         </div>
+
+        <div data-testid="pc-entry-photos"><EntryDocuments module="pc_entries" entityId={entry.id} compact title="Parchi / Photos" /></div>
 
         {mode && (
           <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3" data-testid={`pc-entry-${mode}-box`}>

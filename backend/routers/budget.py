@@ -10,7 +10,9 @@ from datetime import datetime, timezone, timedelta, date
 from dateutil.relativedelta import relativedelta
 import uuid
 
-from deps import db, get_current_user
+from pymongo.errors import DuplicateKeyError
+
+from deps import db, get_current_user, raw_db
 from transaction_queries import site_scope, assert_site_access
 from budget_actuals import budget_period, fetch_actuals, actual_basis, range_actuals
 from special_expenses import special_buckets, special_totals
@@ -33,7 +35,7 @@ PREDEFINED = [
 ]
 
 # Categories that have auto-fetch capability
-AUTO_ENABLED = {"salaries", "daily_kharch", "p2_commission"}
+AUTO_ENABLED = {"salaries", "daily_kharch", "p2_commission", "pc"}  # PC: apne aap PC entries se (owner 2026-11-24)
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 def ist_today() -> str:
@@ -47,46 +49,30 @@ def month_range(month_str: str):
     return budget_period(month_str, ist_today())
 
 
+async def add_head_once(company_id: str, key: str, fields: dict):
+    """One head per company: saved in a single step, so two screens opening together cannot make it twice."""
+    try:
+        await db.budget_categories.update_one({"company_id": company_id, "category_key": key, "is_active": True}, {"$setOnInsert": {
+            "id": str(uuid.uuid4()), **fields, "created_at": datetime.now(timezone.utc).isoformat()}}, upsert=True)
+    except DuplicateKeyError:
+        pass
+
+
 async def ensure_predefined_categories(company_id: str, allowed_sites=None):
     """Ensure all predefined + site categories exist for this company."""
+    have = set(await db.budget_categories.distinct("category_key", {"company_id": company_id}))
     for p in ([] if allowed_sites else PREDEFINED):
-        existing = await db.budget_categories.find_one(
-            {"company_id": company_id, "category_key": p["key"]}, {"_id": 0, "id": 1}
-        )
-        if not existing:
-            await db.budget_categories.insert_one({
-                "id": str(uuid.uuid4()),
-                "company_id": company_id,
-                "category_type": "PREDEFINED",
-                "category_key": p["key"],
-                "name": p["name"],
-                "site_id": None,
-                "is_active": True,
-                "created_at": datetime.now(timezone.utc).isoformat(),
-            })
+        if p["key"] not in have:
+            await add_head_once(company_id, p["key"], {"category_type": "PREDEFINED", "name": p["name"], "site_id": None})
 
     # Site categories — one per active site
     active_sites = await db.sites.find(
         {"company_id": company_id, "status": "active", **({"id": {"$in": allowed_sites}} if allowed_sites else {})},
         {"_id": 0, "id": 1, "name": 1}
     ).to_list(100)
-
     for site in active_sites:
-        existing = await db.budget_categories.find_one(
-            {"company_id": company_id, "category_type": "SITE", "site_id": site["id"]},
-            {"_id": 0, "id": 1}
-        )
-        if not existing:
-            await db.budget_categories.insert_one({
-                "id": str(uuid.uuid4()),
-                "company_id": company_id,
-                "category_type": "SITE",
-                "category_key": f"site_{site['id']}",
-                "name": f"Site: {site['name']}",
-                "site_id": site["id"],
-                "is_active": True,
-                "created_at": datetime.now(timezone.utc).isoformat(),
-            })
+        if f"site_{site['id']}" not in have:
+            await add_head_once(company_id, f"site_{site['id']}", {"category_type": "SITE", "name": f"Site: {site['name']}", "site_id": site["id"]})
 
 
 async def fetch_auto_values(company_id: str, category_key: str, site_id: Optional[str],
@@ -105,29 +91,48 @@ async def ensure_monthly_rows(company_id: str, month: str, category_scope=None):
         {"_id": 0}
     ).to_list(500)
 
+    have = set(await db.monthly_budgets.distinct("category_id", {"company_id": company_id, "month": month}))
     for cat in categories:
-        existing = await db.monthly_budgets.find_one(
-            {"company_id": company_id, "month": month, "category_id": cat["id"]},
-            {"_id": 0, "id": 1}
+        if cat["id"] in have:
+            continue
+        till_auto, today_auto = await fetch_auto_values(
+            company_id, cat.get("category_key", ""), cat.get("site_id"),
+            month_start, today_str, till_yest_str
         )
-        if not existing:
-            till_auto, today_auto = await fetch_auto_values(
-                company_id, cat.get("category_key", ""), cat.get("site_id"),
-                month_start, today_str, till_yest_str
-            )
-            await db.monthly_budgets.insert_one({
-                "id": str(uuid.uuid4()),
-                "company_id": company_id,
-                "month": month,
-                "category_id": cat["id"],
-                "budget_amount": 0.0,
-                "exp_till_yesterday_auto": till_auto,
-                "exp_today_auto": today_auto,
-                "exp_till_yesterday_override": None,
-                "exp_today_override": None,
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-            })
+        now = datetime.now(timezone.utc).isoformat()
+        try:
+            await db.monthly_budgets.update_one({"company_id": company_id, "month": month, "category_id": cat["id"]}, {"$setOnInsert": {
+                "id": str(uuid.uuid4()), "budget_amount": 0.0,
+                "exp_till_yesterday_auto": till_auto, "exp_today_auto": today_auto,
+                "exp_till_yesterday_override": None, "exp_today_override": None,
+                "created_at": now, "updated_at": now}}, upsert=True)
+        except DuplicateKeyError:
+            pass
+
+
+@router.on_event("startup")
+async def budget_head_integrity():
+    """A first-open race once made every head twice: the empty twin is switched off (never deleted), then the database itself refuses a second one."""
+    twins = await raw_db.budget_categories.aggregate([{"$match": {"is_active": True}},
+        {"$group": {"_id": {"c": "$company_id", "k": "$category_key"}, "ids": {"$push": "$id"}, "n": {"$sum": 1}}},
+        {"$match": {"n": {"$gt": 1}}}]).to_list(None)
+    for group in twins:
+        ranked = []
+        for cat_id in group["ids"]:
+            used = await raw_db.special_expenses.count_documents({"category_id": cat_id}) + await raw_db.monthly_budgets.count_documents(
+                {"category_id": cat_id, "$or": [{"budget_amount": {"$gt": 0}}, {"exp_till_yesterday_override": {"$ne": None}}, {"exp_today_override": {"$ne": None}}]})
+            ranked.append((-used, cat_id))
+        ranked.sort()
+        spare = [cat_id for used, cat_id in ranked[1:] if used == 0]
+        if spare:
+            await raw_db.budget_categories.update_many({"id": {"$in": spare}}, {"$set": {"is_active": False, "merged_into": ranked[0][1],
+                                                                                         "updated_at": datetime.now(timezone.utc).isoformat()}})
+    for collection, keys, name, extra in ((raw_db.budget_categories, [("company_id", 1), ("category_key", 1)], "budget_head_once", {"partialFilterExpression": {"is_active": True}}),
+                                          (raw_db.monthly_budgets, [("company_id", 1), ("month", 1), ("category_id", 1)], "budget_row_once", {})):
+        try:
+            await collection.create_index(keys, unique=True, name=name, **extra)
+        except Exception as exc:  # heads that both carry data stay as they are; the owner decides
+            print(f"BUDGET_INTEGRITY|{name}|not enforced|{str(exc)[:160]}")
 
 
 # ── Request Models ─────────────────────────────────────────────────────────
@@ -241,11 +246,11 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
             cat.get("site_id"), month_start, today_str, till_yest_str)
         # A head without a feature takes its spend from the Special Expense entries typed for it.
         manual = is_manual_head(cat)
-        special_spent = 0.0
+        # Special Expense keeps its own column: never inside Till Yesterday / Today, only taken off Budget Left.
+        # PC became automatic on 2026-11-24: Special Expense typed on it earlier stays visible, nothing is dropped silently.
+        special_spent = money(sum(special.get(cat["id"], (0.0, 0.0)))) if manual or cat.get("category_key") == "pc" else 0.0
         if manual:
-            # Special Expense keeps its own column: never inside Till Yesterday / Today, only taken off Budget Left.
             till_auto, today_auto = 0.0, 0.0
-            special_spent = money(sum(special.get(cat["id"], (0.0, 0.0))))
         till_over   = row.get("exp_till_yesterday_override")
         today_over  = row.get("exp_today_override")
 
@@ -519,7 +524,7 @@ async def budget_range(date_from: str, date_to: str, user: dict = Depends(get_cu
     for cat in sorted(cats, key=lambda c: (order.get(c["category_type"], 3), c["name"])):
         manual = is_manual_head(cat)
         auto = 0.0 if manual else (await range_actuals(company_id, cat.get("category_key", ""), cat.get("site_id"), start, end) or 0.0)
-        extra = special.get(cat["id"], 0.0) if manual else 0.0
+        extra = special.get(cat["id"], 0.0) if manual or cat.get("category_key") == "pc" else 0.0
         budget = money(budgets.get(cat["id"], 0.0))
         rows.append({"serial": len(rows) + 1, "category_id": cat["id"], "category_name": cat["name"],
                      "category_type": cat["category_type"], "manual_head": manual,

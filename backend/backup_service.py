@@ -31,6 +31,7 @@ MODULES = [
     ("Salary", ("salary_",)),
     ("Loans, FD & BG", ("loan", "fd_", "bg_")),
     ("P2 deals", ("p2_",)),
+    ("PC (govt officers)", ("pc_",)),
     ("Site transfers", ("site_transfers", "transfer_accounting")),
     ("Work programme", ("wp_", "monthly_budgets", "budget_")),
     ("Masters & openings", ("sites", "projects", "parties", "items", "bank_accounts", "units", "party_types", "payment_types", "bill_types",

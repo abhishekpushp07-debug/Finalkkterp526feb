@@ -21,7 +21,22 @@ def actual_basis(key):
         return "Automatic amount unavailable: no source-linked amount-sent cash register. Gross deal value is not cash sent."
     if key == "daily_kharch" or key.startswith("site_"):
         return "Recorded expenses by expense date; site and company category rows can overlap."
+    if key == "pc":
+        return "PC entries ka jod, PC ki tareekh se (sirf total). Reject hui entry nahi ginti; reverse minus entry hai."
     return "Manual planning category."
+
+
+def auto_source(key, site_id):
+    """(collection, date field, extra match) of a head whose spend is read from a feature; None for a manual head."""
+    if key == "salaries":
+        return "salary_payments", "payment_date", {}
+    if key == "daily_kharch":
+        return "expenses", "expense_date", {"expense_type": {"$ne": "salary"}}
+    if key == "pc":
+        return "pc_entries", "pc_date", {"checked_status": {"$ne": "rejected"}}
+    if key.startswith("site_") and site_id:
+        return "expenses", "expense_date", {"site_id": site_id}
+    return None
 
 
 async def range_actuals(company_id, key, site_id, date_from, date_to):
@@ -29,14 +44,10 @@ async def range_actuals(company_id, key, site_id, date_from, date_to):
     if key == "p2_commission":
         from p2_reconciliation import commission_cost
         return money((await commission_cost(company_id, date_from, date_to))[0])
-    if key == "salaries":
-        collection, field, match = "salary_payments", "payment_date", {}
-    elif key == "daily_kharch":
-        collection, field, match = "expenses", "expense_date", {"expense_type": {"$ne": "salary"}}
-    elif key.startswith("site_") and site_id:
-        collection, field, match = "expenses", "expense_date", {"site_id": site_id}
-    else:
+    source = auto_source(key, site_id)
+    if not source:
         return None
+    collection, field, match = source
     rows = await db[collection].aggregate([
         {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
         {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
@@ -52,14 +63,10 @@ async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
         previous = (await commission_cost(company_id, month_start, cutoff))[0] if cutoff else 0
         current = (await commission_cost(company_id, today, today))[0] if today_in_month else 0
         return previous, current
-    if key == "salaries":
-        collection, field, match = "salary_payments", "payment_date", {}
-    elif key == "daily_kharch":
-        collection, field, match = "expenses", "expense_date", {"expense_type": {"$ne": "salary"}}
-    elif key.startswith("site_") and site_id:
-        collection, field, match = "expenses", "expense_date", {"site_id": site_id}
-    else:
+    source = auto_source(key, site_id)
+    if not source:
         return None, None
+    collection, field, match = source
     # Both buckets are bounded by the requested month, including first day/future months.
     window_end = today if today_in_month else cutoff
     if not window_end:

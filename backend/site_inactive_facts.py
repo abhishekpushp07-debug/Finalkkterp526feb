@@ -35,6 +35,7 @@ ENTRY_TYPES = {
     "p2_receipts": ("P2 Receipts", "receipt_date", "amount_received"),
     "p2_expenses": ("P2 Expenses", "expense_date", "amount"),
     "opening_balances": ("Opening Balances", "effective_date", "amount"),
+    "pc_entries": ("PC", "pc_date", "amount"),
     "bill_retention_events": ("Retention Events", "effective_date", "amount"),
     "bill_withholding_remittances": ("TDS Remittances", "remittance_date", "amount"),
 }

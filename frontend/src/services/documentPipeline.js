@@ -11,7 +11,7 @@ export const RAW_LIMIT = 40 * 1024 * 1024;
 // Entry types that can carry photos (same list as the server's documents/service.py MODULES).
 export const PHOTO_MODULES = ['bills', 'challans', 'payments', 'roznamcha_expenses', 'expenses', 'govt_receipts', 'p2_deals', 'p2_receipts',
   'salary_payments', 'staff_advances', 'loans_v2', 'loan_disbursements_v2', 'loan_payments_v2', 'fd_master', 'fd_cash_movements', 'bg_master',
-  'bg_charges', 'other_income', 'site_transfers_v2', 'stock_transactions', 'stock_counts', 'roznamcha_entries', 'opening_balances'];
+  'bg_charges', 'other_income', 'site_transfers_v2', 'stock_transactions', 'stock_counts', 'roznamcha_entries', 'opening_balances', 'pc_entries'];
 
 let statusRequest = null;
 export const getDocumentStatus = () => {

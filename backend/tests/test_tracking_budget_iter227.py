@@ -140,7 +140,7 @@ class TestBudget:
         heads = r.json()["heads"]
         names = {h["name"] for h in heads}
         print("manual heads", names)
-        assert "Daily Kharch" not in names and len(heads) >= 7
+        assert "Daily Kharch" not in names and "PC" not in names and len(heads) >= 6  # PC is automatic since 2026-11-24
         head = heads[0]["id"]
         TestBudget.head = head
         r = fu.post(f"{BASE_URL}/api/budget/special-expenses", json={"expense_date": "2026-11-19", "category_id": head, "amount": 777, "note": NOTE})

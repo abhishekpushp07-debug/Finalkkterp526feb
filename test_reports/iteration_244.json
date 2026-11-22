@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 1 PC + KPI + Wallet Low Alert + Bill Source Challan tested end-to-end on WA2606 (owner 9111102606, checker 9111102607) and NI0901 (owner 9111100901). Backend 27/27 pytest pass. KPI math verified live: before/after PC entry of ₹123.45 moved pc_cost +123.45, total_cost +123.45, total_expense +123.45; non_supplier_cost, other_cost, total_bill_value, supplier_payment, advance_to_supplier all unchanged — 'ek rupaya sirf ek tab me' holds. Reverse netted every tab back to zero. For every site-row and company total: total_cost == non_supplier_cost + other_cost + pc_cost AND total_expense == total_bill_value + total_cost. PC privacy confirmed: checker without finance.pc.* gets 403 on /api/pc/officers, /api/pc/entries and sees zero PC rows in /api/checking/pending. Owner self-check blocked with 403. Officer rename propagates officer_name to existing entries; inactive blocks new entries (409); duplicate name+dept 409; future date / zero amount / 3-decimal amount / missing officer all 400. Edit requires >=3-char reason (400), no-change 409, valid edit resets checked_status to 'unchecked'. Reverse creates PCR minus entry, second reverse 409. Wallet low alert: common limit set/clear works (common_low_limit, low_count, low_wallets returned); Factory Cash never flagged by common-only; negative rejected (422). Bill source-challan: 404 for direct bill, 200 payload for converted bill. UI smoke on /pc, /pc/new, /pc/reports, /pc/officers, /category-kharch-report all render with expected data-testids and zero console errors; Category Kharch Report shows Daily Kharch + Wallet Spend tiles and lists 'Payment (wallet se individual ko)' as a separate bottom line excluded from the Kharch total (₹5,500).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/roznamcha/low-limit and /api/roznamcha/wallets/{id}/low-limit", "issue": "Handlers depend on get_current_user only; permission enforcement comes from the route_policies middleware (finance.roznamcha.edit). Not exercised as a negative test here because WK Checker already has finance.roznamcha.edit. Confirm middleware denies callers who lack the key (an iter_243 scope confirms the pattern for other roznamcha routes)."},
+      {"endpoint": "GET /api/pc/entries pydantic amount", "issue": "amount zero is rejected via pydantic Field(gt=0) → HTTP 422 rather than the 400 cited in the spec. Low priority (validation still blocks it)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PcFormPage / officer picker", "issue": "data-testid='pc-officer-add' (quick-add 'Naya officer jodo' button) is NOT present on initial /pc/new render for the owner. The other 7 form testids are present. Likely rendered inside the officer Select dropdown menu (only after opening), which breaks the stated contract that the testid be on the form. Suggest exposing a stable top-level button or ensuring it is always in the DOM.", "selector": "[data-testid=pc-officer-add]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_phase1_pc_kpi_iter244.py",
+    "/app/test_reports/pytest/phase1_pc_iter244.xml"
+  ],
+  "action_items": [
+    "Investigate why pc-officer-add testid is not rendered on /pc/new for WK Owner; ensure a stable top-level data-testid is always present (even outside the Select menu) so Playwright can find it.",
+    "Optional: harmonise pydantic validation to return HTTP 400 for amount<=0 to match spec wording (currently 422)."
+  ],
+  "critical_code_review_comments": [
+    "wallet_alerts.py relies entirely on the route_policies.json middleware for finance.roznamcha.edit enforcement — there is no in-handler require_permission. Fine as long as the middleware is universally applied, but an explicit permission dependency would be safer defense-in-depth.",
+    "pc_entries.shaped() exposes remarks/given_by/officer_name directly; access_control enforces /api/pc/* at the route layer. Verify no other endpoint (dashboard drilldown, checking generic) echoes raw PC docs to users without finance.pc.view. Backend test confirms /api/checking/pending hides PC for no-right users."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase1_pc_kpi_iter244.py"],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "smoke OK — 23/24 expected PC testids present, Category Kharch Report renders correctly, no console errors"},
+  "test_credentials": "WA2606/9111102606 owner, WA2606/9111102607 checker, NI0901/9111100901 owner — all from /app/memory/test_credentials.md",
+  "seed_data_creation": "WA2606 only: created TEST_IT244_* govt officer + ~7 PC entries. Each entry was either reversed by the test flow or auto-reversed by tracker teardown (best-effort). No officer was hard-deleted (switched to inactive instead). Common wallet low limit was snapshot before change and restored at teardown.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Sessions cached in memory by auth_session_helper. Backend test file: /app/backend/tests/test_phase1_pc_kpi_iter244.py. NOT covered here (budget): PC reports Excel/PDF downloads, Challan numbers E2E conversion flow (requires creating challan+bill chain on NI0901), full access-control grant-and-login-as-second-user maker-checker happy path for PC (would consume >1 fresh login/9.2s). Wallet-type/category rule (individual to supplier vs non-supplier vs category) was not re-exercised — see iter_243 which already covered this. Owner's 'ek rupaya sirf ek tab me' invariant is enforced numerically in TestKPIMath — reuse those assertions in regressions.",
+  "rca of the issue": "Only functional gap found: pc-officer-add testid not in initial /pc/new DOM (likely nested in a Radix dropdown that must be opened first). This is a testability/contract issue, not a business bug."
+}

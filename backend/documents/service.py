@@ -8,9 +8,9 @@ from transaction_queries import assert_site_access
 from .drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, supabase_config, supabase_key_problem
 
 
-def kind(collection, perm, date, site="site_id", party="party_id", name=None, edit=True, parent=None):
+def kind(collection, perm, date, site="site_id", party="party_id", name=None, edit=True, parent=None, private=False):
     return {"collection": collection, "perm": perm, "date": date, "site": site, "party": party, "name": name,
-            "edit": edit, "parent": parent}
+            "edit": edit, "parent": parent, "private": private}
 
 
 # Every entry type that reaches Checking can carry photos (owner: "har jagah image ki jagah, optional").
@@ -38,6 +38,8 @@ MODULES = {
     "stock_counts": kind("stock_counts", "operations.stock_count", "count_date", party=None, edit=False),
     "roznamcha_entries": kind("roznamcha_entries", "finance.roznamcha", "entry_date", name="wallet_name"),
     "opening_balances": kind("opening_balances", "masters.opening_balance", "effective_date", party="staff_party_id", name="entity_name"),
+    # PC parchi / photo: seen only with a PC right, never through the general Checking right; the officer's name is not put on the photo tag.
+    "pc_entries": kind("pc_entries", "finance.pc", "pc_date", party=None, private=True),
 }
 PER_ENTRY = 30
 CHUNK_BYTES = 512 * 1024
@@ -52,7 +54,7 @@ def can(user, module, need):
     actions = {"view": ("view",), "add": ("create", "edit"), "remove": ("edit",) if cfg["edit"] else ("create",)}[need]
     keys = [f"{cfg['perm']}.{action}" for action in actions]
     if need == "view":
-        keys.append("workflow.checking.view")
+        keys.append(f"{cfg['perm']}.approve" if cfg["private"] else "workflow.checking.view")
     return any(has(user, key) for key in keys)
 
 
