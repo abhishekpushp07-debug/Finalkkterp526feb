@@ -43,7 +43,7 @@ def _by_user(rows):
 class TestDailyCounts:
     def test_daily_version_and_counts(self, owner):
         j = _daily(owner)
-        assert j["version"] == 3
+        assert j["version"] == 5
         rows = _by_user(j["employees"])
         assert rows[DE]["edits"] >= 1
         assert rows[STORE]["edits"] >= 2
@@ -55,7 +55,7 @@ class TestDailyCounts:
 
     def test_past_day_rebuilt_version3(self, owner):
         j = _daily(owner, "2026-11-20")
-        assert j["version"] == 3 and j["live"] is False
+        assert j["version"] == 5 and j["live"] is False
         assert all("edits" in r and "photos" in r for r in j["employees"])
 
 

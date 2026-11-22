@@ -75,6 +75,12 @@ class JournalCollection:
         if context and doc and value != context["actor"]["company_id"]:
             raise HTTPException(403, "Cannot mutate another company's records")
 
+    async def _assert_site_open(self, docs, update=None):
+        # Inactive site = view only: one lock for every entry write of the app.
+        from .context import request_context
+        from site_lock import assert_open, written
+        await assert_open(self.raw, request_context.get(), [*docs, *written(update)], update)
+
     def _assert_update(self, value):
         if isinstance(value, list):
             for stage in value:
@@ -104,6 +110,7 @@ class JournalCollection:
 
     async def insert_one(self, document, **kwargs):
         self._assert_company(document)
+        await self._assert_site_open([document])
         journal = active_journal.get()
         if journal is None:
             result = await self.raw.insert_one(document, **kwargs)
@@ -120,6 +127,7 @@ class JournalCollection:
     async def insert_many(self, documents, **kwargs):
         documents = list(documents)
         for document in documents: self._assert_company(document)
+        await self._assert_site_open(documents)
         journal = active_journal.get()
         if journal is None:
             result = await self.raw.insert_many(documents, **kwargs)
@@ -140,6 +148,8 @@ class JournalCollection:
             return await getattr(self.raw, operation)(*args, **kwargs)
         before = await self.raw.find_one(query)
         self._assert_company(before)
+        if before is not None or kwargs.get("upsert"):
+            await self._assert_site_open([before], value)
         if value:
             self._assert_update(value)
         if before is None and kwargs.get("upsert"): self._assert_company(query)
@@ -195,6 +205,7 @@ class JournalCollection:
         if active_journal.get() and kwargs.get("upsert"):
             raise HTTPException(409, "Bulk upsert is not a safe business command")
         rows = await self._remember_many(query)
+        if rows: await self._assert_site_open(rows, update)
         self._assert_update(update)
         result = await self.raw.update_many(query, update, **kwargs)
         await self._audit_after(rows)
@@ -202,6 +213,7 @@ class JournalCollection:
 
     async def delete_many(self, query, **kwargs):
         rows = await self._remember_many(query)
+        if rows: await self._assert_site_open(rows)
         result = await self.raw.delete_many(query, **kwargs)
         await self._audit_after(rows)
         return result

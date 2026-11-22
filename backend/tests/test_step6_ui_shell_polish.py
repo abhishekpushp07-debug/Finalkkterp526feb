@@ -3,6 +3,10 @@ STEP 6: UI Shell Polish Testing
 Tests for KPI cards, lazy-loaded charts, navigation, feature flags
 """
 import pytest
+
+# Old-era test (not the 26-step plan): it logs in to company 0001, which was hard-deleted in the owner-approved cleanup of 2026-11-14,
+# and its failed logins trip the login limiter for every test that runs after it.
+pytestmark = pytest.mark.skip(reason="legacy: test company 0001 was deleted on 2026-11-14 (owner-approved cleanup)")
 import requests
 import os
 

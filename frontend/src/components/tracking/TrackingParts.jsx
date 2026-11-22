@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ClipboardCheck, Loader2, MonitorSmartphone, PencilLine } from 'lucide-react';
+import { ChevronDown, ClipboardCheck, Coffee, Loader2, MonitorSmartphone, PencilLine } from 'lucide-react';
 import axios from '../../services/managedAxios';
-import { duration, clock, dayLabel, TRACK_PRESETS, presetDays, STATUS, screenName } from './trackingFormat';
+import { duration, clock, dayLabel, TRACK_PRESETS, presetDays, STATUS, screenName, timelineOf } from './trackingFormat';
 import { ActivityList } from './ActivityList';
+import { BreakList } from './DailyParts';
 
 const TARGET = 7 * 3600;
 const MODULES = { challan: 'Challan', challans: 'Challan', bill: 'Bill', bills: 'Bill', payment: 'Payment', payments: 'Payment', expense: 'Daily Kharch', expenses: 'Daily Kharch', roznamcha: 'Roznamcha', p2: 'P2', receipt: 'Govt Receipt', receipts: 'Govt Receipt' };
@@ -92,6 +93,20 @@ const ChecksList = ({ userId, day }) => {
   );
 };
 
+// One day's breaks, read only when the day is opened (range views carry counts, not every stretch).
+const DayBreaks = ({ day, userId }) => {
+  const [state, setState] = useState(null);
+  useEffect(() => {
+    let live = true;
+    axios.get('/api/employee-tracking/timeline', { params: { user_id: userId, day: day.date } })
+      .then(res => live && setState({ ...day, ...res.data, ...timelineOf(res.data.spans) }))
+      .catch(() => live && setState({ ...day, timeline: false }));
+    return () => { live = false; };
+  }, [userId, day]);
+  if (!state) return <Loader2 className="h-4 w-4 animate-spin text-slate-400" />;
+  return <BreakList day={state} testId={`tracking-breaks-${day.date}`} />;
+};
+
 const ActivitySection = ({ day, userId }) => {
   const [show, setShow] = useState(false);
   const any = (day.edits || 0) + (day.photos || 0) > 0;
@@ -138,6 +153,10 @@ const DayDetail = ({ day, userId, canSeeChecks }) => {
           <button type="button" onClick={() => setShowChecks(true)} data-testid={`tracking-show-checks-${day.date}`} className="rounded-full border border-violet-300 px-4 py-1.5 text-sm font-semibold text-violet-800 transition-colors hover:bg-violet-50">Har checking dekhiye</button>
         ))}
       </div>
+      <div className="md:col-span-2" data-testid={`tracking-breaks-section-${day.date}`}>
+        <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500"><Coffee className="h-4 w-4" />Inactive ({day.idle_count ?? 0} baar · {duration(day.idle_seconds)}) · Break 5 min+ ({day.break_count ?? 0} baar · {duration(day.break_seconds)})</p>
+        <DayBreaks day={day} userId={userId} />
+      </div>
       <ActivitySection day={day} userId={userId} />
     </div>
   );
@@ -161,7 +180,7 @@ export const DayRow = ({ day, userId, canSeeChecks }) => {
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className={`text-lg font-black tabular-nums ${day.alert ? 'text-red-700' : 'text-slate-900'}`} data-testid={`tracking-day-time-${day.date}`}>{duration(day.seconds)}</p>
-            <p className="text-xs text-slate-500" data-testid={`tracking-day-counts-${day.date}`}>{clock(day.first_seen)} – {clock(day.last_seen)} · {day.checks} check · {day.edits ?? 0} edit · {day.photos ?? 0} photo</p>
+            <p className="text-xs text-slate-500" data-testid={`tracking-day-counts-${day.date}`}>{clock(day.first_seen)} – {clock(day.last_seen)} · {day.checks} check · {day.edits ?? 0} edit · {day.photos ?? 0} photo · {day.break_count ?? 0} break ({duration(day.break_seconds)}) · {day.idle_count ?? 0} baar inactive</p>
           </div>
           <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
         </div>

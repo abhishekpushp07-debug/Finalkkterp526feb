@@ -52,7 +52,7 @@ export const InactiveSiteRow = ({ site, index, onReactivate, onProof }) => (
     <p className="text-xs text-slate-600" data-testid={`site-row-since-${site.id}`}>Inactive since {fmtDay(site.inactivated_at)}{site.inactivated_by_name ? ` · by ${site.inactivated_by_name}` : ''}</p>
     {site.status_reason && <p className="text-xs italic text-slate-500 [overflow-wrap:anywhere]">“{site.status_reason}”</p>}
     <Stats site={site} />
-    <p className="text-xs font-semibold text-slate-600" data-testid={`site-row-after-${site.id}`}>{fmtCount(site.entries_after_inactive)} entries added after it became inactive</p>
+    <p className="text-xs font-semibold text-slate-600" data-testid={`site-row-after-${site.id}`}>View only: nayi entry band hai{site.entries_after_inactive > 0 ? ` · ${fmtCount(site.entries_after_inactive)} entries pehle ke niyam me inactive ke baad judi thin` : ''}</p>
   </Shell>
 );
 

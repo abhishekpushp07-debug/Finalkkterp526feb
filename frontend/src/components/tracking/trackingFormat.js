@@ -6,6 +6,18 @@ export const duration = (seconds) => {
   return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${pad(minutes % 60)}m`;
 };
 export const clock = iso => (iso ? new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : '—');
+
+export const BREAK_SECONDS = 5 * 60; // owner rule: 5 minute se zyada inactive = break
+
+// [[start, end], ...] in epoch seconds -> lagataar kaam ke hisse aur unke beech ke inactive gap (isBreak = 5 minute se zyada)
+export const timelineOf = (spans) => {
+  const list = spans || [];
+  const iso = seconds => new Date(seconds * 1000).toISOString();
+  return {
+    sessions: list.map(([from, to]) => ({ start: iso(from), end: iso(to), seconds: to - from })),
+    breaks: list.slice(1).map(([from], i) => ({ start: iso(list[i][1]), end: iso(from), seconds: from - list[i][1], isBreak: from - list[i][1] > BREAK_SECONDS })),
+  };
+};
 export const dayLabel = day => new Date(`${day}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const back = (t, days) => new Date(t.getFullYear(), t.getMonth(), t.getDate() - days);

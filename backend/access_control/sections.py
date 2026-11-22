@@ -1,4 +1,5 @@
-"""Section access (Step 7): the 17 main sections of the app as plain ticks over the registered permission keys."""
+"""Section access (Step 7): the 18 main sections of the app as plain ticks over the registered permission keys.
+Each section opens into its parts (sub-sections): a tick on the section gives every part, and any part can be taken away."""
 from .catalog import CATALOG
 
 COLUMNS = {"view": ("view",), "add": ("create",), "edit": ("edit", "delete"), "check": ("approve",), "export": ("export",)}
@@ -38,13 +39,37 @@ FORM_LISTS = ("masters.party.view", "masters.item.view", "masters.unit.view", "m
 OWN_DASHBOARD = ("operations.user.view", "operations.user.edit")   # a person's own dashboard widget choice
 
 
+PART_LABELS = {
+    "reports.dashboard": "Dashboard", "reports.kpi": "KPI cards", "operations.user": "Apna dashboard setting",
+    "operations.challan": "Challan entry", "finance.bill": "Bill entry", "operations.supplier_settlements": "Supplier settlement",
+    "finance.payment": "Payment entry", "finance.receipt": "Govt receipt", "operations.other_income": "Other income", "operations.outstanding": "Outstanding / receivables",
+    "finance.expense": "Daily Kharch (expense)", "operations.other_expenses": "Other expenses", "finance.roznamcha": "Wallet / Roznamcha",
+    "operations.inventory": "Stock (GRN, consumption, adjustment)", "operations.site_transfer": "Site transfer", "operations.site_transfer_kpi": "Site transfer KPI",
+    "operations.stock_count": "Stock count", "finance.salary": "Salary", "finance.advance": "Staff advance", "operations.staff": "Staff list",
+    "finance.loan": "Loans", "finance.fd_bg": "FD & BG entry", "operations.fd": "FD", "operations.bg": "BG", "finance.p2": "P2 entry", "finance.pc": "PC entry aur reports",
+    "workflow.checking": "Checking screen", "operations.ledgers": "Ledgers", "operations.market": "Market rates", "operations.work_programme": "Work Programme",
+    "operations.budget": "Budget", "admin.user": "Employees / users", "admin.employee_tracking": "Employee tracking", "audit.history": "Record history",
+    "operations.saved_filters": "Saved filters", "operations.support": "Support",
+}
+
+
+def part_label(feature):
+    module, name = feature.split(".")
+    return PART_LABELS.get(feature) or name.replace("_", " ").capitalize() + (" (report)" if module == "reports" else "")
+
+
+def _columns(features):
+    return {col: sorted(k for k, p in CATALOG.items() if f"{p['module']}.{p['feature']}" in features and p["action"] in actions)
+            for col, actions in COLUMNS.items()}
+
+
 def layout():
-    """[{section, columns: {view: [keys], ...}}] from the live catalogue; a column with no key cannot be ticked."""
+    """[{section, columns: {view: [keys], ...}, parts: [{key, label, columns}]}] from the live catalogue; a column with no key cannot be ticked."""
     out = []
     for name, features in SECTIONS.items():
-        columns = {col: sorted(k for k, p in CATALOG.items() if f"{p['module']}.{p['feature']}" in features and p["action"] in actions)
-                   for col, actions in COLUMNS.items()}
-        out.append({"section": name, "columns": columns, "needs": [k for k in FORM_LISTS if k in CATALOG] if name in ENTRY_SECTIONS else []})
+        parts = [{"key": feature, "label": part_label(feature), "columns": _columns((feature,))} for feature in features]
+        out.append({"section": name, "columns": _columns(features), "parts": [p for p in parts if any(p["columns"].values())],
+                    "needs": [k for k in FORM_LISTS if k in CATALOG] if name in ENTRY_SECTIONS else []})
     return out
 
 

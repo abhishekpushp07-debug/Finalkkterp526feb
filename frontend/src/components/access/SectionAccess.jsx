@@ -5,10 +5,9 @@ import api from '../../services/managedAxios';
 import { useSite } from '../../context/SiteContext';
 import { Button } from '../ui/button';
 import { ScopedControl } from './ScopedControl';
+import { SectionGrid } from './SectionGrid';
 
 const LOCAL = { action: 'local' };
-const COLS = [['view', 'View'], ['add', 'Add'], ['edit', 'Edit'], ['check', 'Check'], ['export', 'Export']];
-const stateOf = (keys, have) => (!keys.length ? 'na' : keys.every(k => have.has(k)) ? 'full' : keys.some(k => have.has(k)) ? 'part' : 'none');
 
 // Section access: one line per main section, ticks for View / Add / Edit / Check / Export, then sites.
 export const SectionAccess = ({ target, direct, inherited, onChange, disabled, onSitesSaved }) => {
@@ -20,11 +19,6 @@ export const SectionAccess = ({ target, direct, inherited, onChange, disabled, o
   useEffect(() => { setSiteIds(target.user.assigned_site_ids || []); }, [target.user.id, target.user.assigned_site_ids]);
   const have = useMemo(() => new Set([...direct, ...inherited]), [direct, inherited]);
   const fromRole = useMemo(() => new Set(inherited), [inherited]);
-  const toggle = (row, col) => {
-    const keys = row.columns[col];
-    const on = stateOf(keys, have) === 'full';
-    onChange(on ? direct.filter(k => !keys.includes(k)) : [...new Set([...direct, ...keys, ...(col === 'add' || col === 'edit' ? [...row.needs, ...row.columns.view] : [])])]);
-  };
   const saveSites = async () => {
     setBusy(true);
     try {
@@ -35,35 +29,8 @@ export const SectionAccess = ({ target, direct, inherited, onChange, disabled, o
   };
   return (
     <div className="space-y-4" data-testid="section-access">
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
-        <table className="w-full min-w-[520px] text-sm">
-          <thead><tr className="bg-slate-100 text-left"><th className="px-3 py-2 font-bold text-slate-700">Section</th>{COLS.map(([k, l]) => <th key={k} className="px-2 py-2 text-center font-bold text-slate-700">{l}</th>)}</tr></thead>
-          <tbody>
-            {layout.map(row => (
-              <tr key={row.section} className="border-t border-slate-100" data-testid={`section-row-${row.section}`}>
-                <td className="px-3 py-2 font-semibold text-slate-900">{row.section}</td>
-                {COLS.map(([col]) => {
-                  const keys = row.columns[col]; const st = stateOf(keys, have);
-                  const locked = keys.length > 0 && keys.every(k => fromRole.has(k));
-                  return (
-                    <td key={col} className="px-2 py-2 text-center">
-                      {st === 'na' ? <span className="text-slate-300">—</span> : (
-                        <label className="inline-flex flex-col items-center gap-0.5">
-                          <ScopedControl as="input" policy={LOCAL} type="checkbox" className="h-4 w-4 accent-slate-900" checked={st === 'full'} disabled={disabled || locked}
-                            ref={el => { if (el) el.indeterminate = st === 'part'; }} onChange={() => toggle(row, col)} data-testid={`section-tick-${row.section}-${col}`} aria-label={`${row.section} ${col}`} />
-                          {st === 'part' && <span className="text-[10px] text-amber-700">thoda</span>}
-                          {locked && <span className="text-[10px] text-slate-500">role se</span>}
-                        </label>
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-xs text-slate-500">Add ya Edit par tick lagate hi us section ka View aur form ki zaroori lists (party, item, unit, site) saath mil jati hain. Tick ke baad neeche "Save access" dabaiye.</p>
+      <SectionGrid layout={layout} have={have} locked={fromRole} selected={direct} onChange={onChange} disabled={disabled} />
+      <p className="text-xs text-slate-500">Section par tick lagate hi uske saare hisse saath mil jate hain. Section kholkar (teer dabakar) koi bhi hissa hataya ja sakta hai. Add ya Edit ke saath us hisse ka View aur form ki zaroori lists (party, item, unit, site) khud mil jati hain. Tick ke baad neeche "Save access" dabaiye.</p>
       <div className="rounded-xl border border-slate-200 p-3" data-testid="section-sites">
         <p className="text-sm font-semibold text-slate-900">Sites <span className="font-normal text-slate-500">· kuch na chuno to sab sites</span></p>
         <div className="mt-2 flex flex-wrap gap-2">

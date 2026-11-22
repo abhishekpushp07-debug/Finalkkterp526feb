@@ -36,8 +36,9 @@ def route_policy(route, method):
         # A new endpoint cannot inherit an already-assigned view/create leaf.
         digest = hashlib.sha256(identity.encode()).hexdigest()[:16]
         action = "view" if method in ("GET", "HEAD") else "execute"
-        return {"kind": "business", "permission": f"unreviewed.route_{digest}.{action}",
-                "legacy_permissions": [], "review_required": True, "endpoint": signature}
+        # module / feature / action travel with every business policy: start-up reads them (a missing "action" stopped the server).
+        return {"kind": "business", "permission": f"unreviewed.route_{digest}.{action}", "module": "unreviewed", "feature": f"route_{digest}",
+                "action": action, "legacy_permissions": [], "review_required": True, "endpoint": signature}
     result = {**baseline, **OVERRIDES.get(identity, {})}
     if result["kind"] == "business":
         result["module"], result["feature"], result["action"] = result["permission"].split(".")

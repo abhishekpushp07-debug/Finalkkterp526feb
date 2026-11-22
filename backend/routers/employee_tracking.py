@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
 from deps import raw_db, get_current_user
-from employee_activity import edit_counts, edit_list, photo_counts, photo_list
+from employee_activity import edit_list, mistake_counts, open_mistakes, open_pending, photo_counts, photo_list, save_counts
 
 router = APIRouter(prefix="/api/employee-tracking", tags=["Employee Tracking"])
 
@@ -16,7 +16,12 @@ IDLE_MINUTES = 3                  # no click or typing for this long: the clock 
 DAY_TARGET_SECONDS = 7 * 3600     # less than this on a working day: red alert
 MAX_BEAT_SECONDS = 90
 MAX_RANGE_DAYS = 92
-REPORT_VERSION = 3               # saved daily copies carry edits + photos (v3: personal screen settings are not edits)
+IDLE_SECONDS = IDLE_MINUTES * 60
+BREAK_MINUTES = 5                 # an inactive spell longer than this is a break (owner rule 2026-11-22)
+BREAK_SECONDS = BREAK_MINUTES * 60
+NEW_SPAN_BACKFILL = 300           # a new stretch of work cannot begin earlier than this before its first report
+MAX_SPANS = 400
+REPORT_VERSION = 5               # v5: break = inactive over 5 minutes, sites worked on, first / last entry time, waiting in Checking
 ID_PART = re.compile(r"^([0-9a-f]{8}-[0-9a-f-]{20,}|\d+|(?=.*\d)[A-Za-z0-9_-]{16,})$")
 _indexed = False
 
@@ -73,8 +78,29 @@ class ScreenBeat(BaseModel):
     seconds: float = Field(ge=0, le=600, allow_inf_nan=False)
 
 
+class SpanBeat(BaseModel):
+    start_ago: float = Field(ge=0, le=90000, allow_inf_nan=False)
+    end_ago: float = Field(ge=0, le=90000, allow_inf_nan=False)
+
+
 class Heartbeat(BaseModel):
     screens: list[ScreenBeat] = Field(min_length=1, max_length=20)
+    spans: list[SpanBeat] = Field(default_factory=list, max_length=20)
+
+
+def join_spans(old, fresh, stamp, day_start):
+    """The day's stretches of continuous work, [start, end] in epoch seconds.
+    A reported stretch joins the last one unless 3 idle minutes or more lie between them: that gap is a break."""
+    spans = [list(s) for s in old or []]
+    for beat in sorted(fresh, key=lambda b: -b.start_ago):
+        start, end = max(day_start, stamp - beat.start_ago), min(stamp, stamp - beat.end_ago)
+        if spans and start - spans[-1][1] < IDLE_SECONDS:
+            spans[-1][1] = max(spans[-1][1], end)
+            continue
+        start = max(start, stamp - NEW_SPAN_BACKFILL)
+        if end >= start:
+            spans.append([start, end])
+    return [[round(a), round(b)] for a, b in spans[-MAX_SPANS:]]
 
 
 @router.post("/heartbeat")
@@ -86,7 +112,7 @@ async def heartbeat(req: Heartbeat, user: dict = Depends(get_current_user)):
     now = datetime.now(timezone.utc)
     stamp = now.timestamp()
     key = {"company_id": user["company_id"], "user_id": user["id"], "date": now.astimezone(IST).date().isoformat()}
-    last = await raw_db.employee_day_time.find_one(key, {"_id": 0, "last_beat_ts": 1})
+    last = await raw_db.employee_day_time.find_one(key, {"_id": 0, "last_beat_ts": 1, "spans": 1})
     reported = sum(s.seconds for s in req.screens)
     # Never more than the clock time since the last report: two open tabs cannot double a person's time.
     allowed = min(reported, MAX_BEAT_SECONDS, stamp - last["last_beat_ts"] + 2 if last else MAX_BEAT_SECONDS)
@@ -95,9 +121,12 @@ async def heartbeat(req: Heartbeat, user: dict = Depends(get_current_user)):
     share = allowed / reported
     # Conditional on the stamp just read: two tabs reporting at the same instant are never both counted.
     guard = {**key, "last_beat_ts": last.get("last_beat_ts")} if last else {**key, "last_beat_ts": {"$exists": False}}
+    # A browser that sends no stretches (an old open tab) still gives one: the seconds it just reported.
+    day_start = datetime.combine(now.astimezone(IST).date(), time.min, IST).timestamp()
+    spans = join_spans((last or {}).get("spans"), req.spans or [SpanBeat(start_ago=allowed, end_ago=0)], stamp, day_start)
     try:
         done = await raw_db.employee_day_time.update_one(guard, {
-            "$inc": {"seconds": allowed}, "$set": {"last_seen": now.isoformat(), "last_beat_ts": stamp},
+            "$inc": {"seconds": allowed}, "$set": {"last_seen": now.isoformat(), "last_beat_ts": stamp, "spans": spans},
             "$setOnInsert": {"first_seen": now.isoformat()}}, upsert=not last)
     except DuplicateKeyError:
         return {"counted": 0}
@@ -152,6 +181,25 @@ async def checking_actions(company_id, start: date, end: date, user_id=None):
     return sorted(actions, key=lambda a: a["at"] or "")
 
 
+def day_timeline(row, live: bool, detail: bool):
+    """Inactive spells of a day: every gap of 3 idle minutes or more between two stretches of work. A spell over 5 minutes is a break."""
+    spans, seconds = row.get("spans"), round(row.get("seconds", 0))
+    if not spans:
+        # Days before stretches were recorded: only the total gap between first and last seen is known.
+        gap = 0
+        if row.get("first_seen") and row.get("last_seen"):
+            gap = max(0, round((datetime.fromisoformat(row["last_seen"]) - datetime.fromisoformat(row["first_seen"])).total_seconds()) - seconds)
+        return {"timeline": False, "idle_count": 0, "idle_seconds": gap, "break_count": 0, "break_seconds": 0, "longest_break_seconds": 0,
+                "longest_session_seconds": 0, "idle_now_seconds": 0, "on_break_now": False}
+    gaps = [b[0] - a[1] for a, b in zip(spans, spans[1:])]
+    breaks = [gap for gap in gaps if gap > BREAK_SECONDS]
+    since = datetime.now(timezone.utc).timestamp() - spans[-1][1] if live else 0
+    return {"timeline": True, "idle_count": len(gaps), "idle_seconds": sum(gaps), "break_count": len(breaks), "break_seconds": sum(breaks),
+            "longest_break_seconds": max(breaks, default=0), "longest_session_seconds": max(e - s for s, e in spans),
+            "idle_now_seconds": round(since) if since >= IDLE_SECONDS else 0, "on_break_now": since > BREAK_SECONDS,
+            **({"spans": spans} if detail else {})}
+
+
 def day_status(day: date, today: date, seconds: float) -> str:
     if day.weekday() == 6:
         return "sunday"
@@ -176,7 +224,7 @@ async def tracked_rows(company_id, start: date, end: date, user_id=None):
     """Day times, screen times, checking / edit / photo counts of the period, keyed by (user, day); and the day tracking began."""
     await ensure_indexes()
     lo, hi = utc_bounds(start, end)
-    edits, photos = await edit_counts(company_id, lo, hi, user_id), await photo_counts(company_id, lo, hi, user_id)
+    saves, photos, mistakes = await save_counts(company_id, lo, hi, user_id), await photo_counts(company_id, lo, hi, user_id), await mistake_counts(company_id, lo, hi, user_id)
     first = await raw_db.employee_day_time.find({"company_id": company_id}, {"_id": 0, "date": 1}).sort("date", 1).limit(1).to_list(1)
     span = {"company_id": company_id, **({"user_id": user_id} if user_id else {}), "date": {"$gte": start.isoformat(), "$lte": end.isoformat()}}
     times = {(r["user_id"], r["date"]): r for r in await raw_db.employee_day_time.find(span, {"_id": 0}).to_list(200000)}
@@ -187,10 +235,15 @@ async def tracked_rows(company_id, start: date, end: date, user_id=None):
     for action in await checking_actions(company_id, start, end, user_id):
         by_module = checks.setdefault((action["user_id"], ist_day(action["at"])), {})
         by_module[action["module"]] = by_module.get(action["module"], 0) + 1
-    return (first[0]["date"] if first else None), times, screens, {"checks": checks, "edits": edits, "photos": photos}
+    sites = {s["id"]: s.get("name") or "" for s in await raw_db.sites.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)}
+    return (first[0]["date"] if first else None), times, screens, {"checks": checks, "saves": saves, "photos": photos, "mistakes": mistakes, "sites": sites}
 
 
-def person_report(person, designation, start, end, today, started, times, screens, counts):
+SUMMED = ("checks", "edits", "photos", "entries_made", "entries_changed", "masters_changed", "errors_found", "errors_fixed", "idle_count", "idle_seconds",
+          "break_count", "break_seconds")
+
+
+def person_report(person, designation, start, end, today, started, times, screens, counts, detail=False):
     checks = counts["checks"]
     joined = ist_day(person.get("approved_at") or person.get("created_at") or "")
     begins = max(started or "9999", joined)   # no alert before tracking began or before the person joined
@@ -206,13 +259,20 @@ def person_report(person, designation, start, end, today, started, times, screen
         if status in tally:
             tally[status] += 1
             counted += seconds
-        day_checks = checks.get(key, {})
+        day_checks, saves, mistakes = checks.get(key, {}), counts["saves"].get(key, {}), counts["mistakes"].get(key, {})
         days.append({"date": day.isoformat(), "weekday": day.strftime("%a"), "seconds": seconds, "status": status,
                      "alert": status in ("short", "absent"), "first_seen": row.get("first_seen"), "last_seen": row.get("last_seen"),
                      "screens": sorted(({**s, "section": section_of(s["screen"])} for s in screens.get(key, [])), key=lambda s: -s["seconds"]),
                      "sections": sections_of(screens.get(key, [])),
                      "checks": sum(day_checks.values()), "checks_by_module": day_checks,
-                     "edits": counts["edits"].get(key, 0), "photos": counts["photos"].get(key, 0)})
+                     "edits": saves.get("edits", 0), "photos": counts["photos"].get(key, 0),
+                     "entries_made": saves.get("made", 0), "entries_changed": saves.get("changed", 0), "masters_changed": saves.get("masters", 0),
+                     "entries_by_type": [{"label": k, "count": v} for k, v in sorted(saves.get("by_type", {}).items(), key=lambda kv: -kv[1])],
+                     "errors_found": mistakes.get("found", 0), "errors_fixed": mistakes.get("fixed", 0),
+                     "first_entry_at": saves.get("first_entry_at"), "last_entry_at": saves.get("last_entry_at"),
+                     "sites_worked": [{"site_id": k, "name": counts["sites"].get(k) or "Site", "count": v}
+                                      for k, v in sorted(saves.get("sites", {}).items(), key=lambda kv: -kv[1])],
+                     **day_timeline(row, day == today, detail)})
         day -= timedelta(days=1)
     working = sum(tally.values())
     return {"user_id": person["id"], "name": person.get("name", ""), "phone": person.get("phone", ""), "designation": designation,
@@ -220,9 +280,25 @@ def person_report(person, designation, start, end, today, started, times, screen
             "absent_days": tally["absent"], "short_days": tally["short"], "alert_days": tally["short"] + tally["absent"],
             "avg_seconds": round(counted / working) if working else 0,
             "today_seconds": next((d["seconds"] for d in days if d["date"] == today.isoformat()), None),
-            "checks": sum(d["checks"] for d in days), "edits": sum(d["edits"] for d in days),
-            "photos": sum(d["photos"] for d in days), "days": days,
-            "sections": _merge_sections(days)}
+            **{field: sum(d[field] for d in days) for field in SUMMED}, "entries_by_type": _merge_types(days), "days": days,
+            "sections": _merge_sections(days), "sites_worked": _merge_sites(days)}
+
+
+def _merge_types(days):
+    total = {}
+    for d in days:
+        for t in d["entries_by_type"]:
+            total[t["label"]] = total.get(t["label"], 0) + t["count"]
+    return [{"label": k, "count": v} for k, v in sorted(total.items(), key=lambda kv: -kv[1])]
+
+
+def _merge_sites(days):
+    total = {}
+    for d in days:
+        for site in d["sites_worked"]:
+            row = total.setdefault(site["site_id"], {**site, "count": 0})
+            row["count"] += site["count"]
+    return sorted(total.values(), key=lambda r: -r["count"])
 
 
 def _merge_sections(days):
@@ -234,22 +310,25 @@ def _merge_sections(days):
 
 
 async def build_daily(company_id, day: date):
-    """One day's report of every employee: first seen, last seen, total, minutes per main section, checks, red line."""
+    """One day's report of every employee: time, minutes per main section, entry counts, checking mistakes, inactive spells and breaks, red line."""
     today = datetime.now(IST).date()
     people = await raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
                                      {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1}).sort("name", 1).to_list(5000)
     designations = {d["id"]: d.get("name", "") for d in await raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000)}
     started, times, screens, checks = await tracked_rows(company_id, day, day)
+    waiting, pending = await open_mistakes(company_id), await open_pending(company_id)
     rows = []
     for person in people:
-        report = person_report(person, designations.get(person.get("designation_id"), ""), day, day, today, started, times, screens, checks)
+        report = person_report(person, designations.get(person.get("designation_id"), ""), day, day, today, started, times, screens, checks, detail=True)
         if report["days"]:
-            rows.append({k: report[k] for k in ("user_id", "name", "phone", "designation")} | report["days"][0])
+            rows.append({k: report[k] for k in ("user_id", "name", "phone", "designation")} | report["days"][0]
+                        | {"errors_open": waiting.get(person["id"], 0), "checking_pending": pending.get(person["id"], 0)})
     rows.sort(key=lambda r: (not r["alert"], -r["seconds"], r["name"].lower()))
     return {"date": day.isoformat(), "weekday": day.strftime("%A"), "target_seconds": DAY_TARGET_SECONDS, "employees": rows,
-            "version": REPORT_VERSION,
+            "version": REPORT_VERSION, "idle_minutes": IDLE_MINUTES, "break_minutes": BREAK_MINUTES,
             "totals": {"employees": len(rows), "alerts": sum(r["alert"] for r in rows), "seconds": sum(r["seconds"] for r in rows),
-                       "checks": sum(r["checks"] for r in rows), "edits": sum(r["edits"] for r in rows), "photos": sum(r["photos"] for r in rows)}}
+                       **{field: sum(r[field] for r in rows) for field in SUMMED}, "errors_open": sum(r["errors_open"] for r in rows),
+                       "checking_pending": sum(r["checking_pending"] for r in rows)}}
 
 
 async def save_daily(company_id, day: date):
@@ -286,7 +365,7 @@ async def my_tracking(date_from: str, date_to: str, user: dict = Depends(get_cur
     start, end, today = period(date_from, date_to)
     tracked = bool(user.get("company_id")) and not user.get("is_owner") and not user.get("is_ceo")
     reply = {"date_from": start.isoformat(), "date_to": end.isoformat(), "today": today.isoformat(), "tracked": tracked,
-             "target_seconds": DAY_TARGET_SECONDS, "idle_minutes": IDLE_MINUTES, "tracking_started_on": None, "employee": None}
+             "target_seconds": DAY_TARGET_SECONDS, "idle_minutes": IDLE_MINUTES, "break_minutes": BREAK_MINUTES, "tracking_started_on": None, "employee": None}
     if not tracked:
         return reply
     company_id = user["company_id"]
@@ -316,13 +395,12 @@ async def tracking_summary(date_from: str, date_to: str, user: dict = Depends(ge
                  for person in people]
     employees.sort(key=lambda e: (-e["alert_days"], e["name"].lower()))
     return {"date_from": start.isoformat(), "date_to": end.isoformat(), "today": today.isoformat(),
-            "target_seconds": DAY_TARGET_SECONDS, "idle_minutes": IDLE_MINUTES, "tracking_started_on": started,
+            "target_seconds": DAY_TARGET_SECONDS, "idle_minutes": IDLE_MINUTES, "break_minutes": BREAK_MINUTES, "tracking_started_on": started,
             "employees": employees,
             "totals": {"employees": len(employees), "alert_days": sum(e["alert_days"] for e in employees),
                        "absent_days": sum(e["absent_days"] for e in employees), "short_days": sum(e["short_days"] for e in employees),
                        "employees_with_alert": sum(1 for e in employees if e["alert_days"]),
-                       "checks": sum(e["checks"] for e in employees), "edits": sum(e["edits"] for e in employees),
-                       "photos": sum(e["photos"] for e in employees)}}
+                       **{field: sum(e[field] for e in employees) for field in SUMMED}}}
 
 
 @router.get("/checks")
@@ -344,3 +422,15 @@ async def tracking_activity(user_id: str, day: str, user: dict = Depends(get_cur
     edits = await edit_list(user["company_id"], first, after, user_id)
     photos = await photo_list(user["company_id"], first, after, user_id)
     return {"user_id": user_id, "date": on.isoformat(), "edits": edits, "photos": photos}
+
+
+@router.get("/timeline")
+async def tracking_timeline(user_id: str, day: str, user: dict = Depends(get_current_user)):
+    """Ek employee ke ek din ke kaam ke hisse aur break. Team viewers see anyone; others only themselves."""
+    team = user.get("is_super_admin") or "admin.employee_tracking.view" in user.get("permission_keys", [])
+    if user_id != user["id"] and not team:
+        raise HTTPException(403, "Sirf apna samay dekh sakte hain")
+    on = parse_day(day)
+    row = await raw_db.employee_day_time.find_one({"company_id": user["company_id"], "user_id": user_id, "date": on.isoformat()}, {"_id": 0}) or {}
+    return {"user_id": user_id, "date": on.isoformat(), "seconds": round(row.get("seconds", 0)),
+            **day_timeline(row, on == datetime.now(IST).date(), True)}

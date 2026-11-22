@@ -15,7 +15,7 @@ import { EVENT_WORDS, apiError, fmtCount, fmtWhen } from '../components/sites/si
 
 const PROMISES = [
   [PiggyBank, 'Accounts never move', 'An inactive site stays in every report, ledger and company total.', 'text-emerald-700 bg-emerald-50'],
-  [PenLine, 'Entries stay open', 'Forgotten bills, payments and receipts can still be entered.', 'text-sky-700 bg-sky-50'],
+  [PenLine, 'View only', 'No new entry and no change on an inactive site. Its ledger stays open to read and download as proof.', 'text-sky-700 bg-sky-50'],
   [CameraOff, 'No new photos', 'Photos cannot be added to an inactive site until it is reactivated.', 'text-amber-700 bg-amber-50'],
 ];
 

@@ -39,6 +39,10 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 |---|---|---|---|
 | Step1 Owner | ST7301 | 9111107301 | owner |
 
+| S1 Site Supervisor | ST7301 | 9111107302 | site supervisor, limited to one site (do NOT reuse this phone for other test users) |
+| Step Checker | ST7301 | 9111107303 | checker made 2026-11-22 by normal employee signup: Checking view + check, FD & BG view (NO edit), Receipts & Income view. Entries made by Step1 Owner are checked by this person (maker-checker). |
+
+- Site "Lock Test Site" (code LOCKT) in ST7301 is the inactive-site test site: `backend/tests/test_phase2_lock_recheck_iter247.py` makes it inactive and active again; it must end ACTIVE.
 - All write tests of the 26-step plan (Step 1 onward) happen here, never in FU1750/JO2026 and never on live. Each run of `/app/tests/step1/journey.py` makes its own site / parties / item (names end with the run tag).
 - NOT deleted yet: the owner must say so (no hard delete without the owner's explicit action). It can be archived from the CEO panel.
 

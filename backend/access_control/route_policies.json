@@ -7339,5 +7339,13 @@
   "feature": "bill",
   "action": "view",
   "endpoint": "routers.transactions.get_bill_source_challan"
+ },
+ "GET /api/employee-tracking/timeline": {
+  "kind": "self",
+  "endpoint": "routers.employee_tracking.tracking_timeline"
+ },
+ "GET /api/masters/order-status": {
+  "kind": "self",
+  "endpoint": "routers.masters.order_status"
  }
 }

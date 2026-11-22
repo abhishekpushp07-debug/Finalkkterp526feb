@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
 import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn } from '../components/masters/ItemIdentity';
+import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 
 const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
 const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
@@ -263,6 +264,8 @@ const PartiesPage = () => {
           )}
         </div>
       </FloatCard>
+
+      <MastersOrderBar current="parties" />
 
       {returnTo && (
         <div role="status" data-testid="party-return-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3">

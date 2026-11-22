@@ -8,6 +8,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
+import requests
 
 from auth_session_helper import BASE_URL, login_session
 
@@ -23,6 +24,32 @@ EXPIRY = (date.today() + timedelta(days=180)).isoformat()
 @pytest.fixture(scope="module")
 def owner():
     return login_session("ST7301", "9111107301")
+
+
+CHECKER_PHONE, CHECKER_NAME = "9111107303", "Step Checker"
+
+
+@pytest.fixture(scope="module")
+def checker(owner):
+    """Maker-checker (owner rule 2026-11-22): the maker never checks his own entry, so a second ST7301 person checks.
+    Made once by normal employee signup; giving access is the approval."""
+    def find():
+        rows = owner.get(f"{BASE_URL}/api/access-control/users", params={"search": CHECKER_NAME}).json()["users"]
+        return next((u for u in rows if u["name"] == CHECKER_NAME), None)
+    person = find()
+    if not person:
+        r = requests.post(f"{BASE_URL}/api/auth/signup/employee", json={"company_code": "ST7301", "phone": CHECKER_PHONE, "name": CHECKER_NAME}, timeout=60)
+        assert r.status_code == 200, r.text
+        person = find()
+    sections = {s["section"]: s["columns"] for s in owner.get(f"{BASE_URL}/api/access-control/sections").json()["sections"]}
+    wanted = set(sections["Checking"]["view"] + sections["Checking"]["check"] + sections["FD & BG"]["view"] + sections["Receipts & Income"]["view"])
+    access = owner.get(f"{BASE_URL}/api/access-control/users/{person['id']}").json()
+    if not wanted <= set(access.get("permission_keys") or []):
+        r = owner.put(f"{BASE_URL}/api/access-control/users/{person['id']}", json={
+            "role_ids": access.get("role_ids") or [], "expected_revision": access.get("access_revision") or 0,
+            "direct_permission_keys": sorted(wanted | set(access.get("direct_permission_keys") or []))})
+        assert r.status_code == 200, r.text
+    return login_session("ST7301", CHECKER_PHONE)
 
 
 @pytest.fixture(scope="module")
@@ -184,36 +211,41 @@ class TestCheckingDetail:
 
 
 class TestCheckingTimerCheckbox:
-    def test_open_then_before_30s_429_then_flag_ok_then_pass(self, owner, made):
+    def test_open_then_before_30s_429_then_flag_ok_then_pass(self, owner, checker, made):
         oid = made["other_income"]
         # Open
-        r = owner.post(f"{BASE_URL}/api/checking/other_income/{oid}/open", json={"page_session_id": "s1"})
+        r = checker.post(f"{BASE_URL}/api/checking/other_income/{oid}/open", json={"page_session_id": "s1"})
         assert r.status_code == 200, r.text
         assert r.json()["min_review_seconds"] == 30
 
-        # Attempt pass immediately -> 429
+        # The maker (owner made it) can never check his own entry -> 403
         r = owner.post(f"{BASE_URL}/api/checking/other_income/{oid}/verify",
                        json={"checked_status": "checked", "checkbox_confirmed": True})
+        assert r.status_code == 403, r.text
+
+        # Attempt pass immediately -> 429
+        r = checker.post(f"{BASE_URL}/api/checking/other_income/{oid}/verify",
+                         json={"checked_status": "checked", "checkbox_confirmed": True})
         assert r.status_code == 429, r.text
 
         # Flag immediately (bypasses timer+checkbox)
-        r = owner.post(f"{BASE_URL}/api/checking/other_income/{oid}/verify",
-                       json={"checked_status": "flagged", "comment": f"{RUN_TAG} flag"})
+        r = checker.post(f"{BASE_URL}/api/checking/other_income/{oid}/verify",
+                         json={"checked_status": "flagged", "comment": f"{RUN_TAG} flag"})
         assert r.status_code == 200, r.text
 
         # Un-flag by opening a fresh one (BG charge) and doing a full pass
         bgc = made["bg_charge"]
-        r = owner.post(f"{BASE_URL}/api/checking/bg_charges/{bgc}/open", json={"page_session_id": "s2"})
+        r = checker.post(f"{BASE_URL}/api/checking/bg_charges/{bgc}/open", json={"page_session_id": "s2"})
         assert r.status_code == 200, r.text
         # Wait 31 seconds
         time.sleep(31)
         # Checkbox-missing -> 400
-        r = owner.post(f"{BASE_URL}/api/checking/bg_charges/{bgc}/verify",
-                       json={"checked_status": "checked", "checkbox_confirmed": False})
+        r = checker.post(f"{BASE_URL}/api/checking/bg_charges/{bgc}/verify",
+                         json={"checked_status": "checked", "checkbox_confirmed": False})
         assert r.status_code == 400, r.text
         # Pass
-        r = owner.post(f"{BASE_URL}/api/checking/bg_charges/{bgc}/verify",
-                       json={"checked_status": "checked", "checkbox_confirmed": True, "comment": f"{RUN_TAG} pass"})
+        r = checker.post(f"{BASE_URL}/api/checking/bg_charges/{bgc}/verify",
+                         json={"checked_status": "checked", "checkbox_confirmed": True, "comment": f"{RUN_TAG} pass"})
         assert r.status_code == 200, r.text
 
         # bg_charge now gone from pending
@@ -232,14 +264,14 @@ class TestCheckingTimerCheckbox:
 
 
 class TestBGCloseReQueues:
-    def test_bg_close_queues_label(self, owner, made):
+    def test_bg_close_queues_label(self, owner, checker, made):
         bg_id = made["bg"]
-        # First check and pass the BG (open, wait, pass)
-        r = owner.post(f"{BASE_URL}/api/checking/bg_master/{bg_id}/open", json={"page_session_id": "bg1"})
+        # First check and pass the BG (open, wait, pass): by the checker, never by its maker
+        r = checker.post(f"{BASE_URL}/api/checking/bg_master/{bg_id}/open", json={"page_session_id": "bg1"})
         assert r.status_code == 200
         time.sleep(31)
-        r = owner.post(f"{BASE_URL}/api/checking/bg_master/{bg_id}/verify",
-                       json={"checked_status": "checked", "checkbox_confirmed": True})
+        r = checker.post(f"{BASE_URL}/api/checking/bg_master/{bg_id}/verify",
+                         json={"checked_status": "checked", "checkbox_confirmed": True})
         assert r.status_code == 200, r.text
 
         # Now close the BG

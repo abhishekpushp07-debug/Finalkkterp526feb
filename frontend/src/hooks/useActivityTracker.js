@@ -11,6 +11,7 @@ const merge = (into, from) => { Object.entries(from).forEach(([path, s]) => { in
 // Counts only working seconds of the open, visible tab, per screen, and reports them once a minute.
 // Seconds after the last action wait aside: they count once the person acts again, and are dropped
 // when the pause reaches 3 minutes (a 3-minute pause is not work, from its first second).
+// It also reports each stretch of continuous work (first action to last action), so the day's breaks are known.
 export const useActivityTracker = (enabled) => {
   const { pathname } = useLocation();
   const screen = useRef(pathname);
@@ -22,8 +23,13 @@ export const useActivityTracker = (enabled) => {
     let lastTick = Date.now();
     let pending = {};
     let waiting = {};
+    let span = null;   // the running stretch of work: [first action, last action]
+    let closed = [];   // stretches that ended with a pause of 3 minutes or more, not yet reported
     const active = () => {
-      lastActive = Date.now();
+      const now = Date.now();
+      if (span && now - span[1] < IDLE_MS) span[1] = now;
+      else { if (span && span[1] > span[0]) closed.push(span); span = [now, now]; }
+      lastActive = now;
       merge(pending, waiting);
       waiting = {};
     };
@@ -43,12 +49,17 @@ export const useActivityTracker = (enabled) => {
       const token = localStorage.getItem('token');
       if (!screens.length || !token) return;
       pending = {};
+      const now = Date.now();
+      const sent = closed;
+      closed = [];
+      const spans = [...sent, ...(span ? [span] : [])].slice(-10)
+        .map(([from, to]) => ({ start_ago: Math.max(0, Math.round((now - from) / 1000)), end_ago: Math.max(0, Math.round((now - to) / 1000)) }));
       // A minute that could not reach the server is kept and goes with the next report.
-      const keep = () => merge(pending, batch);
+      const keep = () => { merge(pending, batch); closed = [...sent, ...closed]; };
       fetch(`${BACKEND_URL}/api/employee-tracking/heartbeat`, {
         method: 'POST', keepalive: true,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ screens }),
+        body: JSON.stringify({ screens, spans }),
       }).then(res => { if (res.status >= 500 || res.status === 429) keep(); }).catch(keep);
     };
     const leaving = () => {

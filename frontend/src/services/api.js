@@ -2,6 +2,7 @@ import axios from 'axios';
 import { managedRequest, createCancelGroup, cancelGroup, debounce, getQueueStats } from './requestManager';
 import { BACKEND_URL } from './backendUrl';
 import { installBusyReadRetry } from './busyReadRetry';
+import { signalMasterSaved } from './masterSignal';
 const API = `${BACKEND_URL}/api`;
 
 // ── Managed axios instance (TASK A: max 4 concurrent, queue, priority) ──
@@ -27,7 +28,7 @@ function _clearAuth() {
 
 installBusyReadRetry(rawAxios);
 rawAxios.interceptors.response.use(
-  (res) => res,
+  signalMasterSaved,
   async (error) => {
     if (error.response?.status === 403) window.dispatchEvent(new Event('access-permissions-changed'));
     const original = error.config;

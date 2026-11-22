@@ -12,6 +12,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import { identityAPI, useItemCategories, KindBadge } from '../components/masters/ItemIdentity';
+import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 
 const NONE = 'none';
 const EMPTY = { name: '', code: '', hsn_code: '', category_id: '', description: '' };
@@ -158,6 +159,8 @@ const ItemsPage = () => {
             )}
           </div>
         </FloatCard>
+
+        <MastersOrderBar current="items" />
 
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>

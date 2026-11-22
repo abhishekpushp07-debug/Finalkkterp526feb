@@ -1,0 +1,39 @@
+{
+  "summary": "Phase 2 verification (owner's priority 1→5) on NI0901 (Nine Final Co) owner 9111100901. Backend pytest 11 passed + 1 skipped. Frontend smoke on /checking, /fd, /bg, /employee-tracking, /admin/access-control, /settings/inactive-sites, /settings/masters, /pc, /category-kharch-report all render with 0 console errors and expected page-level data-testids (access-control-page, fdbg-intent-bar + intent-ongoing_fd/fd_to_be_broken/ongoing_bg/bg_to_be_broken counts & amounts, tracking-tab-daily + daily-mode-day/week/month + daily-export, checking-page + pending-count + tab-all/flagged + filter-module/site, inactive-sites-page + inactive-sites-promises + site-row-*, masters-page with tabs units/item-categories/kharch-categories/vehicles/labour/equipment/hsn-codes). Red top banner 'X employee 7 ghante se kam rahe' confirms daily report cron+UI integrated. Verified contracts: (1) /api/checking/pending returns 200 and include_legacy=true never decreases count; (2a) /api/fd-bg/intent-summary has all four conceptual buckets {ongoing_fd, fd_to_be_broken, ongoing_bg, bg_to_be_broken} with {count, amount} each (NI0901 currently 0 FDs and 0 BGs → cannot exercise intent transitions on live data); invalid break_date rejected (skipped due to no active FD); (2b) /api/employee-tracking/daily?day=today returns 200; future-day → 422; /api/cron/employee-daily-report without WEBHOOK_CRON_SECRET → 401; (3a) /api/access-control/sections returns exactly 18 sections including 'PC (Govt Officers)'; /api/access-control/matrix 200 for owner; (4) legacy routes properly retired: /api/masters/mappings*, /api/mappings → 410/404; PATCH /api/sites/{id}/status → 410; (5) /api/site-inactive/overview 200 with structured 'sites' payload (OFFICE active, entries=3, unchecked=2). UI route for Access Control is /admin/access-control (not /settings/access — the review wording referred to the Settings → Access menu label, not the URL).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/fd-bg/intent-summary", "issue": "Response includes additional legacy keys 'running_fd' and 'running_bg' alongside the four spec buckets. Not a defect per se but worth documenting — UI uses the 4 intent-* testids and ignores them."},
+      {"endpoint": "GET /api/employee-tracking/daily?day=<future>", "issue": "Returns 422 (pydantic) while spec text says 400. Functionally still rejects; low priority."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_phase2_steps_iter246.py",
+    "/app/test_reports/pytest/phase2_iter246.xml"
+  ],
+  "action_items": [
+    "Live NI0901 has zero FDs and zero BGs → FD/BG intent full lifecycle (set intent → to_be_broken → back to ongoing → close, linked_fd_to_be_broken warning, balance/ledger invariance) was NOT exercised against real records. Suggest the main agent either seed one TEST_ FD + TEST_ BG on NI0901 (through normal /fd and /bg create endpoints) or hand this slice to a run that owns a company with active FD/BG data.",
+    "Checking end-to-end (open+30s→429, missing checkbox→400, creator→403 maker-checker, second-user Pass/Reject/Flag, edit resets to unchecked) was NOT exercised by write tests this run — would require a second NI0901 employee with checking rights and a fresh TEST_ entry per module type (~25 types). Needs a dedicated run with write-budget approval; recommend starting from the smallest subset (challan, bill, payment, daily_kharch, pc) then expanding.",
+    "Daily report section-minute correctness (POST heartbeat on /pc and /category-kharch-report, confirm minutes land in 'PC (Govt Officers)' and 'Expenses & Daily Kharch') was NOT exercised; the section_of mapping is correct in code (routers/employee_tracking.py line 36-37). A targeted test can be added using an NI0901 employee login and 2-3 heartbeats.",
+    "Inactive-site 'Pehle = Baad' proof flow on a TEST_ site with real entries was NOT exercised (would need deactivate → verify → reactivate on NI0901; parallel-agent rule prohibits risky writes in this run). Recommend running /app/backend/tests/test_step8_proof_tamper.py separately as it is specifically designed for this.",
+    "Section-wise access negative test (limited employee → 403 on sections not granted, sidebar hidden, direct-URL denied) was NOT exercised; UI confirmed 403 happens for unknown routes (unknown-route-denied testid). Needs dedicated role-grant run with a second employee login."
+  ],
+  "critical_code_review_comments": [
+    "access_control/sections.py docstring says '17 main sections' but SECTIONS dict has 18 entries (PC was added). Cosmetic — update the docstring/comment to 18 to avoid confusion.",
+    "fd_bg.intent_summary appears to emit both the new (ongoing_fd/fd_to_be_broken/ongoing_bg/bg_to_be_broken) and legacy (running_fd/running_bg) keys. If UI never consumes the legacy keys, consider removing them to keep the contract tight.",
+    "/api/employee-tracking/daily uses pydantic query validator for `day`, returning 422 instead of 400 on a future date. Spec text says 400; consider a thin wrapper returning 400 for consistency with other 'business validation' responses."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase2_steps_iter246.py"],
+  "success_rate": {"backend": "100% of attempted (11 passed, 1 skipped due to no active FD on NI0901)", "frontend": "100% smoke pass — 9 routes rendered with page-level testids, 0 console errors"},
+  "test_credentials": "NI0901 / 9111100901 owner (read-only verification). WEBHOOK_CRON_SECRET read from /app/backend/.env but never printed or sent.",
+  "seed_data_creation": "NONE. This run performed read-only verification per the parallel-agent rule. No TEST_ entries created, no sites deactivated, no masters added.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "NI0901 has 9 employees (owner 9111100901 + 9111100902..9111100909), no FDs, no BGs, one active site OFFICE with 3 entries (2 unchecked). UI data-testids confirmed present: /admin/access-control (access-control-page, access-create-role, access-user-<id> list, access-user-search, access-catalogue-count); /fd + /bg share fdbg-intent-bar and intent-<bucket>-count/amount quads; /employee-tracking has tracking-tab-daily/team, daily-mode-day/week/month, daily-date, daily-note, daily-export + daily-export-pdf; /checking has pending-count, tab-all, tab-flagged, filter-module, filter-site, entry-<id>; /settings/inactive-sites has inactive-sites-page/title/subtitle/refresh/promises/photo-note + site-row-<id> + site-row-name/entries/unchecked. The route for Access Control is /admin/access-control (menu label 'Access Control' / section grid lives there — the spec wording /settings/access refers to the menu hierarchy, not the URL). Auth sessions cached by auth_session_helper (~9.2s per cold login). Next agent: write-mode tests (intent transitions on seeded FD/BG, maker-checker 403 happy path, section-minute heartbeat correctness, inactive-site proof) are the highest-value remaining coverage; see action_items for exact gaps.",
+  "rca of the issue": "No defect identified in this read-only pass; all contract shapes (18 access sections incl. PC, 4 intent-summary buckets, legacy 410s, cron secret enforcement, matrix access, inactive-site overview shape) match the spec. The two 'minor' items (extra legacy keys in intent-summary, 422 vs 400 on future day) are specification/code-polish items, not functional bugs."
+}

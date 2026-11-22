@@ -50,7 +50,7 @@ async def catalogue(user=Depends(admin)):
 
 @router.get("/sections", response_model=DataResponse)
 async def section_layout(user=Depends(admin)):
-    """Section access grid: 17 main sections x View / Add / Edit / Check / Export, each with the keys a tick gives."""
+    """Section access grid: 18 main sections (each with its parts) x View / Add / Edit / Check / Export, with the keys a tick gives."""
     from access_control.sections import layout
     return {"sections": layout()}
 

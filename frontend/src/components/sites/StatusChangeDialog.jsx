@@ -10,7 +10,7 @@ import { apiError, fmtBytes, fmtCount, fmtDay, fmtNumber } from './siteFormat';
 
 const RULES = [
   [PiggyBank, 'Accounts stay exactly as they are', 'Every bill, payment and ledger of this site keeps counting in every report and total.'],
-  [PenLine, 'Entries keep working', 'A forgotten old bill, payment or government receipt can still be entered on this site.'],
+  [PenLine, 'Ledger becomes view only', 'No new entry and no change can be saved on this site. Everything already entered stays open to read, check and download. Reactivate the site to enter again.'],
   [CameraOff, 'No new photos', 'Photos cannot be added to entries of an inactive site. Reactivate the site to add photos again.'],
 ];
 

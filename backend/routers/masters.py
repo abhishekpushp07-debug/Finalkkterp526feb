@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Depends, Query
 from typing import List, Optional
 from datetime import datetime, timezone
 from pydantic import BaseModel
+import asyncio
 import uuid
 import re
 
@@ -104,6 +105,15 @@ class DepartmentRequest(BaseModel):
 
 # ==================== Unit of Measurement Routes ====================
 
+async def assert_unit_free(company_id, unit):
+    """A category always keeps at least one unit: its only unit cannot be switched off (its items would be left with no unit)."""
+    for category in await db.item_categories.find({"company_id": company_id, "status": "active", "id": {"$in": unit.get("item_category_ids") or []}},
+                                                  {"_id": 0, "id": 1, "name": 1}).to_list(500):
+        others = await db.units.count_documents({"company_id": company_id, "status": "active", "item_category_ids": category["id"], "id": {"$ne": unit["id"]}})
+        if not others:
+            raise HTTPException(409, f"'{unit.get('symbol')}' item category '{category['name']}' ki akeli unit hai. Pehle Item Categories mein us category par doosri unit tick kijiye, phir yeh unit band hogi.")
+
+
 @router.get("/units")
 async def get_units(
     unit_type: Optional[str] = None,
@@ -155,6 +165,8 @@ async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(r
         raise HTTPException(status_code=404, detail="Unit not found")
     changes = {**await unit_fields(user["company_id"], request, before), "updated_at": datetime.now(timezone.utc).isoformat()}
     if request.status in ("active", "inactive"):
+        if request.status == "inactive" and before.get("status") == "active":
+            await assert_unit_free(user["company_id"], before)
         changes["status"] = request.status
     await db.units.update_one({"id": unit_id, "company_id": user["company_id"]}, {"$set": changes})
     await create_audit_log(user["company_id"], "unit", unit_id, "update", user["id"], user["name"], before, {**before, **changes})
@@ -163,13 +175,27 @@ async def update_unit(unit_id: str, request: UnitRequest, user: dict = Depends(r
 @router.delete("/units/{unit_id}")
 async def delete_unit(unit_id: str, user: dict = Depends(require_permission("master_item"))):
     """Soft delete unit"""
-    result = await db.units.update_one(
-        {"id": unit_id, "company_id": user["company_id"]},
-        {"$set": {"status": "inactive", "updated_at": datetime.now(timezone.utc).isoformat()}}
-    )
-    if result.matched_count == 0:
+    unit = await db.units.find_one({"id": unit_id, "company_id": user["company_id"]}, {"_id": 0})
+    if not unit:
         raise HTTPException(status_code=404, detail="Unit not found")
+    if unit.get("status") == "active":
+        await assert_unit_free(user["company_id"], unit)
+    await db.units.update_one({"id": unit_id, "company_id": user["company_id"]},
+                              {"$set": {"status": "inactive", "updated_at": datetime.now(timezone.utc).isoformat()}})
     return {"message": "Unit deleted"}
+
+
+@router.get("/order-status")
+async def order_status(user: dict = Depends(get_current_user)):
+    """Masters ka kram (owner rule): Units -> Item Categories -> Items -> Parties. How many of each exist, and which one to make next."""
+    company = {"company_id": user["company_id"]}
+    counts = await asyncio.gather(
+        db.units.count_documents({**company, "status": "active"}),
+        db.item_categories.count_documents({**company, "status": "active"}),
+        db.items.count_documents({**company, "status": {"$ne": "inactive"}}),
+        db.parties.count_documents({**company, "status": "active"}))
+    steps = [{"key": key, "count": count} for key, count in zip(("units", "item_categories", "items", "parties"), counts)]
+    return {"steps": steps, "next": next((step["key"] for step in steps if not step["count"]), None)}
 
 # ==================== Item Category Routes ====================
 

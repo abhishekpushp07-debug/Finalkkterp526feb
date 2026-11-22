@@ -21,6 +21,7 @@ import { Switch } from '../components/ui/switch';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useItemCategories, CategoryChips, CategoryNames, KindBadge } from '../components/masters/ItemIdentity';
 import { CategoryUnitPicker, RetiredMappingsNotice } from '../components/masters/CategoryUnits';
+import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 import { ScopedControl } from '../components/access/ScopedControl';
 
 const API = `/api/masters`;
@@ -917,6 +918,8 @@ const MastersPage = () => {
             </div>
           </div>
         </FloatCard>
+
+        <MastersOrderBar current={{ units: 'units', 'item-categories': 'item_categories' }[visibleTab]} />
 
         <RetiredMappingsNotice total={retired} onRemoved={() => setRetired(0)} />
 

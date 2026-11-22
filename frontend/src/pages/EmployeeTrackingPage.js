@@ -7,7 +7,7 @@ import { exportTracking } from '../components/tracking/trackingExport';
 import { DailyReport } from '../components/tracking/DailyReport';
 import { duration, presetDays, TRACK_PRESETS } from '../components/tracking/trackingFormat';
 
-const RULE = 'Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya scroll nahi to ghadi ruk jaati hai. Din mein 7 ghante se kam = laal alert (Sunday chhutti). Har din ke andar: kis screen par kitna samay, kya check kiya, kya edit kiya, kaunsi photo lagayi.';
+const RULE = 'Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya scroll nahi to ghadi ruk jaati hai aur woh gap "inactive" me darj hota hai; 5 minute se zyada inactive = break. Din mein 7 ghante se kam = laal alert (Sunday chhutti). Roz ki report: kitna samay, kis section me, kitni entries (type-wise) aur kis site par, pehli / aakhri entry, checking me pending aur galtiyan, kitni baar inactive aur har break ka samay.';
 
 const Loading = ({ testId }) => <div className="space-y-2" data-testid={testId}>{[0, 1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-200/70" />)}</div>;
 const ErrorNote = ({ text, testId }) => <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" data-testid={testId}>{text}</p>;

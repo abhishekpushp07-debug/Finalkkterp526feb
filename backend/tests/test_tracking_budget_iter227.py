@@ -73,7 +73,14 @@ class TestTracking:
         days = {x["date"]: x for x in d["employee"]["days"]}
         assert days["2026-11-19"]["status"] == "short" and days["2026-11-19"]["alert"] is True
         assert days["2026-11-18"]["status"] == "ok" and days["2026-11-18"]["alert"] is False
-        assert days["2026-11-20"]["status"] == "live"
+        # Today is "live" (or "sunday"), whatever the calendar says on the day the test runs.
+        today = datetime.now(IST).date()
+        r = meera.get(f"{BASE_URL}/api/employee-tracking/me", params={"date_from": today.isoformat(), "date_to": today.isoformat()})
+        assert r.status_code == 200, r.text
+        now = {x["date"]: x for x in r.json()["employee"]["days"]}[today.isoformat()]
+        assert now["status"] == ("sunday" if today.weekday() == 6 else "live")
+        for field in ("entries_made", "entries_changed", "errors_found", "errors_fixed", "idle_count", "idle_seconds", "timeline"):
+            assert field in now, field
         print("tracking_started_on", d["tracking_started_on"], "days", list(days))
 
     def test_owner_me_untracked(self, fu):

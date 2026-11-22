@@ -158,7 +158,7 @@ async def create_entry(req: OtherIncomeCreate, user: dict = Depends(get_current_
         "income_date": req.income_date, "payment_mode": req.payment_mode,
         "cash_amount": req.cash_amount, "bank_amount": req.bank_amount, "total_amount": total,
         "bank_account_id": req.bank_account_id, "reference_no": req.reference_no,
-        "remarks": req.remarks, "status": "approved",
+        "remarks": req.remarks, "status": "approved", "checked_status": "unchecked",
         "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
     }
     await db.other_income.insert_one(entry)
@@ -185,8 +185,10 @@ async def update_entry(entry_id: str, req: OtherIncomeUpdate, user: dict = Depen
         if site: update["site_name"] = site["name"]
     before = await db.other_income.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before: raise HTTPException(404, "Entry not found")
-    update["updated_at"] = _now()
-    await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]}, {"$set": update})
+    # A changed entry goes back to Checking, and whoever changed it is its maker now (he cannot check it himself).
+    update.update(updated_at=_now(), updated_by=user["id"], checked_status="unchecked")
+    await db.other_income.update_one({"id": entry_id, "company_id": user["company_id"]},
+                                     {"$set": update, "$unset": {"checked_by": "", "checked_at": "", "opened_by": "", "first_opened_at": ""}})
     await create_audit_log(user["company_id"], "other_income", entry_id, "update", user["id"], user["name"], before_data=before, after_data={**before, **update})
     return {"message": "Entry updated"}
 
