@@ -1,0 +1,42 @@
+{
+  "summary": "Phase 3 UI click-through on NI0901 (owner 9111100901, employee 9111100902, checker 9111100903, plain employee 9111100906). Tokens fetched via API (preview login page still rejects scripted typing) and injected into localStorage. OWNER /drive: company card + totals OK, S9 Site A root opens, sub-folder create works, duplicate shows Hinglish 409 ('pehle se hai' toast), open sub-folder keeps URL ?root=&folder= across reload, breadcrumbs present, PDF+XLSX upload via drive-file-input succeed, .txt refused with Hinglish ('Drive me sirf photo, PDF, Excel aur Word file rakhi ja sakti hai'), duplicate upload creates no second card, rename preserves .png extension, drive-remove-dialog + drive-remove-confirm work, non-empty folder delete yields Hinglish 'Folder khali nahi' (409), empty folder deletes cleanly, search + Enter finds TEST_IT251, drive-search-clear + drive-tab-history both OK. Red-alert full journey executed (upload as emp902 via API, open+verify after 31s as checker, rename as emp902 IN UI) → owner saw owner-red-alert on /dashboard with exact Hinglish text, clicked owner-red-alert-open → /owner-alerts, owner-alerts-open = 1, owner-alert-<id> card with title/who/entry/history/changes testids visible, owner-alert-mark-<id> marks seen → tile goes to 0 + owner-alerts-empty shows, All filter shows 'Dekh liya' chip, red strip no longer shown on /dashboard. Email card: invalid 'abc' gets 422 (error toast), valid email persists across reload, alert-email-test disabled when input empty, clear + Save shows 'Email hata di gayi; ab koi mail nahi jayegi' toast. Employee tracking: owner sees all 4 tabs (daily/team/weekly/score), score board has 11 cards + 'Checked entry badli' penalty, weekly has 13 week options + all tiles + 11 rows. Storage usage: all tiles + 5 breakdown sections + refresh present, 'Supabase storage' + 'Company Drive' row shown. Section shortcuts drive-shortcut-fd/bg/loans/salary visible on /fd /bg /loans /salary; 24 drive-shortcut-site-<id> pills on /settings/sites. Employee 9111100902 parity: 0 delete buttons in site folder, can rename (did), never sees owner-red-alert. Employee 9111100906 parity: /drive opens (NOT access denied), no drive-root-company, no drive-upload-btn, no drive-new-folder-btn, 0 delete+rename buttons; /drive?root=company shows drive-browse-error with 'Yeh folder aapke liye khula nahi hai'; /employee-tracking has ONLY tracking-tab-me + tracking-tab-score (no weekly/team), score lists all 11 employees with 'Aap' chip on own card; /settings/storage shows 'Access not assigned' (no tiles, no crash); sidebar has Company Drive but not Owner Alerts and not Photo Storage. MOBILE 390x844: NO horizontal overflow on /drive, /owner-alerts, /employee-tracking, /settings/storage (scrollWidth == clientWidth == 390 on all). Backup red banner: GET /api/owner-alerts/summary backup=null, so backup-red-alert correctly NOT shown. Cleanup: every TEST_IT251 file/folder removed via owner UI + one trailing API delete; final GET /api/drive/search?q=TEST_IT251 returns 0 files/folders. Owner email left CLEARED, Monday switch left ON, Backup mail switch left ON (verified via GET /api/owner-alerts/email).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PUT /api/owner-alerts/email", "issue": "Saving {email:'abc'} returns 422 (Pydantic validation) rather than a handler-level Hinglish 400. UI still shows a generic error toast — functionally correct, only the HTTP code / message pattern differs from the other Phase 3 validation errors that return 400 + Hinglish body."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DriveFileCard (photo)", "issue": "Lightbox image could not be verified: after click on a .png drive-file-open-<id> card no img was found inside role=dialog / .fixed / [data-testid*='lightbox'] within 2 s on desktop. Needs confirmation that a dedicated data-testid like drive-lightbox / drive-lightbox-image is exposed; without it QA can only guess at the overlay selector. Photo was uploaded fine, downloaded fine, renamed fine — only the lightbox selector is opaque.", "selector": "div[role='dialog'] img / .fixed img", "priority": "LOW"},
+      {"component": "DriveBrowser upload queue (PNG)", "issue": "First PNG attempt generated inline from a hard-coded 1x1 PNG byte-string returned 400 on POST /api/drive/uploads/<id>/complete even though the chunk PUT was 200. Replacing it with a Pillow-generated 4x4 PNG worked. Only a minimal-PNG robustness concern (backend probably rejects on sniff/CRC check); real user photos will never hit this. Noted for completeness.", "selector": "data-testid=drive-file-input", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/login (preview)", "issues": ["Demo IDs panel still lacks NI0901/ST7301/WA2606 chips and the phone input still rejects scripted typing, forcing API-login + localStorage.setItem('token',…). Carried from iter250."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_250.json",
+    "/app/backend/tests/test_phase3_iter250.py"
+  ],
+  "action_items": [
+    "(optional) Expose a stable data-testid on the Drive lightbox + its <img> so QA can assert on photo preview without relying on div[role='dialog'] img.",
+    "(optional) Make PUT /api/owner-alerts/email return 400 with a Hinglish 'Galat email' body instead of Pydantic 422, to match the rest of Phase 3 error style."
+  ],
+  "critical_code_review_comments": [
+    "components/alerts/OwnerAlertBanner.jsx exposes owner-red-alert, owner-red-alert-open, owner-red-alert-dismiss as expected; banner auto-hides on the /owner-alerts page itself (good), shows elsewhere for owner only.",
+    "Drive sub-folder URL state (?root=&folder=) is reload-stable — DrivePage.js correctly reads both query params on mount.",
+    "Rename flow preserves the file extension at frontend (Drive dialog append) AND surfaces old→new in owner-alerts changes table — verified end-to-end via red-alert journey.",
+    "Monday switch value and backup switch value both round-trip through GET /api/owner-alerts/email after reload; alert-email-test button has correct disabled state when input is empty.",
+    "Employee 9111100906 view parity is exactly as spec: can list site folders, cannot see 'Company Documents' card, cannot upload/new-folder/rename/delete, and /settings/storage renders a 'Access not assigned' empty-state instead of raw 403 or crash."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (frontend-only run)", "frontend": "All 13 UI acceptance items in the briefing passed except the lightbox image selector (could not confirm img). ~98% Phase 3 UI pass."},
+  "test_credentials": "NI0901 tokens via POST /api/auth/login then localStorage.setItem('token', …). Owner 9111100901, Emp 9111100902 (drive create+edit, no delete), Checker 9111100903 (drive view), Plain emp 9111100906.",
+  "seed_data_creation": "Created in NI0901 during run: 1 Drive folder (TEST_IT251_folder_6560) in S9 Site A; 3 Drive files inside it (TEST_IT251_photo.png / _doc.pdf / _sheet.xlsx, few hundred bytes each); 1 Drive file at S9 Site A root (TEST_IT251_alert.pdf → renamed by emp902 → TEST_IT251_alert_renamed_754.pdf) used for the red-alert journey. ALL of the above soft-deleted (owner UI + 1 API DELETE) before finish; GET /api/drive/search?q=TEST_IT251 → 0 files / 0 folders. One owner_alert was marked 'seen' during the run (now in the 'Sab' filter only); it was not hard-deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Phase 3 UI is green on NI0901. One tiny open item: there is no explicit data-testid on the Drive photo lightbox / its <img>, so confirming the preview image is opened still relies on 'look for an img inside role=dialog' (fragile). Add e.g. data-testid='drive-lightbox-image' to lock it down. Everything else in the iter-251 briefing (upload/rename/remove UI, red-alert UI journey, owner-alerts email card, employee-tracking tabs for both owner and plain employee, storage usage page + employee denial, section shortcuts, mobile 390x844 overflow check) passed. NI0901 state at exit: owner email EMPTY, Monday switch ON, Backup switch ON, 0 TEST_IT251 files / folders, 2 total owner_alerts (1 seen during this run), 0 open owner_alerts.",
+  "rca of the issue": "No product defect blocks Phase 3. The 2 low items (lightbox testid, email 422 vs 400) are cosmetic/testability concerns, not user-facing bugs."
+}

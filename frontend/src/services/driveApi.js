@@ -16,7 +16,7 @@ export const removeItem = (kind, id) => api.delete(`/api/drive/${door(kind)}/${i
 
 export const apiError = (error, fallback) => {
   const detail = error?.response?.data?.detail;
-  return (typeof detail === 'string' && detail) || error?.message || fallback;
+  return (typeof detail === 'string' && detail) || fallback || error?.message;
 };
 
 const isImage = file => (file.type || '').startsWith('image/') || /\.(heic|heif|jpe?g|png|webp|gif)$/i.test(file.name);

@@ -52,6 +52,7 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 |---|---|---|---|
 | Step9 Owner | NI0901 | 9111100901 | owner |
 
+- Phase 3 (Drive / red alert) test people in NI0901: 9111100902 S9 Data Entry (Drive add + rename, NO delete), 9111100903 S9 Checker (Checking view/approve + Drive View tick → Drive files reach his Checking), 9111100906 S9 New Joiner (plain employee, Drive view only). UI automation: get the token by `POST /api/auth/login`, then `localStorage.setItem('token', ...)` (login page rejects scripted typing).
 - Phase 1 end-to-end journey (Step 9) and Phase 2 audit write-tests run here. Employees are added by normal employee signup (`POST /api/auth/signup/employee` or `/signup/employee` page) + owner approval; suggested phones 9111100902–9111100909.
 - NOT deleted: owner decides.
 
