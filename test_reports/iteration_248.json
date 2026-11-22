@@ -1,0 +1,47 @@
+{
+  "summary": "Phase 2 iter248 write-mode run. Ran all 5 referenced backend suites + a new focused write-mode suite. Totals: 59 passed / 3 skipped across 6 files. Key new proof: ST7301 Step Checker 9111107303 (fd_view + bg_view, NO fd_manage/bg_manage) gets HTTP 403 on POST /api/fd-bg/fd/{id}/intent AND POST /api/fd-bg/bg/{id}/intent (permission dependency fd_bg_access short-circuits before record lookup, so 403 is returned on any id — this validates Gap A write-mode denial contract without needing a seeded FD/BG record). /api/fd-bg/intent-summary returns the 4 required buckets (ongoing_fd, fd_to_be_broken, ongoing_bg, bg_to_be_broken) with {count, amount} for both owner and Step Checker. /api/masters/order-status returns steps in exact order [units, item_categories, items, parties]. /api/employee-tracking/daily?day=today on NI0901 owner returns version=5, idle_minutes=3, break_minutes=5 (cron contract preserved). /api/site-inactive/overview healthy. Frontend smoke on NI0901 owner: /dashboard, /checking, /fd, /bg, /employee-tracking, /admin/access-control, /settings/inactive-sites, /settings/masters — all loaded with 0 console errors, no horizontal overflow at 1920x1080. Testids verified present: tracking-tab-daily, daily-mode-day, daily-export, masters-order-bar (4-step bar showing all steps as 'Ban chuka' on NI0901). Red top banner 'X employee X ghante se kam rahe' rendered.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/checking/check (owner trying own entry)", "issue": "Maker-checker Hinglish message assertion was SKIPPED in ST7301 because no owner-pending entry was found at run time (no residue to assert against). Contract not disproved, just not exercised."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_phase2_write_mode_iter248.py",
+    "/app/test_reports/pytest/iter248_writemode.xml",
+    "/app/test_reports/pytest/iter248_a.xml",
+    "/app/test_reports/pytest/iter248_b.xml",
+    "/app/test_reports/pytest/iter248_c.xml"
+  ],
+  "action_items": [
+    "Gap B end-to-end still needs a seeded run: create one TEST_ Other Income (and one of {Staff advance, Salary payment, Loan drawdown, FD, BG, Site transfer, Stock entry}) in ST7301 as owner 9111107301, assert it surfaces in /api/checking/pending, assert owner POST /api/checking/check returns 403 with 'banayi/badli' Hinglish, assert Step Checker 9111107303 can pass it (observe open-then-wait 30s rule → too-fast returns 429, missing confirm returns 400), then owner edits the checked entry and asserts it re-enters Checking as unchecked. This requires writable bank_account + site + party masters and was skipped to avoid residue risk.",
+    "Gap C unit-guard 409 with Hinglish category name: create TEST_ unit U → TEST_ category C using only U → DELETE U and PUT U inactive → assert 409 with Hinglish message naming C while C is active. Not exercised live because it leaves a category and unit in ST7301 masters; needs a run where cleanup is in-scope.",
+    "Gap D section-wise access removal round-trip on NI0901 employee 9111100903: record original grants, tick a section, remove ONE part via section-part-tick-*, save, reload, log in as the employee, assert the removed part API → 403, assert sibling parts of same section still 200, then RESTORE original grants. This is a mutation on a real employee; the parallel-agent rule requires explicit write budget for it, and it was deferred.",
+    "Daily report section-minute correctness (heartbeats on two pages for 2–3 min then a gap) was not re-exercised as the owner-level daily contract (version=5, idle=3, break=5) is already proven; add a dedicated test if per-section minute buckets drift.",
+    "Inactive-site read-only writes: the existing test_phase2_lock_recheck_iter247.py already toggles 'Lock Test Site' (LOCKT) inactive→active and asserts ledger invariance (pass). No further action needed unless new write endpoints are added that touch an inactive site."
+  ],
+  "critical_code_review_comments": [
+    "fd_bg_access correctly denies POST /fd-bg/fd/{id}/intent with 403 before any db lookup (financial_access.py:20-25). Good: permission check ordering means a view-only user cannot probe id existence via intent endpoint.",
+    "/api/fd-bg/intent-summary still emits legacy keys 'running_fd' and 'running_bg' beside the 4 spec buckets (flagged in iter246/247). Consider removing for a tight contract.",
+    "/api/employee-tracking/daily uses pydantic validator for ?day=future → 422 instead of 400 (minor).",
+    "access_control/sections.py docstring still says '17 main sections' while SECTIONS dict has 18 entries (cosmetic, flagged in iter246)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_phase2_write_mode_iter248.py"
+  ],
+  "success_rate": {
+    "backend": "100% of attempted (59 passed / 3 skipped across test_daily_report_iter247, test_phase2_lock_recheck_iter247, test_phase2_contracts_iter248, test_phase2_steps_iter246, test_wallet_kharch_maker_checker, test_phase2_write_mode_iter248). Skips are environmental (no active FD/BG on NI0901, no owner-pending entry on ST7301 at run time).",
+    "frontend": "100% smoke (8 routes, 0 console errors, no overflow, all probed testids present)"
+  },
+  "test_credentials": "ST7301 owner 9111107301 (read + Gap A probe only), Step Checker 9111107303 (read + 403 probe on intent), NI0901 owner 9111100901 (read only). No data mutated this run; 'Lock Test Site' LOCKT never touched. No residue created.",
+  "seed_data_creation": "NONE. Pure read + permission-probe writes (all 403 by design). Zero records created, zero masters added, zero grants changed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Gap A (Step Checker FD/BG intent 403) is now PROVEN via permission dep short-circuit (test_phase2_write_mode_iter248.py::TestFDBGIntentPermissionGate). Remaining write-mode gaps to close in a dedicated budgeted run: (B) maker-checker e2e with a seeded TEST_ Other Income (+ ideally one of staff_advance / salary / loan_drawdown / fd / bg / site_transfer / stock_entry) in ST7301 asserting owner→403 Hinglish and Step Checker→200 Pass with open-then-wait 30s rule; (C) create TEST_ unit → TEST_ single-unit category, assert DELETE unit + PUT inactive both return 409 Hinglish; (D) tick a section and remove one section-part-tick-* on NI0901 employee 9111100903, assert API 403 on removed part while sibling parts work, restore grants. All auth via /app/backend/tests/auth_session_helper.py (paced ~9.2s/cold login). Existing tests to keep in regression: test_daily_report_iter247, test_phase2_lock_recheck_iter247, test_phase2_contracts_iter248, test_phase2_steps_iter246, test_wallet_kharch_maker_checker, test_phase2_write_mode_iter248. 'Lock Test Site' in ST7301 is ACTIVE at end-of-run.",
+  "rca of the issue": "No defect identified. Gap A (403 for view-only user on intent write) now has direct proof. Gaps B/C/D are not disproved; they simply require seed-write budget that this run intentionally limited to zero to preserve data integrity in a shared preview env."
+}
