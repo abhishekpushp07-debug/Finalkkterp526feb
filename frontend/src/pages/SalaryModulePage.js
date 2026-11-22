@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSite } from '../context/SiteContext';
@@ -76,6 +77,7 @@ const SalaryHomePage = () => {
       <div className="flex items-center gap-3">
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600"><Briefcase className="w-6 h-6 text-white" /></div>
         <div><h1 className="text-2xl font-bold text-slate-900">Salary Module</h1><p className="text-sm text-slate-500">Staff master, payroll, payments, ledgers & reports</p></div>
+        <DriveShortcut root="salary" label="Salary ka Drive folder" />
       </div>
 
       {/* KPI Filters */}

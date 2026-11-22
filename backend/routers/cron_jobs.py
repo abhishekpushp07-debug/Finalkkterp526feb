@@ -63,7 +63,12 @@ async def daily_backup(request: Request, authorization: str | None = Header(None
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     run_id = await accept(request, authorization, x_webhook_id)
     from backup_service import ist_day, run_daily
-    await start(run_daily, run_id or f"backup:{ist_day()}", "BACKUP")
+
+    async def job(run):
+        await run_daily(run)
+        from owner_mail import backup_check
+        await backup_check(ist_day())   # a failed or partial night is mailed to the owner at once
+    await start(job, run_id or f"backup:{ist_day()}", "BACKUP")
     return {"accepted": True}
 
 
@@ -82,5 +87,23 @@ async def employee_daily_report(request: Request, authorization: str | None = He
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     run_id = await accept(request, authorization, x_webhook_id)
     from routers.employee_tracking import run_daily_reports
-    await start(run_daily_reports, run_id or "employee-daily", "EMPLOYEE_DAILY")
+
+    async def job(run):
+        await run_daily_reports(run)
+        from datetime import datetime, timedelta
+        from backup_service import IST
+        from owner_mail import backup_check
+        # Yesterday's nightly backup never came (cron missed, server down): the owner is told as well.
+        await backup_check((datetime.now(IST).date() - timedelta(days=1)).isoformat(), late=True)
+    await start(job, run_id or "employee-daily", "EMPLOYEE_DAILY")
+    return {"accepted": True}
+
+
+@router.post("/monday-owner-mail", status_code=202)
+async def monday_owner_mail(request: Request, authorization: str | None = Header(None), x_webhook_id: str | None = Header(None)):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    run_id = await accept(request, authorization, x_webhook_id)
+    from owner_mail import run_monday
+    # Weekly job: kept out of CRON_JOBS, whose jobs the CEO alert expects every night.
+    await start(run_monday, run_id or "monday-mail", "monday-owner-mail")
     return {"accepted": True}

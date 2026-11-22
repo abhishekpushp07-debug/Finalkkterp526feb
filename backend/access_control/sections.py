@@ -27,6 +27,7 @@ SECTIONS = {
     "Masters": ("masters.bank", "masters.bill_type", "masters.cost_center", "masters.department", "masters.designation", "masters.equipment", "masters.expense_category",
                 "masters.hsn_code", "masters.item", "masters.item_category", "masters.labour_category", "masters.opening_balance", "masters.party", "masters.party_type",
                 "masters.payment_type", "masters.project", "masters.rate_contract", "masters.site", "masters.site_party_mapping", "masters.unit", "masters.vehicle"),
+    "Company Drive": ("operations.drive", "operations.drive_remove"),
     "Settings & Access": ("admin.user", "admin.employee_tracking", "audit.history", "operations.saved_filters", "operations.support"),
 }
 # Whoever may add or edit entries of these sections also needs the lists the forms read (party, item, unit, category, site).
@@ -50,6 +51,7 @@ PART_LABELS = {
     "workflow.checking": "Checking screen", "operations.ledgers": "Ledgers", "operations.market": "Market rates", "operations.work_programme": "Work Programme",
     "operations.budget": "Budget", "admin.user": "Employees / users", "admin.employee_tracking": "Employee tracking", "audit.history": "Record history",
     "operations.saved_filters": "Saved filters", "operations.support": "Support",
+    "operations.drive": "Drive: dekhna, file daalna, naam badalna", "operations.drive_remove": "Drive: file / folder hatana (delete)",
 }
 
 

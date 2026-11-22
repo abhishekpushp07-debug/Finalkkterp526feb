@@ -95,11 +95,11 @@ class JournalCollection:
         if active_journal.get() or not context: return
         from global_audit.service import emit_single
         pairs = [(row, row["_id"]) for row in rows] + [(None, pk) for pk in inserted]
-        audit_ids = []
+        audit_ids, events = [], []
         try:
             for before, pk in pairs:
                 after = await self.raw.find_one({"_id": pk})
-                audit_id = await emit_single(self.raw.database, self.raw.name, before, after, context)
+                audit_id = await emit_single(self.raw.database, self.raw.name, before, after, context, events)
                 if audit_id: audit_ids.append(audit_id)
         except Exception:
             if audit_ids: await self.raw.database.audit_logs.delete_many({"audit_version": 2, "id": {"$in": audit_ids}})
@@ -107,6 +107,8 @@ class JournalCollection:
                 if before is None: await self.raw.delete_one({"_id": pk})
                 else: await self.raw.replace_one({"_id": pk}, before, upsert=True)
             raise
+        from owner_alerts import record_checked_changes
+        await record_checked_changes(self.raw.database, events, context)
 
     async def insert_one(self, document, **kwargs):
         self._assert_company(document)

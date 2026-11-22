@@ -14598,5 +14598,299 @@
     "owner": "BillDetailPage",
     "line": 93,
     "code": "onClick={() => (hasPermission('challan_view') ? navigate(`/challans/${bill.source_challan_id}`) : setChallanOpen(true))}"
+  },
+  "pages/DrivePage.js:DrivePage:button:c4902a2743f2": {
+    "action": "local",
+    "file": "pages/DrivePage.js",
+    "owner": "DrivePage",
+    "line": 65,
+    "code": "onClick={() => setTab(t.key)}"
+  },
+  "pages/DrivePage.js:DrivePage:input:16c6faf43edf": {
+    "action": "local",
+    "file": "pages/DrivePage.js",
+    "owner": "DrivePage",
+    "line": 74,
+    "code": "onChange={e => setText(e.target.value)}|onKeyDown={e => { if (e.key === 'Enter') search(); }}"
+  },
+  "pages/DrivePage.js:DrivePage:button:0d9e4d4d0289": {
+    "action": "local",
+    "file": "pages/DrivePage.js",
+    "owner": "DrivePage",
+    "line": 77,
+    "code": "onClick={() => setParams({})}"
+  },
+  "pages/OwnerAlertsPage.js:OwnerAlertsPage:button:d43e29f854a5": {
+    "action": "local",
+    "file": "pages/OwnerAlertsPage.js",
+    "owner": "OwnerAlertsPage",
+    "line": 49,
+    "code": "onClick={() => setStatus(f.key)}"
+  },
+  "pages/OwnerAlertsPage.js:OwnerAlertsPage:button:8c0097560b67": {
+    "action": "local",
+    "file": "pages/OwnerAlertsPage.js",
+    "owner": "OwnerAlertsPage",
+    "line": 54,
+    "code": "onClick={() => mark('/api/owner-alerts/seen-all')}"
+  },
+  "pages/StorageUsagePage.js:StorageUsagePage:button:9e7acce8d27a": {
+    "action": "local",
+    "file": "pages/StorageUsagePage.js",
+    "owner": "StorageUsagePage",
+    "line": 57,
+    "code": "onClick={load}"
+  },
+  "components/drive/DriveBrowser.jsx:Crumbs:button:808f4c77d8fc": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "Crumbs",
+    "line": 36,
+    "code": "onClick={onHome}"
+  },
+  "components/drive/DriveBrowser.jsx:Crumbs:button:b017956876de": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "Crumbs",
+    "line": 38,
+    "code": "onClick={onRoot}"
+  },
+  "components/drive/DriveBrowser.jsx:Crumbs:button:d7c54c821d3e": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "Crumbs",
+    "line": 42,
+    "code": "onClick={() => onFolder(crumb.id)}"
+  },
+  "components/drive/DriveBrowser.jsx:DriveBrowser:Button:9842e5e95f23": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "DriveBrowser",
+    "line": 92,
+    "code": "onClick={() => setNaming({ kind: 'new' })}"
+  },
+  "components/drive/DriveBrowser.jsx:DriveBrowser:input:b0841e1fcad9": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "DriveBrowser",
+    "line": 93,
+    "code": "onChange={e => { const files = [...(e.target.files || [])]; e.target.value = ''; if (files.length) uploads.add(files); }}"
+  },
+  "components/drive/DriveBrowser.jsx:DriveBrowser:Button:0af6381fb997": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "DriveBrowser",
+    "line": 95,
+    "code": "onClick={() => input.current?.click()}"
+  },
+  "components/drive/DriveDialogs.jsx:NameDialog:Input:cf883cc25080": {
+    "action": "local",
+    "file": "components/drive/DriveDialogs.jsx",
+    "owner": "NameDialog",
+    "line": 18,
+    "code": "onChange={e => setName(e.target.value)}|onKeyDown={e => { if (e.key === 'Enter' && ready) onSave(name.trim()); }}"
+  },
+  "components/drive/DriveDialogs.jsx:NameDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/drive/DriveDialogs.jsx",
+    "owner": "NameDialog",
+    "line": 21,
+    "code": "onClick={onClose}"
+  },
+  "components/drive/DriveDialogs.jsx:NameDialog:Button:3d509388aea5": {
+    "action": "local",
+    "file": "components/drive/DriveDialogs.jsx",
+    "owner": "NameDialog",
+    "line": 22,
+    "code": "onClick={() => onSave(name.trim())}"
+  },
+  "components/drive/DriveDialogs.jsx:RemoveDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/drive/DriveDialogs.jsx",
+    "owner": "RemoveDialog",
+    "line": 41,
+    "code": "onClick={onClose}"
+  },
+  "components/drive/DriveDialogs.jsx:RemoveDialog:Button:d6828704660d": {
+    "action": "local",
+    "file": "components/drive/DriveDialogs.jsx",
+    "owner": "RemoveDialog",
+    "line": 42,
+    "code": "onClick={onConfirm}"
+  },
+  "components/drive/DriveFileCard.jsx:Act:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "Act",
+    "line": 9,
+    "code": "onClick={onClick}"
+  },
+  "components/drive/DriveFileCard.jsx:FolderCard:button:0bab300e104a": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FolderCard",
+    "line": 15,
+    "code": "onClick={() => onOpen(folder)}"
+  },
+  "components/drive/DriveFileCard.jsx:FolderCard:Act:399ddd9abb4d": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FolderCard",
+    "line": 22,
+    "code": "onClick={() => onRename(folder)}"
+  },
+  "components/drive/DriveFileCard.jsx:FolderCard:Act:accf5f49185d": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FolderCard",
+    "line": 23,
+    "code": "onClick={() => onRemove(folder)}"
+  },
+  "components/drive/DriveFileCard.jsx:FileCard:button:62341fbfb36b": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FileCard",
+    "line": 31,
+    "code": "onClick={() => onOpen(file)}"
+  },
+  "components/drive/DriveFileCard.jsx:FileCard:Act:351b7bc89499": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FileCard",
+    "line": 44,
+    "code": "onClick={() => onDownload(file)}"
+  },
+  "components/drive/DriveFileCard.jsx:FileCard:Act:3827a69bfef9": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FileCard",
+    "line": 45,
+    "code": "onClick={() => onRename(file)}"
+  },
+  "components/drive/DriveFileCard.jsx:FileCard:Act:dc33d84ae444": {
+    "action": "local",
+    "file": "components/drive/DriveFileCard.jsx",
+    "owner": "FileCard",
+    "line": 48,
+    "code": "onClick={() => onRemove(file)}"
+  },
+  "components/drive/DriveFilePeek.jsx:DriveFilePeek:button:6be369a8b915": {
+    "action": "local",
+    "file": "components/drive/DriveFilePeek.jsx",
+    "owner": "DriveFilePeek",
+    "line": 22,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "components/drive/DriveFilePeek.jsx:DriveFilePeek:button:6aabcb07f4fd": {
+    "action": "local",
+    "file": "components/drive/DriveFilePeek.jsx",
+    "owner": "DriveFilePeek",
+    "line": 23,
+    "code": "onClick={download}"
+  },
+  "components/drive/DriveHome.jsx:RootCard:button:9c6f008a920f": {
+    "action": "local",
+    "file": "components/drive/DriveHome.jsx",
+    "owner": "RootCard",
+    "line": 6,
+    "code": "onClick={() => onOpen(row.key)}"
+  },
+  "components/drive/DriveHome.jsx:DriveHome:input:203f1f9c4bb0": {
+    "action": "local",
+    "file": "components/drive/DriveHome.jsx",
+    "owner": "DriveHome",
+    "line": 38,
+    "code": "onChange={e => setFind(e.target.value)}"
+  },
+  "components/drive/DriveSearch.jsx:DriveSearch:button:e63e6c9ba51c": {
+    "action": "local",
+    "file": "components/drive/DriveSearch.jsx",
+    "owner": "DriveSearch",
+    "line": 38,
+    "code": "onClick={() => onPlace(file.root, file.folder_id)}"
+  },
+  "components/alerts/AlertCard.jsx:AlertCard:button:261db40f69fb": {
+    "action": "local",
+    "file": "components/alerts/AlertCard.jsx",
+    "owner": "AlertCard",
+    "line": 41,
+    "code": "onClick={() => onSeen(alert.id)}"
+  },
+  "components/alerts/AlertEmailCard.jsx:Toggle:Switch:3544dd38604d": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "Toggle",
+    "line": 17,
+    "code": "onCheckedChange={onChange}"
+  },
+  "components/alerts/AlertEmailCard.jsx:AlertEmailCard:Input:352cb5f52a0b": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "AlertEmailCard",
+    "line": 55,
+    "code": "onChange={e => setForm(f => ({ ...f, email: e.target.value }))}"
+  },
+  "components/alerts/AlertEmailCard.jsx:AlertEmailCard:Toggle:1631ebec3b8c": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "AlertEmailCard",
+    "line": 59,
+    "code": "onChange={v => setForm(f => ({ ...f, monday_report: v }))}"
+  },
+  "components/alerts/AlertEmailCard.jsx:AlertEmailCard:Toggle:e8485694e4ee": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "AlertEmailCard",
+    "line": 61,
+    "code": "onChange={v => setForm(f => ({ ...f, backup_mail: v }))}"
+  },
+  "components/alerts/AlertEmailCard.jsx:AlertEmailCard:Button:66c8bf31338a": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "AlertEmailCard",
+    "line": 65,
+    "code": "onClick={save}"
+  },
+  "components/alerts/AlertEmailCard.jsx:AlertEmailCard:Button:bcef110a72bc": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "AlertEmailCard",
+    "line": 66,
+    "code": "onClick={test}"
+  },
+  "components/alerts/OwnerAlertBanner.jsx:Strip:button:3bf4be518678": {
+    "action": "local",
+    "file": "components/alerts/OwnerAlertBanner.jsx",
+    "owner": "Strip",
+    "line": 15,
+    "code": "onClick={onOpen}"
+  },
+  "components/alerts/OwnerAlertBanner.jsx:Strip:button:d77a2d895aa7": {
+    "action": "local",
+    "file": "components/alerts/OwnerAlertBanner.jsx",
+    "owner": "Strip",
+    "line": 16,
+    "code": "onClick={onHide}"
+  },
+  "components/tracking/ScoreBoard.jsx:ScoreCard:button:788771695aa8": {
+    "action": "local",
+    "file": "components/tracking/ScoreBoard.jsx",
+    "owner": "ScoreCard",
+    "line": 34,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/tracking/ScoreBoard.jsx:ScoreBoard:input:effbd68d4fd5": {
+    "action": "local",
+    "file": "components/tracking/ScoreBoard.jsx",
+    "owner": "ScoreBoard",
+    "line": 73,
+    "code": "onChange={e => setMonth(e.target.value)}"
+  },
+  "components/tracking/WeeklyReport.jsx:WeeklyReport:select:46290cfdafee": {
+    "action": "local",
+    "file": "components/tracking/WeeklyReport.jsx",
+    "owner": "WeeklyReport",
+    "line": 47,
+    "code": "onChange={e => setWeek(e.target.value)}"
   }
 }

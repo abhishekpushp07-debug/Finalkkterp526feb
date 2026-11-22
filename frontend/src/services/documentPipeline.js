@@ -61,7 +61,7 @@ export async function prepareFile(file) {
   return new File([blob], `${file.name.replace(/\.[^.]+$/, '') || 'photo'}.jpg`, { type: 'image/jpeg' });
 }
 
-async function sha256Hex(blob) {
+export async function sha256Hex(blob) {
   if (!window.crypto?.subtle) return null;
   const hash = await window.crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -69,7 +69,7 @@ async function sha256Hex(blob) {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-async function withRetry(call, tries = 4) {
+export async function withRetry(call, tries = 4) {
   for (let attempt = 0; ; attempt += 1) {
     try { return await call(); } catch (error) {
       const status = error?.response?.status;
@@ -101,6 +101,11 @@ export async function uploadDocument({ module, entityId, file, onProgress = () =
   return (await withRetry(() => api.post(`/api/documents/uploads/${id}/complete`, {}, { timeout: 180000 }))).data;
 }
 
+// Company Drive files (ctx.drive) are read from their own door; entry photos need their entry.
+const fileRequest = (ctx, file, variant) => (ctx.drive
+  ? [`/api/drive/files/${file.id}/${variant}`, {}]
+  : [`/api/documents/files/${file.id}/${variant}`, { module: ctx.module, entity_id: ctx.entityId }]);
+
 const urls = new Map();
 const MAX_URLS = 160;
 
@@ -115,7 +120,7 @@ export function documentUrl(ctx, file, variant = 'thumb') {
   }
   const request = file.legacy
     ? getPrivateBlob(file).then(blob => URL.createObjectURL(blob))
-    : api.get(`/api/documents/files/${file.id}/${variant}`, { params: { module: ctx.module, entity_id: ctx.entityId }, responseType: 'blob', timeout: 120000 })
+    : api.get(fileRequest(ctx, file, variant)[0], { params: fileRequest(ctx, file, variant)[1], responseType: 'blob', timeout: 120000 })
       .then(r => URL.createObjectURL(r.data));
   urls.set(key, request);
   request.catch(() => urls.delete(key));
@@ -127,5 +132,5 @@ export function documentUrl(ctx, file, variant = 'thumb') {
   return request;
 }
 
-export const downloadDocument = (ctx, file) => downloadFile(`/api/documents/files/${file.id}/original`,
-  { module: ctx.module, entity_id: ctx.entityId, download: true }, file.original_name || file.filename);
+export const downloadDocument = (ctx, file) => downloadFile(fileRequest(ctx, file, 'original')[0],
+  { ...fileRequest(ctx, file, 'original')[1], download: true }, file.original_name || file.filename);

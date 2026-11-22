@@ -38,12 +38,18 @@ TYPES = {
     "pc_entries": dict(label="PC", date="pc_date", ref="pc_no", amount="amount", site="site_id", party="officer_name", view="finance.pc.approve"),
     "opening_balances": dict(label="Opening balance", date="effective_date", ref="reference", amount="amount", site="site_id", party="entity_name",
                              view="masters.opening_balance.view"),
+    # Company Drive files share the file register with entry photos: strict = only drive rows, only the folders this person may open.
+    "uploaded_files": dict(label="Drive file", date="upload_date", ref="original_name", amount=None, site="site_id", party="folder_path",
+                           view="operations.drive.view", filter={"module": "drive"}, strict=True),
 }
+PRIVATE = ("storage_path", "thumb_path", "sha256", "path", "driver", "filename")
+DRIVE_FIELDS = (("original_name", "File ka naam"), ("kind", "File type"), ("folder_path", "Folder"), ("uploaded_by_name", "Kisne daali"),
+                ("upload_date", "Kab daali"), ("size", "Size (bytes)"))
 LINKS = {"site_transfers_v2": "transfer", "opening_balances": "opening"}
 
 
 def can(user, key):
-    if key.startswith("finance.pc."):  # owner rule: PC is seen / checked only with an explicit PC right, never through a legacy role
+    if key.startswith(("finance.pc.", "operations.drive.")):  # owner rule: PC and Drive are seen / checked only with an explicit right, never through a legacy role
         return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
     return bool(user.get("is_owner") or user.get("is_admin") or user.get("is_super_admin") or user.get("legacy_access", True)
                 or key in (user.get("permission_keys") or []))
@@ -51,6 +57,20 @@ def can(user, key):
 
 def allowed(user, wanted=None):
     return [t for t in TYPES if (not wanted or t in wanted) and can(user, TYPES[t]["view"])]
+
+
+def own_scope(user, kind):
+    """Extra filter of a strict type: its own rows, and only the Drive folders this person may open."""
+    if not TYPES[kind].get("strict"):
+        return {}
+    from drive_service import closed_sections
+    closed = closed_sections(user)
+    return {**TYPES[kind]["filter"], **({"entity_id": {"$nin": closed}} if closed else {})}
+
+
+def slim(kind, doc):
+    """Storage addresses never travel to the browser."""
+    return {k: v for k, v in doc.items() if k not in PRIVATE} if TYPES[kind].get("strict") else doc
 
 
 def sites_of(user):
@@ -89,7 +109,7 @@ async def fetch(user, kind, site_ids=None, extra=None, limit=5000):
     wanted = [s for s in (site_ids or []) if not scope or s in scope] or scope
     if wanted and not cfg.get("site"):
         return []
-    query = {"company_id": user["company_id"], "is_deleted": {"$ne": True}, **(cfg.get("filter") or {}), **(extra or {})}
+    query = {"company_id": user["company_id"], "is_deleted": {"$ne": True}, **(cfg.get("filter") or {}), **own_scope(user, kind), **(extra or {})}
     if wanted:
         query[cfg["site"]] = {"$in": wanted}
     return await db[kind].find(query, HEAVY).sort("created_at", -1).to_list(limit)
@@ -133,7 +153,7 @@ async def pending(user, wanted=None, legacy=False):
         for d in rows:
             d["_legacy"] = legacy
             d["checked_status"] = d.get("checked_status") or "unchecked"
-        out += await decorate(user["company_id"], kind, rows[:200])
+        out += [slim(kind, d) for d in await decorate(user["company_id"], kind, rows[:200])]
     return out, legacy_total
 
 
@@ -143,7 +163,8 @@ async def load(user, kind, entry_id):
         return None
     if not can(user, TYPES[kind]["view"]):
         raise HTTPException(403, f"You do not have permission to check {TYPES[kind]['label']} entries")
-    doc = await db[kind].find_one({"id": entry_id, "company_id": user["company_id"]}, HEAVY)
+    strict = {"is_deleted": {"$ne": True}, **own_scope(user, kind)} if TYPES[kind].get("strict") else {}
+    doc = await db[kind].find_one({"id": entry_id, "company_id": user["company_id"], **strict}, HEAVY)
     if not doc:
         raise HTTPException(404, "Entry not found")
     scope, site = sites_of(user), doc.get(TYPES[kind].get("site") or "site_id")
@@ -166,6 +187,9 @@ async def detail(user, kind, entry_id):
     (doc,) = await decorate(user["company_id"], kind, [doc])
     fields = [{"label": words(k), "value": v} for k, v in doc.items()
               if not k.startswith("_") and k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
+    if TYPES[kind].get("strict"):
+        fields = [{"label": label, "value": doc[key]} for key, label in DRIVE_FIELDS if doc.get(key) not in ("", None)]
+        doc = slim(kind, doc)
     lines = doc.get("line_items") or doc.get("items") or []
     files = doc.get("attachments") or ([doc["attachment"]] if doc.get("attachment") else [])
     return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns")}, "fields": fields,

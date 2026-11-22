@@ -535,3 +535,33 @@ agent_communication:
   - agent: "testing"
     message: "✅ FINAL COMPREHENSIVE TEST SESSION - Feb 19, 2026. Verified Salary Expense source label update and Company Report Part B integration. Login: company code 5524, phone 7004186276. ALL 3 TESTS PASSED: TEST 1 ✅ /other-expenses: Grand Total ₹10,90,563. Salary Expense card displays source as 'Salary Module (salary_payments) — 3 entries' with amount ₹1,04,043. Label update implemented successfully. TEST 2 ✅ /company-report Part B: OTHER EXPENSE button clicked successfully. Modal opened showing 'Other Expense — Category-wise' with complete breakdown. Salary component visible in modal with ₹1,04,843 (5 entries across Site 1878 and Site 5524, category: Salaries). Modal total: ₹2,67,043. Formula: 'DK + Salary (from expenses) + Roznamcha/Wallet + P2 Commission Loan Interest & BG Charges are company-level'. TEST 3 ✅ Site 1878 card: OTHER EXPENSE ₹1,48,127, TOTAL COST ₹1,48,127, TOTAL EXPENSE (ALL) ₹4,96,78,127. All values correct. Screenshots: test1_other_expenses.png, test2_company_report.png, test2_modal.png, test3_site_1878.png. Backend API /api/other-expenses/summary returning correct source field. Frontend displaying correctly at OtherExpensesPage.js line 148. Integration working perfectly between Other Expenses sidebar and Company Report Part B. Feature is production-ready."  - agent: "main"
     message: "Party sections deeper audit complete (Dec 2025). Fixed 10 bugs: (1) C5 Lender Interest - orphaned loans+interest_entries → loans_v2+loan_schedule_v2; (2) C3 Staff Advance - db.payments with type filter → canonical salary_payments; (3) C4 Labour/Subcontract - missing opening_balance in due calc; (4) Party Ledger R38 - date range not applied to queries + total_amount → grand_total; (5) Subcontractor Analysis R39 - grand_total + opening_balance; (6) Supplier Analysis R37 - grand_total + opening_balance; (7) Outstanding Summary R41 - grand_total + exclude site_transfer_bill + opening_balance; (8) Credit Analysis R43 - grand_total + exclude site_transfer_bill + opening_balance; (9) Outstanding Payables - opening_balance from party records; (10) Bills Analysis R2 - grand_total, site_transfer_bill excluded from P&L totals. All API tests passed with correct data."
+
+
+# ===== Phase 3 (2026-11-22/23): Owner red alerts, Employee score + Monday report, Backup alert + weekly backup mail, Storage hisaab, Company Drive =====
+backend:
+  - task: "Phase 3 APIs: /api/drive/*, /api/owner-alerts/*, /api/storage/usage, /api/employee-tracking/score, /api/employee-tracking/weekly-report, /api/cron/monday-owner-mail"
+    implemented: true
+    working: "NA"
+    file: "backend/routers/drive.py, owner_alerts.py, storage_usage.py, employee_score.py, cron_jobs.py, backend/owner_alerts.py, backend/owner_mail.py, backend/drive_service.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Built in previous sessions; only curl sanity (all GETs 200 for NI0901 owner). Needs full end-to-end testing (iteration_250)."
+frontend:
+  - task: "Phase 3 UI: /drive, /owner-alerts (+ red banner on every page), /settings/storage, /employee-tracking tabs score + weekly"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/pages/DrivePage.js, OwnerAlertsPage.js, StorageUsagePage.js, components/drive/*, components/alerts/*, components/tracking/ScoreBoard.jsx, WeeklyReport.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Built + screenshot smoke only. Needs full UI flow testing desktop 1920x800 + mobile 390x844."
+agent_communication:
+  - agent: "main"
+    message: "2026-11-23: Phase 3 full test requested (backend + frontend). Write tests only in NI0901 / WA2606 / ST7301 with TEST_IT250_ names. No real emails, no monday cron with the valid secret, do not touch ST7301's saved owner email."

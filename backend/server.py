@@ -406,6 +406,14 @@ from routers.site_trace import router as site_trace_router
 app.include_router(site_trace_router)
 from routers.documents import router as documents_router
 app.include_router(documents_router)
+from routers.drive import router as drive_router
+app.include_router(drive_router)
+from routers.storage_usage import router as storage_usage_router
+app.include_router(storage_usage_router)
+from routers.owner_alerts import router as owner_alerts_router
+app.include_router(owner_alerts_router)
+from routers.employee_score import router as employee_score_router
+app.include_router(employee_score_router)
 
 from routers.work_programme import router as wp_router
 app.include_router(wp_router)

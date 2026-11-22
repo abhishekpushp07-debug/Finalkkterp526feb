@@ -7347,5 +7347,204 @@
  "GET /api/masters/order-status": {
   "kind": "self",
   "endpoint": "routers.masters.order_status"
+ },
+ "GET /api/owner-alerts": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.view",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "view",
+  "endpoint": "routers.owner_alerts.list_alerts"
+ },
+ "GET /api/owner-alerts/summary": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.view",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "view",
+  "endpoint": "routers.owner_alerts.alert_summary"
+ },
+ "POST /api/owner-alerts/seen-all": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.owner_alerts.mark_all_seen"
+ },
+ "POST /api/owner-alerts/{alert_id}/seen": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.owner_alerts.mark_seen"
+ },
+ "GET /api/owner-alerts/email": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.view",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "view",
+  "endpoint": "routers.owner_alerts.email_settings"
+ },
+ "PUT /api/owner-alerts/email": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.owner_alerts.save_email_settings"
+ },
+ "POST /api/owner-alerts/email/test": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.owner_alerts.send_test_mail"
+ },
+ "GET /api/employee-tracking/score": {
+  "kind": "self",
+  "endpoint": "routers.employee_score.month_score"
+ },
+ "GET /api/storage/usage": {
+  "kind": "business",
+  "permission": "operations.admin.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "admin",
+  "action": "view",
+  "endpoint": "routers.storage_usage.storage_usage"
+ },
+ "POST /api/cron/monday-owner-mail": {
+  "kind": "public",
+  "endpoint": "routers.cron_jobs.monday_owner_mail"
+ },
+ "GET /api/drive/home": {
+  "kind": "business",
+  "permission": "operations.drive.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "view",
+  "endpoint": "routers.drive.drive_home"
+ },
+ "GET /api/drive/browse": {
+  "kind": "business",
+  "permission": "operations.drive.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "view",
+  "endpoint": "routers.drive.browse"
+ },
+ "GET /api/drive/search": {
+  "kind": "business",
+  "permission": "operations.drive.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "view",
+  "endpoint": "routers.drive.search"
+ },
+ "POST /api/drive/folders": {
+  "kind": "business",
+  "permission": "operations.drive.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "create",
+  "endpoint": "routers.drive.create_folder"
+ },
+ "PUT /api/drive/folders/{folder_id}": {
+  "kind": "business",
+  "permission": "operations.drive.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "edit",
+  "endpoint": "routers.drive.rename_folder"
+ },
+ "DELETE /api/drive/folders/{folder_id}": {
+  "kind": "business",
+  "permission": "operations.drive_remove.delete",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive_remove",
+  "action": "delete",
+  "owner_grant_only": true,
+  "endpoint": "routers.drive.remove_folder"
+ },
+ "POST /api/drive/uploads": {
+  "kind": "business",
+  "permission": "operations.drive.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "create",
+  "endpoint": "routers.drive.start_upload"
+ },
+ "POST /api/drive/uploads/{upload_id}/complete": {
+  "kind": "business",
+  "permission": "operations.drive.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "create",
+  "endpoint": "routers.drive.complete_upload"
+ },
+ "GET /api/drive/files/{file_id}/{variant}": {
+  "kind": "business",
+  "permission": "operations.drive.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "view",
+  "endpoint": "routers.drive.file_content"
+ },
+ "PUT /api/drive/files/{file_id}": {
+  "kind": "business",
+  "permission": "operations.drive.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "edit",
+  "endpoint": "routers.drive.rename_file"
+ },
+ "DELETE /api/drive/files/{file_id}": {
+  "kind": "business",
+  "permission": "operations.drive_remove.delete",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive_remove",
+  "action": "delete",
+  "owner_grant_only": true,
+  "endpoint": "routers.drive.remove_file"
+ },
+ "GET /api/drive/activity": {
+  "kind": "business",
+  "permission": "operations.drive.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "drive",
+  "action": "view",
+  "endpoint": "routers.drive.activity"
+ },
+ "GET /api/employee-tracking/weekly-report": {
+  "kind": "business",
+  "permission": "admin.employee_tracking.view",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "employee_tracking",
+  "action": "view",
+  "endpoint": "routers.employee_score.weekly_report"
  }
 }

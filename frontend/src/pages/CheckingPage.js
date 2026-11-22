@@ -22,6 +22,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { PHOTO_MODULES } from '../services/documentPipeline';
+import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE } from '../services/makerChecker';
 
 const API = process.env.REACT_APP_BACKEND_URL;
@@ -41,6 +42,7 @@ const MODULE_CFG = {
   payments:     { icon: CreditCard,label: 'Payment',     color: '#059669', bg: 'rgba(5,150,105,0.08)',    accentBg: '#f0fdf4' },
   expenses:     { icon: Wallet,    label: 'Expense',     color: '#d97706', bg: 'rgba(217,119,6,0.08)',    accentBg: '#fffbeb' },
   govt_receipts:{ icon: ShieldCheck,label:'Receipt',     color: '#7c3aed', bg: 'rgba(124,58,237,0.08)',   accentBg: '#faf5ff' },
+  uploaded_files:{ icon: FolderOpen, label:'Drive file',  color: '#b45309', bg: 'rgba(180,83,9,0.08)',     accentBg: '#fffbeb' },
 };
 const getModuleCfg = (m) => MODULE_CFG[m] || { icon: Clock, label: m, color: '#64748b', bg: 'rgba(100,116,139,0.08)', accentBg: '#f8fafc' };
 
@@ -298,6 +300,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='bills' && detail?.challan_refs?.length > 0 && <ChallanRefsTable testId="popup-challan-numbers" refs={detail.challan_refs} />}
               {(entry._module==='bills'||entry._module==='challans') && detail && <BillDetail detail={detail} />}
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
+              {entry._module === 'uploaded_files' && <DriveFilePeek file={entry} />}
               {entry._generic && detail && <EntryFields detail={detail} />}
               {!entry._generic && !['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
               {PHOTO_MODULES.includes(entry._module) && <div data-testid="popup-entry-photos"><EntryDocuments module={entry._module} entityId={entry.id} compact title="Photos" /></div>}

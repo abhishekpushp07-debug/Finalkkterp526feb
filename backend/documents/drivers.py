@@ -94,6 +94,7 @@ class EmergentDriver:
 
 class SupabaseDriver:
     name, label = "supabase", "Supabase storage"
+    bucket, types, max_bytes = BUCKET, ALLOWED_TYPES, MAX_BYTES
     bucket_ready = False
 
     async def _call(self, method, path, **kwargs):
@@ -112,20 +113,21 @@ class SupabaseDriver:
         return response
 
     async def health(self):
-        if SupabaseDriver.bucket_ready:
+        kind = type(self)
+        if kind.bucket_ready:
             return
-        found = await self._call("GET", f"/bucket/{BUCKET}")
+        found = await self._call("GET", f"/bucket/{self.bucket}")
         if found.status_code != 200:
             made = await self._call("POST", "/bucket", json={
-                "id": BUCKET, "name": BUCKET, "public": False,
-                "file_size_limit": MAX_BYTES, "allowed_mime_types": ALLOWED_TYPES})
+                "id": self.bucket, "name": self.bucket, "public": False,
+                "file_size_limit": self.max_bytes, "allowed_mime_types": self.types})
             if made.status_code not in (200, 201, 409):
                 raise HTTPException(503, "Supabase photo bucket could not be prepared")
-        SupabaseDriver.bucket_ready = True
+        kind.bucket_ready = True
 
     async def put(self, path, data, content_type):
         await self.health()
-        response = await self._call("POST", f"/object/{BUCKET}/{path}", content=data, headers={
+        response = await self._call("POST", f"/object/{self.bucket}/{path}", content=data, headers={
             "Content-Type": content_type, "x-upsert": "false", "cache-control": "max-age=31536000"})
         # Paths are unique per file id, so a 409 only means an earlier retry already stored it.
         if response.status_code not in (200, 201, 409):
@@ -133,7 +135,7 @@ class SupabaseDriver:
         return path
 
     async def get(self, path):
-        response = await self._call("GET", f"/object/authenticated/{BUCKET}/{path}")
+        response = await self._call("GET", f"/object/authenticated/{self.bucket}/{path}")
         if response.status_code in (400, 404):
             raise HTTPException(404, "File not found in storage")
         if response.status_code != 200:
@@ -141,7 +143,29 @@ class SupabaseDriver:
         return response.content
 
 
-DRIVERS = {"emergent": EmergentDriver(), "supabase": SupabaseDriver()}
+DRIVE_BUCKET = "sitepe-drive"
+DRIVE_MAX_BYTES = 25 * 1024 * 1024
+DRIVE_TYPES = ALLOWED_TYPES + ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-excel", "text/csv",
+                               "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/msword"]
+
+
+class SupabaseDriveDriver(SupabaseDriver):
+    """Company Drive files live in their own private bucket, because it also takes Excel and Word files."""
+    name = "supabase_drive"
+    bucket, types, max_bytes = DRIVE_BUCKET, DRIVE_TYPES, DRIVE_MAX_BYTES
+    bucket_ready = False
+
+
+async def choose_drive():
+    """Same owner rule as photos: Supabase first, otherwise Emergent storage."""
+    if supabase_config() and await healthy("supabase_drive"):
+        return "supabase_drive"
+    if os.environ.get("EMERGENT_LLM_KEY") and await healthy("emergent"):
+        return "emergent"
+    return None
+
+
+DRIVERS = {"emergent": EmergentDriver(), "supabase": SupabaseDriver(), "supabase_drive": SupabaseDriveDriver()}
 
 
 def driver(name):

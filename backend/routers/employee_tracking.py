@@ -43,7 +43,7 @@ SECTION_RULES = (
     ("/reports", "Reports & Insights"), ("/insights", "Reports & Insights"), ("/company-report", "Reports & Insights"), ("/ledgers", "Reports & Insights"),
     ("/market-rates", "Reports & Insights"), ("/audit-trail", "Reports & Insights"), ("/work-programme", "Work Programme"), ("/budget", "Budget"),
     ("/settings/masters", "Masters"), ("/settings/items", "Masters"), ("/settings/parties", "Masters"), ("/settings/opening-balances", "Masters"),
-    ("/settings/sites", "Masters"), ("/settings/banks", "Masters"),
+    ("/settings/sites", "Masters"), ("/settings/banks", "Masters"), ("/drive", "Company Drive"),
 )
 
 

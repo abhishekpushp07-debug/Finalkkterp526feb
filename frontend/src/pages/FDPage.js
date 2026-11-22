@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { useSearchParams } from 'react-router-dom';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { DepositFundingField, DepositLossField } from '../components/access/SourceFields';
@@ -105,6 +106,7 @@ const FDPage = () => {
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-700"><Landmark className="w-6 h-6 text-white" /></div>
           <div><h1 className="text-2xl font-bold text-slate-900">Fixed Deposits</h1><p className="text-sm text-slate-500">Asset tracking — NOT expense</p></div>
+          <DriveShortcut root="fd" label="FD ka Drive folder" />
         </div>
         <Button onClick={() => setShowForm(true)} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>
       </div>

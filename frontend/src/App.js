@@ -123,6 +123,9 @@ const WP_TemplatePage        = lazyRetry(() => import('./pages/WP_TemplatePage')
 const SeedCenterPage         = lazyRetry(() => import('./pages/SeedCenterPage'));
 const CIDashboardPage        = lazyRetry(() => import('./pages/CIDashboardPage'));
 const EmployeeTrackingPage   = lazyRetry(() => import('./pages/EmployeeTrackingPage'));
+const DrivePage              = lazyRetry(() => import('./pages/DrivePage'));
+const OwnerAlertsPage        = lazyRetry(() => import('./pages/OwnerAlertsPage'));
+const StorageUsagePage       = lazyRetry(() => import('./pages/StorageUsagePage'));
 const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
 const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
 const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'));
@@ -378,6 +381,8 @@ function AppRoutes() {
         <Route path="advances" element={<PermissionGate permission="advance_view"><StaffAdvancesPage /></PermissionGate>} />
         <Route path="audit-trail" element={<PermissionGate permission="audit_view"><AuditTrailPage /></PermissionGate>} />
         <Route path="employee-tracking" element={<EmployeeTrackingPage />} />
+        <Route path="drive" element={<DrivePage />} />
+        <Route path="owner-alerts" element={<OwnerAlertsPage />} />
 
         {/* PC (govt officers): pages are gated by finance.pc.* in pagePolicies */}
         <Route path="pc" element={<PcPage />} />
@@ -415,6 +420,7 @@ function AppRoutes() {
         <Route path="settings/designations" element={<PermissionGate permission="designation_manage"><DesignationsPage /></PermissionGate>} />
         <Route path="settings/masters" element={<PermissionGate permission="master_item"><MastersPage /></PermissionGate>} />
         <Route path="settings/backups" element={<BackupPage />} />
+        <Route path="settings/storage" element={<StorageUsagePage />} />
         <Route path="settings/seed-center" element={<SeedCenterPage />} />
         <Route path="settings/ci-pipeline" element={<CIDashboardPage />} />
         <Route path="work-programme" element={<WP_OverviewPage />} />

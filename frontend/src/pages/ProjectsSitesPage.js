@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { projectAPI, siteAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -245,6 +246,7 @@ const ProjectsSitesPage = () => {
                           </span>
                         )}
                       </div>
+                      {status !== 'archived' && <span className="ml-auto mr-1 flex-shrink-0"><DriveShortcut root={`site:${site.id}`} label="Drive" /></span>}
                       {hasPermission('masters.site.edit') && (
                         <Button data-access-resource="masters.site" data-access-action="edit" size="sm" variant="ghost" onClick={() => openEditSite(site)} data-testid={`edit-site-${site.id}`}>
                           <Edit className="w-3 h-3" />

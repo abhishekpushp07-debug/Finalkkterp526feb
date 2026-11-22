@@ -79,11 +79,15 @@ async def emit_journal_changes(journal, context):
             events.append(event)
     if events:
         await journal.db.audit_logs.insert_many(events)
+        # Owner's red alert (checked entry changed): written only after the save commits, so a rolled-back save leaves none.
+        from owner_alerts import record_checked_changes
+        context.setdefault("after_commit", []).append(lambda: record_checked_changes(journal.db, events, context))
 
 
-async def emit_single(raw_db, collection, before, after, context):
+async def emit_single(raw_db, collection, before, after, context, sink=None):
     event = make_event(collection, before, after, context)
     if event:
         await raw_db.audit_logs.insert_one(event)
+        if sink is not None: sink.append(event)
         return event["id"]
     return None

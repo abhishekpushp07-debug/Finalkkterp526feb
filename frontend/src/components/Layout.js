@@ -9,6 +9,7 @@ import { createCancelGroup, cancelGroup } from '../services/requestManager';
 import { prefetchCommonRoutes } from '../services/routePrefetch';
 import { useActivityTracker } from '../hooks/useActivityTracker';
 import { TrackingAlert } from './tracking/TrackingAlert';
+import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
 import { NavSearch } from './nav/NavSearch';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
@@ -16,7 +17,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -148,6 +149,8 @@ const Layout = () => {
       icon: CheckCircle,
       permission: 'checking_view' 
     },
+    { path: '/drive', label: 'Company Drive', icon: FolderOpen, permission: null },
+    { path: '/owner-alerts', label: 'Owner Alerts', icon: BellRing, permission: null, bossOnly: true },
     { 
       path: '/ledgers', 
       label: 'Ledgers', 
@@ -229,7 +232,7 @@ const Layout = () => {
     },
     {
       path: '/employee-tracking',
-      label: hasPermission('admin.employee_tracking.view') ? 'Employee Tracking' : 'Mera Samay',
+      label: hasPermission('admin.employee_tracking.view') ? 'Employee Tracking' : 'Mera Samay & Score',
       icon: Timer,
       permission: null
     },
@@ -261,6 +264,7 @@ const Layout = () => {
     { path: '/settings/users', label: 'Users', icon: Users, permission: 'user_manage' },
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null, adminOnly: true },
+    { path: '/settings/storage', label: 'Photo Storage Hisaab', icon: HardDrive, permission: null, adminOnly: true },
   ];
 
   const wpNavItems = [
@@ -302,7 +306,7 @@ const Layout = () => {
   ];
 
   const filteredMenuItems = menuItems.filter(
-    item => canVisitPage(user, item.path)
+    item => (!item.bossOnly || user?.is_owner || user?.is_super_admin) && canVisitPage(user, item.path)
   );
 
   const filteredSettingsItems = settingsItems.filter(
@@ -630,6 +634,7 @@ const Layout = () => {
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />
           <TrackingAlert />
+          <OwnerAlertBanner />
           <AccessBoundary><Outlet /></AccessBoundary>
         </div>
       </main>

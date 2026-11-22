@@ -21,7 +21,7 @@ NEVER_COPIED = {"business_locks", "backup_records", "backup_runs", "backup_logs"
                 "upload_sessions", "upload_chunks"}
 KEPT_ON_RESTORE = {"companies", "users", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "permissions",
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
-                   "business_read_versions", "report_versions"}
+                   "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log"}
 MODULES = [
     ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances")),
     ("Payments & advances", ("payments", "staff_advances", "staff_advance_settlements")),

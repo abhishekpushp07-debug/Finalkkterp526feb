@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { loanAPI, formatCurrency, formatDate } from '../services/api';
@@ -631,7 +632,8 @@ const LoansPage = () => {
                 <p style={{ fontSize: 10, color: '#94a3b8', margin: '2px 0 0' }}>Auto-scheduled interest · {filtered.length} loan{filtered.length !== 1 ? 's' : ''}</p>
               </div>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <DriveShortcut root="loans" label="Loans ka Drive folder" />
             <button type="button" onClick={() => navigate('/loans/statements')} data-testid="loans-statements-btn"
               style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0f766e', borderRadius: 10, cursor: 'pointer', background: '#fff', border: '1px solid rgba(13,148,136,0.3)' }}>
               <FileText style={{ width: 13, height: 13 }} />Monthly Lender Statements
