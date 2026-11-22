@@ -35,6 +35,7 @@ TYPES = {
     "stock_counts": dict(label="Stock count", date="count_date", ref="count_no", amount="total_variance_value", site="site_id", view="operations.stock_count.view"),
     "roznamcha_entries": dict(label="Wallet top-up / transfer", date="entry_date", ref="entry_no", amount="amount", site="site_id", party="wallet_name",
                               view="finance.roznamcha.view", filter={"source_module": None, "sub_type": {"$nin": ["EXPENSE", "EXPENSE_REVERSAL"]}}),
+    "pc_entries": dict(label="PC", date="pc_date", ref="pc_no", amount="amount", site="site_id", party="officer_name", view="finance.pc.approve"),
     "opening_balances": dict(label="Opening balance", date="effective_date", ref="reference", amount="amount", site="site_id", party="entity_name",
                              view="masters.opening_balance.view"),
 }
@@ -42,6 +43,8 @@ LINKS = {"site_transfers_v2": "transfer", "opening_balances": "opening"}
 
 
 def can(user, key):
+    if key.startswith("finance.pc."):  # owner rule: PC is seen / checked only with an explicit PC right, never through a legacy role
+        return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
     return bool(user.get("is_owner") or user.get("is_admin") or user.get("is_super_admin") or user.get("legacy_access", True)
                 or key in (user.get("permission_keys") or []))
 

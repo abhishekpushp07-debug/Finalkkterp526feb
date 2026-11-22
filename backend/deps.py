@@ -285,13 +285,13 @@ async def get_party_type_codes(company_id: str, category: str = None) -> list:
         return cached[0]
 
     types = await db.party_types.find(
-        {"company_id": company_id, "is_active": True},
+        {"company_id": company_id, "is_active": True, **({"no_bill": True} if category == "no_bill" else {})},
         {"_id": 0, "code": 1}
     ).to_list(100)
     codes = [t["code"] for t in types]
 
     # If no types found (first run, no seed yet), return hardcoded defaults
-    if not codes:
+    if not codes and category != "no_bill":
         codes = ["supplier", "subcontractor", "labour_contractor", "staff", "lender", "bank", "government"]
 
     _PARTY_TYPE_CACHE[cache_key] = (codes, time.time() + _PARTY_TYPE_CACHE_TTL)
@@ -309,7 +309,8 @@ async def get_payable_party_types(company_id: str) -> list:
     if flag_enabled("FF_DYNAMIC_PARTY_TYPES_V1"):
         all_codes = await get_party_type_codes(company_id)
         # Staff and lenders have their own engines; government/bank parties settle bills like suppliers
-        non_payable = {"staff", "lender"}
+        # Owner rule 2026-11-23: a type marked "Bill nahi banta" is an individual — its payment itself is the kharcha
+        non_payable = {"staff", "lender", *await get_party_type_codes(company_id, "no_bill")}
         return [c for c in all_codes if c not in non_payable]
     return PAYABLE_TYPES_DEFAULT
 

@@ -1,0 +1,3 @@
+[
+  {"match": ["pages/CompanyReportPage.js", "downloadRuleChange"], "decision": {"permission": "reports.simple_reports.view"}}
+]

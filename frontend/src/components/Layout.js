@@ -16,7 +16,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -178,6 +178,12 @@ const Layout = () => {
       icon: Wallet,
       permission: 'report_view' 
     },
+    {
+      path: '/category-kharch-report',
+      label: 'Category Kharch Report',
+      icon: Tags,
+      permission: null
+    },
     { 
       path: '/reports/inventory', 
       label: 'Inventory Reports', 
@@ -270,6 +276,13 @@ const Layout = () => {
     { path: '/roznamcha/expenses', label: 'Expense Review', icon: ClipboardCheck, permission: null },
   ];
 
+  const pcItems = [
+    { path: '/pc', label: 'PC Entries', icon: Stamp, permission: null },
+    { path: '/pc/new', label: 'New PC', icon: FilePlus2, permission: null },
+    { path: '/pc/officers', label: 'Govt Officers', icon: Users, permission: null },
+    { path: '/pc/reports', label: 'PC Reports', icon: BarChart3, permission: null },
+  ];
+
   const insightItems = [
     { path: '/insights/material-rates', label: 'Material Rates', icon: BadgeIndianRupee, permission: null },
     { path: '/insights/low-stock', label: 'Low Stock Alert', icon: AlertTriangle, permission: null },
@@ -299,7 +312,7 @@ const Layout = () => {
   const visible = items => items.filter(item => canVisitPage(user, item.path));
   const navGroups = [
     { title: 'Menu', items: filteredMenuItems }, { title: 'Insight', items: visible(insightItems) },
-    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'P2', items: visible(p2Items) },
+    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'PC', items: visible(pcItems) }, { title: 'P2', items: visible(p2Items) },
     { title: 'FD & BG', items: visible(fdBgItems) }, { title: 'Settings', items: filteredSettingsItems },
     { title: 'Work Programme', items: visible(wpNavItems) },
   ];
@@ -312,6 +325,8 @@ const Layout = () => {
     if (path.startsWith('/roznamcha/')) return location.pathname === path || location.pathname.startsWith(path + '/');
     if (path === '/loans') return location.pathname === '/loans';
     if (path === '/p2') return location.pathname === '/p2' || location.pathname.startsWith('/p2/');
+    if (path === '/pc') return location.pathname === '/pc' || /^\/pc\/[^/]+\/edit$/.test(location.pathname);
+    if (path.startsWith('/pc/')) return location.pathname === path;
     return location.pathname.startsWith(path);
   };
 
@@ -497,6 +512,20 @@ const Layout = () => {
               {roznamchaItems.filter(item => canVisitPage(user, item.path)).map((item) => (
                 <NavItem 
                   key={item.path} 
+                  item={item}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+
+              {/* PC Section: only for the owner and people given a PC right */}
+              {visible(pcItems).length > 0 && <div className="sidebar-heading pt-6 pb-2" data-testid="nav-section-pc">
+                <span className="text-xs font-semibold text-stone-500 uppercase tracking-wider px-4">
+                  PC · Govt Officers
+                </span>
+              </div>}
+              {visible(pcItems).map((item) => (
+                <NavItem
+                  key={item.path}
                   item={item}
                   onClick={() => setSidebarOpen(false)}
                 />

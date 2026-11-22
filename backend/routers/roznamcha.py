@@ -121,7 +121,8 @@ async def list_wallets(wallet_type: Optional[str] = None, active: Optional[bool]
     if active is not None and not include_inactive:
         q["active"] = active
     wallets = await db.roznamcha_wallets.find(q, {"_id": 0}).sort("name", 1).to_list(500)
-    return {"wallets": wallets}
+    from routers.wallet_alerts import decorate
+    return {"wallets": wallets, **await decorate(user["company_id"], wallets)}
 
 
 @router.get("/wallets/{wallet_id}")

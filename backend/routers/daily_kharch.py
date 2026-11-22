@@ -23,10 +23,11 @@ async def kharch_form_options(user: dict = Depends(get_current_user)):
 
 @router.get("/report")
 async def kharch_category_report(date_from: Optional[str] = None, date_to: Optional[str] = None, site_ids: Optional[str] = None,
+                                 wallet_ids: Optional[str] = None, category_ids: Optional[str] = None,
                                  user: dict = Depends(get_current_user)):
     from daily_kharch import kharch_report
-    wanted = [s for s in (site_ids or "").split(",") if s.strip()]
-    return await kharch_report(user, date_from, date_to, wanted)
+    ids = lambda value: [s.strip() for s in (value or "").split(",") if s.strip()]  # noqa: E731
+    return await kharch_report(user, date_from, date_to, ids(site_ids), ids(wallet_ids), ids(category_ids))
 
 
 @router.post("/{expense_id}/reverse")

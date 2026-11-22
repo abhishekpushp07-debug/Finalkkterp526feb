@@ -271,7 +271,7 @@ async def _drilldown_cost_dk(cid, df, dt, s_filter, site_map, site_list, *_a, **
     }
 
 async def _drilldown_cost_wallet(cid, df, dt, s_filter, site_map, site_list, *_a, **_kw):
-    q = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
+    q = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}, "party_id": {"$in": [None, ""]}}  # category kharch only (same as the KPI)
     if s_filter: q["site_id"] = {"$in": s_filter}
     docs = await db.roznamcha_expenses.find(q, {"_id": 0}).to_list(None)
     by_site = defaultdict(list)

@@ -22,7 +22,7 @@ import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
-import { BillChallanLines, ChallanRefsTable, ChallanWarningDialog, blankChallanRef, cleanChallanRefs, challanWarning } from '../components/entry/ChallanNumbers';
+import { BillChallanLines, BillSourceChallanLine, ChallanWarningDialog, blankChallanRef, cleanChallanRefs, challanWarning } from '../components/entry/ChallanNumbers';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
@@ -107,7 +107,9 @@ const BillFormPage = () => {
         bill_date: adjustmentOf ? new Date().toISOString().slice(0, 10) : b.bill_date ?? '',
         adjustment_of_bill_id: adjustmentOf || null,
         source_challan_id: adjustmentOf ? null : b.source_challan_id || null,
-        challan_refs: adjustmentOf ? [blankChallanRef()] : b.source_challan_id ? b.challan_refs || [] : b.challan_refs?.length
+        challan_refs: adjustmentOf ? [blankChallanRef()] : b.source_challan_id
+          ? (b.challan_refs || []).map(r => ({ company_challan_no: r.company_challan_no || '', system_challan_no: r.system_challan_no || '', vehicle_no: r.vehicle_no || '' }))
+          : b.challan_refs?.length
           ? b.challan_refs.map(r => ({ company_challan_no: r.company_challan_no || '', vehicle_no: r.vehicle_no || '' })) : [blankChallanRef()],
         bill_type: b.bill_type ?? 'supplier_bill',
         site_id: b.site_id ?? '',
@@ -231,10 +233,13 @@ const BillFormPage = () => {
     if (badLine >= 0) { toast.error(`Line ${badLine + 1}: item aur unit dono chuniye`); return; }
     const challans = cleanChallanRefs(formData.challan_refs);
     if (!fromChallan && challans.bad >= 0) { toast.error(`Challan line ${challans.bad + 1}: Company Challan No likhiye, ya line hata dijiye`); return; }
+    const sourceLine = fromChallan ? formData.challan_refs?.[0] : null;
+    if (sourceLine && !String(sourceLine.company_challan_no || '').trim()) { toast.error('Company Challan No likhiye'); return; }
+    const sourceRefs = sourceLine ? [{ company_challan_no: sourceLine.company_challan_no.trim(), system_challan_no: String(sourceLine.system_challan_no || '').trim(), vehicle_no: String(sourceLine.vehicle_no || '').trim() }] : null;
     setLoading(true);
     try {
       const { category_filter, challan_refs, source_challan_id, ...head } = formData;
-      const payload = { ...head, ...(fromChallan ? {} : { challan_refs: challans.refs, confirm_challan_warnings: confirmWarnings }), line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
+      const payload = { ...head, ...(fromChallan ? (sourceRefs ? { challan_refs: sourceRefs, confirm_challan_warnings: confirmWarnings } : {}) : { challan_refs: challans.refs, confirm_challan_warnings: confirmWarnings }), line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
       if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
@@ -381,12 +386,9 @@ const BillFormPage = () => {
           </div>
         </div>
 
-        {fromChallan ? (
-          <div className="glass-card p-6" data-testid="bill-challans-locked">
-            <h2 className="text-lg font-semibold text-slate-800">Challans</h2>
-            <p className="mb-3 text-xs text-slate-500">Yeh bill challan se bana hai. Number usi challan se aate hain aur yahan badle nahi jate.</p>
-            <ChallanRefsTable refs={formData.challan_refs} testId="bill-form-challan-refs" />
-          </div>
+        {fromChallan ? (formData.challan_refs?.[0]
+          ? <BillSourceChallanLine line={formData.challan_refs[0]} onChange={line => setFormData(prev => ({ ...prev, challan_refs: [line] }))} />
+          : null
         ) : <BillChallanLines lines={formData.challan_refs || []} onChange={lines => setFormData(prev => ({ ...prev, challan_refs: lines }))} />}
 
         <div className="glass-card p-6">

@@ -5,13 +5,12 @@ from status_commission import commission_components
 from supplier_settlement import money
 from deps import db, get_payable_party_types
 from expense_interest_rows import interest_rows
-from payment_mirrors import CASH_MIRROR_MODULES as PAYMENT_MIRRORS
-from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost
+from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_independent_payment, is_wallet_kharch, pc_match
 
 # Exclusive cost families of E01, in display order.
 FAMILY = {"supplier_bills": "Supplier / contractor bills", "payments": "Independent payments", "daily_kharch": "Daily kharch",
           "salary": "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
-          "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)"}
+          "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)", "pc": "PC"}
 
 
 async def expense_sources(user, start=None, end=None, sites=None, daily=False):
@@ -44,9 +43,8 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     for p in payments:
         r = row(p, p["payment_date"], p["amount"], "payments", "payment")
         cash.append(r)
-        if (p.get("party_type") not in payable and p.get("source_module") not in PAYMENT_MIRRORS
-                and not p.get("source_expense_id") and p.get("cost_basis") != "liability_settlement"):
-            rows.append({**r, "basis": "Independent cash-basis cost, not liability settlement"})
+        if is_independent_payment(p, payable):  # owner rule: non-supplier individual paid from bank, cash or a wallet
+            rows.append({**r, "basis": "Non-supplier payment (kharcha); supplier ka payment kharcha nahi"})
     expenses = await complete("expenses", {**scope, "expense_date": date_query, "expense_type": {"$ne": "salary"}})
     expense_ids = {e["id"] for e in expenses}
     for e in expenses:
@@ -71,8 +69,11 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     for w in wallet:
         r = {**row(w, w.get("entry_date") or w.get("expense_date"), w["amount"], "wallet", "wallet_expense"),
              "ref": " · ".join(x for x in (w.get("paid_to"), w.get("purpose")) if x), "original_source_type": "wallet", "original_source_id": w.get("wallet_id")}
-        rows.append(r)
-        cash.append(r)
+        if is_wallet_kharch(w):  # money given to a party from a wallet is a payment (counted above), never a second cost
+            rows.append(r)
+            cash.append(r)
+        elif not w.get("wallet_payment_id"):  # its payment row (above) already carries the cash; an unlinked old row keeps its own
+            cash.append(r)
     _, commissions = await commission_components(user["company_id"], start, end, list(names))
     for c in commissions:
         rows.append({**c, "source_id": c.get("deal_id"), "source_type": "p2_deal", "amount": c["commission_amount"], "ref": c.get("deal_ref") or "",
@@ -87,6 +88,13 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         rows.append({**row(f, f["movement_date"], f.get("principal_loss", 0), "fd_loss", "fd", category="FD principal loss", source_id=f.get("fd_id")),
                      "ref": f.get("fd_number") or ""})
     rows.extend(await advance_rows(user, start, end, sites))
+    # PC outside the PC section is only a total: one row per site per day, no names or remarks.
+    pc_query = pc_match(user["company_id"], start, end, scope.get("site_id", {}).get("$in"))
+    async for g in db.pc_entries.aggregate([{"$match": pc_query}, {"$group": {"_id": {"site": "$site_id", "date": "$pc_date"},
+                                                                              "amount": {"$sum": "$amount"}}}]):
+        rows.append({"source_id": f"pc:{g['_id']['site']}:{g['_id']['date']}", "source_type": "pc_total", "date": g["_id"]["date"],
+                     "site_id": g["_id"]["site"], "party_id": None, "ref": "PC (sirf total)", "amount": money(g["amount"]), "family": "pc",
+                     "category": "PC", "checked_status": "unchecked"})
     interest, unknown = await interest_rows(user, start, end, sites, daily)
     rows.extend(interest)
     missing.extend(unknown)

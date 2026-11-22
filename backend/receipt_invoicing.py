@@ -78,6 +78,8 @@ async def invoice_challan(challan_id, request, user):
         "discount_type": "flat", "discount_value": amounts["discount_amount"],
         "remarks": challan.get("remarks"), "attachments": list(challan.get("attachments", [])),
         "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
+    from challan_numbers import conversion_refs
+    bill["challan_refs"] = conversion_refs(challan, request)
     bill["rounding_adjustment"] = money(bill["grand_total"] - (
         bill["total_amount"] - bill["discount_amount"] + bill["transport_charge"]
         + bill["labour_charge"] + bill["other_charge"] + bill["gst_amount"]))

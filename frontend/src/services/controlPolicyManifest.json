@@ -14073,5 +14073,530 @@
     "owner": "KharchCategoryPicker",
     "line": 65,
     "code": "onValueChange={v => { if (v) onChange(v); }}"
+  },
+  "pages/PcPage.js:Pick:Select:53dcf694670d": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "Pick",
+    "line": 19,
+    "code": "onValueChange={onChange}"
+  },
+  "pages/PcPage.js:Row:tr:ca85e109b614": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "Row",
+    "line": 26,
+    "code": "onClick={() => onOpen(entry)}"
+  },
+  "pages/PcPage.js:PcPage:Button:2ac752a402ef": {
+    "action": "navigate",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 88,
+    "code": "onClick={() => navigate('/pc/officers')}"
+  },
+  "pages/PcPage.js:PcPage:Button:1133bb3d2cf8": {
+    "action": "navigate",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 89,
+    "code": "onClick={() => navigate('/pc/reports')}"
+  },
+  "pages/PcPage.js:PcPage:Button:bff4377f7a16": {
+    "action": "navigate",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 90,
+    "code": "onClick={() => navigate('/pc/new')}"
+  },
+  "pages/PcPage.js:PcPage:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 101,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "pages/PcPage.js:PcPage:Pick:6f406d63a1f3": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 103,
+    "code": "onChange={v => setFilter('site', v)}"
+  },
+  "pages/PcPage.js:PcPage:Pick:03beedbf06b3": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 104,
+    "code": "onChange={v => setFilter('officer', v)}"
+  },
+  "pages/PcPage.js:PcPage:Pick:9b430d39ff85": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 105,
+    "code": "onChange={v => setFilter('cash', v)}"
+  },
+  "pages/PcPage.js:PcPage:Pick:9115e28f9385": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 106,
+    "code": "onChange={v => setFilter('status', v)}"
+  },
+  "pages/PcPage.js:PcPage:input:0ba127f79530": {
+    "action": "local",
+    "file": "pages/PcPage.js",
+    "owner": "PcPage",
+    "line": 110,
+    "code": "onChange={e => setQ(e.target.value)}"
+  },
+  "pages/PcReportsPage.js:PcReportsPage:Button:a98d536dfd52": {
+    "action": "navigate",
+    "file": "pages/PcReportsPage.js",
+    "owner": "PcReportsPage",
+    "line": 57,
+    "code": "onClick={() => navigate('/pc')}"
+  },
+  "pages/PcReportsPage.js:PcReportsPage:button:614ba6bb4261": {
+    "action": "local",
+    "file": "pages/PcReportsPage.js",
+    "owner": "PcReportsPage",
+    "line": 61,
+    "code": "onClick={() => setKind(k)}"
+  },
+  "pages/PcReportsPage.js:PcReportsPage:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "pages/PcReportsPage.js",
+    "owner": "PcReportsPage",
+    "line": 70,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "pages/PcReportsPage.js:PcReportsPage:MultiSelectDropdown:d0f9035b12bc": {
+    "action": "local",
+    "file": "pages/PcReportsPage.js",
+    "owner": "PcReportsPage",
+    "line": 75,
+    "code": "onChange={setSiteIds}"
+  },
+  "pages/PcReportsPage.js:PcReportsPage:Select:4c533f27c57f": {
+    "action": "local",
+    "file": "pages/PcReportsPage.js",
+    "owner": "PcReportsPage",
+    "line": 77,
+    "code": "onValueChange={setOfficer}"
+  },
+  "pages/CompanyReportPage.js:CompanyReportPage:button:4ab32deb7931": {
+    "permission": "reports.simple_reports.view",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "line": 2504,
+    "code": "onClick={downloadRuleChange}"
+  },
+  "pages/BillFormPage.js:BillFormPage:BillSourceChallanLine:4ed8f1d65382": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 390,
+    "code": "onChange={line => setFormData(prev => ({ ...prev, challan_refs: [line] }))}"
+  },
+  "pages/WalletSetupPage.js:WalletSetupPage:button:2c1f62aa240a": {
+    "action": "local",
+    "file": "pages/WalletSetupPage.js",
+    "owner": "WalletSetupPage",
+    "line": 153,
+    "code": "onClick={(e) => { e.stopPropagation(); setLimitOf(w); }}"
+  },
+  "pages/PcFormPage.js:PcFormPage:Button:a98d536dfd52": {
+    "action": "navigate",
+    "file": "pages/PcFormPage.js",
+    "owner": "PcFormPage",
+    "line": 22,
+    "code": "onClick={() => navigate('/pc')}"
+  },
+  "pages/CategoryKharchReportPage.js:CategoryRow:button:788771695aa8": {
+    "action": "local",
+    "file": "pages/CategoryKharchReportPage.js",
+    "owner": "CategoryRow",
+    "line": 61,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "pages/CategoryKharchReportPage.js:CategoryKharchReportPage:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "pages/CategoryKharchReportPage.js",
+    "owner": "CategoryKharchReportPage",
+    "line": 106,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "pages/CategoryKharchReportPage.js:CategoryKharchReportPage:MultiSelectDropdown:931c4074a2f4": {
+    "action": "local",
+    "file": "pages/CategoryKharchReportPage.js",
+    "owner": "CategoryKharchReportPage",
+    "line": 108,
+    "code": "onChange={setOne('sites')}"
+  },
+  "pages/CategoryKharchReportPage.js:CategoryKharchReportPage:MultiSelectDropdown:ee7a7460da26": {
+    "action": "local",
+    "file": "pages/CategoryKharchReportPage.js",
+    "owner": "CategoryKharchReportPage",
+    "line": 109,
+    "code": "onChange={setOne('wallets')}"
+  },
+  "pages/CategoryKharchReportPage.js:CategoryKharchReportPage:MultiSelectDropdown:3b249b20aec3": {
+    "action": "local",
+    "file": "pages/CategoryKharchReportPage.js",
+    "owner": "CategoryKharchReportPage",
+    "line": 110,
+    "code": "onChange={setOne('categories')}"
+  },
+  "pages/CategoryKharchReportPage.js:CategoryKharchReportPage:button:f9da99da8377": {
+    "action": "local",
+    "file": "pages/CategoryKharchReportPage.js",
+    "owner": "CategoryKharchReportPage",
+    "line": 132,
+    "code": "onClick={() => setShowPay(o => !o)}"
+  },
+  "pages/PcOfficersPage.js:OfficerRow:Switch:9fb618b35cdd": {
+    "action": "local",
+    "file": "pages/PcOfficersPage.js",
+    "owner": "OfficerRow",
+    "line": 18,
+    "code": "onCheckedChange={v => onToggle(officer, v)}"
+  },
+  "pages/PcOfficersPage.js:OfficerRow:button:c21a6a3085b8": {
+    "action": "local",
+    "file": "pages/PcOfficersPage.js",
+    "owner": "OfficerRow",
+    "line": 23,
+    "code": "onClick={() => onEdit(officer)}"
+  },
+  "pages/PcOfficersPage.js:PcOfficersPage:Button:a98d536dfd52": {
+    "action": "navigate",
+    "file": "pages/PcOfficersPage.js",
+    "owner": "PcOfficersPage",
+    "line": 62,
+    "code": "onClick={() => navigate('/pc')}"
+  },
+  "pages/PcOfficersPage.js:PcOfficersPage:Button:c7b91da799f8": {
+    "action": "local",
+    "file": "pages/PcOfficersPage.js",
+    "owner": "PcOfficersPage",
+    "line": 63,
+    "code": "onClick={() => setDialog({})}"
+  },
+  "pages/PcOfficersPage.js:PcOfficersPage:input:0ba127f79530": {
+    "action": "local",
+    "file": "pages/PcOfficersPage.js",
+    "owner": "PcOfficersPage",
+    "line": 68,
+    "code": "onChange={e => setQ(e.target.value)}"
+  },
+  "components/pc/SearchPick.jsx:SearchPick:input:0ba127f79530": {
+    "action": "local",
+    "file": "components/pc/SearchPick.jsx",
+    "owner": "SearchPick",
+    "line": 27,
+    "code": "onChange={e => setQ(e.target.value)}"
+  },
+  "components/pc/SearchPick.jsx:SearchPick:button:029ca9d3a3b6": {
+    "action": "local",
+    "file": "components/pc/SearchPick.jsx",
+    "owner": "SearchPick",
+    "line": 32,
+    "code": "onClick={() => pick(o.id)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:form:8b7df9cd4cbc": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 56,
+    "code": "onSubmit={submit}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:SearchPick:aa39256e1731": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 60,
+    "code": "onChange={v => set('site_id', v)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:SearchPick:951b7239a1ee": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 62,
+    "code": "onChange={v => set('officer_id', v)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:button:b8aaed672619": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 65,
+    "code": "onClick={() => { close(); setAdding(query || ''); }}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Input:6a699bbd1aec": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 71,
+    "code": "onChange={e => set('pc_date', e.target.value)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Input:708b7477608c": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 74,
+    "code": "onChange={e => set('amount', e.target.value)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Input:84571fc44c6d": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 77,
+    "code": "onChange={e => set('given_by', e.target.value)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Switch:39026a7c2d04": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 81,
+    "code": "onCheckedChange={v => set('is_cash', v)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Textarea:793a4442f890": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 84,
+    "code": "onChange={e => set('remarks', e.target.value)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Input:25d5f088a11a": {
+    "action": "local",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 86,
+    "code": "onChange={e => set('reason', e.target.value)}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Button:a98d536dfd52": {
+    "action": "navigate",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 94,
+    "code": "onClick={() => navigate('/pc')}"
+  },
+  "components/pc/PcEntryForm.jsx:PcEntryForm:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/pc/PcEntryForm.jsx",
+    "owner": "PcEntryForm",
+    "line": 95,
+    "code": "SUBMIT"
+  },
+  "components/pc/OfficerQuickAdd.jsx:OfficerDialog:form:6182c841696a": {
+    "action": "local",
+    "file": "components/pc/OfficerQuickAdd.jsx",
+    "owner": "OfficerDialog",
+    "line": 34,
+    "code": "onSubmit={save}"
+  },
+  "components/pc/OfficerQuickAdd.jsx:OfficerDialog:Input:9335b8f57dae": {
+    "action": "local",
+    "file": "components/pc/OfficerQuickAdd.jsx",
+    "owner": "OfficerDialog",
+    "line": 36,
+    "code": "onChange={e => set('name', e.target.value)}"
+  },
+  "components/pc/OfficerQuickAdd.jsx:OfficerDialog:Input:5db7a68d6f4e": {
+    "action": "local",
+    "file": "components/pc/OfficerQuickAdd.jsx",
+    "owner": "OfficerDialog",
+    "line": 39,
+    "code": "onChange={e => set('department', e.target.value)}"
+  },
+  "components/pc/OfficerQuickAdd.jsx:OfficerDialog:Input:f040009c105b": {
+    "action": "local",
+    "file": "components/pc/OfficerQuickAdd.jsx",
+    "owner": "OfficerDialog",
+    "line": 41,
+    "code": "onChange={e => set('designation', e.target.value)}"
+  },
+  "components/pc/OfficerQuickAdd.jsx:OfficerDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/pc/OfficerQuickAdd.jsx",
+    "owner": "OfficerDialog",
+    "line": 44,
+    "code": "onClick={onClose}"
+  },
+  "components/pc/OfficerQuickAdd.jsx:OfficerDialog:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/pc/OfficerQuickAdd.jsx",
+    "owner": "OfficerDialog",
+    "line": 45,
+    "code": "SUBMIT"
+  },
+  "components/pc/pcReportParts.jsx:Inner:button:788771695aa8": {
+    "action": "local",
+    "file": "components/pc/pcReportParts.jsx",
+    "owner": "Inner",
+    "line": 40,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/pc/pcReportParts.jsx:Group:button:788771695aa8": {
+    "action": "local",
+    "file": "components/pc/pcReportParts.jsx",
+    "owner": "Group",
+    "line": 55,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:Input:86f234fe2936": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 73,
+    "code": "onChange={e => setDate(e.target.value)}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:Textarea:6ddf0917062e": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 74,
+    "code": "onChange={e => setText(e.target.value)}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:ActionBtn:4b62a0e2df79": {
+    "action": "navigate",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 83,
+    "code": "onClick={() => navigate(`/pc/${entry.id}/edit`)}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:ActionBtn:7f8493c45643": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 85,
+    "code": "onClick={() => (mode === 'reverse' ? reverse() : open('reverse'))}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:ActionBtn:71776d964d18": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 87,
+    "code": "onClick={() => (mode === 'flag' ? check('flagged') : open('flag'))}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:ActionBtn:758c082b3ffd": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 89,
+    "code": "onClick={() => (mode === 'reject' ? check('rejected') : open('reject'))}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:ActionBtn:17e2d50af556": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 91,
+    "code": "onClick={() => check('checked')}"
+  },
+  "components/pc/PcEntryDialog.jsx:PcEntryDialog:button:08cdcf80a924": {
+    "action": "local",
+    "file": "components/pc/PcEntryDialog.jsx",
+    "owner": "PcEntryDialog",
+    "line": 93,
+    "code": "onClick={() => setMode(null)}"
+  },
+  "components/wallet/WalletLowAlert.jsx:CommonLimitPanel:form:6182c841696a": {
+    "action": "local",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "CommonLimitPanel",
+    "line": 45,
+    "code": "onSubmit={save}"
+  },
+  "components/wallet/WalletLowAlert.jsx:CommonLimitPanel:Input:6ddf0917062e": {
+    "action": "local",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "CommonLimitPanel",
+    "line": 52,
+    "code": "onChange={e => setText(e.target.value)}"
+  },
+  "components/wallet/WalletLowAlert.jsx:CommonLimitPanel:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "CommonLimitPanel",
+    "line": 54,
+    "code": "SUBMIT"
+  },
+  "components/wallet/WalletLowAlert.jsx:WalletLimitDialog:form:6182c841696a": {
+    "action": "local",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "WalletLimitDialog",
+    "line": 91,
+    "code": "onSubmit={save}"
+  },
+  "components/wallet/WalletLowAlert.jsx:WalletLimitDialog:Input:6ddf0917062e": {
+    "action": "local",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "WalletLimitDialog",
+    "line": 92,
+    "code": "onChange={e => setText(e.target.value)}"
+  },
+  "components/wallet/WalletLowAlert.jsx:WalletLimitDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "WalletLimitDialog",
+    "line": 99,
+    "code": "onClick={onClose}"
+  },
+  "components/wallet/WalletLowAlert.jsx:WalletLimitDialog:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/wallet/WalletLowAlert.jsx",
+    "owner": "WalletLimitDialog",
+    "line": 100,
+    "code": "SUBMIT"
+  },
+  "components/entry/ChallanNumbers.jsx:BillSourceChallanLine:Input:e4c500ba2184": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillSourceChallanLine",
+    "line": 100,
+    "code": "onChange={e => set('company_challan_no', e.target.value)}"
+  },
+  "components/entry/ChallanNumbers.jsx:BillSourceChallanLine:Input:14c226360fd7": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillSourceChallanLine",
+    "line": 105,
+    "code": "onChange={e => set('system_challan_no', e.target.value)}"
+  },
+  "components/entry/ChallanNumbers.jsx:BillSourceChallanLine:Input:9cfe68ad9dea": {
+    "action": "local",
+    "file": "components/entry/ChallanNumbers.jsx",
+    "owner": "BillSourceChallanLine",
+    "line": 110,
+    "code": "onChange={e => set('vehicle_no', vehicleText(e.target.value))}"
+  },
+  "components/ChallanConversionDialog.jsx:ChallanConversionDialog:Input:d8048f475975": {
+    "action": "local",
+    "file": "components/ChallanConversionDialog.jsx",
+    "owner": "ChallanConversionDialog",
+    "line": 58,
+    "code": "onChange={e => setNumber('company', e.target.value)}"
+  },
+  "components/ChallanConversionDialog.jsx:ChallanConversionDialog:Input:c69ad5e66c11": {
+    "action": "local",
+    "file": "components/ChallanConversionDialog.jsx",
+    "owner": "ChallanConversionDialog",
+    "line": 60,
+    "code": "onChange={e => setNumber('system', e.target.value)}"
+  },
+  "components/ChallanConversionDialog.jsx:ChallanConversionDialog:Input:1be91fe39c6c": {
+    "action": "local",
+    "file": "components/ChallanConversionDialog.jsx",
+    "owner": "ChallanConversionDialog",
+    "line": 62,
+    "code": "onChange={e => setNumber('vehicle', e.target.value.toUpperCase())}"
+  },
+  "pages/BillDetailPage.js:BillDetailPage:button:8487512097ca": {
+    "action": "navigate",
+    "file": "pages/BillDetailPage.js",
+    "owner": "BillDetailPage",
+    "line": 93,
+    "code": "onClick={() => (hasPermission('challan_view') ? navigate(`/challans/${bill.source_challan_id}`) : setChallanOpen(true))}"
   }
 }

@@ -222,20 +222,25 @@ async def form_options(user):
             "can_add_category": can_add_category(user)}
 
 
-async def kharch_report(user, date_from, date_to, site_ids):
-    """Category-wise kharch: Daily Kharch (expenses) + Wallet Spend (roznamcha_expenses) under one category list."""
+async def kharch_report(user, date_from, date_to, site_ids, wallet_ids=None, category_ids=None):
+    """Category Kharch Report: Daily Kharch (expenses) + Wallet Spend (roznamcha_expenses) under one Kharch Category list.
+
+    Owner rule 2026-11-23: money given to a party from a wallet is a payment (card: payment tabs), so it is shown in its own
+    block at the bottom and never inside the Kharch total."""
     from transaction_queries import site_scope
     from ledger_periods import validate_period
+    from wallet_sources import visible_wallet_query
     validate_period(date_from, date_to)
     cid = user["company_id"]
     scope = site_scope(user, ",".join(site_ids) if site_ids else None)
     when = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
+    by_wallet = {"wallet_id": {"$in": wallet_ids}} if wallet_ids else {}
     cats = {c["id"]: c for c in await list_categories(cid, include_inactive=True)}
     by_name = {name_key(c["name"]): c for c in cats.values()}
     rows = []
     if can(user, "finance.expense.view"):
         q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "salary_payment_id": {"$exists": False}, "is_deleted": {"$ne": True},
-             **scope, **({"expense_date": when} if when else {})}
+             **scope, **by_wallet, **({"expense_date": when} if when else {})}
         for e in await db.expenses.find(q, {"_id": 0, "id": 1, "expense_no": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
                                             "amount": 1, "site_id": 1, "paid_to": 1, "description": 1, "wallet_name": 1, "remarks": 1,
                                             "checked_status": 1, "reverses_expense_id": 1}).to_list(None):
@@ -243,9 +248,10 @@ async def kharch_report(user, date_from, date_to, site_ids):
                          "category_id": e.get("kharch_category_id"), "category": e.get("category") or "Other", "amount": money(e.get("amount") or 0),
                          "site_id": e.get("site_id"), "paid_to": e.get("paid_to") or e.get("description") or "", "wallet": e.get("wallet_name") or "",
                          "remarks": e.get("remarks") or "", "checked_status": e.get("checked_status") or "unchecked",
-                         "reversal": bool(e.get("reverses_expense_id")), "link": f"/expenses/{e.get('reverses_expense_id') or e['id']}"})
+                         "reversal": bool(e.get("reverses_expense_id")), "individual": False,
+                         "link": f"/expenses/{e.get('reverses_expense_id') or e['id']}"})
     if can(user, "finance.roznamcha.view"):
-        q = {"company_id": cid, **scope, **({"expense_date": when} if when else {})}
+        q = {"company_id": cid, **scope, **by_wallet, **({"expense_date": when} if when else {})}
         for e in await db.roznamcha_expenses.find(q, {"_id": 0, "id": 1, "expense_date": 1, "category": 1, "kharch_category_id": 1,
                                                       "amount": 1, "site_id": 1, "paid_to": 1, "wallet_name": 1, "wallet_id": 1, "remarks": 1,
                                                       "checked_status": 1, "reverses_expense_id": 1, "spend_type": 1, "party_id": 1,
@@ -264,22 +270,37 @@ async def kharch_report(user, date_from, date_to, site_ids):
             if r["source"] == "Wallet Spend":
                 r["ref"] = numbers.get(r["source_id"]) or r["ref"]
     sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None)}
-    groups = {}
+    groups, payments = {}, []
     for r in rows:
+        r["site_name"] = sites.get(r["site_id"], "")
+        if r["individual"]:
+            payments.append(r)
+            continue
         cat = cats.get(r["category_id"]) or by_name.get(name_key(r["category"]))
         key = cat["id"] if cat else f"name:{name_key(r['category'])}"
-        r["site_name"] = sites.get(r["site_id"], "")
-        g = groups.setdefault(key, {"category_id": cat["id"] if cat else None, "category": cat["name"] if cat else r["category"],
-                                    "in_master": bool(cat), "daily_kharch": 0.0, "wallet_spend": 0.0, "total": 0.0, "entries": 0, "rows": []})
+        g = groups.setdefault(key, {"key": key, "category_id": cat["id"] if cat else None, "category": cat["name"] if cat else r["category"],
+                                    "in_master": bool(cat), "daily_kharch": 0.0, "wallet_spend": 0.0, "total": 0.0, "entries": 0, "rows": [], "sites": {}})
         field = "daily_kharch" if r["source"] == "Daily Kharch" else "wallet_spend"
-        g[field] = money(g[field] + r["amount"])
-        g["total"] = money(g["total"] + r["amount"])
-        g["entries"] += 1
+        site = g["sites"].setdefault(r["site_id"], {"site_id": r["site_id"], "site_name": r["site_name"] or "—", "daily_kharch": 0.0,
+                                                    "wallet_spend": 0.0, "total": 0.0, "entries": 0})
+        for bucket in (g, site):
+            bucket[field] = money(bucket[field] + r["amount"])
+            bucket["total"] = money(bucket["total"] + r["amount"])
+            bucket["entries"] += 1
         g["rows"].append(r)
-    out = sorted(groups.values(), key=lambda g: (-g["total"], g["category"]))
+    order = lambda r: (r["date"], r["ref"] or "")  # noqa: E731
+    options = sorted(({"key": g["key"], "name": g["category"]} for g in groups.values()), key=lambda c: c["name"].lower())
+    out = sorted((g for g in groups.values() if not category_ids or g["key"] in category_ids), key=lambda g: (-g["total"], g["category"]))
     for g in out:
-        g["rows"].sort(key=lambda r: (r["date"], r["ref"] or ""), reverse=True)
+        g["rows"].sort(key=order, reverse=True)
+        g["sites"] = sorted(g["sites"].values(), key=lambda s: (-s["total"], s["site_name"]))
+    payments.sort(key=order, reverse=True)
     totals = {k: money(sum(g[k] for g in out)) for k in ("daily_kharch", "wallet_spend", "total")}
+    wallets = await db.roznamcha_wallets.find(await visible_wallet_query(user), {"_id": 0, "id": 1, "name": 1, "wallet_type": 1}).sort("name", 1).to_list(500)
     return {"categories": out, "totals": {**totals, "entries": sum(g["entries"] for g in out)},
-            "filters": {"date_from": date_from, "date_to": date_to, "site_ids": site_ids or []},
+            "payments": {"total": money(sum(r["amount"] for r in payments)), "entries": len(payments), "rows": payments,
+                         "note": "Wallet se kisi individual / supplier ko diya paisa. Kharch total me nahi juda: card par payment ke tabs me gina ja chuka hai."},
+            "category_options": options, "wallet_options": wallets,
+            "filters": {"date_from": date_from, "date_to": date_to, "site_ids": site_ids or [], "wallet_ids": wallet_ids or [],
+                        "category_ids": category_ids or []},
             "basis": "Daily Kharch + Wallet Spend, dono ek hi Kharch Category list se. Reverse wali entry minus me dikhti hai."}

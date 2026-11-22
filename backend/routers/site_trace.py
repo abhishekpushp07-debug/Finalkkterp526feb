@@ -16,12 +16,14 @@ from transaction_queries import site_scope
 
 router = APIRouter(prefix="/api/simple-reports/company", tags=["Site Trace"])
 LINES = [  # field, card key, label, group
-    ("bill_value", "total_bill_value", "Bill Value", "cost"), ("non_supplier_cost", "non_supplier_cost", "Non-Supplier Payments", "cost"),
-    ("other_cost", "other_cost", "Other Expense", "cost"), ("total_cost", "total_cost", "Total Cost", "cost"),
+    ("bill_value", "total_bill_value", "Bill Value", "cost"), ("non_supplier_cost", "non_supplier_cost", "Non-supplier payments", "cost"),
+    ("other_cost", "other_cost", "Other cost", "cost"), ("pc_cost", "pc_cost", "PC", "cost"),
+    ("total_cost", "total_cost", "Total expense excl suppl", "cost"),
     ("total_expense", "total_expense", "Total Expense", "cost"), ("transfer_net", "transfer_net_effect", "Transfer Net", "transfer"),
     ("gross_received", "gross_received", "Gross Received", "income"), ("income_from_source", "income_from_source", "Income from Source", "income"),
     ("cheque_received", "cheque_received", "Cheque Received", "info"), ("retention_money", "retention_money", "Retention Money", "info"),
     ("retention_outstanding", "retention_outstanding", "Retention Outstanding", "info"),
+    ("supplier_payment", "supplier_payment", "Supplier payment", "info"), ("advance_to_supplier", "advance_to_supplier", "Advance to Supplier", "info"),
 ]
 GRAND_ONLY = [("p2_receivables", "p2_receivables", "P2 Receivables", "info"), ("bg_amount", "bg_amount", "BG Amount", "info"),
               ("interest_accrued", "total_interest_accrued", "Interest Accrued", "info")]
@@ -68,10 +70,11 @@ async def build_trace(user, site_id, date_from, date_to, with_rows=False):
     out = await asyncio.gather(*(one(*spec) for spec in lines))
     tn = card.get("transfer_net_effect") or 0
     revenue = card.get("effective_revenue") or 0
-    bridges = [bridge("Total Cost = Non-Supplier Payments + Other Expense", card.get("total_cost") or 0,
-                      [("Non-Supplier Payments", card.get("non_supplier_cost") or 0), ("Other Expense", card.get("other_cost") or 0)]),
-               bridge("Total Expense = Bill Value + Total Cost", card.get("total_expense") or 0,
-                      [("Bill Value", card.get("total_bill_value") or 0), ("Total Cost", card.get("total_cost") or 0)]),
+    bridges = [bridge("Total expense excl suppl = Non-supplier payments + Other cost + PC", card.get("total_cost") or 0,
+                      [("Non-supplier payments", card.get("non_supplier_cost") or 0), ("Other cost", card.get("other_cost") or 0),
+                       ("PC", card.get("pc_cost") or 0)]),
+               bridge("Total Expense = Bill Value + Total expense excl suppl", card.get("total_expense") or 0,
+                      [("Bill Value", card.get("total_bill_value") or 0), ("Total expense excl suppl", card.get("total_cost") or 0)]),
                bridge("Status = Recognised Govt Revenue + Other Income ± Transfer Net − Total Expense", card.get("status_value") or 0,
                       [("Recognised Govt Revenue", revenue), ("Other Income", card.get("income_from_source") or 0), ("Transfer Net", tn),
                        ("Total Expense", -(card.get("total_expense") or 0))])]
@@ -152,3 +155,77 @@ async def site_trace_excel(site_id: Optional[str] = None, date_from: Optional[st
     name = "".join(ch if ch.isalnum() else "_" for ch in trace["site"]["name"])
     return Response(buffer.getvalue(), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="Site_Trace_{name}_{trace["period"]["to"]}.xlsx"'})
+
+
+# ── Pehle / Baad sheet (owner rule 2026-11-23: ek rupaya sirf ek tab me) ─────────────────────────────────────────
+TABS = [("non_supplier_cost", "Non-supplier payments"), ("other_cost", "Other cost"), ("pc_cost", "PC"),
+        ("total_cost", "Total expense excl suppl (pehle: Total Cost)"), ("total_expense", "Total Expense"), ("status_value", "Status")]
+REASONS = [("wallet_to_supplier", "Wallet se supplier ko diya paisa Other cost se hata (supplier ka bill hi kharcha hai)"),
+           ("wallet_to_individual", "Wallet se individual ko diya paisa Other cost se Non-supplier payments me gaya"),
+           ("wallet_to_staff", "Wallet se staff ko diya paisa Other cost se hata (salary hi kharcha hai)"),
+           ("supplier_advance", "Supplier advance Non-supplier payments se hat kar Advance to Supplier tab me gaya"),
+           ("pc", "PC naya tab: PC entries ab kharche me judti hain")]
+
+
+async def build_rule_change(user, date_from, date_to):
+    from routers.dashboard_widgets import compute_partb_site_table
+    df, dt = period(date_from, date_to)
+    sites, totals, _ = await compute_partb_site_table(company_id=user["company_id"], from_date=df, to_date=dt, user=user)
+
+    def sheet(name, sid, new, change):
+        tabs = [{"key": k, "tab": label, "old": change["old"][k], "new": money(new.get(k) or 0),
+                 "difference": money((new.get(k) or 0) - change["old"][k])} for k, label in TABS]
+        reasons = [{"key": k, "reason": text, "amount": money(change.get(k) or 0)} for k, text in REASONS if money(change.get(k) or 0)]
+        return {"site_id": sid, "site": name, "tabs": tabs, "reasons": reasons, "changed": any(t["difference"] for t in tabs),
+                "supplier_payment": money(new.get("supplier_payment") or 0), "advance_to_supplier": money(new.get("advance_to_supplier") or 0)}
+    out = [sheet(s["site_name"], s["site_id"], s, s["rule_change"]) for s in sites]
+    grand = {k: money(sum(s["rule_change"].get(k) or 0 for s in sites)) for k, _ in REASONS}
+    grand["old"] = {k: money(sum(s["rule_change"]["old"][k] for s in sites)) for k, _ in TABS}
+    return {"period": {"from": df, "to": dt}, "company": sheet("All Sites · Company", None, totals, grand), "sites": out,
+            "changed_sites": sum(s["changed"] for s in out),
+            "note": "Koi entry badli nahi gayi; sirf yeh badla hai ki card ka kaun-sa tab use ginta hai."}
+
+
+@router.get("/rule-change")
+async def rule_change(date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    return await build_rule_change(user, date_from, date_to)
+
+
+@router.get("/rule-change/excel")
+async def rule_change_excel(date_from: Optional[str] = None, date_to: Optional[str] = None, user: dict = Depends(get_current_user)):
+    data = await build_rule_change(user, date_from, date_to)
+    buffer = io.BytesIO()
+    wb = xlsxwriter.Workbook(buffer, {"in_memory": True, "strings_to_numbers": False, "strings_to_formulas": False})
+    head = wb.add_format({"bold": True, "font_color": "#FFFFFF", "bg_color": "#0F766E", "border": 1})
+    rupee, title, muted = wb.add_format({"num_format": "₹#,##,##0.00"}), wb.add_format({"bold": True, "font_size": 14}), wb.add_format({"font_color": "#64748B"})
+    bold, red = wb.add_format({"bold": True}), wb.add_format({"num_format": "₹#,##,##0.00", "bold": True, "font_color": "#BE123C"})
+    ws = wb.add_worksheet("Pehle Baad")
+    ws.write(0, 0, "Pehle / Baad — naya kharcha niyam (ek rupaya sirf ek tab me)", title)
+    ws.write(1, 0, f"Period {data['period']['from']} to {data['period']['to']} · {data['note']}", muted)
+    r = 3
+    for block in [data["company"], *data["sites"]]:
+        ws.write(r, 0, block["site"], bold)
+        ws.write_row(r + 1, 0, ["Tab", "Pehle", "Baad", "Farq"], head)
+        r += 2
+        for t in block["tabs"]:
+            ws.write(r, 0, t["tab"])
+            ws.write_number(r, 1, t["old"], rupee)
+            ws.write_number(r, 2, t["new"], rupee)
+            ws.write_number(r, 3, t["difference"], red if t["difference"] else rupee)
+            r += 1
+        for label, key in (("Supplier payment (sirf jaankari)", "supplier_payment"), ("Advance to Supplier (sirf jaankari)", "advance_to_supplier")):
+            ws.write(r, 0, label, muted)
+            ws.write_number(r, 2, block[key], rupee)
+            r += 1
+        ws.write(r, 0, "Farq ki wajah" if block["reasons"] else "Koi farq nahi", muted)
+        r += 1
+        for reason in block["reasons"]:
+            ws.write(r, 0, f"   {reason['reason']}")
+            ws.write_number(r, 3, reason["amount"], rupee)
+            r += 1
+        r += 1
+    ws.set_column(0, 0, 78)
+    ws.set_column(1, 3, 18)
+    wb.close()
+    return Response(buffer.getvalue(), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="Pehle_Baad_{data["period"]["to"]}.xlsx"'})

@@ -161,7 +161,7 @@ async def other_expenses_summary(
 
     # 4. WALLET / ROZNAMCHA EXPENSES
     if not type_filter or "wallet_expense" in type_filter:
-        rq = {"company_id": cid}
+        rq = {"company_id": cid, "party_id": {"$in": [None, ""]}}  # owner rule: money given to a party from a wallet is a payment, not an expense
         if s_ids:
             rq["site_id"] = {"$in": s_ids}
         roz_expenses = await db.roznamcha_expenses.find(rq, {"_id": 0, "amount": 1, "site_id": 1, "category": 1, "entry_date": 1, "expense_date": 1}).to_list(None)

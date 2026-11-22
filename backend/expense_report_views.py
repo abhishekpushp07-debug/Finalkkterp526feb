@@ -12,15 +12,17 @@ NAMES = {"summary": "Total Expense Summary", "by-site": "Site-wise Comparison", 
 # Old filter values of the Detailed / Other Expenses screens -> family codes.
 ALIASES = {"roznamcha": "wallet", "p2_commission": "commission", "loan_interest": "interest", "bg": "bg_charges", "bills": "supplier_bills"}
 NOTES = {"supplier_bills": "Bill is cost on its date; cash when paid (incl. TDS deposited). Gap = change in dues, retention, TDS and advances.",
-         "payments": "Independent payments are cost when paid.", "daily_kharch": "Same entry is cost and cash.",
+         "payments": "Payments to non-supplier individuals (bank, cash or wallet) are cost when paid.", "daily_kharch": "Same entry is cost and cash.",
          "salary": "Earned on slip date; paid later. Gap = change in salary payable / overpaid.",
-         "advance": "Advance given and not yet adjusted is cost on the day given; once adjusted, the bill / salary counts instead.", "wallet": "Spent from a cash wallet.",
+         "advance": "Staff advance given and not yet adjusted is cost on the day given; once adjusted, the salary counts instead. A supplier advance is never cost.",
+         "wallet": "Category kharch spent from a cash wallet (money given to a party from a wallet is a payment, not counted here).",
+         "pc": "PC entries of the site (total only); no wallet or bank is debited by a PC entry.",
          "commission": "Withheld from the P2 collection; no cash paid.", "bg_charges": "Charge cost vs bank debit (bank debit includes GST).",
          "government": "Deducted from the govt receipt; no cash paid.", "fd_loss": "FD principal lost; no cash paid.",
          "interest": "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid."}
 BASIS = ("Owner's rule — kharcha = what was raised / earned, never what was paid: bills, earned salary, accrued interest, independent payments, "
-         "daily kharch, wallet spend, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), FD loss, plus advances given "
-         "and not yet adjusted (on the day given). Supplier / salary payments, loan / FD principal and transfers are money movements, not cost. "
+         "daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), FD loss, plus staff advances given "
+         "and not yet adjusted (on the day given). Supplier payments / advances, salary payments, loan / FD principal and transfers are money movements, not cost. "
          "Minus rows = reversals / corrections; known amounts only where history is incomplete.")
 
 

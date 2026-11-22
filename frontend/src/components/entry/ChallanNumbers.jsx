@@ -87,6 +87,34 @@ export const BillChallanLines = ({ lines, onChange }) => {
   );
 };
 
+// A bill made by Convert to bill: one line that starts with the challan's numbers and can be changed on the bill (the challan itself stays as it is).
+export const BillSourceChallanLine = ({ line, onChange }) => {
+  const set = (field, value) => onChange({ ...line, [field]: value });
+  return (
+    <div className="glass-card p-6" data-testid="bill-source-challan-section">
+      <h2 className="text-lg font-semibold text-slate-800">Challans</h2>
+      <p className="mb-4 text-xs text-slate-500">Yeh bill challan se bana hai. Number usi challan se aaye hain; zaroorat ho to yahan badal sakte hain. Challan par likha number nahi badlega.</p>
+      <div className="grid grid-cols-1 gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-3">
+        <div className="space-y-1">
+          <Label htmlFor="bill-source-company-no" className="text-xs">Company Challan No *</Label>
+          <Input id="bill-source-company-no" data-testid="bill-source-company-no" value={line.company_challan_no || ''} maxLength={MAX_NO} autoComplete="off"
+            placeholder="Supplier ke kaagaz par likha number" onChange={e => set('company_challan_no', e.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="bill-source-system-no" className="text-xs">System Challan No</Label>
+          <Input id="bill-source-system-no" data-testid="bill-source-system-no" value={line.system_challan_no || ''} maxLength={MAX_NO} autoComplete="off" className="font-mono"
+            placeholder="Khaali = challan ka apna number" onChange={e => set('system_challan_no', e.target.value)} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="bill-source-vehicle-no" className="text-xs">Vehicle No</Label>
+          <Input id="bill-source-vehicle-no" data-testid="bill-source-vehicle-no" value={line.vehicle_no || ''} maxLength={MAX_NO} autoComplete="off" className="uppercase placeholder:normal-case"
+            placeholder="Gaadi ho to likhiye" onChange={e => set('vehicle_no', vehicleText(e.target.value))} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Read-only: Company Challan No and System Challan No always side by side, in this order.
 export const ChallanRefsTable = ({ refs, testId = 'challan-refs' }) => (
   <div className="overflow-x-auto" data-testid={testId}>
@@ -101,7 +129,7 @@ export const ChallanRefsTable = ({ refs, testId = 'challan-refs' }) => (
           <tr key={i} className="border-t border-slate-100" data-testid={`${testId}-row-${i}`}>
             <td className="break-all py-2 pr-4 font-semibold text-slate-800">{ref.company_challan_no || '—'}</td>
             <td className="py-2 pr-4 font-mono text-xs text-slate-600">{ref.system_challan_no || '—'}</td>
-            <td className="break-all py-2 text-slate-700">{ref.vehicle_no || '—'}</td>
+            <td className="break-all py-2 text-slate-700">{ref.vehicle_no || '—'}{ref.changed_on_bill && <span data-testid={`${testId}-changed-${i}`} className="ml-2 whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">Bill par badla gaya</span>}</td>
           </tr>
         ))}
       </tbody>

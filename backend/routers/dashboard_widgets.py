@@ -12,13 +12,13 @@ from typing import Optional
 from collections import defaultdict
 from ledger_periods import validate_period
 from transaction_queries import site_scope
-from payment_mirrors import CASH_MIRROR_MODULES
 from status_salary import salary_components
 from status_commission import commission_components
 from status_transfers import transfer_components
 from status_references import reference_sources, reference_totals
 from site_status import counted_sites, is_active
-from profit_rules import GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows
+from profit_rules import (GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows, supplier_advance_rows, independent_payment_query,
+                          is_wallet_kharch, wallet_move, pc_by_site, supplier_payments_by_site)
 import asyncio
 import time
 import json
@@ -38,11 +38,28 @@ DRILLDOWN_FIELD_ENUM = {
     "cheque_received",      # Data #7
     "income_from_source",   # Data #8
     "total_expense",        # Data #10
+    "pc_cost",              # PC (govt officers) — kharcha
+    "supplier_payment",     # showcase only
+    "advance_to_supplier",  # showcase only
     "retention_money",      # Company KPI (from govt_receipts)
     "p2_receivables",       # Company KPI (from p2_deals)
     "bg_amount",            # Company KPI (from bg_master)
     "interest_accrued",     # Company KPI (from loan_schedule_v2)
 }
+
+
+def _rule_change(moved, supplier_advance, nsc, other, pc, bills, status):
+    """Pehle / Baad: what each tab showed before the 2026-11-23 rule (same entries, only the counting place changed)."""
+    moved = moved or {}
+    to_supplier, to_staff, to_individual = (round(moved.get(k, 0), 2) for k in ("supplier", "staff", "individual"))
+    old_nsc = round(nsc - to_individual + supplier_advance, 2)
+    old_other = round(other + to_supplier + to_staff + to_individual, 2)
+    old_total_cost = round(old_nsc + old_other, 2)
+    new_total_cost = round(nsc + other + pc, 2)
+    return {"wallet_to_supplier": to_supplier, "wallet_to_staff": to_staff, "wallet_to_individual": to_individual,
+            "supplier_advance": supplier_advance, "pc": pc,
+            "old": {"non_supplier_cost": old_nsc, "other_cost": old_other, "pc_cost": 0.0, "total_cost": old_total_cost,
+                    "total_expense": round(bills + old_total_cost, 2), "status_value": round(status - (old_total_cost - new_total_cost), 2)}}
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -99,14 +116,8 @@ async def compute_partb_site_table(
     # ── Data #1: Bills ── Data #2: non-supplier payments (FIX D015/D016) ──
     bill_match = scoped({"company_id": company_id, "bill_type": {"$ne": "site_transfer_bill"}, "bill_date": {"$gte": df, "$lte": dt}})
     payable_types = await get_payable_party_types(company_id)
-    pay_match = scoped({
-        "company_id": company_id,
-        "party_type": {"$nin": payable_types},
-        "payment_date": {"$gte": df, "$lte": dt},
-        "source_module": {"$nin": CASH_MIRROR_MODULES},
-        "cost_basis": {"$ne": "liability_settlement"},
-        "source_expense_id": {"$in": [None, ""]},
-    })
+    # Owner rule 2026-11-23: a payment to a non-supplier individual is kharcha whether it came from bank, cash or a wallet.
+    pay_match = scoped({"company_id": company_id, "payment_date": {"$gte": df, "$lte": dt}, **independent_payment_query(payable_types)})
     # ── Data #3: Other Cost (DK + Salary allocated + Wallet + P2 + BG) ───
     dk_match = scoped({"company_id": company_id, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}})
     roz_match = scoped({"company_id": company_id})
@@ -116,7 +127,7 @@ async def compute_partb_site_table(
     oi_match = scoped({"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}})
 
     (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, _),
-     rec_agg, oi_agg, fd_income, reference_rows, advances) = await asyncio.gather(
+     rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid) = await asyncio.gather(
         db.bills.aggregate([
             {"$match": bill_match},
             {"$group": {"_id": "$site_id", "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
@@ -131,7 +142,8 @@ async def compute_partb_site_table(
         ]).to_list(500),
         # Earned cost and actual cash retain immutable original source allocations.
         salary_components(company_id, df, dt, active_site_ids, actor),
-        db.roznamcha_expenses.find(roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}).to_list(None),
+        db.roznamcha_expenses.find(roz_match, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1,
+                                               "party_id": 1, "party_type": 1}).to_list(None),
         commission_components(company_id, df, dt, active_site_ids),
         db.bg_expenses.aggregate([
             {"$match": bg_match},
@@ -164,12 +176,19 @@ async def compute_partb_site_table(
         ]).to_list(None),
         reference_sources(actor, df, dt, active_site_ids),
         advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
+        supplier_advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
+        pc_by_site(company_id, df, dt, active_site_ids),
+        supplier_payments_by_site(company_id, payable_types, df, dt, active_site_ids),
     )
-    db_queries += 16
+    db_queries += 19
     advance_by_site, advance_count = defaultdict(float), defaultdict(int)
     for row in advances:
         advance_by_site[row["site_id"]] += row["amount"]
         advance_count[row["site_id"]] += 1
+    sup_advance_by_site, sup_advance_count = defaultdict(float), defaultdict(int)
+    for row in supplier_advances:
+        sup_advance_by_site[row["site_id"]] += row["amount"]
+        sup_advance_count[row["site_id"]] += 1
 
     bills_by_site = {r["_id"]: r for r in bills_agg}
     pays_by_site = {r["_id"]: r for r in pays_agg}
@@ -178,14 +197,18 @@ async def compute_partb_site_table(
     salary_count_by_site = {sid: values["count"] for sid, values in salary["by_site"].items()}
     salary_cash_by_site = {sid: values["cash"] for sid, values in salary["by_site"].items()}
 
-    # 3c. Wallet / Roznamcha
+    # 3c. Wallet: only category kharch is Other cost. A wallet payment to a party is judged as a payment (never twice).
     roz_by_site = defaultdict(float)
     roz_count_by_site = defaultdict(int)
+    wallet_moved = defaultdict(lambda: {"supplier": 0.0, "staff": 0.0, "individual": 0.0})
     for e in roz_entries:
         edate = e.get("entry_date") or e.get("expense_date") or ""
         if edate < df or edate > dt:
             continue
         sid_ = e.get("site_id", "")
+        if not is_wallet_kharch(e):
+            wallet_moved[sid_][wallet_move(e, payable_types)] += e.get("amount", 0)
+            continue
         roz_by_site[sid_] += e.get("amount", 0)
         roz_count_by_site[sid_] += 1
 
@@ -206,8 +229,11 @@ async def compute_partb_site_table(
         "non_supplier_cost": 0.0,
         "other_cost": 0.0,
         "transfer_net_effect": 0.0,
+        "pc_cost": 0.0,
         "total_cost": 0.0,
         "total_expense": 0.0,
+        "supplier_payment": 0.0,
+        "advance_to_supplier": 0.0,
         "gross_received": 0.0,
         "cheque_received": 0.0,
         "income_from_source": 0.0,
@@ -228,8 +254,12 @@ async def compute_partb_site_table(
         s_bills = round(bills_by_site.get(sid, {}).get("total_bill_value", 0), 2)
         s_bills_count = bills_by_site.get(sid, {}).get("count", 0)
 
-        # Data #2 = independent payments + advances not yet adjusted (owner rule: advance is kharcha until a bill / salary replaces it)
+        # Data #2 = payments to non-supplier individuals (bank / cash / wallet) + staff advances not yet adjusted.
+        # A supplier advance is NOT kharcha: it only shows in "Advance to Supplier".
         s_advance = round(advance_by_site.get(sid, 0), 2)
+        s_sup_advance = round(sup_advance_by_site.get(sid, 0), 2)
+        s_sup_paid = round(supplier_paid.get(sid, {}).get("total", 0), 2)
+        s_pc = round(pc_sites.get(sid, {}).get("total", 0), 2)
         s_nsc = round(pays_by_site.get(sid, {}).get("non_supplier_cost", 0) + s_advance, 2)
         s_nsc_count = pays_by_site.get(sid, {}).get("count", 0) + advance_count.get(sid, 0)
 
@@ -254,7 +284,7 @@ async def compute_partb_site_table(
         s_transfer_net = round(s_sent - s_recv, 2)
         s_transfer_count = transfer_count.get(sid, 0)
 
-        s_total_cost = round(s_nsc + s_other_cost, 2)
+        s_total_cost = round(s_nsc + s_other_cost + s_pc, 2)  # "Total expense excl suppl"
 
         s_gross = round(rec_by_site.get(sid, {}).get("gross_received", 0), 2)
         s_cheque = round(rec_by_site.get(sid, {}).get("cheque_received", 0), 2)
@@ -285,8 +315,11 @@ async def compute_partb_site_table(
             "transfer_sent": s_sent,
             "transfer_received": s_recv,
             "transfer_net_effect": s_transfer_net,
+            "pc_cost": s_pc,
             "total_cost": s_total_cost,
             "total_expense": s_total_expense,
+            "supplier_payment": s_sup_paid,
+            "advance_to_supplier": s_sup_advance,
             "gross_received": s_gross,
             "cheque_received": s_cheque,
             "effective_revenue": s_effective_revenue,
@@ -300,11 +333,16 @@ async def compute_partb_site_table(
             "cash_salary_status_value": round(s_status + s_sal - salary_cash_by_site.get(sid, 0), 2),
             "advance_not_adjusted": s_advance,
             "cost_components": {"daily_kharch": round(s_dk, 2), "salary": round(s_sal, 2),
-                "wallet": round(s_roz, 2), "p2_commission": round(s_p2, 2), "bg_charges": round(s_bg, 2), "govt_deductions": s_govt_exp},
+                "wallet": round(s_roz, 2), "p2_commission": round(s_p2, 2), "bg_charges": round(s_bg, 2), "govt_deductions": s_govt_exp,
+                "pc": s_pc},
+            "rule_change": _rule_change(wallet_moved.get(sid), s_sup_advance, s_nsc, s_other_cost, s_pc, s_bills, s_status),
             "counts": {
                 "bills": s_bills_count,
                 "payments": s_nsc_count,
                 "other_cost_entries": s_other_count,
+                "pc": pc_sites.get(sid, {}).get("count", 0),
+                "supplier_payments": supplier_paid.get(sid, {}).get("count", 0),
+                "supplier_advances": sup_advance_count.get(sid, 0),
                 "govt_receipts": s_rec_count,
                 "transfers": s_transfer_count,
             },
@@ -313,7 +351,7 @@ async def compute_partb_site_table(
 
         for k in [
             "total_bill_value", "non_supplier_cost", "other_cost",
-            "transfer_net_effect", "total_cost", "total_expense",
+            "transfer_net_effect", "pc_cost", "total_cost", "total_expense", "supplier_payment", "advance_to_supplier",
             "gross_received", "cheque_received", "income_from_source",
             "status_value", "effective_revenue", "retention_money", "salary_earned", "salary_paid", "salary_legacy_cash",
             "salary_basis_difference", "cash_salary_status_value",
@@ -334,7 +372,7 @@ async def compute_partb_site_table(
     company_totals["status_segments"] = {name: {k: round(v, 2) for k, v in bucket.items()} for name, bucket in segments.items()}
     company_totals["status_segments"]["inactive_sites"] = company_totals["inactive_sites"]
 
-    company_totals["calculation_basis"] = "earned_source_cost_v162"
+    company_totals["calculation_basis"] = "earned_source_cost_v163_one_rupee_one_tab"
     company_totals["salary_coverage"] = {"unresolved_source_count": salary["unresolved_source_count"],
         "unallocated_earned_cost": salary["unallocated_earned_cost"], "legacy_cash_basis": company_totals["salary_legacy_cash"]}
     company_totals["unresolved_commission_count"] = sum(r["basis"].startswith("Unlinked") for r in p2_source_rows)
@@ -561,7 +599,10 @@ async def dashboard_current_status_contract_v1(
                 "non_supplier_cost": "Direct. Source: payment records (non-supplier type).",
                 "other_cost": "Aggregate of daily expense + salary + wage + receivable deals + guarantee entries.",
                 "transfer_net": "Maps to transfer_net_effect. Source: inter-site transfer records (sent - received).",
-                "total_cost": "non_supplier_cost + other_cost. Composite — drilldown shows both.",
+                "total_cost": "Total expense excl suppl = non_supplier_cost + other_cost + pc_cost. Composite — drilldown shows all three.",
+                "pc_cost": "PC (govt officers) entries of the site. Names only with a PC right.",
+                "supplier_payment": "Showcase only: all payments to bill-raising parties. Never in any total.",
+                "advance_to_supplier": "Showcase only: paid more than billed. Never in any total.",
                 "gross_received": "Direct. Source: receipt records (gross_amount).",
                 "cheque_received": "Direct. Source: receipt records (cheque_amount).",
                 "income_from_source": "Direct. Source: other income records (total_amount).",
@@ -638,10 +679,13 @@ _BASE_SPEC = {
     ],
     "fields": [
         {"key": "total_bill_value", "label_en": "Bills", "format": "money", "order": 10, "clickable": True, "drilldown_key": "bill_value"},
-        {"key": "non_supplier_cost", "label_en": "Non-Supplier Cost", "format": "money", "order": 20, "clickable": True, "drilldown_key": "non_supplier_cost"},
-        {"key": "other_cost", "label_en": "Other Cost", "format": "money", "order": 30, "clickable": True, "drilldown_key": "other_cost"},
+        {"key": "non_supplier_cost", "label_en": "Non-supplier payments", "format": "money", "order": 20, "clickable": True, "drilldown_key": "non_supplier_cost"},
+        {"key": "other_cost", "label_en": "Other cost", "format": "money", "order": 30, "clickable": True, "drilldown_key": "other_cost"},
+        {"key": "pc_cost", "label_en": "PC", "format": "money", "order": 35, "clickable": True, "drilldown_key": "pc_cost"},
         {"key": "transfer_net_effect", "label_en": "Transfer Net", "format": "money", "order": 40, "clickable": True, "drilldown_key": "transfer_net"},
-        {"key": "total_cost", "label_en": "Total Cost", "format": "money", "order": 50, "clickable": True, "drilldown_key": "total_cost"},
+        {"key": "total_cost", "label_en": "Total expense excl suppl", "format": "money", "order": 50, "clickable": True, "drilldown_key": "total_cost"},
+        {"key": "supplier_payment", "label_en": "Supplier payment", "format": "money", "order": 104, "clickable": True, "drilldown_key": "supplier_payment", "info_only": True},
+        {"key": "advance_to_supplier", "label_en": "Advance to Supplier", "format": "money", "order": 106, "clickable": True, "drilldown_key": "advance_to_supplier", "info_only": True},
         {"key": "total_expense", "label_en": "Total Expense", "format": "money", "order": 60, "clickable": True, "drilldown_key": "total_expense"},
         {"key": "gross_received", "label_en": "Gross Received", "format": "money", "order": 70, "clickable": True, "drilldown_key": "gross_received"},
         {"key": "cheque_received", "label_en": "Cheque Received", "format": "money", "order": 80, "clickable": True, "drilldown_key": "cheque_received"},

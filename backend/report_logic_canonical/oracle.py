@@ -264,7 +264,11 @@ async def canonical_payments(
     # Exclude dual-write payments (already counted in overhead/interest)
     q["source_module"] = {"$nin": CASH_MIRROR_MODULES}
     if cost_only:
+        # Owner rule 2026-11-23: a wallet payment to a non-supplier individual is kharcha here (its wallet row no longer is).
+        from profit_rules import COST_MIRROR_MODULES, WALLET_SPEND, OWN_ENGINE_TYPES
+        q["source_module"] = {"$nin": COST_MIRROR_MODULES}
         q["cost_basis"] = {"$ne": "liability_settlement"}
+        q["$nor"] = [{"source_module": WALLET_SPEND, "party_type": {"$in": OWN_ENGINE_TYPES}}]
 
     # Use aggregate to avoid to_list(10000) truncation on large collections
     agg_pipeline = [
@@ -417,8 +421,8 @@ async def canonical_roznamcha(
     date_to: Optional[str] = None,
     site_ids: Optional[List[str]] = None,
 ) -> Tuple[float, dict]:
-    """Wallet/Roznamcha expenses."""
-    q = {"company_id": company_id}
+    """Wallet category kharch only: money given to a party from a wallet is that party's payment, never a second cost."""
+    q = {"company_id": company_id, "party_id": {"$in": [None, ""]}}
     _sq(q, site_ids)
     # Roznamcha: use entry_date if available, else expense_date (same as original Python logic)
     pipeline = [{"$match": q}]
@@ -437,7 +441,7 @@ async def canonical_roznamcha(
     doc_count = agg[0]["count"] if agg else 0
     return total, {
         "function": "canonical_roznamcha",
-        "formula": "SUM(roznamcha_expenses.amount)",
+        "formula": "SUM(roznamcha_expenses.amount) WHERE no party (category kharch)",
         "collection": "roznamcha_expenses",
         "date_field": "entry_date (priority) or expense_date (fallback)",
         "count": doc_count,
@@ -516,6 +520,20 @@ async def canonical_fd_loss(company_id, date_from=None, date_to=None, site_ids=N
     return round(rows[0]["total"] if rows else 0, 2), {"basis": "dated_explicit_deposit_principal_loss_including_contras_not_principal_cash"}
 
 
+async def canonical_pc(
+    company_id: str,
+    date_from: Optional[str] = None,
+    date_to: Optional[str] = None,
+    site_ids: Optional[List[str]] = None,
+) -> Tuple[float, dict]:
+    """PC (govt officers) entries; a reversal is a minus row."""
+    from profit_rules import pc_by_site
+    rows = await pc_by_site(company_id, date_from, date_to, site_ids)
+    return round(sum(r["total"] for r in rows.values()), 2), {
+        "function": "canonical_pc", "formula": "SUM(pc_entries.amount)", "collection": "pc_entries",
+        "count": sum(r["count"] for r in rows.values())}
+
+
 async def canonical_overhead(
     company_id: str,
     date_from: Optional[str] = None,
@@ -530,12 +548,13 @@ async def canonical_overhead(
     bg,    bg_d  = await canonical_bg_charges(company_id, date_from, date_to, site_ids)
     ge,    ge_d  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
     fd_loss, _ = await canonical_fd_loss(company_id, date_from, date_to, site_ids)
-    total = round(dk + sal + roz + p2 + bg + ge + fd_loss, 2)
+    pc, _ = await canonical_pc(company_id, date_from, date_to, site_ids)
+    total = round(dk + sal + roz + p2 + bg + ge + fd_loss + pc, 2)
     return total, {
         "function": "canonical_overhead",
-        "formula": "dk + salary + roznamcha + p2_commission + bg_charges + govt_expense",
+        "formula": "dk + salary + roznamcha(category kharch) + p2_commission + bg_charges + govt_expense + pc",
         "breakdown": {"dk": dk, "salary": sal, "roznamcha": roz, "p2_commission": p2,
-                      "bg_charges": bg, "govt_expense": ge, "fd_principal_loss": fd_loss},
+                      "bg_charges": bg, "govt_expense": ge, "fd_principal_loss": fd_loss, "pc": pc},
         "total": total,
     }
 
@@ -702,7 +721,8 @@ async def canonical_snapshot(
     p2,      d13  = await canonical_p2_commission(company_id, date_from, date_to, site_ids)
     ge,      d14  = await canonical_govt_expense(company_id, date_from, date_to, site_ids)
     fd_loss, d16  = await canonical_fd_loss(company_id, date_from, date_to, site_ids)
-    overhead      = round(dk + sal + roz + p2 + bg + ge + fd_loss, 2)
+    pc,      d17  = await canonical_pc(company_id, date_from, date_to, site_ids)
+    overhead      = round(dk + sal + roz + p2 + bg + ge + fd_loss + pc, 2)
     gross_profit  = round(eff_rev - bills - nsup_cost - overhead, 2)
     net_profit    = round(total_rev - bills - nsup_cost - overhead - interest, 2)
     outstanding,d15 = await canonical_party_outstanding(company_id, date_from, date_to, site_ids)
@@ -734,6 +754,7 @@ async def canonical_snapshot(
             "p2_commission":    p2,
             "govt_expense":     ge,
             "fd_principal_loss": fd_loss,
+            "pc":               pc,
             "overhead":         overhead,
             "gross_profit":     gross_profit,
             "net_profit":       net_profit,
@@ -753,5 +774,6 @@ async def canonical_snapshot(
             "p2_commission":d13,
             "govt_expense": d14,
             "fd_principal_loss": d16,
+            "pc":           d17,
         },
     }

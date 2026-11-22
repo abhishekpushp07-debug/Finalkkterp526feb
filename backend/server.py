@@ -357,6 +357,10 @@ from routers.roznamcha import router as roznamcha_router
 app.include_router(roznamcha_router)
 from routers.daily_kharch import router as daily_kharch_router
 app.include_router(daily_kharch_router)
+from routers.wallet_alerts import router as wallet_alerts_router
+app.include_router(wallet_alerts_router)
+from routers.pc import router as pc_router
+app.include_router(pc_router)
 
 from routers.roznamcha_reports import router as roznamcha_reports_router
 app.include_router(roznamcha_reports_router)
@@ -793,6 +797,8 @@ async def command_and_settlement_indexes():
     await raw_db.stock_transactions.create_index([("company_id", 1), ("source_consumption_id", 1)], name="material_return_links")
     await raw_db.stock_transactions.create_index([("company_id", 1), ("site_id", 1), ("items.item_id", 1), ("txn_date", 1)], name="material_history_scope")
     await raw_db.site_transfers_v2.create_index([("company_id", 1), ("transfer_date", -1), ("_id", -1)], name="transfer_cursor_scope")
+    from pc_entries import ensure_indexes as pc_indexes
+    await pc_indexes()
     # Old wallet spends to a party join that party's ledger once (backup first, owner report after); runs in the background.
     from wallet_payments import link_all_companies
     asyncio.get_running_loop().create_task(link_all_companies())

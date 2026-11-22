@@ -15,6 +15,9 @@ class ChallanConversionRequest(BaseModel):
     bill_date: StrictStr
     due_date: StrictStr | None = None
     quantities: list[InvoiceQuantity] | None = Field(default=None, max_length=100)
+    company_challan_no: StrictStr | None = Field(default=None, max_length=60)
+    system_challan_no: StrictStr | None = Field(default=None, max_length=60)
+    vehicle_no: StrictStr | None = Field(default=None, max_length=60)
 
     @field_validator("bill_date", "due_date")
     @classmethod

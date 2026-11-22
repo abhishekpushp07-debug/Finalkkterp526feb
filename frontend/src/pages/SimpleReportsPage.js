@@ -338,13 +338,13 @@ const SimpleReportsPage = () => {
                 {/* Part B: Site Summary Table */}
                 <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#1e1b4b" shadow="30,27,75">
                   <div style={{ padding: '14px 16px 10px', borderBottom: '1px solid rgba(30,27,75,0.08)' }}>
-                    <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: 0 }}>Part B · Site Summary (12-Column)</p>
+                    <p style={{ fontSize: 11, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', margin: 0 }}>Part B · Site Summary (13-Column)</p>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
                     <table style={{ width: '100%', fontSize: 11, borderCollapse: 'collapse' }}>
                       <thead>
                         <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)' }}>
-                          {['#','Site','Bill Value','Pmts/Parties','Other Cost','Transfer Net','Total Cost','Gross Received','Income/Src','Cheque Recv','Retention','Status'].map((h, i) => (
+                          {['#','Site','Bill Value','Non-supplier Pmts','Other Cost','PC','Transfer Net','Total Expense','Gross Received','Income/Src','Cheque Recv','Retention','Status'].map((h, i) => (
                             <th key={i} style={{ padding: '8px 10px', fontSize: 8, fontWeight: 900, color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', letterSpacing: '0.1em', textAlign: i > 1 ? 'right' : 'left', whiteSpace: 'nowrap', borderBottom: '2px solid rgba(255,255,255,0.1)' }}>{h}</th>
                           ))}
                         </tr>
@@ -353,18 +353,19 @@ const SimpleReportsPage = () => {
                         {(segmentRows('site_table', reportData.site_table, inactiveSites)?.rows || reportData.site_table)?.map((s, i, list) => {
                           const off = inactiveSites.ids.has(s.site_id);
                           const tn = s.transfer_net_effect || 0;
-                          const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0);
+                          const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0)+(s.pc_cost||0);
                           const income = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
                           const status = income - (totalCost+(tn<0?Math.abs(tn):0));
                           return (
                             <React.Fragment key={s.site_id}>
-                            {off && !inactiveSites.ids.has(list[i - 1]?.site_id) && <InactiveHeadingRow colSpan={12} testId="analysis-site-inactive-heading" />}
+                            {off && !inactiveSites.ids.has(list[i - 1]?.site_id) && <InactiveHeadingRow colSpan={13} testId="analysis-site-inactive-heading" />}
                             <tr data-site-status={off ? 'inactive' : 'active'} style={{ background: off ? '#f8fafc' : s.is_office ? 'rgba(217,119,6,0.04)' : i % 2 === 0 ? '#fff' : 'rgba(13,148,136,0.02)', borderBottom: '1px solid rgba(13,148,136,0.06)' }}>
                               <td style={{ padding: '8px 10px', color: '#94a3b8', fontWeight: 600 }}>{i + 1}</td>
                               <td style={{ padding: '8px 10px', fontWeight: 700, color: '#0f172a' }}>{s.site_name}<InactiveChip status={off ? 'inactive' : 'active'} testId={`analysis-site-inactive-chip-${s.site_id}`} />{s.is_office && <span style={{ marginLeft: 4, fontSize: 8, padding: '1px 5px', background: 'rgba(217,119,6,0.15)', color: '#d97706', borderRadius: 4 }}>Office</span>}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.total_bill_value)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.non_supplier_cost)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#d97706' }}>{formatReportMoney(s.other_cost)}</td>
+                              <td data-testid={`analysis-site-pc-${s.site_id}`} style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', color: '#57534e' }}>{formatReportMoney(s.pc_cost||0)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700, color: tn > 0 ? '#059669' : tn < 0 ? '#dc2626' : '#94a3b8' }}>{formatReportMoney(tn)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }}>{formatReportMoney(totalCost)}</td>
                               <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'monospace' }}>{formatReportMoney(s.gross_received)}</td>
@@ -379,14 +380,14 @@ const SimpleReportsPage = () => {
                         {reportData.grand_totals && (() => {
                           const g = reportData.grand_totals;
                           const gtn = g.transfer_net_effect || 0;
-                          const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0);
+                          const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0)+(g.pc_cost||0);
                           const gIncome = (g.cheque_received||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
                           const gStatus = gIncome - (gTotalCost+(gtn<0?Math.abs(gtn):0));
                           return (
                             <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
                               <td style={{ padding: '9px 10px', color: 'rgba(255,255,255,0.5)', fontWeight: 900, fontSize: 8 }} colSpan="2">GRAND TOTAL</td>
-                              {[g.total_bill_value,g.non_supplier_cost,g.other_cost,gtn,gTotalCost,g.gross_received,g.income_from_source,g.cheque_received,g.retention_money||0].map((v,i) => (
-                                <td key={i} style={{ padding: '9px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 11, color: i===3?(v>0?'#6ee7b7':v<0?'#fca5a5':'rgba(255,255,255,0.6)'):'#fff' }}>{formatReportMoney(v)}</td>
+                              {[g.total_bill_value,g.non_supplier_cost,g.other_cost,g.pc_cost||0,gtn,gTotalCost,g.gross_received,g.income_from_source,g.cheque_received,g.retention_money||0].map((v,i) => (
+                                <td key={i} style={{ padding: '9px 10px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 900, fontSize: 11, color: i===4?(v>0?'#6ee7b7':v<0?'#fca5a5':'rgba(255,255,255,0.6)'):'#fff' }}>{formatReportMoney(v)}</td>
                               ))}
                               <td style={{ padding: '9px 10px', textAlign: 'right' }}><span style={{ fontSize: 10, fontWeight: 900, padding: '2px 8px', borderRadius: 20, background: gStatus >= 0 ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)', color: gStatus >= 0 ? '#6ee7b7' : '#fca5a5' }}>{formatReportMoney(gStatus)}</span></td>
                             </tr>

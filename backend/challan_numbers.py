@@ -15,7 +15,22 @@ NUMBERS = {"_id": 0, "id": 1, "challan_no": 1, "company_challan_no": 1, "vehicle
 
 class BillChallanRef(BaseModel):
     company_challan_no: str = Field(default="", max_length=MAX)
+    system_challan_no: str | None = Field(default=None, max_length=MAX)
     vehicle_no: str | None = Field(default=None, max_length=MAX)
+
+
+def conversion_refs(challan, request):
+    """Numbers typed in the Convert to bill window (owner 2026-11-23: they can be changed on the bill). None typed = read from the challan."""
+    sent = request and any(getattr(request, key, None) is not None for key in ("company_challan_no", "system_challan_no", "vehicle_no"))
+    if not sent:
+        return []
+    number = clean_no(request.company_challan_no)
+    if not number:
+        if not clean_no(challan.get("company_challan_no")):
+            return []  # an old challan that never had the number
+        raise HTTPException(400, "Company Challan No likhiye (supplier ke kaagaz par likha number)")
+    return [{"company_challan_no": number, "system_challan_no": clean_no(request.system_challan_no) or challan.get("challan_no") or "",
+             "vehicle_no": clean_vehicle(request.vehicle_no)}]
 
 
 def clean_no(value):
@@ -58,9 +73,17 @@ async def prepare_challan(request, company_id, before=None):
 
 
 async def prepare_bill_refs(request, company_id, before=None):
-    """Typed challan lines of a direct bill. None = leave the stored lines alone (bill made from a challan, or lines not sent)."""
-    if (before or {}).get("source_challan_id") or "challan_refs" not in request.model_fields_set:
+    """Typed challan lines of a bill. None = leave the stored lines alone (lines not sent).
+
+    A bill made from a challan has one line: it starts with the challan's numbers and can be changed on the bill; the challan stays as it is."""
+    if "challan_refs" not in request.model_fields_set:
         return None
+    source_id = (before or {}).get("source_challan_id") or getattr(request, "source_challan_id", None)
+    source = await db.challans.find_one({"company_id": company_id, "id": source_id}, NUMBERS) if source_id else None
+    if source and not request.challan_refs:
+        return None
+    if source and len(request.challan_refs) != 1:
+        raise HTTPException(400, "Challan se bane bill par ek hi challan line hoti hai")
     refs = []
     for index, ref in enumerate(request.challan_refs, 1):
         number = clean_no(ref.company_challan_no)
@@ -68,9 +91,12 @@ async def prepare_bill_refs(request, company_id, before=None):
             raise HTTPException(400, f"Challan line {index}: Company Challan No is required")
         if any(r["company_challan_no"].casefold() == number.casefold() for r in refs):
             raise HTTPException(400, f"Challan line {index}: Company Challan No {number} is written twice on this bill")
-        refs.append({"company_challan_no": number, "vehicle_no": clean_vehicle(ref.vehicle_no)})
+        refs.append({"company_challan_no": number, "vehicle_no": clean_vehicle(ref.vehicle_no),
+                     **({"system_challan_no": clean_no(ref.system_challan_no) or source.get("challan_no") or ""} if source else {})})
     known = set() if not before or before.get("party_id") != request.party_id else {
         clean_no(r.get("company_challan_no")).casefold() for r in before.get("challan_refs") or []}
+    if source:
+        known.add(clean_no(source.get("company_challan_no")).casefold())
     fresh = [r["company_challan_no"] for r in refs if r["company_challan_no"].casefold() not in known]
     if not fresh or request.confirm_challan_warnings:
         return refs
@@ -81,7 +107,8 @@ async def prepare_bill_refs(request, company_id, before=None):
                                     {"_id": 0, "id": 1, "bill_no": 1, "bill_date": 1, "grand_total": 1, "total_amount": 1}).limit(5).to_list(5)
         matches += [{"type": "on_other_bill", "company_challan_no": number, "bill_id": b["id"], "bill_no": b.get("bill_no"),
                      "date": b.get("bill_date"), "amount": amount(b)} for b in bills]
-        challans = await db.challans.find({**base, "company_challan_no": same(number), "document_type": {"$ne": "site_to_site"}},
+        challans = await db.challans.find({**base, "company_challan_no": same(number), "document_type": {"$ne": "site_to_site"},
+                                           **({"id": {"$ne": source["id"]}} if source else {})},
                                           {"_id": 0, "id": 1, "challan_no": 1, "challan_date": 1, "grand_total": 1, "total_amount": 1, "status": 1}).limit(5).to_list(5)
         matches += [{"type": "challan_in_system", "company_challan_no": number, "challan_id": c["id"], "challan_no": c.get("challan_no"),
                      "date": c.get("challan_date"), "amount": amount(c), "status": c.get("status")} for c in challans]
@@ -96,8 +123,14 @@ async def prepare_bill_refs(request, company_id, before=None):
 def refs_of(bill, source_challan=None):
     """Challan lines of a bill, each with company_challan_no, system_challan_no, vehicle_no."""
     if source_challan:
-        return [{"company_challan_no": source_challan.get("company_challan_no") or "", "system_challan_no": source_challan.get("challan_no") or "",
-                 "vehicle_no": source_challan.get("vehicle_no") or "", "challan_id": source_challan["id"]}]
+        base = {"company_challan_no": source_challan.get("company_challan_no") or "", "system_challan_no": source_challan.get("challan_no") or "",
+                "vehicle_no": source_challan.get("vehicle_no") or ""}
+        own = (bill.get("challan_refs") or [None])[0]
+        if not own:
+            return [{**base, "challan_id": source_challan["id"], "changed_on_bill": False}]
+        shown = {"company_challan_no": own.get("company_challan_no") or "", "system_challan_no": own.get("system_challan_no") or base["system_challan_no"],
+                 "vehicle_no": own.get("vehicle_no") or ""}
+        return [{**shown, "challan_id": source_challan["id"], "changed_on_bill": shown != base}]
     return [{"company_challan_no": r.get("company_challan_no") or "", "system_challan_no": "", "vehicle_no": r.get("vehicle_no") or ""}
             for r in bill.get("challan_refs") or []]
 
@@ -130,5 +163,6 @@ async def search_filter(collection, company_id, text):
     if collection == "challans":
         return {"$or": on_challan}
     ids = [c["id"] for c in await db.challans.find({"company_id": company_id, "$or": on_challan}, {"_id": 0, "id": 1}).limit(5000).to_list(5000)]
-    return {"$or": [{"bill_no": pattern}, {"challan_refs.company_challan_no": pattern}, {"challan_refs.vehicle_no": pattern},
+    return {"$or": [{"bill_no": pattern}, {"challan_refs.company_challan_no": pattern}, {"challan_refs.system_challan_no": pattern},
+                    {"challan_refs.vehicle_no": pattern},
                     {"source_challan_id": {"$in": ids}}]}

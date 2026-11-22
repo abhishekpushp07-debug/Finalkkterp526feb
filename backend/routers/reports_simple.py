@@ -676,7 +676,8 @@ async def company_detailed_analysis(
     total_daily_kharch = round(sum(e.get("amount", 0) for e in dk_entries), 2)
 
     # ── 6. Roznamcha/Wallet expenses ──────────────────────────────────
-    roz_q = {"company_id": cid}
+    # Owner rule 2026-11-23: wallet cost = category kharch only (money given to a party from a wallet is a payment).
+    roz_q = {"company_id": cid, "party_id": {"$in": [None, ""]}}
     if active_site_ids:
         roz_q["site_id"] = {"$in": active_site_ids}
     roz_entries = await db.roznamcha_expenses.find(
@@ -708,6 +709,14 @@ async def company_detailed_analysis(
     for a in await advance_rows(user, df, dt, ",".join(active_site_ids) if active_site_ids else None):
         advance_by_site[a.get("site_id") or ""] += a["amount"]
     total_advance = round(sum(advance_by_site[s_["id"]] for s_ in target_sites), 2)
+    # PC (govt officers) is its own kharcha tab; supplier payment / advance are showcase only.
+    from profit_rules import pc_by_site, supplier_payments_by_site, supplier_advance_rows, independent_payment_query
+    pc_sites = await pc_by_site(cid, df, dt, active_site_ids)
+    sup_paid_sites = await supplier_payments_by_site(cid, _payable_types, df, dt, active_site_ids)
+    sup_advance_by_site: dict = defaultdict(float)
+    for a in await supplier_advance_rows(user, df, dt, ",".join(active_site_ids) if active_site_ids else None):
+        sup_advance_by_site[a.get("site_id") or ""] += a["amount"]
+    part_b_pc = 0.0
 
     # P2 commission = dated Office postings incl. cancellation contras, in the period (same source as Current Status).
     from status_commission import commission_components
@@ -824,10 +833,7 @@ async def company_detailed_analysis(
         # Supplier payments settle supplier bills (already in Bill Value) — not double-counted
         # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
         # Owner rule: salary / loan / advance mirrors and bill settlements are payments, not kharcha; unadjusted advances are added.
-        from payment_mirrors import CASH_MIRROR_MODULES
-        spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt},
-               "party_type": {"$nin": _payable_types}, "source_module": {"$nin": CASH_MIRROR_MODULES},
-               "source_expense_id": {"$in": [None, ""]}, "cost_basis": {"$ne": "liability_settlement"}}
+        spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt}, **independent_payment_query(_payable_types)}
         site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
         s_pay_only = round(sum(p.get("amount", 0) for p in site_pays), 2)
         s_advance = round(advance_by_site.get(sid, 0), 2)
@@ -856,8 +862,11 @@ async def company_detailed_analysis(
 
         s_income_src = round(other_income_by_site.get(sid, 0), 2)
 
-        # Data #5 — Total Cost = Non-Supplier Payments (Data #2) + Other Expense (Data #3)
-        total_cost = round(s_payments + s_other_expense, 2)
+        # Data #5 — Total expense excl suppl = Non-supplier payments (Data #2) + Other cost (Data #3) + PC
+        s_pc = round(pc_sites.get(sid, {}).get("total", 0), 2)
+        part_b_pc += s_pc
+        parts_by_site["pc"][sid] += s_pc
+        total_cost = round(s_payments + s_other_expense + s_pc, 2)
 
         # Data #10 — Total Expense = Bill Value (Data #1) + Total Cost (Data #5)
         s_total_expense = round(s_bills + total_cost, 2)
@@ -886,7 +895,10 @@ async def company_detailed_analysis(
             "transfer_sent":       s_sent,
             "transfer_received":   s_recv,
             "transfer_net_effect": s_transfer_net,
-            "total_cost":          total_cost,        # Data #5: #2 + #3
+            "pc_cost":             s_pc,
+            "supplier_payment":    round(sup_paid_sites.get(sid, {}).get("total", 0), 2),   # showcase only
+            "advance_to_supplier": round(sup_advance_by_site.get(sid, 0), 2),               # showcase only
+            "total_cost":          total_cost,        # Data #5: #2 + #3 + PC
             "total_expense":       s_total_expense,   # Data #10: #1 + #5
             "gross_received":      s_gross_recv,
             "cheque_received":     s_cheque,
@@ -946,6 +958,7 @@ async def company_detailed_analysis(
     # NOTE: BG is now site-tagged → already inside part_b_other_cost, NOT added here separately
     # NOTE: Govt Expense (Rule 3) is now site-tagged → already inside part_b_other_cost
     total_p2_commission = round(sum(v["total"] for v in p2_by_site.values()), 2)
+    part_b_pc = round(part_b_pc, 2)
     company_other_cost = round(part_b_other_cost + total_interest_cost + salary_company_level + total_fd_loss, 2)
     _target_ids = [s_["id"] for s_ in target_sites]
     def _part(key):
@@ -963,12 +976,13 @@ async def company_detailed_analysis(
     payments_excl_office   = sum(r["non_supplier_cost"] for r in site_rows if not r["is_office"])
     other_cost_excl_office = sum(r["other_cost"]        for r in site_rows if not r["is_office"])
 
-    gross_profit    = round(effective_revenue_all - bills_excl_office - payments_excl_office - other_cost_excl_office - total_interest_cost - salary_company_level - total_fd_loss, 2)
+    pc_excl_office  = sum(r["pc_cost"] for r in site_rows if not r["is_office"])
+    gross_profit    = round(effective_revenue_all - bills_excl_office - payments_excl_office - other_cost_excl_office - pc_excl_office - total_interest_cost - salary_company_level - total_fd_loss, 2)
     gross_margin_pct= round((gross_profit / effective_revenue_all * 100) if effective_revenue_all else 0, 2)
 
     # Total revenue = Effective Revenue + Other Income
     total_revenue   = round(effective_revenue_all + total_other_income, 2)
-    net_profit      = round(total_revenue - part_b_total_bills - part_b_total_payments - company_other_cost, 2)
+    net_profit      = round(total_revenue - part_b_total_bills - part_b_total_payments - company_other_cost - part_b_pc, 2)
     net_margin_pct  = round((net_profit / total_revenue * 100) if total_revenue else 0, 2)
 
     # ── 10. Bills as % of Net Receipt ─────────────────────────────────
@@ -977,10 +991,10 @@ async def company_detailed_analysis(
     # ── 11. Total Expense (from Part B + company-level) ───────────────
     # Company Total Expense = Bills + Non-Supplier Payments + Company Other Expense
     # Company Other Expense = site-level (DK+Sal+Wallet+P2) + Loan Interest + BG Charges
-    total_expense = round(part_b_total_bills + part_b_total_payments + company_other_cost, 2)
+    total_expense = round(part_b_total_bills + part_b_total_payments + company_other_cost + part_b_pc, 2)
 
-    # Company-level Total Cost (Data #5 for company card) = Non-Supplier Payments + Company Other Expense
-    company_total_cost = round(part_b_total_payments + company_other_cost, 2)
+    # Company-level Total expense excl suppl (Data #5 for company card) = Non-supplier payments + Company Other cost + PC
+    company_total_cost = round(part_b_total_payments + company_other_cost + part_b_pc, 2)
 
     # Company-level Total Expense (Data for company card) = Bills + Company Total Cost
     company_total_expense = round(part_b_total_bills + company_total_cost, 2)
@@ -1178,19 +1192,20 @@ async def company_detailed_analysis(
     kpis.append({"no": n, "group": "Cost", "label": "Total Expense (Bills + Payments + Other Cost)", "value": total_expense, "type": "currency", "drilldown_type": "cost_total_expense",
         "details": detail("Bills raised + Independent payments + Advances not yet adjusted + Other Cost to Company",
             "Bills + Payments + Advances + Expenses + Salary + Govt Receipts + Loans modules", "Kharcha = what was raised / earned, never what was paid. An advance counts until a bill / salary replaces it.",
-            [{"site": r["site_name"], "value": r["total_bill_value"] + r["non_supplier_cost"] + r["other_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]))],
+            [{"site": r["site_name"], "value": r["total_bill_value"] + r["non_supplier_cost"] + r["other_cost"] + r["pc_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]+x["pc_cost"]))],
             [{"title": "Formula Breakdown", "rows": [
                 {"label": "Total Supplier Bills",            "value": part_b_total_bills},
                 {"label": "Independent Payments",            "value": total_pay_only},
-                {"label": "Advances (not yet adjusted)",     "value": total_advance},
+                {"label": "Staff advances (not yet adjusted)", "value": total_advance},
                 {"label": "Other Cost to Company",           "value": company_other_cost},
+                {"label": "PC",                              "value": part_b_pc},
                 {"label": "  ↳ incl. Govt Expense (TDS+GST+Other)", "value": total_govt_expense},
                 {"label": "= TOTAL EXPENSE",                 "value": total_expense},
             ]}])}); n += 1
 
     # Group 5: Profit
-    profit_bd_excl = [{"site": r["site_name"], "value": r["effective_revenue"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
-                      for r in sorted(site_rows, key=lambda x: -(x["effective_revenue"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"])) if not r["is_office"]]
+    profit_bd_excl = [{"site": r["site_name"], "value": r["effective_revenue"] - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"] - r["pc_cost"]}
+                      for r in sorted(site_rows, key=lambda x: -(x["effective_revenue"]-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]-x["pc_cost"])) if not r["is_office"]]
     kpis.append({"no": n, "group": "Profit", "label": "Gross Profit (Office Excluded)", "value": gross_profit, "type": "currency", "drilldown_type": "profit_gross",
         "details": detail("Effective Revenue (Gross − Retention + retention / refund received) − Bills − Payments & Advances − Other Cost − Interest − FD Loss − Unalloc Salary",
             "Govt Receipts + Bills + Payments + Expenses + P2 + Loan Module", "Profitability of field operations. Office site costs excluded. Govt deductions (TDS+GST+Other) are in Other Cost; Revenue adjusted to Gross−Retention to avoid double-counting.",
@@ -1204,6 +1219,7 @@ async def company_detailed_analysis(
                 {"label": "− Payments & Advances (excl. office site)",  "value": -round(payments_excl_office,2)},
                 {"label": "− Other Cost (excl. office, incl. Govt Exp)","value": -round(other_cost_excl_office,2)},
                 {"label": "  ↳ of which Govt Expense (TDS+GST+Other)","value": total_govt_expense},
+                {"label": "− PC (excl. office site)",                  "value": -round(pc_excl_office,2)},
                 {"label": "− Interest Earned (all loans)",             "value": -total_interest_cost},
                 {"label": "− FD Principal Loss",                       "value": -total_fd_loss},
                 {"label": "− Unallocated Salary (no site)",            "value": -salary_company_level},
@@ -1220,8 +1236,8 @@ async def company_detailed_analysis(
                 {"label": "= Gross Margin %",    "value": f"{gross_margin_pct}%"},
             ]}])}); n += 1
 
-    profit_bd_incl = [{"site": r["site_name"], "value": r["effective_revenue"] + r.get("income_from_source",0) - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"]}
-                      for r in sorted(site_rows, key=lambda x: -(x["effective_revenue"]+x.get("income_from_source",0)-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]))]
+    profit_bd_incl = [{"site": r["site_name"], "value": r["effective_revenue"] + r.get("income_from_source",0) - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"] - r["pc_cost"]}
+                      for r in sorted(site_rows, key=lambda x: -(x["effective_revenue"]+x.get("income_from_source",0)-x["total_bill_value"]-x["non_supplier_cost"]-x["other_cost"]-x["pc_cost"]))]
     kpis.append({"no": n, "group": "Profit", "label": "Net Profit (All Income − All Cost)", "value": net_profit, "type": "currency", "drilldown_type": "profit_net",
         "details": detail("(Effective Revenue + Other Income) − Bills − Payments & Advances − Other Cost to Company (incl. Govt Expense, Interest, FD Loss)",
             "All modules", "Owner's rule: kharcha = what was raised / earned; income = gross − retention (retention / refund counts when it comes). Includes Office, P2, interest.",
@@ -1232,9 +1248,10 @@ async def company_detailed_analysis(
                 {"label": "= Total Revenue",                          "value": total_revenue},
                 {"label": "− Total Bills (incl. office)",             "value": -part_b_total_bills},
                 {"label": "− Independent Payments",                   "value": -total_pay_only},
-                {"label": "− Advances (not yet adjusted)",            "value": -total_advance},
+                {"label": "− Staff advances (not yet adjusted)",      "value": -total_advance},
                 {"label": "− Other Cost (DK+Wallet+Salary+P2+BG+Govt)","value": -part_b_other_cost},
                 {"label": "  ↳ of which Govt Expense (TDS+GST+Other)","value": total_govt_expense},
+                {"label": "− PC",                                     "value": -part_b_pc},
                 {"label": "− Interest Earned (all loans)",            "value": -total_interest_cost},
                 {"label": "− FD Principal Loss",                      "value": -total_fd_loss},
                 {"label": "− Unallocated Salary",                     "value": -salary_company_level},
@@ -1471,7 +1488,9 @@ async def company_detailed_analysis(
         "bills":                    round(part_b_total_bills, 2),
         "payments_non_supplier":    payments_non_supplier,
         "advance":                  total_advance,
+        "pc":                       part_b_pc,
         "supplier_payments_excl":   supplier_payments_excl,   # info only, not in total
+        "advance_to_supplier":      round(sum(r["advance_to_supplier"] for r in site_rows), 2),   # info only, not in total
         "p2_commission":            round(total_p2_commission, 2),
         "interest":                 round(total_interest_cost, 2),
         "daily_kharch":             round(total_daily_kharch, 2),
@@ -1490,15 +1509,16 @@ async def company_detailed_analysis(
             "Bills + Independent Payments + Advances + P2 + Interest + DK + Wallet + Salary (earned) + BG + FD Loss + Govt Expense",
             "Bills + Payments + Advances + P2 + Loans + Expenses + Roznamcha + Salary + BG + FD + Govt Receipts modules",
             "Same total as Total Expense. Kharcha = what was raised / earned. Supplier payments excluded (the bill is the cost). Retention is not kharcha.",
-            [{"site": r["site_name"], "value": r["total_bill_value"]+r["non_supplier_cost"]+r["other_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]))],
+            [{"site": r["site_name"], "value": r["total_bill_value"]+r["non_supplier_cost"]+r["other_cost"]+r["pc_cost"]} for r in sorted(site_rows, key=lambda x: -(x["total_bill_value"]+x["non_supplier_cost"]+x["other_cost"]+x["pc_cost"]))],
             [{"title": "Expense Breakdown (No Double Count)", "rows": [
                 {"label": "2. Bills (excl. site-to-site transfer)", "value": round(part_b_total_bills, 2)},
                 {"label": "3. Independent Payments",                "value": payments_non_supplier},
-                {"label": "3a. Advances (not yet adjusted)",        "value": total_advance},
+                {"label": "3a. Staff advances (not yet adjusted)",  "value": total_advance},
+                {"label": "3b. PC",                                 "value": part_b_pc},
                 {"label": "4. P2 Commission",                       "value": round(total_p2_commission, 2)},
                 {"label": "5. Interest Earned (all loans)",         "value": round(total_interest_cost, 2)},
                 {"label": "6. Daily Kharch",                        "value": round(total_daily_kharch, 2)},
-                {"label": "7. Wallet / Roznamcha (dated)",          "value": total_wallet_period},
+                {"label": "7. Wallet kharch (category, dated)",     "value": total_wallet_period},
                 {"label": "8. Salary Earned",                       "value": round(total_salary, 2)},
                 {"label": "8a. BG Charges",                         "value": total_bg_period},
                 {"label": "8b. FD Principal Loss",                  "value": total_fd_loss},
@@ -1509,6 +1529,7 @@ async def company_detailed_analysis(
                 {"label": "= 1. TOTAL EXPENSE",                     "value": agg_expense_total},
                 {"label": "--- Excluded ---",                        "value": ""},
                 {"label": "Supplier Payments (already in Bills)",    "value": supplier_payments_excl},
+                {"label": "Advance to Supplier (kharcha nahi; sirf jaankari)", "value": round(sum(r["advance_to_supplier"] for r in site_rows), 2)},
                 {"label": "Retention (income when it comes, not kharcha)", "value": gr_retention},
             ]}]),
         "expense_breakdown": expense_breakdown}); n += 1
@@ -1558,7 +1579,10 @@ async def company_detailed_analysis(
         "transfer_sent":         sum(r["transfer_sent"]      for r in site_rows),
         "transfer_received":     sum(r["transfer_received"]  for r in site_rows),
         "transfer_net_effect":   sum(r["transfer_net_effect"]for r in site_rows),
-        "total_cost":            company_total_cost,           # Data #5: Non-SupPmt + CompanyOtherExp
+        "pc_cost":               part_b_pc,
+        "supplier_payment":      round(sum(r["supplier_payment"] for r in site_rows), 2),      # showcase only
+        "advance_to_supplier":   round(sum(r["advance_to_supplier"] for r in site_rows), 2),   # showcase only
+        "total_cost":            company_total_cost,           # Data #5: Non-SupPmt + CompanyOtherExp + PC
         "total_expense":         company_total_expense,        # Data for company card = Bills + Total Cost
         "gross_received":        sum(r["gross_received"]     for r in site_rows),
         "cheque_received":       sum(r["cheque_received"]    for r in site_rows),
@@ -1585,7 +1609,7 @@ async def company_detailed_analysis(
     profit_components = {
         "revenue": effective_revenue_all, "other_income": total_other_income, "supplier_bills": part_b_total_bills,
         **{k: round(sum(v for sid_, v in parts_by_site[k].items() if sid_ in target_ids), 2)
-           for k in ("payments", "advance", "daily_kharch", "salary", "wallet", "commission", "bg_charges", "government")},
+           for k in ("payments", "advance", "daily_kharch", "salary", "wallet", "commission", "bg_charges", "government", "pc")},
         "salary_company_level": salary_company_level, "interest": total_interest_cost, "fd_loss": total_fd_loss,
         "net_profit": net_profit, "total_expense": total_expense,
     }
@@ -1642,7 +1666,7 @@ async def partb_drilldown(
         "bill_value", "non_supplier_cost", "other_cost", "transfer_net",
         "total_cost", "gross_received", "cheque_received", "income_from_source",
         "total_expense", "retention_money", "p2_receivables", "bg_amount",
-        "interest_accrued", "retention_outstanding",
+        "interest_accrued", "retention_outstanding", "pc_cost", "supplier_payment", "advance_to_supplier",
     }
     if field not in ALLOWED_FIELDS:
         return {"error": f"Invalid drilldown field: '{field}'. Allowed: {sorted(ALLOWED_FIELDS)}", "rows": [], "count": 0}
@@ -1661,7 +1685,7 @@ async def partb_drilldown(
     if field in {"p2_receivables", "bg_amount", "interest_accrued", "retention_outstanding"}:
         from status_references import reference_drilldown
         return await reference_drilldown(user, field, df, dt, site_id)
-    if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source"}:
+    if field in {"non_supplier_cost", "other_cost", "total_cost", "total_expense", "income_from_source", "pc_cost", "supplier_payment", "advance_to_supplier"}:
         from status_drilldown import source_cost_detail
         return await source_cost_detail(user, field, df, dt, site_id)
     from transaction_queries import site_scope

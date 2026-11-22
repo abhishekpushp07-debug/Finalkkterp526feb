@@ -10,13 +10,74 @@ nothing (it was already kharcha / never income). P2 keeps its own logic.
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from deps import get_payable_party_types
+from deps import db, get_payable_party_types
 from financial_report_common import complete, scoped
+from payment_mirrors import CASH_MIRROR_MODULES
 from opening_contracts import opening_signed
 from supplier_settlement import money, external_bill_query
 
 CASH_IN = ("collection", "collection_reversal")
 ADVANCE_LABEL = "Advance (not yet adjusted)"
+
+# Owner rule 2026-11-23 — ek rupaya sirf ek tab me:
+#   supplier (bill wali party) ka kharcha = bill; usko diya payment / advance (bank, cash, wallet) kabhi kharcha nahi;
+#   kisi aur individual ko diya payment = Non-supplier payments, wallet se diya ho tab bhi (wallet row dobara nahi ginti);
+#   wallet se sirf category wala kharch Other cost hai; staff / lender apne engine (salary / loan) se ginte hain; PC alag tab.
+WALLET_SPEND = "wallet_spend"
+OWN_ENGINE_TYPES = ["staff", "lender"]
+COST_MIRROR_MODULES = [m for m in CASH_MIRROR_MODULES if m != WALLET_SPEND]
+WALLET_KHARCH = {"party_id": {"$in": [None, ""]}}
+
+
+def independent_payment_query(payable):
+    """Mongo filter: payments that are kharcha on their own (Non-supplier payments)."""
+    return {"party_type": {"$nin": payable}, "source_module": {"$nin": COST_MIRROR_MODULES},
+            "cost_basis": {"$ne": "liability_settlement"}, "source_expense_id": {"$in": [None, ""]},
+            "$nor": [{"source_module": WALLET_SPEND, "party_type": {"$in": OWN_ENGINE_TYPES}}]}
+
+
+def is_independent_payment(p, payable):
+    module, kind = p.get("source_module"), p.get("party_type")
+    return bool(kind not in payable and module not in COST_MIRROR_MODULES and not p.get("source_expense_id")
+                and p.get("cost_basis") != "liability_settlement" and not (module == WALLET_SPEND and kind in OWN_ENGINE_TYPES))
+
+
+def is_wallet_kharch(w):
+    return not w.get("party_id")
+
+
+def wallet_move(w, payable):
+    """Where a wallet spend to a party went under the new rule: supplier | staff | individual."""
+    kind = w.get("party_type") or "other"
+    return "supplier" if kind in payable else "staff" if kind in OWN_ENGINE_TYPES else "individual"
+
+
+def pc_match(company_id, start=None, end=None, site_ids=None):
+    """Owner choice 2026-11-23: a PC entry counts the moment it is saved; a rejected one drops out of every total."""
+    q = {"company_id": company_id, "checked_status": {"$ne": "rejected"}}
+    if site_ids:
+        q["site_id"] = {"$in": list(site_ids)}
+    if start or end:
+        q["pc_date"] = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
+    return q
+
+
+async def pc_by_site(company_id, start=None, end=None, site_ids=None):
+    """PC (govt officers) total per site; a reversal is a minus row, so it nets out by itself."""
+    rows = await db.pc_entries.aggregate([{"$match": pc_match(company_id, start, end, site_ids)},
+        {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}]).to_list(None)
+    return {r["_id"]: {"total": money(r["total"]), "count": r["count"]} for r in rows}
+
+
+async def supplier_payments_by_site(company_id, payable, start=None, end=None, site_ids=None):
+    """Showcase only: everything paid to bill-wali parties (bank, cash, wallet); reversals are minus rows."""
+    q = {"company_id": company_id, "party_type": {"$in": payable}}
+    if site_ids:
+        q["site_id"] = {"$in": list(site_ids)}
+    if start or end:
+        q["payment_date"] = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
+    rows = await db.payments.aggregate([{"$match": q}, {"$group": {"_id": "$site_id", "total": {"$sum": "$amount"}, "count": {"$sum": 1}}}]).to_list(None)
+    return {r["_id"]: {"total": money(r["total"]), "count": r["count"]} for r in rows}
 
 
 def govt_income(doc):
@@ -45,6 +106,7 @@ def _row(doc, when, amount, source_type, ref, party_id, category, source_id=None
 
 
 async def advance_rows(user, start=None, end=None, sites=None):
+    """Kharcha advances: only staff advances not yet adjusted. A supplier advance is never kharcha (supplier_advance_rows)."""
     scope = scoped(user, sites)
     bounds = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
     rows = []
@@ -52,7 +114,15 @@ async def advance_rows(user, start=None, end=None, sites=None):
         left = money((a.get("amount") or 0) - (a.get("settled_amount") or 0))
         if left > 0:
             rows.append(_row(a, a["advance_date"], left, "staff_advance", a.get("advance_no"), a.get("staff_party_id"), "Staff advance"))
-    return rows + await _party_advances(user, scope, bounds)
+    return rows
+
+
+async def supplier_advance_rows(user, start=None, end=None, sites=None):
+    """Showcase only (Advance to Supplier): paid more than billed as of today, for the payments of the period."""
+    scope = scoped(user, sites)
+    bounds = {**({"$gte": start} if start else {}), **({"$lte": end} if end else {})}
+    return [{**r, "family": "supplier_advance", "basis": "Supplier ko bill se zyada diya paisa (aaj tak) — kharcha nahi, sirf jaankari"}
+            for r in await _party_advances(user, scope, bounds)]
 
 
 async def _party_advances(user, scope, bounds):

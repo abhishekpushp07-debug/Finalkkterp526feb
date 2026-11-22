@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Shield, TrendingDown } from 'lucide-react';
+import { Clock, Shield, Stamp, TrendingDown } from 'lucide-react';
 import { fmt } from '../positionParts';
 import { DateRow, ModalHeader, ModalShell } from '../DrilldownShared';
 import { ExportButtons, exportSummaryDetail } from '../reports/rangeExportKit';
@@ -8,12 +8,13 @@ import { BodyNote, Spinner, usePeriodKpi } from './insightModalKit';
 // Heads of the total, in the server's order. The optional ones show only when they carry an amount.
 const HEADS = [
   { no: '2', key: 'bills', label: 'Bills (Excl. Transfer)', sub: 'Site-to-site transfer bills excluded · all active sites', color: '#7c3aed', shadow: '124,58,237', bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe)', icon: '🧾' },
-  { no: '3', key: 'payments_non_supplier', label: 'Payments — Non-Supplier', sub: 'Contractor, labour, staff etc. · supplier excluded (in bills)', color: '#0891b2', shadow: '8,145,178', bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)', icon: '💸' },
-  { no: '3a', key: 'advance', optional: true, label: 'Advances (Not Yet Adjusted)', sub: 'Advance given in the period, not yet adjusted against a bill or salary', color: '#be185d', shadow: '190,24,93', bg: 'linear-gradient(145deg,#fdf2f8,#fce7f3)', icon: <Clock size={22} color="#be185d" /> },
+  { no: '3', key: 'payments_non_supplier', label: 'Non-supplier payments', sub: 'Supplier ke alawa individuals ko payment (bank, cash, wallet) · supplier ka payment kharcha nahi', color: '#0891b2', shadow: '8,145,178', bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)', icon: '💸' },
+  { no: '3a', key: 'advance', optional: true, label: 'Staff Advances (Not Yet Adjusted)', sub: 'Staff advance given in the period, not yet adjusted against salary', color: '#be185d', shadow: '190,24,93', bg: 'linear-gradient(145deg,#fdf2f8,#fce7f3)', icon: <Clock size={22} color="#be185d" /> },
+  { no: '3b', key: 'pc', optional: true, label: 'PC', sub: 'PC entries of the sites (sirf total) · rejected entries excluded', color: '#57534e', shadow: '87,83,78', bg: 'linear-gradient(145deg,#fafaf9,#e7e5e4)', icon: <Stamp size={22} color="#57534e" /> },
   { no: '4', key: 'p2_commission', label: 'P2 Commission', sub: 'Active P2 deals · commission_amount', color: '#ca8a04', shadow: '202,138,4', bg: 'linear-gradient(145deg,#fefce8,#fef9c3)', icon: '🤝' },
   { no: '5', key: 'interest', label: 'Interest Accrued', sub: 'Active loans · accrual basis · period_end in range', color: '#b45309', shadow: '180,83,9', bg: 'linear-gradient(145deg,#fffbeb,#fef3c7)', icon: '🏦' },
   { no: '6', key: 'daily_kharch', label: 'Daily Kharch', sub: 'Daily expense entries · non-salary · all active sites', color: '#ea580c', shadow: '234,88,12', bg: 'linear-gradient(145deg,#fff7ed,#ffedd5)', icon: '📋' },
-  { no: '7', key: 'wallet', label: 'Wallet / Roznamcha', sub: 'Roznamcha expense entries · all active sites', color: '#0d9488', shadow: '13,148,136', bg: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)', icon: '👛' },
+  { no: '7', key: 'wallet', label: 'Wallet Kharch (Category)', sub: 'Wallet ka category kharch · wallet se party ko diya paisa payment hai, yahan nahi', color: '#0d9488', shadow: '13,148,136', bg: 'linear-gradient(145deg,#f0fdfa,#ccfbf1)', icon: '👛' },
   { no: '8', key: 'salary', label: 'Salary Expense', sub: 'Salary payments made · all staff · in period', color: '#059669', shadow: '5,150,105', bg: 'linear-gradient(145deg,#f0fdf4,#dcfce7)', icon: '👷' },
   { no: '8a', key: 'bg_charges', optional: true, label: 'BG Charges', sub: 'Bank guarantee charges in the period', color: '#2563eb', shadow: '37,99,235', bg: 'linear-gradient(145deg,#eff6ff,#dbeafe)', icon: <Shield size={22} color="#2563eb" /> },
   { no: '8b', key: 'fd_loss', optional: true, label: 'FD Principal Loss', sub: 'Principal lost on FD closure in the period', color: '#475569', shadow: '71,85,105', bg: 'linear-gradient(145deg,#f8fafc,#e2e8f0)', icon: <TrendingDown size={22} color="#475569" /> },

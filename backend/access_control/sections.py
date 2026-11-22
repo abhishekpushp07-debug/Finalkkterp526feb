@@ -16,6 +16,7 @@ SECTIONS = {
     "Loans": ("finance.loan", "reports.loan_interest"),
     "FD & BG": ("finance.fd_bg", "operations.fd", "operations.bg", "reports.fd_bg_reports"),
     "P2": ("finance.p2", "reports.p2_reports"),
+    "PC (Govt Officers)": ("finance.pc",),
     "Checking": ("workflow.checking", "reports.checking_summary"),
     "Reports & Insights": ("reports.catalog", "reports.detailed_reports", "reports.simple_reports", "reports.financial", "reports.operations", "reports.parties",
                            "reports.party_outstanding", "reports.projects", "reports.site_cost", "reports.site_profit", "reports.bank_book", "reports.export",

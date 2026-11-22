@@ -8,7 +8,7 @@ import { Filter, Calendar as CalIcon } from 'lucide-react';
 import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
          Calendar, Shield, X, Info, Database, Layers, TrendingUp, TrendingDown,
          ChevronRight, Receipt, CreditCard, Wallet, IndianRupee, ArrowLeftRight,
-         Search, ScanSearch } from 'lucide-react';
+         Search, ScanSearch, Stamp, Lock, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { SalaryBasisBridge } from '../components/reports/SalaryBasisBridge';
@@ -18,6 +18,8 @@ import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
 import { InactiveChip, InactiveSegmentHeading } from '../components/reports/InactiveSegment';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
+import { canPermission } from '../services/pagePolicies';
+import { downloadFile, errorMessage } from '../services/fileDownload';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -40,10 +42,13 @@ const LOCAL_DEFAULT_SPEC = {
   card: { id: 'current_status', title: 'Current Status', subtitle: 'Site Summary · Drilldown', icon: 'ActivityPulse', theme_hint: 'status' },
   fields: [
     { key: 'total_bill_value', label_en: 'Bills', format: 'money', order: 10, clickable: true, drilldown_key: 'bill_value' },
-    { key: 'non_supplier_cost', label_en: 'Non-Supplier Cost', format: 'money', order: 20, clickable: true, drilldown_key: 'non_supplier_cost' },
-    { key: 'other_cost', label_en: 'Other Cost', format: 'money', order: 30, clickable: true, drilldown_key: 'other_cost' },
+    { key: 'non_supplier_cost', label_en: 'Non-supplier payments', format: 'money', order: 20, clickable: true, drilldown_key: 'non_supplier_cost' },
+    { key: 'other_cost', label_en: 'Other cost', format: 'money', order: 30, clickable: true, drilldown_key: 'other_cost' },
+    { key: 'pc_cost', label_en: 'PC', format: 'money', order: 35, clickable: true, drilldown_key: 'pc_cost' },
     { key: 'transfer_net_effect', label_en: 'Transfer Net', format: 'money', order: 40, clickable: true, drilldown_key: 'transfer_net' },
-    { key: 'total_cost', label_en: 'Total Cost', format: 'money', order: 50, clickable: true, drilldown_key: 'total_cost' },
+    { key: 'total_cost', label_en: 'Total expense excl suppl', format: 'money', order: 50, clickable: true, drilldown_key: 'total_cost' },
+    { key: 'supplier_payment', label_en: 'Supplier payment', format: 'money', order: 104, clickable: true, drilldown_key: 'supplier_payment', info_only: true },
+    { key: 'advance_to_supplier', label_en: 'Advance to Supplier', format: 'money', order: 106, clickable: true, drilldown_key: 'advance_to_supplier', info_only: true },
     { key: 'total_expense', label_en: 'Total Expense', format: 'money', order: 60, clickable: true, drilldown_key: 'total_expense' },
     { key: 'gross_received', label_en: 'Gross Received', format: 'money', order: 70, clickable: true, drilldown_key: 'gross_received' },
     { key: 'cheque_received', label_en: 'Cheque Received', format: 'money', order: 80, clickable: true, drilldown_key: 'cheque_received' },
@@ -54,7 +59,7 @@ const LOCAL_DEFAULT_SPEC = {
 
 // ── CS5-S3: Spec drift guard — strict version + hash check ──
 const EXPECTED_SPEC_VERSION = '1.0.0';
-const EXPECTED_BASE_SPEC_HASH = 'sha256:2844a46ea80a38ff1c42e6d694f0e5459a649e8c98cf5e371b21db01a6309b92';
+const EXPECTED_BASE_SPEC_HASH = 'sha256:6e52ec7108f294311fd9ff20cb4ee4feafdf357e3cfc207547784bd800d69d07';
 
 // ── CS5-S3: Tenant-safe registry cache (keyed by company, never localStorage) ──
 const _registryCacheByTenant = {};
@@ -1431,7 +1436,7 @@ const FIELD_ICONS = {
   gross_received: IndianRupee, cheque_received: IndianRupee, income_from_source: TrendingUp,
   transfer_net: ArrowLeftRight, retention_money: Shield,
   p2_receivables: TrendingUp, bg_amount: Shield, interest_accrued: Layers,
-  total_cost: Wallet,
+  total_cost: Wallet, pc_cost: Stamp, supplier_payment: CreditCard, advance_to_supplier: CreditCard,
 };
 const FIELD_COLORS = {
   bill_value: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
@@ -1445,7 +1450,10 @@ const FIELD_COLORS = {
   p2_receivables: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
   bg_amount: { accent: '#ca8a04', shadow: '202,138,4', grad: 'linear-gradient(135deg,#ca8a04,#a16207)' },
   interest_accrued: { accent: '#e11d48', shadow: '225,29,72', grad: 'linear-gradient(135deg,#e11d48,#be123c)' },
-  total_cost: { accent: '#dc2626', shadow: '220,38,38', grad: 'linear-gradient(135deg,#dc2626,#b91c1c)' },
+  total_cost: { accent: '#475569', shadow: '71,85,105', grad: 'linear-gradient(135deg,#475569,#334155)' },
+  pc_cost: { accent: '#57534e', shadow: '87,83,78', grad: 'linear-gradient(135deg,#57534e,#44403c)' },
+  supplier_payment: { accent: '#64748b', shadow: '100,116,139', grad: 'linear-gradient(135deg,#64748b,#475569)' },
+  advance_to_supplier: { accent: '#64748b', shadow: '100,116,139', grad: 'linear-gradient(135deg,#64748b,#475569)' },
   total_expense: { accent: '#7f1d1d', shadow: '127,29,29', grad: 'linear-gradient(135deg,#7f1d1d,#991b1b)' },
 };
 
@@ -1515,6 +1523,7 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
               </div>
               <div>
                 <p style={{ fontSize:14,fontWeight:900,color:'#fff',margin:0 }}>{meta.label || field}</p>
+                {meta.info_only && <p data-testid="partb-drill-info-only" style={{ fontSize:10,fontWeight:800,color:'#fde68a',margin:'2px 0 0' }}>Sirf jaankari: kisi total, Status ya profit me nahi judta</p>}
                 <p style={{ fontSize:9,color:'rgba(255,255,255,0.6)',margin:'2px 0 0',letterSpacing:'0.08em' }}>
                   {siteName || 'All Sites'} · {meta.period?.from} → {meta.period?.to}
                 </p>
@@ -1737,7 +1746,8 @@ const CoverageGuardPanel = ({ report, tenantKey, effectiveSource, registryDebug 
 
 const CompanyReportPage = () => {
   const navigate = useNavigate();
-  const { company } = useAuth();
+  const { company, user } = useAuth();
+  const canSeePc = canPermission(user, 'finance.pc.view');
   const { sites } = useSite();
   const [data, setData]           = useState(null);
   const rawMetaRef = useRef(null); // CS5-S4: capture raw response meta for coverage guard
@@ -1746,6 +1756,7 @@ const CompanyReportPage = () => {
   const [showAllKpis, setShowAll] = useState(false);
   const [showSupplierAgg, setShowSupplierAgg] = useState(false);
   const [partBDrill, setPartBDrill] = useState(null);
+  const [ruleBusy, setRuleBusy] = useState(false);
   const [showPartyAgg, setShowPartyAgg] = useState(false);
   const [showConcurrentSup, setShowConcurrentSup] = useState(false);
   const [showConcurrentParty, setShowConcurrentParty] = useState(false);
@@ -1866,6 +1877,16 @@ const CompanyReportPage = () => {
     }
   }, [data]);
 
+  // Pehle / Baad sheet: old and new number of every tab under the one-rupee-one-tab rule, with the reason of each difference.
+  const downloadRuleChange = async () => {
+    setRuleBusy(true);
+    try {
+      await downloadFile('/api/simple-reports/company/rule-change/excel', { date_from: data?.period?.from, date_to: data?.period?.to }, 'Pehle_Baad.xlsx');
+      toast.success('Pehle / Baad sheet download ho gayi');
+    } catch (e) { toast.error(await errorMessage(e, 'Pehle / Baad sheet download nahi hui')); }
+    finally { setRuleBusy(false); }
+  };
+
   const exportCSV = () => {
     if (!data) return;
     const csv = currentStatusCSV(data);
@@ -1905,22 +1926,23 @@ const CompanyReportPage = () => {
 
     let siteHtml = (data.site_table || []).map((s, i) => {
       const tn = s.transfer_net_effect || 0;
-      const tc = (s.non_supplier_cost||0)+(s.other_cost||0);
+      const tc = s.total_cost ?? ((s.non_supplier_cost||0)+(s.other_cost||0)+(s.pc_cost||0));
       const inc = (s.effective_revenue||0)+(s.income_from_source||0)+(tn>0?tn:0);
       const exp = (s.total_expense||0)+(tn<0?Math.abs(tn):0);
       const st = s.status_value ?? 0;
       const bg = SITE_COLORS[i % SITE_COLORS.length];
       const bd = SITE_BORDERS[i % SITE_BORDERS.length];
       const rows = [
-        ['Bill Value','#7c3aed',s.total_bill_value],['Pmts/Parties','#0891b2',s.non_supplier_cost],
-        ['Other Cost','#d97706',s.other_cost],['Transfer Net',tn>0?'#059669':tn<0?'#dc2626':'#94a3b8',tn],
-        ['Total Cost','#e11d48',tc],['Gross Received','#059669',s.gross_received],
+        ['Bill Value','#7c3aed',s.total_bill_value],['Non-supplier payments','#0891b2',s.non_supplier_cost],
+        ['Other cost','#d97706',s.other_cost],['PC','#57534e',s.pc_cost],
+        ['Total expense excl suppl','#475569',tc],['Transfer Net',tn>0?'#059669':tn<0?'#dc2626':'#94a3b8',tn],['Gross Received','#059669',s.gross_received],
         ['Income/Source','#16a34a',s.income_from_source],['Cheque Recv','#0284c7',s.cheque_received],
         ['Retention','#f59e0b',s.retention_money],
         ['Recognised Income','#059669',(s.effective_revenue||0)+(s.income_from_source||0)],
         ['Total Expense','#dc2626',s.total_expense],
         ['Salary Earned','#059669',s.salary_earned],['Salary Paid','#0284c7',s.salary_paid],
         ['Status · Cash Salary','#64748b',s.cash_salary_status_value],
+        ['Supplier payment (sirf jaankari)','#64748b',s.supplier_payment],['Advance to Supplier (sirf jaankari)','#64748b',s.advance_to_supplier],
       ];
       return `<div style="background:${bg};border:1.5px solid ${bd};border-radius:14px;padding:16px;border-bottom:3px solid ${bd};border-left:4px solid ${bd};">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -2064,15 +2086,24 @@ const CompanyReportPage = () => {
     </p>
   );
 
+  // Card tabs. sum = a jod (grey); info = sirf jaankari (dashed, never in any total); lock = names hidden without a PC right.
+  const TAB_TONE = {
+    plain: { border: '1px solid rgba(13,148,136,0.15)', bg: 'rgba(13,148,136,0.03)', hover: 'rgba(13,148,136,0.08)', label: '#0d9488' },
+    sum: { border: '1px solid #cbd5e1', bg: '#eef2f6', hover: '#e2e8f0', label: '#475569' },
+    info: { border: '1px dashed #94a3b8', bg: '#f8fafc', hover: '#f1f5f9', label: '#64748b' },
+  };
   const MetricGrid = ({ rows, textColor = '#1e293b', onDrill, testId = 'company-metric' }) => (
     <div className="grid grid-cols-2 sm:grid-cols-3 min-w-0" style={{ gap: '10px 10px' }}>
       {rows.map((d, j) => {
         const clickable = !!(onDrill && d.field);
+        const tone = TAB_TONE[d.info ? 'info' : d.sum ? 'sum' : 'plain'];
         const content = (
           <>
+            {d.info && <p data-testid={`${testId}-${d.field}-info-tag`} style={{ fontSize: 8, fontWeight: 800, color: '#64748b', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 3px' }}>Sirf jaankari</p>}
             <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginBottom: 3 }}>
-              <p style={{ fontSize: 9, overflowWrap: 'anywhere', color: clickable ? '#0d9488' : '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: clickable ? 700 : 600, margin: 0 }}>{d.l}</p>
-              {clickable && <ChevronRight style={{ width: 8, height: 8, color: '#0d9488', flexShrink: 0 }} />}
+              <p style={{ fontSize: 9, overflowWrap: 'anywhere', color: clickable ? tone.label : '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.09em', fontWeight: clickable ? 700 : 600, margin: 0 }}>{d.l}</p>
+              {d.lock && <Lock data-testid={`${testId}-${d.field}-lock`} aria-label="Sirf total" style={{ width: 9, height: 9, color: '#78716c', flexShrink: 0 }} />}
+              {clickable && <ChevronRight style={{ width: 8, height: 8, color: tone.label, flexShrink: 0 }} />}
             </div>
             <p data-testid={`${testId}-${d.field}-value`} style={{ fontSize: 12, fontWeight: 800, overflowWrap: 'anywhere', color: d.c || textColor, margin: 0 }}>{d.disp !== undefined ? d.disp : formatCurrency(d.v)}</p>
             {d.coverage?.missing_history_count > 0 && <p data-testid={`${testId}-${d.field}-missing-history`} style={{ fontSize: 10, overflowWrap: 'anywhere', color: '#b45309', margin: '3px 0 0' }}>{formatCurrency(d.coverage.verified_amount)} verified · {d.coverage.missing_history_count} sources with missing history</p>}
@@ -2082,13 +2113,12 @@ const CompanyReportPage = () => {
           return (
             <button data-testid={`${testId}-${d.field}`} key={j} type="button" onClick={() => onDrill(d.field)}
               style={{
-                padding: '8px 10px', borderRadius: 10, border: '1px solid rgba(13,148,136,0.15)',
-                background: 'rgba(13,148,136,0.03)', cursor: 'pointer', textAlign: 'left',
-                transition: 'background-color 0.15s, border-color 0.15s', width: '100%', minWidth: 0,
-                ...(j < 6 ? { borderBottom: '1px solid rgba(13,148,136,0.1)' } : {}),
+                padding: '8px 10px', borderRadius: 10, border: tone.border,
+                background: tone.bg, cursor: 'pointer', textAlign: 'left',
+                transition: 'background-color 0.15s', width: '100%', minWidth: 0,
               }}
-              onMouseEnter={e => { e.currentTarget.style.background='rgba(13,148,136,0.08)'; e.currentTarget.style.borderColor='rgba(13,148,136,0.3)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background='rgba(13,148,136,0.03)'; e.currentTarget.style.borderColor='rgba(13,148,136,0.15)'; }}
+              onMouseEnter={e => { e.currentTarget.style.background = tone.hover; }}
+              onMouseLeave={e => { e.currentTarget.style.background = tone.bg; }}
             >
               {content}
             </button>
@@ -2470,7 +2500,12 @@ const CompanyReportPage = () => {
                         </p>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle tone="light" testId="company-popup-fullscreen-1" /><button aria-label="Close site summary" data-testid="company-modal-close"
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+                      <button type="button" onClick={downloadRuleChange} disabled={ruleBusy} data-testid="rule-change-download-btn" title="Naye kharcha niyam se har tab ka purana aur naya number (Excel)"
+                        style={{ height: 40, padding: '0 12px', borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 11, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                        {ruleBusy ? <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : <Download style={{ width: 14, height: 14 }} />}Pehle / Baad
+                      </button>
+                      <FullscreenToggle tone="light" testId="company-popup-fullscreen-1" /><button aria-label="Close site summary" data-testid="company-modal-close"
                       onClick={() => setShowSiteSummary(false)}
                       style={{
                         width: 40, height: 40, borderRadius: 10,
@@ -2609,9 +2644,10 @@ const CompanyReportPage = () => {
                           onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
                           rows={[
                             { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
-                            { l:'Non-Supplier Pmts',      v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
-                            { l:'Other Expense',          v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
-                            { l:'Total Cost',             v:g2.total_cost||0,                                           c:'#e11d48', field:'total_cost' },
+                            { l:'Non-supplier payments',  v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
+                            { l:'Other cost',             v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
+                            { l:'PC',                     v:g2.pc_cost||0,                                              c:'#57534e', field:'pc_cost', lock:!canSeePc },
+                            { l:'Total expense excl suppl', v:g2.total_cost||0,                                         c:'#475569', field:'total_cost', sum:true },
                             { l:'Total Expense',          v:g2.total_expense||0,                                        c:'#dc2626', field:'total_expense' },
                             { l:'Gross Received',         v:g2.gross_received,                                          c:'#059669', field:'gross_received' },
                             { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
@@ -2621,6 +2657,8 @@ const CompanyReportPage = () => {
                             { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
                             { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
                             { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued' },
+                            { l:'Supplier payment',       v:g2.supplier_payment||0,                                     c:'#64748b', field:'supplier_payment', info:true },
+                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#64748b', field:'advance_to_supplier', info:true },
                           ]}
                         />
                       </div>
@@ -2680,16 +2718,19 @@ const CompanyReportPage = () => {
                                 onDrill={(field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name })}
                                 rows={[
                                   { l:'Bill Value',         v:s.total_bill_value,     c:'#7c3aed', field:'bill_value' },
-                                  { l:'Non-Supplier Pmts',  v:s.non_supplier_cost,    c:'#0891b2', field:'non_supplier_cost' },
-                                  { l:'Other Expense',      v:s.other_cost,           c:'#d97706', field:'other_cost' },
-                                  { l:'Transfer Net',       v:tn,                     c:tn>=0?'#059669':'#dc2626', field:'transfer_net' },
-                                  { l:'Total Cost',         v:tc,                     c:'#e11d48', field:'total_cost' },
+                                  { l:'Non-supplier payments', v:s.non_supplier_cost, c:'#0891b2', field:'non_supplier_cost' },
+                                  { l:'Other cost',         v:s.other_cost,           c:'#d97706', field:'other_cost' },
+                                  { l:'PC',                 v:s.pc_cost||0,           c:'#57534e', field:'pc_cost', lock:!canSeePc },
+                                  { l:'Total expense excl suppl', v:tc,               c:'#475569', field:'total_cost', sum:true },
                                   { l:'Total Expense',      v:totalExpAll,            c:'#dc2626', field:'total_expense' },
+                                  { l:'Transfer Net',       v:tn,                     c:tn>=0?'#059669':'#dc2626', field:'transfer_net' },
                                   { l:'Gross Received',     v:s.gross_received,       c:'#059669', field:'gross_received' },
                                   { l:'Income from Source', v:s.income_from_source,   c:'#16a34a', field:'income_from_source' },
                                   { l:'Cheque Received',    v:s.cheque_received,      c:'#0284c7', field:'cheque_received' },
                                   { l:'Retention Money',    v:s.retention_money,      c:'#94a3b8', field:'retention_money' },
                                   { l:'Retention Outstanding', v:s.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:s.retention_outstanding_coverage },
+                                  { l:'Supplier payment',   v:s.supplier_payment||0,   c:'#64748b', field:'supplier_payment', info:true },
+                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#64748b', field:'advance_to_supplier', info:true },
                                 ]}
                               />
                             </div>

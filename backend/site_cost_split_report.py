@@ -8,9 +8,9 @@ from supplier_settlement import money
 BILL_KIND = {"supplier_bill": "material", "labour_bill": "labour", "subcontractor_bill": "subcontract"}
 FAMILY_KIND = {"salary": "salary", "interest": "interest"}
 COLUMNS = ("material", "labour", "subcontract", "other_bills", "salary", "interest", "other")
-OTHER_LABELS = {"payments": "Non-supplier payments", "daily_kharch": "Daily kharch", "wallet": "Wallet / roznamcha",
+OTHER_LABELS = {"payments": "Non-supplier payments", "daily_kharch": "Daily kharch", "wallet": "Wallet kharch (category)", "pc": "PC",
                 "commission": "P2 commission", "bg_charges": "BG charges", "government": "Govt receipt deductions", "fd_loss": "FD principal loss",
-                "advance": "Advances (not yet adjusted)"}
+                "advance": "Staff advances (not yet adjusted)"}
 
 
 async def cost_split(user, site_ids=None, date_from=None, date_to=None, project_id=None):
@@ -44,8 +44,8 @@ async def site_cost_split_report(user, site_ids=None, date_from=None, date_to=No
     result = report("Site Cost Split", date_from, src["end"], {**summary, "site_count": len(table), "missing_history_count": len(src["missing"])},
         basis="Recognised cost per site in the period, the same source population as Site Money Snapshot and Site-wise Comparison: "
               "bills by type (material, labour, subcontract, other bills), salary earned at the slip's site split, loan interest "
-              "accrued, and other cost (non-supplier payments, daily kharch, wallet, P2 commission, BG charges, govt receipt "
-              "deductions, FD principal loss). Supplier payments settle bills and are not a second cost. Columns add to total.",
+              "accrued, and other cost (non-supplier payments, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt receipt "
+              "deductions, FD principal loss). Supplier payments / advances settle bills and are not a cost. Columns add to total.",
         sites=table, other_cost_breakdown=[{"kind": k, "amount": v} for k, v in other.items()],
         cost_sources=sorted(src["rows"], key=lambda r: (r.get("date") or "", r["source_id"] or "")), missing_history=src["missing"])
     result["tiles"] = {k: summary[k] for k in ("material", "labour", "subcontract", "other_bills", "salary", "interest", "other", "total")}

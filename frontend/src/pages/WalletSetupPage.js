@@ -5,7 +5,7 @@ import { partyAPI, siteAPI } from '../services/api';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import {
-  Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign
+  Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign, BellRing
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -17,6 +17,7 @@ import { FactoryCashPanel } from '../components/wallet/FactoryCashPanel';
 import { RenameWalletDialog } from '../components/wallet/RenameWalletDialog';
 import { errorText } from '../components/wallet/factoryCashApi';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
+import { CommonLimitPanel, LowBanner, LowNote, WalletLimitDialog } from '../components/wallet/WalletLowAlert';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -34,6 +35,8 @@ const WalletSetupPage = () => {
   const [parties, setParties] = useState([]);
   const [form, setForm] = useState({ wallet_type: 'STAFF', owner_id: '', name: '', opening_balance: '0' });
   const [renaming, setRenaming] = useState(null);
+  const [limitOf, setLimitOf] = useState(null);
+  const [commonLimit, setCommonLimit] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const load = async () => {
@@ -41,6 +44,7 @@ const WalletSetupPage = () => {
     try {
       const res = await api.get('/api/roznamcha/wallets', { params: { include_inactive: true } });
       setWallets(res.data.wallets || []);
+      setCommonLimit(res.data.common_low_limit ?? null);
     } catch { toast.error('Failed to load wallets'); }
     finally { setLoading(false); setRefreshKey(k => k + 1); }
   };
@@ -102,7 +106,9 @@ const WalletSetupPage = () => {
         </Button>
       </div>
 
+      <LowBanner wallets={wallets} />
       <FactoryCashPanel refreshKey={refreshKey} onChanged={load} />
+      <CommonLimitPanel value={commonLimit} onSaved={load} />
 
       {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
@@ -136,7 +142,7 @@ const WalletSetupPage = () => {
           {wallets.map(w => {
             const Icon = typeIcons[w.wallet_type] || Wallet;
             return (
-              <div key={w.id} className={`bg-white border rounded-xl p-5 hover:shadow-md transition-shadow ${!w.active ? 'opacity-50' : ''} ${w.is_factory_cash ? 'ring-2 ring-amber-400' : ''}`} data-testid={`wallet-card-${w.id}`}>
+              <div key={w.id} data-low={w.is_low ? 'true' : 'false'} className={`border rounded-xl p-5 hover:shadow-md transition-shadow ${w.is_low ? 'bg-red-50 border-red-400 ring-2 ring-red-300' : 'bg-white'} ${!w.active ? 'opacity-50' : ''} ${w.is_factory_cash && !w.is_low ? 'ring-2 ring-amber-400' : ''}`} data-testid={`wallet-card-${w.id}`}>
                 <div className="flex items-center justify-between mb-3 cursor-pointer" onClick={() => w.active && navigate(`/roznamcha/ledger/${w.id}`)}>
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className={`p-1.5 rounded-lg ${typeColors[w.wallet_type]?.split(' ')[0] || 'bg-slate-100'}`}><Icon className="w-4 h-4" /></div>
@@ -144,6 +150,9 @@ const WalletSetupPage = () => {
                     {w.is_factory_cash && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" data-testid={`factory-cash-badge-${w.id}`}>FACTORY CASH</span>}
                   </div>
                   <div className="flex items-center gap-1">
+                    <button onClick={(e) => { e.stopPropagation(); setLimitOf(w); }} data-access-permission="finance.roznamcha.edit" className={`p-1 ${w.low_limit !== null && w.low_limit !== undefined ? 'text-red-500' : 'text-slate-400'} hover:text-red-600`} aria-label="Low limit" title="Low balance limit" data-testid={`wallet-limit-btn-${w.id}`}>
+                      <BellRing className="w-4 h-4" />
+                    </button>
                     <button onClick={(e) => { e.stopPropagation(); setRenaming(w); }} data-access-permission="finance.roznamcha.edit" className="p-1 text-slate-400 hover:text-slate-600" aria-label="Rename wallet" data-testid={`rename-wallet-${w.id}`}>
                       <Edit className="w-4 h-4" />
                     </button>
@@ -159,10 +168,11 @@ const WalletSetupPage = () => {
                   <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between items-end">
                     <div>
                       <p className="text-xs text-slate-500">Balance</p>
-                      <p className={`text-xl font-bold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</p>
+                      <p className={`text-xl font-bold ${w.current_balance >= 0 && !w.is_low ? 'text-slate-900' : 'text-red-600'}`} data-testid={`wallet-balance-${w.id}`}>{formatCurrency(w.current_balance)}</p>
                     </div>
                     <p className="text-xs text-slate-400">Opening: {formatCurrency(w.opening_balance)}</p>
                   </div>
+                  <LowNote wallet={w} />
                 </div>
                 {/* Quick Action Buttons */}
                 {w.active && (
@@ -235,6 +245,7 @@ const WalletSetupPage = () => {
         </div>
       )}
       <RenameWalletDialog wallet={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); load(); }} />
+      <WalletLimitDialog wallet={limitOf} common={commonLimit} onClose={() => setLimitOf(null)} onSaved={() => { setLimitOf(null); load(); }} />
       </div>
     </div>
   );

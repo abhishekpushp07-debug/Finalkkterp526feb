@@ -7158,5 +7158,186 @@
   "action": "view",
   "endpoint": "routers.roznamcha.wallet_link_reports",
   "note": "Report body only for owner/admin."
+ },
+ "GET /api/pc/entries": {
+  "kind": "business",
+  "permission": "finance.pc.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "view",
+  "endpoint": "routers.pc.list_entries",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "GET /api/pc/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "finance.pc.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "view",
+  "endpoint": "routers.pc.get_entry",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "GET /api/pc/officers": {
+  "kind": "business",
+  "permission": "finance.pc.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "view",
+  "endpoint": "routers.pc.list_officers",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "GET /api/pc/reports/{kind}": {
+  "kind": "business",
+  "permission": "finance.pc.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "view",
+  "endpoint": "routers.pc.pc_report",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "GET /api/pc/reports/{kind}/export": {
+  "kind": "business",
+  "permission": "finance.pc.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "export",
+  "endpoint": "routers.pc.pc_report_export",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "GET /api/roznamcha/low-limit": {
+  "kind": "business",
+  "permission": "finance.roznamcha.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "action": "view",
+  "endpoint": "routers.wallet_alerts.get_low_limit"
+ },
+ "GET /api/simple-reports/company/rule-change": {
+  "kind": "business",
+  "permission": "reports.simple_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "simple_reports",
+  "action": "view",
+  "endpoint": "routers.site_trace.rule_change"
+ },
+ "GET /api/simple-reports/company/rule-change/excel": {
+  "kind": "business",
+  "permission": "reports.simple_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "simple_reports",
+  "action": "view",
+  "endpoint": "routers.site_trace.rule_change_excel"
+ },
+ "POST /api/pc/entries": {
+  "kind": "business",
+  "permission": "finance.pc.create",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "create",
+  "endpoint": "routers.pc.create_entry",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "POST /api/pc/entries/{entry_id}/check": {
+  "kind": "business",
+  "permission": "finance.pc.approve",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "approve",
+  "endpoint": "routers.pc.check_entry",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "POST /api/pc/entries/{entry_id}/reverse": {
+  "kind": "business",
+  "permission": "finance.pc.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "edit",
+  "endpoint": "routers.pc.reverse_entry",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "POST /api/pc/officers": {
+  "kind": "business",
+  "permission": "finance.pc.create",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "create",
+  "endpoint": "routers.pc.add_officer",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "PUT /api/pc/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "finance.pc.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "edit",
+  "endpoint": "routers.pc.update_entry",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "PUT /api/pc/officers/{officer_id}": {
+  "kind": "business",
+  "permission": "finance.pc.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "pc",
+  "action": "edit",
+  "endpoint": "routers.pc.update_officer",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-23: PC rights are given by name only."
+ },
+ "PUT /api/roznamcha/low-limit": {
+  "kind": "business",
+  "permission": "finance.roznamcha.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "action": "edit",
+  "endpoint": "routers.wallet_alerts.set_common_low_limit"
+ },
+ "PUT /api/roznamcha/wallets/{wallet_id}/low-limit": {
+  "kind": "business",
+  "permission": "finance.roznamcha.edit",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "action": "edit",
+  "endpoint": "routers.wallet_alerts.set_wallet_low_limit"
+ },
+ "GET /api/bills/{bill_id}/source-challan": {
+  "kind": "business",
+  "permission": "finance.bill.view",
+  "legacy_permissions": [
+   "bill_view"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "view",
+  "endpoint": "routers.transactions.get_bill_source_challan"
  }
 }

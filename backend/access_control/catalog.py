@@ -67,7 +67,8 @@ def build_catalog(app):
             old = policy.get("legacy_permissions", [])
             row = CATALOG.setdefault(key, {"id": key, "key": key, "company_id": "__catalog__", "module": module,
                 "feature": feature, "action": action, "label": feature.replace("_", " ").title(), "routes": [], "legacy_codes": [], "active": True,
-                "review_required": policy.get("review_required", False), "legacy_auto_view": policy.get("legacy_auto_view", True)})
+                "review_required": policy.get("review_required", False), "legacy_auto_view": policy.get("legacy_auto_view", True),
+                "owner_grant_only": policy.get("owner_grant_only", False)})
             row["routes"].append({"path": route.path, "method": method})
             row["legacy_codes"] = sorted(set(row["legacy_codes"] + old))
     # Record-level history permission is separate from central admin browsing.
@@ -83,7 +84,8 @@ async def register_catalog(db):
 
 def legacy_keys(codes, full=False):
     codes = set(codes)
-    return sorted(key for key, row in CATALOG.items() if not row.get("review_required") and
+    # owner_grant_only (PC): never inherited from an old designation, only given by name in Access Control.
+    return sorted(key for key, row in CATALOG.items() if not row.get("review_required") and not row.get("owner_grant_only") and
                   (full or codes.intersection(row["legacy_codes"]) or
                   (row["action"] == "view" and row["module"] == "masters" and row.get("legacy_auto_view", True) and bool(codes))))
 

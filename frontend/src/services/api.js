@@ -189,6 +189,7 @@ export const challanAPI = {
 export const billAPI = {
   getBills: (params) => api.get(`${API}/bills`, { params }),
   getBill: (id) => api.get(`${API}/bills/${id}`),
+  getSourceChallan: (id) => api.get(`${API}/bills/${id}/source-challan`),
   createBill: (data) => api.post(`${API}/bills`, data),
   updateBill: (id, data) => api.put(`${API}/bills/${id}`, data),
 };

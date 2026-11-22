@@ -16,6 +16,7 @@ import { BillLineItems } from '../components/BillLineItems';
 import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
+import { SourceChallanDialog } from '../components/entry/SourceChallanDialog';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -23,6 +24,7 @@ const BillDetailPage = () => {
   const { hasPermission } = useAuth();
   const [bill, setBill] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [challanOpen, setChallanOpen] = useState(false);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadBill(); }, [id]);
@@ -88,7 +90,8 @@ const BillDetailPage = () => {
             <Link2 className="w-5 h-5 text-sky-600" />
             <div>
               <p className="text-sm text-slate-500">Converted from Challan</p>
-              <button data-testid="bill-source-challan" className="font-semibold text-sky-600 hover:underline break-all text-left" onClick={() => navigate(`/challans/${bill.source_challan_id}`)}>{bill.source_challan_no || bill.source_challan_id}</button>
+              <button data-testid="bill-source-challan" className="font-semibold text-sky-600 hover:underline break-all text-left" onClick={() => (hasPermission('challan_view') ? navigate(`/challans/${bill.source_challan_id}`) : setChallanOpen(true))}>{bill.source_challan_no || bill.source_challan_id}</button>
+              {challanOpen && <SourceChallanDialog billId={id} onClose={() => setChallanOpen(false)} />}
             </div>
           </div>
         </div>

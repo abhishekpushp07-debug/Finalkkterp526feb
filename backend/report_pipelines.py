@@ -675,7 +675,7 @@ async def pipeline_where_money_went(
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
         ]).to_list(1),
         db.roznamcha_expenses.aggregate([
-            {"$match": {"company_id": cid, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
+            {"$match": {"company_id": cid, "party_id": {"$in": [None, ""]}, **({"site_id": {"$in": site_filter}} if site_filter else {})}},
             {"$group": {"_id": None, "amount": {"$sum": "$amount"}}}
         ]).to_list(1),
         db.p2_deals.aggregate([

@@ -447,6 +447,23 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
     await attach_bill_refs(user["company_id"], [bill])
     return {"bill": bill}
 
+@router.get("/bills/{bill_id}/source-challan")
+async def get_bill_source_challan(bill_id: str, user: dict = Depends(require_permission("bill_view"))):
+    """Owner 2026-11-24: whoever may see a bill also sees the challan it was made from (read only), without the Challans right."""
+    cid = user["company_id"]
+    bill = await db.bills.find_one({"id": bill_id, "company_id": cid}, {"_id": 0, "site_id": 1, "source_challan_id": 1})
+    if not bill: raise HTTPException(status_code=404, detail="Bill not found")
+    assert_site_access(user, bill["site_id"])
+    challan = await db.challans.find_one({"id": bill.get("source_challan_id"), "company_id": cid}, {"_id": 0}) if bill.get("source_challan_id") else None
+    if not challan: raise HTTPException(status_code=404, detail="Yeh bill kisi challan se nahi bana")
+    site = await db.sites.find_one({"id": challan.get("site_id"), "company_id": cid}, {"_id": 0, "name": 1})
+    party = await db.parties.find_one({"id": challan.get("party_id"), "company_id": cid}, {"_id": 0, "name": 1}) if challan.get("party_id") else None
+    keep = ("id", "challan_no", "company_challan_no", "vehicle_no", "challan_date", "status", "checked_status", "party_type", "remarks",
+            "total_amount", "grand_total", "gst_amount", "transport_charge", "labour_charge", "other_charge", "discount_amount")
+    lines = [{k: line.get(k) for k in ("item_name", "quantity", "unit", "rate", "amount")} for line in challan.get("line_items") or []]
+    return {"challan": {**{k: challan.get(k) for k in keep}, "site_name": (site or {}).get("name"), "party_name": (party or {}).get("name"),
+                        "line_items": lines, "attachment_count": len(challan.get("attachments") or [])}}
+
 @router.post("/bills")
 async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
     await services_keep_no_stock(user["company_id"], request.line_items)
@@ -820,7 +837,9 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
 
 async def settles_liability(company_id, party_type):
     """Payable parties (suppliers, government, bank, custom): cost is the bill, the payment only settles it."""
-    from deps import get_payable_party_types
+    from deps import get_payable_party_types, get_party_type_codes
+    if party_type in await get_party_type_codes(company_id, "no_bill"):
+        return False  # "Bill nahi banta" type: the payment itself is the kharcha (Non-supplier payments)
     return party_type in ("supplier", "labour", "labour_contractor", "subcontractor") or party_type in await get_payable_party_types(company_id)
 
 
@@ -1228,6 +1247,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     if module == "payments" and entry.get("source_module") == "wallet_spend":
         from wallet_payments import sync_check
         await sync_check(user["company_id"], payment=entry, fields={"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": now.isoformat()})
+    if module == "pc_entries":
+        from pc_entries import after_check
+        await after_check(user["company_id"], entry, request.checked_status)
 
     # Audit log: successful verification
     await db.verification_audit.insert_one({

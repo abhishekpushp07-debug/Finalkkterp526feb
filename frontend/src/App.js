@@ -123,6 +123,11 @@ const WP_TemplatePage        = lazyRetry(() => import('./pages/WP_TemplatePage')
 const SeedCenterPage         = lazyRetry(() => import('./pages/SeedCenterPage'));
 const CIDashboardPage        = lazyRetry(() => import('./pages/CIDashboardPage'));
 const EmployeeTrackingPage   = lazyRetry(() => import('./pages/EmployeeTrackingPage'));
+const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
+const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
+const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'));
+const PcReportsPage          = lazyRetry(() => import('./pages/PcReportsPage'));
+const CategoryKharchReportPage = lazyRetry(() => import('./pages/CategoryKharchReportPage'));
 
 // ── CEO Control Center pages ─────────────────────────────────────────────
 const CeoLayout          = lazyRetry(() => import('./components/CeoLayout'));
@@ -373,6 +378,14 @@ function AppRoutes() {
         <Route path="advances" element={<PermissionGate permission="advance_view"><StaffAdvancesPage /></PermissionGate>} />
         <Route path="audit-trail" element={<PermissionGate permission="audit_view"><AuditTrailPage /></PermissionGate>} />
         <Route path="employee-tracking" element={<EmployeeTrackingPage />} />
+
+        {/* PC (govt officers): pages are gated by finance.pc.* in pagePolicies */}
+        <Route path="pc" element={<PcPage />} />
+        <Route path="pc/new" element={<PcFormPage />} />
+        <Route path="pc/officers" element={<PcOfficersPage />} />
+        <Route path="pc/reports" element={<PcReportsPage />} />
+        <Route path="pc/:id/edit" element={<PcFormPage />} />
+        <Route path="category-kharch-report" element={<CategoryKharchReportPage />} />
         
         {/* Inventory */}
         <Route path="inventory" element={<InventoryDashboardPage />} />
