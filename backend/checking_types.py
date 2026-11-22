@@ -49,7 +49,9 @@ LINKS = {"site_transfers_v2": "transfer", "opening_balances": "opening"}
 
 
 def can(user, key):
-    if key.startswith(("finance.pc.", "operations.drive.")):  # owner rule: PC and Drive are seen / checked only with an explicit right, never through a legacy role
+    if key.startswith("operations.drive."):  # everyone may see the Drive itself; its files reach Checking only with the Drive View tick in Role Access
+        return bool(user.get("is_owner") or user.get("is_super_admin") or user.get("drive_view_ticked"))
+    if key.startswith("finance.pc."):  # owner rule: PC is seen / checked only with an explicit right, never through a legacy role
         return bool(user.get("is_owner") or user.get("is_super_admin") or key in (user.get("permission_keys") or []))
     return bool(user.get("is_owner") or user.get("is_admin") or user.get("is_super_admin") or user.get("legacy_access", True)
                 or key in (user.get("permission_keys") or []))

@@ -38,6 +38,9 @@ FORM_LISTS = ("masters.party.view", "masters.item.view", "masters.unit.view", "m
 
 
 OWN_DASHBOARD = ("operations.user.view", "operations.user.edit")   # a person's own dashboard widget choice
+# Owner rule 2026-11-23: every staff member may SEE the Company Drive (only the folders of their own sites / sections).
+# Adding, renaming and removing stay with Role Access.
+EVERYONE = ("operations.drive.view",)
 
 
 PART_LABELS = {
@@ -51,7 +54,7 @@ PART_LABELS = {
     "workflow.checking": "Checking screen", "operations.ledgers": "Ledgers", "operations.market": "Market rates", "operations.work_programme": "Work Programme",
     "operations.budget": "Budget", "admin.user": "Employees / users", "admin.employee_tracking": "Employee tracking", "audit.history": "Record history",
     "operations.saved_filters": "Saved filters", "operations.support": "Support",
-    "operations.drive": "Drive: dekhna, file daalna, naam badalna", "operations.drive_remove": "Drive: file / folder hatana (delete)",
+    "operations.drive": "Drive: file daalna, naam badalna (dekhna sabko khula hai; View tick = Drive files Checking me)", "operations.drive_remove": "Drive: file / folder hatana (delete)",
 }
 
 
@@ -87,6 +90,7 @@ def implied_keys(keys):
     out = {k for k in FORM_LISTS if k in CATALOG} if _ENTRY_KEYS & have else set()
     if have & {"reports.dashboard.view", "reports.kpi.view"}:
         out.update(k for k in OWN_DASHBOARD if k in CATALOG)
+    out.update(k for k in EVERYONE if k in CATALOG)
     return out
 
 

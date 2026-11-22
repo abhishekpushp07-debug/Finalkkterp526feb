@@ -73,6 +73,7 @@ async def load_access(db, user, rows=None):
     if legacy:
         keys.update(legacy_keys(old_codes, bool((designation or {}).get("is_admin"))))
     keys.intersection_update(CATALOG)
+    drive_ticked = super_admin or "operations.drive.view" in keys   # ticked in Role Access, not the everyone-may-see base right
     if super_admin: keys = set(CATALOG)
     else:
         from .sections import implied_keys
@@ -81,7 +82,7 @@ async def load_access(db, user, rows=None):
         "is_super_admin": super_admin, "is_admin": super_admin or (legacy and bool((designation or {}).get("is_admin"))), "rbac_version": user.get("rbac_version", 1),
         "access_revision": user.get("access_revision", 0), "roles": [{"id": r["id"], "name": r["name"], "protected": r.get("protected", False)} for r in roles],
         "role_ids": [r["id"] for r in roles], "direct_permission_keys": direct.get("permission_keys", []),
-        "legacy_access": legacy, "legacy_designation": (designation or {}).get("name"),
+        "legacy_access": legacy, "legacy_designation": (designation or {}).get("name"), "drive_view_ticked": drive_ticked,
         "legacy_is_admin": legacy and bool((designation or {}).get("is_admin"))}
 
 
