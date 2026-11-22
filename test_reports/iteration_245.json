@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 245 — Phase 2 focused coverage of brand-new pieces (budget PC auto, PC photo privacy, source-challan). Added /app/backend/tests/test_phase2_pc_budget_challan_iter245.py with 10 tests across WA2606 (owner 9111102606, checker 9111102607) and ST7301 (owner 9111107301). All 10 pass. UI smoke on WA2606 /budget, /pc and /pc/new confirms the auto-PC budget row renders (has_auto_support True in API), the pc-photos testid is now present on the create form (fixes a MEDIUM testid gap called out in iter_244 for pc-photos area), /pc list shows 85 rows and a pc-row-photos-* badge. Verified: (a) no duplicate budget heads per category_key on /budget/monthly for current month; PC row has manual_head=False, has_auto_support=True; (b) POST /api/budget/special-expenses on PC head returns 400 ('apne feature se apne aap aata hai'); manual head (Land) still accepts + remove works; (c) creating a PC entry today raises exp_today_final on the PC row by exactly its amount (234.56) and /pc/entries totals.total for the day is >= that amount; the entry was reversed in teardown; (d) 10× concurrent /api/budget/monthly for brand-new month 2027-03-01 yields no duplicate heads afterwards; (e) /api/documents/entries/pc_entries/{id} returns 200 with can_add for owner, and 403 for WK Checker who has NO finance.pc.view (private pc_entries module gate honored); (f) /api/bills/{id}/source-challan returns 404 for a direct bill on WA2606 and 200 with challan_no / line_items / id for a converted bill on ST7301. No source edits, no yarn/build/restart; access rights NOT changed; one TEST_IT245 PC entry reversed in teardown.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_phase2_pc_budget_challan_iter245.py",
+    "/app/test_reports/pytest/iter245.xml"
+  ],
+  "action_items": [
+    "Deeper UI-level verification of the full maker-checker UI happy path (access grant→create→checker pass/reject→revoke) was NOT run in this iteration because it consumes multiple fresh logins per actor (9.2s each) and requires temporarily editing WK Checker's access_control grants; backend already proved the permission wiring (403 on list for a user without finance.pc.view). Recommend a next iteration dedicated to that maker-checker UI run on WA2606.",
+    "Challan numbers E2E UI flow on ST7301 (New Challan save → duplicate-same-party warning dialog → Convert to Bill with edited company/system/vehicle numbers → bill edit section) was not exercised in UI in this iteration; backend source-challan endpoint is green. Recommend a dedicated UI iteration on ST7301.",
+    "Source-challan access for a bill-only employee needs a signed-up TEST_ employee on ST7301 with only finance.bill.view — that signup+approval flow was not exercised here to stay within login budget. Backend route itself is guarded by require_permission('bill_view') so the 403 for a user without bill right is enforced by the policy layer; a dedicated test would create that employee and assert 403 on /api/challans and 200 on /api/bills/{id}/source-challan."
+  ],
+  "critical_code_review_comments": [
+    "routers/budget.py:is_manual_head correctly excludes PC and site_* keys from Special Expense; the 400 message is the user-facing Hinglish spec'd by owner — good.",
+    "routers/budget.py:add_head_once uses update_one upsert with $setOnInsert; combined with the DuplicateKeyError swallow this is safe against the first-open race; the 10× concurrent probe on a brand-new month confirmed single-row per key.",
+    "routers/documents.py:list_documents calls load_entity(..., 'view') which routes through documents/service.py MODULES['pc_entries'] (private=True) and can() — the 403 for a non-PC-right user confirms private module gating works without leaking that the entry exists.",
+    "routers/transactions.py:get_bill_source_challan returns a trimmed challan dict (no edit/convert fields, no attachment file ids — only count) — correct read-only shape; depends on require_permission('bill_view') so site-scoped viewer isolation is inherited via assert_site_access."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_phase2_pc_budget_challan_iter245.py"
+  ],
+  "success_rate": {
+    "backend": "100% (10/10 run; test_converted_bill_returns_payload originally skipped on WA2606 then passed on ST7301 after fallback)",
+    "frontend": "smoke only — /budget, /pc, /pc/new all render with expected data-testids and no console errors on WA2606 owner"
+  },
+  "test_credentials": "WA2606/9111102606 (owner), WA2606/9111102607 (WK Checker, no finance.pc.*), ST7301/9111107301 (owner). All from /app/memory/test_credentials.md.",
+  "seed_data_creation": "WA2606: one TEST_IT245 PC entry created (234.56, today) and reversed in autouse teardown via POST /api/pc/entries/{id}/reverse. One TEST_IT245 manual-head Special Expense on Land (1.23, today) created and removed. Concurrent probe may have created predefined + site heads for month 2027-03-01 (10 PREDEFINED + one per active site) — these are the expected one-time budget_categories inserts and are not test residue per the auto-populate contract.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend test file /app/backend/tests/test_phase2_pc_budget_challan_iter245.py is the regression anchor for Phase 2 (budget PC auto + PC photo privacy + source-challan). Combine with /app/backend/tests/test_phase1_pc_kpi_iter244.py (iter_244) for complete Phase 1+2 backend coverage. Not covered by either: maker-checker UI E2E happy path, Challan-numbers UI conversion flow, PC reports Excel/PDF exports (owner needs finance.pc.export), Wallet Low Alert UI (banner/notes), Mobile 390x844 overflow checks. Each of these needs a dedicated UI iteration — they are intentionally scoped-out to stay within the auth rate limiter (9.2s/login).",
+  "rca of the issue": "No defects found this iteration. First run surfaced a test-side payload mismatch (used expense_date instead of pc_date for POST /api/pc/entries); fixed in the test file. The schema returned 422 with a precise 'Field required' Pydantic error — clean error contract. For ST7301 the converted-bill case was previously SKIP on WA2606; adding an ST7301 fallback in the same test now exercises the 200 payload path."
+}
