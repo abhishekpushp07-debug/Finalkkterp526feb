@@ -1,0 +1,32 @@
+{
+  "summary": "Iter-258 testing of party bank accounts, bill/payment party-bank integration, Add-Item-below-list, challan zero-qty conversion, receipt validation, and P2 exports. All critical flows pass. Backend: 16/16 passing (12 in-process + 4 new live API checks). Frontend: Party editor adds/removes rows, one-main enforcement works, payment form auto-selects main account, Naya dialog validation works, Bill form shows both bank blocks with chosen/pay-from testids, Add-Item button is full-width below last line (both desktop 1920 and phone 390), Receipt form shows required-bank/ref toasts, P2 dashboard exports visible, Payment detail page shows party-bank card.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_party_banks_iter258.py",
+    "/app/backend/tests/test_challan_zero_lines_iter258.py",
+    "/app/backend/tests/test_api_party_banks_iter258.py",
+    "/app/test_reports/pytest/iter258_api.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "All data-testids used in review request are present and functional on the pages verified (Party editor, Payment form, Payment detail, Bill form, Challan form, Receipt form, P2 dashboard).",
+    "Payment-bank label updated correctly to 'Company ka bank account (paisa kahan se gaya) *' as spec'd.",
+    "Naya dialog returns a readable Hinglish validation toast for short account no (Account no. sahi nahi hai: sirf ank / akshar, kam se kam 4) and keeps dialog open on failure as required.",
+    "Add-Item button is full-width dashed button below the last line both on desktop (942px) and mobile (320px) viewports."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_api_party_banks_iter258.py (new)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "WA2606 / 9111102606 / PIN 4643 (owner), 9111102607 / PIN 4643 (checker - 403 on party bank POST verified)",
+  "seed_data_creation": "Created party 'TEST UI Bank Party 2021' (supplier, 2 bank accounts, Main=HDFC 555566667788) via UI; created payment PAY00035/2026-27 (TEST PB Supplier, WK Bank, ₹11, with party-bank Ramesh Traders CC) via UI. No data mutated outside TEST/UI prefixes.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All review-request scenarios verified end-to-end: (1) Party bank editor (add rows, main switch, remove, save, bank-line summary on card), (2) Payment form (party-bank-field auto-select main, cash toggle hide, Naya dialog open/validate/stay-open-on-error, submit-without-bank toast 'Select bank or mark as cash'), (3) Payment save+detail card (payment-party-bank, name, account testids), (4) Bill form (bill-party-bank-chosen + bill-pay-from both visible after party pick), (5) Add-Item below last line (desktop + phone 390), (6) Challan form (Add Item below, 2-line editing works, 0 qty line accepted), (7) Receipt form submit-without-bank toast 'Select the bank account in which this money came', (8) P2 exports visible (p2-export, p2-export-pdf, p2-export-excel). Backend API: GET party bank-accounts returns only active, checker POST=403, cross-party bank_account_id=400 'Party ka yeh bank account master me nahi mila', PUT party without bank_accounts preserves accounts. End-to-end challan->bill with 0-qty line is already covered comprehensively by test_challan_zero_lines_iter258.py (4 tests, all passing). The full UI challan->bill conversion flow was not re-run via Playwright because the backend pytest already covers that path end-to-end through the real API.",
+  "rca of the issue": "No defects found."
+}
