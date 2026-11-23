@@ -1,0 +1,170 @@
+[
+ {
+  "route": "/dashboard",
+  "device": "android",
+  "step": "drawer scrolls inside",
+  "verdict": "ok",
+  "detail": "visible=True [0]->[468]"
+ },
+ {
+  "route": "/dashboard",
+  "device": "android",
+  "step": "screen scrolls after drawer",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/bills",
+  "device": "android",
+  "step": "drawer scrolls inside",
+  "verdict": "ok",
+  "detail": "visible=True [0]->[397]"
+ },
+ {
+  "route": "/bills",
+  "device": "android",
+  "step": "screen scrolls after drawer",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/checking",
+  "device": "android",
+  "step": "drawer scrolls inside",
+  "verdict": "ok",
+  "detail": "visible=True [0]->[397]"
+ },
+ {
+  "route": "/checking",
+  "device": "android",
+  "step": "screen scrolls after drawer",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/settings/banks",
+  "device": "android",
+  "step": "dialog",
+  "verdict": "dialog fits",
+  "detail": "top=189 bottom=726 vh=915"
+ },
+ {
+  "route": "/settings/banks",
+  "device": "android",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/settings/parties",
+  "device": "android",
+  "step": "dialog scrolls inside",
+  "verdict": "ok",
+  "detail": "range=1157 top 0->415"
+ },
+ {
+  "route": "/settings/parties",
+  "device": "android",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/settings/items",
+  "device": "android",
+  "step": "dialog",
+  "verdict": "dialog fits",
+  "detail": "top=213 bottom=702 vh=915"
+ },
+ {
+  "route": "/settings/items",
+  "device": "android",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/loans",
+  "device": "android",
+  "step": "dialog",
+  "verdict": "dialog fits",
+  "detail": "top=215 bottom=700 vh=915"
+ },
+ {
+  "route": "/loans",
+  "device": "android",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/advances",
+  "device": "android",
+  "step": "dialog scrolls inside",
+  "verdict": "ok",
+  "detail": "range=251 top 0->251"
+ },
+ {
+  "route": "/advances",
+  "device": "android",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/expenses",
+  "device": "android",
+  "step": "new form page",
+  "verdict": "navigates",
+  "detail": "/expenses/new"
+ },
+ {
+  "route": "/bills",
+  "device": "android",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/challans",
+  "device": "android",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/bills/new",
+  "device": "android",
+  "step": "screen scrolls after 2 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/challans/new",
+  "device": "android",
+  "step": "screen scrolls after 2 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/payments/new",
+  "device": "android",
+  "step": "screen scrolls after 2 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/reports",
+  "device": "android",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/ledgers",
+  "device": "android",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ }
+]

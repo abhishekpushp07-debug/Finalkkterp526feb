@@ -775,7 +775,7 @@ async def company_detailed_analysis(
     # ── 1. Govt Receipts aggregation (Group 1 KPIs) ───────────────────
     all_receipts = pre["receipts"]
     # Owner rule (profit_rules): income = gross − retention; retention / refund that comes later is income on its own date.
-    from profit_rules import CASH_IN, govt_income, advance_rows
+    from profit_rules import CASH_IN, govt_income
     gr_refunds = round(sum(r.get("net_amount", 0) for r in all_receipts if r.get("record_type") in CASH_IN), 2)
 
     gr_gross      = round(sum(r.get("gross_amount", 0)        for r in all_receipts), 2)
@@ -837,7 +837,6 @@ async def company_detailed_analysis(
     part_b_other_cost       = 0.0
 
     # Salary = EARNED on the slip date (paid or not), original slip site split; legacy cash fallback; no-site slips are company-level.
-    from status_salary import salary_components
     _sal = pre["salary"]
     salary_by_site: dict = defaultdict(float, {sid_: round(v["earned"] + v["legacy_cash"], 2) for sid_, v in _sal["by_site"].items()})
     salary_company_level = round(_sal["unallocated_earned_cost"], 2)
@@ -849,7 +848,6 @@ async def company_detailed_analysis(
         advance_by_site[a.get("site_id") or ""] += a["amount"]
     total_advance = round(sum(advance_by_site[s_["id"]] for s_ in target_sites), 2)
     # PC (govt officers) is its own kharcha tab; supplier payment / advance are showcase only.
-    from profit_rules import pc_by_site, supplier_payments_by_site, supplier_advance_rows, independent_payment_query
     pc_sites = pre["pc"]
     sup_paid_sites = pre["supplier_paid"]
     sup_advance_by_site: dict = defaultdict(float)
@@ -858,7 +856,6 @@ async def company_detailed_analysis(
     part_b_pc = 0.0
 
     # P2 commission = dated Office postings incl. cancellation contras, in the period (same source as Current Status).
-    from status_commission import commission_components
     p2_by_site, _p2_rows = pre["commission"]
 
     # Site transfers for Part-B
@@ -1651,7 +1648,7 @@ async def company_detailed_analysis(
 
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
-    from p2_reporting import sources as p2_sources, position as p2_position
+    from p2_reporting import position as p2_position
     p2_receivables = round(sum(p2_position(d, dt)["pending"] or 0 for d in pre["p2"][0]), 2)
 
     grand = {

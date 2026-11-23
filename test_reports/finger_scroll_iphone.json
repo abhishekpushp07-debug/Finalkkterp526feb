@@ -14,8 +14,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "DIV.scroll-owner top=295 range=295 auto"
-  ]
+   "DIV.scroll-owner top=0 range=295 auto"
+  ],
+  "per_pane": {
+   "DIV.scroll-owner": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/signup/company",
@@ -31,7 +35,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/signup/employee",
@@ -47,7 +53,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/dashboard",
@@ -58,14 +66,18 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 2691,
+  "text": 2652,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 6423,
+  "range": 4442,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6423 range=6423 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4016 range=6423 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/challans",
@@ -82,8 +94,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=8327 range=8327 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7891 range=8327 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/bills",
@@ -100,8 +116,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3298 range=3298 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2871 range=3298 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/payments",
@@ -118,8 +138,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2152 range=2152 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1718 range=2152 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/expenses",
@@ -136,8 +160,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1768 range=1768 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1340 range=1768 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/receipts",
@@ -154,8 +182,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=553 range=553 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=126 range=553 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/site-transfers",
@@ -172,8 +204,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=70 range=496 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/work-programme/reports/real-stock-status",
@@ -190,8 +226,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=5957 range=5957 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=5523 range=5957 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/other-income",
@@ -208,8 +248,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=392 range=392 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=392 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/budget",
@@ -226,8 +270,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=13033 range=13033 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=12606 range=13033 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/other-expenses",
@@ -244,8 +292,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=970 range=970 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=546 range=970 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/outstanding/payables",
@@ -262,8 +314,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1322 range=1322 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=892 range=1322 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/outstanding/receivables",
@@ -280,8 +336,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=71 range=496 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/checking",
@@ -298,8 +358,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=43658 range=43658 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=43222 range=43658 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/drive",
@@ -316,8 +380,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3059 range=3059 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2633 range=3059 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/owner-alerts",
@@ -334,8 +402,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=846 range=846 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=420 range=846 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/ledgers",
@@ -352,8 +424,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=86 range=512 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/hub",
@@ -370,8 +446,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7523 range=7523 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7089 range=7523 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports",
@@ -388,8 +468,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7514 range=7514 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7149 range=7514 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/advanced",
@@ -406,8 +490,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1367 range=1367 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=941 range=1367 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/expenses",
@@ -424,8 +512,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=821 range=821 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=396 range=821 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/category-kharch-report",
@@ -442,8 +534,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=961 range=961 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=536 range=961 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/inventory",
@@ -460,8 +556,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=982 range=982 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=555 range=982 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/detailed",
@@ -478,8 +578,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2087 range=2087 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1662 range=2087 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/site-transfers",
@@ -496,8 +600,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=956 range=956 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=530 range=956 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/roznamcha",
@@ -514,8 +622,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=87 range=512 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/salary",
@@ -528,12 +640,16 @@
   "loader": false,
   "text": 925,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 1316,
+  "range": 558,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1316 range=1316 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=891 range=1316 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/loans",
@@ -550,8 +666,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=580 range=580 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=156 range=580 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/loans/statements",
@@ -568,8 +688,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=800 range=800 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=185 range=800 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/advances",
@@ -586,8 +710,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=271 range=271 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=271 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/employee-tracking",
@@ -604,8 +732,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3014 range=3014 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2588 range=3014 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/audit-trail",
@@ -616,14 +748,18 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 2245,
+  "text": 2317,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
   "range": 3035,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3035 range=3035 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2611 range=3035 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory",
@@ -640,8 +776,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2809 range=2809 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2383 range=2809 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/admin/access-control",
@@ -658,9 +798,14 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=218 range=218 auto",
-   "DIV.max-h-64.lg:max-h-[65vh].overflow-y-auto top=1270 range=1270 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=218 auto",
+   "DIV.max-h-64.lg:max-h-[65vh].overflow-y-auto top=999 range=1270 auto"
+  ],
+  "per_pane": {
+   "DIV.max-h-64.lg:max-h-[65vh].overflow-y-auto": "ok",
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/admin/audit-logs",
@@ -677,8 +822,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3048 range=3048 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2622 range=3048 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/projects",
@@ -695,8 +844,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6451 range=6451 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6028 range=6451 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/sites",
@@ -713,8 +866,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6451 range=6451 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6017 range=6451 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/inactive-sites",
@@ -731,13 +888,17 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4873 range=4873 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4438 range=4873 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/parties",
   "device": "iphone",
-  "verdict": "END-NOT-REACHED",
+  "verdict": "ok",
   "landed": "/settings/parties",
   "h_overflow": false,
   "doc_w": 390,
@@ -749,9 +910,13 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=498 range=758 auto",
-   "DIV. top=1349 range=2881 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=332 range=758 auto",
+   "DIV. top=0 range=2881 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/items",
@@ -768,8 +933,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1249 range=1249 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=824 range=1249 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/masters",
@@ -786,8 +955,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4113 range=4113 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3679 range=4113 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/opening-balances",
@@ -804,8 +977,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=201 range=201 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=201 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/banks",
@@ -822,8 +999,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4599 range=4599 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4172 range=4599 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/users",
@@ -840,8 +1021,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1100 range=1100 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=674 range=1100 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/designations",
@@ -858,8 +1043,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1266 range=1266 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=840 range=1266 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/backups",
@@ -876,8 +1065,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1129 range=1129 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=527 range=1129 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/settings/storage",
@@ -890,30 +1083,34 @@
   "loader": false,
   "text": 1623,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 1863,
+  "range": 1723,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1863 range=1863 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1437 range=1863 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/work-programme",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/work-programme",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 840,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 1517,
+  "text": 10,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1517 range=1517 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/work-programme/reports",
@@ -926,48 +1123,52 @@
   "loader": false,
   "text": 1341,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 1285,
+  "range": 212,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1285 range=1285 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=858 range=1285 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/work-programme/approvals",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/work-programme/approvals",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 339,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 496,
+  "text": 0,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/work-programme/templates",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/work-programme/templates",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 414,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 496,
+  "text": 303,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/roznamcha/wallets",
@@ -984,8 +1185,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=814 range=814 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=387 range=814 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/roznamcha/transfer",
@@ -1002,8 +1207,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=380 range=380 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=380 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/roznamcha/expenses",
@@ -1020,8 +1229,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=69 range=496 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/pc",
@@ -1038,8 +1251,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=905 range=905 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=479 range=905 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/pc/new",
@@ -1058,8 +1275,13 @@
   "panes": [
    "HTML. top=0 range=309 auto",
    "HTML. top=0 range=309 auto",
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1028 range=1028 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=600 range=1028 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok",
+   "HTML.": "covered"
+  },
+  "cut_off": []
  },
  {
   "route": "/pc/officers",
@@ -1076,8 +1298,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=72 range=496 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/pc/reports",
@@ -1094,8 +1320,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=825 range=825 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=396 range=825 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/insights/material-rates",
@@ -1112,8 +1342,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4629 range=4629 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4194 range=4629 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/insights/low-stock",
@@ -1130,8 +1364,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=86 range=512 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/insights/stock-table",
@@ -1148,9 +1386,13 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1129 range=1129 auto",
-   "DIV.max-h-[70vh].overflow-auto.rounded-2xl top=162 range=162 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=694 range=1129 auto",
+   "DIV.max-h-[70vh].overflow-auto.rounded-2xl top=0 range=162 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/market-rates",
@@ -1161,14 +1403,18 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 2375,
+  "text": 425,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 2495,
+  "range": 822,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2495 range=2495 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=457 range=822 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/p2",
@@ -1185,8 +1431,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=959 range=959 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=532 range=959 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/p2",
@@ -1203,8 +1453,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=86 range=512 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/fd",
@@ -1221,8 +1475,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=792 range=792 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=367 range=792 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/bg",
@@ -1239,8 +1497,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=812 range=812 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=386 range=812 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/reports/fd-bg",
@@ -1251,28 +1513,38 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 27,
+  "text": 293,
   "pane": null,
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/company-report",
   "device": "iphone",
-  "verdict": "fits",
+  "verdict": "ok",
   "landed": "/company-report",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 303,
-  "pane": null,
-  "range": null,
+  "text": 15370,
+  "pane": "DIV.",
+  "range": 32947,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=520 auto",
+   "DIV. top=32522 range=32947 auto"
+  ],
+  "per_pane": {
+   "DIV.": "ok",
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "covered"
+  },
+  "cut_off": []
  },
  {
   "route": "/challans/new",
@@ -1289,8 +1561,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2446 range=2446 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2021 range=2446 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/bills/new",
@@ -1307,8 +1583,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2911 range=2911 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2484 range=2911 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/payments/new",
@@ -1325,44 +1605,48 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1396 range=1396 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=968 range=1396 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/expenses/new",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/expenses/new",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 1379,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 1152,
+  "text": 10,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1152 range=1152 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/receipts/new",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/receipts/new",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 2174,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 2280,
+  "text": 303,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2280 range=2280 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/site-transfers/new",
@@ -1379,8 +1663,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=836 range=836 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=412 range=836 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/p2/new",
@@ -1397,8 +1685,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1018 range=1018 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=591 range=1018 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/grn/new",
@@ -1415,8 +1707,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1547 range=1547 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1119 range=1547 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/consumption/new",
@@ -1433,8 +1729,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1555 range=1555 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1129 range=1555 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/transfer/new",
@@ -1451,8 +1751,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=755 range=755 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=331 range=755 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/adjustment/new",
@@ -1469,8 +1773,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=799 range=799 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=378 range=799 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/stock",
@@ -1487,8 +1795,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=908 range=908 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=481 range=908 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/ledger",
@@ -1505,8 +1817,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=17629 range=17629 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=17205 range=17629 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/reports",
@@ -1523,8 +1839,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=66 range=496 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/stock-count",
@@ -1541,8 +1861,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=69 range=496 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/inventory/vehicle-fuel",
@@ -1559,8 +1883,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=414 range=414 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3 range=414 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/salary/staff",
@@ -1576,7 +1904,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/salary/payroll",
@@ -1592,7 +1922,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/salary/slips",
@@ -1608,7 +1940,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/salary/payments",
@@ -1619,12 +1953,14 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 334,
+  "text": 0,
   "pane": null,
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/salary/ledger",
@@ -1635,30 +1971,32 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 374,
+  "text": 108,
   "pane": null,
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/salary/reports",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/salary/reports",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 1212,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 878,
+  "text": 303,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=878 range=878 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/reports/loan-interest",
@@ -1674,7 +2012,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/reports/bank-book",
@@ -1690,7 +2030,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/reports/site-cost",
@@ -1706,7 +2048,9 @@
   "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": []
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/site-transfers/kpi",
@@ -1723,8 +2067,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=853 range=853 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=427 range=853 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/admin/company-reset",
@@ -1735,14 +2083,18 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 1403,
+  "text": 1402,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
   "range": 1579,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1579 range=1579 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1153 range=1579 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/challans/c513eb9a-4957-48d6-8b53-6af878e475e5",
@@ -1759,8 +2111,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1033 range=1033 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=608 range=1033 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41",
@@ -1777,8 +2133,12 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2694 range=2694 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2268 range=2694 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/payments/572a35b7-eb33-424c-9650-8012ed14dac3",
@@ -1795,26 +2155,30 @@
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1578 range=1578 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1153 range=1578 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/expenses/0e58f3e2-5f06-45b2-a3f3-9f37a797e832",
   "device": "iphone",
-  "verdict": "ok",
+  "verdict": "fits",
   "landed": "/expenses/0e58f3e2-5f06-45b2-a3f3-9f37a797e832",
   "h_overflow": false,
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 731,
-  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 798,
+  "text": 145,
+  "pane": null,
+  "range": null,
   "page_errors": [],
   "api_5xx": [],
-  "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=798 range=798 auto"
-  ]
+  "panes": [],
+  "per_pane": null,
+  "cut_off": []
  },
  {
   "route": "/challans/c513eb9a-4957-48d6-8b53-6af878e475e5/edit",
@@ -1825,14 +2189,18 @@
   "doc_w": 390,
   "boundary": false,
   "loader": false,
-  "text": 1845,
+  "text": 1817,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 2704,
+  "range": 2612,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2704 range=2704 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2182 range=2612 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  },
  {
   "route": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41/edit",
@@ -1845,11 +2213,15 @@
   "loader": false,
   "text": 1983,
   "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
-  "range": 2887,
+  "range": 2865,
   "page_errors": [],
   "api_5xx": [],
   "panes": [
-   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2887 range=2887 auto"
-  ]
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2462 range=2887 auto"
+  ],
+  "per_pane": {
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
  }
 ]
