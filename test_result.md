@@ -565,3 +565,21 @@ frontend:
 agent_communication:
   - agent: "main"
     message: "2026-11-23: Phase 3 full test requested (backend + frontend). Write tests only in NI0901 / WA2606 / ST7301 with TEST_IT250_ names. No real emails, no monday cron with the valid secret, do not touch ST7301's saved owner email."
+
+
+# ===== 2026-11-23: Login page packet (royal-blue Create Company card + lighter mobile login + login time limit) =====
+frontend:
+  - task: "Login: royal-blue Create Company card (moving 5-colour border, gloss, diagonal ray), Create Company page mobile recolour, non-blocking Google Fonts, 20 s login time limit, mobile login without blur / animated shadow"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components/auth/CreateCompanyCard.jsx, CreateCompanyCard.css, frontend/src/pages/LoginPage.js, CompanySignupPage.js, frontend/src/context/AuthContext.js, frontend/public/index.html"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Self-checked in preview (screenshots, slow-font simulation 6.4 s -> 0.26 s, silent-server login shows a message after 20 s, normal login 0.8 s). Needs regression run iteration_252 (frontend only). Preview only; live gets it on the next publish."
+agent_communication:
+  - agent: "main"
+    message: "2026-11-23: frontend-only regression of login / signup / session flows requested. Read /app/auth_testing.md and /app/memory/test_credentials.md. One labelled test company signup at most; respect login and signup rate limits; preview only."

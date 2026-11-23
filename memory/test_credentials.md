@@ -75,3 +75,11 @@ Login = company code + phone; no password. CEO credentials live in env CEO_PHONE
 
 - Frontend preview serves `build` via static_server.mjs: after UI edits run `yarn build`.
 - Login page (preview only) has a "Demo IDs" panel: tap a chip to fill code + phone, then press Sign In.
+
+## Iter-252 throwaway signup verification company TE2520 "TEST IT252 Co" (created 2026-11-23 via normal /signup/company mobile flow, preview only)
+
+| Name | Company code | Phone | Role intent |
+|---|---|---|---|
+| TEST IT252 Owner | TE2520 | 9111125201 | owner (signup verification only) |
+
+- Created during iteration_252 regression (Create Company card + royal-blue mobile signup verify). Login re-verified end-to-end. No further writes planned; NOT deleted (owner decides).

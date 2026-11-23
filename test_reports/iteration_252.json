@@ -1,0 +1,35 @@
+{
+  "summary": "Regression/visual verification of the new CreateCompanyCard, royal-blue mobile /signup/company recolour, non-blocking Google Fonts load, and 20s login timeout. Covered both viewports (390x844 and 1920x800). Every acceptance item in the iter-252 briefing passed; no regressions found; no code changes needed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/iteration_251.json",
+    "/app/test_reports/iteration_250.json"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CreateCompanyCard.jsx + CSS: one element per layout, royal-blue linear-gradient face (rgb(74,116,238) -> rgb(47,85,212) -> rgb(26,51,153)), conic-gradient ring with 5 colours animating 'ccc-ring' 5s linear infinite, '.ccc__ray' animating 'ccc-ray' 2.2s linear infinite (transform confirmed to change in 600ms). prefers-reduced-motion correctly disables animations. Good.",
+    "AuthContext.login(): 20000ms axios timeout works end-to-end — with route stub silencing POST /api/auth/login the UI showed login-error 'Unable to reach the server. Please try again.' in exactly 20.0s and the Submit button re-enabled. Recovery login after removing the route stub immediately reached /dashboard. No regression in the normal path (sub-second success).",
+    "public/index.html: fonts.googleapis.com <link rel=preload as=style> + <link rel=stylesheet media=print onload this.media='all'> correctly swapped to media='all' on load — document.fonts loaded Manrope/Inter/JetBrains Mono/Plus Jakarta Sans/Cormorant Garamond. With a 6s route delay on **/fonts.googleapis.com/**, the login form became usable in 0.35s (well under the 2s budget).",
+    "LoginPage.js: mobile layout no longer uses backdropFilter on form/Join-Team card (visual confirmation). Logo glow span uses @keyframes 'glow' (opacity only). No horizontal overflow at 390x844 (scrollWidth == clientWidth == 390).",
+    "CompanySignupPage.js mobile layout is fully royal-blue (no amber/brown left). YOUR CODE preview, Create Empire button, back-arrow link, Sign In link all render; submit succeeded and the generated code was accepted on re-login.",
+    "Session behaviour: valid NI0901/9111100901 login lands on /dashboard in ~0.1s with 'Welcome back!' toast; wrong phone shows 'Invalid credentials' and Sign In re-enables; empty submit shows 'Please enter company code and phone number'; code input uppercases+strips spaces+trims to 6 chars; Enter in a field submits; reload keeps session; /login while signed-in redirects to /dashboard; removing token redirects /dashboard -> /login.",
+    "Keyboard a11y: Create Company card is focusable (data-testid='login-create-company' as <Link>), Enter opens /signup/company.",
+    "Demo chips panel (preview only) still fills code+phone when tapped.",
+    "Post-login mobile smoke: /dashboard, /drive, /owner-alerts, /employee-tracking, /settings/storage all render with no console errors and no horizontal overflow at 390x844; body font resolves to Inter."
+  ],
+  "updated_files": [
+    "/app/memory/test_credentials.md (appended TE2520 / 9111125201 throwaway signup verification record)"
+  ],
+  "success_rate": {"backend": "n/a (frontend-only run)", "frontend": "100% — every acceptance item in the iter-252 briefing passed"},
+  "test_credentials": "Login tests used NI0901 / 9111100901 (owner). New throwaway company created via signup: TE2520 / 9111125201 (TEST IT252 Co). FU1750 / 9017532522 used only for the demo-chip fill-check.",
+  "seed_data_creation": "Created one NEW company 'TEST IT252 Co' with code TE2520, phone 9111125201, owner 'TEST IT252 Owner' via the normal mobile /signup/company flow. Immediately verified via copy button + Enter Your Empire -> /dashboard, then logout + re-login with code + phone. No further records created; the company is empty and tagged in test_credentials.md. Not deleted — new-company retention follows the same rule as ST7301/NI0901/WA2606 (owner decides). No change to NI0901, FU1750, JO2026, ST7301, WA2606.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "CreateCompanyCard animations and royal-blue theme shipped cleanly. The 20s login timeout is verified at exactly 20.0s with the right message; recovery path works. Font stylesheet is non-blocking (form usable in 0.35s with 6s font-delay stub). Mobile /signup/company recolour is complete (no amber/brown left). NI0901 state is untouched (no writes). New throwaway company TE2520 / 9111125201 recorded in /app/memory/test_credentials.md. Safe to ship.",
+  "rca of the issue": "No defects uncovered."
+}
