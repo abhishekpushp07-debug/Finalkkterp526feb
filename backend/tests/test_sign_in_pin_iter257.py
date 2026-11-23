@@ -65,7 +65,7 @@ def sign_in(world, phone, pin=None):
 def test_person_without_pin_must_make_one_before_any_session(world):
     old_session = world["token"](CHECKER)
     first = sign_in(world, CHECKER)                                                    # limited call 1
-    assert first.status_code == 200 and first.json() == {"pin_step": "create", "name": world["person"](CHECKER)["name"]}
+    assert first.status_code == 200 and first.json() == {"pin_step": "create", "name": world["person"](CHECKER)["name"], "is_owner": False}
     body = {"company_code": CODE, "phone": CHECKER, "pin": PIN, "confirm_pin": WRONG}
     differ = world["call"]("POST", "/auth/pin/create", json=body)                      # 2
     assert differ.status_code == 400 and "do not match" in differ.json()["detail"]

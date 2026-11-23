@@ -102,7 +102,7 @@ const LoginPage = () => {
     setLoading(true);
     try {
       const result = await login(formData.companyCode, formData.phone, pin);
-      if (result?.pin_step === 'create') { setPin(''); setNewPinFor({ name: result.name || '' }); return; }
+      if (result?.pin_step === 'create') { setPin(''); setNewPinFor({ name: result.name || '', owner: Boolean(result.is_owner) }); return; }
       if (result?.pin_step === 'enter') { setErrorMessage('Enter your 4-digit PIN to sign in'); return; }
       toast.success('Welcome back!');
       const userData = result?.user || {};
@@ -126,7 +126,7 @@ const LoginPage = () => {
   };
 
   if (newPinFor) {
-    return <CreatePinScreen name={newPinFor.name} busy={loading} error={errorMessage} onSubmit={saveNewPin}
+    return <CreatePinScreen name={newPinFor.name} owner={newPinFor.owner} busy={loading} error={errorMessage} onSubmit={saveNewPin}
       onBack={() => { setNewPinFor(null); setErrorMessage(''); }} />;
   }
 

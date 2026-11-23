@@ -287,7 +287,7 @@ async def login(request: LoginRequest, req: Request):
     import user_pin
     if not await user_pin.has_pin(user):
         # Old account or PIN reset: no session yet, the person makes a PIN first (POST /api/auth/pin/create).
-        return {"pin_step": "create", "name": user["name"]}
+        return {"pin_step": "create", "name": user["name"], "is_owner": bool(user.get("is_owner"))}
     if not (request.pin or "").strip():
         return {"pin_step": "enter"}
     await user_pin.check(user, request.pin.strip())

@@ -13,6 +13,8 @@ TEST_LOGIN_PIN: `4643`
 - PIN already set (2026-11-24): WA2606 WK Owner 9111102606 and WK Checker 9111102607. Others get it the first time they sign in.
 - 5 wrong PINs lock that person's PIN for 15 minutes (then 30, 60 ...). Do not guess. Owner resets an employee PIN at Settings -> Users (needs the Owner's own PIN); an Owner PIN is reset only from the CEO panel (company page -> Reset Owner PIN).
 - CEO sign-in (env CEO_CODE / CEO_PHONE) has no PIN: leave the PIN boxes empty.
+- Also PIN set (2026-11-24): NI0901 9111100902 S9 Data Entry. WA2606 9111102650 "TEST PIN Emp" = signed up with the PIN, left PENDING approval on purpose (sign-in says "pending approval").
+- Throwaway company TE2571 "TEST PIN Co" (owner 9111102571, PIN set) was made by the normal sign-up screen to test PIN at sign-up; empty, preview only.
 - LIVE accounts (ZZ3639 ...) have no PIN until the PIN feature is released; after release each one creates a PIN at its first sign-in.
 - In-process tests that mint a token must add `"pv": user.get("pin_version", 0)` to the token data.
 

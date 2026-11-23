@@ -4,7 +4,7 @@ import { AuthError } from '../AuthError';
 import { PinField } from './PinField';
 
 // Shown instead of the dashboard when the person has no sign-in PIN yet (old account, or the PIN was reset).
-export const CreatePinScreen = ({ name, busy, error, onSubmit, onBack }) => {
+export const CreatePinScreen = ({ name, owner, busy, error, onSubmit, onBack }) => {
   const [pin, setPin] = useState('');
   const [confirm, setConfirm] = useState('');
   const [problem, setProblem] = useState('');
@@ -40,7 +40,7 @@ export const CreatePinScreen = ({ name, busy, error, onSubmit, onBack }) => {
         <PinField label="Enter the PIN again" value={confirm} onChange={setConfirm} testId="create-pin-confirm" accent="#7c3aed" size={52} />
         <p style={{ fontSize: 11, color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '8px 10px',
           margin: '0 0 16px', lineHeight: 1.5 }} data-testid="create-pin-note">
-          Remember this PIN and do not share it. You cannot change it yourself: if you forget it, only your company Owner can reset it.
+          Remember this PIN and do not share it. You cannot change it yourself: if you forget it, only {owner ? 'SitePe support' : 'your company Owner'} can reset it.
         </p>
         <AuthError message={problem || error} testId="create-pin-error" />
         <button type="submit" disabled={busy} data-testid="create-pin-submit" style={{

@@ -136,7 +136,7 @@ const RoznamchaLedgerPage = () => {
       {balanceHidden && <p className="mt-4 flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600" data-testid="ledger-balance-hidden">
         <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />Is wallet ka balance aapko nahi dikhta. Aap is se Transfer aur Wallet Spend kar sakte hain; neeche sirf aapki apni entries hain.
       </p>}
-      <div className={`grid grid-cols-2 sm:grid-cols-5 gap-3 ${balanceHidden ? 'hidden' : ''}`} data-testid="ledger-summary">
+      {!balanceHidden && <div className="grid grid-cols-2 sm:grid-cols-5 gap-3" data-testid="ledger-summary">
         <div className="bg-white border border-slate-200 rounded-lg p-3">
           <p className="text-xs text-slate-500">Opening</p>
           <p className="text-lg font-bold text-slate-900">{formatCurrency(summary.opening_balance)}</p>
@@ -157,7 +157,7 @@ const RoznamchaLedgerPage = () => {
           <p className="text-xs text-indigo-600">Balance</p>
           <p className="text-xl font-bold text-indigo-800">{formatCurrency(summary.current_balance)}</p>
         </div>
-      </div>
+      </div>}
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 items-end bg-white border border-slate-200 rounded-xl p-3">
