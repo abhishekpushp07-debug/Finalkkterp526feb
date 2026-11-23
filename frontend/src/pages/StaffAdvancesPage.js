@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, ArrowDownLeft, ExternalLink, Loader2, ChevronLeft, ChevronRight, History } from 'lucide-react';
@@ -13,7 +14,6 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { toast } from 'sonner';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const today = () => new Date().toISOString().slice(0, 10);
 const errorMessage = e => typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Could not complete this request';
 

@@ -174,9 +174,20 @@ async def backup_file(backup_id: str, user: dict = Depends(get_current_user)):
 @router.post("/import")
 async def import_backup_file(request: Request, user: dict = Depends(get_current_user)):
     require_owner(user, "upload a backup file")
-    if int(request.headers.get("content-length") or 0) > svc.MAX_UPLOAD_BYTES:
+    try:
+        content_length = int(request.headers.get("content-length", "0"))
+    except ValueError:
+        raise HTTPException(400, "Invalid Content-Length") from None
+    if content_length < 0:
+        raise HTTPException(400, "Invalid Content-Length")
+    if content_length > svc.MAX_UPLOAD_BYTES:
         raise HTTPException(413, "This file is too large to be a SitePe backup")
-    record = await svc.import_file(user["company_id"], await request.body(), user)
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > svc.MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "This file is too large to be a SitePe backup")
+        data.extend(chunk)
+    record = await svc.import_file(user["company_id"], data, user)
     await svc.apply_retention(user["company_id"])
     if record["status"] == "failed":
         raise HTTPException(503, "Backup file could not be saved: " + "; ".join(record["errors"]))

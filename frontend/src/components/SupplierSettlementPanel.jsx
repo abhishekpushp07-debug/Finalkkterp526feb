@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../services/backendUrl';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
@@ -24,7 +25,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
     if (!allowed || !partyId) return;
     setBusy(true); setError('');
     try {
-      const res = await api.get(`${process.env.REACT_APP_BACKEND_URL}/api/supplier-settlements/${partyId}`, { params: { site_id: siteId, limit: 25, ...cursor } });
+      const res = await api.get(`${BACKEND_URL}/api/supplier-settlements/${partyId}`, { params: { site_id: siteId, limit: 25, ...cursor } });
       setData(res.data);
       setRows(previous => cursor ? [...previous, ...res.data.bills] : res.data.bills);
     } catch (err) { setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Supplier position could not be loaded.'); }
@@ -37,7 +38,7 @@ export const SupplierSettlementPanel = ({ partyId, siteId, payment, onUpdated })
     setBusy(true); setError('');
     try {
       const allocations = Object.entries(values).filter(([, value]) => Number(value) > 0).map(([bill_id, amount]) => ({ bill_id, amount: Number(amount) }));
-      await api.put(`${process.env.REACT_APP_BACKEND_URL}/api/supplier-settlements/payments/${payment.id}/allocations`, { allocations, reason });
+      await api.put(`${BACKEND_URL}/api/supplier-settlements/payments/${payment.id}/allocations`, { allocations, reason });
       toast.success('Allocation saved; payment needs rechecking');
       setReason(''); await load(); onUpdated?.();
     } catch (err) { setError(typeof err.response?.data?.detail === 'string' ? err.response.data.detail : 'Allocation was not saved.'); }

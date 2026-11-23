@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, RotateCcw, Landmark, RefreshCw } from 'lucide-react';
@@ -11,7 +12,6 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const explainError = error => typeof error.response?.data?.detail === 'string' ? error.response.data.detail : 'Settlement could not be saved';
 
 export const BillLiabilityPanel = ({ bill, onUpdated }) => {

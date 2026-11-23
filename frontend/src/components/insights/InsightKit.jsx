@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../../services/backendUrl';
 import React from 'react';
 import axios from '../../services/managedAxios';
 import { useAuth } from '../../context/AuthContext';
@@ -11,7 +12,7 @@ export const useScopedSites = () => {
   return (sites || []).filter(s => canAccessSite(s.id));
 };
 
-export const insightApi = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+export const insightApi = axios.create({ baseURL: BACKEND_URL });
 insightApi.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 export const today = () => new Date().toISOString().slice(0, 10);

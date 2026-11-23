@@ -1,3 +1,4 @@
+import { BACKEND_URL } from './backendUrl';
 import axios from './managedAxios';
 import { toast } from 'sonner';
 
@@ -5,7 +6,7 @@ export const getPrivateBlob = async (attachment) => {
   const match = /^\/uploads\/([^/]+)\/([^/]+)$/.exec(attachment.path || '');
   if (!match) throw new Error('Document reference is unavailable');
   const response = await axios.get(
-    `${process.env.REACT_APP_BACKEND_URL}/api/files/${encodeURIComponent(match[1])}/${encodeURIComponent(match[2])}`,
+    `${BACKEND_URL}/api/files/${encodeURIComponent(match[1])}/${encodeURIComponent(match[2])}`,
     { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }, responseType: 'blob' }
   );
   return response.data;

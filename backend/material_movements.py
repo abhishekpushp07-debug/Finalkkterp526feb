@@ -2,6 +2,7 @@
 import math
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 
 from fastapi import HTTPException
 
@@ -10,6 +11,18 @@ from supplier_settlement import money
 from transaction_queries import assert_site_access
 from routers.site_lifecycle import guard_site_active
 from ledger_periods import validate_period
+
+
+def split_carrying_value(*, amount, quantity, settled_value, movement_quantity, remaining_quantity):
+    """Allocate a partial movement without spending more than the source value."""
+    total = Decimal(str(amount))
+    remaining = money(total - Decimal(str(settled_value)))
+    if remaining < 0:
+        raise HTTPException(409, "Previously settled value exceeds source value; review linked movements")
+    if movement_quantity == remaining_quantity:
+        return remaining
+    share = money(total * Decimal(str(movement_quantity)) / Decimal(str(quantity)))
+    return min(share, remaining)
 
 
 async def valid_site(user, site_id):

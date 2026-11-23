@@ -315,6 +315,10 @@ async def save_plan_monthly(stage_id: str, req: PlanMonthlySave, user: dict = De
     stage = await db.wp_stage.find_one({"id": stage_id, "company_id": cid}, {"_id": 0})
     if not stage:
         raise HTTPException(404, "Stage not found")
+    if any(c.month_no < 1 or not 0 <= c.planned_pct <= 100 for c in req.cells):
+        raise HTTPException(400, "Plan cells need a positive month and a percentage between 0 and 100")
+    if len({c.month_no for c in req.cells}) != len(req.cells):
+        raise HTTPException(400, "Each month can appear only once in a stage plan")
     total = sum(c.planned_pct for c in req.cells)
     if abs(total - 100) > 0.5:
         raise HTTPException(400, f"Total planned % must be 100. Got {total:.1f}%")

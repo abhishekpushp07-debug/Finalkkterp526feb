@@ -2,8 +2,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
 from deps import db, create_audit_log
-from material_movements import valid_site, carrying_lines, move_lines, record_movement, validate_stages
-from supplier_settlement import money
+from material_movements import valid_site, carrying_lines, move_lines, record_movement, split_carrying_value, validate_stages
 from ledger_periods import validate_period
 from material_usage import post_material_use
 
@@ -72,7 +71,10 @@ async def return_consumption(consumption_id, request, user):
             raise HTTPException(409, "Return exceeds the unreturned issue quantity")
         if "amount" not in original:
             raise HTTPException(409, "Legacy issue has no verified carrying value; operator valuation review required")
-        value = money(original["amount"] - old["value"]) if wanted.quantity == remaining else money(original["amount"] * wanted.quantity / original["quantity"])
+        value = split_carrying_value(
+            amount=original["amount"], quantity=original["quantity"], settled_value=old["value"],
+            movement_quantity=wanted.quantity, remaining_quantity=remaining,
+        )
         lines.append({**original, "source_line_index": wanted.line_index, "quantity": wanted.quantity,
                       "rate": value / wanted.quantity, "amount": value})
     await move_lines(user, source["site_id"], [{**line, "wp_stage_id": line.get("stock_wp_stage_id", line.get("wp_stage_id"))} for line in lines], 1)

@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../../services/backendUrl';
 import React, { useState } from 'react';
 import { Loader2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -34,7 +35,7 @@ export const PartyStatementButton = ({ partyId, partyName, period, siteIds, test
     try {
       const params = { ...(DAY.test(period?.from || '') ? { from_date: period.from } : {}), ...(DAY.test(period?.to || '') ? { to_date: period.to } : {}),
         ...(siteIds?.length ? { site_ids: siteIds.join(',') } : {}) };
-      const response = await axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/ledgers/${partyId}/statement`,
+      const response = await axios.get(`${BACKEND_URL}/api/ledgers/${partyId}/statement`,
         { params, responseType: 'blob', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
       const file = new File([response.data], fileName(response.headers['content-disposition']), { type: 'application/pdf' });
       const result = await deliver(file);

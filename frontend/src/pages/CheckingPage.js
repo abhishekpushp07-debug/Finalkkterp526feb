@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { useAuth } from '../context/AuthContext';
@@ -25,7 +26,6 @@ import { PHOTO_MODULES } from '../services/documentPipeline';
 import { DriveFilePeek } from '../components/drive/DriveFilePeek';
 import { isMyEntry, MAKER_NOTE } from '../services/makerChecker';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

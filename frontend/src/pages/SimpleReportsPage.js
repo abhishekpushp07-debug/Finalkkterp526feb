@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import { formatReportMoney } from '../services/reportMoney';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -31,7 +32,6 @@ import { ProgressReportsSection } from '../components/reports/ProgressReportsSec
 import { ControlReportsSection } from '../components/reports/ControlReportsSection';
 import { useOpenParam } from '../hooks/useOpenParam';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 
 const SourceReportLinks = () => {

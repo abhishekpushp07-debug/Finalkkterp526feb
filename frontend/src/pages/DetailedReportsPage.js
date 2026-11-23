@@ -3,6 +3,7 @@
  * Canonical logic: /app/memory/canonical_logic.md
  * Every report maps exactly to its sidebar module with proper ERP-aware filters.
  */
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useSite } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
@@ -27,7 +28,6 @@ import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => {
   const t = localStorage.getItem('token');

@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useState, useEffect, useCallback } from 'react';
 import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
@@ -34,7 +35,6 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 

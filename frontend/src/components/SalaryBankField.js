@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../services/backendUrl';
 import React, { useEffect, useState } from 'react';
 import axios from '../services/managedAxios';
 import { useAuth } from '../context/AuthContext';
@@ -7,7 +8,7 @@ export const SalaryBankField = ({ mode, value, onChange, testId }) => {
   const [banks, setBanks] = useState([]);
   const [error, setError] = useState('');
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/bank-accounts`, { headers: { Authorization: `Bearer ${token}` } })
+    axios.get(`${BACKEND_URL}/api/bank-accounts`, { headers: { Authorization: `Bearer ${token}` } })
       .then(r => setBanks(r.data.accounts || r.data.bank_accounts || []))
       .catch(() => setError('Bank accounts could not be loaded'));
   }, [token]);

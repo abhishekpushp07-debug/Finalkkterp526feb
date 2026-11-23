@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../../services/backendUrl';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, CheckCircle2, Radar } from 'lucide-react';
@@ -61,7 +62,7 @@ export const ControlDesk = () => {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
-    axios.get(`${process.env.REACT_APP_BACKEND_URL}/api/reports/operations/summary-dashboard`, { params: { period: 'fy' } })
+    axios.get(`${BACKEND_URL}/api/reports/operations/summary-dashboard`, { params: { period: 'fy' } })
       .then(r => live && setData(r.data)).catch(() => live && setFailed(true));
     return () => { live = false; };
   }, []);
