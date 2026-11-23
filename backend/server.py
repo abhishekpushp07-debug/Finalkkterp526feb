@@ -361,6 +361,8 @@ from routers.wallet_alerts import router as wallet_alerts_router
 app.include_router(wallet_alerts_router)
 from routers.wallet_access import router as wallet_access_router
 app.include_router(wallet_access_router)
+from routers.party_banks import router as party_banks_router
+app.include_router(party_banks_router)
 from routers.user_pin import router as user_pin_router
 app.include_router(user_pin_router)
 from routers.pc import router as pc_router

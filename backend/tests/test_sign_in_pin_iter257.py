@@ -99,12 +99,17 @@ def test_sign_up_needs_a_pin_typed_twice(world):
     assert short.status_code == 422
 
 
+def lock_strip(world, phone=OWNER):
+    return world["call"]("GET", "/owner-alerts/summary", world["token"](phone))
+
+
 def test_five_wrong_pins_lock_the_pin(world):
     checker = world["person"](CHECKER)
     for left in (4, 3, 2, 1):
         with pytest.raises(Exception) as stop:
             world["run"](user_pin.check(checker, WRONG))
         assert stop.value.status_code == 401 and f"{left} tr" in stop.value.detail
+    assert lock_strip(world).json()["pin_locks"] == []                                 # 4 wrong tries are not an alert yet
     with pytest.raises(Exception) as stop:
         world["run"](user_pin.check(checker, WRONG))
     assert stop.value.status_code == 429 and "locked for 15 minutes" in stop.value.detail
@@ -114,6 +119,18 @@ def test_five_wrong_pins_lock_the_pin(world):
     board = {p["user_id"]: p for p in world["call"]("GET", "/auth/pins", world["token"](OWNER)).json()["people"]}
     assert board[checker["id"]] == {**board[checker["id"]], "has_pin": True, "locked": True}
     assert "pin_hash" not in str(board)
+    # The owner's red strip: who, how many tries, how long. Staff never get it. "Seen" clears it; the lock itself stays.
+    strip = lock_strip(world).json()
+    assert [(a["user_id"], a["name"], a["tries"], a["wait"]) for a in strip["pin_locks"]] == [(checker["id"], checker["name"], 5, "15 minutes")]
+    assert "pin_hash" not in str(strip) and set(strip["pin_locks"][0]) == {"user_id", "name", "at", "wait", "tries"}
+    assert lock_strip(world, CHECKER).status_code == 403
+    assert world["call"]("POST", "/owner-alerts/pin-locks-seen", world["token"](CHECKER)).status_code == 403
+    assert world["call"]("POST", "/owner-alerts/pin-locks-seen", world["token"](OWNER)).json() == {"count": 1}
+    assert lock_strip(world).json()["pin_locks"] == []
+    with pytest.raises(Exception) as stop:
+        world["run"](user_pin.check(checker, PIN))
+    assert stop.value.status_code == 429                                               # seen is not unlocked
+    world["run"](raw_db.user_pins.update_one(user_pin.key(checker), {"$set": {"lock_alert": {"at": "2026-11-24T00:00:00+00:00", "wait": "15 minutes", "tries": 5}}}))
 
 
 def test_only_the_owner_resets_a_pin_with_the_owners_own_pin(world):
@@ -133,6 +150,7 @@ def test_only_the_owner_resets_a_pin_with_the_owners_own_pin(world):
     assert world["call"]("GET", "/auth/me", checker_session).status_code == 401        # signed out everywhere
     row = world["run"](raw_db.user_pins.find_one(user_pin.key(checker), {"_id": 0}))
     assert row["pin_hash"] is None and row["failures"] == 0 and row["locked_until"] is None and row["reset_via"] == "owner"
+    assert row["lock_alert"] is None and lock_strip(world).json()["pin_locks"] == []   # a reset answers the alert
     assert world["call"]("GET", "/auth/me", world["token"](OWNER)).status_code == 200  # the owner's own session is untouched
 
 

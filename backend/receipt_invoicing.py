@@ -37,7 +37,9 @@ async def invoice_challan(challan_id, request, user):
     remaining = [round(float(line.get("quantity", 0)) - used[i], 4) for i, line in enumerate(source_lines)]
     wanted = ([q.model_dump() for q in request.quantities] if request and request.quantities is not None
               else [{"line_index": i, "quantity": q} for i, q in enumerate(remaining) if q > 0])
-    if not wanted or len({x["line_index"] for x in wanted}) != len(wanted):
+    if not wanted:
+        raise HTTPException(400, "Is challan me bill banane layak koi matra nahi bachi (0 quantity)")
+    if len({x["line_index"] for x in wanted}) != len(wanted):
         raise HTTPException(400, "Choose distinct receipt lines with a remaining quantity")
     lines = []
     for item in wanted:
@@ -55,10 +57,11 @@ async def invoice_challan(challan_id, request, user):
     for item in wanted:
         used_after[item["line_index"]] += item["quantity"]
     base = sum(float(line.get("amount", line.get("quantity", 0) * line.get("rate", 0))) for line in source_lines)
-    weights = [float(line.get("amount", 0)) / line["quantity"] for line in source_lines]
+    # a challan line left empty (0 quantity) carries no weight; it never blocks the lines that have material
+    weights = [float(line.get("amount", 0)) / line["quantity"] if line.get("quantity") else 0.0 for line in source_lines]
     if not base:
         base = sum(line["quantity"] for line in source_lines)
-        weights = [1] * len(source_lines)
+        weights = [1 if line.get("quantity") else 0 for line in source_lines]
     completed = all(round(line["quantity"] - used_after[i], 4) == 0 for i, line in enumerate(source_lines))
     fraction = 1.0 if completed else sum(used_after[i] * weights[i] for i in range(len(weights))) / base
     fields = ("total_amount", "grand_total", "discount_amount", "transport_charge", "labour_charge", "other_charge", "gst_amount")

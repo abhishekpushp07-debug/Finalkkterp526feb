@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { DatabaseBackup, ShieldAlert, X } from 'lucide-react';
+import { DatabaseBackup, KeyRound, ShieldAlert, X } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { useAuth } from '../../context/AuthContext';
 import { dayLabel } from '../tracking/trackingFormat';
@@ -17,7 +17,7 @@ const Strip = ({ icon: Icon, text, action, onOpen, onHide, testId }) => (
   </div>
 );
 
-// Owner's red strips on every screen: a checked entry was changed, or last night's backup did not come out right.
+// Owner's red strips on every screen: a checked entry was changed, last night's backup did not come out right, or a sign-in PIN got locked.
 export const OwnerAlertBanner = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -40,6 +40,10 @@ export const OwnerAlertBanner = () => {
   const hide = (key) => { const next = `${hidden}|${key}`; sessionStorage.setItem('sitepe.owner-alert.hidden', next); setHidden(next); };
   const changeKey = `c:${data.latest?.[0]?.id}`;
   const backupKey = `b:${data.backup?.day}`;
+  const locks = data.pin_locks || [];
+  const lockKey = `p:${locks[0]?.user_id}:${locks[0]?.at}`;
+  const lockNames = locks.slice(0, 3).map(l => l.name || 'Ek vyakti').join(', ') + (locks.length > 3 ? ` aur ${locks.length - 3}` : '');
+  const openUsers = () => { axios.post('/api/owner-alerts/pin-locks-seen').then(() => window.dispatchEvent(new Event(ALERTS_CHANGED))).catch(() => {}); navigate('/settings/users'); };
   const names = (data.latest || []).map(a => `${a.label}${a.number ? ` ${a.number}` : a.name ? ` ${a.name}` : ''} (${a.user_name || 'kisi'} ne ${a.change === 'removed' ? 'hatayi' : 'badli'})`).join(', ');
   return (
     <>
@@ -50,6 +54,10 @@ export const OwnerAlertBanner = () => {
       {data.backup && pathname !== '/settings/backups' && !hidden.includes(backupKey) && (
         <Strip icon={DatabaseBackup} testId="backup-red-alert" action="Backup kholiye" onOpen={() => navigate('/settings/backups')} onHide={() => hide(backupKey)}
           text={`${dayLabel(data.backup.day)} ki raat ka automatic backup ${BACKUP_TEXT[data.backup.status] || 'sahi nahi bana'}. Backup & Restore me "Back up now" dabaiye.`} />
+      )}
+      {locks.length > 0 && !hidden.includes(lockKey) && (
+        <Strip icon={KeyRound} testId="pin-lock-red-alert" action="Users kholiye" onOpen={openUsers} onHide={() => hide(lockKey)}
+          text={`${lockNames} ka sign-in PIN ${locks[0].tries} galat try ke baad lock ho gaya (${locks[0].wait}). Agar yeh unhone khud nahi kiya, to Users me PIN reset kijiye.`} />
       )}
     </>
   );

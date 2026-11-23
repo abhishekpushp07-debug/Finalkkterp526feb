@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, EmailStr
 
 import owner_mail
+import user_pin
 from deps import db, get_current_user, raw_db
 
 router = APIRouter(prefix="/api/owner-alerts", tags=["Owner Alerts"])
@@ -75,11 +76,17 @@ async def backup_alert(company_id):
 async def alert_summary(user: dict = Depends(boss)):
     """Small and fast: the red banner on every screen reads only this."""
     query = {"company_id": user["company_id"], "seen": False}
-    latest, count, backup = await asyncio.gather(
+    latest, count, backup, pin_locks = await asyncio.gather(
         raw_db.owner_alerts.find(query, {"_id": 0, "id": 1, "label": 1, "number": 1, "name": 1, "user_name": 1, "change": 1, "created_at": 1}).sort("created_at", -1).limit(3).to_list(3),
         raw_db.owner_alerts.count_documents(query),
-        backup_alert(user["company_id"]))
-    return {"open": count, "latest": latest, "backup": backup}
+        backup_alert(user["company_id"]),
+        user_pin.lock_alerts(user["company_id"]))
+    return {"open": count, "latest": latest, "backup": backup, "pin_locks": pin_locks}
+
+
+@router.post("/pin-locks-seen")
+async def pin_locks_seen(user: dict = Depends(boss)):
+    return {"count": await user_pin.lock_alerts_seen(user["company_id"])}
 
 
 def seen_by(user):

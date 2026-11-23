@@ -17,6 +17,7 @@ import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { SourceChallanDialog } from '../components/entry/SourceChallanDialog';
+import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -83,6 +84,18 @@ const BillDetailPage = () => {
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><User className="w-4 h-4" />Party</div><p className="font-semibold text-slate-800">{bill.party_name || '-'}</p><p className="text-xs text-slate-500 capitalize">{(bill.party_type || '').replace('_', ' ')}</p></div>
         <div className="glass-card p-4"><div className="flex items-center gap-2 text-slate-500 text-sm mb-1"><Calendar className="w-4 h-4" />Due Date</div><p className="font-semibold text-slate-800">{bill.due_date ? formatDate(bill.due_date) : 'Not set'}</p></div>
       </div>
+
+      {(bill.party_bank || bill.pay_from_bank_name) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4" data-testid="bill-bank-cards">
+          <PartyBankCard bank={bill.party_bank} title="Party ka account (payment yahan jayega)" testId="bill-party-bank" />
+          {bill.pay_from_bank_name && (
+            <div className="glass-card p-4" data-testid="bill-pay-from">
+              <div className="mb-1 text-sm text-slate-500">Company ka account (payment yahan se hoga)</div>
+              <p className="break-words font-semibold text-slate-800" data-testid="bill-pay-from-name">{bill.pay_from_bank_name}</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {bill.source_challan_id && (
         <div className="glass-card p-4 border-l-4 border-sky-400 bg-sky-50/50">

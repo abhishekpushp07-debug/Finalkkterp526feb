@@ -21,6 +21,7 @@ import { LoanPaymentSplit } from '../components/LoanPaymentSplit';
 import { tradePaymentType } from '../components/ledger/tradePaymentType';
 import { isSettlementParty } from '../components/ledger/settlementParty';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
+import { PartyBankSelect } from '../components/parties/PartyBankAccounts';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -50,9 +51,10 @@ const PaymentFormPage = () => {
   const [formData, setFormData] = useState({
     payment_date: new Date().toISOString().split('T')[0], payment_type: '',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
-    is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '',
+    is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '', party_bank_account_id: '',
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: ''
   });
+  const [keptPartyBank, setKeptPartyBank] = useState(null);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadInitialData(); if (isEdit) loadPayment(); partyTypeAPI.list().then(r => setPayPartyTypes(r.data?.party_types || [])).catch(() => {}); }, []);
@@ -80,8 +82,9 @@ const PaymentFormPage = () => {
         party_name: p.party_name ?? '',
         bank_account_id: p.bank_account_id ?? '', is_cash: p.is_cash ?? false,
         amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
-        bill_references: p.bill_references ?? [], remarks: p.remarks ?? ''
+        bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? ''
       });
+      setKeptPartyBank(p.party_bank || null);
     } catch { toast.error('Failed to load payment'); navigate('/payments'); }
     finally { setLoadingData(false); }
   };
@@ -98,7 +101,7 @@ const PaymentFormPage = () => {
     const pt = paymentTypes.find(p => p.code === type);
     const partyTypeMap = { supplier_payment: 'supplier', subcontractor_payment: 'subcontractor', labour_payment: 'labour_contractor', staff_salary: 'staff', staff_advance: 'staff', staff_reimbursement: 'staff', loan_repayment: 'lender' };
     let targetPartyType = partyTypeMap[type] || hookGetPartyType(type) || (pt?.applicable_party_types?.[0]) || 'supplier';
-    setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '',
+    setFormData({ ...formData, payment_type: type, party_type: targetPartyType, party_id: '', party_bank_account_id: '',
       source_loan_id: '', source_salary_slip_id: '', bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' });
     setLinkedLoans([]); setLinkedSlips([]); setPendingBills([]);
   };
@@ -121,7 +124,7 @@ const PaymentFormPage = () => {
   };
 
   const handlePartyChange = async (partyId) => {
-    setFormData(prev => ({ ...prev, party_id: partyId, source_loan_id: '', source_salary_slip_id: '',
+    setFormData(prev => ({ ...prev, party_id: partyId, party_bank_account_id: '', source_loan_id: '', source_salary_slip_id: '',
       bill_references: [], loan_allocation_principal: '', loan_allocation_interest: '' }));
     setLinkedLoans([]); setLinkedSlips([]);
     try {
@@ -159,6 +162,7 @@ const PaymentFormPage = () => {
     setLoading(true);
     try {
       const submitData = { ...formData,
+        party_bank_account_id: formData.is_cash ? null : (formData.party_bank_account_id || null),
         source_loan_id: formData.source_loan_id || null,
         source_salary_slip_id: formData.source_salary_slip_id || null,
         loan_allocation_principal: formData.source_loan_id ? Number(formData.loan_allocation_principal) : null,
@@ -207,7 +211,9 @@ const PaymentFormPage = () => {
         const dates = [new Date().toISOString().slice(0, 10), b.bill_date, ...(position.retention_events || []).filter(e => e.amount > 0).map(e => e.effective_date)];
         setFormData(previous => ({ ...previous, payment_type: type, party_type: b.party_type, party_id: b.party_id,
           party_name: b.party_name, site_id: b.site_id, amount: position.position.payable_now,
+          party_bank_account_id: b.party_bank?.id || '', bank_account_id: b.pay_from_bank_account_id || previous.bank_account_id,
           payment_date: dates.sort().at(-1), bill_references: [b.id] }));
+        setKeptPartyBank(b.party_bank || null);
         setPendingBills([{ ...b, total_amount: position.position.payable_now }]);
       })
       .catch(() => alive && setSaveError('Linked invoice could not be loaded'))
@@ -248,7 +254,7 @@ const PaymentFormPage = () => {
                 <SelectContent>{sites.map(s => <SelectItem data-testid={`payment-site-option-${s.id}`} key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select></div>
             <div className="space-y-2"><Label>Party Type *</Label>
-              <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '' })}>
+              <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '', party_bank_account_id: '' })}>
                 <SelectTrigger data-testid="payment-party-type"><SelectValue placeholder="Select party type" /></SelectTrigger>
                 <SelectContent>
                   {payPartyTypes.map(pt => <SelectItem data-testid={`payment-party-type-option-${pt.code}`} key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
@@ -260,6 +266,7 @@ const PaymentFormPage = () => {
                 value={formData.party_id}
                 initialLabel={formData.party_name}
                 onChange={(id) => handlePartyChange(id || '')}
+                onPartySelect={(party) => setFormData(prev => ({ ...prev, party_name: party?.name ?? '' }))}
                 placeholder="Search party..."
                 testId="payment-party"
               /></div>
@@ -294,11 +301,16 @@ const PaymentFormPage = () => {
           {formData.is_cash && !isEdit && <FactoryCashHint amount={formData.amount} testId="payment-factory-cash" />}
           {!formData.is_cash && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2"><Label>Bank Account *</Label>
+              <div className="space-y-2"><Label>Company ka bank account (paisa kahan se gaya) *</Label>
                 <Select value={formData.bank_account_id} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}><SelectTrigger data-testid="payment-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
                   <SelectContent>{banks.map(b => <SelectItem data-testid={`payment-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}</SelectContent>
                 </Select></div>
               <div className="space-y-2"><Label>Reference No</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder="CHQ/NEFT ref" className="input-glossy" data-testid="payment-reference" /></div>
+              <div className="md:col-span-2">
+                <PartyBankSelect partyId={formData.party_id} partyName={formData.party_name} value={formData.party_bank_account_id} kept={keptPartyBank} autoMain={!isEdit}
+                  label="Party ka bank account (paisa kis account me gaya)" testId="payment-party-bank"
+                  onChange={(accountId) => setFormData(prev => ({ ...prev, party_bank_account_id: accountId }))} />
+              </div>
             </div>
           )}
         </div>

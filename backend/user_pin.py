@@ -76,9 +76,10 @@ async def check(user, pin, wrong=401):
         await raw_db.user_pins.update_one(key(user), {"$set": {"failures": 0, "locked_until": None}})
         return
     if claimed.get("locked_until"):
-        left = max(1, math.ceil((claimed["locked_until"].replace(tzinfo=timezone.utc) - now).total_seconds() / 60))
+        left = max(1, round((claimed["locked_until"].replace(tzinfo=timezone.utc) - now).total_seconds() / 60))   # a fresh lock: the full length
         await create_audit_log(user["company_id"], "user_pin", user["id"], "lock", user["id"], user.get("name", ""),
                                after_data={"event": f"PIN locked for {wait_text(left)} after {claimed['failures']} wrong tries"})
+        await raw_db.user_pins.update_one(key(user), {"$set": {"lock_alert": {"at": now.isoformat(), "wait": wait_text(left), "tries": claimed["failures"]}}})
         raise HTTPException(429, f"Wrong PIN {TRIES} times. The PIN is locked for {wait_text(left)}.", headers={"Retry-After": str(left * 60)})
     left = TRIES - claimed["failures"] % TRIES
     raise HTTPException(wrong, f"Wrong PIN. {left} {'try' if left == 1 else 'tries'} left.")
@@ -87,9 +88,25 @@ async def check(user, pin, wrong=401):
 async def reset(target, actor_id, via):
     """Clear the PIN (the row stays): the person makes a new one at the next sign-in; their open sessions stop now."""
     await raw_db.user_pins.update_one(key(target), {"$set": {
-        "id": f"{target['company_id']}:{target['id']}", "pin_hash": None, "failures": 0, "locked_until": None,
+        "id": f"{target['company_id']}:{target['id']}", "pin_hash": None, "failures": 0, "locked_until": None, "lock_alert": None,
         "reset_at": datetime.now(timezone.utc).isoformat(), "reset_by": actor_id, "reset_via": via}}, upsert=True)
     await raw_db.users.update_one({"id": target["id"], "company_id": target["company_id"]}, {"$inc": {"pin_version": 1}})
+
+
+async def lock_alerts(company_id):
+    """PIN locks the owner has not looked at yet (red strip on every screen). Never the PIN or its hash."""
+    rows = await raw_db.user_pins.find({"company_id": company_id, "lock_alert.at": {"$type": "string"}},
+                                       {"_id": 0, "user_id": 1, "lock_alert": 1}).sort("lock_alert.at", -1).to_list(50)
+    if not rows:
+        return []
+    names = {u["id"]: u.get("name", "") async for u in raw_db.users.find(
+        {"company_id": company_id, "id": {"$in": [r["user_id"] for r in rows]}}, {"_id": 0, "id": 1, "name": 1})}
+    return [{"user_id": r["user_id"], "name": names.get(r["user_id"], ""), **r["lock_alert"]} for r in rows]
+
+
+async def lock_alerts_seen(company_id):
+    done = await raw_db.user_pins.update_many({"company_id": company_id, "lock_alert.at": {"$type": "string"}}, {"$set": {"lock_alert": None}})
+    return done.modified_count
 
 
 async def overview(owner):

@@ -15018,5 +15018,166 @@
     "owner": "UsersPage",
     "line": 276,
     "code": "onClick={() => setResetFor(user)}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:button:d3a5dc15e133": {
+    "action": "navigate",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 165,
+    "code": "onClick={() => navigate('/settings/banks')}"
+  },
+  "components/parties/PartyBankAccounts.jsx:BankFields:Input:e10463188deb": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "BankFields",
+    "line": 40,
+    "code": "onChange={e => onChange({ ...row, [key]: key === 'ifsc' ? e.target.value.toUpperCase() : e.target.value })}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankEditor:button:8afdeccbd219": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankEditor",
+    "line": 67,
+    "code": "onClick={() => makeMain(i)}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankEditor:button:fc4a02b3c859": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankEditor",
+    "line": 69,
+    "code": "onClick={() => remove(i)}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankEditor:BankFields:e363c446b755": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankEditor",
+    "line": 72,
+    "code": "onChange={next => setRow(i, next)}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankEditor:Button:945385cb07af": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankEditor",
+    "line": 75,
+    "code": "onClick={add}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:Select:23884e692566": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 127,
+    "code": "onValueChange={v => onChange(v === 'none' ? '' : v)}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:Button:045c387b5f58": {
+    "permission": "masters.party.edit",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 134,
+    "code": "onClick={() => setDraft({ ...blankPartyBank(partyName), is_main: !(accounts || []).length })}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:BankFields:4da59eca6260": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 142,
+    "code": "onChange={setDraft}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:Checkbox:9c1a78b459db": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 145,
+    "code": "onCheckedChange={v => setDraft({ ...draft, is_main: Boolean(v) })}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:Button:b68ccb688969": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 150,
+    "code": "onClick={() => setDraft(null)}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:Button:66c8bf31338a": {
+    "permission": "masters.party.edit",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 151,
+    "code": "onClick={save}"
+  },
+  "pages/PartiesPage.js:PartiesPage:PartyBankEditor:a2c59fe2e81a": {
+    "action": "local",
+    "file": "pages/PartiesPage.js",
+    "owner": "PartiesPage",
+    "line": 457,
+    "code": "onChange={(rows) => { setBanksChanged(true); setFormData(prev => ({ ...prev, bank_accounts: rows })); }}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:Select:448a550dd581": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 257,
+    "code": "onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '', party_bank_account_id: '' })}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:PartyBankSelect:f545f4d8ba3c": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 310,
+    "code": "onChange={(accountId) => setFormData(prev => ({ ...prev, party_bank_account_id: accountId }))}"
+  },
+  "pages/BillFormPage.js:BillFormPage:Select:448a550dd581": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 346,
+    "code": "onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '', party_bank_account_id: '' })}"
+  },
+  "pages/BillFormPage.js:BillFormPage:SmartPartySelector:658481392488": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 358,
+    "code": "onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '', party_bank_account_id: '' }))}"
+  },
+  "pages/BillFormPage.js:BillFormPage:PartyBankSelect:f545f4d8ba3c": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 383,
+    "code": "onChange={(accountId) => setFormData(prev => ({ ...prev, party_bank_account_id: accountId }))}"
+  },
+  "pages/BillFormPage.js:BillFormPage:Select:fe102f477e6f": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 390,
+    "code": "onValueChange={(v) => setFormData(prev => ({ ...prev, pay_from_bank_account_id: v === 'none' ? '' : v }))}"
+  },
+  "components/parties/PartyBankAccounts.jsx:PartyBankSelect:Select:b23bb2d5843e": {
+    "action": "local",
+    "file": "components/parties/PartyBankAccounts.jsx",
+    "owner": "PartyBankSelect",
+    "line": 127,
+    "code": "onValueChange={v => v && onChange(v === 'none' ? '' : v)}"
+  },
+  "pages/BillFormPage.js:BillFormPage:Select:b556f5fff0c3": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 390,
+    "code": "onValueChange={(v) => v && setFormData(prev => ({ ...prev, pay_from_bank_account_id: v === 'none' ? '' : v }))}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Select:3f641322eaf7": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 91,
+    "code": "onValueChange={(v) => v && setFormData({ ...formData, site_id: v })}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Select:b40406a889a1": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 141,
+    "code": "onValueChange={(v) => v && setFormData({ ...formData, payment_mode: v })}"
   }
 }

@@ -28,7 +28,7 @@ async def special_buckets(company_id, month_start, today, cutoff):
 async def special_summary(company_id, date_from, date_to):
     """Total and head-wise special expense of a period, for reports."""
     totals = await special_totals(company_id, date_from, date_to)
-    names = {c["id"]: c["name"] for c in await db.budget_categories.find(
+    names = {c["id"]: c.get("name") or "Special Expense" for c in await db.budget_categories.find(
         {"company_id": company_id, "id": {"$in": list(totals)}}, {"_id": 0, "id": 1, "name": 1}).to_list(1000)}
     heads = sorted(({"category_id": key, "name": names.get(key, "Special Expense"), "amount": amount}
                     for key, amount in totals.items() if amount), key=lambda head: -head["amount"])

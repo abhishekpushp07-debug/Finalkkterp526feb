@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
 import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn } from '../components/masters/ItemIdentity';
 import { MastersOrderBar } from '../components/masters/MastersOrderBar';
+import { PartyBankEditor, partyBanksOf, partyBanksToSend, partyBankLabel } from '../components/parties/PartyBankAccounts';
 
 const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
 const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
@@ -28,9 +29,7 @@ const formOf = (party) => ({
   address: party.address || '',
   gstin: party.gstin || '',
   pan: party.pan || '',
-  bank_name: party.bank_name || '',
-  bank_account_no: party.bank_account_no || '',
-  bank_ifsc: party.bank_ifsc || '',
+  bank_accounts: partyBanksOf(party),
   opening_balance: party.opening_balance || 0,
   opening_balance_type: party.opening_balance_type || 'cr',
   assigned_site_id: party.assigned_site_id || null,
@@ -72,14 +71,13 @@ const PartiesPage = () => {
     address: '',
     gstin: '',
     pan: '',
-    bank_name: '',
-    bank_account_no: '',
-    bank_ifsc: '',
+    bank_accounts: [],
     opening_balance: 0,
     opening_balance_type: 'cr',
     assigned_site_id: null,
     item_category_ids: [],
   });
+  const [banksChanged, setBanksChanged] = useState(false);
 
   // Fetch dynamic party types
   useEffect(() => {
@@ -100,6 +98,7 @@ const PartiesPage = () => {
       setActiveTab(party.party_type);
       setEditParty(party);
       setFormData(formOf(party));
+      setBanksChanged(false);
       setShowDialog(true);
       setReturnTo(pendingEntryReturn(party.id));
     }).catch(() => toast.error('Party nahi mili'));
@@ -173,13 +172,16 @@ const PartiesPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Bank accounts go only when they were touched here: an untouched party keeps what it has.
+      const { bank_accounts: bankRows, ...fields } = formData;
+      const banks = banksChanged || !editParty ? { bank_accounts: partyBanksToSend(bankRows) } : {};
       if (editParty) {
         if (returnTo && !formData.item_category_ids.length) { toast.error('Kam se kam ek item category chuniye'); return; }
-        await partyAPI.updateParty(editParty.id, { ...formData, party_type: editParty.party_type });
+        await partyAPI.updateParty(editParty.id, { ...fields, ...banks, party_type: editParty.party_type });
         toast.success('Party updated successfully!');
         if (returnTo) { navigate(returnTo.back); return; }
       } else {
-        await partyAPI.createParty({ ...formData, party_type: activeTab });
+        await partyAPI.createParty({ ...fields, ...banks, party_type: activeTab });
         toast.success('Party created successfully!');
       }
       setShowDialog(false);
@@ -189,14 +191,15 @@ const PartiesPage = () => {
       setNextCursor(null);
       loadParties(null, true);
     } catch (error) {
-      const message = error.response?.data?.detail || 'Failed to save party';
-      toast.error(message);
+      const detail = error.response?.data?.detail;
+      toast.error(typeof detail === 'string' ? detail : 'Failed to save party');
     }
   };
 
   const openEditDialog = (party) => {
     setEditParty(party);
     setFormData(formOf(party));
+    setBanksChanged(false);
     setShowDialog(true);
   };
 
@@ -207,6 +210,7 @@ const PartiesPage = () => {
 
   const resetForm = () => {
     setEditParty(null);
+    setBanksChanged(false);
     setFormData({
       party_type: activeTab,
       name: '',
@@ -216,9 +220,7 @@ const PartiesPage = () => {
       address: '',
       gstin: '',
       pan: '',
-      bank_name: '',
-      bank_account_no: '',
-      bank_ifsc: '',
+      bank_accounts: [],
       opening_balance: 0,
       opening_balance_type: 'cr',
       assigned_site_id: null,
@@ -357,6 +359,11 @@ const PartiesPage = () => {
                       )}
                       {party.phone && <p>{party.phone}</p>}
                       {party.gstin && <p>GSTIN: {party.gstin}</p>}
+                      {partyBanksOf(party).length > 0 && (
+                        <p className="break-words text-xs text-slate-600" data-testid={`party-bank-${party.id}`}>
+                          {partyBankLabel(partyBanksOf(party).find(a => a.is_main) || partyBanksOf(party)[0])}{partyBanksOf(party).length > 1 ? ` (+${partyBanksOf(party).length - 1} aur)` : ''}
+                        </p>
+                      )}
                       {party.party_type === 'staff' && (
                         <p className="flex items-center gap-1 text-xs text-indigo-600">
                           <MapPin className="w-3 h-3" />
@@ -447,30 +454,8 @@ const PartiesPage = () => {
                 />
               </div>
               <div className="col-span-2 border-t pt-4">
-                <p className="text-sm font-medium text-slate-700 mb-3">Bank Details</p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Bank Name</Label>
-                    <Input
-                      value={formData.bank_name}
-                      onChange={(e) => setFormData({ ...formData, bank_name: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Account No</Label>
-                    <Input
-                      value={formData.bank_account_no}
-                      onChange={(e) => setFormData({ ...formData, bank_account_no: e.target.value })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>IFSC</Label>
-                    <Input
-                      value={formData.bank_ifsc}
-                      onChange={(e) => setFormData({ ...formData, bank_ifsc: e.target.value })}
-                    />
-                  </div>
-                </div>
+                <PartyBankEditor value={formData.bank_accounts} partyName={formData.name} testId="party-banks"
+                  onChange={(rows) => { setBanksChanged(true); setFormData(prev => ({ ...prev, bank_accounts: rows })); }} />
               </div>
               <div className="col-span-2 border-t pt-4">
                 <p className="text-sm font-medium text-slate-700 mb-3">Opening Balance</p>

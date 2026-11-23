@@ -2328,6 +2328,15 @@
   "action": "view",
   "endpoint": "routers.settings.get_parties"
  },
+ "GET /api/parties/{party_id}/bank-accounts": {
+  "kind": "business",
+  "permission": "masters.party.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "party",
+  "action": "view",
+  "endpoint": "routers.party_banks.party_bank_accounts"
+ },
  "GET /api/parties/{party_id}": {
   "kind": "business",
   "permission": "masters.party.view",
@@ -5026,6 +5035,17 @@
   "action": "edit",
   "endpoint": "routers.masters.toggle_vehicle_status"
  },
+ "POST /api/parties/{party_id}/bank-accounts": {
+  "kind": "business",
+  "permission": "masters.party.edit",
+  "legacy_permissions": [
+   "master_party"
+  ],
+  "module": "masters",
+  "feature": "party",
+  "action": "edit",
+  "endpoint": "routers.party_banks.add_party_bank_account"
+ },
  "PATCH /api/parties/{party_id}/item-categories": {
   "kind": "business",
   "permission": "masters.party.edit",
@@ -7365,6 +7385,15 @@
   "feature": "owner_alerts",
   "action": "view",
   "endpoint": "routers.owner_alerts.alert_summary"
+ },
+ "POST /api/owner-alerts/pin-locks-seen": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.owner_alerts.pin_locks_seen"
  },
  "POST /api/owner-alerts/seen-all": {
   "kind": "business",

@@ -97,3 +97,6 @@ TEST_LOGIN_PIN: `4643`
 | TEST IT252 Owner | TE2520 | 9111125201 | owner (signup verification only) |
 
 - Created during iteration_252 regression (Create Company card + royal-blue mobile signup verify). Login re-verified end-to-end. No further writes planned; NOT deleted (owner decides).
+
+## Party bank / challan tests (2026-11-24)
+- Company WA2606 (owner 9111102606, checker 9111102607 has no party-master right). Party "TEST PB Supplier" carries several test bank accounts (one main). Item "OPC WK" (unit bgwk), bank "WK Bank", site "WK Site A".

@@ -3,7 +3,7 @@ Settings Router — CRUD endpoints for Projects, Sites, Parties, Items, BankAcco
 Extracted from server.py for clean modularity (Stage 1 Audit).
 """
 from fastapi import APIRouter, HTTPException, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from datetime import datetime, timezone
 import uuid, re, asyncio
@@ -13,6 +13,8 @@ from deps import (
     get_next_number, create_audit_log,
 )
 from feature_flags import flag_enabled
+import party_banks
+from party_banks import PartyBank
 from site_status import money_counted
 from transaction_queries import site_scope
 
@@ -57,6 +59,7 @@ class PartyRequest(BaseModel):
     assigned_site_id: Optional[str] = None
     security_deposit_amount: float = 0.0
     item_category_ids: Optional[list[str]] = None
+    bank_accounts: Optional[list[PartyBank]] = Field(default=None, max_length=20)
 
 
 class ItemRequest(BaseModel):
@@ -509,6 +512,9 @@ async def create_party(
         party["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
     from item_identity import category_links
     party["item_category_ids"] = await category_links(user["company_id"], request.item_category_ids)
+    if request.bank_accounts is not None:
+        party["bank_accounts"] = party_banks.cleaned(request.bank_accounts)
+        party.update(party_banks.mirror(party["bank_accounts"]))
     await db.parties.insert_one(party)
     await create_audit_log(
         user["company_id"], "party", party["id"], "create",
@@ -590,6 +596,12 @@ async def update_party(
         from item_identity import category_links
         update_data["item_category_ids"] = await category_links(
             user["company_id"], request.item_category_ids, before.get("item_category_ids") or [])
+    if request.bank_accounts is not None:
+        update_data["bank_accounts"] = party_banks.cleaned(request.bank_accounts)
+        update_data.update(party_banks.mirror(update_data["bank_accounts"]))
+    elif before.get("bank_accounts") is not None or not {"bank_name", "bank_account_no", "bank_ifsc"} & request.model_fields_set:
+        # a form that does not send bank details leaves the accounts alone
+        update_data.update({key: before.get(key) for key in ("bank_name", "bank_account_no", "bank_ifsc")})
     await db.parties.update_one({"id": party_id}, {"$set": update_data})
     await create_audit_log(
         user["company_id"], "party", party_id, "update",

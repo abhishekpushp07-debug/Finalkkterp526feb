@@ -33,6 +33,7 @@ from challan_numbers import BillChallanRef, prepare_challan, prepare_bill_refs, 
 
 async def _empty():
     return []
+import party_banks
 from corrections import correction_reason, protect_invoiced_receipt, protect_linked_invoice, protect_used_receipt
 from receipt_models import GovtReceiptRequest, ReceiptResult
 
@@ -121,6 +122,8 @@ class BillRequest(NonNegativeAmounts):
     withholding_amount: float = 0.0
     remarks: Optional[str] = None
     is_audit: Optional[bool] = None  # B2: audit/non-audit. Default: True if GST entered
+    party_bank_account_id: Optional[str] = None      # optional: the party's account this bill should be paid into
+    pay_from_bank_account_id: Optional[str] = None   # optional: the company account it should be paid from
 
 class PaymentRequest(NonNegativeAmounts):
     payment_date: str
@@ -135,6 +138,7 @@ class PaymentRequest(NonNegativeAmounts):
     bill_references: List[str] = []
     allocations: Optional[List[PaymentAllocation]] = None
     remarks: Optional[str] = None
+    party_bank_account_id: Optional[str] = None   # optional: the party's account the money went into
     # Cross-module linking (same authority)
     source_loan_id: Optional[str] = None          # Link payment to a loan
     source_salary_slip_id: Optional[str] = None   # Link payment to a salary slip
@@ -445,6 +449,9 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
         challan = await db.challans.find_one({"id": bill["source_challan_id"]}, {"_id": 0})
         bill["source_challan_no"] = challan["challan_no"] if challan else None
     await attach_bill_refs(user["company_id"], [bill])
+    if bill.get("pay_from_bank_account_id"):
+        bank = await db.bank_accounts.find_one({"id": bill["pay_from_bank_account_id"], "company_id": user["company_id"]}, {"_id": 0, "bank_name": 1, "account_no": 1})
+        bill["pay_from_bank_name"] = f"{bank.get('bank_name', '')} - {(bank.get('account_no') or '')[-4:]}" if bank else None
     return {"bill": bill}
 
 @router.get("/bills/{bill_id}/source-challan")
@@ -589,6 +596,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
     bill["adjustment_of_bill_id"] = request.adjustment_of_bill_id
     bill["correction_reason"] = request.correction_reason
     bill["challan_refs"] = challan_refs or []
+    bill.update(await party_banks.bill_bank_fields(db, user["company_id"], request))
     await db.bills.insert_one(bill)
     # FIX E037: Auto-update item-supplier last_rate
     if flag_enabled("FF_AUTO_UPDATE_LAST_RATE_V1") and request.party_id:
@@ -660,6 +668,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     update_data["correction_reason"] = reason
     if challan_refs is not None:
         update_data["challan_refs"] = challan_refs
+    update_data.update(await party_banks.bill_bank_fields(db, user["company_id"], request, before))
     if not before.get("source_challan_id"):
         await apply_receipt_change(user["company_id"], before, {**before, **update_data})
     await db.bills.update_one({"id": bill_id}, {"$set": update_data})
@@ -723,6 +732,23 @@ async def get_payment(payment_id: str, user: dict = Depends(require_permission("
         payment["cash_wallet_name"] = wallet["name"] if wallet else None
     return {"payment": payment}
 
+async def chosen_party_bank(user, request):
+    """The party account picked on the payment form, checked before anything is saved."""
+    if request.is_cash or not request.party_bank_account_id:
+        return None
+    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, party_banks.PARTY_FIELDS)
+    return party_banks.snapshot(party or {}, request.party_bank_account_id)
+
+
+async def keep_party_bank(user, result, party_bank):
+    """Salary, loan and advance payments are saved by their own workflow; the chosen account is added to that saved payment."""
+    payment = result.get("payment") or {}
+    if party_bank and payment.get("id"):
+        await db.payments.update_one({"id": payment["id"], "company_id": user["company_id"]}, {"$set": {"party_bank": party_bank}})
+        payment["party_bank"] = party_bank
+    return result
+
+
 @router.post("/payments")
 async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
     assert_site_access(user, request.site_id)
@@ -740,10 +766,12 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
                 bank_account_id=request.bank_account_id, is_cash=request.is_cash, remarks=request.remarks)
         except ValidationError:
             raise HTTPException(400, "Advance requires a valid date and positive amount with at most two decimal places") from None
-        return await create_advance(advance_request, user)
+        party_bank = await chosen_party_bank(user, request)
+        return await keep_party_bank(user, await create_advance(advance_request, user), party_bank)
     if request.source_loan_id or request.source_salary_slip_id:
         from linked_payments import create_linked_payment
-        return await create_linked_payment(request, user)
+        party_bank = await chosen_party_bank(user, request)
+        return await keep_party_bank(user, await create_linked_payment(request, user), party_bank)
     if request.payment_type in ("loan_repayment", "staff_salary"):
         raise HTTPException(409, "Select the linked loan or salary slip before saving this payment")
     # FIX E012: Validate payment amount > 0
@@ -782,6 +810,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
         raise HTTPException(409, "Linked loan/salary payments cannot also settle supplier invoices")
     payment["allocations"] = await resolve_allocations(user, payment, request.allocations, request.bill_references)
     payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
+    payment["party_bank"] = None if request.is_cash else party_banks.snapshot(party, request.party_bank_account_id)
     if await settles_liability(user["company_id"], request.party_type):
         payment["cost_basis"] = "liability_settlement"
     from factory_cash import prepare_cash, commit_cash
@@ -808,9 +837,12 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     guard_site_active(site)
     if before.get("source_module"):
         raise HTTPException(409, "Correct linked payments through their source workflow")
-    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, {"_id": 0, "party_type": 1})
+    party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, party_banks.PARTY_FIELDS)
     if not party or party.get("party_type") != request.party_type:
         raise HTTPException(400, "Payment supplier/type is invalid")
+    if "party_bank_account_id" in request.model_fields_set:
+        update_data["party_bank"] = None if request.is_cash else party_banks.snapshot(
+            party, request.party_bank_account_id, party_banks.same_party(before, request.party_id).get("party_bank"))
     if request.amount <= 0:
         raise HTTPException(400, "Payment amount must be positive")
     if not request.is_cash:

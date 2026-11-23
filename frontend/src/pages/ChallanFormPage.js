@@ -367,16 +367,7 @@ const ChallanFormPage = () => {
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Items</h2>
-            {showLines && <Button 
-              type="button" 
-              variant="outline" 
-              size="sm"
-              onClick={addLine}
-              data-testid="add-line-btn"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Item
-            </Button>}
+            {showLines && <span className="text-xs font-semibold text-slate-500" data-testid="line-count">{formData.line_items.length} item</span>}
           </div>
 
           {!isEdit && identity.loading && <p className="mb-3 flex items-center gap-2 text-xs text-slate-500" data-testid="challan-party-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Party ki categories check ho rahi hain...</p>}
@@ -492,6 +483,10 @@ const ChallanFormPage = () => {
               </div>
             ))}
           </div>
+          <Button type="button" variant="outline" onClick={addLine} data-testid="add-line-btn"
+            className="mt-4 h-11 w-full border-2 border-dashed border-teal-300 bg-teal-50/60 font-semibold text-teal-800 transition-colors hover:border-teal-500 hover:bg-teal-50">
+            <Plus className="w-4 h-4 mr-2" />Add Item
+          </Button>
 
           <div className="mt-6 pt-4 border-t border-slate-200">
             <h3 className="text-sm font-semibold text-slate-700 mb-3">Pricing Breakdown</h3>

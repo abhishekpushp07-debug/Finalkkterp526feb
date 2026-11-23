@@ -21,7 +21,7 @@ const ReceiptFormPage = () => {
   const photos = useFormPhotos();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
-  const [banks, setBanks] = useState([]);
+  const [banks, setBanks] = useState(null);
   const [formData, setFormData] = useState({
     receipt_date: new Date().toISOString().split('T')[0],
     site_id: '', ra_bill_no: '', gross_amount: '',
@@ -47,6 +47,8 @@ const ReceiptFormPage = () => {
     if (!formData.site_id) { toast.error('Please select a site'); return; }
     if (!(Number(formData.gross_amount) > 0)) { toast.error('Please enter gross amount'); return; }
     if (formData.net_amount < 0) { toast.error('Cuts are more than the gross amount'); return; }
+    if (needsBank && !formData.bank_account_id) { toast.error('Select the bank account in which this money came'); return; }
+    if (needsBank && !formData.cheque_no.trim()) { toast.error('Enter the cheque / transfer reference no.'); return; }
 
     setLoading(true);
     try {
@@ -55,11 +57,15 @@ const ReceiptFormPage = () => {
       await photos.saveTo('govt_receipts', response.data.receipt.id);
       navigate(`/receipts/${response.data.receipt.id}`);
     } catch (error) {
-      toast.error(typeof error.response?.data?.detail === 'string' ? error.response.data.detail : 'Check the amounts, receiving bank and bank reference.');
+      const detail = error.response?.data?.detail;
+      toast.error(typeof detail === 'string' ? detail : (Array.isArray(detail) && detail[0]?.msg ? String(detail[0].msg).replace(/^Value error, /, '') : 'Check the amounts, receiving bank and bank reference.'));
     } finally {
       setLoading(false);
     }
   };
+
+  const needsBank = formData.net_amount > 0;   // money that reached the bank needs the bank and its reference
+  const noBank = Array.isArray(banks) && !banks.some(b => (b.status || 'active') === 'active');
 
   return (
     <div className="min-w-0 min-h-screen" style={{ background: 'linear-gradient(160deg,#f0fdf4 0%,#d1fae5 50%,#f8fafc 100%)' }} data-testid="receipt-form-page">
@@ -82,7 +88,7 @@ const ReceiptFormPage = () => {
             </div>
             <div className="space-y-2">
               <Label>Site *</Label>
-              <Select value={formData.site_id} onValueChange={(v) => setFormData({ ...formData, site_id: v })}>
+              <Select value={formData.site_id} onValueChange={(v) => v && setFormData({ ...formData, site_id: v })}>
                 <SelectTrigger data-testid="receipt-site"><SelectValue placeholder="Select site" /></SelectTrigger>
                 <SelectContent>{sites.map(s => <SelectItem key={s.id} value={s.id}>{siteLabel(s)}</SelectItem>)}</SelectContent>
               </Select>
@@ -132,7 +138,7 @@ const ReceiptFormPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>Payment Mode</Label>
-              <Select value={formData.payment_mode} onValueChange={(v) => setFormData({ ...formData, payment_mode: v })}>
+              <Select value={formData.payment_mode} onValueChange={(v) => v && setFormData({ ...formData, payment_mode: v })}>
                 <SelectTrigger data-testid="receipt-mode"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cheque">Cheque</SelectItem>
@@ -141,18 +147,24 @@ const ReceiptFormPage = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Cheque/Ref No</Label>
+              <Label>Cheque/Ref No{needsBank ? ' *' : ''}</Label>
               <Input value={formData.cheque_no} onChange={(e) => setFormData({ ...formData, cheque_no: e.target.value })} placeholder="Reference number" className="input-glossy" data-testid="receipt-cheque" />
             </div>
             <div className="space-y-2">
-              <Label>Bank Account</Label>
+              <Label>Bank Account{needsBank ? ' *' : ''}</Label>
               <Select value={formData.bank_account_id || "none"} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v === "none" ? "" : v })}>
                 <SelectTrigger data-testid="receipt-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">-- None --</SelectItem>
-                  {banks.map(b => <SelectItem data-testid={`receipt-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {(b.account_no || b.account_number || '').slice(-4)}</SelectItem>)}
+                  {(banks || []).filter(b => (b.status || 'active') === 'active').map(b => <SelectItem data-testid={`receipt-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {(b.account_no || b.account_number || '').slice(-4)}</SelectItem>)}
                 </SelectContent>
               </Select>
+              {noBank && (
+                <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900" data-testid="receipt-no-bank-note">
+                  Company ka koi bank account abhi master me nahi hai, isliye receipt save nahi hogi. Pehle Settings → Banks me company ka bank account jodiye.{' '}
+                  <button type="button" onClick={() => navigate('/settings/banks')} className="font-bold underline" data-testid="receipt-open-banks">Banks kholiye</button>
+                </p>
+              )}
             </div>
           </div>
         </div>

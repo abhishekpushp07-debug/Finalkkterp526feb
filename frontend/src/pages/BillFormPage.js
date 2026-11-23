@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
-import { billAPI, partyTypeAPI } from '../services/api';
+import { billAPI, partyTypeAPI, bankAPI } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { BillLineIdentity } from '../components/ledger/BillLineIdentity';
 import { ScopedControl } from '../components/access/ScopedControl';
@@ -18,6 +18,7 @@ import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { SmartPartySelector } from '../components/SmartSelectors';
+import { PartyBankSelect } from '../components/parties/PartyBankAccounts';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert } from '../components/masters/ItemIdentity';
@@ -59,11 +60,15 @@ const BillFormPage = () => {
     withholding_amount: 0,
     gst_percent: 0,
     is_audit: false,
+    party_bank_account_id: '',
+    pay_from_bank_account_id: '',
     category_filter: '',
     challan_refs: [blankChallanRef()],
     line_items: [blankLine()]
   });
   const [warning, setWarning] = useState(null);
+  const [companyBanks, setCompanyBanks] = useState([]);
+  const [keptPartyBank, setKeptPartyBank] = useState(null);
   const fromChallan = Boolean(formData.source_challan_id); // made by Convert to bill: its numbers come from that challan
   const identity = usePartyIdentity(formData.party_id);
   const canAttach = hasPermission('masters.party.edit');
@@ -92,6 +97,7 @@ const BillFormPage = () => {
 
   useEffect(() => {
     partyTypeAPI.list().then(r => setBillPartyTypes(r.data?.party_types || [])).catch(() => {});
+    bankAPI.getBankAccounts().then(r => setCompanyBanks((r.data.bank_accounts || r.data.accounts || []).filter(b => (b.status || 'active') === 'active'))).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -103,6 +109,7 @@ const BillFormPage = () => {
     try {
       const res = await billAPI.getBill(id || adjustmentOf);
       const b = res.data.bill;
+      if (!adjustmentOf) setKeptPartyBank(b.party_bank || null);
       setFormData({
         bill_date: adjustmentOf ? new Date().toISOString().slice(0, 10) : b.bill_date ?? '',
         adjustment_of_bill_id: adjustmentOf || null,
@@ -127,6 +134,8 @@ const BillFormPage = () => {
         withholding_amount: adjustmentOf ? 0 : b.withholding_amount ?? 0,
         gst_percent: b.gst_percent ?? 0,
         is_audit: b.is_audit ?? (b.gst_percent > 0 || b.gst_amount > 0),
+        party_bank_account_id: b.party_bank?.id ?? '',
+        pay_from_bank_account_id: b.pay_from_bank_account_id ?? '',
         category_filter: '',
         line_items: (b.line_items && b.line_items.length > 0) ? b.line_items.map(l => ({
           item_id: l.item_id ?? '',
@@ -165,7 +174,7 @@ const BillFormPage = () => {
 
   const handleBillTypeChange = (type) => {
     const pt = getPartyTypeForBillType(type);
-    setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '', party_name: '' });
+    setFormData({ ...formData, bill_type: type, party_type: pt, party_id: '', party_name: '', party_bank_account_id: '' });
   };
 
   // Fetch WP stages when site changes — auto-select Unstaged as default
@@ -241,6 +250,8 @@ const BillFormPage = () => {
       const { category_filter, challan_refs, source_challan_id, ...head } = formData;
       const payload = { ...head, ...(fromChallan ? (sourceRefs ? { challan_refs: sourceRefs, confirm_challan_warnings: confirmWarnings } : {}) : { challan_refs: challans.refs, confirm_challan_warnings: confirmWarnings }), line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
       if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
+      payload.party_bank_account_id = formData.party_bank_account_id || null;
+      payload.pay_from_bank_account_id = formData.pay_from_bank_account_id || null;
       let entityId = id;
       if (isEdit) { await billAPI.updateBill(id, payload); toast.success('Bill updated!'); }
       else {
@@ -332,7 +343,7 @@ const BillFormPage = () => {
 
             <div className="space-y-2">
               <Label>Party Type *</Label>
-              <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '' })}>
+              <Select value={formData.party_type} onValueChange={(v) => setFormData({ ...formData, party_type: v, party_id: '', party_name: '', party_bank_account_id: '' })}>
                 <SelectTrigger data-testid="bill-party-type"><SelectValue placeholder="Select party type" /></SelectTrigger>
                 <SelectContent>
                   {billPartyTypes.map(pt => <SelectItem key={pt.code} value={pt.code}>{pt.label}</SelectItem>)}
@@ -347,7 +358,7 @@ const BillFormPage = () => {
               <SmartPartySelector
                 value={formData.party_id}
                 initialLabel={formData.party_name}
-                onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '' }))}
+                onChange={(id) => setFormData(prev => ({ ...prev, party_id: id || '', party_name: '', party_bank_account_id: '' }))}
                 onPartySelect={p => setFormData(prev => ({ ...prev, party_name: p?.name ?? '' }))}
                 partyType={formData.party_type}
                 placeholder={`Search ${formData.party_type.replace('_', ' ')}...`}
@@ -368,6 +379,23 @@ const BillFormPage = () => {
                 data-testid="bill-due-date" 
               />
             </div>
+
+            <PartyBankSelect partyId={formData.party_id} partyName={formData.party_name} value={formData.party_bank_account_id} kept={keptPartyBank} autoMain={!isEdit}
+              label="Party ka bank account (payment is account me jayega)" testId="bill-party-bank"
+              onChange={(accountId) => setFormData(prev => ({ ...prev, party_bank_account_id: accountId }))} />
+
+            {companyBanks.length > 0 && (
+              <div className="space-y-2" data-testid="bill-pay-from-field">
+                <Label>Company ka bank account (payment yahan se hoga) <span className="text-xs font-normal text-slate-400">(optional)</span></Label>
+                <Select value={formData.pay_from_bank_account_id || 'none'} onValueChange={(v) => v && setFormData(prev => ({ ...prev, pay_from_bank_account_id: v === 'none' ? '' : v }))}>
+                  <SelectTrigger data-testid="bill-pay-from"><SelectValue placeholder="Account chuniye" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none" data-testid="bill-pay-from-option-none">-- Koi nahi --</SelectItem>
+                    {companyBanks.map(b => <SelectItem key={b.id} value={b.id} data-testid={`bill-pay-from-option-${b.id}`}>{b.bank_name} - {(b.account_no || '').slice(-4)}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* Quick Note — full width, shows in bill list without clicking */}
             <div className="space-y-2 md:col-span-2">
@@ -394,9 +422,7 @@ const BillFormPage = () => {
         <div className="glass-card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-slate-800">Line Items</h2>
-            {showLines && <Button type="button" variant="outline" size="sm" onClick={addLine} data-testid="add-line-btn">
-              <Plus className="w-4 h-4 mr-2" />Add Item
-            </Button>}
+            {showLines && <span className="text-xs font-semibold text-slate-500" data-testid="line-count">{formData.line_items.length} item</span>}
           </div>
 
           {!existing && identity.loading && <p className="mb-3 flex items-center gap-2 text-xs text-slate-500" data-testid="bill-party-loading"><Loader2 className="h-3.5 w-3.5 animate-spin" />Party ki categories check ho rahi hain...</p>}
@@ -479,6 +505,10 @@ const BillFormPage = () => {
               </div>
             ))}
           </div>
+          <Button type="button" variant="outline" onClick={addLine} data-testid="add-line-btn"
+            className="mt-4 h-11 w-full border-2 border-dashed border-teal-300 bg-teal-50/60 font-semibold text-teal-800 transition-colors hover:border-teal-500 hover:bg-teal-50">
+            <Plus className="w-4 h-4 mr-2" />Add Item
+          </Button>
 
           <div className="mt-6 pt-4 border-t border-slate-200">
             <h3 className="text-sm font-semibold text-slate-700 mb-3">Pricing Breakdown</h3>

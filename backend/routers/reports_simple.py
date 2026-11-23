@@ -884,7 +884,7 @@ async def company_detailed_analysis(
         other_income_by_source["FD interest"] += e.get("amount", 0)
     total_other_income = round(sum(other_income_by_source.values()), 2)
 
-    target_sites_sorted = sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x["name"]))
+    target_sites_sorted = sorted(target_sites, key=lambda x: (1 if x.get("is_office") else 0, x.get("name") or ""))
 
     # ── Pre-compute Other Expense per site — same definition as "Other Expenses" sidebar module ─
     # Components (site-tagged): Daily Kharch + Salary (Salary Module) + Wallet/Roznamcha + P2 Commission
@@ -1018,7 +1018,7 @@ async def company_detailed_analysis(
         site_rows.append({
             "sl_no": idx + 1,
             "site_id": sid,
-            "site_name": site["name"],
+            "site_name": site.get("name") or "",
             "is_office": site.get("is_office", False),
             "total_bill_value":    s_bills,
             "non_supplier_cost":   s_payments,       # Data #2: independent payments + advances not yet adjusted
@@ -1139,7 +1139,7 @@ async def company_detailed_analysis(
 
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
     # ── Site name map (needed for all drilldowns below) ──────────────
-    site_name_map = {s["id"]: s["name"] for s in all_sites}
+    site_name_map = {s["id"]: s.get("name") or "" for s in all_sites}
 
     # ── Per-site receipt breakdown for drilldown ─────────────────────
     site_receipt_breakdown = {}
@@ -1272,7 +1272,7 @@ async def company_detailed_analysis(
     # NEW KPI #13 — Total P2 Commission (company-level, not site-specific)
     p2_site_bd = []
     for sid_key, v in p2_by_site.items():
-        sname = next((s["name"] for s in all_sites if s["id"] == sid_key), sid_key)
+        sname = next((s.get("name") or sid_key for s in all_sites if s["id"] == sid_key), sid_key)
         if v["total"]: p2_site_bd.append({"site": sname, "value": v["total"]})
     kpis.append({"no": n, "group": "Cost", "label": "Total P2 Commission", "value": total_p2_commission, "type": "currency", "drilldown_type": "cost_p2",
         "details": detail("Dated P2 commission postings in the period, minus cancellation contras",
@@ -1636,7 +1636,7 @@ async def company_detailed_analysis(
         kpis.append({"no": n, "group": "Expense", "label": "Special Expense (Budget, alag se)", "value": special["total"], "type": "currency", "drilldown_type": None,
             "details": detail("Sum of Special Expense entries in the period, head-wise", "Budget → Special Expense",
                 special_note + (" Site filter laga hai: Special Expense company level ka hai, isliye yahan 0 hai." if site_ids else ""), [],
-                [{"title": "Special Expense head-wise", "rows": [{"label": h["name"], "value": h["amount"]} for h in special["heads"]]
+                [{"title": "Special Expense head-wise", "rows": [{"label": h.get("name") or "Special Expense", "value": h["amount"]} for h in special["heads"]]
                     + [{"label": "= SPECIAL EXPENSE", "value": special["total"]}]}])}); n += 1
         kpis.append({"no": n, "group": "Expense", "label": "Total Expense with Special Expense", "value": total_with_special, "type": "currency", "drilldown_type": None,
             "details": detail("Total Expense + Special Expense", "Aggregate All Expense + Budget → Special Expense",

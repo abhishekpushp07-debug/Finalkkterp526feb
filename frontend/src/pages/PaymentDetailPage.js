@@ -15,6 +15,7 @@ import { SupplierSettlementPanel } from '../components/SupplierSettlementPanel';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { CashWalletCard } from '../components/wallet/CashWalletCard';
+import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { CancelPaymentDialog } from '../components/wallet/CancelPaymentDialog';
 import { PaymentCancelState } from '../components/wallet/PaymentCancelState';
 import { Undo2 } from 'lucide-react';
@@ -168,6 +169,7 @@ const PaymentDetailPage = () => {
             )}
           </div>
         )}
+        <PartyBankCard bank={payment.party_bank} title="Party ka account (paisa yahan gaya)" testId="payment-party-bank" />
       </div>
 
       {/* Bill Reference */}

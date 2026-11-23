@@ -1,0 +1,4 @@
+[
+  {"match": ["components/parties/PartyBankAccounts.jsx|PartyBankSelect|Button|", "onClick={save}"], "decision": {"permission": "masters.party.edit"}},
+  {"match": ["components/parties/PartyBankAccounts.jsx|PartyBankSelect|Button|", "blankPartyBank(partyName)"], "decision": {"permission": "masters.party.edit"}}
+]

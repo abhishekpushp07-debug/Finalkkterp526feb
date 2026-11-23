@@ -7,6 +7,7 @@ import {
   Plus, Loader2, FileText, Eye, Filter, Search,
   ChevronLeft, ChevronRight, DollarSign, TrendingDown, TrendingUp, Clock, Download
 } from 'lucide-react';
+import { ExportButtons, exportSummaryDetail } from '../components/reports/rangeExportKit';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -60,6 +61,26 @@ const P2DashboardPage = () => {
   );
 
   const tiles = data?.tiles || {};
+  const shownSuppliers = (supplierData?.suppliers || []).filter(s => !search || s.supplier_name?.toLowerCase().includes(search.toLowerCase()));
+
+  // The file carries exactly what this page shows: the six tiles, Supplier Summary and the Deals list (same filters and search).
+  const exportFile = format => exportSummaryDetail(format, {
+    filename: `p2_commission_deals_${filters.date_from || 'start'}_to_${filters.date_to || 'today'}`, title: 'P2 - Commission Deals',
+    period: `${filters.date_from ? formatDate(filters.date_from) : 'Shuru se'} to ${filters.date_to ? formatDate(filters.date_to) : 'aaj tak'}${search ? ` · Search: ${search}` : ''}`,
+    summary: {
+      totals: [['Deals', tiles.total_deals || 0], ['Bill Amount', tiles.total_bill_amount || 0], ['Commission', tiles.total_commission || 0],
+        ['Net Receivable', tiles.net_receivable || 0], ['Received', tiles.received || 0], ['Pending', tiles.pending || 0]],
+      head: ['Supplier', 'Pending', 'Deals', 'Bill Amount', 'Commission', 'Received', 'Last Deal'],
+      rows: shownSuppliers.map(s => [s.supplier_name, s.total_pending || 0, `${s.total_deals} (${s.open_deals} open${s.cancelled_deals ? `, ${s.cancelled_deals} cancelled` : ''})`,
+        s.total_bill_amount || 0, s.total_commission || 0, s.total_received || 0, formatDate(s.last_deal_date)]),
+    },
+    detail: {
+      head: ['Deal #', 'Pending', 'Date', 'Party', 'Bill Amt', 'Commission', 'Received', 'Status'],
+      rows: [...filteredDeals.map(d => [d.deal_no, d.pending || 0, formatDate(d.deal_date), d.party, d.bill_amount || 0, d.commission || 0, d.received || 0, d.status]),
+        [`${filteredDeals.length} deals`, filteredDeals.reduce((s, d) => s + (d.pending || 0), 0), '', 'Total Pending', '', '', '', '']],
+      bold: new Set([filteredDeals.length]),
+    },
+  }).catch(() => toast.error('Export nahi bana. Dobara koshish kijiye.'));
 
   return (
     <div className="min-h-screen w-full min-w-0 max-w-full p-4 sm:p-6 space-y-5" style={{ background: 'linear-gradient(160deg,#fff1f2 0%,#fce7f3 50%,#f8fafc 100%)' }} data-testid="p2-dashboard-page">
@@ -73,9 +94,12 @@ const P2DashboardPage = () => {
             <p className="text-sm text-slate-500">Commercial amounts, withheld commission &amp; collections</p>
           </div>
         </div>
-        <Button onClick={() => navigate('/p2/new')} className="bg-rose-600 hover:bg-rose-700" data-testid="new-deal-btn">
-          <Plus className="w-4 h-4 mr-2" />New Deal
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <ExportButtons testId="p2-export" onExport={exportFile} disabled={loading || !data} />
+          <Button onClick={() => navigate('/p2/new')} className="bg-rose-600 hover:bg-rose-700" data-testid="new-deal-btn">
+            <Plus className="w-4 h-4 mr-2" />New Deal
+          </Button>
+        </div>
       </div>
 
       {/* Tiles */}
@@ -155,7 +179,7 @@ const P2DashboardPage = () => {
             { key: 'total_received', label: 'Received', priority: 3, align: 'right', render: s => <span className="text-emerald-700">{formatCurrency(s.total_received)}</span> },
             { key: 'last_deal_date', label: 'Last Deal', priority: 3, render: s => <span className="text-slate-500 text-xs">{formatDate(s.last_deal_date)}</span> },
           ]}
-          data={(supplierData.suppliers || []).filter(s => !search || s.supplier_name?.toLowerCase().includes(search.toLowerCase()))}
+          data={shownSuppliers}
           testIdPrefix="p2-suppliers"
           emptyMessage="No supplier data"
           onRowClick={s => { setFilters(f => ({ ...f, party_id: s.supplier_id })); setViewMode('deals'); load(); }}
