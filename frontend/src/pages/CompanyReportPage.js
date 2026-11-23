@@ -12,7 +12,8 @@ import { ArrowLeft, BarChart3, Loader2, FileSpreadsheet, FileText, Building2,
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { SalaryBasisBridge } from '../components/reports/SalaryBasisBridge';
-import { currentStatusCSV } from '../services/currentStatusExport';
+import { PrintSheet } from '../components/print/PrintSheet';
+import { exportScreenExcel, money } from '../utils/screenExcel';
 import { ScopedControl } from '../components/access/ScopedControl';
 import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
@@ -132,6 +133,7 @@ const SITE_PALETTE = [
 const FloatCard = ({ children, bg, accent, shadow, className = '', style = {}, onClick }) => (
   <div
     className={className}
+    data-print-keep=""
     onClick={onClick}
     style={{
       position: 'relative',
@@ -1757,6 +1759,7 @@ const CompanyReportPage = () => {
   const [showSupplierAgg, setShowSupplierAgg] = useState(false);
   const [partBDrill, setPartBDrill] = useState(null);
   const [ruleBusy, setRuleBusy] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [showPartyAgg, setShowPartyAgg] = useState(false);
   const [showConcurrentSup, setShowConcurrentSup] = useState(false);
   const [showConcurrentParty, setShowConcurrentParty] = useState(false);
@@ -1887,130 +1890,36 @@ const CompanyReportPage = () => {
     finally { setRuleBusy(false); }
   };
 
-  const exportCSV = () => {
+  // Excel: one row per card in the screen's order (Grand Total, then every site), columns in the card's own line order.
+  const exportExcel = async () => {
     if (!data) return;
-    const csv = currentStatusCSV(data);
-    const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download=`Current_Status_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
-    toast.success('Exported');
+    const t = data.grand_totals || {};
+    const sitesShown = data.site_table || [];
+    const withSalary = t.calculation_basis === 'earned_source_cost_v162' || t.salary_earned !== undefined;
+    const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Non-supplier payments', r => r.non_supplier_cost],
+      ['Other cost', (r, grand) => (grand ? r.company_other_cost || r.other_cost : r.other_cost)], ['PC', r => r.pc_cost], ['Total expense excl suppl', r => r.total_cost],
+      ['Total Expense', r => r.total_expense], ['Transfer Net', (r, grand) => (grand ? null : r.transfer_net_effect)], ['Gross Received', r => r.gross_received],
+      ['Income from Source', r => r.income_from_source], ['Cheque Received', r => r.cheque_received], ['Retention Money', r => r.retention_money],
+      ['Retention Outstanding', r => r.retention_outstanding], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
+      ['BG Amount', (r, grand) => (grand ? r.bg_amount : null)], ['Interest Accrued', (r, grand) => (grand ? r.total_interest_accrued : null)],
+      ['Supplier payment (sirf jaankari)', r => r.supplier_payment], ['Advance to Supplier (sirf jaankari)', r => r.advance_to_supplier],
+      ...(withSalary ? [['Salary earned', r => r.salary_earned], ['Salary paid', r => r.salary_paid], ['Salary basis difference', r => r.salary_basis_difference],
+        ['Status · cash-salary comparison', r => r.cash_salary_status_value]] : [])];
+    const card = (no, name, row, grand) => [no, name, ...lines.map(([, pick]) => { const value = pick(row, grand); return value === null ? '' : money(value); })];
+    try {
+      await exportScreenExcel(`Current_Status_${data.period?.from || 'all'}_to_${data.period?.to || 'today'}`, [{ name: 'Current Status', rows: [
+        ['Current Status', companyName], ['Period', `${data.period?.from || 'All dates'} to ${data.period?.to || 'today'}`], [],
+        ['Recognised Income', money((t.effective_revenue || 0) + (t.income_from_source || 0))], ['Total Expense', money(t.total_expense)],
+        ['Current Status', money(t.status_value)], ['Active Sites', sitesShown.length], [],
+        ['#', 'Card', ...lines.map(([label]) => label)],
+        card('', `Grand Total · ${sitesShown.length} sites`, t, true),
+        ...sitesShown.map((s, i) => card(s.sl_no || i + 1, `${s.site_name}${s.is_office ? ' (Office)' : ''}${s.site_status === 'inactive' ? ' (Inactive)' : ''}`, s, false)),
+      ] }]);
+      toast.success('Excel download ho gayi');
+    } catch { toast.error('Excel nahi bani. Dobara dabaiye.'); }
   };
 
-  const exportPDF = () => {
-    if (!data) return;
-    const fmt = v => '₹' + Math.abs(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (v < 0 ? ' (-)' : '');
-    const g2 = data.grand_totals || {};
-    const gtn2 = g2.transfer_net_effect || 0;
-    const gtc2 = (g2.non_supplier_cost||0) + (g2.other_cost||0);
-    const gInc2 = (g2.effective_revenue||0) + (g2.income_from_source||0) + (gtn2>0?gtn2:0);
-    const gExp2 = (g2.total_expense||0) + (gtn2<0?Math.abs(gtn2):0);
-    const gSt2 = g2.status_value ?? 0;
-
-    const KPI_COLORS = ['#f0fdf4','#eff6ff','#f5f3ff','#fffbeb','#f0fdfa','#fff1f2','#fdf4ff','#f0f9ff'];
-    const KPI_ACCENTS = ['#16a34a','#2563eb','#7c3aed','#d97706','#0d9488','#e11d48','#a21caf','#0284c7'];
-    const SITE_COLORS = ['#eff6ff','#fdf4ff','#fff7ed','#f0fdfa','#fff1f2','#fefce8'];
-    const SITE_BORDERS = ['#93c5fd','#d8b4fe','#fdba74','#6ee7b7','#fda4af','#fde047'];
-
-    let kpiHtml = (data.kpis || []).map((k, i) => {
-      const bg = KPI_COLORS[i % KPI_COLORS.length];
-      const ac = KPI_ACCENTS[i % KPI_ACCENTS.length];
-      const v = k.type==='currency' ? fmt(k.value) : k.type==='percent' ? k.value+'%' : String(k.value);
-      const valColor = (k.type==='currency' && k.value < 0) ? '#dc2626' : ac;
-      return `<div style="background:${bg};border:1px solid ${ac}30;border-radius:12px;padding:12px;border-bottom:3px solid ${ac}40;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
-          <p style="font-size:9px;color:#64748b;font-weight:600;margin:0;line-height:1.4;flex:1">${k.label}</p>
-          <span style="background:${ac};color:#fff;font-size:8px;font-weight:900;padding:2px 5px;border-radius:5px;min-width:18px;text-align:center">${k.no}</span>
-        </div>
-        <p style="font-size:15px;font-weight:900;color:${valColor};margin:0">${v}</p>
-      </div>`;
-    }).join('');
-
-    let siteHtml = (data.site_table || []).map((s, i) => {
-      const tn = s.transfer_net_effect || 0;
-      const tc = s.total_cost ?? ((s.non_supplier_cost||0)+(s.other_cost||0)+(s.pc_cost||0));
-      const inc = (s.effective_revenue||0)+(s.income_from_source||0)+(tn>0?tn:0);
-      const exp = (s.total_expense||0)+(tn<0?Math.abs(tn):0);
-      const st = s.status_value ?? 0;
-      const bg = SITE_COLORS[i % SITE_COLORS.length];
-      const bd = SITE_BORDERS[i % SITE_BORDERS.length];
-      const rows = [
-        ['Bill Value','#7c3aed',s.total_bill_value],['Non-supplier payments','#0891b2',s.non_supplier_cost],
-        ['Other cost','#d97706',s.other_cost],['PC','#57534e',s.pc_cost],
-        ['Total expense excl suppl','#475569',tc],['Transfer Net',tn>0?'#059669':tn<0?'#dc2626':'#94a3b8',tn],['Gross Received','#059669',s.gross_received],
-        ['Income/Source','#16a34a',s.income_from_source],['Cheque Recv','#0284c7',s.cheque_received],
-        ['Retention','#f59e0b',s.retention_money],
-        ['Recognised Income','#059669',(s.effective_revenue||0)+(s.income_from_source||0)],
-        ['Total Expense','#dc2626',s.total_expense],
-        ['Salary Earned','#059669',s.salary_earned],['Salary Paid','#0284c7',s.salary_paid],
-        ['Status · Cash Salary','#64748b',s.cash_salary_status_value],
-        ['Supplier payment (sirf jaankari)','#64748b',s.supplier_payment],['Advance to Supplier (sirf jaankari)','#64748b',s.advance_to_supplier],
-      ];
-      return `<div style="background:${bg};border:1.5px solid ${bd};border-radius:14px;padding:16px;border-bottom:3px solid ${bd};border-left:4px solid ${bd};">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="background:${bd};color:#fff;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">${s.sl_no||i+1}</div>
-            <strong style="font-size:14px;color:#0f172a">${s.site_name}</strong>
-          </div>
-          <div style="background:${st>=0?'#f0fdf4':'#fff1f2'};border:1px solid ${st>=0?'#bbf7d0':'#fecdd3'};padding:5px 12px;border-radius:8px;font-weight:900;font-size:13px;color:${st>=0?'#059669':'#dc2626'}">${fmt(st)}</div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;">
-          ${rows.map((r,j) => `<div style="${j<6?'padding-bottom:7px;border-bottom:1px solid rgba(0,0,0,0.06)':''}"><p style="font-size:8px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;margin:0 0 2px">${r[0]}</p><p style="font-size:11px;font-weight:800;color:${r[1]};margin:0">${fmt(r[2])}</p></div>`).join('')}
-        </div>
-      </div>`;
-    }).join('');
-
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Current Status — ${companyName}</title>
-    <style>
-      *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      body{font-family:-apple-system,BlinkMacSystemFont,'Inter',Arial,sans-serif;margin:0;padding:0;background:linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%);min-height:100vh}
-      .wrap{max-width:800px;margin:0 auto;padding:24px}
-      .header{background:#fff;border-radius:16px;padding:20px;margin-bottom:24px;border:1px solid #e2e8f0;border-bottom:3px solid #e2e8f0}
-      .print-btn{background:#0d9488;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-bottom:16px}
-      .print-btn:hover{background:#0f766e}
-      @media print{.print-btn{display:none}body{background:#f8fafc}}
-      h1{font-size:22px;font-weight:900;color:#0f172a;margin:0}
-      .meta{font-size:10px;color:#94a3b8;margin-top:4px}
-      .summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #f1f5f9}
-      .sum-box{padding:10px 12px;border-radius:10px}
-      .sum-label{font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 3px}
-      .sum-val{font-size:16px;font-weight:900;margin:0}
-      .section-title{font-size:11px;font-weight:800;color:#94a3b8;letter-spacing:0.12em;text-transform:uppercase;margin:24px 0 14px}
-      .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-      .site-list{display:flex;flex-direction:column;gap:14px}
-    </style></head>
-    <body><div class="wrap">
-      <button class="print-btn" onclick="window.print()">🖨️ Save as PDF</button>
-      <div class="header">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-          <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#14b8a6,#0891b2);display:flex;align-items:center;justify-content:center">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-          </div>
-          <div>
-            <p style="font-size:10px;color:#0d9488;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;margin:0 0 2px">${companyName}</p>
-            <h1>Current Status</h1>
-            <p class="meta">Earned-source cost · Full selected active-site result · ${data.period?.from} → ${data.period?.to}</p>
-          </div>
-        </div>
-        <div class="summary">
-          <div class="sum-box" data-testid="print-recognised-income" style="background:rgba(5,150,105,0.06);border:1px solid rgba(5,150,105,0.15)"><p class="sum-label">Recognised Income</p><p class="sum-val" style="color:#059669">${fmt((g2.effective_revenue||0)+(g2.income_from_source||0))}</p></div>
-          <div class="sum-box" data-testid="print-total-expense" style="background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.15)"><p class="sum-label">Total Expense</p><p class="sum-val" style="color:#dc2626">${fmt(g2.total_expense||0)}</p></div>
-          <div class="sum-box" style="background:rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.06);border:1px solid rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.15)"><p class="sum-label">Net Status</p><p class="sum-val" style="color:${gSt2>=0?'#059669':'#dc2626'}">${fmt(gSt2)}</p></div>
-          <div class="sum-box" style="background:rgba(2,132,199,0.06);border:1px solid rgba(2,132,199,0.15)"><p class="sum-label">Active Sites</p><p class="sum-val" style="color:#0284c7">${data.site_table?.length||0}</p></div>
-        </div>
-        <p class="meta" data-testid="print-status-equation">Current Status = recognised income + transfer net ${fmt(gtn2)} − total expense. Salary earned ${fmt(g2.salary_earned)}; salary paid ${fmt(g2.salary_paid)}; cash-salary comparison ${fmt(g2.cash_salary_status_value)}.</p>
-      </div>
-      ${(data.kpis || []).length > 0 ? `<p class="section-title">Part A · 40-Point Analysis</p>
-      <div class="kpi-grid">${kpiHtml}</div>` : ''}
-      <p class="section-title">Part B · Site Summary</p>
-      <div class="site-list">${siteHtml}</div>
-      <p style="text-align:center;font-size:9px;color:#cbd5e1;text-transform:uppercase;letter-spacing:0.15em;margin-top:24px">${companyName} · ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · Site Pe</p>
-    </div></body></html>`;
-
-    const pw = window.open('', '_blank');
-    if (!pw) { toast.error('Pop-up blocked — allow pop-ups and try again'); return; }
-    pw.document.write(html);
-    pw.document.close();
-    toast.success('PDF report opened in new tab');
-  };
+  const exportPDF = () => { if (data) setPrinting(true); };
 
   // ── SKELETON UI: Show instantly while data loads ──
   if (loading) {
@@ -2133,6 +2042,264 @@ const CompanyReportPage = () => {
     </div>
   );
 
+  // The same blocks are drawn on the screen and on the print page, so the PDF can never show a different card or number.
+  const headerCard = (
+        <FloatCard
+          bg="linear-gradient(145deg,#ffffff,#f8fafc)"
+          accent="#0d9488"
+          shadow="20,184,166"
+        >
+          <div style={{ padding: '20px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 20 }}>
+              {/* Left: back + icon + title */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <button
+                  onClick={() => navigate('/dashboard')}
+                  style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', color: '#64748b', cursor: 'pointer' }}
+                >
+                  <ArrowLeft style={{ width: 15, height: 15 }} />
+                </button>
+
+                <div style={{
+                  width: 44, height: 44, borderRadius: 12, flexShrink: 0,
+                  background: 'linear-gradient(135deg,#14b8a6,#0891b2)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  boxShadow: '0 4px 14px rgba(20,184,166,0.35), 0 1px 0 rgba(255,255,255,0.6) inset',
+                }}>
+                  <BarChart3 style={{ width: 20, height: 20, color: '#fff' }} />
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 2 }}>
+                    <Building2 style={{ width: 11, height: 11, color: '#0d9488' }} />
+                    <span style={{ fontSize: 10, fontWeight: 700, color: '#0d9488', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{companyName}</span>
+                  </div>
+                  <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>Current Status</h1>
+                  <p style={{ fontSize: 10, color: '#94a3b8', marginTop: 3 }}>Site Summary · Drilldown</p>
+                </div>
+              </div>
+
+              {/* Right: period + export */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div style={{ textAlign: 'right', marginRight: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#94a3b8', fontSize: 9, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+                    <Calendar style={{ width: 10, height: 10 }} />Period
+                  </div>
+                  <p style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>{data.period?.from} → {data.period?.to}</p>
+                </div>
+
+                {[{ lbl: 'Excel', icon: <FileSpreadsheet style={{ width: 13, height: 13 }} />, fn: exportExcel, clr: '5,150,105',   txt: '#059669' },
+                  { lbl: 'PDF',   icon: <FileText       style={{ width: 13, height: 13 }} />, fn: exportPDF, clr: '124,58,237',  txt: '#7c3aed' }].map(btn => (
+                  <ScopedControl as="button" type="button" policy={{ action: 'export', resource: 'reports.dashboard' }} key={btn.lbl} onClick={btn.fn} data-testid={`company-export-${btn.lbl.toLowerCase()}`} style={{
+                    display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px',
+                    fontSize: 11, fontWeight: 700, color: btn.txt, borderRadius: 10, cursor: 'pointer',
+                    background: `rgba(${btn.clr},0.08)`,
+                    border: `1px solid rgba(${btn.clr},0.25)`,
+                    boxShadow: `0 2px 8px rgba(${btn.clr},0.12), 0 1px 0 rgba(255,255,255,0.8) inset`,
+                  }}>{btn.icon}{btn.lbl}</ScopedControl>
+                ))}
+              </div>
+            </div>
+
+            {/* Summary row */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, paddingTop: 16, borderTop: '1px solid #f1f5f9' }}>
+              {[
+                { label: 'Recognised Income', value: formatCurrency((g.effective_revenue||0)+(g.income_from_source||0)), color: '#059669', shadow: '5,150,105',
+                  sub: g.total_other_income > 0 ? `incl. ₹${Math.round((g.total_other_income||0)/100000*10)/10}L other income` : null },
+                { label: 'Total Expense', value: formatCurrency(g.total_expense ?? 0), color: '#dc2626', shadow: '220,38,38',
+                  sub: `Bills + Pmts + Other` },
+                { label: 'Current Status', value: formatCurrency(gStatus), color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38',
+                  sub: 'Recognised income + transfer net − expense' },
+                { label: 'Active Sites', value: String(totalSites), color: '#0284c7', shadow: '2,132,199', sub: null },
+              ].map((item, i) => (
+                <div key={i} style={{
+                  padding: '12px 14px', borderRadius: 12,
+                  background: `rgba(${item.shadow},0.05)`,
+                  border: `1px solid rgba(${item.shadow},0.12)`,
+                  boxShadow: `0 2px 8px rgba(${item.shadow},0.08), 0 1px 0 rgba(255,255,255,0.9) inset`,
+                }}>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{item.label}</p>
+                  <p style={{ fontSize: 17, fontWeight: 900, color: item.color, letterSpacing: '-0.02em' }}>{item.value}</p>
+                  {item.sub && <p style={{ fontSize: 8, color: '#94a3b8', margin: '3px 0 0', fontStyle: 'italic' }}>{item.sub}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </FloatCard>
+  );
+  const g2 = data.grand_totals || {};
+  const gSt2 = g2.status_value ?? 0;
+  const siteSummaryCards = (showSiteSummary || printing) && (
+      <>
+                  {/* Grand Total Card */}
+                  <FloatCard
+                    bg="linear-gradient(145deg,#ffffff,#f0fdfa)"
+                    accent="#0d9488"
+                    shadow="20,184,166"
+                  >
+                    <div style={{ padding: '20px' }}>
+                      <div style={{ position: 'absolute', left: 0, top: 20, bottom: 20, width: 4, borderRadius: '0 4px 4px 0', background: 'linear-gradient(180deg,#14b8a6,#0891b2)' }} />
+                      
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18, paddingLeft: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <div style={{
+                            width: 42, height: 42, borderRadius: 11, flexShrink: 0,
+                            background: 'linear-gradient(135deg,#14b8a6,#0891b2)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            boxShadow: '0 4px 14px rgba(20,184,166,0.35)',
+                          }}>
+                            <BarChart3 style={{ width: 19, height: 19, color: '#fff' }} />
+                          </div>
+                          <div>
+                            <p style={{ fontSize: 15, fontWeight: 900, color: '#0f172a' }}>{companyName}</p>
+                            <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Grand Total · {data.site_table.length} sites · {data.period?.from}–{data.period?.to}</p>
+                          </div>
+                        </div>
+
+                        <div style={{ textAlign: 'right' }}>
+                          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>Net Status</p>
+                          <div style={{
+                            display: 'inline-block', padding: '7px 14px', borderRadius: 10,
+                            background: gSt2>=0 ? '#f0fdf4' : '#fff1f2',
+                            border: `1px solid ${gSt2>=0 ? '#bbf7d0' : '#fecdd3'}`,
+                            boxShadow: `0 2px 8px rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.12)`,
+                            fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap',
+                            color: gSt2>=0 ? '#059669' : '#dc2626',
+                          }} data-testid="company-grand-net-status">{formatCurrency(gSt2)}</div>
+                          {data.applied_sites?.length
+                            ? <p data-testid="site-trace-grand-filter-note" style={{ fontSize: 11, fontWeight: 600, color: '#475569', marginTop: 6 }}>Trace: open a site card below</p>
+                            : <TraceButton testId="site-trace-btn-grand" onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })} />}
+                        </div>
+                      </div>
+
+                      <div style={{ paddingLeft: 10 }}>
+                        <MetricGrid testId="company-grand"
+                          onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
+                          rows={[
+                            { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
+                            { l:'Non-supplier payments',  v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
+                            { l:'Other cost',             v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
+                            { l:'PC',                     v:g2.pc_cost||0,                                              c:'#57534e', field:'pc_cost', lock:!canSeePc },
+                            { l:'Total expense excl suppl', v:g2.total_cost||0,                                         c:'#475569', field:'total_cost', sum:true },
+                            { l:'Total Expense',          v:g2.total_expense||0,                                        c:'#dc2626', field:'total_expense' },
+                            { l:'Gross Received',         v:g2.gross_received,                                          c:'#059669', field:'gross_received' },
+                            { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
+                            { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
+                            { l:'Retention Money',        v:g2.retention_money,                                         c:'#94a3b8', field:'retention_money' },
+                            { l:'Retention Outstanding',  v:g2.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:g2.retention_outstanding_coverage },
+                            { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
+                            { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
+                            { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued' },
+                            { l:'Supplier payment',       v:g2.supplier_payment||0,                                     c:'#64748b', field:'supplier_payment', info:true },
+                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#64748b', field:'advance_to_supplier', info:true },
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </FloatCard>
+
+                  <SalaryBasisBridge totals={g2} testId="company-salary-basis" />
+                  {/* Individual site cards */}
+                  <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {data.site_table.map((s, i) => {
+                      const tn  = s.transfer_net_effect || 0;
+                      const tc  = s.total_cost    || 0;
+                      const totalExpAll = s.total_expense || 0;
+                      const st  = s.status_value !== undefined ? s.status_value : 0;
+                      const pal = SITE_PALETTE[i % SITE_PALETTE.length];
+
+                      return (
+                        <React.Fragment key={s.site_id}>
+                        {s.site_status === 'inactive' && data.site_table[i - 1]?.site_status !== 'inactive' && <InactiveSegmentHeading totals={g2} />}
+                        <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
+                          <div style={{ padding: '18px' }}>
+                            <div style={{ position: 'absolute', left: 0, top: 16, bottom: 16, width: 4, borderRadius: '0 4px 4px 0', background: pal.accent }} />
+
+                            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14, paddingLeft: 10 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                <div style={{
+                                  width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+                                  background: pal.accent,
+                                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                  fontSize: 13, fontWeight: 900, color: '#fff',
+                                  boxShadow: `0 4px 12px rgba(${pal.shadow},0.35)`,
+                                }}>{s.sl_no || i+1}</div>
+                                <div>
+                                  <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a' }}>{s.site_name}<InactiveChip status={s.site_status} /></p>
+                                  {s.is_office && (
+                                    <span style={{ fontSize: 9, padding: '2px 7px', borderRadius: 5, background: `rgba(${pal.shadow},0.12)`, color: pal.accent, fontWeight: 700 }}>Office</span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div style={{ textAlign: 'right' }}>
+                                <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 5 }}>Status</p>
+                                <div style={{
+                                  display: 'inline-block', padding: '6px 12px', borderRadius: 9,
+                                  background: st>=0 ? '#f0fdf4' : '#fff1f2',
+                                  border: `1px solid ${st>=0 ? '#bbf7d0' : '#fecdd3'}`,
+                                  fontSize: 13, fontWeight: 900,
+                                  color: st>=0 ? '#059669' : '#dc2626',
+                                }}>{formatCurrency(st)}</div>
+                                <TraceButton testId={`site-trace-btn-${s.site_id}`} onClick={() => setTrace({ siteId: s.site_id, siteName: s.site_name })} />
+                              </div>
+                            </div>
+
+                            <SalaryBasisBridge totals={s} testId={`site-salary-basis-${s.site_id}`} />
+                            <div style={{ paddingLeft: 10 }}>
+                              <MetricGrid testId={`company-site-${s.site_id}`}
+                                onDrill={(field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name })}
+                                rows={[
+                                  { l:'Bill Value',         v:s.total_bill_value,     c:'#7c3aed', field:'bill_value' },
+                                  { l:'Non-supplier payments', v:s.non_supplier_cost, c:'#0891b2', field:'non_supplier_cost' },
+                                  { l:'Other cost',         v:s.other_cost,           c:'#d97706', field:'other_cost' },
+                                  { l:'PC',                 v:s.pc_cost||0,           c:'#57534e', field:'pc_cost', lock:!canSeePc },
+                                  { l:'Total expense excl suppl', v:tc,               c:'#475569', field:'total_cost', sum:true },
+                                  { l:'Total Expense',      v:totalExpAll,            c:'#dc2626', field:'total_expense' },
+                                  { l:'Transfer Net',       v:tn,                     c:tn>=0?'#059669':'#dc2626', field:'transfer_net' },
+                                  { l:'Gross Received',     v:s.gross_received,       c:'#059669', field:'gross_received' },
+                                  { l:'Income from Source', v:s.income_from_source,   c:'#16a34a', field:'income_from_source' },
+                                  { l:'Cheque Received',    v:s.cheque_received,      c:'#0284c7', field:'cheque_received' },
+                                  { l:'Retention Money',    v:s.retention_money,      c:'#94a3b8', field:'retention_money' },
+                                  { l:'Retention Outstanding', v:s.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:s.retention_outstanding_coverage },
+                                  { l:'Supplier payment',   v:s.supplier_payment||0,   c:'#64748b', field:'supplier_payment', info:true },
+                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#64748b', field:'advance_to_supplier', info:true },
+                                ]}
+                              />
+                            </div>
+                          </div>
+                        </FloatCard>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+
+                  {/* Formula Card */}
+                  <FloatCard
+                    bg="linear-gradient(145deg,#f8fafc,#f1f5f9)"
+                    accent="#64748b"
+                    shadow="100,116,139"
+                    style={{ marginTop: 16 }}
+                  >
+                    <div style={{ padding: '16px' }}>
+                      <p style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
+                        <Shield style={{ width: 12, height: 12 }} />Status Formula
+                      </p>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                        <div style={{ padding: 10, borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+                          <p style={{ fontSize: 9, fontWeight: 700, color: '#059669', marginBottom: 4 }}>Transfer Net GREEN</p>
+                          <p data-testid="status-positive-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#16a34a', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income + Transfer Net − Total Expense</p>
+                        </div>
+                        <div style={{ padding: 10, borderRadius: 10, background: '#fff1f2', border: '1px solid #fecdd3' }}>
+                          <p style={{ fontSize: 9, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>Transfer Net RED</p>
+                          <p data-testid="status-negative-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income − Total Expense − |Transfer Net|</p>
+                        </div>
+                      </div>
+                    </div>
+                  </FloatCard>
+      </>
+  );
+
   return (
     // Light neutral page background so light cards contrast and float
     <div
@@ -2189,88 +2356,7 @@ const CompanyReportPage = () => {
         )}
 
         {/* ═══ HEADER ══════════════════════════════════════════════════ */}
-        <FloatCard
-          bg="linear-gradient(145deg,#ffffff,#f8fafc)"
-          accent="#0d9488"
-          shadow="20,184,166"
-        >
-          <div style={{ padding: '20px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 20 }}>
-              {/* Left: back + icon + title */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <button
-                  onClick={() => navigate('/dashboard')}
-                  style={{ padding: 8, borderRadius: 10, background: '#f1f5f9', border: '1px solid #e2e8f0', color: '#64748b', cursor: 'pointer' }}
-                >
-                  <ArrowLeft style={{ width: 15, height: 15 }} />
-                </button>
-
-                <div style={{
-                  width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                  background: 'linear-gradient(135deg,#14b8a6,#0891b2)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(20,184,166,0.35), 0 1px 0 rgba(255,255,255,0.6) inset',
-                }}>
-                  <BarChart3 style={{ width: 20, height: 20, color: '#fff' }} />
-                </div>
-
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 2 }}>
-                    <Building2 style={{ width: 11, height: 11, color: '#0d9488' }} />
-                    <span style={{ fontSize: 10, fontWeight: 700, color: '#0d9488', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{companyName}</span>
-                  </div>
-                  <h1 style={{ fontSize: 20, fontWeight: 900, color: '#0f172a', letterSpacing: '-0.02em', lineHeight: 1 }}>Current Status</h1>
-                  <p style={{ fontSize: 10, color: '#94a3b8', marginTop: 3 }}>Site Summary · Drilldown</p>
-                </div>
-              </div>
-
-              {/* Right: period + export */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <div style={{ textAlign: 'right', marginRight: 4 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#94a3b8', fontSize: 9, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-                    <Calendar style={{ width: 10, height: 10 }} />Period
-                  </div>
-                  <p style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>{data.period?.from} → {data.period?.to}</p>
-                </div>
-
-                {[{ lbl: 'Excel', icon: <FileSpreadsheet style={{ width: 13, height: 13 }} />, fn: exportCSV, clr: '5,150,105',   txt: '#059669' },
-                  { lbl: 'PDF',   icon: <FileText       style={{ width: 13, height: 13 }} />, fn: exportPDF, clr: '124,58,237',  txt: '#7c3aed' }].map(btn => (
-                  <ScopedControl as="button" resource="reports.dashboard" action="export" key={btn.lbl} onClick={btn.fn} data-testid={`company-export-${btn.lbl.toLowerCase()}`} style={{
-                    display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px',
-                    fontSize: 11, fontWeight: 700, color: btn.txt, borderRadius: 10, cursor: 'pointer',
-                    background: `rgba(${btn.clr},0.08)`,
-                    border: `1px solid rgba(${btn.clr},0.25)`,
-                    boxShadow: `0 2px 8px rgba(${btn.clr},0.12), 0 1px 0 rgba(255,255,255,0.8) inset`,
-                  }}>{btn.icon}{btn.lbl}</ScopedControl>
-                ))}
-              </div>
-            </div>
-
-            {/* Summary row */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 12, paddingTop: 16, borderTop: '1px solid #f1f5f9' }}>
-              {[
-                { label: 'Recognised Income', value: formatCurrency((g.effective_revenue||0)+(g.income_from_source||0)), color: '#059669', shadow: '5,150,105',
-                  sub: g.total_other_income > 0 ? `incl. ₹${Math.round((g.total_other_income||0)/100000*10)/10}L other income` : null },
-                { label: 'Total Expense', value: formatCurrency(g.total_expense ?? 0), color: '#dc2626', shadow: '220,38,38',
-                  sub: `Bills + Pmts + Other` },
-                { label: 'Current Status', value: formatCurrency(gStatus), color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38',
-                  sub: 'Recognised income + transfer net − expense' },
-                { label: 'Active Sites', value: String(totalSites), color: '#0284c7', shadow: '2,132,199', sub: null },
-              ].map((item, i) => (
-                <div key={i} style={{
-                  padding: '12px 14px', borderRadius: 12,
-                  background: `rgba(${item.shadow},0.05)`,
-                  border: `1px solid rgba(${item.shadow},0.12)`,
-                  boxShadow: `0 2px 8px rgba(${item.shadow},0.08), 0 1px 0 rgba(255,255,255,0.9) inset`,
-                }}>
-                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>{item.label}</p>
-                  <p style={{ fontSize: 17, fontWeight: 900, color: item.color, letterSpacing: '-0.02em' }}>{item.value}</p>
-                  {item.sub && <p style={{ fontSize: 8, color: '#94a3b8', margin: '3px 0 0', fontStyle: 'italic' }}>{item.sub}</p>}
-                </div>
-              ))}
-            </div>
-          </div>
-        </FloatCard>
+        {headerCard}
 
         {/* ── Advanced Filters: Site + Date ──────────────────────────── */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
@@ -2443,7 +2529,6 @@ const CompanyReportPage = () => {
           const gtc2 = g2.total_cost || ((g2.non_supplier_cost||0)+(g2.other_cost||0));
           const gInc2= (g2.effective_revenue||0)+(g2.income_from_source||0)+(gtn2>0?gtn2:0);
           const gExp2= (g2.total_expense||0)+(gtn2<0?Math.abs(gtn2):0);
-          const gSt2 = g2.status_value ?? 0;
 
           return (
             <div 
@@ -2482,10 +2567,10 @@ const CompanyReportPage = () => {
                   padding: '20px 24px',
                   flexShrink: 0,
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
                       <div style={{
-                        width: 44, height: 44, borderRadius: 12,
+                        width: 44, height: 44, borderRadius: 12, flexShrink: 0,
                         background: 'rgba(255,255,255,0.2)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                       }}>
@@ -2500,7 +2585,15 @@ const CompanyReportPage = () => {
                         </p>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
+                      {/* Same Excel / PDF as the page header: this popup covers those two buttons */}
+                      {[['excel', 'Excel', FileSpreadsheet, exportExcel], ['pdf', 'PDF', FileText, exportPDF]].map(([key, label, Icon, run]) => (
+                        <ScopedControl as="button" type="button" policy={{ action: 'export', resource: 'reports.dashboard' }} key={key} onClick={run} data-testid={`company-modal-export-${key}`}
+                          title={`Current Status ${label} · screen jaisa`} style={{ height: 40, padding: '0 12px', borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)',
+                            color: '#fff', fontSize: 11, fontWeight: 800, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <Icon style={{ width: 14, height: 14 }} />{label}
+                        </ScopedControl>
+                      ))}
                       <button type="button" onClick={downloadRuleChange} disabled={ruleBusy} data-testid="rule-change-download-btn" title="Naye kharcha niyam se har tab ka purana aur naya number (Excel)"
                         style={{ height: 40, padding: '0 12px', borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 11, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                         {ruleBusy ? <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : <Download style={{ width: 14, height: 14 }} />}Pehle / Baad
@@ -2598,172 +2691,7 @@ const CompanyReportPage = () => {
                   </div>
                   </div>
                   
-                  {/* Grand Total Card */}
-                  <FloatCard
-                    bg="linear-gradient(145deg,#ffffff,#f0fdfa)"
-                    accent="#0d9488"
-                    shadow="20,184,166"
-                  >
-                    <div style={{ padding: '20px' }}>
-                      <div style={{ position: 'absolute', left: 0, top: 20, bottom: 20, width: 4, borderRadius: '0 4px 4px 0', background: 'linear-gradient(180deg,#14b8a6,#0891b2)' }} />
-                      
-                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 18, paddingLeft: 10 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                          <div style={{
-                            width: 42, height: 42, borderRadius: 11, flexShrink: 0,
-                            background: 'linear-gradient(135deg,#14b8a6,#0891b2)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            boxShadow: '0 4px 14px rgba(20,184,166,0.35)',
-                          }}>
-                            <BarChart3 style={{ width: 19, height: 19, color: '#fff' }} />
-                          </div>
-                          <div>
-                            <p style={{ fontSize: 15, fontWeight: 900, color: '#0f172a' }}>{companyName}</p>
-                            <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>Grand Total · {data.site_table.length} sites · {data.period?.from}–{data.period?.to}</p>
-                          </div>
-                        </div>
-
-                        <div style={{ textAlign: 'right' }}>
-                          <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 6 }}>Net Status</p>
-                          <div style={{
-                            display: 'inline-block', padding: '7px 14px', borderRadius: 10,
-                            background: gSt2>=0 ? '#f0fdf4' : '#fff1f2',
-                            border: `1px solid ${gSt2>=0 ? '#bbf7d0' : '#fecdd3'}`,
-                            boxShadow: `0 2px 8px rgba(${gSt2>=0?'5,150,105':'220,38,38'},0.12)`,
-                            fontSize: 14, fontWeight: 900, whiteSpace: 'nowrap',
-                            color: gSt2>=0 ? '#059669' : '#dc2626',
-                          }} data-testid="company-grand-net-status">{formatCurrency(gSt2)}</div>
-                          {data.applied_sites?.length
-                            ? <p data-testid="site-trace-grand-filter-note" style={{ fontSize: 11, fontWeight: 600, color: '#475569', marginTop: 6 }}>Trace: open a site card below</p>
-                            : <TraceButton testId="site-trace-btn-grand" onClick={() => setTrace({ siteId: null, siteName: 'All Sites · Grand Total' })} />}
-                        </div>
-                      </div>
-
-                      <div style={{ paddingLeft: 10 }}>
-                        <MetricGrid testId="company-grand"
-                          onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
-                          rows={[
-                            { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
-                            { l:'Non-supplier payments',  v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
-                            { l:'Other cost',             v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
-                            { l:'PC',                     v:g2.pc_cost||0,                                              c:'#57534e', field:'pc_cost', lock:!canSeePc },
-                            { l:'Total expense excl suppl', v:g2.total_cost||0,                                         c:'#475569', field:'total_cost', sum:true },
-                            { l:'Total Expense',          v:g2.total_expense||0,                                        c:'#dc2626', field:'total_expense' },
-                            { l:'Gross Received',         v:g2.gross_received,                                          c:'#059669', field:'gross_received' },
-                            { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
-                            { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
-                            { l:'Retention Money',        v:g2.retention_money,                                         c:'#94a3b8', field:'retention_money' },
-                            { l:'Retention Outstanding',  v:g2.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:g2.retention_outstanding_coverage },
-                            { l:'P2 Receivables',         v:g2.p2_receivables,                                          c:'#7c3aed', field:'p2_receivables' },
-                            { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
-                            { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued' },
-                            { l:'Supplier payment',       v:g2.supplier_payment||0,                                     c:'#64748b', field:'supplier_payment', info:true },
-                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#64748b', field:'advance_to_supplier', info:true },
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  </FloatCard>
-
-                  <SalaryBasisBridge totals={g2} testId="company-salary-basis" />
-                  {/* Individual site cards */}
-                  <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    {data.site_table.map((s, i) => {
-                      const tn  = s.transfer_net_effect || 0;
-                      const tc  = s.total_cost    || 0;
-                      const totalExpAll = s.total_expense || 0;
-                      const st  = s.status_value !== undefined ? s.status_value : 0;
-                      const pal = SITE_PALETTE[i % SITE_PALETTE.length];
-
-                      return (
-                        <React.Fragment key={s.site_id}>
-                        {s.site_status === 'inactive' && data.site_table[i - 1]?.site_status !== 'inactive' && <InactiveSegmentHeading totals={g2} />}
-                        <FloatCard bg={pal.bg} accent={pal.accent} shadow={pal.shadow}>
-                          <div style={{ padding: '18px' }}>
-                            <div style={{ position: 'absolute', left: 0, top: 16, bottom: 16, width: 4, borderRadius: '0 4px 4px 0', background: pal.accent }} />
-
-                            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14, paddingLeft: 10 }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                                <div style={{
-                                  width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-                                  background: pal.accent,
-                                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                  fontSize: 13, fontWeight: 900, color: '#fff',
-                                  boxShadow: `0 4px 12px rgba(${pal.shadow},0.35)`,
-                                }}>{s.sl_no || i+1}</div>
-                                <div>
-                                  <p style={{ fontSize: 14, fontWeight: 900, color: '#0f172a' }}>{s.site_name}<InactiveChip status={s.site_status} /></p>
-                                  {s.is_office && (
-                                    <span style={{ fontSize: 9, padding: '2px 7px', borderRadius: 5, background: `rgba(${pal.shadow},0.12)`, color: pal.accent, fontWeight: 700 }}>Office</span>
-                                  )}
-                                </div>
-                              </div>
-
-                              <div style={{ textAlign: 'right' }}>
-                                <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 5 }}>Status</p>
-                                <div style={{
-                                  display: 'inline-block', padding: '6px 12px', borderRadius: 9,
-                                  background: st>=0 ? '#f0fdf4' : '#fff1f2',
-                                  border: `1px solid ${st>=0 ? '#bbf7d0' : '#fecdd3'}`,
-                                  fontSize: 13, fontWeight: 900,
-                                  color: st>=0 ? '#059669' : '#dc2626',
-                                }}>{formatCurrency(st)}</div>
-                                <TraceButton testId={`site-trace-btn-${s.site_id}`} onClick={() => setTrace({ siteId: s.site_id, siteName: s.site_name })} />
-                              </div>
-                            </div>
-
-                            <SalaryBasisBridge totals={s} testId={`site-salary-basis-${s.site_id}`} />
-                            <div style={{ paddingLeft: 10 }}>
-                              <MetricGrid testId={`company-site-${s.site_id}`}
-                                onDrill={(field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name })}
-                                rows={[
-                                  { l:'Bill Value',         v:s.total_bill_value,     c:'#7c3aed', field:'bill_value' },
-                                  { l:'Non-supplier payments', v:s.non_supplier_cost, c:'#0891b2', field:'non_supplier_cost' },
-                                  { l:'Other cost',         v:s.other_cost,           c:'#d97706', field:'other_cost' },
-                                  { l:'PC',                 v:s.pc_cost||0,           c:'#57534e', field:'pc_cost', lock:!canSeePc },
-                                  { l:'Total expense excl suppl', v:tc,               c:'#475569', field:'total_cost', sum:true },
-                                  { l:'Total Expense',      v:totalExpAll,            c:'#dc2626', field:'total_expense' },
-                                  { l:'Transfer Net',       v:tn,                     c:tn>=0?'#059669':'#dc2626', field:'transfer_net' },
-                                  { l:'Gross Received',     v:s.gross_received,       c:'#059669', field:'gross_received' },
-                                  { l:'Income from Source', v:s.income_from_source,   c:'#16a34a', field:'income_from_source' },
-                                  { l:'Cheque Received',    v:s.cheque_received,      c:'#0284c7', field:'cheque_received' },
-                                  { l:'Retention Money',    v:s.retention_money,      c:'#94a3b8', field:'retention_money' },
-                                  { l:'Retention Outstanding', v:s.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:s.retention_outstanding_coverage },
-                                  { l:'Supplier payment',   v:s.supplier_payment||0,   c:'#64748b', field:'supplier_payment', info:true },
-                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#64748b', field:'advance_to_supplier', info:true },
-                                ]}
-                              />
-                            </div>
-                          </div>
-                        </FloatCard>
-                        </React.Fragment>
-                      );
-                    })}
-                  </div>
-
-                  {/* Formula Card */}
-                  <FloatCard
-                    bg="linear-gradient(145deg,#f8fafc,#f1f5f9)"
-                    accent="#64748b"
-                    shadow="100,116,139"
-                    style={{ marginTop: 16 }}
-                  >
-                    <div style={{ padding: '16px' }}>
-                      <p style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                        <Shield style={{ width: 12, height: 12 }} />Status Formula
-                      </p>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                        <div style={{ padding: 10, borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-                          <p style={{ fontSize: 9, fontWeight: 700, color: '#059669', marginBottom: 4 }}>Transfer Net GREEN</p>
-                          <p data-testid="status-positive-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#16a34a', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income + Transfer Net − Total Expense</p>
-                        </div>
-                        <div style={{ padding: 10, borderRadius: 10, background: '#fff1f2', border: '1px solid #fecdd3' }}>
-                          <p style={{ fontSize: 9, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>Transfer Net RED</p>
-                          <p data-testid="status-negative-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income − Total Expense − |Transfer Net|</p>
-                        </div>
-                      </div>
-                    </div>
-                  </FloatCard>
+                  {siteSummaryCards}
                 </div>
               </div>
             </div>
@@ -2779,6 +2707,19 @@ const CompanyReportPage = () => {
           {companyName} · {new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · Site Pe
         </p>
       </div>
+      {printing && (
+        <PrintSheet title="Current Status" fileName={`Current_Status_${data.period?.from || 'all'}_to_${data.period?.to || 'today'}`}
+          background="linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)" pageBg="#f1f5f9" onClose={() => setPrinting(false)} testId="current-status-print"
+          hide={['[data-testid^="company-export-"]', 'button:has(> .lucide-arrow-left)', '[data-testid^="site-trace-btn"]', '[data-testid="site-trace-grand-filter-note"]']}>
+          <div style={{ padding: '4px 24px' }}>
+            {headerCard}
+            <div style={{ marginTop: 20 }}>{siteSummaryCards}</div>
+            <p style={{ textAlign: 'center', fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.15em', margin: '20px 0 0' }}>
+              {companyName} · {new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · Site Pe
+            </p>
+          </div>
+        </PrintSheet>
+      )}
     </div>
   );
 };

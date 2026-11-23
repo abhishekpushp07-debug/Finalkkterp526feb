@@ -693,8 +693,8 @@ html, body, #root {
     padding: 0 !important;
   }
   
-  /* No shadows */
-  * {
+  /* No shadows (a "screen jaisa" print sheet keeps its card shadows) */
+  body:not(.sp-printing) * {
     box-shadow: none !important;
   }
 }

@@ -18,6 +18,9 @@ import { getDrilldownModal } from '../components/DrilldownRegistry';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { ExportButtons, QuickRange, exportSummaryDetail } from '../components/reports/rangeExportKit';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
+import { useAuth } from '../context/AuthContext';
+import { PrintSheet } from '../components/print/PrintSheet';
+import { exportScreenExcel, money } from '../utils/screenExcel';
 
 const API = '';
 
@@ -132,7 +135,7 @@ const SectionBlock = React.memo(({ groupName, kpis, isSummary, loading, onCardCl
   const cols = isSummary ? 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))' : 'repeat(auto-fill, minmax(min(100%, 210px), 1fr))';
   return (
     <section style={{ marginBottom: 34 }} data-testid={`insight-section-${groupName}`}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+      <div data-print-head="" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
         <p style={{ fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, color: tk.muted, letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{groupName}</p>
         <DotPill color="#2BC48A" tk={tk}>Live</DotPill>
         <span style={{ fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, color: tk.faint }}>{kpis.length}</span>
@@ -172,22 +175,28 @@ const TABS = [
 // ══════════════════════════════════════════════════════════════════════════════
 
 // ── EXPORT: Summary = the KPI cards on screen; Detail = each card's breakdown lines ──
-const MERGED_GROUP = { Bills: 'Current Reports', Suppliers: 'Current Reports', Parties: 'Current Reports', Expense: 'Current Reports' };
-const TAB_OF_GROUP = Object.fromEntries(TABS.flatMap(tab => TAB_GROUPS[tab.key].map(g => [g, tab.label])));
-const screenGroup = kpi => MERGED_GROUP[kpi.group] || kpi.group || 'Other';
 const exportValue = kpi => (kpi.type === 'percent' && kpi.value != null ? `${Number(kpi.value).toFixed(1)}%` : kpi.value ?? '');
 const periodText = period => (period ? `${period.from} to ${period.to}` : '');
 const kpiDetailRows = kpi => [
   ...(kpi.details?.extra_sections || []).flatMap(sec => (sec.rows || []).map(r => [kpi.no, kpi.label, sec.title, String(r.label ?? '').replace(/^= /, ''), r.value ?? ''])),
   ...(kpi.details?.site_breakdown || []).map(s => [kpi.no, kpi.label, 'Site-wise', s.site, s.value ?? 0]),
 ];
-const insightsExport = (kpis, period) => {
-  const shown = kpis.filter(k => TAB_OF_GROUP[screenGroup(k)]);
-  return {
-    filename: `company_insights_${period?.from}_to_${period?.to}`, title: 'Company Insights', period: periodText(period),
-    summary: { totals: [['KPIs', shown.length]], head: ['#', 'Tab', 'Group', 'KPI', 'Value'], rows: shown.map(k => [k.no, TAB_OF_GROUP[screenGroup(k)], screenGroup(k), k.label, exportValue(k)]) },
-    detail: { head: ['#', 'KPI', 'Section', 'Particular', 'Value'], rows: shown.flatMap(kpiDetailRows) },
-  };
+// Screen order: tab -> group -> card. Excel and the print page follow it card for card.
+const screenCards = grouped => TABS.flatMap(tab => TAB_GROUPS[tab.key].flatMap(group => (grouped[group] || []).map(kpi => ({ tab: tab.label, group, kpi }))));
+const siteRows = kpi => kpi.details?.site_breakdown || [];
+const insightsExcel = (grouped, period, companyName) => {
+  const cards = screenCards(grouped);
+  const siteWise = cards.filter(card => siteRows(card.kpi).length > 0);
+  const cell = (kpi, value) => (value == null ? '' : kpi.type === 'currency' ? money(value) : kpi.type === 'percent' ? `${Number(value).toFixed(1)}%` : value);
+  const extra = cards.flatMap(({ kpi }) => (kpi.details?.extra_sections || []).flatMap(sec => (sec.rows || []).map(r => [kpi.no, kpi.label, sec.title, String(r.label ?? '').replace(/^= /, ''), r.value ?? ''])));
+  return exportScreenExcel(`company_insights_${period?.from}_to_${period?.to}`, [
+    { name: 'Cards', rows: [['Company Insights', companyName || ''], ['Period', periodText(period)], [],
+      ['Tab', 'Group', '#', 'Card', 'Value'], ...cards.map(({ tab, group, kpi }) => [tab, group, kpi.no, kpi.label, cell(kpi, kpi.value)])] },
+    { name: 'Site-wise', rows: [['Site-wise hisaab · har card, har site'], ['Period', periodText(period)], [], ['#', 'Card', 'Site', 'Value'],
+      ...siteWise.flatMap(({ kpi }) => [...siteRows(kpi).map(row => [kpi.no, kpi.label, row.site, money(row.value)]),
+        [kpi.no, kpi.label, 'Total', money(siteRows(kpi).reduce((sum, row) => sum + (row.value || 0), 0))], []])] },
+    ...(extra.length ? [{ name: 'Card breakdown', rows: [['#', 'Card', 'Section', 'Particular', 'Value'], ...extra] }] : []),
+  ]);
 };
 const kpiExport = (kpi, period) => ({
   filename: `kpi_${kpi.no}_${period?.from}_to_${period?.to}`, title: `KPI #${kpi.no} · ${kpi.label}`, period: periodText(period),
@@ -376,6 +385,91 @@ const KpiDetailModal = React.memo(({ kpi, isOpen, onClose, period }) => {
 
 const ModalStyles = () => null;
 
+// ── PRINT PAGE: the three tabs one after another with the screen's own cards, then every card's site-wise figures ──
+const SiteWiseCard = ({ kpi, tk }) => {
+  const t = GROUP_THEMES[kpi.group] || DEFAULT_THEME;
+  const rows = siteRows(kpi);
+  const total = rows.reduce((sum, row) => sum + Math.abs(row.value || 0), 0);
+  return (
+    <article data-testid={`insights-print-sitewise-${kpi.no}`} style={{ minWidth: 0, borderRadius: 18, padding: '14px 16px', background: tk.surface, border: `1px solid rgba(${t.shadow},0.28)` }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
+        <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: tk.text, lineHeight: 1.35, overflowWrap: 'anywhere' }}>
+          <span style={{ color: t.accent, marginRight: 6 }}>#{kpi.no}</span>{kpi.label}</p>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 900, color: t.accent, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{formatValue(kpi.value, kpi.type)}</p>
+      </div>
+      {rows.map((row, i) => {
+        const pct = total !== 0 ? Math.abs(Math.round(((row.value || 0) / total) * 100)) : 0;
+        return (
+          <div key={i} style={{ marginBottom: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 3 }}>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: tk.textSoft, overflowWrap: 'anywhere' }}>{row.site}</p>
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: (row.value || 0) < 0 ? '#F0644F' : tk.text, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ fontSize: 11, color: tk.faint, fontWeight: 600, marginRight: 6 }}>{pct}%</span>{fmtCurrency(row.value || 0)}</p>
+            </div>
+            <div style={{ height: 4, borderRadius: 3, background: tk.border, overflow: 'hidden' }}>
+              <div style={{ height: '100%', width: `${pct}%`, borderRadius: 3, background: `rgba(${t.shadow},0.6)` }} />
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px', borderRadius: 8, background: `rgba(${t.shadow},0.12)`, marginTop: 8 }}>
+        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, color: tk.text, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Total</p>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 900, color: t.accent, fontVariantNumeric: 'tabular-nums' }}>{fmtCurrency(rows.reduce((sum, row) => sum + (row.value || 0), 0))}</p>
+      </div>
+    </article>
+  );
+};
+
+const InsightsPrint = ({ grouped, kpis, period, tk, companyName, onClose }) => {
+  const cards = screenCards(grouped).map(card => card.kpi);
+  const siteWise = cards.filter(kpi => siteRows(kpi).length > 0);
+  const companyOnly = cards.filter(kpi => siteRows(kpi).length === 0);
+  const heading = { fontFamily: FONT_SANS, fontSize: 11, fontWeight: 700, color: tk.muted, letterSpacing: '0.3em', textTransform: 'uppercase', margin: '0 0 16px' };
+  return (
+    <PrintSheet title="Company Insights" fileName={`Company_Insights_${period?.from}_to_${period?.to}`} background={tk.canvas}
+      pageBg={tk.mode === 'dark' ? '#07090E' : '#F3F5F9'} onClose={onClose} testId="insights-print">
+      <div className="sp-home" style={{ padding: '8px 30px 0', fontFamily: FONT_SANS, colorScheme: tk.colorScheme, color: tk.text }}>
+        <header style={{ marginBottom: 26 }}>
+          <Eyebrow color={tk.muted}>{companyName ? `${companyName} · ` : ''}Part A · Live KPIs</Eyebrow>
+          <h1 style={{ fontSize: 44, fontWeight: 800, color: tk.text, margin: '10px 0 0', letterSpacing: '-0.045em', lineHeight: 1.02 }}>Company Insights</h1>
+          <p data-testid="insights-print-subtitle" style={{ fontSize: 14, color: tk.muted, margin: '10px 0 0' }}>
+            {kpis.length} KPIs · 3 Tabs · Live Data{period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
+          </p>
+        </header>
+        {TABS.map(tab => {
+          const groups = TAB_GROUPS[tab.key].filter(group => grouped[group]?.length);
+          if (!groups.length) return null;
+          return (
+            <div key={tab.key} data-testid={`insights-print-tab-${tab.key}`}>
+              <p data-print-head="" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 18px', borderRadius: 999, margin: '0 0 22px',
+                background: tk.chipActiveBg, color: tk.chipActiveText, fontWeight: 700, fontSize: 13 }}>
+                <tab.Icon />{tab.label}<span style={{ fontSize: 12, fontWeight: 600, opacity: 0.55 }}>{groups.reduce((sum, group) => sum + grouped[group].length, 0)}</span>
+              </p>
+              {groups.map(group => <SectionBlock key={group} groupName={group} kpis={grouped[group]} isSummary={SUMMARY_GROUPS.has(group)} loading={false} tk={tk} />)}
+            </div>
+          );
+        })}
+        {siteWise.length > 0 && (
+          <section data-testid="insights-print-sitewise" style={{ marginTop: 8 }}>
+            <p data-print-head="" style={heading}>Site-wise hisaab · har card, har site</p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14, alignItems: 'start' }}>
+              {siteWise.map(kpi => <SiteWiseCard key={kpi.no} kpi={kpi} tk={tk} />)}
+            </div>
+          </section>
+        )}
+        {companyOnly.length > 0 && (
+          <p data-testid="insights-print-company-only" style={{ margin: '22px 0 0', fontSize: 11, lineHeight: 1.7, color: tk.muted }}>
+            <b style={{ color: tk.textSoft }}>Sirf company level ke cards (inka site-wise hisaab nahi banta):</b> {companyOnly.map(kpi => `#${kpi.no} ${kpi.label}`).join(' · ')}
+          </p>
+        )}
+        <p style={{ textAlign: 'center', margin: '22px 0 0', fontSize: 10, color: tk.faint, fontWeight: 600, letterSpacing: '0.2em', textTransform: 'uppercase' }}>
+          {companyName ? `${companyName} · ` : ''}Part A · {kpis.length} KPIs{period && ` · ${period.from} → ${period.to}`} · {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+        </p>
+      </div>
+    </PrintSheet>
+  );
+};
+
 // ══════════════════════════════════════════════════════════════════════════════
 // MAIN COMPONENT
 // ══════════════════════════════════════════════════════════════════════════════
@@ -390,6 +484,8 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
   const [period, setPeriod] = useState(null);
   const [selectedKpi, setSelectedKpi] = useState(null);
   const [specialModal, setSpecialModal] = useState(null); // { type, kpi }
+  const [printing, setPrinting] = useState(false);
+  const { company } = useAuth();
 
   // Empty range = the period the page has always opened with (decided by the server).
   const [range, setRange] = useState({ from: '', to: '' });
@@ -509,7 +605,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
             {(range.from || range.to) && <button type="button" data-testid="insights-range-reset" onClick={() => setRange({ from: '', to: '' })} className="sp-press" style={{ ...pillButton, color: tk.textSoft }}>Default period</button>}
             <span style={{ flex: 1 }} />
             {[['excel', 'Excel', FileSpreadsheet], ['pdf', 'PDF', FileText]].map(([format, label, Icon]) => (
-              <button key={format} type="button" disabled={loading || !kpis.length} data-testid={`insights-export-${format}`} onClick={() => exportSummaryDetail(format, insightsExport(kpis, period))}
+              <button key={format} type="button" disabled={loading || !kpis.length} data-testid={`insights-export-${format}`} onClick={() => (format === 'pdf' ? setPrinting(true) : insightsExcel(grouped, period, company?.name))}
                 className="sp-press" style={{ ...pillButton, opacity: loading || !kpis.length ? 0.5 : 1 }}>
                 <Icon size={14} />{label}
               </button>
@@ -584,6 +680,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
       </div>
 
       <ModalStyles />
+      {printing && <InsightsPrint grouped={grouped} kpis={kpis} period={period} tk={tk} companyName={company?.name} onClose={() => setPrinting(false)} />}
       <KpiDetailModal
         kpi={selectedKpi}
         isOpen={!!selectedKpi}

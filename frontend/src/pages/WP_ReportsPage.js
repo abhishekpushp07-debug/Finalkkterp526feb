@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, BarChart3, FileSpreadsheet } from 'lucide-react';
+import { ArrowLeft, Loader2, BarChart3, FileSpreadsheet, Truck } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { FloatCard, PageWrapperWide, PALETTE } from '../components/Theme.jsx';
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
@@ -10,6 +10,7 @@ import { WPReportTable } from '../components/reports/WPReportTable';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
+import { PartyPurchases } from '../components/reports/PartyPurchases';
 import axios from '../services/managedAxios';
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -36,6 +37,7 @@ const WP_ReportsPage = () => {
   const [wpDateFrom, setWpDateFrom] = useState('');
   const [wpDateTo, setWpDateTo] = useState('');
   const [pointDate, setPointDate] = useState(new Date().toISOString().slice(0, 10));
+  const [purchases, setPurchases] = useState(null); // applied filters of the party-wise purchases panel
 
   useEffect(() => { api.get('/api/wp-reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);
   const toggleSite = id => setSelectedSites(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
@@ -50,7 +52,7 @@ const WP_ReportsPage = () => {
     const legacy = !DATE_KIND[rpt.id];
     if (legacy && !selectedSites.length) { toast.error('Select at least one site'); return; }
     const sequence = ++requestSequence.current;
-    setActiveReport(rpt); setLoading(true); setReportData(null);
+    setPurchases(null); setActiveReport(rpt); setLoading(true); setReportData(null);
     try {
       const data = legacy
         ? await Promise.all(selectedSites.map(async id => ({ id, ...(await fetchOne(rpt, id)) }))).then(results => ({ ...results[0],
@@ -76,6 +78,7 @@ const WP_ReportsPage = () => {
     finally { setExporting(false); }
   };
 
+  const openPurchases = () => { ++requestSequence.current; setActiveReport(null); setReportData(null); setLoading(false); setPurchases({ siteIds: selectedSites, dateFrom: wpDateFrom, dateTo: wpDateTo }); };
   const nonOffice = (sites || []).filter(s => !s.is_office);
   const kind = DATE_KIND[activeReport?.id];
   const elite = reportData && registerView(reportData);
@@ -100,9 +103,9 @@ const WP_ReportsPage = () => {
         </div>
       </FloatCard>
 
-      <ReportFilterPanel sites={nonOffice} selectedSites={selectedSites} onSitesChange={setSelectedSites} showParty={false} showDate={kind === 'range'}
+      <ReportFilterPanel sites={nonOffice} selectedSites={selectedSites} onSitesChange={setSelectedSites} showParty={false} showDate={kind === 'range' || !!purchases}
         dateFrom={wpDateFrom} dateTo={wpDateTo} onDateFromChange={setWpDateFrom} onDateToChange={setWpDateTo}
-        onApply={() => activeReport && loadReport(activeReport)} palette={PAL} testId="wp-report-filter-panel" />
+        onApply={() => (purchases ? openPurchases() : activeReport && loadReport(activeReport))} palette={PAL} testId="wp-report-filter-panel" />
       {kind && kind !== 'range' && <div className="flex items-center gap-3 flex-wrap"><DateBox kind={kind} value={pointDate} onChange={setPointDate} />
         <button onClick={() => loadReport(activeReport)} className="text-xs font-semibold px-3 py-1.5 rounded-lg text-white" style={{ background: PAL.accent }} data-testid="wp-date-apply">Apply</button></div>}
 
@@ -116,7 +119,25 @@ const WP_ReportsPage = () => {
                 <BarChart3 size={12} style={{ color: pal.accent }} className="shrink-0" /><span className="text-[11px] font-semibold text-slate-700">{rpt.name}</span></button>)}</div>
             </div>
           </FloatCard>); })}
+        <FloatCard bg="linear-gradient(145deg,#f0fdfa,#ccfbf1)" accent="#0d9488" shadow="13,148,136">
+          <div className="px-4 py-3.5">
+            <p className="text-[10px] font-extrabold uppercase tracking-widest mb-2.5 text-teal-700">Purchases</p>
+            <button data-testid="wp-open-party-purchases" aria-pressed={!!purchases} onClick={openPurchases}
+              className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-xl text-left border transition-colors hover:bg-white ${purchases ? 'bg-white border-teal-300' : 'bg-white/60 border-transparent'}`}>
+              <Truck size={12} className="shrink-0 text-teal-700" /><span className="text-[11px] font-semibold text-slate-700">Party-wise Purchased Material</span></button>
+          </div>
+        </FloatCard>
       </div>
+
+      {purchases && <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#0d9488" shadow="13,148,136">
+        <div className="p-4 min-w-0" data-testid="wp-party-purchases-panel">
+          <div className="flex items-center gap-2.5 mb-3.5">
+            <button data-testid="wp-party-purchases-close" aria-label="Close party-wise purchases" onClick={() => setPurchases(null)} className="p-1.5 rounded-lg bg-slate-100"><ArrowLeft size={13} className="text-slate-500" /></button>
+            <p className="text-[11px] text-slate-500 m-0">Site ya date badal kar <b>Apply</b> dabaiye.</p>
+          </div>
+          <PartyPurchases siteIds={purchases.siteIds} dateFrom={purchases.dateFrom} dateTo={purchases.dateTo} />
+        </div>
+      </FloatCard>}
 
       {activeReport && <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent={PAL.accent} shadow={PAL.shadow}>
         <div className="p-4 min-w-0">

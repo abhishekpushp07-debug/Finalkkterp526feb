@@ -13003,13 +13003,6 @@
     "line": 501,
     "code": "onClick={() => setRange({ from: '', to: '' })}"
   },
-  "pages/CompanyInsightsPage.js:CompanyInsightsShell:button:d08310fffdb9": {
-    "action": "export",
-    "file": "pages/CompanyInsightsPage.js",
-    "owner": "CompanyInsightsShell",
-    "line": 504,
-    "code": "onClick={() => exportSummaryDetail(format, insightsExport(kpis, period))}"
-  },
   "pages/PartiesPage.js:PartiesPage:Button:9c4b456ddea4": {
     "action": "navigate",
     "file": "pages/PartiesPage.js",
@@ -15179,5 +15172,75 @@
     "owner": "ReceiptFormPage",
     "line": 141,
     "code": "onValueChange={(v) => v && setFormData({ ...formData, payment_mode: v })}"
+  },
+  "pages/CompanyInsightsPage.js:CompanyInsightsShell:button:16b4694e16ed": {
+    "action": "export",
+    "file": "pages/CompanyInsightsPage.js",
+    "owner": "CompanyInsightsShell",
+    "line": 608,
+    "code": "onClick={() => (format === 'pdf' ? setPrinting(true) : insightsExcel(grouped, period, company?.name))}"
+  },
+  "pages/WP_ReportsPage.js:WP_ReportsPage:button:de4c535c60cf": {
+    "action": "local",
+    "file": "pages/WP_ReportsPage.js",
+    "owner": "WP_ReportsPage",
+    "line": 125,
+    "code": "onClick={openPurchases}"
+  },
+  "pages/WP_ReportsPage.js:WP_ReportsPage:button:acfee2c1534b": {
+    "action": "local",
+    "file": "pages/WP_ReportsPage.js",
+    "owner": "WP_ReportsPage",
+    "line": 135,
+    "code": "onClick={() => setPurchases(null)}"
+  },
+  "components/print/PrintSheet.jsx:PrintSheet:div:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/print/PrintSheet.jsx",
+    "owner": "PrintSheet",
+    "line": 53,
+    "code": "onClick={onClose}"
+  },
+  "components/print/PrintSheet.jsx:PrintSheet:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/print/PrintSheet.jsx",
+    "owner": "PrintSheet",
+    "line": 55,
+    "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/print/PrintSheet.jsx:PrintSheet:button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/print/PrintSheet.jsx",
+    "owner": "PrintSheet",
+    "line": 65,
+    "code": "onClick={onClose}"
+  },
+  "components/print/PrintSheet.jsx:PrintSheet:button:4abb34f955c0": {
+    "action": "local",
+    "file": "components/print/PrintSheet.jsx",
+    "owner": "PrintSheet",
+    "line": 74,
+    "code": "onClick={print}"
+  },
+  "components/reports/PartyPurchases.jsx:Documents:button:9c3964fc6807": {
+    "action": "navigate",
+    "file": "components/reports/PartyPurchases.jsx",
+    "owner": "Documents",
+    "line": 41,
+    "code": "onClick={() => navigate(`/${doc.source}s/${doc.source_id}`)}"
+  },
+  "components/reports/PartyPurchases.jsx:MaterialRow:button:ad95122f67ec": {
+    "action": "local",
+    "file": "components/reports/PartyPurchases.jsx",
+    "owner": "MaterialRow",
+    "line": 62,
+    "code": "onClick={() => setOpen(v => !v)}"
+  },
+  "components/reports/PartyPurchases.jsx:PartyRow:button:ad95122f67ec": {
+    "action": "local",
+    "file": "components/reports/PartyPurchases.jsx",
+    "owner": "PartyRow",
+    "line": 91,
+    "code": "onClick={() => setOpen(v => !v)}"
   }
 }

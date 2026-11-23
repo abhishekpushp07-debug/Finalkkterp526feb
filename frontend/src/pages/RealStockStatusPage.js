@@ -11,6 +11,7 @@ import {
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { PartyPurchases } from '../components/reports/PartyPurchases';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 
@@ -618,6 +619,10 @@ const RealStockStatusPage = () => {
                 </div>
               </>
             )}
+
+            {/* Party-wise purchased material: same receipts as "Total Bought", same filters */}
+            <SectionLabel text="Part E · Party-wise Purchases" />
+            <PartyPurchases siteIds={siteIds} itemIds={itemIds} dateFrom={dateFrom} dateTo={dateTo} />
           </>
         )}
       </div>

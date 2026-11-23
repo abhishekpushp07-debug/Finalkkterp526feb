@@ -4908,6 +4908,28 @@
   "action": "view",
   "endpoint": "routers.real_stock_status.real_stock_status"
  },
+ "GET /api/wp-reports/party-purchases": {
+  "kind": "business",
+  "permission": "reports.wp_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "wp_reports",
+  "action": "view",
+  "endpoint": "routers.party_purchases.party_purchases"
+ },
+ "GET /api/wp-reports/party-purchases/documents": {
+  "kind": "business",
+  "permission": "reports.wp_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "wp_reports",
+  "action": "view",
+  "endpoint": "routers.party_purchases.party_purchase_documents"
+ },
  "PATCH /api/bank-accounts/{account_id}/status": {
   "kind": "business",
   "permission": "masters.bank.edit",

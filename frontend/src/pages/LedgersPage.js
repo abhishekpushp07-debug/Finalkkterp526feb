@@ -17,7 +17,9 @@ import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { ServerSelect } from '../components/ServerSelect';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FF_THEME_LEDGERS_V1 } from '../utils/featureFlags';
-import { LedgerEntries } from '../components/ledger/LedgerEntries';
+import { LedgerEntries, typeLabel } from '../components/ledger/LedgerEntries';
+import { PrintSheet } from '../components/print/PrintSheet';
+import { exportScreenExcel, money } from '../utils/screenExcel';
 import { ScopedControl } from '../components/access/ScopedControl';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
@@ -274,6 +276,7 @@ const LedgersPage = () => {
   const [loadError,    setLoadError]    = useState(null);
   const [exporting,    setExporting]    = useState(false);
   const [expandedRow,  setExpandedRow]  = useState(null); // ref_no of expanded detail card
+  const [printRows,    setPrintRows]    = useState(null); // every entry of the applied filter, while the print page is open
 
   // ── Clear party when party type changes ───────────────────────────────
   useEffect(() => {
@@ -308,6 +311,7 @@ const LedgersPage = () => {
     setLedger(null);
     setSelectedPartyId(partyId);
     setExpandedRow(null);
+    setPrintRows(null);
     try {
       const dr   = dateRangeRef.current;
       const sids = siteIdsRef.current;
@@ -349,24 +353,49 @@ const LedgersPage = () => {
     setExpandedRow(null);
   };
 
-  // ── Export ────────────────────────────────────────────────────────────
+  // ── Export: the screen's own cards and rows. PDF = print page, Excel = same order. ──
+  const exportRows = async () => {
+    const total = ledger.total_entries ?? ledger.entries?.length ?? 0;
+    if (total <= (ledger.entries?.length || 0)) return ledger.entries || [];
+    const rows = [];
+    for (let page = 1; rows.length < total; page += 1) {
+      const r = await ledgerAPI.getPartyLedger(appliedFilters.partyId, { ...appliedFilters.params, page, page_size: 10000 });
+      rows.push(...(r.data.entries || []));
+      if (!r.data.has_more) break;
+    }
+    return rows;
+  };
+
+  const ledgerExcel = rows => {
+    const { from_date, to_date, site_ids } = appliedFilters.params;
+    const siteNames = site_ids ? site_ids.split(',').map(id => (sites || []).find(site => site.id === id)?.name || id).join(', ') : 'All sites';
+    const cards = [['Opening Balance', summary.opening_balance, balanceSide(summary.opening_balance)], ['Debits (Dr)', summary.total_debit, 'Liability increases / contras'],
+      ['Credits (Cr)', summary.total_credit, 'Payments / noncash reductions'],
+      ...[['cash_paid_net', 'Net cash paid', 'Payments minus refunds'], ['held_retention', 'Held retention', 'Not a second expense'], ['withholding_due', 'Tax payable', 'Separate from supplier cash'],
+        ...POSITION_CARDS].filter(([key]) => summary[key] != null).map(([key, label, sub]) => [label, summary[key], sub]),
+      ['Closing Balance', Math.abs(closing), balanceSide(closing)]];
+    return exportScreenExcel(`Ledger_${ledger.party.name}`, [{ name: 'Ledger', rows: [
+      ['Ledger', ledger.party.name], ['Party type', String(ledger.party.party_type || '').replace(/_/g, ' ')],
+      ['Period', `${from_date || 'All dates'} to ${to_date || 'All dates'}`], ['Sites', siteNames],
+      [settleStat === 'DUE' ? 'Amount Due' : settleStat === 'ADVANCE' ? 'Advance Paid' : 'Status', money(settleStat === 'DUE' ? dueAmount : settleStat === 'ADVANCE' ? advAmount : 0),
+        settleStat === 'DUE' ? 'We owe them' : settleStat === 'ADVANCE' ? 'They owe us' : 'Net balance zero'], [],
+      ['Account Summary'], ['Card', 'Amount', 'Note'], ...cards.map(([label, value, note]) => [label, money(value), note]), [],
+      [`Transactions (${rows.length})`], ['Date', 'Reference', 'Type', 'Site', 'Source / event', 'Debit', 'Credit', 'Balance', 'Dr / Cr', 'Remarks'],
+      ...rows.map(entry => [formatDate(entry.date), entry.ref_no || '', typeLabel(entry.type) || '', entry.site_name || '',
+        `${entry.description || ''}${entry.effect_amount != null ? ` · ${formatCurrency(entry.effect_amount)}` : ''}`,
+        entry.debit ? money(entry.debit) : '', entry.credit ? money(entry.credit) : '', money(Math.abs(entry.balance || 0)),
+        entry.balance > 0 ? 'Dr' : entry.balance < 0 ? 'Cr' : '', entry.remarks || '']),
+    ] }]);
+  };
+
   const handleExport = async (fmt) => {
     if (!ledger || !appliedFilters || loading || exporting) return;
     setExporting(true);
     try {
-      const params = {};
-      for (const key of ['from_date', 'to_date', 'site_ids']) if (appliedFilters.params[key]) params[key] = appliedFilters.params[key];
-      const res = fmt === 'excel'
-        ? await ledgerAPI.exportExcel(appliedFilters.partyId, params)
-        : await ledgerAPI.exportPdf(appliedFilters.partyId, params);
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const a   = document.createElement('a');
-      a.href = url;
-      a.download = `Ledger_${ledger?.party?.name?.replace(/\s+/g,'_')||'export'}.${fmt==='excel'?'xlsx':'pdf'}`;
-      a.click();
-      window.URL.revokeObjectURL(url);
-      toast.success(`Exported as ${fmt.toUpperCase()}`);
-    } catch { toast.error('Export failed'); }
+      const rows = await exportRows();
+      if (fmt === 'excel') { await ledgerExcel(rows); toast.success('Excel download ho gayi'); }
+      else setPrintRows(rows);
+    } catch { toast.error('Export nahi bana. Dobara dabaiye.'); }
     finally { setExporting(false); }
   };
 
@@ -411,13 +440,8 @@ const LedgersPage = () => {
     ...extra,
   });
 
-  // ════════════════════════════════════════════════════════════════════════
-  return (
-    <div className="min-w-0 min-h-screen" data-testid="ledgers-page"
-      style={{ background: T.pageBg }}>
-      <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
-
-        {/* ══ HEADER ════════════════════════════════════════════════════ */}
+  // The same blocks are drawn on the screen and on the print page, so the PDF can never show a different card or number.
+  const headerCard = (
         <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
           <div style={{ padding:'13px 18px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10 }}>
             <div style={{ display:'flex', alignItems:'center', gap:12 }}>
@@ -450,6 +474,85 @@ const LedgersPage = () => {
             )}
           </div>
         </FloatCard>
+  );
+  const ledgerTop = ledger && (
+          <>
+            {/* Party header with Due/Advance (FIX-3) */}
+            <FloatCard bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" accent="#059669" shadow="5,150,105">
+              <div style={{ padding:'13px 18px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10 }}>
+                <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+                  <div style={{ width:36,height:36,borderRadius:10,background:'linear-gradient(135deg,#059669,#047857)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
+                    <BookOpen style={{ width:16, height:16, color:'#fff' }} />
+                  </div>
+                  <div>
+                    <h2 style={{fontSize:16,fontWeight:900,color:'#0f172a',margin:0}} data-testid="ledger-party-name">{ledger.party.name}</h2>
+                    <div style={{display:'flex',alignItems:'center',gap:8,marginTop:3,flexWrap:'wrap'}}>
+                      <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'rgba(5,150,105,0.12)',color:'#059669',textTransform:'capitalize'}}>
+                        {ledger.party.party_type.replace(/_/g,' ')}
+                      </span>
+                      {selectedSiteIds.length > 0 && <span style={{fontSize:9,color:'#64748b',fontWeight:600}}>· {selectedSiteIds.length} site(s)</span>}
+                    </div>
+                  </div>
+                </div>
+                {/* FIX-3: Due/Advance badge in party header */}
+                <div style={{ textAlign:'right' }}>
+                  <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',margin:'0 0 2px',textTransform:'uppercase'}}>
+                    {settleStat === 'DUE' ? 'Amount Due' : settleStat === 'ADVANCE' ? 'Advance Paid' : 'Status'}
+                  </p>
+                  <p style={{fontSize:20,fontWeight:900,margin:0,letterSpacing:'-0.03em',
+                    color: settleStat==='DUE' ? '#e11d48' : settleStat==='ADVANCE' ? '#059669' : '#4f46e5' }}
+                    data-testid="ledger-due-advance-amount">
+                    {settleStat==='DUE' ? formatCurrency(dueAmount) : settleStat==='ADVANCE' ? formatCurrency(advAmount) : formatCurrency(0)}
+                  </p>
+                  <p style={{fontSize:9,fontWeight:700,color: settleStat==='DUE'?'#e11d48':settleStat==='ADVANCE'?'#059669':'#4f46e5',margin:'1px 0 0'}}>
+                    {settleStat==='DUE' ? '▲ We owe them' : settleStat==='ADVANCE' ? '▼ They owe us' : 'Net balance zero'}
+                  </p>
+                </div>
+              </div>
+            </FloatCard>
+
+            {/* KPI cards */}
+            <SectionLabel text="Account Summary" />
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:10 }}>
+              <SummaryCard testId="ledger-opening-balance" label="Opening Balance" value={summary.opening_balance}
+                sub={balanceSide(summary.opening_balance)} pal={PALETTE[6]} />
+              <SummaryCard testId="ledger-total-debit" label="Debits (Dr)" value={summary.total_debit} sub="Liability increases / contras" pal={PALETTE[4]} />
+              <SummaryCard testId="ledger-total-credit" label="Credits (Cr)" value={summary.total_credit} sub="Payments / noncash reductions" pal={PALETTE[3]} />
+              {summary.cash_paid_net != null && <SummaryCard testId="ledger-cash-paid" label="Net cash paid" value={summary.cash_paid_net} sub="Payments minus refunds" pal={PALETTE[3]} />}
+              {summary.held_retention != null && <SummaryCard testId="ledger-retention" label="Held retention" value={summary.held_retention} sub="Not a second expense" pal={PALETTE[4]} />}
+              {summary.withholding_due != null && <SummaryCard testId="ledger-withholding" label="Tax payable" value={summary.withholding_due} sub="Separate from supplier cash" pal={PALETTE[4]} />}
+              {POSITION_CARDS.filter(([key]) => summary[key] != null).map(([key, label, sub, tone]) =>
+                <SummaryCard key={key} testId={`ledger-${key.replace(/_/g, '-')}`} label={label} value={summary[key]} sub={sub} pal={PALETTE[tone]} />)}
+              <FloatCard bg={closingPos?'linear-gradient(145deg,#fff1f2,#ffe4e6)':'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
+                accent={closingPos?'#e11d48':'#059669'} shadow={closingPos?'225,29,72':'5,150,105'}>
+                <div style={{padding:'12px 14px'}} data-testid="closing-balance">
+                  <p style={{fontSize:10,color:'#64748b',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 3px',fontWeight:700}}>Closing Balance</p>
+                  <p style={{fontSize:16,fontWeight:900,color:closingPos?'#e11d48':'#059669',margin:0,letterSpacing:'-0.02em'}}>{formatCurrency(Math.abs(closing))}</p>
+                  <p style={{fontSize:10,color:'#64748b',margin:'2px 0 0',fontWeight:600}} data-testid="closing-balance-side">{balanceSide(closing)}</p>
+                </div>
+              </FloatCard>
+            </div>
+
+            {/* Transaction table (FIX-4: no Description; FIX-5: sticky Balance) */}
+            {ledger.basis && <p data-testid="ledger-basis" className="text-xs text-slate-500">{ledger.basis}</p>}
+            <p data-testid="ledger-applied-period" className="text-xs text-slate-600">Displayed: {appliedFilters?.params.from_date || 'All dates'} → {appliedFilters?.params.to_date || 'All dates'} · {appliedFilters?.params.site_ids ? `${appliedFilters.params.site_ids.split(',').length} selected site(s)` : 'All accessible sites'}</p>
+            {ledger.reconciliation && <p data-testid="ledger-balance-proof" className="text-sm text-teal-800">{formatCurrency(summary.opening_balance)} + {formatCurrency(summary.total_debit)} − {formatCurrency(summary.total_credit)} = {formatCurrency(summary.closing_balance)} · {ledger.reconciliation.status}</p>}
+            {summary.interest_accrued_to && <p data-testid="ledger-interest-as-of" className="text-xs text-slate-600">Interest accrued to {formatDate(summary.interest_accrued_to)}</p>}
+            {(summary.loan_positions || []).map(loan => <p key={loan.loan_id} data-testid={`ledger-loan-check-${loan.loan_id}`} className="text-xs text-slate-600 break-words">
+              {loan.loan_no}: principal {formatCurrency(loan.principal_outstanding)} + interest {formatCurrency(loan.interest_accrued_unpaid)} − prepaid {formatCurrency(loan.prepaid_interest)} = {formatCurrency(loan.engine_balance)} · ledger {formatCurrency(loan.ledger_balance)}{loan.difference ? ` · difference ${formatCurrency(loan.difference)}` : ' · matched'}
+            </p>)}
+            {(ledger.missing_history || []).map((warning, index) => <p key={index} role="alert" data-testid={`ledger-history-warning-${index}`} className="text-sm text-amber-800">{warning.reason}</p>)}
+          </>
+  );
+
+  // ════════════════════════════════════════════════════════════════════════
+  return (
+    <div className="min-w-0 min-h-screen" data-testid="ledgers-page"
+      style={{ background: T.pageBg }}>
+      <div className="max-w-7xl mx-auto px-4 py-4 space-y-3">
+
+        {/* ══ HEADER ════════════════════════════════════════════════════ */}
+        {headerCard}
 
         {/* ══ FILTER BAR ════════════════════════════════════════════════ */}
         <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
@@ -567,71 +670,7 @@ const LedgersPage = () => {
         {/* ══ LEDGER CONTENT ════════════════════════════════════════════ */}
         {ledger && !loading && (
           <>
-            {/* Party header with Due/Advance (FIX-3) */}
-            <FloatCard bg="linear-gradient(145deg,#f0fdf4,#dcfce7)" accent="#059669" shadow="5,150,105">
-              <div style={{ padding:'13px 18px', display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:10 }}>
-                <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-                  <div style={{ width:36,height:36,borderRadius:10,background:'linear-gradient(135deg,#059669,#047857)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
-                    <BookOpen style={{ width:16, height:16, color:'#fff' }} />
-                  </div>
-                  <div>
-                    <h2 style={{fontSize:16,fontWeight:900,color:'#0f172a',margin:0}} data-testid="ledger-party-name">{ledger.party.name}</h2>
-                    <div style={{display:'flex',alignItems:'center',gap:8,marginTop:3,flexWrap:'wrap'}}>
-                      <span style={{fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:'rgba(5,150,105,0.12)',color:'#059669',textTransform:'capitalize'}}>
-                        {ledger.party.party_type.replace(/_/g,' ')}
-                      </span>
-                      {selectedSiteIds.length > 0 && <span style={{fontSize:9,color:'#64748b',fontWeight:600}}>· {selectedSiteIds.length} site(s)</span>}
-                    </div>
-                  </div>
-                </div>
-                {/* FIX-3: Due/Advance badge in party header */}
-                <div style={{ textAlign:'right' }}>
-                  <p style={{fontSize:9,fontWeight:700,color:'#94a3b8',margin:'0 0 2px',textTransform:'uppercase'}}>
-                    {settleStat === 'DUE' ? 'Amount Due' : settleStat === 'ADVANCE' ? 'Advance Paid' : 'Status'}
-                  </p>
-                  <p style={{fontSize:20,fontWeight:900,margin:0,letterSpacing:'-0.03em',
-                    color: settleStat==='DUE' ? '#e11d48' : settleStat==='ADVANCE' ? '#059669' : '#4f46e5' }}
-                    data-testid="ledger-due-advance-amount">
-                    {settleStat==='DUE' ? formatCurrency(dueAmount) : settleStat==='ADVANCE' ? formatCurrency(advAmount) : formatCurrency(0)}
-                  </p>
-                  <p style={{fontSize:9,fontWeight:700,color: settleStat==='DUE'?'#e11d48':settleStat==='ADVANCE'?'#059669':'#4f46e5',margin:'1px 0 0'}}>
-                    {settleStat==='DUE' ? '▲ We owe them' : settleStat==='ADVANCE' ? '▼ They owe us' : 'Net balance zero'}
-                  </p>
-                </div>
-              </div>
-            </FloatCard>
-
-            {/* KPI cards */}
-            <SectionLabel text="Account Summary" />
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(140px,1fr))', gap:10 }}>
-              <SummaryCard testId="ledger-opening-balance" label="Opening Balance" value={summary.opening_balance}
-                sub={balanceSide(summary.opening_balance)} pal={PALETTE[6]} />
-              <SummaryCard testId="ledger-total-debit" label="Debits (Dr)" value={summary.total_debit} sub="Liability increases / contras" pal={PALETTE[4]} />
-              <SummaryCard testId="ledger-total-credit" label="Credits (Cr)" value={summary.total_credit} sub="Payments / noncash reductions" pal={PALETTE[3]} />
-              {summary.cash_paid_net != null && <SummaryCard testId="ledger-cash-paid" label="Net cash paid" value={summary.cash_paid_net} sub="Payments minus refunds" pal={PALETTE[3]} />}
-              {summary.held_retention != null && <SummaryCard testId="ledger-retention" label="Held retention" value={summary.held_retention} sub="Not a second expense" pal={PALETTE[4]} />}
-              {summary.withholding_due != null && <SummaryCard testId="ledger-withholding" label="Tax payable" value={summary.withholding_due} sub="Separate from supplier cash" pal={PALETTE[4]} />}
-              {POSITION_CARDS.filter(([key]) => summary[key] != null).map(([key, label, sub, tone]) =>
-                <SummaryCard key={key} testId={`ledger-${key.replace(/_/g, '-')}`} label={label} value={summary[key]} sub={sub} pal={PALETTE[tone]} />)}
-              <FloatCard bg={closingPos?'linear-gradient(145deg,#fff1f2,#ffe4e6)':'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
-                accent={closingPos?'#e11d48':'#059669'} shadow={closingPos?'225,29,72':'5,150,105'}>
-                <div style={{padding:'12px 14px'}} data-testid="closing-balance">
-                  <p style={{fontSize:10,color:'#64748b',textTransform:'uppercase',letterSpacing:'0.1em',margin:'0 0 3px',fontWeight:700}}>Closing Balance</p>
-                  <p style={{fontSize:16,fontWeight:900,color:closingPos?'#e11d48':'#059669',margin:0,letterSpacing:'-0.02em'}}>{formatCurrency(Math.abs(closing))}</p>
-                  <p style={{fontSize:10,color:'#64748b',margin:'2px 0 0',fontWeight:600}} data-testid="closing-balance-side">{balanceSide(closing)}</p>
-                </div>
-              </FloatCard>
-            </div>
-
-            {/* Transaction table (FIX-4: no Description; FIX-5: sticky Balance) */}
-            {ledger.basis && <p data-testid="ledger-basis" className="text-xs text-slate-500">{ledger.basis}</p>}
-            <p data-testid="ledger-applied-period" className="text-xs text-slate-600">Displayed: {appliedFilters?.params.from_date || 'All dates'} → {appliedFilters?.params.to_date || 'All dates'} · {appliedFilters?.params.site_ids ? `${appliedFilters.params.site_ids.split(',').length} selected site(s)` : 'All accessible sites'}</p>
-            {ledger.reconciliation && <p data-testid="ledger-balance-proof" className="text-sm text-teal-800">{formatCurrency(summary.opening_balance)} + {formatCurrency(summary.total_debit)} − {formatCurrency(summary.total_credit)} = {formatCurrency(summary.closing_balance)} · {ledger.reconciliation.status}</p>}
-            {summary.interest_accrued_to && <p data-testid="ledger-interest-as-of" className="text-xs text-slate-600">Interest accrued to {formatDate(summary.interest_accrued_to)}</p>}
-            {(summary.loan_positions || []).map(loan => <p key={loan.loan_id} data-testid={`ledger-loan-check-${loan.loan_id}`} className="text-xs text-slate-600 break-words">
-              {loan.loan_no}: principal {formatCurrency(loan.principal_outstanding)} + interest {formatCurrency(loan.interest_accrued_unpaid)} − prepaid {formatCurrency(loan.prepaid_interest)} = {formatCurrency(loan.engine_balance)} · ledger {formatCurrency(loan.ledger_balance)}{loan.difference ? ` · difference ${formatCurrency(loan.difference)}` : ' · matched'}
-            </p>)}
-            {(ledger.missing_history || []).map((warning, index) => <p key={index} role="alert" data-testid={`ledger-history-warning-${index}`} className="text-sm text-amber-800">{warning.reason}</p>)}
+            {ledgerTop}
             <SectionLabel text={`Transactions (${ledger.total_entries ?? ledger.entries?.length ?? 0})`} />
             <FloatCard bg={T.cardBg} accent="#4f46e5" shadow="79,70,229">
               {!ledger.entries?.length ? (
@@ -768,6 +807,18 @@ const LedgersPage = () => {
           </>
         )}
       </div>
+      {printRows && ledger && (
+        <PrintSheet title={`Ledger · ${ledger.party.name}`} fileName={`Ledger_${ledger.party.name}`} background={T.pageBg} pageBg="#f1f5f9"
+          onClose={() => setPrintRows(null)} testId="ledger-print" hide={['[data-testid^="export-"]']}>
+          <div className="space-y-3" style={{ padding: '4px 24px' }}>
+            <div data-print-keep="" className="space-y-3">{headerCard}{ledgerTop}</div>
+            <SectionLabel text={`Transactions (${printRows.length})`} />
+            <div style={{ background: '#fff', borderRadius: 16, border: '1px solid rgba(79,70,229,0.18)' }} data-testid="ledger-print-transactions">
+              {printRows.length ? <LedgerEntries entries={printRows} print /> : <p style={{ padding: '36px 20px', textAlign: 'center', fontSize: 13, color: '#94a3b8', margin: 0 }}>No transactions for this period</p>}
+            </div>
+          </div>
+        </PrintSheet>
+      )}
     </div>
   );
 };
