@@ -106,31 +106,50 @@ export const AuthProvider = ({ children }) => {
     setCompany(data.company || { code: data.company_code });
   };
 
-  const signupCompany = async (companyName, phone, ownerName, ownerDigits4) => {
+  const signupCompany = async (companyName, phone, ownerName, ownerDigits4, pin, confirmPin) => {
     const response = await authClient.post(`${API}/auth/signup/company`, {
       company_name: companyName.trim(),
       phone: phone.trim(),
       owner_name: ownerName.trim(),
       owner_digits_4: ownerDigits4,
+      pin,
+      confirm_pin: confirmPin,
     });
     // Keep the confirmation/code visible. Activate only on the explicit Continue.
     return response.data;
   };
 
-  const signupEmployee = async (companyCode, phone, name) => {
+  const signupEmployee = async (companyCode, phone, name, pin, confirmPin) => {
     const response = await authClient.post(`${API}/auth/signup/employee`, {
       company_code: companyCode.replace(/\s/g, '').toUpperCase(),
       phone: phone.trim(),
-      name: name.trim()
+      name: name.trim(),
+      pin,
+      confirm_pin: confirmPin,
     });
     return response.data;
   };
 
   // A login that gets no answer must not spin for ever: after 20 s the page says so and the person can try again.
-  const login = async (companyCode, phone) => {
+  const login = async (companyCode, phone, pin) => {
     const response = await authClient.post(`${API}/auth/login`, {
       company_code: companyCode.replace(/\s/g, '').toUpperCase(),
-      phone: phone.trim()
+      phone: phone.trim(),
+      ...(pin ? { pin } : {}),
+    }, { timeout: 20000 });
+    // No session yet: the server asks for the PIN ("enter") or for a first PIN ("create").
+    if (response.data?.pin_step) return response.data;
+    activateSession(response.data);
+    return response.data;
+  };
+
+  // First PIN of an old account (or after a reset); the person is signed in with it.
+  const createPin = async (companyCode, phone, pin, confirmPin) => {
+    const response = await authClient.post(`${API}/auth/pin/create`, {
+      company_code: companyCode.replace(/\s/g, '').toUpperCase(),
+      phone: phone.trim(),
+      pin,
+      confirm_pin: confirmPin,
     }, { timeout: 20000 });
     activateSession(response.data);
     return response.data;
@@ -193,6 +212,7 @@ export const AuthProvider = ({ children }) => {
     activateSession,
     signupEmployee,
     login,
+    createPin,
     logout,
     hasPermission,
     refreshAccess,

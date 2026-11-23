@@ -1,0 +1,6 @@
+[
+  {"match": ["components/wallet/WalletAccessDialog.jsx|PersonRow|Button|", "onClick={save}"], "decision": {"action": "explicit"}},
+  {"match": ["pages/WalletSetupPage.js", "setShowAccess(true)"], "decision": {"action": "explicit"}},
+  {"match": ["components/auth/ResetPinDialog.jsx|ResetPinDialog|form|", "onSubmit"], "decision": {"action": "explicit"}},
+  {"match": ["pages/UsersPage.js", "setResetFor(user)"], "decision": {"action": "explicit"}}
+]

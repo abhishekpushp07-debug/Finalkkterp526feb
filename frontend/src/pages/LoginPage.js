@@ -6,6 +6,8 @@ import { Building2, Phone, ArrowRight, Loader2, Sparkles, CheckCircle, Shield, B
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
 import { CreateCompanyCard } from '../components/auth/CreateCompanyCard';
+import { PinField } from '../components/auth/PinField';
+import { CreatePinScreen } from '../components/auth/CreatePinScreen';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
 
 // Fictional preview-only accounts; panel never renders outside preview/localhost hosts.
@@ -66,16 +68,19 @@ const DemoAccounts = ({ formData, onPick, style }) => {
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, createPin } = useAuth();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({ companyCode: '', phone: '' });
+  const [pin, setPin] = useState('');
+  const [newPinFor, setNewPinFor] = useState(null);
   const [focusedField, setFocusedField] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
   const submitRef = useRef(null);
 
   const pickDemo = (a) => {
     setFormData({ companyCode: companyCodeInput(a.code), phone: a.phone });
+    setPin('');
     setErrorMessage('');
     submitRef.current?.focus({ preventScroll: true });
   };
@@ -96,14 +101,34 @@ const LoginPage = () => {
     }
     setLoading(true);
     try {
-      const result = await login(formData.companyCode, formData.phone);
+      const result = await login(formData.companyCode, formData.phone, pin);
+      if (result?.pin_step === 'create') { setPin(''); setNewPinFor({ name: result.name || '' }); return; }
+      if (result?.pin_step === 'enter') { setErrorMessage('Enter your 4-digit PIN to sign in'); return; }
       toast.success('Welcome back!');
       const userData = result?.user || {};
       navigate(userData.is_ceo ? '/ceo' : '/dashboard');
     } catch (err) {
+      setPin('');
       setErrorMessage(authErrorMessage(err, 'Login failed'));
     } finally { setLoading(false); }
   };
+
+  const saveNewPin = async (newPin, confirmPin) => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      await createPin(formData.companyCode, formData.phone, newPin, confirmPin);
+      toast.success('PIN saved. Welcome!');
+      navigate('/dashboard');
+    } catch (err) {
+      setErrorMessage(authErrorMessage(err, 'PIN could not be saved'));
+    } finally { setLoading(false); }
+  };
+
+  if (newPinFor) {
+    return <CreatePinScreen name={newPinFor.name} busy={loading} error={errorMessage} onSubmit={saveNewPin}
+      onBack={() => { setNewPinFor(null); setErrorMessage(''); }} />;
+  }
 
   // ══════════════════════════════════════════════════════════════════════════
   // MOBILE LAYOUT (Centered, Single Column)
@@ -223,7 +248,7 @@ const LoginPage = () => {
           </div>
 
           {/* Phone */}
-          <div style={{ marginBottom: 24 }}>
+          <div style={{ marginBottom: 16 }}>
             <label style={{ fontSize: 11, fontWeight: 700, color: '#64748b', display: 'block', marginBottom: 6 }}>Phone Number</label>
             <div style={{ position: 'relative' }}>
               <Phone style={{
@@ -248,6 +273,9 @@ const LoginPage = () => {
               />
             </div>
           </div>
+
+          <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" size={52} style={{ marginBottom: 20 }}
+            hint="First sign-in after this update? Leave it empty: you will create your PIN on the next screen." />
 
           {/* Submit */}
           <AuthError message={errorMessage} testId="login-error" />
@@ -500,7 +528,7 @@ const LoginPage = () => {
             </div>
 
             {/* Phone */}
-            <div style={{ marginBottom: 22 }}>
+            <div style={{ marginBottom: 16 }}>
               <label style={{ fontSize: 9, fontWeight: 800, color: 'rgba(124,58,237,0.7)', letterSpacing: '0.14em',
                 textTransform: 'uppercase', display: 'block', marginBottom: 7 }}>Phone Number</label>
               <div style={{ position: 'relative' }}>
@@ -521,6 +549,9 @@ const LoginPage = () => {
                   }}/>
               </div>
             </div>
+
+            <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" accent="#ec4899" style={{ marginBottom: 20 }} labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: 'rgba(236,72,153,0.75)' }}
+              hint="First sign-in after this update? Leave it empty: you will create your PIN on the next screen." />
 
             {/* Sign In */}
             <AuthError message={errorMessage} testId="login-error" />

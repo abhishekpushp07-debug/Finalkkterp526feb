@@ -32,6 +32,8 @@ async def get_wallet_source(user, wallet_id, *, active=True):
     wallet = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": user["company_id"]}, {"_id": 0})
     if not wallet:
         raise HTTPException(404, "Wallet not found")
+    from wallet_access import assert_use
+    await assert_use(user, wallet)
     if active and not wallet.get("active", True):
         raise HTTPException(409, "Inactive wallet cannot receive new movements")
     if wallet.get("site_id"):
@@ -81,7 +83,8 @@ async def require_available(user, wallet, amount, entry_date, exclude_id=None):
 
 
 async def visible_wallet_query(user):
-    query = {"company_id": user["company_id"]}
+    from wallet_access import scope
+    query = {"company_id": user["company_id"], **await scope(user)}
     scope = site_scope(user)
     if scope:
         query["$or"] = [{"site_id": scope["site_id"]}, {"wallet_type": "SITE", "owner_id": scope["site_id"]}]

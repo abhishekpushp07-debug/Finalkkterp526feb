@@ -40,6 +40,10 @@ async def cash_spent_view(view, user, filters):
     if filters.get("categories"):
         q["category"] = {"$in": ids(filters["categories"])}
     wallets = {w["id"]: w for w in await complete("roznamcha_wallets", {"company_id": user["company_id"]})}
+    limit = filters.get("_wallet_scope")   # None = owner / Super Admin
+    if limit is not None:
+        wallets = {i: w for i, w in wallets.items() if i in limit["use"] and not w.get("is_factory_cash")}
+        q["wallet_id"] = {"$in": list(wallets)}
     staff = set(ids(filters.get("staff_ids")))
     wanted = [w for w in wallets.values() if (not filters.get("wallet_type") or w["wallet_type"] == filters["wallet_type"])
               and (view != "staff-expenses" or w["wallet_type"] == "STAFF") and (not staff or w.get("owner_id") in staff)]

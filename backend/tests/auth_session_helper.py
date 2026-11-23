@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import os
+import re
 import time
+from pathlib import Path
 from threading import Lock
 
 import requests
@@ -38,6 +40,17 @@ def _retry_after_seconds(resp: requests.Response) -> float:
     return 10.0
 
 
+def preview_pin() -> str:
+    """Sign-in PIN of the fictional preview accounts: env TEST_LOGIN_PIN, else the TEST_LOGIN_PIN line in test_credentials.md."""
+    pin = os.environ.get("TEST_LOGIN_PIN", "")
+    if not pin:
+        found = re.search(r"TEST_LOGIN_PIN\s*[:=]\s*`?(\d{4})`?", Path("/app/memory/test_credentials.md").read_text())
+        pin = found.group(1) if found else ""
+    if not pin:
+        raise AssertionError("TEST_LOGIN_PIN is not set (env or /app/memory/test_credentials.md)")
+    return pin
+
+
 def login_session(company_code: str, phone: str) -> requests.Session:
     """Login once per actor and reuse in-memory session across modules/process run."""
     global _NEXT_LOGIN_AT
@@ -55,9 +68,18 @@ def login_session(company_code: str, phone: str) -> requests.Session:
             _NEXT_LOGIN_AT = time.monotonic() + LOGIN_INTERVAL_SECONDS
             resp = s.post(
                 f"{BASE_URL}/api/auth/login",
-                json={"company_code": company_code, "phone": phone},
+                json={"company_code": company_code, "phone": phone, "pin": preview_pin()},
                 timeout=120,
             )
+            if resp.status_code == 200 and resp.json().get("pin_step") == "create":
+                # A fictional account that has no PIN yet makes the test PIN the normal way (same pacing as a login).
+                time.sleep(max(0, _NEXT_LOGIN_AT - time.monotonic()))
+                _NEXT_LOGIN_AT = time.monotonic() + LOGIN_INTERVAL_SECONDS
+                resp = s.post(
+                    f"{BASE_URL}/api/auth/pin/create",
+                    json={"company_code": company_code, "phone": phone, "pin": preview_pin(), "confirm_pin": preview_pin()},
+                    timeout=120,
+                )
             if resp.status_code == 200:
                 token = resp.json()["token"]
                 s.headers.update({"Authorization": f"Bearer {token}"})

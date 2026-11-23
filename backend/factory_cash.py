@@ -41,6 +41,9 @@ async def check_wallet_cash(user, wallet, amount, when, exclude_id=None):
     try:
         await require_available(user, wallet, money(amount), when, exclude_id)
     except HTTPException as exc:
+        from wallet_access import is_boss, FACTORY_SHORT
+        if "Insufficient dated cash" in str(exc.detail) and not is_boss(user):
+            raise HTTPException(exc.status_code, FACTORY_SHORT) from None   # owner rule: never show the factory balance
         detail = exc.detail if can_see(user, wallet) else "Insufficient dated cash"
         raise HTTPException(exc.status_code, f"Factory Cash Wallet: {detail}") from None
 

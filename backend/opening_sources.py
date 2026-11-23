@@ -7,6 +7,8 @@ from opening_contracts import KINDS
 
 
 def allowed(user, kind, action="view"):
+    if kind == "wallet":   # a wallet's opening cash is its balance: owner / Super Admin only (Wallet Access rule)
+        return bool(user.get("is_super_admin") or user.get("is_owner"))
     return bool(user.get("is_super_admin") or user.get("is_owner") or
         KINDS[kind]["permission"] + "." + action in user.get("permission_keys", []))
 

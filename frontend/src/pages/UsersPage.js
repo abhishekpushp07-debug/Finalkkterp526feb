@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { userAPI, designationAPI, siteAPI } from '../services/api';
 import api from '../services/managedAxios';
 import { 
-  Users, CheckCircle, XCircle, Clock, Edit, Shield, MapPin
+  Users, CheckCircle, XCircle, Clock, Edit, Shield, MapPin, KeyRound, Lock
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -23,9 +23,13 @@ import {
 import { Checkbox } from '../components/ui/checkbox';
 import { toast } from 'sonner';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { ResetPinDialog } from '../components/auth/ResetPinDialog';
 
 const UsersPage = () => {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user: me } = useAuth();
+  const isOwner = Boolean(me?.is_owner);
+  const [pins, setPins] = useState({});
+  const [resetFor, setResetFor] = useState(null);
   const [users, setUsers] = useState([]);
   const [pendingUsers, setPendingUsers] = useState([]);
   const [designations, setDesignations] = useState([]);
@@ -41,13 +45,15 @@ const UsersPage = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [usersRes, pendingRes, desigRes, sitesRes, rolesRes] = await Promise.all([
+      const [usersRes, pendingRes, desigRes, sitesRes, rolesRes, pinsRes] = await Promise.all([
         userAPI.getUsers(),
         hasPermission('user_approve') ? userAPI.getPendingUsers() : Promise.resolve({ data: { users: [] } }),
         designationAPI.getDesignations(),
         siteAPI.getSites(),
-        api.get('/api/access-control/roles').catch(() => ({ data: { roles: [] } }))
+        api.get('/api/access-control/roles').catch(() => ({ data: { roles: [] } })),
+        isOwner ? api.get('/api/auth/pins').catch(() => ({ data: { people: [] } })) : Promise.resolve({ data: { people: [] } })
       ]);
+      setPins(Object.fromEntries((pinsRes.data.people || []).map(p => [p.user_id, p])));
       setUsers(usersRes.data.users || []);
       setPendingUsers(pendingRes.data.users || []);
       setDesignations(desigRes.data.designations || []);
@@ -59,7 +65,7 @@ const UsersPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [hasPermission]);
+  }, [hasPermission, isOwner]);
 
   useEffect(() => {
     loadData();
@@ -217,6 +223,7 @@ const UsersPage = () => {
                   <th>Designation</th>
                   <th>Status</th>
                   <th>Assigned Sites</th>
+                  {isOwner && <th>Sign-in PIN</th>}
                 </tr>
               </thead>
               <tbody>
@@ -253,6 +260,24 @@ const UsersPage = () => {
                         <span className="text-sm text-slate-400">All sites</span>
                       )}
                     </td>
+                    {isOwner && (
+                      <td data-testid={`user-pin-cell-${user.id}`}>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {pins[user.id]?.locked ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700" data-testid={`user-pin-status-${user.id}`}><Lock className="h-3 w-3" />Locked</span>
+                          ) : pins[user.id]?.has_pin ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700" data-testid={`user-pin-status-${user.id}`}><KeyRound className="h-3 w-3" />PIN set</span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800" data-testid={`user-pin-status-${user.id}`}>No PIN yet</span>
+                          )}
+                          {user.is_owner ? (
+                            <span className="text-xs text-slate-400" data-testid={`user-pin-owner-note-${user.id}`}>Reset only by SitePe support</span>
+                          ) : (pins[user.id]?.has_pin || pins[user.id]?.locked) && (
+                            <Button size="sm" variant="outline" className="h-7 border-rose-200 px-2 text-xs text-rose-700 hover:bg-rose-50" onClick={() => setResetFor(user)} data-testid={`reset-pin-btn-${user.id}`}>Reset PIN</Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -341,6 +366,7 @@ const UsersPage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ResetPinDialog person={resetFor} onClose={() => setResetFor(null)} onDone={() => { setResetFor(null); loadData(); }} />
     </div>
   );
 };

@@ -44,7 +44,9 @@ async def get_low_limit(user: dict = Depends(get_current_user)):
     wallets = await db.roznamcha_wallets.find({**await visible_wallet_query(user), "active": True},
         {"_id": 0, "id": 1, "name": 1, "wallet_type": 1, "current_balance": 1, "low_limit": 1, "is_factory_cash": 1, "active": 1}).sort("name", 1).to_list(500)
     info = await decorate(user["company_id"], wallets)
-    return {**info, "low_wallets": [w for w in wallets if w["is_low"]]}
+    from wallet_access import shown
+    low = [w for w in await shown(user, wallets) if w["is_low"]]   # a hidden balance never raises a low alert for that person
+    return {**info, "low_count": len(low), "low_wallets": low}
 
 
 @router.put("/low-limit")

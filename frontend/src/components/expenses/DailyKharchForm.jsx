@@ -45,7 +45,7 @@ const WalletField = ({ expense, opts, value, onChange, amount }) => {
           {w.name} · {WTYPE[w.wallet_type] || w.wallet_type}{w.balance !== null && w.balance !== undefined ? ` · ${formatCurrency(w.balance)}` : ''}
         </SelectItem>)}</SelectContent>
       </Select>
-      {!opts.loading && !opts.wallets.length && <p className="text-xs text-amber-700" data-testid="kharch-no-wallet">Koi staff ya site wallet nahi mila. Pehle <Link to="/roznamcha/wallets" className="font-semibold underline">Roznamcha → Wallets</Link> me wallet banaiye.</p>}
+      {!opts.loading && !opts.wallets.length && <p className="text-xs text-amber-700" data-testid="kharch-no-wallet">Aapke liye koi staff ya site wallet nahi mila. Owner / Super Admin <Link to="/roznamcha/wallets" className="font-semibold underline">Roznamcha → Wallets → Wallet Access</Link> me aapko wallet dein (ya pehle wallet banayein).</p>}
       {wallet && wallet.balance !== null && <p className={`text-xs ${short ? 'font-semibold text-red-600' : 'text-slate-500'}`} data-testid="kharch-wallet-balance">
         <Wallet className="mr-1 inline h-3 w-3" />Wallet me abhi {formatCurrency(wallet.balance)}{short ? ' — itni rakam nahi hai' : ''}
       </p>}

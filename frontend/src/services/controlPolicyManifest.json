@@ -14892,5 +14892,131 @@
     "owner": "WeeklyReport",
     "line": 47,
     "code": "onChange={e => setWeek(e.target.value)}"
+  },
+  "components/wallet/WalletAccessDialog.jsx:PersonRow:button:38b31dcb1bae": {
+    "action": "local",
+    "file": "components/wallet/WalletAccessDialog.jsx",
+    "owner": "PersonRow",
+    "line": 42,
+    "code": "onClick={onToggle}"
+  },
+  "components/wallet/WalletAccessDialog.jsx:PersonRow:Button:da625a6ab29f": {
+    "action": "local",
+    "file": "components/wallet/WalletAccessDialog.jsx",
+    "owner": "PersonRow",
+    "line": 57,
+    "code": "onClick={() => setUse(wallets.map(w => w.id))}"
+  },
+  "components/wallet/WalletAccessDialog.jsx:PersonRow:Button:110e3ae02f7b": {
+    "action": "local",
+    "file": "components/wallet/WalletAccessDialog.jsx",
+    "owner": "PersonRow",
+    "line": 58,
+    "code": "onClick={() => { setUse([]); setBalance([]); }}"
+  },
+  "components/wallet/WalletAccessDialog.jsx:PersonRow:Checkbox:a3fd3a35019b": {
+    "action": "local",
+    "file": "components/wallet/WalletAccessDialog.jsx",
+    "owner": "PersonRow",
+    "line": 71,
+    "code": "onCheckedChange={v => tickUse(w.id, Boolean(v))}"
+  },
+  "components/wallet/WalletAccessDialog.jsx:PersonRow:Checkbox:ed83e72de5ae": {
+    "action": "local",
+    "file": "components/wallet/WalletAccessDialog.jsx",
+    "owner": "PersonRow",
+    "line": 72,
+    "code": "onCheckedChange={v => tickBalance(w.id, Boolean(v))}"
+  },
+  "components/wallet/WalletAccessDialog.jsx:PersonRow:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/wallet/WalletAccessDialog.jsx",
+    "owner": "PersonRow",
+    "line": 79,
+    "code": "onClick={save}"
+  },
+  "pages/WalletSetupPage.js:WalletSetupPage:Button:eddd3849f786": {
+    "action": "explicit",
+    "file": "pages/WalletSetupPage.js",
+    "owner": "WalletSetupPage",
+    "line": 109,
+    "code": "onClick={() => setShowAccess(true)}"
+  },
+  "components/auth/PinField.jsx:PinField:OTPInput:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/auth/PinField.jsx",
+    "owner": "PinField",
+    "line": 22,
+    "code": "onChange={onChange}"
+  },
+  "components/auth/CreatePinScreen.jsx:CreatePinScreen:form:8b7df9cd4cbc": {
+    "action": "local",
+    "file": "components/auth/CreatePinScreen.jsx",
+    "owner": "CreatePinScreen",
+    "line": 27,
+    "code": "onSubmit={submit}"
+  },
+  "components/auth/CreatePinScreen.jsx:CreatePinScreen:PinField:27f1b7816cf5": {
+    "action": "local",
+    "file": "components/auth/CreatePinScreen.jsx",
+    "owner": "CreatePinScreen",
+    "line": 39,
+    "code": "onChange={setPin}"
+  },
+  "components/auth/CreatePinScreen.jsx:CreatePinScreen:PinField:61aa5a91d484": {
+    "action": "local",
+    "file": "components/auth/CreatePinScreen.jsx",
+    "owner": "CreatePinScreen",
+    "line": 40,
+    "code": "onChange={setConfirm}"
+  },
+  "components/auth/CreatePinScreen.jsx:CreatePinScreen:button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/auth/CreatePinScreen.jsx",
+    "owner": "CreatePinScreen",
+    "line": 46,
+    "code": "SUBMIT"
+  },
+  "components/auth/CreatePinScreen.jsx:CreatePinScreen:button:b157e565314b": {
+    "action": "local",
+    "file": "components/auth/CreatePinScreen.jsx",
+    "owner": "CreatePinScreen",
+    "line": 53,
+    "code": "onClick={onBack}"
+  },
+  "components/auth/ResetPinDialog.jsx:ResetPinDialog:form:8b7df9cd4cbc": {
+    "action": "explicit",
+    "file": "components/auth/ResetPinDialog.jsx",
+    "owner": "ResetPinDialog",
+    "line": 41,
+    "code": "onSubmit={submit}"
+  },
+  "components/auth/ResetPinDialog.jsx:ResetPinDialog:PinField:d995e5db5cde": {
+    "action": "local",
+    "file": "components/auth/ResetPinDialog.jsx",
+    "owner": "ResetPinDialog",
+    "line": 42,
+    "code": "onChange={setOwnerPin}"
+  },
+  "components/auth/ResetPinDialog.jsx:ResetPinDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/auth/ResetPinDialog.jsx",
+    "owner": "ResetPinDialog",
+    "line": 45,
+    "code": "onClick={onClose}"
+  },
+  "components/auth/ResetPinDialog.jsx:ResetPinDialog:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/auth/ResetPinDialog.jsx",
+    "owner": "ResetPinDialog",
+    "line": 46,
+    "code": "SUBMIT"
+  },
+  "pages/UsersPage.js:UsersPage:Button:ea99c81fa2d3": {
+    "action": "explicit",
+    "file": "pages/UsersPage.js",
+    "owner": "UsersPage",
+    "line": 276,
+    "code": "onClick={() => setResetFor(user)}"
   }
 }

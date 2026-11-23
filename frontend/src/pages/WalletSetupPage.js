@@ -5,7 +5,7 @@ import { partyAPI, siteAPI } from '../services/api';
 import { SmartPartySelector } from '../components/SmartSelectors';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import {
-  Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign, BellRing
+  Plus, Wallet, Edit, ToggleLeft, ToggleRight, Loader2, Building2, User, MapPin, Send, DollarSign, BellRing, Lock, ShieldCheck
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -18,6 +18,7 @@ import { RenameWalletDialog } from '../components/wallet/RenameWalletDialog';
 import { errorText } from '../components/wallet/factoryCashApi';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 import { CommonLimitPanel, LowBanner, LowNote, WalletLimitDialog } from '../components/wallet/WalletLowAlert';
+import { WalletAccessDialog } from '../components/wallet/WalletAccessDialog';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -38,6 +39,8 @@ const WalletSetupPage = () => {
   const [limitOf, setLimitOf] = useState(null);
   const [commonLimit, setCommonLimit] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [boss, setBoss] = useState(false);
+  const [showAccess, setShowAccess] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -45,6 +48,7 @@ const WalletSetupPage = () => {
       const res = await api.get('/api/roznamcha/wallets', { params: { include_inactive: true } });
       setWallets(res.data.wallets || []);
       setCommonLimit(res.data.common_low_limit ?? null);
+      setBoss(Boolean(res.data.can_manage_access));
     } catch { toast.error('Failed to load wallets'); }
     finally { setLoading(false); setRefreshKey(k => k + 1); }
   };
@@ -101,14 +105,22 @@ const WalletSetupPage = () => {
             <p className="text-sm text-slate-500">Manage cash wallets for staff, sites & office</p>
           </div>
         </div>
-        <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="new-wallet-btn">
-          <Plus className="w-4 h-4 mr-2" />New Wallet
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          {boss && <Button variant="outline" onClick={() => setShowAccess(true)} className="border-indigo-300 text-indigo-700 hover:bg-indigo-50" data-testid="wallet-access-btn">
+            <ShieldCheck className="w-4 h-4 mr-2" />Wallet Access
+          </Button>}
+          <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="new-wallet-btn">
+            <Plus className="w-4 h-4 mr-2" />New Wallet
+          </Button>
+        </div>
       </div>
 
       <LowBanner wallets={wallets} />
-      <FactoryCashPanel refreshKey={refreshKey} onChanged={load} />
-      <CommonLimitPanel value={commonLimit} onSaved={load} />
+      {boss && <FactoryCashPanel refreshKey={refreshKey} onChanged={load} />}
+      {boss && <CommonLimitPanel value={commonLimit} onSaved={load} />}
+      {!boss && !loading && <p className="mt-4 flex items-start gap-2 rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-sm text-slate-600" data-testid="wallet-access-note">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />Yahan sirf woh wallet dikhte hain jo Owner / Super Admin ne aapko diye hain. Balance sirf wahan dikhta hai jahan unhone allow kiya hai.
+      </p>}
 
       {/* Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
@@ -119,7 +131,9 @@ const WalletSetupPage = () => {
             <div key={type} className={`border rounded-xl p-4 ${typeColors[type]}`} data-testid={`wallet-summary-${type}`}>
               <div className="flex items-center gap-2 mb-2"><Icon className="w-5 h-5" /><span className="font-semibold text-sm">{type} Wallets</span></div>
               <p className="text-2xl font-bold">{tw.length}</p>
-              <p className="text-xs mt-1">Total Balance: {formatCurrency(tw.reduce((s, w) => s + (w.current_balance || 0), 0))}</p>
+              <p className="text-xs mt-1" data-testid={`wallet-summary-balance-${type}`}>{tw.some(w => !w.balance_hidden) || !tw.length
+                ? `Total Balance: ${formatCurrency(tw.filter(w => !w.balance_hidden).reduce((s, w) => s + (w.current_balance || 0), 0))}${tw.some(w => w.balance_hidden) ? ' (jo dikhta hai)' : ''}`
+                : 'Balance chhupa hai'}</p>
             </div>
           );
         })}
@@ -131,11 +145,16 @@ const WalletSetupPage = () => {
       ) : wallets.length === 0 ? (
         <div className="text-center py-16 bg-white border border-slate-200 rounded-xl">
           <Wallet className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500 font-medium">No wallets created yet</p>
-          <p className="text-sm text-slate-400 mt-1 mb-4">Create your first wallet to start recording Roznamcha entries</p>
-          <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="empty-add-wallet-btn">
-            <Plus className="w-4 h-4 mr-2" />Create First Wallet
-          </Button>
+          {boss ? <>
+            <p className="text-slate-500 font-medium">No wallets created yet</p>
+            <p className="text-sm text-slate-400 mt-1 mb-4">Create your first wallet to start recording Roznamcha entries</p>
+            <Button onClick={() => setShowForm(true)} className="bg-indigo-600 hover:bg-indigo-700" data-testid="empty-add-wallet-btn">
+              <Plus className="w-4 h-4 mr-2" />Create First Wallet
+            </Button>
+          </> : <>
+            <p className="text-slate-600 font-medium" data-testid="no-wallet-given">Aapko abhi koi wallet nahi diya gaya hai</p>
+            <p className="text-sm text-slate-400 mt-1">Owner ya Super Admin se kahiye ki Wallet Access me aapke wallet tick karein.</p>
+          </>}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
@@ -149,7 +168,7 @@ const WalletSetupPage = () => {
                     <span className="text-xs font-medium uppercase text-slate-400">{w.wallet_type}</span>
                     {w.is_factory_cash && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800" data-testid={`factory-cash-badge-${w.id}`}>FACTORY CASH</span>}
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className={`flex items-center gap-1 ${w.balance_hidden ? 'hidden' : ''}`}>
                     <button onClick={(e) => { e.stopPropagation(); setLimitOf(w); }} data-access-permission="finance.roznamcha.edit" className={`p-1 ${w.low_limit !== null && w.low_limit !== undefined ? 'text-red-500' : 'text-slate-400'} hover:text-red-600`} aria-label="Low limit" title="Low balance limit" data-testid={`wallet-limit-btn-${w.id}`}>
                       <BellRing className="w-4 h-4" />
                     </button>
@@ -166,11 +185,15 @@ const WalletSetupPage = () => {
                   <p data-testid={`wallet-status-${w.id}`} className="text-xs text-slate-500">{w.active ? 'Active' : 'Inactive'}</p>
                   <p className="text-xs text-slate-500 mt-0.5">{w.owner_name}</p>
                   <div className="mt-3 pt-3 border-t border-slate-100 flex justify-between items-end">
-                    <div>
-                      <p className="text-xs text-slate-500">Balance</p>
-                      <p className={`text-xl font-bold ${w.current_balance >= 0 && !w.is_low ? 'text-slate-900' : 'text-red-600'}`} data-testid={`wallet-balance-${w.id}`}>{formatCurrency(w.current_balance)}</p>
-                    </div>
-                    <p className="text-xs text-slate-400">Opening: {formatCurrency(w.opening_balance)}</p>
+                    {w.balance_hidden ? (
+                      <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-400" data-testid={`wallet-balance-hidden-${w.id}`}><Lock className="h-4 w-4" />Balance chhupa hai</p>
+                    ) : <>
+                      <div>
+                        <p className="text-xs text-slate-500">Balance</p>
+                        <p className={`text-xl font-bold ${w.current_balance >= 0 && !w.is_low ? 'text-slate-900' : 'text-red-600'}`} data-testid={`wallet-balance-${w.id}`}>{formatCurrency(w.current_balance)}</p>
+                      </div>
+                      <p className="text-xs text-slate-400">Opening: {formatCurrency(w.opening_balance)}</p>
+                    </>}
                   </div>
                   <LowNote wallet={w} />
                 </div>
@@ -246,6 +269,7 @@ const WalletSetupPage = () => {
       )}
       <RenameWalletDialog wallet={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); load(); }} />
       <WalletLimitDialog wallet={limitOf} common={commonLimit} onClose={() => setLimitOf(null)} onSaved={() => { setLimitOf(null); load(); }} />
+      <WalletAccessDialog open={showAccess} onClose={() => setShowAccess(false)} />
       </div>
     </div>
   );

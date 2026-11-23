@@ -26,7 +26,7 @@ CEO_COLLECTIONS = [
     "salary_slips", "salary_staff", "loans", "fd_entries", "bg_entries",
     "roznamcha_wallets", "roznamcha_expenses", "p2_deals",
     "staff_advances", "interest_entries", "checking_sessions",
-    "daily_summary", "ceo_audit_logs",
+    "daily_summary", "ceo_audit_logs", "wallet_access", "user_pins",
 ]
 
 DATE_FIELDS = {
@@ -887,6 +887,26 @@ async def ceo_revoke_sessions(
                        meta={"reason": body.reason or "CEO revoked sessions"})
     return {"message": "All sessions revoked", "company_id": company_id,
             "action": "Users must re-login", "audit": "logged"}
+
+
+@router.post("/company/{company_id}/reset-owner-pin")
+async def ceo_reset_owner_pin(company_id: str, body: ActionRequest, ceo: dict = Depends(require_ceo)):
+    """Owner lost the sign-in PIN: clear it so the owner makes a new one at the next sign-in. Only this panel can do it."""
+    if not (body.reason or "").strip():
+        raise HTTPException(400, "Reason is required")
+    owners = await db.users.find({"company_id": company_id, "is_owner": True},
+                                 {"_id": 0, "id": 1, "name": 1, "company_id": 1}).to_list(10)
+    if not owners:
+        raise HTTPException(404, "Company owner not found")
+    import user_pin
+    from deps import create_audit_log
+    for owner in owners:
+        await user_pin.reset(owner, ceo["user_id"], "ceo")
+        await create_audit_log(company_id, "user_pin", owner["id"], "reset", ceo["user_id"], ceo.get("name", "SitePe CEO"),
+                               after_data={"person": owner.get("name", ""), "event": "Owner sign-in PIN reset from the SitePe CEO panel"})
+    names = [o.get("name", "") for o in owners]
+    await _write_audit("owner_pin_reset", company_id, ceo.get("name", "CEO"), after={"owners": names}, meta={"reason": body.reason})
+    return {"message": "Owner PIN reset. The owner creates a new PIN at the next sign-in.", "owners": names, "audit": "logged"}
 
 
 @router.post("/company/{company_id}/disable")

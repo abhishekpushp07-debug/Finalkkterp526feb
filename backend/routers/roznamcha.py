@@ -107,6 +107,13 @@ async def create_wallet(req: WalletCreate, user: dict = Depends(get_current_user
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
     await db.roznamcha_wallets.insert_one(wallet)
+    from wallet_access import is_boss
+    if not is_boss(user):
+        # the maker typed its opening cash, so they keep this one wallet (use + balance) until the owner changes it
+        from deps import raw_db
+        await raw_db.wallet_access.update_one({"company_id": cid, "user_id": user["id"]}, {
+            "$addToSet": {"wallet_ids": wallet["id"], "balance_wallet_ids": wallet["id"]},
+            "$set": {"id": f"{cid}:{user['id']}", "updated_at": wallet["created_at"]}}, upsert=True)
     await create_audit_log(cid, "roznamcha_wallet", wallet["id"], "create", user["id"], user["name"],
                            after_data={"name": wallet["name"], "type": req.wallet_type, "opening": req.opening_balance})
     return {"message": "Wallet created", "wallet": serialize_doc(wallet)}
@@ -122,13 +129,17 @@ async def list_wallets(wallet_type: Optional[str] = None, active: Optional[bool]
         q["active"] = active
     wallets = await db.roznamcha_wallets.find(q, {"_id": 0}).sort("name", 1).to_list(500)
     from routers.wallet_alerts import decorate
-    return {"wallets": wallets, **await decorate(user["company_id"], wallets)}
+    from wallet_access import shown, is_boss
+    info = await decorate(user["company_id"], wallets)
+    wallets = await shown(user, wallets)
+    return {"wallets": wallets, **info, "low_count": sum(w["is_low"] for w in wallets), "can_manage_access": is_boss(user)}
 
 
 @router.get("/wallets/{wallet_id}")
 async def get_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
     w = await get_wallet_source(user, wallet_id, active=False)
-    return {"wallet": w}
+    from wallet_access import shown
+    return {"wallet": (await shown(user, [w]))[0]}
 
 
 @router.put("/wallets/{wallet_id}")
@@ -184,7 +195,8 @@ async def factory_cash_status(user: dict = Depends(get_current_user)):
     body = {"wallet": None, "balance": None, "unlinked": []}
     if w:
         body["wallet"] = {k: w.get(k) for k in ("id", "name", "active", "opening_date", "wallet_type")}
-        if can_see(user, w):
+        from wallet_access import is_boss
+        if is_boss(user) and can_see(user, w):
             body["balance"] = await balance_of(w, user["company_id"])
     if user.get("is_admin"):
         body["unlinked"] = [{k: v for k, v in r.items() if k != "doc"} for r in await unlinked_cash(user["company_id"])]
@@ -236,7 +248,8 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
 
     src = await get_wallet_source(user, req.from_wallet_id)
     dst = await get_wallet_source(user, req.to_wallet_id)
-    await require_available(user, src, req.amount, req.entry_date)
+    from wallet_access import available_or_stop, balance_or_none
+    await available_or_stop(user, src, req.amount, req.entry_date)
     validate_cash(req.amount, req.entry_date, dst)
 
     transfer_id = str(uuid.uuid4())
@@ -307,8 +320,8 @@ async def create_transfer(req: TransferRequest, user: dict = Depends(get_current
     return {
         "message": "Transfer successful",
         "transfer_id": transfer_id,
-        "source_balance": src_bal,
-        "destination_balance": dst_bal,
+        "source_balance": await balance_or_none(user, src, src_bal),
+        "destination_balance": await balance_or_none(user, dst, dst_bal),
     }
 
 
@@ -328,6 +341,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
 
     wallet = await get_wallet_source(user, req.wallet_id)
     from daily_kharch import wallet_cash, kharch_category, require_remarks
+    from wallet_access import balance_or_none
     site = await valid_site(user, req.site_id)
     site_name = site["name"]
     if req.payment_mode != "cash":
@@ -428,7 +442,7 @@ async def create_expense_debit(req: ExpenseDebitRequest, user: dict = Depends(ge
         "message": "Payment ban gaya aur party ke ledger me jud gaya" if payment_id else "Expense recorded",
         "expense_id": expense_id,
         "payment_id": payment_id,
-        "wallet_balance": new_bal,
+        "wallet_balance": await balance_or_none(user, wallet, new_bal),
     }
 
 
@@ -454,7 +468,8 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
     if len(req.reason.strip()) < 3:
         raise HTTPException(400, "Adjustment needs an audit reason")
     if req.entry_type == "DEBIT":
-        await require_available(user, wallet, req.amount, req.entry_date)
+        from wallet_access import available_or_stop
+        await available_or_stop(user, wallet, req.amount, req.entry_date)
 
     entry_no = await get_next_number(cid, "roznamcha", "RZ")
     now = datetime.now(timezone.utc).isoformat()
@@ -474,7 +489,8 @@ async def create_adjustment(req: AdjustmentRequest, user: dict = Depends(get_cur
     await db.roznamcha_entries.insert_one(entry)
     new_bal = await _recalc_balance(req.wallet_id, cid)
     await create_audit_log(cid, "roznamcha_adjustment", entry["id"], "create", user["id"], user["name"], after_data=serialize_doc(entry))
-    return {"message": "Adjustment recorded", "entry_id": entry["id"], "wallet_balance": new_bal}
+    from wallet_access import balance_or_none
+    return {"message": "Adjustment recorded", "entry_id": entry["id"], "wallet_balance": await balance_or_none(user, wallet, new_bal)}
 
 
 # ═══════════════════════════════════════

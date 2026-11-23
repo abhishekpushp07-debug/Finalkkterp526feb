@@ -10,6 +10,10 @@ from opening_contracts import opening_signed
 async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
     validate_period(date_from, date_to)
     wallet = await get_wallet_source(user, wallet_id, active=False)
+    from wallet_access import sees_balance, hidden
+    if not await sees_balance(user, wallet):
+        return await own_entries(user, hidden(wallet), date_from, date_to, page, limit)
+    wallet = {**wallet, "balance_hidden": False}
     base = {"company_id": user["company_id"], "wallet_id": wallet_id}
     delta = {"$cond": [{"$eq": ["$entry_type", "CREDIT"]}, "$amount", {"$multiply": ["$amount", -1]}]}
     prior = 0
@@ -58,3 +62,22 @@ async def read_wallet_ledger(user, wallet_id, date_from, date_to, page, limit):
             "total_debit": money(totals["debit"]), "total_expenses": money(totals["expense"]),
             "current_balance": closing, "closing_balance": closing},
         "filters_applied": {"date_from": date_from, "date_to": date_to}}
+
+async def own_entries(user, wallet, date_from, date_to, page, limit):
+    """A wallet this person may use but whose balance is hidden: only the entries they made themselves, no balance anywhere."""
+    query = {"company_id": user["company_id"], "wallet_id": wallet["id"], "created_by": user["id"]}
+    when = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
+    if when:
+        query["entry_date"] = when
+    total = await db.roznamcha_entries.count_documents(query)
+    entries = await db.roznamcha_entries.find(query, {"_id": 0}).sort([("entry_date", 1), ("created_at", 1), ("id", 1)]) \
+        .skip((page - 1) * limit).limit(limit).to_list(limit)
+    ids = [e["id"] for e in entries]
+    reversed_ids = set(await db.roznamcha_entries.distinct("reverses_entry_id", {"company_id": user["company_id"], "wallet_id": wallet["id"],
+                                                                                 "reverses_entry_id": {"$in": ids}})) if ids else set()
+    for e in entries:
+        e["reversed"], e["running_balance"] = e["id"] in reversed_ids, None
+    return {"wallet": wallet, "entries": entries, "total": total, "page": page, "pages": (total + limit - 1) // limit,
+            "summary": {key: None for key in ("opening_balance", "opening_introduced", "total_credit", "total_debit", "total_expenses",
+                                               "current_balance", "closing_balance")},
+            "balance_hidden": True, "filters_applied": {"date_from": date_from, "date_to": date_to}}

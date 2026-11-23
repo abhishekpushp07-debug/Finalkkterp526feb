@@ -110,6 +110,9 @@ async def wallet_cash(user, wallet, amount, when, exclude_id=None):
     try:
         await require_available(user, wallet, money(amount), when, exclude_id)
     except HTTPException as exc:
+        from wallet_access import sees_balance, SHORT
+        if not await sees_balance(user, wallet):
+            raise HTTPException(exc.status_code, SHORT) from None
         found = re.search(r"Available: (-?[\d.]+)", str(exc.detail))
         left = f" Us tareekh par wallet me bacha: ₹{float(found.group(1)):,.2f}." if found else ""
         raise HTTPException(exc.status_code, f"{wallet['name']} me itna paisa nahi hai.{left} Pehle wallet me paisa daaliye.") from None
@@ -210,13 +213,14 @@ async def reverse_daily_kharch(source, req, user):
 async def form_options(user):
     """What the Daily Kharch form offers: spendable wallets (not Factory Cash) and Daily Kharch categories."""
     from wallet_sources import visible_wallet_query, balance_of
+    from wallet_access import sees_balance
     cid = user["company_id"]
     query = {**await visible_wallet_query(user), "active": True, "is_factory_cash": {"$ne": True}}
     show_cash = can(user, "finance.roznamcha.view")
     wallets = []
     for w in await db.roznamcha_wallets.find(query, {"_id": 0}).sort("name", 1).to_list(500):
         row = {k: w.get(k) for k in ("id", "name", "wallet_type", "site_id", "owner_name", "opening_date")}
-        row["balance"] = await balance_of(w, cid) if show_cash else None
+        row["balance"] = await balance_of(w, cid) if show_cash and await sees_balance(user, w) else None
         wallets.append(row)
     return {"wallets": wallets, "categories": await list_categories(cid, "daily_kharch"),
             "can_add_category": can_add_category(user)}

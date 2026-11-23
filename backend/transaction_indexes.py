@@ -86,6 +86,8 @@ def transaction_index_specs():
     specs["roznamcha_wallets"] = specs.get("roznamcha_wallets", []) + [
         IndexModel([("company_id", 1)], name="one_factory_cash_wallet", unique=True,
                    partialFilterExpression={"is_factory_cash": True})]
+    specs["wallet_access"] = [IndexModel([("company_id", 1), ("user_id", 1)], name="wallet_access_person", unique=True)]
+    specs["user_pins"] = [IndexModel([("company_id", 1), ("user_id", 1)], name="one_pin_per_person", unique=True)]
     for collection, date, amount in [("payments", "payment_date", "amount"), ("govt_receipts", "receipt_date", "net_amount"), ("expenses", "expense_date", "amount")]:
         specs[collection].append(IndexModel([("company_id", 1), ("bank_account_id", 1), (date, 1), (amount, 1), ("is_cash", 1), ("is_deleted", 1)], name=f"{collection}_bank_book_cover"))
     specs.setdefault("govt_receipts", []).append(IndexModel([("company_id", 1), ("bank_account_id", 1), ("cheque_no", 1)], name="receipt_source_reference"))

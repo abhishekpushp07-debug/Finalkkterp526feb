@@ -62,15 +62,20 @@ class CompanySignupRequest(BaseModel):
     phone: str
     owner_name: str
     owner_digits_4: str  # Owner chooses 4 digits, system prefixes 2 letters from company name
+    pin: str  # 4-digit sign-in PIN, typed twice
+    confirm_pin: str
 
 class EmployeeSignupRequest(BaseModel):
     company_code: str  # 6-char like KK5524
     phone: str
     name: str
+    pin: str
+    confirm_pin: str
 
 class LoginRequest(BaseModel):
     company_code: str  # 6-char like KK5524 (or CEO special code)
     phone: str
+    pin: Optional[str] = None
 
 class ApproveUserRequest(BaseModel):
     user_id: str
@@ -90,6 +95,8 @@ class DesignationRequest(BaseModel):
 async def signup_company(request: CompanySignupRequest, req: Request):
     # Rate limit signup to prevent abuse
     await _check_rate_limit(req)
+    import user_pin
+    user_pin.new_pin(request.pin, request.confirm_pin)
     # Build 6-char company code: 2 letters from name + 4 digits from owner
     code = _build_company_code(request.company_name, request.owner_digits_4)
     if not code or not _validate_company_code(code):
@@ -147,7 +154,8 @@ async def signup_company(request: CompanySignupRequest, req: Request):
             "id": str(uuid.uuid4()), "company_id": company["id"],
             "code": pt_code, "name": pt_name, "is_active": True, "created_at": now_ts
         })
-    token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
+    token = create_access_token({"user_id": user["id"], "company_id": company["id"],
+                                 "pv": await user_pin.create(user, request.pin, request.confirm_pin)})
     return {"message": "Company created successfully", "company_code": code, "token": token, "user": {"id": user["id"], "name": user["name"], "phone": user["phone"], "is_owner": True}}
 
 
@@ -155,6 +163,8 @@ async def signup_company(request: CompanySignupRequest, req: Request):
 async def signup_employee(request: EmployeeSignupRequest, req: Request):
     # Rate limit signup to prevent abuse
     await _check_rate_limit(req)
+    import user_pin
+    user_pin.new_pin(request.pin, request.confirm_pin)
     normalized = _validate_company_code(request.company_code)
     if not normalized:
         raise HTTPException(status_code=400, detail="Invalid company code. Must be 6 characters like KK5524")
@@ -174,7 +184,75 @@ async def signup_employee(request: EmployeeSignupRequest, req: Request):
         await db.users.insert_one(user)
     except DuplicateKeyError:
         raise HTTPException(status_code=400, detail="Phone number already registered in this company") from None
+    await user_pin.create(user, request.pin, request.confirm_pin)
     return {"message": "Registration successful. Please wait for admin approval.", "user_id": user["id"], "status": "pending"}
+
+
+async def login_person(company_code: str, phone: str):
+    """Company + person for a sign-in attempt; the same refusals apply to sign-in and to making the first PIN."""
+    # Normalize company code (6-char: AA0000). CEO fast-lane uses raw code before this is called.
+    login_code = _validate_company_code(company_code) or company_code.strip()
+
+    try:
+        company = await db.companies.find_one({"code": login_code}, {"_id": 0})
+    except Exception as e:
+        logger.error(f"DB error on login (companies): {type(e).__name__}: {e}")
+        raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
+
+    if not company:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+    try:
+        user = await db.users.find_one({"company_id": company["id"], "phone": phone}, {"_id": 0})
+    except Exception as e:
+        logger.error(f"DB error on login (users): {type(e).__name__}: {e}")
+        raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    if user["status"] == "pending":
+        raise HTTPException(status_code=403, detail="Your account is pending approval by admin")
+    if user["status"] == "rejected":
+        raise HTTPException(status_code=403, detail="Your account has been rejected")
+    if user["status"] == "suspended":
+        raise HTTPException(status_code=403, detail="Your account has been suspended")
+    return company, user
+
+
+async def session_reply(company: dict, user: dict):
+    """Token + profile for a person whose PIN has just been accepted (or just made)."""
+    designation = None
+    permissions = []
+    if user.get("designation_id"):
+        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
+        if designation:
+            permissions = designation.get("permissions", [])
+    if user.get("is_owner"):
+        permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
+    from access_control.service import load_access
+    from deps import raw_db
+    access = await load_access(raw_db, user)
+    token = create_access_token({"user_id": user["id"], "company_id": company["id"], "pv": user.get("pin_version", 0)})
+
+    # Audit: login event
+    await db.audit_logs.insert_one({
+        "id": str(uuid.uuid4()), "company_id": company["id"],
+        "module": "auth", "entity_id": user["id"], "action": "login",
+        "user_id": user["id"], "user_name": user["name"],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+
+    return {
+        "token": token,
+        "user": {
+            "id": user["id"], "name": user["name"], "phone": user["phone"],
+            "is_owner": user.get("is_owner", False),
+            "is_admin": designation.get("is_admin", False) if designation else user.get("is_owner", False),
+            "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
+            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", []), **access
+        },
+        "company": {"id": company["id"], "name": company["name"], "code": company["code"]}
+    }
 
 
 @router.post("/auth/login")
@@ -205,65 +283,15 @@ async def login(request: LoginRequest, req: Request):
 
     # Rate limit check (proxy-aware IP detection)
     await _check_rate_limit(req)
-
-    # Normalize company code (6-char: AA0000). CEO fast-lane uses raw code above.
-    login_code = _validate_company_code(request.company_code) or request.company_code.strip()
-
-    try:
-        company = await db.companies.find_one({"code": login_code}, {"_id": 0})
-    except Exception as e:
-        logger.error(f"DB error on login (companies): {type(e).__name__}: {e}")
-        raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
-
-    if not company:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-
-    try:
-        user = await db.users.find_one({"company_id": company["id"], "phone": request.phone}, {"_id": 0})
-    except Exception as e:
-        logger.error(f"DB error on login (users): {type(e).__name__}: {e}")
-        raise HTTPException(status_code=503, detail=f"Database connection error. Please try again. ({type(e).__name__})")
-
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    if user["status"] == "pending":
-        raise HTTPException(status_code=403, detail="Your account is pending approval by admin")
-    if user["status"] == "rejected":
-        raise HTTPException(status_code=403, detail="Your account has been rejected")
-    if user["status"] == "suspended":
-        raise HTTPException(status_code=403, detail="Your account has been suspended")
-    designation = None
-    permissions = []
-    if user.get("designation_id"):
-        designation = await db.designations.find_one({"id": user["designation_id"]}, {"_id": 0})
-        if designation:
-            permissions = designation.get("permissions", [])
-    if user.get("is_owner"):
-        permissions = [p["code"] for p in DEFAULT_PERMISSIONS]
-    from access_control.service import load_access
-    from deps import raw_db
-    access = await load_access(raw_db, user)
-    token = create_access_token({"user_id": user["id"], "company_id": company["id"]})
-
-    # Audit: login event
-    await db.audit_logs.insert_one({
-        "id": str(uuid.uuid4()), "company_id": company["id"],
-        "module": "auth", "entity_id": user["id"], "action": "login",
-        "user_id": user["id"], "user_name": user["name"],
-        "created_at": datetime.now(timezone.utc).isoformat(),
-    })
-
-    return {
-        "token": token,
-        "user": {
-            "id": user["id"], "name": user["name"], "phone": user["phone"],
-            "is_owner": user.get("is_owner", False),
-            "is_admin": designation.get("is_admin", False) if designation else user.get("is_owner", False),
-            "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
-            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", []), **access
-        },
-        "company": {"id": company["id"], "name": company["name"], "code": company["code"]}
-    }
+    company, user = await login_person(request.company_code, request.phone)
+    import user_pin
+    if not await user_pin.has_pin(user):
+        # Old account or PIN reset: no session yet, the person makes a PIN first (POST /api/auth/pin/create).
+        return {"pin_step": "create", "name": user["name"]}
+    if not (request.pin or "").strip():
+        return {"pin_step": "enter"}
+    await user_pin.check(user, request.pin.strip())
+    return await session_reply(company, user)
 
 
 @router.get("/auth/me")
@@ -298,7 +326,12 @@ async def get_me(user: dict = Depends(get_current_user)):
 @router.post("/auth/refresh")
 async def refresh_token(user: dict = Depends(get_current_user)):
     """Issue a new token with extended expiry. Old token remains valid until expiry."""
-    new_token = create_access_token({"user_id": user["id"], "company_id": user["company_id"]})
+    if not user.get("is_ceo"):
+        import user_pin
+        # A session made before PINs existed is not extended: at the next sign-in the person makes a PIN.
+        if not await user_pin.has_pin(user):
+            raise HTTPException(status_code=409, detail="Sign in again to create your 4-digit PIN")
+    new_token = create_access_token({"user_id": user["id"], "company_id": user["company_id"], "pv": user.get("pin_version", 0)})
     await db.audit_logs.insert_one({
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
         "module": "auth", "entity_id": user["id"], "action": "token_refresh",

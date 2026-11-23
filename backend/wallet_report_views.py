@@ -20,6 +20,10 @@ async def wallet_view(view, user, filters):
     if scope.get("site_id"):
         query["$or"] = [{"site_id": scope["site_id"]}, {"wallet_type": "SITE", "owner_id": scope["site_id"]}]
     wallets = await complete("roznamcha_wallets", query)
+    limit = filters.get("_wallet_scope")   # None = owner / Super Admin / company-level report
+    if limit is not None:
+        # balances and movements both reveal a balance: only wallets whose balance this person may see
+        wallets = [w for w in wallets if w["id"] in limit["balance"] and not w.get("is_factory_cash")]
     visible = {w["id"]: w for w in wallets}
     staff = set(ids(filters.get("staff_ids")))
     selected = [w for w in wallets if (not filters.get("wallet_type") or w["wallet_type"] == filters["wallet_type"])

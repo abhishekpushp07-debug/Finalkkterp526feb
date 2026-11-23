@@ -72,7 +72,7 @@ const RoznamchaTransferPage = () => {
                 <SelectTrigger data-testid="from-wallet"><SelectValue placeholder="Select source..." /></SelectTrigger>
                 <SelectContent>{activeWallets.map(w => <SelectItem data-testid={`cash-source-option-${w.id}`} key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
               </Select>
-              {srcWallet && <p data-testid="cash-source-balance" className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(srcWallet.current_balance)}</p>}
+              {srcWallet && !srcWallet.balance_hidden && <p data-testid="cash-source-balance" className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(srcWallet.current_balance)}</p>}
             </div>
             <div className="hidden sm:flex justify-center pb-2"><ArrowRight className="w-6 h-6 text-indigo-400" /></div>
             <div className="sm:col-span-2 min-w-0 relative">
@@ -81,7 +81,7 @@ const RoznamchaTransferPage = () => {
                 <SelectTrigger data-testid="to-wallet"><SelectValue placeholder="Select destination..." /></SelectTrigger>
                 <SelectContent>{activeWallets.filter(w => w.id !== form.from_wallet_id).map(w => <SelectItem data-testid={`cash-destination-option-${w.id}`} key={w.id} value={w.id}>{w.name} ({w.wallet_type})</SelectItem>)}</SelectContent>
               </Select>
-              {dstWallet && <p data-testid="cash-destination-balance" className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(dstWallet.current_balance)}</p>}
+              {dstWallet && !dstWallet.balance_hidden && <p data-testid="cash-destination-balance" className="text-xs text-slate-400 mt-1">Balance: {formatCurrency(dstWallet.current_balance)}</p>}
             </div>
           </div>
 
@@ -127,7 +127,8 @@ const RoznamchaTransferPage = () => {
                   <span className="text-sm text-slate-700 break-all">{w.name}</span>
                   <span className="text-xs text-slate-400">({w.wallet_type})</span>
                 </div>
-                <span className={`text-sm font-semibold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</span>
+                {w.balance_hidden ? <span className="text-xs font-semibold text-slate-400" data-testid={`wallet-bal-hidden-${w.id}`}>Balance chhupa hai</span>
+                  : <span className={`text-sm font-semibold ${w.current_balance >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(w.current_balance)}</span>}
               </div>
             ))}
           </div>

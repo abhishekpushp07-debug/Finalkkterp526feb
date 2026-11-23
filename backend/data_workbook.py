@@ -9,7 +9,7 @@ import xlsxwriter
 
 IST = ZoneInfo("Asia/Kolkata")
 SKIP = {"business_commands", "daily_summary", "number_series", "business_read_versions", "report_versions", "permissions",
-        "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "companies", "perf_guard_docs"}
+        "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "companies", "perf_guard_docs", "user_pins"}
 SHEETS = [
     ("bills", "Bills"), ("challans", "Challans"), ("payments", "Payments"), ("govt_receipts", "Govt Receipts"),
     ("govt_receipt_events", "Govt Receipt Events"), ("other_income", "Other Income"), ("expenses", "Expenses"),

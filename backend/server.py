@@ -359,6 +359,10 @@ from routers.daily_kharch import router as daily_kharch_router
 app.include_router(daily_kharch_router)
 from routers.wallet_alerts import router as wallet_alerts_router
 app.include_router(wallet_alerts_router)
+from routers.wallet_access import router as wallet_access_router
+app.include_router(wallet_access_router)
+from routers.user_pin import router as user_pin_router
+app.include_router(user_pin_router)
 from routers.pc import router as pc_router
 app.include_router(pc_router)
 

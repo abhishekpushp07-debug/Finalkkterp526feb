@@ -7,6 +7,7 @@ import { Building2, Phone, User, ArrowRight, ArrowLeft, Loader2, Clock, CheckCir
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
+import { PinField } from '../components/auth/PinField';
 
 const EmployeeSignupPage = () => {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ const EmployeeSignupPage = () => {
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [focusedField, setFocusedField] = useState(null);
-  const [formData, setFormData] = useState({ companyCode: '', name: '', phone: '' });
+  const [formData, setFormData] = useState({ companyCode: '', name: '', phone: '', pin: '', confirmPin: '' });
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
 
   useEffect(() => {
@@ -34,9 +35,11 @@ const EmployeeSignupPage = () => {
     if (!/^[A-Z]{2}\d{4}$/.test(companyCodeInput(formData.companyCode))) {
       setErrorMessage('Enter the full 6-character company code, for example JO2026.'); return;
     }
+    if (!/^\d{4}$/.test(formData.pin)) { setErrorMessage('Create a 4-digit PIN'); return; }
+    if (formData.pin !== formData.confirmPin) { setErrorMessage('The two PINs do not match. Enter them again.'); return; }
     setLoading(true);
     try {
-      await signupEmployee(formData.companyCode, formData.phone, formData.name);
+      await signupEmployee(formData.companyCode, formData.phone, formData.name, formData.pin, formData.confirmPin);
       setSuccess(true);
       toast.success('Registration submitted!');
     } catch (error) {
@@ -81,7 +84,7 @@ const EmployeeSignupPage = () => {
         }}>
           {[{ num: '1', text: 'Admin reviews request', sub: 'Usually few hours' },
             { num: '2', text: 'Designation assigned', sub: 'Based on your role' },
-            { num: '3', text: 'You get access', sub: 'Login with phone' }].map((item, i) => (
+            { num: '3', text: 'You get access', sub: 'Sign in with phone + your PIN' }].map((item, i) => (
             <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: i < 2 ? 14 : 0 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 8, flexShrink: 0,
@@ -191,6 +194,9 @@ const EmployeeSignupPage = () => {
                 }} />
             </div>
           </div>
+          <PinField label="Create your 4-digit sign-in PIN" value={formData.pin} onChange={v => setFormData(f => ({ ...f, pin: v }))} testId="signup-pin" />
+          <PinField label="Enter the PIN again" value={formData.confirmPin} onChange={v => setFormData(f => ({ ...f, confirmPin: v }))} testId="signup-pin-confirm" accent="#7c3aed"
+            hint="You sign in with company code, phone and this PIN. Remember it: you cannot change it yourself." />
           <AuthError message={errorMessage} testId="employee-signup-error" />
           <button type="submit" disabled={loading} data-testid="employee-signup-submit"
             style={{
@@ -323,6 +329,9 @@ const EmployeeSignupPage = () => {
                 </div>
               </div>
             ))}
+            <PinField label="Create your 4-digit sign-in PIN" value={formData.pin} onChange={v => setFormData(f => ({ ...f, pin: v }))} testId="signup-pin" labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: '#0d948899' }} />
+            <PinField label="Enter the PIN again" value={formData.confirmPin} onChange={v => setFormData(f => ({ ...f, confirmPin: v }))} testId="signup-pin-confirm" accent="#7c3aed" labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: '#7c3aed99' }}
+              hint="You sign in with company code, phone and this PIN. Remember it: you cannot change it yourself." />
             <AuthError message={errorMessage} testId="employee-signup-error" />
             <button type="submit" disabled={loading} data-testid="employee-signup-submit"
               style={{

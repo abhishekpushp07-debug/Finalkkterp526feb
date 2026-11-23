@@ -7,6 +7,7 @@ import { Building2, Phone, User, ArrowRight, ArrowLeft, Loader2, Copy, CheckCirc
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
 import { authErrorMessage } from '../utils/authForm';
+import { PinField } from '../components/auth/PinField';
 
 const CompanySignupPage = () => {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ const CompanySignupPage = () => {
   const [registration, setRegistration] = useState(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [focusedField, setFocusedField] = useState(null);
-  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '', ownerDigits4: '' });
+  const [formData, setFormData] = useState({ companyName: '', ownerName: '', phone: '', ownerDigits4: '', pin: '', confirmPin: '' });
   const [isMobile, setIsMobile] = useState(window.innerWidth < 900);
 
   // Live preview: 2 letters from company name + 4 digits
@@ -41,9 +42,11 @@ const CompanySignupPage = () => {
     if (!formData.ownerDigits4 || formData.ownerDigits4.length !== 4 || !/^\d{4}$/.test(formData.ownerDigits4)) {
       setErrorMessage('Please choose exactly 4 digits (0000-9999)'); return;
     }
+    if (!/^\d{4}$/.test(formData.pin)) { setErrorMessage('Create a 4-digit PIN'); return; }
+    if (formData.pin !== formData.confirmPin) { setErrorMessage('The two PINs do not match. Enter them again.'); return; }
     setLoading(true);
     try {
-      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName, formData.ownerDigits4);
+      const result = await signupCompany(formData.companyName, formData.phone, formData.ownerName, formData.ownerDigits4, formData.pin, formData.confirmPin);
       setRegistration(result);
       setCompanyCode(result.company_code);
       setSuccess(true);
@@ -204,6 +207,9 @@ const CompanySignupPage = () => {
               </div>
             )}
           </div>
+          <PinField label="Create your 4-digit sign-in PIN" value={formData.pin} onChange={v => setFormData(f => ({ ...f, pin: v }))} testId="signup-pin" />
+          <PinField label="Enter the PIN again" value={formData.confirmPin} onChange={v => setFormData(f => ({ ...f, confirmPin: v }))} testId="signup-pin-confirm" accent="#7c3aed"
+            hint="You sign in with company code, phone and this PIN. Remember it: you cannot change it yourself." />
           <AuthError message={errorMessage} testId="company-signup-error" />
           <button type="submit" disabled={loading} data-testid="company-signup-submit"
             style={{
@@ -344,6 +350,9 @@ const CompanySignupPage = () => {
                 )}
               </div>
             ))}
+            <PinField label="Create your 4-digit sign-in PIN" value={formData.pin} onChange={v => setFormData(f => ({ ...f, pin: v }))} testId="signup-pin" labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: '#0d948899' }} />
+            <PinField label="Enter the PIN again" value={formData.confirmPin} onChange={v => setFormData(f => ({ ...f, confirmPin: v }))} testId="signup-pin-confirm" accent="#7c3aed" labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: '#7c3aed99' }}
+              hint="You sign in with company code, phone and this PIN. Remember it: you cannot change it yourself." />
             <AuthError message={errorMessage} testId="company-signup-error" />
             <button type="submit" disabled={loading} data-testid="company-signup-submit"
               style={{

@@ -5,6 +5,7 @@ import { ArrowLeft, Loader2, Building2, Users, Package, MapPin,
   Download, Ban, CheckCircle, Archive, Trash2, AlertTriangle, X, KeyRound } from 'lucide-react';
 import { formatCurrency, formatDate } from '../services/api';
 import { C } from '../components/CeoLayout';
+import { toast } from 'sonner';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -27,6 +28,7 @@ const ConfirmModal = ({ action, companyId, companyName, onClose, onDone }) => {
     archive: { title:'Archive Company', sub:'Data preserved for 90 days then auto-deleted. Reversible within 90 days.', btn:'Archive', color:C.yellow },
     delete:  { title:'Delete All Data', sub:'IRREVERSIBLE. All company data will be permanently deleted.', btn:'Delete Everything', color:C.red },
     'revoke-sessions': { title:'Revoke All Sessions', sub:'All users will be logged out and must re-authenticate.', btn:'Revoke Sessions', color:C.blue },
+    'reset-owner-pin': { title:'Reset Owner PIN', sub:'The owner lost the 4-digit sign-in PIN. It is cleared and the owner is signed out; at the next sign-in the owner creates a new PIN. Employees are not affected.', btn:'Reset Owner PIN', color:C.yellow },
   };
   const lbl = LABELS[action] || {};
 
@@ -62,7 +64,7 @@ const ConfirmModal = ({ action, companyId, companyName, onClose, onDone }) => {
           <label style={{ fontSize:10,fontWeight:700,color:C.label,display:'block',marginBottom:5,textTransform:'uppercase',letterSpacing:'0.1em' }}>
             Reason (required)
           </label>
-          <input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Enter reason..."
+          <input value={reason} onChange={e=>setReason(e.target.value)} placeholder="Enter reason..." data-testid="ceo-action-reason"
             style={{ width:'100%',height:36,padding:'0 10px',fontSize:12,background:'rgba(255,255,255,0.05)',
               border:`1px solid ${C.border}`,borderRadius:7,color:C.text,outline:'none',boxSizing:'border-box' }}/>
         </div>
@@ -87,7 +89,7 @@ const ConfirmModal = ({ action, companyId, companyName, onClose, onDone }) => {
               background:'transparent',fontSize:12,fontWeight:600,color:C.textSub,cursor:'pointer' }}>
             Cancel
           </button>
-          <button onClick={submit} disabled={!canSubmit || loading}
+          <button onClick={submit} disabled={!canSubmit || loading} data-testid="ceo-action-submit"
             style={{ flex:2,height:36,borderRadius:8,border:'none',
               background:canSubmit&&!loading?lbl.color:'rgba(255,255,255,0.08)',
               fontSize:12,fontWeight:800,
@@ -321,6 +323,12 @@ const CeoCompanyPage = () => {
               fontSize:11,fontWeight:600,color:C.blue,cursor:'pointer' }}>
             <KeyRound style={{ width:12,height:12 }}/>Revoke Sessions
           </button>
+          <button onClick={() => setModal('reset-owner-pin')} data-testid="ceo-reset-owner-pin-btn"
+            style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:7,
+              border:`1px solid rgba(255,214,10,0.3)`,background:'rgba(255,214,10,0.06)',
+              fontSize:11,fontWeight:600,color:C.yellow,cursor:'pointer' }}>
+            <KeyRound style={{ width:12,height:12 }}/>Reset Owner PIN
+          </button>
           {coStatus !== 'disabled' && (
             <button onClick={() => setModal('disable')}
               style={{ display:'flex',alignItems:'center',gap:5,padding:'6px 12px',borderRadius:7,
@@ -525,7 +533,10 @@ const CeoCompanyPage = () => {
           companyId={companyId}
           companyName={kpis?.company_name||companyId}
           onClose={() => setModal(null)}
-          onDone={() => { setModal(null); navigate('/ceo/companies'); }}
+          onDone={() => {
+            if (modal === 'reset-owner-pin') { setModal(null); toast.success('Owner PIN reset. The owner creates a new PIN at the next sign-in.'); return; }
+            setModal(null); navigate('/ceo/companies');
+          }}
         />
       )}
 

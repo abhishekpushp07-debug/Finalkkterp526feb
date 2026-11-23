@@ -7546,5 +7546,39 @@
   "feature": "employee_tracking",
   "action": "view",
   "endpoint": "routers.employee_score.weekly_report"
+ },
+ "GET /api/auth/pins": {
+  "kind": "self",
+  "endpoint": "routers.user_pin.pin_overview"
+ },
+ "GET /api/wallet-access": {
+  "kind": "business",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "permission": "finance.roznamcha.view",
+  "action": "view",
+  "endpoint": "routers.wallet_access.wallet_access_overview"
+ },
+ "POST /api/auth/pin/create": {
+  "kind": "public",
+  "endpoint": "routers.user_pin.create_pin"
+ },
+ "POST /api/auth/pin/reset": {
+  "kind": "self",
+  "endpoint": "routers.user_pin.reset_pin"
+ },
+ "POST /api/ceo/company/{company_id}/reset-owner-pin": {
+  "kind": "platform",
+  "endpoint": "routers.ceo.ceo_reset_owner_pin"
+ },
+ "PUT /api/wallet-access/{user_id}": {
+  "kind": "business",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "roznamcha",
+  "permission": "finance.roznamcha.edit",
+  "action": "edit",
+  "endpoint": "routers.wallet_access.set_wallet_access"
  }
 }

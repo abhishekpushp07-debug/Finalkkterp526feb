@@ -1,8 +1,20 @@
 # Preview test access (updated 2026-11-14 after user-approved cleanup)
 
-Login = company code + phone; no password. CEO credentials live in env CEO_PHONE/CEO_CODE (never copy values). Never store tokens here.
+Login = company code + phone + 4-digit sign-in PIN (PIN added 2026-11-24; no password). CEO credentials live in env CEO_PHONE/CEO_CODE (never copy values). Never store tokens here.
 
 **2026-11-14 cleanup (user approved):** GC0001, XX0000, LO2600 (synthetic load), TE4676, TE7134, TE1475, IT5105, PE9301 and orphan test residue were HARD-DELETED from preview (2,037,505 docs). Backup: `/var/backups/pre_cleanup_20261114` (mongodump --gzip). Only **FU1750** and **JO2026** remain. Old tests that log in to the deleted companies will fail by design.
+
+## Sign-in PIN (added 2026-11-24, preview test accounts only)
+
+TEST_LOGIN_PIN: `4643`
+
+- Every fictional preview account uses this one PIN. `backend/tests/auth_session_helper.py` reads this line (or env TEST_LOGIN_PIN) through `preview_pin()`.
+- An account that has no PIN yet answers the sign-in with "create your PIN": make it with this same PIN (never another one), on the Create PIN screen or `POST /api/auth/pin/create`.
+- PIN already set (2026-11-24): WA2606 WK Owner 9111102606 and WK Checker 9111102607. Others get it the first time they sign in.
+- 5 wrong PINs lock that person's PIN for 15 minutes (then 30, 60 ...). Do not guess. Owner resets an employee PIN at Settings -> Users (needs the Owner's own PIN); an Owner PIN is reset only from the CEO panel (company page -> Reset Owner PIN).
+- CEO sign-in (env CEO_CODE / CEO_PHONE) has no PIN: leave the PIN boxes empty.
+- LIVE accounts (ZZ3639 ...) have no PIN until the PIN feature is released; after release each one creates a PIN at its first sign-in.
+- In-process tests that mint a token must add `"pv": user.get("pin_version", 0)` to the token data.
 
 ## Full175 fictional company FU1750 (main audit company)
 

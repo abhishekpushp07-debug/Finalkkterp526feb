@@ -5,7 +5,7 @@ import { formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import {
   ArrowLeft, Loader2, ArrowDownLeft, ArrowUpRight, Send, DollarSign,
-  ChevronLeft, ChevronRight, Filter, Wallet
+  ChevronLeft, ChevronRight, Filter, Wallet, Lock
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -41,6 +41,7 @@ const RoznamchaLedgerPage = () => {
   const [wallet, setWallet] = useState(null);
   const [entries, setEntries] = useState([]);
   const [summary, setSummary] = useState({});
+  const [balanceHidden, setBalanceHidden] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({ page: 1, total: 0, pages: 0 });
   // ?entry=<roznamcha expense id>&date=<day> (from a report) shows that day and highlights the entry.
@@ -64,8 +65,9 @@ const RoznamchaLedgerPage = () => {
       setWallet(res.data.wallet);
       setEntries(res.data.entries || []);
       setSummary(res.data.summary || {});
+      setBalanceHidden(Boolean(res.data.balance_hidden));
       setPagination(p => ({ ...p, total: res.data.total, pages: res.data.pages }));
-    } catch { toast.error('Failed to load ledger'); navigate('/roznamcha/wallets'); }
+    } catch (err) { toast.error(err.response?.status === 403 ? (err.response?.data?.detail || 'Yeh wallet aapko diya nahi gaya hai') : 'Failed to load ledger'); navigate('/roznamcha/wallets'); }
     finally { setLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [walletId, pagination.page, filters]);
@@ -131,7 +133,10 @@ const RoznamchaLedgerPage = () => {
       </div>
 
       {/* Summary Tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3" data-testid="ledger-summary">
+      {balanceHidden && <p className="mt-4 flex items-start gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600" data-testid="ledger-balance-hidden">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />Is wallet ka balance aapko nahi dikhta. Aap is se Transfer aur Wallet Spend kar sakte hain; neeche sirf aapki apni entries hain.
+      </p>}
+      <div className={`grid grid-cols-2 sm:grid-cols-5 gap-3 ${balanceHidden ? 'hidden' : ''}`} data-testid="ledger-summary">
         <div className="bg-white border border-slate-200 rounded-lg p-3">
           <p className="text-xs text-slate-500">Opening</p>
           <p className="text-lg font-bold text-slate-900">{formatCurrency(summary.opening_balance)}</p>
@@ -178,7 +183,7 @@ const RoznamchaLedgerPage = () => {
                 <th className="text-left py-3 px-3 text-xs font-semibold text-slate-500">Type</th>
                 <th className="text-right py-3 px-3 text-xs font-semibold text-emerald-600">CREDIT (+)</th>
                 <th className="text-right py-3 px-3 text-xs font-semibold text-red-600">DEBIT (-)</th>
-                <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500">Balance</th>
+                {!balanceHidden && <th className="text-right py-3 px-3 text-xs font-semibold text-slate-500">Balance</th>}
               </tr>
             </thead>
             <tbody>
@@ -204,7 +209,7 @@ const RoznamchaLedgerPage = () => {
                   </td>
                   <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">{e.entry_type === 'CREDIT' ? formatCurrency(e.amount) : ''}</td>
                   <td className="py-2.5 px-3 text-right font-semibold text-red-700">{e.entry_type === 'DEBIT' ? formatCurrency(e.amount) : ''}</td>
-                  <td className={`py-2.5 px-3 text-right font-bold ${(e.running_balance || 0) >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(e.running_balance)}</td>
+                  {!balanceHidden && <td className={`py-2.5 px-3 text-right font-bold ${(e.running_balance || 0) >= 0 ? 'text-slate-900' : 'text-red-600'}`}>{formatCurrency(e.running_balance)}</td>}
                 </tr>
               ))}
             </tbody>
