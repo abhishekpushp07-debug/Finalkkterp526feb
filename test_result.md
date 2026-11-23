@@ -583,3 +583,6 @@ frontend:
 agent_communication:
   - agent: "main"
     message: "2026-11-23: frontend-only regression of login / signup / session flows requested. Read /app/auth_testing.md and /app/memory/test_credentials.md. One labelled test company signup at most; respect login and signup rate limits; preview only."
+
+  - agent: "main"
+    message: "2026-11-23 evening: (1) mobile /login did not scroll by finger: body + login .scroll-owner had overscroll-behavior: contain while not scrollable themselves (Chrome 144+ blocks chaining). Fixed in index.css (html only) and LoginPage.js mobile shell (app-shell + overflow hidden). (2) /checking crashed: FolderOpen not imported in CheckingPage.js; fixed. Self-tested with raw CDP touch events (synthesizeScrollGesture does not work in this harness; calibrate on a plain tall page). No testing agent run for this packet. Not tested: real phone, Safari, Drive file inside the Checking popup."

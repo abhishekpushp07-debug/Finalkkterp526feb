@@ -9,7 +9,7 @@ import {
   CheckCircle, XCircle, AlertCircle, FileText, Receipt,
   CreditCard, Wallet, Clock, Filter, Timer, Search,
   Building2, MapPin, User, Package, ChevronDown, Loader2,
-  ShieldCheck, Flag, Edit3, RotateCcw
+  ShieldCheck, Flag, Edit3, RotateCcw, FolderOpen
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';

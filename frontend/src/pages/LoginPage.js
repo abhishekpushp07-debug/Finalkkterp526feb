@@ -110,14 +110,13 @@ const LoginPage = () => {
   // ══════════════════════════════════════════════════════════════════════════
   if (isMobile) {
     return (
-      <div data-testid="login-page" style={{
-        minHeight: '100dvh',
+      <div data-testid="login-page" className="app-shell" style={{
         display: 'flex',
         flexDirection: 'column',
         fontFamily: "'Manrope', 'Inter', sans-serif",
         background: 'linear-gradient(165deg, #f0fdfa 0%, #ecfdf5 30%, #f0fdf4 60%, #faf5ff 100%)',
         position: 'relative',
-        overflowX: 'hidden', overflowY: 'auto',
+        overflow: 'hidden',
       }}>
         
         {/* Animated gradient orbs */}

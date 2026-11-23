@@ -17,12 +17,13 @@ html {
   touch-action: manipulation;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* On html only: on body (a box that never scrolls itself) Chrome 144+ stops the finger scroll from reaching the page. */
+  overscroll-behavior-y: contain;
 }
 
 html, body {
   -webkit-overflow-scrolling: touch;
   touch-action: manipulation;
-  overscroll-behavior-y: contain;
   scroll-behavior: smooth;
 }
 
