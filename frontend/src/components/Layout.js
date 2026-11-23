@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense, useCallback, useEffect, useRef } from 'react';
+import React, { useState, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { CommandStatusBanner } from './CommandStatusBanner';
 import { AccessBoundary } from './access/AccessBoundary';
@@ -54,6 +54,10 @@ const Layout = () => {
     createCancelGroup('page');                   // fresh group for the new page
     return () => cancelGroup('page');            // cleanup on unmount
   }, [location.pathname]);
+
+  // All pages share one scroll box: a newly opened page must start at its top, not where the last page was left.
+  const mainRef = useRef(null);
+  useLayoutEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [location.pathname]);
 
   useEffect(() => { prefetchCommonRoutes(); }, []);
   // Employee working time: counted for everyone except the owner (owner rule 2026-11-20).
@@ -629,7 +633,7 @@ const Layout = () => {
       )}
 
       {/* Main Content */}
-      <main className={`${rail ? 'lg:ml-[76px]' : 'lg:ml-72'} transition-[margin] duration-300 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner`}
+      <main ref={mainRef} className={`${rail ? 'lg:ml-[76px]' : 'lg:ml-72'} transition-[margin] duration-300 flex-1 min-w-0 max-w-full pt-16 lg:pt-0 overflow-y-auto scroll-owner`}
         data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />

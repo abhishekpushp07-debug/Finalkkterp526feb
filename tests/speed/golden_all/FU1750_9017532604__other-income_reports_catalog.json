@@ -1,0 +1,1 @@
+{"body": {"reports": [{"endpoint": "/reports/source-wise", "id": 1, "name": "Source-wise Income"}, {"endpoint": "/reports/all-source", "id": 2, "name": "All Source Income Summary"}, {"endpoint": "/reports/ledger", "id": 3, "name": "Other Income Ledger"}]}, "status": 200}

@@ -2,6 +2,20 @@
 <html lang="en">
     <head>
         <script src="%PUBLIC_URL%/env-config.js"></script>
+        <script>
+            // Sign-in is verified while the app's code is still downloading: the same /auth/me call the app would
+            // otherwise make a moment later (AuthContext takes this answer; anything unusual falls back to its own call).
+            (function () {
+                try {
+                    var token = localStorage.getItem("token");
+                    var base = ((window.__RUNTIME_CONFIG__ || {}).REACT_APP_BACKEND_URL || "%REACT_APP_BACKEND_URL%").replace(/\/$/, "");
+                    if (token && base === location.origin) {
+                        window.__earlyAuth = { token: token, answer: fetch(base + "/api/auth/me", { headers: { Authorization: "Bearer " + token } })
+                            .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }) };
+                    }
+                } catch (e) {}
+            })();
+        </script>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#000000" />

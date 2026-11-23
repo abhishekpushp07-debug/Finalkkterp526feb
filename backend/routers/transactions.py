@@ -1006,13 +1006,30 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
 async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, user: dict = Depends(require_permission("checking_view"))):
     import checking_types
     company_id = user["company_id"]
-    entries = []
     # stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
     modules_to_check = ["challans", "bills", "payments", "expenses", "govt_receipts", "staff_advances", "salary_slips"]
     if module: modules_to_check = [module] if module in modules_to_check else []
     if include_legacy: modules_to_check = []
 
     import asyncio as _asyncio
+    # The Step-4 entry types are read while the older modules below are read; both are joined exactly as before.
+    (entries, labels), (extra, legacy_total) = await _asyncio.gather(
+        _pending_module_entries(user, company_id, modules_to_check),
+        checking_types.pending(user, [module] if module else None, include_legacy))
+    entries.extend(extra)
+    entries.sort(key=lambda x: x.get("created_at") or "", reverse=True)
+    counts = {}
+    for e in entries:
+        row = counts.setdefault(e["_module"], {"key": e["_module"], "label": labels.get(e["_module"]) or checking_types.TYPES[e["_module"]]["label"], "count": 0})
+        row["count"] += 1
+    known = [{"key": k, "label": v} for k, v in labels.items()] + [{"key": k, "label": checking_types.TYPES[k]["label"]} for k in checking_types.allowed(user)]
+    return {"entries": entries, "total": len(entries), "types": [{**k, "count": counts.get(k["key"], {}).get("count", 0)} for k in known],
+            "legacy_total": legacy_total}
+
+
+async def _pending_module_entries(user, company_id, modules_to_check):
+    import asyncio as _asyncio
+    entries = []
 
     # STEP 8 FIX: Pre-fetch ALL pending docs in parallel, then do ONE batch lookup
     # instead of N lookup queries per module
@@ -1060,16 +1077,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
               "staff_advances": "Staff advance", "salary_slips": "Salary slip"}
     for e in entries:
         e["_label"] = labels.get(e["_module"], e["_module"])
-    extra, legacy_total = await checking_types.pending(user, [module] if module else None, include_legacy)
-    entries.extend(extra)
-    entries.sort(key=lambda x: x.get("created_at") or "", reverse=True)
-    counts = {}
-    for e in entries:
-        row = counts.setdefault(e["_module"], {"key": e["_module"], "label": labels.get(e["_module"]) or checking_types.TYPES[e["_module"]]["label"], "count": 0})
-        row["count"] += 1
-    known = [{"key": k, "label": v} for k, v in labels.items()] + [{"key": k, "label": checking_types.TYPES[k]["label"]} for k in checking_types.allowed(user)]
-    return {"entries": entries, "total": len(entries), "types": [{**k, "count": counts.get(k["key"], {}).get("count", 0)} for k in known],
-            "legacy_total": legacy_total}
+    return entries, labels
 
 
 @router.get("/checking/{module}/{entry_id}/detail")

@@ -1,0 +1,1 @@
+{"body": {"erp_only_prefixes": ["/api/seed/", "/api/admin/backups", "/api/admin/factory-reset", "/api/cache/flush", "/api/admin/summary-rebuild", "/api/checking/", "/api/ceo/", "/api/masters/", "/api/party-types", "/api/bill-types", "/api/payment-types"], "pool_max": 20, "pool_min": 5, "service_name": "erp-api", "service_role": "ERP_API"}, "status": 200}

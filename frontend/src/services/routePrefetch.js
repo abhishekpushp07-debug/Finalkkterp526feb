@@ -4,6 +4,8 @@ const COMMON = [
   () => import('../pages/BillsPage'), () => import('../pages/PaymentsPage'), () => import('../pages/ChallansPage'),
   () => import('../pages/BillFormPage'), () => import('../pages/PaymentFormPage'), () => import('../pages/ChallanFormPage'),
   () => import('../pages/CompanyReportPage'), () => import('../pages/SimpleReportsPage'), () => import('../pages/LedgersPage'),
+  () => import('../pages/ExpensesPage'), () => import('../pages/CheckingPage'), () => import('../pages/ReceiptsPage'),
+  () => import(/* webpackChunkName: "dashboard" */ '../pages/DashboardPage'),
 ];
 
 let started = false;

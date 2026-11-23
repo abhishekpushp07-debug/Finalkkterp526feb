@@ -1,0 +1,1 @@
+{"body": {"backup_mail": true, "email": "delivered@resend.dev", "monday_report": true, "recent": [{"at": "2026-11-22T15:28:32.348447+00:00", "error": null, "kind": "test", "label": "Test mail", "status": "sent", "subject": "SitePe: test mail", "to": "delivered@resend.dev"}], "schedule": "Har Monday subah 8:00 baje (IST)"}, "status": 200}

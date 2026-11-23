@@ -149,6 +149,19 @@ async def calculate_profit_by_site(company_id, date_from=None, date_to=None, che
     sites = await db.sites.find(
         counted_sites({"company_id": company_id, **({"id": {"$in": site_ids}} if site_ids else {})}), {"_id": 0}
     ).to_list(500)
+    from feature_flags import flag_enabled
+    if flag_enabled("SITE_PROFIT_ONE_PASS_V1", company_id=company_id):
+        # Every source is read once for all the sites (was the whole oracle once per site); same figures.
+        from profit_site_batch import site_profit_values
+        values = await site_profit_values(company_id, [site["id"] for site in sites], date_from, date_to)
+        results = [{"site_id": site["id"], "site_name": site["name"], "is_office": site.get("is_office", False),
+                    "project_id": site.get("project_id"), **values[site["id"]]} for site in sites]
+        return sorted(results, key=lambda x: x["net_profit"], reverse=True)
+    return await profit_by_site_per_site(company_id, sites, date_from, date_to, checked)
+
+
+async def profit_by_site_per_site(company_id, sites, date_from=None, date_to=None, checked="all"):
+    """The oracle run once per site: the rollback path of SITE_PROFIT_ONE_PASS_V1 and the reference of its parity test."""
     # Step 14 audit: sites are independent, so they are worked out side by side (same formula, same order).
     import asyncio
     gate = asyncio.Semaphore(6)

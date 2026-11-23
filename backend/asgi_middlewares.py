@@ -58,7 +58,7 @@ class ServiceIsolationMiddleware:
         try:
             await self.app(scope, receive, wrapped)
         except Exception as exc:
-            perf_logger.error("MIDDLEWARE_ERROR|ServiceIsolation|%s|%s", path, exc)
+            perf_logger.error("MIDDLEWARE_ERROR|ServiceIsolation|%s|%s", path, exc, exc_info=True)
             if started:
                 raise
             await JSONResponse({"detail": "Internal server error"}, status_code=500)(scope, receive, send)
@@ -90,7 +90,7 @@ class PerfMiddleware:
         try:
             await self.app(scope, receive, wrapped)
         except Exception as exc:
-            perf_logger.error("PERF_ERROR|%s|%s|%s|%s", req_id, scope["method"], scope["path"], exc)
+            perf_logger.error("PERF_ERROR|%s|%s|%s|%s", req_id, scope["method"], scope["path"], exc, exc_info=True)
             if started:
                 raise
             await JSONResponse({"detail": "Internal server error"}, status_code=500)(scope, receive, send)

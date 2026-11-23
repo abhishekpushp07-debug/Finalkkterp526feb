@@ -235,7 +235,7 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent data-testid="verify-modal" style={{ maxWidth:660, padding:0, overflow:'hidden', borderRadius:20, border:'none' }}>
+      <DialogContent data-testid="verify-modal" style={{ maxWidth:660, padding:0, overflow:'hidden', borderRadius:20, border:'none', gridTemplateColumns:'minmax(0, 1fr)' }}>
         <DialogTitle style={{ position:'absolute', width:1, height:1, overflow:'hidden', clip:'rect(0,0,0,0)', whiteSpace:'nowrap' }}>
           Verify {cfg.label}: {entryNo}
         </DialogTitle>

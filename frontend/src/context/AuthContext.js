@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, startTransition } from 'react';
 import axios from 'axios';
 import { installBusyReadRetry } from '../services/busyReadRetry';
 import { BACKEND_URL } from '../services/backendUrl';
@@ -68,12 +68,17 @@ export const AuthProvider = ({ children }) => {
         if (!background) setLoading(true);
         lastRefresh.current = Date.now();
         try {
-          const response = await authClient.get(`${API}/auth/me`, {
-            signal: controller.signal, headers: { Authorization: `Bearer ${token}` },
-          });
+          // index.html already asked /auth/me for this token while the code was downloading; no answer -> ask as before.
+          const early = window.__earlyAuth;
+          window.__earlyAuth = null;
+          let me = early?.token === token ? await early.answer : null;
+          if (!me?.user?.id) {
+            me = (await authClient.get(`${API}/auth/me`, { signal: controller.signal, headers: { Authorization: `Bearer ${token}` } })).data;
+          }
           if (active && localStorage.getItem('token') === token) {
-            setUser(response.data.user);
-            setCompany(response.data.company);
+            // One step with "loading off": the spinner stays until the screen's code is ready, so no second loader flashes.
+            startTransition(() => { setUser(me.user); setCompany(me.company); if (!background) setLoading(false); });
+            return;
           }
         } catch (error) {
           // An aborted request/network outage is not proof of invalid credentials.

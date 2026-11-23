@@ -1,0 +1,1 @@
+{"body": {"detail": [{"input": null, "loc": ["query", "bank_account_id"], "msg": "Field required", "type": "missing"}, {"input": null, "loc": ["query", "from_date"], "msg": "Field required", "type": "missing"}, {"input": null, "loc": ["query", "to_date"], "msg": "Field required", "type": "missing"}]}, "status": 422}

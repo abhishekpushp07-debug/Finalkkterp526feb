@@ -5,6 +5,7 @@ Every stored file remembers its driver, so files saved before a switch stay read
 import base64
 import json
 import os
+import asyncio
 import time
 
 import httpx
@@ -52,11 +53,10 @@ def supabase_headers(key):
 _health = {}
 
 
-async def healthy(name):
-    """Cached health: a good answer is trusted 5 min, a bad one is re-checked after 30 s."""
-    at, ok = _health.get(name, (0.0, False))
-    if time.monotonic() - at < (300 if ok else 30):
-        return ok
+_checking = set()
+
+
+async def _check(name):
     try:
         await DRIVERS[name].health()
         ok = True
@@ -64,6 +64,28 @@ async def healthy(name):
         ok = False
     _health[name] = (time.monotonic(), ok)
     return ok
+
+
+async def _recheck(name):
+    try:
+        await _check(name)
+    finally:
+        _checking.discard(name)
+
+
+async def healthy(name):
+    """Cached health: a good answer is trusted 5 min, a bad one is re-checked after 30 s.
+    A good answer that has just gone old is still given at once and re-checked behind the screen,
+    so nobody's page waits for the storage server (a failed save still marks it down straight away)."""
+    at, ok = _health.get(name, (0.0, False))
+    if time.monotonic() - at < (300 if ok else 30):
+        return ok
+    if not ok:
+        return await _check(name)
+    if name not in _checking:
+        _checking.add(name)
+        asyncio.get_running_loop().create_task(_recheck(name))
+    return True
 
 
 def mark_down(name):

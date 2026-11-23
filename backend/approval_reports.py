@@ -34,9 +34,10 @@ def row(stage, ref, party, site, day, end, amount, source_type=None, source_id=N
             "source_type": source_type, "source_id": source_id, **({"source_entry_id": entry} if entry else {})}
 
 
-async def checking_items(user, end, site_ids):
+async def checking_items(user, end, site_ids, rows=None):
+    """rows: the caller's own (already asked) control_rows(user, None, None, site_ids), so the same list is not read twice."""
     out = []
-    for r in await control_rows(user, None, None, site_ids):
+    for r in await (rows if rows is not None else control_rows(user, None, None, site_ids)):
         if r["checked_status"] == "rejected" and (r["checked_on"] or "") <= end:
             stage = "correction"
         elif pending_at(r, end):
@@ -78,9 +79,9 @@ async def master_items(user, end, site_ids):
     return out
 
 
-async def approval_workflow(user, end=None, site_ids=None):
+async def approval_workflow(user, end=None, site_ids=None, rows=None):
     end = end or today_ist()
-    parts = await asyncio.gather(checking_items(user, end, site_ids), transfer_items(user, end, site_ids), master_items(user, end, site_ids),
+    parts = await asyncio.gather(checking_items(user, end, site_ids, rows), transfer_items(user, end, site_ids), master_items(user, end, site_ids),
                                  challan_rows(user, None, end, site_ids))
     _, challans = parts[3]
     rows = parts[0] + parts[1] + parts[2] + [row("billing", " · ".join(x for x in (f"Challan {c['challan_no'] or ''}".strip(), c["company_challan_no"] and f"Company No {c['company_challan_no']}") if x), c["party"], c["site"], c["date"], end,

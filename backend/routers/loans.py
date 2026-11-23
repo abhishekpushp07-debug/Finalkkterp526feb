@@ -144,10 +144,10 @@ async def recompute_interest(loan_id: str, cid: str):
 
 async def _lender_display(loan: dict) -> str:
     if loan.get("lender_type") == "BANK":
-        b = await db.bank_accounts.find_one({"id": loan.get("lender_bank_id"), "company_id": loan["company_id"]}, {"_id": 0, "name": 1})
-        return b["name"] if b else "Unknown Bank"
+        b = await db.bank_accounts.find_one({"id": loan.get("lender_bank_id"), "company_id": loan["company_id"]}, {"_id": 0, "name": 1, "bank_name": 1, "account_name": 1})
+        return (b or {}).get("bank_name") or (b or {}).get("account_name") or (b or {}).get("name") or loan.get("lender_name") or "Unknown Bank"
     p = await db.parties.find_one({"id": loan.get("lender_party_id"), "company_id": loan["company_id"]}, {"_id": 0, "name": 1})
-    return p["name"] if p else loan.get("lender_name", "Unknown")
+    return (p or {}).get("name") or loan.get("lender_name", "Unknown")
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────

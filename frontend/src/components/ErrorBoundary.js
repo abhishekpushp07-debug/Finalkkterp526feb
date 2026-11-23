@@ -16,7 +16,7 @@ export class ErrorBoundary extends React.Component {
     console.error('[ErrorBoundary] UI_CRASH', error, info);
     fetch(`${BACKEND_URL}/api/client-errors`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(localStorage.getItem('token') ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {}) },
       body: JSON.stringify({
         route: window.location.pathname,
         message: String(error?.message || error),

@@ -59,9 +59,9 @@
   },
   "scripts": {
     "start": "craco start",
-    "build": "craco build",
+    "build": "node scripts/check-undefined.mjs && craco build",
     "test": "craco test",
-    "build:prod": "GENERATE_SOURCEMAP=false CI=true craco build",
+    "build:prod": "node scripts/check-undefined.mjs && GENERATE_SOURCEMAP=false CI=true craco build",
     "ci:budgets": "node scripts/ci_budgets.mjs",
     "ci:depcheck": "node scripts/ci_depcheck.mjs",
     "ci:all": "yarn build:prod && yarn ci:budgets && yarn ci:depcheck"

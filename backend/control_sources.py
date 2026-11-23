@@ -111,6 +111,17 @@ async def fetch(user, module, site_ids, start, end):
 
 async def control_rows(user, start=None, end=None, site_ids=None, modules=tuple(MODULES)):
     """end=None -> every recorded entry (as-of reports); otherwise entry date inside start..end."""
+    if modules == tuple(MODULES):
+        # The older entry types and the Step-4 types are read side by side, then joined in the same order as before.
+        rows, more = await asyncio.gather(_module_rows(user, start, end, site_ids, modules), new_type_rows(user, start, end, site_ids))
+        rows += more
+    else:
+        rows = await _module_rows(user, start, end, site_ids, modules)
+    rows.sort(key=lambda r: (r["date"] or "", r["entered_on"] or "", r["entry_id"]))
+    return rows
+
+
+async def _module_rows(user, start, end, site_ids, modules):
     cid = user["company_id"]
     found = dict(zip(modules, await asyncio.gather(*(fetch(user, m, site_ids, start, end) for m in modules))))
     if found.get("challans"):
@@ -141,9 +152,6 @@ async def control_rows(user, start=None, end=None, site_ids=None, modules=tuple(
                      "checker_id": d.get("checked_by") or d.get("flagged_by"), "checked_on": ist(d.get("checked_at") or d.get("flagged_at")),
                      "reversal": reversal_of(module, d), "bill_type": d.get("bill_type") or d.get("document_type") or "",
                      "_gst": money((d.get("gst_amount") or 0) or (d.get("tax_amount") or 0)) if module in ("bills", "challans") else 0.0})
-    if modules == tuple(MODULES):
-        rows += await new_type_rows(user, start, end, site_ids)
-    rows.sort(key=lambda r: (r["date"] or "", r["entered_on"] or "", r["entry_id"]))
     return rows
 
 

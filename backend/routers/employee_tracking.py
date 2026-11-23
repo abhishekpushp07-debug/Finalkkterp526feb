@@ -1,5 +1,6 @@
 """Employee tracking: working time on the website per day and per screen, and who checked what.
 Tracking rows are not business entries, so they bypass the save journal and the audit trail."""
+import asyncio
 import re
 from datetime import datetime, timezone, timedelta, date, time
 from fastapi import APIRouter, Depends, HTTPException
@@ -164,18 +165,19 @@ async def checking_actions(company_id, start: date, end: date, user_id=None):
     """Every checking decision of the period: Checking screen (bills, challans, payments...) and Roznamcha."""
     first, after = utc_bounds(start, end)
     who = {"operator_id": user_id} if user_id else {}
-    rows = await raw_db.verification_audit.find(
-        {"company_id": company_id, **who, "created_at": {"$gte": first, "$lt": after}},
-        {"_id": 0, "operator_id": 1, "module": 1, "entity_id": 1, "action": 1, "result": 1, "time_spent_seconds": 1, "comment": 1, "created_at": 1},
-    ).sort("created_at", 1).to_list(50000)
+    wallet_who = {"checked_by": user_id} if user_id else {"checked_by": {"$ne": None}}
+    rows, wallet = await asyncio.gather(
+        raw_db.verification_audit.find(
+            {"company_id": company_id, **who, "created_at": {"$gte": first, "$lt": after}},
+            {"_id": 0, "operator_id": 1, "module": 1, "entity_id": 1, "action": 1, "result": 1, "time_spent_seconds": 1, "comment": 1, "created_at": 1},
+        ).sort("created_at", 1).to_list(50000),
+        raw_db.roznamcha_expenses.find(
+            {"company_id": company_id, **wallet_who, "checked_at": {"$gte": first, "$lt": after}},
+            {"_id": 0, "id": 1, "checked_by": 1, "checked_status": 1, "checked_at": 1, "amount": 1, "purpose": 1},
+        ).sort("checked_at", 1).to_list(50000))
     actions = [{"user_id": r.get("operator_id"), "module": r.get("module") or "", "entity_id": r.get("entity_id"),
                 "action": r.get("action") or "", "result": r.get("result") or "", "seconds_spent": r.get("time_spent_seconds"),
                 "comment": r.get("comment") or "", "at": r.get("created_at")} for r in rows]
-    who = {"checked_by": user_id} if user_id else {"checked_by": {"$ne": None}}
-    wallet = await raw_db.roznamcha_expenses.find(
-        {"company_id": company_id, **who, "checked_at": {"$gte": first, "$lt": after}},
-        {"_id": 0, "id": 1, "checked_by": 1, "checked_status": 1, "checked_at": 1, "amount": 1, "purpose": 1},
-    ).sort("checked_at", 1).to_list(50000)
     actions += [{"user_id": r.get("checked_by"), "module": "roznamcha", "entity_id": r.get("id"), "action": r.get("checked_status") or "checked",
                  "result": "success", "seconds_spent": None, "comment": r.get("purpose") or "", "at": r.get("checked_at")} for r in wallet]
     return sorted(actions, key=lambda a: a["at"] or "")
@@ -224,18 +226,24 @@ async def tracked_rows(company_id, start: date, end: date, user_id=None):
     """Day times, screen times, checking / edit / photo counts of the period, keyed by (user, day); and the day tracking began."""
     await ensure_indexes()
     lo, hi = utc_bounds(start, end)
-    saves, photos, mistakes = await save_counts(company_id, lo, hi, user_id), await photo_counts(company_id, lo, hi, user_id), await mistake_counts(company_id, lo, hi, user_id)
-    first = await raw_db.employee_day_time.find({"company_id": company_id}, {"_id": 0, "date": 1}).sort("date", 1).limit(1).to_list(1)
     span = {"company_id": company_id, **({"user_id": user_id} if user_id else {}), "date": {"$gte": start.isoformat(), "$lte": end.isoformat()}}
-    times = {(r["user_id"], r["date"]): r for r in await raw_db.employee_day_time.find(span, {"_id": 0}).to_list(200000)}
+    # None of these lists needs another one: all are read together (was one after another).
+    saves, photos, mistakes, first, time_rows, screen_rows, actions, site_rows = await asyncio.gather(
+        save_counts(company_id, lo, hi, user_id), photo_counts(company_id, lo, hi, user_id), mistake_counts(company_id, lo, hi, user_id),
+        raw_db.employee_day_time.find({"company_id": company_id}, {"_id": 0, "date": 1}).sort("date", 1).limit(1).to_list(1),
+        raw_db.employee_day_time.find(span, {"_id": 0}).to_list(200000),
+        raw_db.employee_screen_time.find(span, {"_id": 0, "user_id": 1, "date": 1, "screen": 1, "seconds": 1}).to_list(500000),
+        checking_actions(company_id, start, end, user_id),
+        raw_db.sites.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(5000))
+    times = {(r["user_id"], r["date"]): r for r in time_rows}
     screens = {}
-    for row in await raw_db.employee_screen_time.find(span, {"_id": 0, "user_id": 1, "date": 1, "screen": 1, "seconds": 1}).to_list(500000):
+    for row in screen_rows:
         screens.setdefault((row["user_id"], row["date"]), []).append({"screen": row["screen"], "seconds": round(row["seconds"])})
     checks = {}
-    for action in await checking_actions(company_id, start, end, user_id):
+    for action in actions:
         by_module = checks.setdefault((action["user_id"], ist_day(action["at"])), {})
         by_module[action["module"]] = by_module.get(action["module"], 0) + 1
-    sites = {s["id"]: s.get("name") or "" for s in await raw_db.sites.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)}
+    sites = {s["id"]: s.get("name") or "" for s in site_rows}
     return (first[0]["date"] if first else None), times, screens, {"checks": checks, "saves": saves, "photos": photos, "mistakes": mistakes, "sites": sites}
 
 
@@ -312,11 +320,12 @@ def _merge_sections(days):
 async def build_daily(company_id, day: date):
     """One day's report of every employee: time, minutes per main section, entry counts, checking mistakes, inactive spells and breaks, red line."""
     today = datetime.now(IST).date()
-    people = await raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
-                                     {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1}).sort("name", 1).to_list(5000)
-    designations = {d["id"]: d.get("name", "") for d in await raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000)}
-    started, times, screens, checks = await tracked_rows(company_id, day, day)
-    waiting, pending = await open_mistakes(company_id), await open_pending(company_id)
+    people, designation_rows, (started, times, screens, checks), waiting, pending = await asyncio.gather(
+        raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
+                          {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1}).sort("name", 1).to_list(5000),
+        raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000),
+        tracked_rows(company_id, day, day), open_mistakes(company_id), open_pending(company_id))
+    designations = {d["id"]: d.get("name", "") for d in designation_rows}
     rows = []
     for person in people:
         report = person_report(person, designations.get(person.get("designation_id"), ""), day, day, today, started, times, screens, checks, detail=True)
@@ -373,8 +382,9 @@ async def my_tracking(date_from: str, date_to: str, user: dict = Depends(get_cur
                                          {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1})
     if not person:
         return reply
-    designation = await raw_db.designations.find_one({"company_id": company_id, "id": person.get("designation_id")}, {"_id": 0, "name": 1})
-    started, times, screens, checks = await tracked_rows(company_id, start, end, user["id"])
+    designation, (started, times, screens, checks) = await asyncio.gather(
+        raw_db.designations.find_one({"company_id": company_id, "id": person.get("designation_id")}, {"_id": 0, "name": 1}),
+        tracked_rows(company_id, start, end, user["id"]))
     return {**reply, "tracking_started_on": started,
             "employee": person_report(person, (designation or {}).get("name", ""), start, end, today, started, times, screens, checks)}
 
@@ -384,13 +394,14 @@ async def tracking_summary(date_from: str, date_to: str, user: dict = Depends(ge
     """Per employee, per day: working time, screens, checking decisions, and the under-7-hours alert."""
     company_id = user["company_id"]
     start, end, today = period(date_from, date_to)
-    people = await raw_db.users.find(
-        {"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
-        {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1},
-    ).sort("name", 1).to_list(5000)
-    designations = {d["id"]: d.get("name", "") for d in await raw_db.designations.find(
-        {"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000)}
-    started, times, screens, checks = await tracked_rows(company_id, start, end)
+    people, designation_rows, (started, times, screens, checks) = await asyncio.gather(
+        raw_db.users.find(
+            {"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
+            {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1},
+        ).sort("name", 1).to_list(5000),
+        raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000),
+        tracked_rows(company_id, start, end))
+    designations = {d["id"]: d.get("name", "") for d in designation_rows}
     employees = [person_report(person, designations.get(person.get("designation_id"), ""), start, end, today, started, times, screens, checks)
                  for person in people]
     employees.sort(key=lambda e: (-e["alert_days"], e["name"].lower()))

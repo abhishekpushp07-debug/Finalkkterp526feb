@@ -1,0 +1,1 @@
+{"body": {"accepted": ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"], "chunk_bytes": 524288, "driver": "supabase", "fallback": false, "label": "Supabase storage", "max_mb": 15, "message": null, "per_entry": 30, "preferred": "supabase", "ready": true}, "status": 200}

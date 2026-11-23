@@ -40,7 +40,12 @@ FORM_LISTS = ("masters.party.view", "masters.item.view", "masters.unit.view", "m
 OWN_DASHBOARD = ("operations.user.view", "operations.user.edit")   # a person's own dashboard widget choice
 # Owner rule 2026-11-23: every staff member may SEE the Company Drive (only the folders of their own sites / sections).
 # Adding, renaming and removing stay with Role Access.
-EVERYONE = ("operations.drive.view",)
+# A screen crash report (ErrorBoundary) may be sent by any signed-in person, so a broken page is seen in the logs.
+EVERYONE = ("operations.drive.view", "operations.client_errors.create")
+# Owner rule 2026-11-23: whoever may add a Bill and may see (or add) Challans may convert a Challan into a Bill.
+# "convert" sits in no Role Access column, so without this nobody except the Super Admin could ever get it.
+CONVERT = "operations.challan.convert"
+CONVERT_NEEDS = ("finance.bill.create", {"operations.challan.view", "operations.challan.create"})
 
 
 PART_LABELS = {
@@ -91,6 +96,8 @@ def implied_keys(keys):
     if have & {"reports.dashboard.view", "reports.kpi.view"}:
         out.update(k for k in OWN_DASHBOARD if k in CATALOG)
     out.update(k for k in EVERYONE if k in CATALOG)
+    if CONVERT in CATALOG and CONVERT_NEEDS[0] in have and have & CONVERT_NEEDS[1]:
+        out.add(CONVERT)
     return out
 
 

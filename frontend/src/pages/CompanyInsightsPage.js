@@ -385,6 +385,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
   const [activeTab, setActiveTab] = useState('revenue_cost');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [denied, setDenied] = useState(false);
   const [kpis, setKpis] = useState([]);
   const [period, setPeriod] = useState(null);
   const [selectedKpi, setSelectedKpi] = useState(null);
@@ -404,6 +405,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
     let live = true;
     setLoading(true);
     setError(null);
+    setDenied(false);
     axios.get(`${API}/api/simple-reports/company/detailed-analysis`, {
       headers: { Authorization: `Bearer ${token}` },
       params: custom ? { date_from: range.from, date_to: range.to } : {},
@@ -414,8 +416,12 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
     }).catch(err => {
       if (!live) return;
       setKpis([]);
-      setError(err.response?.status === 403
+      const status = err.response?.status;
+      setDenied(status === 403);
+      // A server fault is not an access problem: say so, instead of "No access".
+      setError(status === 403
         ? 'Company Insights needs company-wide access. Please use the site reports for your sites.'
+        : (!status || status >= 500) ? 'Server par dikkat aayi, Insights load nahi hue. Thodi der me dobara kholiye.'
         : (err.response?.data?.detail || 'Failed to load insights'));
     }).finally(() => live && setLoading(false));
     return () => { live = false; };
@@ -479,13 +485,13 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
               <Eyebrow color={tk.muted}>Part A · Live KPIs</Eyebrow>
               <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 50px)', fontWeight: 800, color: tk.text, margin: '10px 0 0', letterSpacing: '-0.045em', lineHeight: 1.02 }} data-testid="insights-title">Company Insights</h1>
               <p style={{ fontSize: 14, color: tk.muted, margin: '10px 0 0' }} data-testid="insights-subtitle">
-                {loading ? 'Loading...' : error ? 'Not available for your access' : `${kpis.length} KPIs · 3 Tabs · Live Data`}
+                {loading ? 'Loading...' : error ? (denied ? 'Not available for your access' : 'Load nahi hua') : `${kpis.length} KPIs · 3 Tabs · Live Data`}
                 {period && <span style={{ color: tk.textSoft, fontWeight: 700 }}> · {period.from} to {period.to}</span>}
               </p>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            {error && <span data-testid="insights-error-badge" style={{ fontSize: 11, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: 'rgba(242,169,59,0.12)', border: '1px solid rgba(242,169,59,0.35)', color: '#F2A93B' }}>No access</span>}
+            {error && <span data-testid="insights-error-badge" style={{ fontSize: 11, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: 'rgba(242,169,59,0.12)', border: '1px solid rgba(242,169,59,0.35)', color: '#F2A93B' }}>{denied ? 'No access' : 'Error'}</span>}
             {onToggleMode && <ModeToggle mode={mode} onToggle={onToggleMode} tk={tk} />}
           </div>
         </header>

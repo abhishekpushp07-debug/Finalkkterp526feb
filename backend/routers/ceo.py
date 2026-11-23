@@ -133,7 +133,7 @@ async def ceo_overview(
         salary_agg,
         ledger_agg,
     ) = await asyncio.gather(
-        db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
+        db.companies.find({"ceo_status":{"$ne":"disabled"}}, {"_id":0,"id":1,"name":1,"company_name":1,"code":1,"owner_phone":1,"created_at":1}).to_list(200),
         db.bills.aggregate([
             {"$match": _seg_match("bill_date")},
             {"$group": {"_id": "$company_id",
@@ -178,7 +178,7 @@ async def ceo_overview(
     users_map    = {r["_id"]: r["owner"] for r in users_agg}
 
     # Filter out seed/test companies
-    real_companies = [c for c in companies if c.get("company_name") and c.get("code") not in (None, "TEST", "SALTEST")]
+    real_companies = [c for c in companies if (c.get("name") or c.get("company_name")) and c.get("code") not in (None, "TEST", "SALTEST")]
     if not real_companies:
         real_companies = companies  # fallback: show all
 
@@ -311,7 +311,7 @@ async def ceo_companies(
 
     for co in companies:
         cid  = co.get("id", "")
-        name = co.get("company_name") or "Unnamed"
+        name = co.get("name") or co.get("company_name") or "Unnamed"   # signup stores the company's name in "name"
         code = co.get("code") or ""
 
         # Skip obvious seed/test
@@ -517,7 +517,7 @@ async def ceo_company_kpis(
 
     return {
         "company_id":   company_id,
-        "company_name": co.get("company_name","") if co else "",
+        "company_name": (co.get("name") or co.get("company_name") or "") if co else "",
         "period":       {"from": _from, "to": _to},
         "financials": {
             "bills_count":    bills.get("count",0),

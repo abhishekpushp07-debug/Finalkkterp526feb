@@ -1,0 +1,1 @@
+{"body": {"by_status": [{"count": 1, "status": "requested", "value": 0}], "kpi_name": "Transfer Summary", "monthly_trend": [{"count": 1, "month": "2026-11", "value": 0}], "tiles": {"avg_transfer_value": 0.0, "total_quantity": 1.0, "total_transfers": 1, "total_value": 0}}, "status": 200}

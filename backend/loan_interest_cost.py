@@ -60,3 +60,53 @@ async def accrued_loan_cost(company_id, date_from=None, date_to=None, site_ids=N
         "formula": "V2 cumulative earned interest at end minus opening; legacy active schedule amounts preserved",
         "note": "Closed V2 loans retain historical cost. Cash prepayment/principal never add cost. Legacy basis not migrated; unassigned legacy interest stays company-level, never copied into a selected site.",
         "schedule_entries": legacy[0]["count"] if legacy else 0}
+
+
+async def accrued_loan_cost_by_site(company_id, site_ids, date_from=None, date_to=None):
+    """accrued_loan_cost of every site, with all the sites' loans read together (same per-loan sums and rounding)."""
+    import asyncio
+    from collections import defaultdict
+    end = date.fromisoformat(date_to) if date_to else date.today()
+    before = date.fromisoformat(date_from) - timedelta(days=1) if date_from else None
+    if before and before >= end:
+        from fastapi import HTTPException
+        raise HTTPException(400, "Date from must not be after date to")
+    site_ids = list(site_ids)
+    query = {"company_id": company_id, "interest_contract_version": 2, "start_date": {"$lte": end.isoformat()}, "site_id": {"$in": site_ids}}
+    legacy_query = {"company_id": company_id, "interest_contract_version": {"$ne": 2}, "status": "active", "site_id": {"$in": site_ids}}
+    loans, legacy_count = await asyncio.gather(
+        db.loans_v2.find(query, {"_id": 0}).sort("id", 1).to_list(None),
+        db.loans_v2.count_documents(legacy_query, maxTimeMS=10000))
+    totals = defaultdict(Decimal)
+    gate = asyncio.Semaphore(4)
+
+    async def consume(batch):
+        async with gate:
+            sources = await sources_for_loans(batch)
+        for loan in batch:
+            closing = calculate_position(loan, sources[loan["id"]], end)["stats"]["interest_accrued_total"]
+            opening = calculate_position(loan, sources[loan["id"]], before)["stats"]["interest_accrued_total"] if before else 0
+            totals[loan["site_id"]] += rounded(closing) - rounded(opening)
+
+    match = {"company_id": company_id}
+    if date_from or date_to:
+        match["period_end_date"] = {}
+        if date_from:
+            match["period_end_date"]["$gte"] = date_from
+        if date_to:
+            match["period_end_date"]["$lte"] = date_to
+
+    async def legacy_rows():
+        if not legacy_count:
+            return []
+        return await db.loan_schedule_v2.aggregate([
+            {"$match": match},
+            {"$lookup": {"from": "loans_v2", "localField": "loan_id", "foreignField": "id", "pipeline": [
+                {"$match": legacy_query}, {"$project": {"_id": 0, "id": 1, "site_id": 1}}], "as": "_legacy"}},
+            {"$match": {"_legacy.0": {"$exists": True}}},
+            {"$group": {"_id": {"$arrayElemAt": ["$_legacy.site_id", 0]}, "amount": {"$sum": "$interest_due_final"}}},
+        ], maxTimeMS=10000).to_list(None)
+
+    legacy, *_ = await asyncio.gather(legacy_rows(), *(consume(loans[i:i + 10]) for i in range(0, len(loans), 10)))
+    old = {r["_id"]: rounded(r["amount"]) for r in legacy}
+    return {s: float(rounded(totals[s] + old.get(s, rounded(0)))) for s in site_ids}

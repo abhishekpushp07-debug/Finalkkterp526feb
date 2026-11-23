@@ -2,6 +2,7 @@
 
 One registry feeds the Checking screen and the Control & Audit reports, so both always count the same entries.
 Entries made before the day these types were switched on for a company are 'legacy' (Purani: check nahi hui)."""
+import asyncio
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
@@ -83,6 +84,10 @@ def sites_of(user):
 async def go_live(company_id):
     """The moment the new types reached Checking for this company; stamped once, on first use."""
     now = datetime.now(timezone.utc).isoformat()
+    # Already stamped (every use after the first): one plain read. The stamping write below runs only when no row exists yet.
+    known = await db.checking_settings.find_one({"company_id": company_id}, {"_id": 0, "new_types_from": 1})
+    if known is not None:
+        return known.get("new_types_from") or now
     row = await db.checking_settings.find_one_and_update({"company_id": company_id}, {"$setOnInsert": {"company_id": company_id, "new_types_from": now}},
                                                          upsert=True, return_document=True, projection={"_id": 0})
     return (row or {}).get("new_types_from") or now
@@ -127,8 +132,15 @@ async def decorate(company_id, kind, docs):
         parents = {p["id"]: p for p in await db[parent[0]].find({"company_id": company_id, "id": {"$in": ids}}, {"_id": 0, "id": 1, parent[2]: 1, parent[3]: 1, "site_id": 1}).to_list(len(ids) or 1)}
     site_ids = list({d.get(cfg.get("site") or "site_id") for d in docs} - {None})
     user_ids = list({d.get("created_by") for d in docs} - {None})
-    sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": company_id, "id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)} if site_ids else {}
-    users = {u["id"]: u["name"] for u in await db.users.find({"id": {"$in": user_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000)} if user_ids else {}
+
+    async def none():
+        return []
+    # The two name lists do not depend on each other: read together.
+    site_rows, user_rows = await asyncio.gather(
+        db.sites.find({"company_id": company_id, "id": {"$in": site_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000) if site_ids else none(),
+        db.users.find({"id": {"$in": user_ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(2000) if user_ids else none())
+    sites = {s["id"]: s["name"] for s in site_rows}
+    users = {u["id"]: u["name"] for u in user_rows}
     for d in docs:
         up = parents.get(d.get(parent[1])) if parent else None
         own_ref = d.get(cfg["ref"]) if cfg.get("ref") else None
@@ -146,16 +158,21 @@ async def decorate(company_id, kind, docs):
 async def pending(user, wanted=None, legacy=False):
     """New-type entries waiting for the checker (or the legacy ones when asked), plus counts per type."""
     live = await go_live(user["company_id"])
-    out, legacy_total = [], 0
-    for kind in allowed(user, wanted):
+
+    async def one(kind):
         docs = await fetch(user, kind, extra={"checked_status": {"$in": ["unchecked", "flagged", None]}})
         old = [d for d in docs if state(d, live) == "legacy"]
-        legacy_total += len(old)
         rows = old if legacy else [d for d in docs if state(d, live) in ("unchecked", "flagged")]
         for d in rows:
             d["_legacy"] = legacy
             d["checked_status"] = d.get("checked_status") or "unchecked"
-        out += [slim(kind, d) for d in await decorate(user["company_id"], kind, rows[:200])]
+        return len(old), [slim(kind, d) for d in await decorate(user["company_id"], kind, rows[:200])]
+
+    # Entry types are independent: read side by side, joined in the same type order as before.
+    out, legacy_total = [], 0
+    for count, rows in await asyncio.gather(*(one(kind) for kind in allowed(user, wanted))):
+        legacy_total += count
+        out += rows
     return out, legacy_total
 
 
@@ -201,10 +218,12 @@ async def detail(user, kind, entry_id):
 async def control_docs(user, start, end, site_ids):
     """(kind, doc) of every new-type entry that belongs to the control population: legacy entries are left out."""
     live = await go_live(user["company_id"])
-    out = []
-    for kind in allowed(user):
+
+    async def one(kind):
         field = TYPES[kind]["date"]
         extra = {field: {"$lte": end, **({"$gte": start} if start else {})}} if end else {}
         docs = [d for d in await fetch(user, kind, site_ids, extra, limit=100000) if state(d, live) != "legacy"]
-        out += [(kind, d) for d in await decorate(user["company_id"], kind, docs)]
-    return out
+        return [(kind, d) for d in await decorate(user["company_id"], kind, docs)]
+
+    # Entry types are independent: read side by side, joined in the same type order as before.
+    return [pair for pairs in await asyncio.gather(*(one(kind) for kind in allowed(user))) for pair in pairs]

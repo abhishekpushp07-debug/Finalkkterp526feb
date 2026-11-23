@@ -604,3 +604,6 @@ frontend:
 agent_communication:
   - agent: "main"
     message: "2026-11-23: iteration_253 = full regression, frontend only, READ-ONLY, no source edits by the tester. Finger scroll must be tested with raw CDP touch events after calibrating on a plain tall page (Input.synthesizeScrollGesture does nothing in this harness)."
+
+  - agent: "main"
+    message: "2026-11-23 iteration_253 reviewed row by row. Done there: calibration 453 px; 95 of 99 static routes at mobile for FU1750 owner with ONE finger drag each (no crash, blank, console error, failed API or sideways overflow); /login + both signup pages; /checking verify-modal in NI0901; 10 routes on desktop. Its one HIGH finding (/company-report 'stuck') is a FALSE ALARM: that page opens the 'Current Status' popup (current-status-modal) on arrival and the finger scrolls the popup's own content (main agent measured 454 px); only [data-scroll-owner] was read. NOT done in 253: routes /admin/company-reset /settings/backups /settings/seed-center /settings/ci-pipeline; second drag + bottom reach on app routes; blocker scan on 35 routes; 89 routes on desktop; detail/edit screens; all dialogs except verify-modal; restricted users; CEO panel. iteration_254 covers these, with the corrected rule: a drag passes when ANYTHING under the finger scrolls."

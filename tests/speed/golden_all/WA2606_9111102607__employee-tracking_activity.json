@@ -1,0 +1,1 @@
+{"body": {"detail": [{"input": null, "loc": ["query", "user_id"], "msg": "Field required", "type": "missing"}, {"input": null, "loc": ["query", "day"], "msg": "Field required", "type": "missing"}]}, "status": 422}

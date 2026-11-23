@@ -1,4 +1,5 @@
 """Owner Alerts: the red-alert list (checked entry changed) and the owner's alert email settings."""
+import asyncio
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from urllib.parse import urlparse
@@ -57,10 +58,14 @@ async def list_alerts(status: str = "open", limit: int = 100, user: dict = Depen
 async def backup_alert(company_id):
     """Last night's automatic backup failed, is partial or never came; it stays red until a good backup exists."""
     day = (datetime.now(owner_mail.IST) - timedelta(hours=3)).date().isoformat()   # the 2:00 AM run gets an hour before it counts as missing
-    status, record = await owner_mail.night_status(company_id, day)
-    if status == "ready" or await raw_db.backup_records.find_one({"company_id": company_id, "status": "ready", "day": {"$gte": day}}, {"_id": 1}):
+    # Three small independent reads, taken together (this runs behind the banner of every screen); same decision as before.
+    (status, record), good, company = await asyncio.gather(
+        owner_mail.night_status(company_id, day),
+        raw_db.backup_records.find_one({"company_id": company_id, "status": "ready", "day": {"$gte": day}}, {"_id": 1}),
+        raw_db.companies.find_one({"id": company_id}, {"_id": 0, "created_at": 1}))
+    if status == "ready" or good:
         return None
-    company = await raw_db.companies.find_one({"id": company_id}, {"_id": 0, "created_at": 1}) or {}
+    company = company or {}
     if status is None and str(company.get("created_at") or "")[:10] >= day:
         return None   # the company did not exist yet that night
     return {"day": day, "status": status or "missing", "errors": [str(e) for e in (record or {}).get("errors", [])[:3]]}
@@ -70,8 +75,11 @@ async def backup_alert(company_id):
 async def alert_summary(user: dict = Depends(boss)):
     """Small and fast: the red banner on every screen reads only this."""
     query = {"company_id": user["company_id"], "seen": False}
-    latest = await raw_db.owner_alerts.find(query, {"_id": 0, "id": 1, "label": 1, "number": 1, "name": 1, "user_name": 1, "change": 1, "created_at": 1}).sort("created_at", -1).limit(3).to_list(3)
-    return {"open": await raw_db.owner_alerts.count_documents(query), "latest": latest, "backup": await backup_alert(user["company_id"])}
+    latest, count, backup = await asyncio.gather(
+        raw_db.owner_alerts.find(query, {"_id": 0, "id": 1, "label": 1, "number": 1, "name": 1, "user_name": 1, "change": 1, "created_at": 1}).sort("created_at", -1).limit(3).to_list(3),
+        raw_db.owner_alerts.count_documents(query),
+        backup_alert(user["company_id"]))
+    return {"open": count, "latest": latest, "backup": backup}
 
 
 def seen_by(user):

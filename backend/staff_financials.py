@@ -5,16 +5,8 @@ from supplier_settlement import money
 from access_control.salary_scope import salary_scope, salary_share_scope, restricted_salary_sites
 
 
-async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None, user=None, share=False):
-    # Payroll lists need whole-record visibility; site aggregates (share=True) count
-    # only the permitted sites' shares of a mixed-site slip.
-    from access_control.report_reader import report_context
-    context = report_context.get()
-    user = user or ((context or {}).get("user"))
-    visibility = (salary_share_scope(user) if share else salary_scope(user)) if user else {}
-    allowed = restricted_salary_sites(user) if share else None
-    if allowed:
-        site_ids = [s for s in (site_ids or allowed) if s in allowed] or ["__no_permitted_site__"]
+def _salary_cost_stages(company_id, date_from, date_to, site_ids, staff_id, visibility):
+    """The salary cost filters, shared by the single total and the per-site totals (everything up to the final sum)."""
     match = {"company_id": company_id, "financial_contract_version": 2, **visibility}
     if staff_id:
         match["staff_id"] = staff_id
@@ -29,8 +21,6 @@ async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=N
     if site_ids:
         stages += [{"$unwind": "$site_costs"}, {"$match": {"site_costs.site_id": {"$in": site_ids}}}]
         amount = "$site_costs.cost"
-    stages += [{"$group": {"_id": None, "total": {"$sum": amount}}}, {"$project": {"_id": 0, "total": 1}}]
-    accrued = await db.salary_slips.aggregate(stages, maxTimeMS=10000).to_list(1)
     # Original V1 payroll has no accrual contract; preserve documented old totals
     # and expose the basis, rather than rewriting all earlier company evidence.
     legacy_match = {"company_id": company_id, "financial_contract_version": {"$ne": 2}}
@@ -55,11 +45,45 @@ async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=N
         legacy_amount = {"$multiply": ["$amount", {"$divide": ["$slip.site_costs.allocation_pct", 100]}]}
     else:
         legacy_amount = "$amount"
+    return stages, amount, legacy_pipeline, legacy_amount
+
+
+async def salary_cost_total(company_id, date_from=None, date_to=None, site_ids=None, staff_id=None, user=None, share=False):
+    # Payroll lists need whole-record visibility; site aggregates (share=True) count
+    # only the permitted sites' shares of a mixed-site slip.
+    from access_control.report_reader import report_context
+    context = report_context.get()
+    user = user or ((context or {}).get("user"))
+    visibility = (salary_share_scope(user) if share else salary_scope(user)) if user else {}
+    allowed = restricted_salary_sites(user) if share else None
+    if allowed:
+        site_ids = [s for s in (site_ids or allowed) if s in allowed] or ["__no_permitted_site__"]
+    stages, amount, legacy_pipeline, legacy_amount = _salary_cost_stages(company_id, date_from, date_to, site_ids, staff_id, visibility)
+    stages += [{"$group": {"_id": None, "total": {"$sum": amount}}}, {"$project": {"_id": 0, "total": 1}}]
+    accrued = await db.salary_slips.aggregate(stages, maxTimeMS=10000).to_list(1)
     legacy_pipeline += [{"$group": {"_id": None, "total": {"$sum": legacy_amount}}}, {"$project": {"_id": 0, "total": 1}}]
     legacy = await db.salary_payments.aggregate(legacy_pipeline, maxTimeMS=10000).to_list(1)
     new_total, old_total = money(accrued[0]["total"] if accrued else 0), money(legacy[0]["total"] if legacy else 0)
     return money(new_total + old_total), {"accrued_salary_cost": new_total, "legacy_cash_basis_cost": old_total,
         "basis": "v2_gross_accrual_plus_explicit_legacy_cash", "excludes": ["advance_principal", "advance_refunds", "advance_recovery", "v2_salary_cash_mirrors"]}
+
+
+async def salary_cost_by_site(company_id, site_ids, date_from=None, date_to=None):
+    """salary_cost_total(share=True) of every site, read together (two reads in all, not two per site)."""
+    import asyncio
+    from access_control.report_reader import report_context
+    user = (report_context.get() or {}).get("user")
+    visibility = salary_share_scope(user) if user else {}
+    allowed = restricted_salary_sites(user)
+    selected = [s for s in site_ids if s in allowed] if allowed else list(site_ids)
+    if not selected:
+        return {s: 0.0 for s in site_ids}
+    stages, amount, legacy_pipeline, legacy_amount = _salary_cost_stages(company_id, date_from, date_to, selected, None, visibility)
+    accrued, legacy = await asyncio.gather(
+        db.salary_slips.aggregate(stages + [{"$group": {"_id": "$site_costs.site_id", "total": {"$sum": amount}}}], maxTimeMS=10000).to_list(None),
+        db.salary_payments.aggregate(legacy_pipeline + [{"$group": {"_id": "$slip.site_costs.site_id", "total": {"$sum": legacy_amount}}}], maxTimeMS=10000).to_list(None))
+    new, old = {r["_id"]: r["total"] for r in accrued}, {r["_id"]: r["total"] for r in legacy}
+    return {s: money(money(new.get(s, 0)) + money(old.get(s, 0))) for s in site_ids}
 
 
 async def staff_party_ledger(user, party, from_date=None, to_date=None, site_ids=None, *, limit=500, page=1):

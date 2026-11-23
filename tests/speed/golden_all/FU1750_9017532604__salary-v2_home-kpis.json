@@ -1,0 +1,1 @@
+{"body": {"advance_salary": 230.0, "cost_basis": {"accrued_salary_cost": 0.0, "basis": "v2_gross_accrual_plus_explicit_legacy_cash", "excludes": ["advance_principal", "advance_refunds", "advance_recovery", "v2_salary_cash_mirrors"], "legacy_cash_basis_cost": 0.0}, "cost_to_company": 0.0, "opening_arrears_due": 180.0, "staff_count": 0, "total_dues": 180.0}, "status": 200}

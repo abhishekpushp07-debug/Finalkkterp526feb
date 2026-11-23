@@ -1,0 +1,1 @@
+{"body": {"banks": [{"account_number": "111122223333", "id": "d6420cb3-25a5-4916-ac5c-e446f7666917", "lender_type": "BANK", "name": "Journey Bank"}], "parties": [{"id": "8e131783-fdea-488a-9107-0911e88216ae", "lender_type": "PARTY", "name": "Lata", "phone": null}]}, "status": 200}

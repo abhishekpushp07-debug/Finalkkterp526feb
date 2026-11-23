@@ -561,7 +561,12 @@ async def company_detailed_analysis(
         return cached
 
     # ── All counted sites (inactive sites keep counting) ───────────────
-    all_sites = await db.sites.find(counted_sites({"company_id": cid}), {"_id": 0}).to_list(500)
+    # Speed: the sites, the active loans (they were read four separate times below) and the party-type defaults are asked together.
+    from routers.party_types import ensure_defaults
+    all_sites, active_loans_v2, _ = await asyncio.gather(
+        db.sites.find(counted_sites({"company_id": cid}), {"_id": 0}).to_list(500),
+        db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id": 0}).to_list(500),
+        ensure_defaults(cid))
     target_sites = all_sites
     if sites_filter:
         target_sites = [s for s in all_sites if s["id"] in sites_filter]
@@ -572,25 +577,21 @@ async def company_detailed_analysis(
     non_office_ids  = [s["id"] for s in target_sites if not s.get("is_office")]
     office_site     = next((s for s in target_sites if s.get("is_office")), None)
 
-    # ── 1. Govt Receipts aggregation (Group 1 KPIs) ───────────────────
+    # ── Speed: the sources below do not wait for one another, so they are asked together (a few at a time)
+    #    and used further down exactly where each one was read before. Same filters, same figures. ──
+    from profit_rules import advance_rows, pc_by_site, supplier_payments_by_site, supplier_advance_rows, independent_payment_query
+    from status_salary import salary_components
+    from status_commission import commission_components
+    from expense_interest_rows import interest_rows
+    from special_expenses import special_summary
+    from p2_reporting import sources as p2_sources
+    _sites_csv = ",".join(active_site_ids) if active_site_ids else None
+    _loan_ids = [l["id"] for l in active_loans_v2]
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
     rec_q = {"company_id": cid, "receipt_date": {"$gte": df, "$lte": dt}}
     if active_site_ids:
         rec_q["site_id"] = {"$in": active_site_ids}
-    all_receipts = await db.govt_receipts.find(rec_q, {"_id": 0,
-        "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
-        "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1}).to_list(None)
-    # Owner rule (profit_rules): income = gross − retention; retention / refund that comes later is income on its own date.
-    from profit_rules import CASH_IN, govt_income, advance_rows
-    gr_refunds = round(sum(r.get("net_amount", 0) for r in all_receipts if r.get("record_type") in CASH_IN), 2)
-
-    gr_gross      = round(sum(r.get("gross_amount", 0)        for r in all_receipts), 2)
-    gr_tds        = round(sum(r.get("tds_deduction", 0)       for r in all_receipts), 2)
-    gr_gst        = round(sum(r.get("gst_deduction", 0)       for r in all_receipts), 2)
-    gr_retention  = round(sum(r.get("retention_deduction", 0) for r in all_receipts), 2)
-    gr_other_ded  = round(sum(r.get("other_deduction", 0)     for r in all_receipts), 2)
-    gr_net        = round(sum(r.get("net_amount", 0)          for r in all_receipts), 2)
-
-    # ── 2. Bills (excl. site-to-site) all active sites ────────────────
     bill_q = {"company_id": cid, "bill_date": {"$gte": df, "$lte": dt},
               "bill_type": {"$ne": "site_transfer_bill"}}
     if active_site_ids:
@@ -604,9 +605,6 @@ async def company_detailed_analysis(
             allowed_bill_types.append(bt)
         if allowed_bill_types:
             bill_q["bill_type"] = {"$in": allowed_bill_types}
-    all_bills = await db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None)
-
-    # ── 3. Dynamic Payments by party_type ──────────────────────────────
     # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
     pay_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt},
              "source_module": {"$nin": ["salary", "loan"]}}
@@ -614,7 +612,185 @@ async def company_detailed_analysis(
         pay_q["site_id"] = {"$in": active_site_ids}
     if party_type_filter:
         pay_q["party_type"] = {"$in": party_type_filter}
-    all_payments = await db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None)
+    dk_q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        dk_q["site_id"] = {"$in": active_site_ids}
+    # Owner rule 2026-11-23: wallet cost = category kharch only (money given to a party from a wallet is a payment).
+    roz_q = {"company_id": cid, "party_id": {"$in": [None, ""]}}
+    if active_site_ids:
+        roz_q["site_id"] = {"$in": active_site_ids}
+    sal_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
+    tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        tr_q["$or"] = [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]
+    oi_q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}}
+    if active_site_ids:
+        oi_q["site_id"] = {"$in": active_site_ids}
+    fd_q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}, **({"site_id": {"$in": active_site_ids}} if active_site_ids else {})}
+    bg_q_site = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        bg_q_site["site_id"] = {"$in": active_site_ids}
+    fdl_q = {"company_id": cid, "movement_date": {"$gte": df, "$lte": dt}, **({"site_id": {"$in": sites_filter}} if sites_filter else {})}
+    bill_q2 = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
+               "bill_date": {"$gte": df, "$lte": dt}}
+    if active_site_ids:
+        bill_q2["site_id"] = {"$in": active_site_ids}
+    bank_ids_loan   = {l["lender_bank_id"]  for l in active_loans_v2 if l.get("lender_bank_id")}
+    party_ids_loan  = {l["lender_party_id"] for l in active_loans_v2 if l.get("lender_party_id")}
+
+    async def _type_dues(pt):
+        pt_parties = await db.parties.find(
+            {"company_id": cid, "party_type": pt, "status": "active"},
+            {"_id": 0, "id": 1}
+        ).to_list(1000)
+        pt_ids = [p["id"] for p in pt_parties]
+        if not pt_ids:
+            return 0.0
+        bq = {"company_id": cid, "party_id": {"$in": pt_ids}, "bill_type": {"$ne": "site_transfer_bill"}}
+        pq = {"company_id": cid, "party_id": {"$in": pt_ids}}
+        billed, paid = await asyncio.gather(
+            db.bills.aggregate([
+                {"$match": bq},
+                {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+            ]).to_list(1),
+            db.payments.aggregate([
+                {"$match": pq},
+                {"$group": {"_id": None, "t": {"$sum": "$amount"}}}
+            ]).to_list(1))
+        b_val = billed[0]["t"] if billed else 0
+        p_val = paid[0]["t"] if paid else 0
+        return round(max(0, b_val - p_val), 2)
+
+    async def _dues():
+        # Party-type dues: bills vs payments (from party_types master), every type at the same time.
+        codes = [p["code"] for p in await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)]
+        return codes, await asyncio.gather(*[_type_dues(code) for code in codes])
+
+    async def _interest():
+        # Owner rule: interest that BECAME due day by day on every loan (active or closed, paid or not) is kharcha.
+        # Loans without a dated interest contract keep their schedule interest (old basis).
+        rows_, missing_ = await interest_rows(user, df, dt, ",".join(sites_filter) if sites_filter else None)
+        legacy_ = [m["source_id"] for m in missing_ if m.get("source_type") == "loan"]
+        lg_ = await db.loan_schedule_v2.aggregate([{"$match": {"loan_id": {"$in": legacy_}, "period_end_date": {"$gte": df, "$lte": dt}}},
+                                                   {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}}}]).to_list(1) if legacy_ else []
+        return rows_, legacy_, lg_
+
+    _loan_gate = asyncio.Semaphore(4)
+
+    async def _loan_reads(lid):
+        # The same four reads per loan as before, taken together; a few loans at a time.
+        async with _loan_gate:
+            return await asyncio.gather(
+                db.loan_schedule_v2.aggregate([
+                    {"$match": {"loan_id": lid}},
+                    {"$group": {
+                        "_id": None,
+                        "total_accrued":  {"$sum": "$interest_due_final"},
+                        "total_paid":     {"$sum": "$interest_paid"},
+                        "due_unpaid":     {"$sum": {"$cond": [{"$in": ["$status",["DUE","PARTIAL"]]},
+                                                     {"$subtract": ["$interest_due_final","$interest_paid"]}, 0]}},
+                        "periods_due":    {"$sum": {"$cond": [{"$in": ["$status",["DUE","PARTIAL"]]}, 1, 0]}},
+                        "periods_total":  {"$sum": 1},
+                    }}
+                ]).to_list(1),
+                db.loan_disbursements_v2.aggregate([
+                    {"$match": {"loan_id": lid}},
+                    {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
+                ]).to_list(1),
+                db.loan_payments_v2.aggregate([
+                    {"$match": {"loan_id": lid}},
+                    {"$group": {"_id": None, "total": {"$sum": "$amount_total"}, "prin": {"$sum": "$allocation_principal"}}}
+                ]).to_list(1),
+                # Next due date from schedule
+                db.loan_schedule_v2.find_one(
+                    {"loan_id": lid, "status": {"$in": ["DUE","UPCOMING"]}, "due_date": {"$gte": today_str}},
+                    {"_id": 0, "due_date": 1, "interest_due_final": 1},
+                    sort=[("due_date", 1)]
+                ))
+
+    _jobs = {
+        "receipts": lambda: db.govt_receipts.find(rec_q, {"_id": 0,
+            "site_id": 1, "gross_amount": 1, "tds_deduction": 1, "gst_deduction": 1,
+            "retention_deduction": 1, "other_deduction": 1, "net_amount": 1, "record_type": 1}).to_list(None),
+        "bills": lambda: db.bills.find(bill_q, {"_id": 0, "grand_total": 1, "total_amount": 1, "site_id": 1}).to_list(None),
+        "payments": lambda: db.payments.find(pay_q, {"_id": 0, "amount": 1, "party_type": 1, "site_id": 1}).to_list(None),
+        "dues": _dues,
+        "expenses": lambda: db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
+        "wallet": lambda: db.roznamcha_expenses.find(
+            roz_q, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}).to_list(None),
+        "salary_paid": lambda: db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(None),
+        "salary": lambda: salary_components(cid, df, dt, active_site_ids, user),
+        "advances": lambda: advance_rows(user, df, dt, _sites_csv),
+        "pc": lambda: pc_by_site(cid, df, dt, active_site_ids),
+        "supplier_paid": lambda: supplier_payments_by_site(cid, _payable_types, df, dt, active_site_ids),
+        "supplier_advances": lambda: supplier_advance_rows(user, df, dt, _sites_csv),
+        "commission": lambda: commission_components(cid, df, dt, active_site_ids),
+        "transfers": lambda: db.site_transfers_v2.find(tr_q, {"_id": 0,
+            "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None),
+        "other_income": lambda: db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None),
+        "fd_income": lambda: db.fd_income.find(fd_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
+        "bg_site": lambda: db.bg_expenses.find(bg_q_site, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None),
+        "interest": _interest,
+        "fd_moves": lambda: db.fd_cash_movements.find(fdl_q, {"_id": 0, "principal_loss": 1}).to_list(None),
+        "bg_all": lambda: db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(1000),
+        "fds": lambda: db.fd_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "principal_amount": 1}).to_list(500),
+        "bgs": lambda: db.bg_master.find({"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "bg_amount": 1}).to_list(500),
+        "rate_bills": lambda: db.bills.find(bill_q2, {"_id": 0,
+            "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(None),
+        "supplier_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"}),
+        "other_party_count": lambda: db.parties.count_documents({"company_id": cid, "party_type": {"$nin": _payable_types}}),
+        "other_party_types": lambda: db.parties.distinct("party_type", {"company_id": cid, "party_type": {"$nin": _payable_types}}),
+        "loan_reads": lambda: asyncio.gather(*[_loan_reads(lid) for lid in _loan_ids]),
+        "p2": lambda: p2_sources(user, None, dt),
+    }
+    if active_site_ids:   # the per-site rows of Part B (one read per collection for ALL sites)
+        _jobs["site_bills"] = lambda: db.bills.find({"company_id": cid, "site_id": {"$in": active_site_ids}, "bill_date": {"$gte": df, "$lte": dt},
+                                                     "bill_type": {"$ne": "site_transfer_bill"}}, {"_id": 0, "site_id": 1, "grand_total": 1, "total_amount": 1}).to_list(None)
+        _jobs["site_payments"] = lambda: db.payments.find({"company_id": cid, "site_id": {"$in": active_site_ids}, "payment_date": {"$gte": df, "$lte": dt},
+                                                           **independent_payment_query(_payable_types)}, {"_id": 0, "site_id": 1, "amount": 1}).to_list(None)
+    if _loan_ids:
+        # Lenders don't have bills in the bills module — their "dues" = unpaid loan interest
+        _jobs["lender_due"] = lambda: db.loan_schedule_v2.aggregate([
+            {"$match": {"loan_id": {"$in": _loan_ids}, "status": {"$in": ["DUE", "PARTIAL"]}}},
+            {"$group": {"_id": None, "total_due": {"$sum": {"$subtract": ["$interest_due_final", "$interest_paid"]}}}}
+        ]).to_list(1)
+        _jobs["interest_agg"] = lambda: db.loan_schedule_v2.aggregate([
+            {"$match": {"loan_id": {"$in": _loan_ids}, "period_end_date": {"$gte": df, "$lte": dt}}},
+            {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}, "paid": {"$sum": "$interest_paid"}}}
+        ]).to_list(1)
+    if bank_ids_loan:
+        _jobs["loan_banks"] = lambda: db.bank_accounts.find({"company_id": cid, "id": {"$in": list(bank_ids_loan)}}, {"_id":0,"id":1,"name":1,"bank_name":1,"account_name":1}).to_list(100)
+    if party_ids_loan:
+        _jobs["loan_parties"] = lambda: db.parties.find({"company_id": cid, "id": {"$in": list(party_ids_loan)}}, {"_id":0,"id":1,"name":1}).to_list(100)
+    if flag_enabled("SPECIAL_EXPENSE_SEPARATE_V1", company_id=cid) and not site_ids:
+        _jobs["special"] = lambda: special_summary(cid, df, dt)
+    _gate = asyncio.Semaphore(8)
+
+    async def _one(job):
+        async with _gate:
+            return await job()
+
+    pre = dict(zip(_jobs, await asyncio.gather(*[_one(job) for job in _jobs.values()])))
+
+    # ── 1. Govt Receipts aggregation (Group 1 KPIs) ───────────────────
+    all_receipts = pre["receipts"]
+    # Owner rule (profit_rules): income = gross − retention; retention / refund that comes later is income on its own date.
+    from profit_rules import CASH_IN, govt_income, advance_rows
+    gr_refunds = round(sum(r.get("net_amount", 0) for r in all_receipts if r.get("record_type") in CASH_IN), 2)
+
+    gr_gross      = round(sum(r.get("gross_amount", 0)        for r in all_receipts), 2)
+    gr_tds        = round(sum(r.get("tds_deduction", 0)       for r in all_receipts), 2)
+    gr_gst        = round(sum(r.get("gst_deduction", 0)       for r in all_receipts), 2)
+    gr_retention  = round(sum(r.get("retention_deduction", 0) for r in all_receipts), 2)
+    gr_other_ded  = round(sum(r.get("other_deduction", 0)     for r in all_receipts), 2)
+    gr_net        = round(sum(r.get("net_amount", 0)          for r in all_receipts), 2)
+
+    # ── 2. Bills (excl. site-to-site) all active sites ────────────────
+    all_bills = pre["bills"]
+
+    # ── 3. Dynamic Payments by party_type ──────────────────────────────
+    # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
+    all_payments = pre["payments"]
 
     payments_by_type: dict = defaultdict(float)
     for p in all_payments:
@@ -625,43 +801,15 @@ async def company_detailed_analysis(
 
     # ── 4. Supplier outstanding dues ──────────────────────────────────
     # Party-type dues: bills vs payments (from party_types master)
-    from routers.party_types import ensure_defaults
-    await ensure_defaults(cid)
-    pt_master_docs = await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)
-    all_party_types = [p["code"] for p in pt_master_docs]
+    all_party_types, _dues_found = pre["dues"]
     dues_by_type: dict = {}
-    for pt in all_party_types:
-        pt_parties = await db.parties.find(
-            {"company_id": cid, "party_type": pt, "status": "active"},
-            {"_id": 0, "id": 1}
-        ).to_list(1000)
-        pt_ids = [p["id"] for p in pt_parties]
-        if not pt_ids:
-            dues_by_type[pt] = 0.0
-            continue
-        bq = {"company_id": cid, "party_id": {"$in": pt_ids}, "bill_type": {"$ne": "site_transfer_bill"}}
-        pq = {"company_id": cid, "party_id": {"$in": pt_ids}}
-        billed = await db.bills.aggregate([
-            {"$match": bq},
-            {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
-        ]).to_list(1)
-        paid = await db.payments.aggregate([
-            {"$match": pq},
-            {"$group": {"_id": None, "t": {"$sum": "$amount"}}}
-        ]).to_list(1)
-        b_val = billed[0]["t"] if billed else 0
-        p_val = paid[0]["t"] if paid else 0
-        dues_by_type[pt] = round(max(0, b_val - p_val), 2)
+    for pt, due in zip(all_party_types, _dues_found):
+        dues_by_type[pt] = due
 
     # For lender party type: override dues with actual loan interest due (unpaid) from loans_v2
     # Lenders don't have bills in the bills module — their "dues" = unpaid loan interest
-    _lender_loan_ids = [l["id"] for l in await db.loans_v2.find(
-        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}).to_list(500)]
-    if _lender_loan_ids:
-        lender_int_agg = await db.loan_schedule_v2.aggregate([
-            {"$match": {"loan_id": {"$in": _lender_loan_ids}, "status": {"$in": ["DUE", "PARTIAL"]}}},
-            {"$group": {"_id": None, "total_due": {"$sum": {"$subtract": ["$interest_due_final", "$interest_paid"]}}}}
-        ]).to_list(1)
+    if _loan_ids:
+        lender_int_agg = pre["lender_due"]
         loan_int_due = round(lender_int_agg[0]["total_due"] if lender_int_agg else 0, 2)
         if loan_int_due > 0:
             dues_by_type["lender"] = loan_int_due  # replace bills-based 0 with actual interest due
@@ -669,25 +817,16 @@ async def company_detailed_analysis(
     total_dues_all = round(sum(dues_by_type.values()), 2)
 
     # ── 5. Daily Kharch (non-salary expenses) ─────────────────────────
-    dk_q = {"company_id": cid, "expense_type": {"$ne": "salary"}, "expense_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        dk_q["site_id"] = {"$in": active_site_ids}
-    dk_entries = await db.expenses.find(dk_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None)
+    dk_entries = pre["expenses"]
     total_daily_kharch = round(sum(e.get("amount", 0) for e in dk_entries), 2)
 
     # ── 6. Roznamcha/Wallet expenses ──────────────────────────────────
     # Owner rule 2026-11-23: wallet cost = category kharch only (money given to a party from a wallet is a payment).
-    roz_q = {"company_id": cid, "party_id": {"$in": [None, ""]}}
-    if active_site_ids:
-        roz_q["site_id"] = {"$in": active_site_ids}
-    roz_entries = await db.roznamcha_expenses.find(
-        roz_q, {"_id": 0, "amount": 1, "site_id": 1, "entry_date": 1, "expense_date": 1}
-    ).to_list(None)
+    roz_entries = pre["wallet"]
     total_wallet = round(sum(e.get("amount", 0) for e in roz_entries), 2)
 
     # ── 7. Salary paid (cash card only — salary COST is earned, below) ──
-    sal_q = {"company_id": cid, "payment_date": {"$gte": df, "$lte": dt}}
-    sal_entries = await db.salary_payments.find(sal_q, {"_id": 0, "amount": 1}).to_list(None)
+    sal_entries = pre["salary_paid"]
     salary_paid_total = round(sum(s.get("amount", 0) for s in sal_entries), 2)
 
     # ── 8. Part-B per-site aggregation ───────────────────────────────
@@ -699,35 +838,31 @@ async def company_detailed_analysis(
 
     # Salary = EARNED on the slip date (paid or not), original slip site split; legacy cash fallback; no-site slips are company-level.
     from status_salary import salary_components
-    _sal = await salary_components(cid, df, dt, active_site_ids, user)
+    _sal = pre["salary"]
     salary_by_site: dict = defaultdict(float, {sid_: round(v["earned"] + v["legacy_cash"], 2) for sid_, v in _sal["by_site"].items()})
     salary_company_level = round(_sal["unallocated_earned_cost"], 2)
     total_salary = round(sum(salary_by_site.values()) + salary_company_level, 2)
 
     # Advances given and not yet adjusted against a bill / salary = kharcha on the day given (owner rule).
     advance_by_site: dict = defaultdict(float)
-    for a in await advance_rows(user, df, dt, ",".join(active_site_ids) if active_site_ids else None):
+    for a in pre["advances"]:
         advance_by_site[a.get("site_id") or ""] += a["amount"]
     total_advance = round(sum(advance_by_site[s_["id"]] for s_ in target_sites), 2)
     # PC (govt officers) is its own kharcha tab; supplier payment / advance are showcase only.
     from profit_rules import pc_by_site, supplier_payments_by_site, supplier_advance_rows, independent_payment_query
-    pc_sites = await pc_by_site(cid, df, dt, active_site_ids)
-    sup_paid_sites = await supplier_payments_by_site(cid, _payable_types, df, dt, active_site_ids)
+    pc_sites = pre["pc"]
+    sup_paid_sites = pre["supplier_paid"]
     sup_advance_by_site: dict = defaultdict(float)
-    for a in await supplier_advance_rows(user, df, dt, ",".join(active_site_ids) if active_site_ids else None):
+    for a in pre["supplier_advances"]:
         sup_advance_by_site[a.get("site_id") or ""] += a["amount"]
     part_b_pc = 0.0
 
     # P2 commission = dated Office postings incl. cancellation contras, in the period (same source as Current Status).
     from status_commission import commission_components
-    p2_by_site, _p2_rows = await commission_components(cid, df, dt, active_site_ids)
+    p2_by_site, _p2_rows = pre["commission"]
 
     # Site transfers for Part-B
-    tr_q = {"company_id": cid, "transfer_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        tr_q["$or"] = [{"source_site_id": {"$in": active_site_ids}}, {"destination_site_id": {"$in": active_site_ids}}]
-    all_transfers = await db.site_transfers_v2.find(tr_q, {"_id": 0,
-        "source_site_id": 1, "destination_site_id": 1, "total_amount": 1}).to_list(None)
+    all_transfers = pre["transfers"]
     transfer_sent_by_site: dict = defaultdict(float)
     transfer_recv_by_site: dict = defaultdict(float)
     for t in all_transfers:
@@ -739,10 +874,7 @@ async def company_detailed_analysis(
             transfer_recv_by_site[dst] += val
 
     # Other income by site
-    oi_q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}}
-    if active_site_ids:
-        oi_q["site_id"] = {"$in": active_site_ids}
-    oi_entries = await db.other_income.find(oi_q, {"_id": 0, "total_amount": 1, "site_id": 1, "income_source": 1}).to_list(None)
+    oi_entries = pre["other_income"]
     other_income_by_site: dict = defaultdict(float)
     other_income_by_source: dict = defaultdict(float)
     for e in oi_entries:
@@ -750,8 +882,7 @@ async def company_detailed_analysis(
         src = e.get("income_source") or "Other"
         other_income_by_source[src] += e.get("total_amount", 0)
     # Actual FD interest is income on its own date (same as Current Status / source profit).
-    fd_q = {"company_id": cid, "income_date": {"$gte": df, "$lte": dt}, **({"site_id": {"$in": active_site_ids}} if active_site_ids else {})}
-    for e in await db.fd_income.find(fd_q, {"_id": 0, "amount": 1, "site_id": 1}).to_list(None):
+    for e in pre["fd_income"]:
         other_income_by_site[e.get("site_id", "")] += e.get("amount", 0)
         other_income_by_source["FD interest"] += e.get("amount", 0)
     total_other_income = round(sum(other_income_by_source.values()), 2)
@@ -793,12 +924,7 @@ async def company_detailed_analysis(
         parts_by_site["commission"][sid_] += v["total"]
 
     # BG Charges (site-tagged — from FD/BG module, filtered by expense_date in period)
-    bg_q_site = {"company_id": cid, "expense_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        bg_q_site["site_id"] = {"$in": active_site_ids}
-    bg_site_entries = await db.bg_expenses.find(
-        bg_q_site, {"_id": 0, "amount": 1, "site_id": 1}
-    ).to_list(None)
+    bg_site_entries = pre["bg_site"]
     for e in bg_site_entries:
         other_expense_by_site[e.get("site_id", "")] += e.get("amount", 0)
         parts_by_site["bg_charges"][e.get("site_id", "")] += e.get("amount", 0)
@@ -821,20 +947,31 @@ async def company_detailed_analysis(
     for k in other_expense_by_site:
         other_expense_by_site[k] = round(other_expense_by_site[k], 2)
 
+    # One read per collection for ALL sites, grouped by site here (was three reads for every single site).
+    _row_site_ids = [s_["id"] for s_ in target_sites_sorted]
+    bills_of_site: dict = defaultdict(list)
+    pays_of_site: dict = defaultdict(list)
+    recs_of_site: dict = defaultdict(list)
+    if _row_site_ids:
+        _all_site_bills, _all_site_pays = pre["site_bills"], pre["site_payments"]
+        for b_ in _all_site_bills:
+            bills_of_site[b_.get("site_id")].append(b_)
+        for p_ in _all_site_pays:
+            pays_of_site[p_.get("site_id")].append(p_)
+        for r_ in all_receipts:   # same company + date filter as the old per-site read
+            recs_of_site[r_.get("site_id")].append(r_)
+
     for idx, site in enumerate(target_sites_sorted):
         sid = site["id"]
         # Bills
-        sbq = {"company_id": cid, "site_id": sid, "bill_date": {"$gte": df, "$lte": dt},
-               "bill_type": {"$ne": "site_transfer_bill"}}
-        site_bills = await db.bills.find(sbq, {"_id": 0, "grand_total": 1, "total_amount": 1}).to_list(None)
+        site_bills = bills_of_site.get(sid, [])
         s_bills = round(sum(b.get("grand_total", b.get("total_amount", 0)) for b in site_bills), 2)
 
         # Payments — NON-SUPPLIER ONLY
         # Supplier payments settle supplier bills (already in Bill Value) — not double-counted
         # Exclude dual-write payments (salary/loan already in Other Cost/Interest)
         # Owner rule: salary / loan / advance mirrors and bill settlements are payments, not kharcha; unadjusted advances are added.
-        spq = {"company_id": cid, "site_id": sid, "payment_date": {"$gte": df, "$lte": dt}, **independent_payment_query(_payable_types)}
-        site_pays = await db.payments.find(spq, {"_id": 0, "amount": 1}).to_list(None)
+        site_pays = pays_of_site.get(sid, [])
         s_pay_only = round(sum(p.get("amount", 0) for p in site_pays), 2)
         s_advance = round(advance_by_site.get(sid, 0), 2)
         s_payments = round(s_pay_only + s_advance, 2)
@@ -851,8 +988,7 @@ async def company_detailed_analysis(
         s_transfer_net = round(s_sent - s_recv, 2)
 
         # Receipts
-        rq = {"company_id": cid, "site_id": sid, "receipt_date": {"$gte": df, "$lte": dt}}
-        site_recs = await db.govt_receipts.find(rq, {"_id": 0, "gross_amount": 1, "net_amount": 1, "retention_deduction": 1, "record_type": 1}).to_list(None)
+        site_recs = recs_of_site.get(sid, [])
         s_gross_recv = round(sum(r.get("gross_amount", 0) for r in site_recs), 2)
         s_cheque     = round(sum(r.get("net_amount", 0)   for r in site_recs), 2)
         s_retention  = round(s_gross_recv - s_cheque, 2)
@@ -917,39 +1053,28 @@ async def company_detailed_analysis(
     # ── Interest cost — use ACCRUED interest due from new loan module (v2) ───
     # Fetch from loan_schedule_v2 (new module) — interest_due_final for period_end within FY
     # Interest cost — ALWAYS from sidebar Loans module (loan_schedule_v2). No old fallback.
-    loan_ids_v2 = [l["id"] for l in await db.loans_v2.find({"company_id": cid, "status": "active"}, {"_id": 0, "id": 1}).to_list(500)]
+    loan_ids_v2 = _loan_ids
     total_interest_cost   = 0.0
     total_interest_paid   = 0.0
     interest_accrued_v2   = 0.0
 
     if loan_ids_v2:
-        sched_q = {"loan_id": {"$in": loan_ids_v2}, "period_end_date": {"$gte": df, "$lte": dt}}
-        int_agg = await db.loan_schedule_v2.aggregate([
-            {"$match": sched_q},
-            {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}, "paid": {"$sum": "$interest_paid"}}}
-        ]).to_list(1)
+        int_agg = pre["interest_agg"]
         sm = int_agg[0] if int_agg else {}
         interest_accrued_v2  = round(sm.get("total", 0), 2)
         total_interest_paid  = round(sm.get("paid",  0), 2)
     # Owner rule: interest that BECAME due day by day on every loan (active or closed, paid or not) is kharcha.
     # Loans without a dated interest contract keep their schedule interest (old basis).
-    from expense_interest_rows import interest_rows
-    _int_rows, _int_missing = await interest_rows(user, df, dt, ",".join(sites_filter) if sites_filter else None)
-    _legacy_loans = [m["source_id"] for m in _int_missing if m.get("source_type") == "loan"]
-    _legacy_int = 0.0
-    if _legacy_loans:
-        _lg = await db.loan_schedule_v2.aggregate([{"$match": {"loan_id": {"$in": _legacy_loans}, "period_end_date": {"$gte": df, "$lte": dt}}},
-                                                   {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}}}]).to_list(1)
-        _legacy_int = _lg[0]["total"] if _lg else 0.0
+    _int_rows, _legacy_loans, _lg = pre["interest"]
+    _legacy_int = (_lg[0]["total"] if _lg else 0.0) if _legacy_loans else 0.0
     total_interest_cost = round(sum(r["amount"] for r in _int_rows) + _legacy_int, 2)
 
     # FD principal lost on an early close is kharcha on that day.
-    fdl_q = {"company_id": cid, "movement_date": {"$gte": df, "$lte": dt}, **({"site_id": {"$in": sites_filter}} if sites_filter else {})}
-    total_fd_loss = round(sum(m.get("principal_loss", 0) or 0 for m in await db.fd_cash_movements.find(fdl_q, {"_id": 0, "principal_loss": 1}).to_list(None)), 2)
+    total_fd_loss = round(sum(m.get("principal_loss", 0) or 0 for m in pre["fd_moves"]), 2)
 
     # BG Charges — now site-tagged (in other_expense_by_site), keep for grand_totals reporting
     # total_bg_charges is used for KPI labels/display; NOT added separately to company_other_cost
-    bg_expense_entries = await db.bg_expenses.find({"company_id": cid}, {"_id": 0, "amount": 1}).to_list(1000)
+    bg_expense_entries = pre["bg_all"]
     total_bg_charges = round(sum(e.get("amount", 0) for e in bg_expense_entries), 2)
 
     # ── Company Other Expense = site-level OE + company-level items ──────────────────────
@@ -1000,19 +1125,16 @@ async def company_detailed_analysis(
     company_total_expense = round(part_b_total_bills + company_total_cost, 2)
 
     # ── 12. FD / BG / Loans ──────────────────────────────────────────
-    active_fds = await db.fd_master.find(
-        {"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "principal_amount": 1}).to_list(500)
+    active_fds = pre["fds"]
     fd_count      = len(active_fds)
     fd_total_val  = round(sum(f.get("principal_amount", 0) for f in active_fds), 2)
 
-    active_bgs = await db.bg_master.find(
-        {"company_id": cid, "status": "ACTIVE"}, {"_id": 0, "bg_amount": 1}).to_list(500)
+    active_bgs = pre["bgs"]
     bg_count    = len(active_bgs)
     bg_total_val= round(sum(b.get("bg_amount", 0) for b in active_bgs), 2)
 
     # Active Loans — use canonical loans_v2 module ONLY (no fallback to legacy db.loans)
-    loans_v2_cursor = await db.loans_v2.find(
-        {"company_id": cid, "status": "active"}, {"_id": 0, "id": 1, "loan_name": 1, "principal_amount": 1}).to_list(500)
+    loans_v2_cursor = active_loans_v2
     all_active_loans = loans_v2_cursor
     active_loans_count = len(all_active_loans)
     total_loan_amount  = round(sum(loan.get("principal_amount", 0) for loan in all_active_loans), 2)
@@ -1053,12 +1175,7 @@ async def company_detailed_analysis(
 
     # ── 13. Material Recent Rates (from supplier bills line items) ─────
     recent_rates: dict = {}
-    bill_q2 = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"},
-               "bill_date": {"$gte": df, "$lte": dt}}
-    if active_site_ids:
-        bill_q2["site_id"] = {"$in": active_site_ids}
-    rate_bills = await db.bills.find(bill_q2, {"_id": 0,
-        "bill_date": 1, "site_id": 1, "line_items": 1}).to_list(None)
+    rate_bills = pre["rate_bills"]
     for bill in sorted(rate_bills, key=lambda x: x.get("bill_date", ""), reverse=True):
         bdate = bill.get("bill_date", "")
         for li in bill.get("line_items", []):
@@ -1343,7 +1460,7 @@ async def company_detailed_analysis(
             [{"title": "Recent Material Rates", "rows": [{"label": f"{m['item_name']} ({m['unit']}) — {m['site_name']} [{m['date']}]", "value": m["rate"]} for m in material_rates]}])}); n += 1
 
     # KPI #34 — Supplier Aggregate Report
-    sup_count = await db.parties.count_documents({"company_id": cid, "party_type": {"$in": _payable_types}, "status": "active"})
+    sup_count = pre["supplier_count"]
     kpis.append({"no": n, "group": "Suppliers", "label": f"Concurrent Supplier Report ({sup_count} suppliers)", "value": sup_count, "type": "number", "drilldown_type": "supplier_aggregate",
         "details": detail("Site-wise Bills vs Payments per supplier — click to view full report",
             "Bills + Payments modules (party_type = supplier)", "Shows each supplier's total bills, payments, outstanding due or advance for every active site. Supplier subtotals and grand total included.",
@@ -1356,8 +1473,8 @@ async def company_detailed_analysis(
             ]}])}); n += 1
 
     # KPI #35 — Individual Aggregate (all party types EXCEPT payable types; staff salary comes from the staff's own ledger)
-    all_party_count = await db.parties.count_documents({"company_id": cid, "party_type": {"$nin": _payable_types}})
-    all_pt = await db.parties.distinct("party_type", {"company_id": cid, "party_type": {"$nin": _payable_types}})
+    all_party_count = pre["other_party_count"]
+    all_pt = pre["other_party_types"]
     kpis.append({"no": n, "group": "Parties", "label": f"Concurrent Party (Except Suppliers) ({all_party_count} parties)", "value": all_party_count, "type": "number", "drilldown_type": "party_individual_aggregate",
         "details": detail("Party Type → Individual → Site-wise Bill vs Paid from each party's own ledger (excludes suppliers)",
             "Party ledgers: bills, payments, salary, advances, loans, interest, openings", "Lender: loan received + interest vs repayments. Staff: salary earned vs salary paid + advance. Status = Paid − Bill.",
@@ -1379,57 +1496,23 @@ async def company_detailed_analysis(
             [{"title": "How to Use", "rows": [{"label": "Select site(s) in the report", "value": ""}, {"label": "Party type shown as sub-label", "value": ""}]}])}); n += 1
 
     # ── KPI #40 — Loan Aggregate Report ──────────────────────────────────────
-    active_loans_v2 = await db.loans_v2.find(
-        {"company_id": cid, "status": "active"},
-        {"_id": 0}
-    ).to_list(500)
-
-    # Enrich each loan with schedule summary
+    # The loans, their lenders' names and each loan's schedule figures were read at the top with every other source.
     loan_summaries = []
-    bank_ids_loan   = {l["lender_bank_id"]  for l in active_loans_v2 if l.get("lender_bank_id")}
-    party_ids_loan  = {l["lender_party_id"] for l in active_loans_v2 if l.get("lender_party_id")}
-    bank_name_map2  = {b["id"]: b["name"] for b in await db.bank_accounts.find({"id": {"$in": list(bank_ids_loan)}},  {"_id":0,"id":1,"name":1}).to_list(100)} if bank_ids_loan  else {}
-    party_name_map2 = {p["id"]: p["name"] for p in await db.parties.find(     {"id": {"$in": list(party_ids_loan)}}, {"_id":0,"id":1,"name":1}).to_list(100)} if party_ids_loan else {}
-
-    for loan in active_loans_v2:
+    # Bank accounts keep their name in bank_name / account_name (never "name").
+    bank_name_map2  = {b["id"]: b.get("bank_name") or b.get("account_name") or b.get("name") or "Unknown Bank" for b in pre.get("loan_banks", [])}
+    party_name_map2 = {p["id"]: p.get("name") or "Unknown" for p in pre.get("loan_parties", [])}
+    _loan_data = pre["loan_reads"]
+    for loan, (sched_sum, disb_agg, pay_agg, nxt) in zip(active_loans_v2, _loan_data):
         lid = loan["id"]
         lt  = loan.get("lender_type", "PARTY")
         lender_disp = (bank_name_map2.get(loan.get("lender_bank_id",""), "Unknown Bank") if lt == "BANK"
                        else party_name_map2.get(loan.get("lender_party_id",""), loan.get("lender_name","Unknown")))
 
-        sched_sum = await db.loan_schedule_v2.aggregate([
-            {"$match": {"loan_id": lid}},
-            {"$group": {
-                "_id": None,
-                "total_accrued":  {"$sum": "$interest_due_final"},
-                "total_paid":     {"$sum": "$interest_paid"},
-                "due_unpaid":     {"$sum": {"$cond": [{"$in": ["$status",["DUE","PARTIAL"]]},
-                                             {"$subtract": ["$interest_due_final","$interest_paid"]}, 0]}},
-                "periods_due":    {"$sum": {"$cond": [{"$in": ["$status",["DUE","PARTIAL"]]}, 1, 0]}},
-                "periods_total":  {"$sum": 1},
-            }}
-        ]).to_list(1)
         sm = sched_sum[0] if sched_sum else {}
 
-        disb_agg = await db.loan_disbursements_v2.aggregate([
-            {"$match": {"loan_id": lid}},
-            {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
-        ]).to_list(1)
-        pay_agg = await db.loan_payments_v2.aggregate([
-            {"$match": {"loan_id": lid}},
-            {"$group": {"_id": None, "total": {"$sum": "$amount_total"}, "prin": {"$sum": "$allocation_principal"}}}
-        ]).to_list(1)
         disb_total = round((disb_agg[0]["total"] if disb_agg else 0) or loan.get("principal_amount", 0), 2)
         pay_total  = round(pay_agg[0]["total"] if pay_agg else 0, 2)
         prin_repaid = round(pay_agg[0]["prin"]  if pay_agg else 0, 2)
-
-        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        # Next due date from schedule
-        nxt = await db.loan_schedule_v2.find_one(
-            {"loan_id": lid, "status": {"$in": ["DUE","UPCOMING"]}, "due_date": {"$gte": today_str}},
-            {"_id": 0, "due_date": 1, "interest_due_final": 1},
-            sort=[("due_date", 1)]
-        )
 
         loan_summaries.append({
             "loan_id":            lid,
@@ -1549,7 +1632,7 @@ async def company_detailed_analysis(
     # Special Expense (Budget, typed by hand): its own cards beside the totals, never inside them (owner rule 2026-11-20).
     if flag_enabled("SPECIAL_EXPENSE_SEPARATE_V1", company_id=cid):
         from special_expenses import special_summary
-        special = await special_summary(cid, df, dt) if not site_ids else {"total": 0.0, "heads": []}
+        special = pre["special"] if not site_ids else {"total": 0.0, "heads": []}
         total_with_special = round(agg_expense_total + special["total"], 2)
         expense_breakdown.update({"special_expense": special["total"], "special_heads": special["heads"], "total_with_special": total_with_special})
         special_note = "Budget page par haath se dala kharcha (jaise zameen, FD, agreement). Total Expense mein nahi juda, kyunki aisa kharcha asset bhi ho sakta hai."
@@ -1569,7 +1652,7 @@ async def company_detailed_analysis(
     # ── Grand totals ─────────────────────────────────────────────────
     # P2 net receivables (pending_amount = net_receivable - received so far)
     from p2_reporting import sources as p2_sources, position as p2_position
-    p2_receivables = round(sum(p2_position(d, dt)["pending"] or 0 for d in (await p2_sources(user, None, dt))[0]), 2)
+    p2_receivables = round(sum(p2_position(d, dt)["pending"] or 0 for d in pre["p2"][0]), 2)
 
     grand = {
         "total_bill_value":      sum(r["total_bill_value"]   for r in site_rows),

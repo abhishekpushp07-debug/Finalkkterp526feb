@@ -1,4 +1,5 @@
 """Q12: a multi-party register built from each party's own /ledgers statement (no second formula)."""
+import asyncio
 from fastapi import HTTPException
 from financial_report_common import report
 from supplier_settlement import money
@@ -18,8 +19,14 @@ async def party_transactions_report(user, date_from=None, date_to=None, site_ids
     if len(parties) > MAX_PARTIES:
         raise HTTPException(400, f"Select a party type or up to {MAX_PARTIES} parties for one register")
     totals, rows, transactions = {"opening_balance": 0, "total_debit": 0, "total_credit": 0, "closing_balance": 0}, [], []
-    for party in parties:
-        ledger = await get_party_ledger(party["id"], date_from, date_to, site_ids or None, False, user, 1, 10000)
+    gate = asyncio.Semaphore(6)
+
+    async def own_ledger(party):
+        async with gate:
+            return await get_party_ledger(party["id"], date_from, date_to, site_ids or None, False, user, 1, 10000)
+    # Same ledgers, same order; six are read side by side instead of one after another.
+    ledgers = await asyncio.gather(*(own_ledger(party) for party in parties))
+    for party, ledger in zip(parties, ledgers):
         if not ledger.get("entries_complete", True):
             raise HTTPException(409, f"{party['name']} has more than 10000 rows in this period; narrow the dates")
         summary, entries = ledger["summary"], ledger["entries"]

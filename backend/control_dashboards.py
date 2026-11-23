@@ -73,8 +73,10 @@ def _group(rows, key):
 async def operations_summary(user, start=None, end=None, site_ids=None):
     from approval_reports import approval_workflow
     end = end or today_ist()
-    rows, everything, approvals = await asyncio.gather(control_rows(user, start, end, site_ids), control_rows(user, None, None, site_ids),
-                                                       approval_workflow(user, end, site_ids))
+    # "Every entry" is asked once and shared with the approvals part (it used to be read twice for the same answer).
+    all_rows = asyncio.ensure_future(control_rows(user, None, None, site_ids))
+    rows, everything, approvals = await asyncio.gather(control_rows(user, start, end, site_ids), all_rows,
+                                                       approval_workflow(user, end, site_ids, all_rows))
     hits, waiting = exceptions_of(rows), [r for r in everything if pending_at(r, end)]
     for r in waiting:
         r["age"] = days(r["entered_on"], end) or 0

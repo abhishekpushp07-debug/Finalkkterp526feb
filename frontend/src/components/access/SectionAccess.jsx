@@ -30,7 +30,7 @@ export const SectionAccess = ({ target, direct, inherited, onChange, disabled, o
   return (
     <div className="space-y-4" data-testid="section-access">
       <SectionGrid layout={layout} have={have} locked={fromRole} selected={direct} onChange={onChange} disabled={disabled} />
-      <p className="text-xs text-slate-500">Section par tick lagate hi uske saare hisse saath mil jate hain. Section kholkar (teer dabakar) koi bhi hissa hataya ja sakta hai. Add ya Edit ke saath us hisse ka View aur form ki zaroori lists (party, item, unit, site) khud mil jati hain. Tick ke baad neeche "Save access" dabaiye.</p>
+      <p className="text-xs text-slate-500">Section par tick lagate hi uske saare hisse saath mil jate hain. Section kholkar (teer dabakar) koi bhi hissa hataya ja sakta hai. Add ya Edit ke saath us hisse ka View aur form ki zaroori lists (party, item, unit, site) khud mil jati hain. Jiske paas Bills ka Add aur Challans ka View (ya Add) hai, use "Challan → Bill convert" apne aap mil jata hai. Tick ke baad neeche "Save access" dabaiye.</p>
       <div className="rounded-xl border border-slate-200 p-3" data-testid="section-sites">
         <p className="text-sm font-semibold text-slate-900">Sites <span className="font-normal text-slate-500">· kuch na chuno to sab sites</span></p>
         <div className="mt-2 flex flex-wrap gap-2">

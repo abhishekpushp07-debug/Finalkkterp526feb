@@ -9,7 +9,18 @@ import ScrollDebugBanner from './components/ScrollDebugBanner';
 
 // A screen's code that fails to arrive (busy gateway, flaky phone network) is fetched again before giving up.
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const lazyRetry = load => React.lazy(() => load().catch(() => pause(1200).then(load)).catch(() => pause(3500).then(load)));
+// Code already in memory is drawn at once: React otherwise keeps a just-shown loader on screen for another 300ms.
+const lazyRetry = load => {
+  let ready = null;
+  const fetchCode = () => load().catch(() => pause(1200).then(load)).catch(() => pause(3500).then(load)).then(m => (ready = m));
+  const Lazy = React.lazy(fetchCode);
+  const Screen = props => {
+    const [Ready] = React.useState(() => ready?.default);
+    return Ready ? <Ready {...props} /> : <Lazy {...props} />;
+  };
+  Screen.preload = () => fetchCode().catch(() => {});
+  return Screen;
+};
 
 // ── Auth pages — eager (always needed) ──────────────────────────────────
 import LoginPage from './pages/LoginPage';
@@ -141,6 +152,21 @@ const CeoAlertsPage      = lazyRetry(() => import('./pages/CeoAlertsPage'));
 const CeoBroadcastPage   = lazyRetry(() => import('./pages/CeoBroadcastPage'));
 const CeoSupportPage     = lazyRetry(() => import('./pages/CeoSupportPage'));
 const CeoReportMigrationPage = lazyRetry(() => import('./pages/CeoReportMigrationPage'));
+
+// Opening the app straight on one of these screens: its code is fetched while the sign-in is being verified
+// (it used to start only after the answer came back). Same import() as the route, so nothing is downloaded twice.
+const FIRST_SCREENS = {
+  '/': DashboardPage, '/dashboard': DashboardPage, '/challans': ChallansPage, '/bills': BillsPage, '/payments': PaymentsPage,
+  '/expenses': ExpensesPage, '/receipts': ReceiptsPage, '/checking': CheckingPage, '/ledgers': LedgersPage, '/reports': SimpleReportsPage,
+  '/company-report': CompanyReportPage, '/salary': SalaryHomePage, '/inventory': InventoryDashboardPage, '/drive': DrivePage,
+  '/employee-tracking': EmployeeTrackingPage, '/roznamcha/wallets': WalletSetupPage, '/settings/parties': PartiesPage,
+};
+if (typeof window !== 'undefined') {
+  const firstPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  // On the login screen the dashboard's code arrives while the phone number is being typed.
+  if (firstPath === '/login') DashboardPage.preload();
+  else if (window.localStorage.getItem('token')) FIRST_SCREENS[firstPath]?.preload();
+}
 
 // Layout & Components
 import Layout from './components/Layout';

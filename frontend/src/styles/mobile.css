@@ -102,12 +102,26 @@ html, body, #root {
   main > div {
     padding: 12px !important;
   }
+  /* Room under the last control, so the round chat button never sits on a Save / Next / Edit button. */
+  main[data-scroll-owner] > div {
+    padding-bottom: 96px !important;
+  }
+  /* Edge-to-edge pages pull out by exactly the padding above. Tailwind's own 16 / 24 px is wider than it,
+     which cut 8 px off both screen edges on about 50 pages. */
+  main[data-scroll-owner] > div > .-m-4,
+  main[data-scroll-owner] > div > .-m-3 {
+    margin: -12px !important;
+  }
 }
 
 /* Extra small devices */
 @media (max-width: 480px) {
   main > div {
     padding: 8px !important;
+  }
+  main[data-scroll-owner] > div > .-m-4,
+  main[data-scroll-owner] > div > .-m-3 {
+    margin: -8px !important;
   }
   
   aside.fixed {

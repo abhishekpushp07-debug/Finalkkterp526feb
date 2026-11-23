@@ -810,6 +810,16 @@ async def command_and_settlement_indexes():
     # Old wallet spends to a party join that party's ledger once (backup first, owner report after); runs in the background.
     from wallet_payments import link_all_companies
     asyncio.get_running_loop().create_task(link_all_companies())
+    # Photo / Drive storage is asked once now, behind the screen, so the first person to open a form does not wait for that check.
+    from documents.drivers import choose, choose_drive
+
+    async def warm_storage():
+        for ask in (choose, choose_drive):
+            try:
+                await ask()
+            except Exception:
+                pass
+    asyncio.get_running_loop().create_task(warm_storage())
 
 
 app.add_middleware(BusinessRequestMetadata, request_context=request_context, raw_db=raw_db)
