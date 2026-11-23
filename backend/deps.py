@@ -81,7 +81,7 @@ if _read_replica_url:
         readPreference='secondaryPreferred',
     )
     db_read = _replica_client[db_name]
-    logger.info(f"Read replica configured: {_read_replica_url[:30]}...")
+    logger.info("Read replica configured")
 else:
     db_read = db  # fallback to primary
 

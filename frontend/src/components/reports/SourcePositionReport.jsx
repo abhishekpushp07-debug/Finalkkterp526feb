@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../../services/backendUrl';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ExternalLink, FileSpreadsheet, FileText, LayoutList, Table2 } from 'lucide-react';
@@ -11,7 +12,7 @@ import { InactiveBand, InactiveChip } from './InactiveSegment';
 import { segmentPayload, segmentRows } from './siteSegments';
 
 export const downloadSourceReport = async (data, format, readable = false) => {
-  const response = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/export/report`,
+  const response = await axios.post(`${BACKEND_URL}/api/export/report`,
     { data: segmentPayload(data), report_name: data.report_name, format, readable },
     { responseType: 'blob', headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
   const url = URL.createObjectURL(response.data);

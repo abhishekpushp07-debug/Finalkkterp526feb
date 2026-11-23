@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -22,7 +23,6 @@ import { tradePaymentType } from '../components/ledger/tradePaymentType';
 import { isSettlementParty } from '../components/ledger/settlementParty';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 
 const PaymentFormPage = () => {
   const { id } = useParams();

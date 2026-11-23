@@ -41,7 +41,7 @@ const ConsumptionFormPage = () => {
     if (!form.site_id) return;
     let active = true;
     Promise.all([api.get('/api/inventory/stock', { params: { site_id: form.site_id } }), api.get(`/api/work-programme/site-stages-dropdown/${form.site_id}`)])
-      .then(([stock, stage]) => { if (active) { setPositions(stock.data.stock || []); setStages(stage.data.stages || []); } })
+      .then(([stock, stage]) => { if (active) { setPositions(stock.data.stocks ?? []); setStages(stage.data.stages || []); } })
       .catch(() => { if (active) toast.error('Stock positions could not be loaded'); });
     return () => { active = false; };
   }, [form.site_id]);

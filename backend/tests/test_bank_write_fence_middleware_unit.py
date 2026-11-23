@@ -7,6 +7,7 @@ import json
 import pytest
 
 import bank_read_cache
+from business_commands.context import request_context
 
 
 class _FakeReportVersions:
@@ -57,6 +58,7 @@ async def test_cached_bank_book_uses_revisioned_keys_across_workers(monkeypatch)
     fake_db = _FakeDb()
     fake_db.report_versions.state = {"revision": 1, "pending": 0}
     monkeypatch.setattr(bank_read_cache, "db", fake_db)
+    context = request_context.set({"company_id": "co2", "read_revision": 1})
 
     calls = {"n": 0}
 
@@ -64,15 +66,21 @@ async def test_cached_bank_book_uses_revisioned_keys_across_workers(monkeypatch)
         calls["n"] += 1
         return {"v": calls["n"]}
 
-    first = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
-    second = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
-    assert first == second
-    assert calls["n"] == 1
+    try:
+        first = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
+        second = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
+        assert first == second
+        assert calls["n"] == 1
 
-    fake_db.report_versions.state["revision"] = 2
-    third = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
-    assert third["v"] == 2
-    assert calls["n"] == 2
+        fake_db.report_versions.state["revision"] = 2
+        third = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
+        assert third["v"] == 2
+        assert calls["n"] == 2
+    finally:
+        request_context.reset(context)
+
+    uncached = await bank_read_cache.cached_bank_book("co2", "b2", "2026-01-01", "2026-03-31", compute)
+    assert uncached["v"] == 3
 
 
 def _receive_factory(messages):

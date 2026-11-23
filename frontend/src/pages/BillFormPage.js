@@ -1,3 +1,4 @@
+import { BACKEND_URL } from '../services/backendUrl';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -26,7 +27,7 @@ import { BillChallanLines, BillSourceChallanLine, ChallanWarningDialog, blankCha
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
-const api = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
+const api = axios.create({ baseURL: BACKEND_URL });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const BillFormPage = () => {

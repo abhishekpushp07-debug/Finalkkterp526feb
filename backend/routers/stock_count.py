@@ -28,6 +28,20 @@ class ApproveStockCountRequest(BaseModel):
     approve: bool = True
     remarks: Optional[str] = None
 
+def _count_stock_position(rows, unit):
+    wanted = (unit or "").strip().lower()
+    if wanted:
+        for row in rows:
+            if row["unit"].strip().lower() == wanted:
+                return row
+        if not rows:
+            return None
+        raise HTTPException(400, "Use the stock position's unit for this count")
+    if len(rows) == 1:
+        return rows[0]
+    raise HTTPException(400, "Choose the unit for this stock count line")
+
+
 # ── Endpoints ──
 
 @router.get("/sessions")
@@ -63,7 +77,7 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
     from ledger_periods import validate_period
     site = await valid_site(user, request.site_id)
     validate_period(None, request.count_date)
-    if not request.items or len({(i.item_id, i.unit.strip().lower()) for i in request.items}) != len(request.items):
+    if not request.items:
         raise HTTPException(400, "Count each material once")
     if any(not (i.physical_qty >= 0) or round(i.physical_qty, 4) != i.physical_qty for i in request.items):
         raise HTTPException(400, "Physical quantity must be zero or more with at most4 decimal places")
@@ -76,17 +90,20 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
         {"company_id": user["company_id"], "site_id": request.site_id, "item_id": {"$in": _sc_item_ids}, "wp_stage_id": None},
         {"_id": 0}
     ).to_list(None)
-    _sc_stock_map = {(s["item_id"], s["unit"].strip().lower()): s for s in _sc_stocks}
     _sc_only = {}
     for s in _sc_stocks:
         _sc_only.setdefault(s["item_id"], []).append(s)
 
     items = []
+    positions = set()
     total_variance_value = 0
     for req_item in request.items:
-        stock = _sc_stock_map.get((req_item.item_id, req_item.unit.strip().lower()))
-        if not stock and len(_sc_only.get(req_item.item_id, [])) == 1 and not req_item.unit.strip():
-            stock = _sc_only[req_item.item_id][0]
+        stock = _count_stock_position(_sc_only.get(req_item.item_id, []), req_item.unit)
+        unit = stock["unit"] if stock else req_item.unit
+        position = (req_item.item_id, unit.strip().lower())
+        if position in positions:
+            raise HTTPException(400, "Count each material once")
+        positions.add(position)
         system_qty = stock.get("quantity", 0) if stock else 0
         avg_rate = stock.get("avg_rate", 0) if stock else 0
         variance_qty = round(req_item.physical_qty - system_qty, 4)
@@ -95,7 +112,7 @@ async def create_stock_count(request: CreateStockCountRequest, user: dict = Depe
         items.append({
             "item_id": req_item.item_id,
             "item_name": req_item.item_name,
-            "unit": req_item.unit,
+            "unit": unit,
             "system_qty": system_qty,
             "physical_qty": req_item.physical_qty,
             "variance_qty": variance_qty,
@@ -160,16 +177,16 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
     note = f"Stock count {session['count_no']}"
     decrease = [{"item_id": i["item_id"], "item_name": i["item_name"], "unit": i["unit"], "quantity": round(-i["variance_qty"], 4),
                  "reason": i.get("remarks") or "physical count"} for i in variance_items if i["variance_qty"] < 0]
-    increase = []
-    for i in (i for i in variance_items if i["variance_qty"] > 0):
-        rows = await db.inventory_stock.find({"company_id": user["company_id"], "site_id": session["site_id"],
-            "item_id": i["item_id"], "wp_stage_id": None}, {"_id": 0}).to_list(50)
-        stock = next((r for r in rows if r["unit"].strip().lower() == (i.get("unit") or "").strip().lower()), rows[0] if len(rows) == 1 else {})
-        rate = stock["value"] / stock["quantity"] if stock.get("quantity", 0) > 0 else stock.get("avg_rate", 0) or 0
-        increase.append({"item_id": i["item_id"], "item_name": stock.get("item_name") or i["item_name"], "unit": stock.get("unit") or i["unit"],
-                         "quantity": i["variance_qty"], "rate": rate, "amount": money(i["variance_qty"] * rate), "wp_stage_id": None,
-                         "reason": i.get("remarks") or "physical count"})
     try:
+        increase = []
+        for i in (i for i in variance_items if i["variance_qty"] > 0):
+            rows = await db.inventory_stock.find({"company_id": user["company_id"], "site_id": session["site_id"],
+                "item_id": i["item_id"], "wp_stage_id": None}, {"_id": 0}).to_list(50)
+            stock = _count_stock_position(rows, i.get("unit")) or {}
+            rate = stock["value"] / stock["quantity"] if stock.get("quantity", 0) > 0 else stock.get("avg_rate", 0) or 0
+            increase.append({"item_id": i["item_id"], "item_name": stock.get("item_name") or i["item_name"], "unit": stock.get("unit") or i["unit"],
+                             "quantity": i["variance_qty"], "rate": rate, "amount": money(i["variance_qty"] * rate), "wp_stage_id": None,
+                             "reason": i.get("remarks") or "physical count"})
         lines_out = await carrying_lines(user, session["site_id"], decrease) if decrease else []
     except HTTPException:
         await db.stock_counts.update_one({"id": session_id}, {"$set": {"status": "pending"}})
@@ -198,6 +215,6 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
 async def get_site_stock_for_count(site_id: str, user: dict = Depends(get_current_user)):
     """Helper: get all stock items at a site for creating a count session"""
     stocks = await db.inventory_stock.find(
-        {"company_id": user["company_id"], "site_id": site_id}, {"_id": 0}
+        {"company_id": user["company_id"], "site_id": site_id, "wp_stage_id": None}, {"_id": 0}
     ).to_list(None)
     return {"items": [{"item_id": s["item_id"], "item_name": s["item_name"], "unit": s["unit"], "system_qty": s.get("quantity", 0), "avg_rate": s.get("avg_rate", 0)} for s in stocks]}

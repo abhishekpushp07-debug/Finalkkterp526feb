@@ -1,3 +1,4 @@
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useState, useEffect, useCallback } from 'react';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { SectionReportView } from '../components/reports/SectionReportView';
@@ -16,7 +17,6 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import axios from '../services/managedAxios';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 

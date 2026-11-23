@@ -2,13 +2,13 @@
  * DrilldownShared.js — Shared components and utilities for all KPI drilldown modals.
  * Every dedicated modal imports from here to maintain DRY.
  */
+import { BACKEND_URL as API } from '../services/backendUrl';
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Loader2, ChevronDown, ChevronUp, Search, Download } from 'lucide-react';
 import { QuickRange, exportSummaryDetail, todayText } from './reports/rangeExportKit';
 import { DRILL_CSS, ddGrid, ddMinWidth } from './reports/drillStyles';
 import { FullscreenToggle } from './ui/fullscreen-toggle';
 
-const API = process.env.REACT_APP_BACKEND_URL;
 
 // ═══ FORMATTERS ═══
 export const fmt = v => {

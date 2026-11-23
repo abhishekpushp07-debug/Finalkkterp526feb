@@ -55,7 +55,7 @@ async def invoice_challan(challan_id, request, user):
     for item in wanted:
         used_after[item["line_index"]] += item["quantity"]
     base = sum(float(line.get("amount", line.get("quantity", 0) * line.get("rate", 0))) for line in source_lines)
-    weights = [float(line.get("amount", 0)) / line["quantity"] for line in source_lines]
+    weights = [float(line.get("amount", 0)) / line["quantity"] if line.get("quantity") else 0 for line in source_lines]
     if not base:
         base = sum(line["quantity"] for line in source_lines)
         weights = [1] * len(source_lines)

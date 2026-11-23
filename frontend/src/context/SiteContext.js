@@ -1,9 +1,9 @@
+import { BACKEND_URL } from '../services/backendUrl';
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 import axios from '../services/managedAxios';
 import { directoryOf, rememberSites } from '../components/reports/siteSegments';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
 const SiteContext = createContext(null);

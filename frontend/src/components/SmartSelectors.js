@@ -942,7 +942,7 @@ export const useSiteStock = (siteId) => {
     if (!siteId) { setPositions([]); return undefined; }
     let live = true;
     axios.get('/api/inventory/stock', { params: { site_id: siteId } })
-      .then(res => live && setPositions(res.data.stock || [])).catch(() => live && setPositions([]));
+      .then(res => live && setPositions(res.data.stocks ?? [])).catch(() => live && setPositions([]));
     return () => { live = false; };
   }, [siteId]);
   return positions;

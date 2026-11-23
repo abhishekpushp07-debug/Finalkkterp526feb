@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 
 from deps import db, get_next_number, create_audit_log
-from material_movements import valid_site, carrying_lines, move_lines, record_movement, validate_stages
+from material_movements import valid_site, carrying_lines, move_lines, record_movement, split_carrying_value, validate_stages
 from supplier_settlement import money
 from transaction_queries import assert_site_access
 from transaction_queries import site_scope
@@ -127,7 +127,10 @@ async def receive_or_return(transfer_id, request, user, *, returning=False):
         if (disputed or line.get("disputed_quantity")) and (not reason or len(reason.strip()) < 3):
             raise HTTPException(400, "Disputed cargo needs a condition/resolution reason")
         if qty:
-            value = money(line["amount"] - line.get("settled_value", 0)) if qty == pending(line) else money(line["amount"] * qty / line["quantity"])
+            value = split_carrying_value(
+                amount=line["amount"], quantity=line["quantity"], settled_value=line.get("settled_value", 0),
+                movement_quantity=qty, remaining_quantity=pending(line),
+            )
             movements.append({"item_id": line["item_id"], "item_name": line["item_name"],
                 "unit": line["unit"], "quantity": qty, "rate": value / qty, "amount": value,
                 "transfer_line_index": index,
