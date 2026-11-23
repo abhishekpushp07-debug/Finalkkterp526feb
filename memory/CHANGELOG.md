@@ -847,3 +847,8 @@
 - Files: `pages/BackupPage.js`, `components/backups/*`, `pages/MonthlyLenderStatementsPage.js`, `components/lender/*`, `components/reports/SiteCardTracePanel.jsx`, `services/fileDownload.js`; backend `routers/backup.py`, `routers/lender_statements.py`, `routers/site_trace.py`. Backup files under `/app/backups/{companies,statements}` are now gitignored.
 - Tests: `test_reports/iteration_221.json` (backend 20/20, all UI flows; real restore 1,258 records + undo 1,259, all business modules change 0 afterwards); mobile/overflow + polish fixes self-verified; `tests/test_backups_lender_trace.py` 20/20 after fixes.
 - Next: Batch 15 per `/app/plan/report_15_batches.md` (audit, checking, approval, admin control reports). Backlog: file/attachment storage (bill photos); streaming Excel export for very large companies.
+
+## Screen-jaisa export (Ledger, Company Insights, Current Status) + Party-wise purchases (2026-11-24) — DONE in preview, not live
+- PDF = print page built from the screen's own cards (`components/print/PrintSheet.jsx`); Excel in screen order (`utils/screenExcel.js`); only these three screens changed.
+- Party-wise purchased material with site names, totals first, challan / bill on tap: `routers/party_purchases.py`, `components/reports/PartyPurchases.jsx` on Real Stock Status (Part E) and WP Reports (Purchases card).
+- Tests: `test_reports/iteration_259.json` (backend 13/13, frontend 100%).

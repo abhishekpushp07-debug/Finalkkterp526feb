@@ -1,0 +1,27 @@
+{
+  "summary": "Iter 259 — screen-faithful Excel/PDF (print) for Ledger, Company Insights, Current Status + Party-wise Purchases on Real Stock Status & WP Reports. All backend tests (6 existing + 7 new extensions) pass. Frontend: downloads, print sheets, numbers, cross-sheet consistency, print-media hiding, mobile overflow — all verified on WA2606. Everything works as specified; no blocking bugs found.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_party_purchases_iter259.py",
+    "/app/backend/tests/test_iter259_extensions.py"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Ledger transaction row ids may contain colons (e.g. 'bill:<uuid>:bill'); test ids like 'ledger-print-debit-bill:...' are valid HTML attributes but NOT valid CSS attribute selectors without quoting. Keep working but documented for future test code."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_iter259_extensions.py (new, 7 tests)"
+  ],
+  "success_rate": { "backend": "100% (13/13)", "frontend": "100% (all flows verified)" },
+  "test_credentials": "WA2606 / 9111102606 / PIN 4643 (login via POST /api/auth/login + localStorage token; no UI PIN typed). FU1750 viewer 9017532602 used in-process with minted token.",
+  "seed_data_creation": "None. Read-only on WA2606 and FU1750.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Verified for iter 259: (a) CURRENT STATUS popup auto-opens; Excel 'Current_Status_<from>_to_<to>.xlsx' has sheet 'Current Status' with header rows (Recognised Income 0, Total Expense 15979, Current Status -15979, Active Sites 2), the 24-column header row and Grand Total row (Status=-15979, Bill Value=14752) matching on-screen test ids company-grand-net-status / company-grand-bill_value-value. PDF print sheet mounts (current-status-print[-dialog/-paper/-title/-print/-close/-close-x]), body gets 'sp-printing', document.title becomes the filename, window.__printed auto=1 and +1 on current-status-print-print click; inside the paper, [data-testid=company-export-excel/pdf] and [data-testid^=site-trace-btn-] are display:none under @media print; Escape/backdrop/X close and clear body class + title. (b) LEDGER party dropdown is NOT a native select — use [data-testid=ledger-party-select-trigger] + [data-testid=ledger-party-select-search] + [data-testid=ledger-party-select-option-<party_id>]. Excel 'Ledger_WK_Supplier.xlsx' sheet 'Ledger' = header lines + Account Summary + 'Transactions (50)' table ending with Balance=7652 Dr == on-screen closing-balance ₹7,652.00 Dr. PDF paper has 50 ledger-print-row-<rid> rows (Transactions (50)), table ledger-print-entries-table. (c) INSIGHTS: subtitle '48 KPIs · 3 Tabs ...'; Excel 'company_insights_<from>_to_<to>.xlsx' has sheets ['Cards','Site-wise','Card breakdown'] with Cards cols (Tab,Group,#,Card,Value) and Site-wise cols (#,Card,Site,Value) incl Total rows per card; paper has 3 insights-print-tab-* and 18 insights-print-sitewise-* blocks. (d) REAL STOCK STATUS Part E 'party-purchases' summary '2 party · 30 challan / bill · ₹15,040' == Part D OPC WK Total Bought ₹15,040; expanding party reveals items, expanding item reveals party-purchase-doc-<source_id> rows + open buttons. (e) WP REPORTS has wp-open-party-purchases → wp-party-purchases-panel → wp-party-purchases-close works. (f) Mobile 390x844: popup header buttons wrap, no horizontal overflow. Backend extensions test added at /app/backend/tests/test_iter259_extensions.py covers: party-purchases agrees with real-stock-status item_cards per item, site-scoped FU1750 viewer can't read other site, /api/simple-reports/company/detailed-analysis 200, /api/ledgers/<pid>?page_size=10000 200, /api/wp-reports/catalog 200, /api/wp-reports/real-stock-status 200. Note: the brief's sample numbers (150/₹14,200 split) are stale against today's WA2606 data (now 150/₹14,940 WK + 10/₹100 TEST PB = 160/₹15,040) — the relationship (sum of parties == Part D Total Bought) still holds.",
+  "rca of the issue": "N/A — no defects found."
+}

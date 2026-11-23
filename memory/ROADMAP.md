@@ -14,6 +14,7 @@ Full plan, findings and owner decisions: `/app/plan/PHASE1_MASTERS_REPORTS_PLAN.
 - Unconfirmed assumption: each category marked Material (stock) or Service (no stock).
 - P0 Part A3: Stock by unit family. Owner chose "Jahan pakka hisaab ho wahi jodo" (kg/quintal/tonne add up; pieces/bags stay separate).
 - P1 Part B: Excel/PDF export + date options on every report, KPI popup and Company Insights (KPI #38 Aggregate Expense confirmed missing both).
+  - 2026-11-24 done: screen-jaisa PDF (print page) + Excel for Ledger, Company Insights, Current Status only (owner: do not touch other exports until asked).
 - P1 Part C: Drill-down popups much bigger, larger text, wide easy scrolling.
 - Parked Part D: "PC": site-wise, for individuals. Owner will explain. Ask before designing.
 
@@ -54,3 +55,5 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P1: P2 entries fully inside Checking (tracking 'kisne kya check kiya' then includes P2).
 - P2: "PC" site-wise for individuals (owner to explain). Budget already has a head "PC" (Special Expense).
 - P2: Native date pickers -> shadcn calendar on Tracking/Budget (cosmetic).
+- P1 (17-point list, still open): Govt Receipt save check end to end; Budget back-dated entry; BG/FD detail in Current Status; P2 on dashboard; Aggregate All date range; WP 423 retry on GET; redeploy + deployer check of Current Status 500.
+- P2: Party-wise purchases — Excel / print of the section; link from an item card's "Total Bought" to its parties.
