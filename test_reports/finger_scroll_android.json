@@ -1,0 +1,1856 @@
+[
+ {
+  "route": "/login",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/login",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 458,
+  "pane": "DIV.scroll-owner",
+  "range": 182,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "DIV.scroll-owner top=182 range=182 auto"
+  ]
+ },
+ {
+  "route": "/signup/company",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/signup/company",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 151,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/signup/employee",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/signup/employee",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 139,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/dashboard",
+  "device": "android",
+  "verdict": "END-NOT-REACHED",
+  "landed": "/dashboard",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2691,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 6304,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=5473 range=6304 auto"
+  ]
+ },
+ {
+  "route": "/challans",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/challans",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 3687,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 8110,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=8110 range=8110 auto"
+  ]
+ },
+ {
+  "route": "/bills",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/bills",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1156,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 3081,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3081 range=3081 auto"
+  ]
+ },
+ {
+  "route": "/payments",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/payments",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 889,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1931,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1931 range=1931 auto"
+  ]
+ },
+ {
+  "route": "/expenses",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/expenses",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 781,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1597,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1597 range=1597 auto"
+  ]
+ },
+ {
+  "route": "/receipts",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/receipts",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1119,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 482,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=482 range=482 auto"
+  ]
+ },
+ {
+  "route": "/site-transfers",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/site-transfers",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 515,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/work-programme/reports/real-stock-status",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/work-programme/reports/real-stock-status",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 5165,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 5832,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=5832 range=5832 auto"
+  ]
+ },
+ {
+  "route": "/other-income",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/other-income",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 565,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 265,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=265 range=265 auto"
+  ]
+ },
+ {
+  "route": "/budget",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/budget",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 3882,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 12946,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=12946 range=12946 auto"
+  ]
+ },
+ {
+  "route": "/other-expenses",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/other-expenses",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1079,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 887,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=887 range=887 auto"
+  ]
+ },
+ {
+  "route": "/outstanding/payables",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/outstanding/payables",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 839,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1147,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1147 range=1147 auto"
+  ]
+ },
+ {
+  "route": "/outstanding/receivables",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/outstanding/receivables",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 502,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/checking",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/checking",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 17187,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 34604,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=34604 range=34604 auto"
+  ]
+ },
+ {
+  "route": "/drive",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/drive",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1572,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2988,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2988 range=2988 auto"
+  ]
+ },
+ {
+  "route": "/owner-alerts",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/owner-alerts",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 967,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 775,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=775 range=775 auto"
+  ]
+ },
+ {
+  "route": "/ledgers",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/ledgers",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 496,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 512,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
+  ]
+ },
+ {
+  "route": "/reports/hub",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/hub",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 6397,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 7439,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7439 range=7439 auto"
+  ]
+ },
+ {
+  "route": "/reports",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 6159,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 7355,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=7355 range=7355 auto"
+  ]
+ },
+ {
+  "route": "/reports/advanced",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/advanced",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1242,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1256,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1256 range=1256 auto"
+  ]
+ },
+ {
+  "route": "/reports/expenses",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/expenses",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 976,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 750,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=750 range=750 auto"
+  ]
+ },
+ {
+  "route": "/category-kharch-report",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/category-kharch-report",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 820,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 890,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=890 range=890 auto"
+  ]
+ },
+ {
+  "route": "/reports/inventory",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/inventory",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1168,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 911,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=911 range=911 auto"
+  ]
+ },
+ {
+  "route": "/reports/detailed",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/detailed",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1628,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2001,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2001 range=2001 auto"
+  ]
+ },
+ {
+  "route": "/reports/site-transfers",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/site-transfers",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 964,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 858,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=858 range=858 auto"
+  ]
+ },
+ {
+  "route": "/reports/roznamcha",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/roznamcha",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 768,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 512,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
+  ]
+ },
+ {
+  "route": "/salary",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/salary",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 925,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1245,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1245 range=1245 auto"
+  ]
+ },
+ {
+  "route": "/loans",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/loans",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 671,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 513,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=513 range=513 auto"
+  ]
+ },
+ {
+  "route": "/loans/statements",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/loans/statements",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1040,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 709,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=709 range=709 auto"
+  ]
+ },
+ {
+  "route": "/advances",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/advances",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 476,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 200,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=200 range=200 auto"
+  ]
+ },
+ {
+  "route": "/employee-tracking",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/employee-tracking",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2848,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2943,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2943 range=2943 auto"
+  ]
+ },
+ {
+  "route": "/audit-trail",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/audit-trail",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2245,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2964,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2964 range=2964 auto"
+  ]
+ },
+ {
+  "route": "/inventory",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1853,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2738,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2738 range=2738 auto"
+  ]
+ },
+ {
+  "route": "/admin/access-control",
+  "device": "android",
+  "verdict": "LOCK",
+  "landed": "/admin/access-control",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1087,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=147 auto"
+  ]
+ },
+ {
+  "route": "/admin/audit-logs",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/admin/audit-logs",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 3863,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2881,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2881 range=2881 auto"
+  ]
+ },
+ {
+  "route": "/settings/projects",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/projects",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1947,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 6380,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6380 range=6380 auto"
+  ]
+ },
+ {
+  "route": "/settings/sites",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/sites",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1947,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 6380,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=6380 range=6380 auto"
+  ]
+ },
+ {
+  "route": "/settings/inactive-sites",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/inactive-sites",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 4068,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 4486,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4486 range=4486 auto"
+  ]
+ },
+ {
+  "route": "/settings/parties",
+  "device": "android",
+  "verdict": "END-NOT-REACHED",
+  "landed": "/settings/parties",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2331,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 758,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=498 range=758 auto",
+   "DIV. top=1552 range=2810 auto"
+  ]
+ },
+ {
+  "route": "/settings/items",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/items",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1586,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1178,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1178 range=1178 auto"
+  ]
+ },
+ {
+  "route": "/settings/masters",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/masters",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2034,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 4027,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4027 range=4027 auto"
+  ]
+ },
+ {
+  "route": "/settings/opening-balances",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/opening-balances",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 491,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 74,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=74 range=74 auto"
+  ]
+ },
+ {
+  "route": "/settings/banks",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/banks",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1869,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 4528,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4528 range=4528 auto"
+  ]
+ },
+ {
+  "route": "/settings/users",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/users",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2301,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1029,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1029 range=1029 auto"
+  ]
+ },
+ {
+  "route": "/settings/designations",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/designations",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 894,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1195,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1195 range=1195 auto"
+  ]
+ },
+ {
+  "route": "/settings/backups",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/backups",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1669,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1058,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1058 range=1058 auto"
+  ]
+ },
+ {
+  "route": "/settings/storage",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/settings/storage",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1623,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1792,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1792 range=1792 auto"
+  ]
+ },
+ {
+  "route": "/work-programme",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/work-programme",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 840,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1430,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1430 range=1430 auto"
+  ]
+ },
+ {
+  "route": "/work-programme/reports",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/work-programme/reports",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1341,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1214,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1214 range=1214 auto"
+  ]
+ },
+ {
+  "route": "/work-programme/approvals",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/work-programme/approvals",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 339,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/work-programme/templates",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/work-programme/templates",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 414,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/roznamcha/wallets",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/roznamcha/wallets",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 967,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 743,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=743 range=743 auto"
+  ]
+ },
+ {
+  "route": "/roznamcha/transfer",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/roznamcha/transfer",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 657,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 309,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=309 range=309 auto"
+  ]
+ },
+ {
+  "route": "/roznamcha/expenses",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/roznamcha/expenses",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 495,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/pc",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/pc",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 894,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 834,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=834 range=834 auto"
+  ]
+ },
+ {
+  "route": "/pc/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/pc/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 819,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 957,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "HTML. top=0 range=238 auto",
+   "HTML. top=0 range=238 auto",
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=957 range=957 auto"
+  ]
+ },
+ {
+  "route": "/pc/officers",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/pc/officers",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 557,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/pc/reports",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/pc/reports",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 739,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 754,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=754 range=754 auto"
+  ]
+ },
+ {
+  "route": "/insights/material-rates",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/insights/material-rates",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 3695,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 4543,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=4543 range=4543 auto"
+  ]
+ },
+ {
+  "route": "/insights/low-stock",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/insights/low-stock",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 651,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 512,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
+  ]
+ },
+ {
+  "route": "/insights/stock-table",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/insights/stock-table",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2518,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1093,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1093 range=1093 auto",
+   "DIV.max-h-[70vh].overflow-auto.rounded-2xl top=112 range=112 auto"
+  ]
+ },
+ {
+  "route": "/market-rates",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/market-rates",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2375,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2424,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2424 range=2424 auto"
+  ]
+ },
+ {
+  "route": "/p2",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/p2",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 636,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 888,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=888 range=888 auto"
+  ]
+ },
+ {
+  "route": "/reports/p2",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/reports/p2",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 676,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 512,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=512 range=512 auto"
+  ]
+ },
+ {
+  "route": "/fd",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/fd",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 561,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 721,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=721 range=721 auto"
+  ]
+ },
+ {
+  "route": "/bg",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/bg",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 572,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 721,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=721 range=721 auto"
+  ]
+ },
+ {
+  "route": "/reports/fd-bg",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/reports/fd-bg",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 27,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/company-report",
+  "device": "android",
+  "verdict": "LOCK",
+  "landed": "/company-report",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 621,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=372 auto"
+  ]
+ },
+ {
+  "route": "/challans/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/challans/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1983,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2359,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2359 range=2359 auto"
+  ]
+ },
+ {
+  "route": "/bills/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/bills/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2396,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2840,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2840 range=2840 auto"
+  ]
+ },
+ {
+  "route": "/payments/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/payments/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1760,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1325,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1325 range=1325 auto"
+  ]
+ },
+ {
+  "route": "/expenses/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/expenses/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1379,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1057,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1057 range=1057 auto"
+  ]
+ },
+ {
+  "route": "/receipts/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/receipts/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 2174,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2177,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2177 range=2177 auto"
+  ]
+ },
+ {
+  "route": "/site-transfers/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/site-transfers/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1708,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 765,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=765 range=765 auto"
+  ]
+ },
+ {
+  "route": "/p2/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/p2/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 887,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 929,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=929 range=929 auto"
+  ]
+ },
+ {
+  "route": "/inventory/grn/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/grn/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1614,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1460,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1460 range=1460 auto"
+  ]
+ },
+ {
+  "route": "/inventory/consumption/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/consumption/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1268,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1484,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1484 range=1484 auto"
+  ]
+ },
+ {
+  "route": "/inventory/transfer/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/transfer/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1408,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 684,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=684 range=684 auto"
+  ]
+ },
+ {
+  "route": "/inventory/adjustment/new",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/adjustment/new",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 983,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 728,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=728 range=728 auto"
+  ]
+ },
+ {
+  "route": "/inventory/stock",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/stock",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1465,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 837,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=837 range=837 auto"
+  ]
+ },
+ {
+  "route": "/inventory/ledger",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/ledger",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 7166,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 17558,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=17558 range=17558 auto"
+  ]
+ },
+ {
+  "route": "/inventory/reports",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/reports",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 523,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/inventory/stock-count",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/stock-count",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 444,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 496,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=496 range=496 auto"
+  ]
+ },
+ {
+  "route": "/inventory/vehicle-fuel",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/inventory/vehicle-fuel",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 960,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 343,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=343 range=343 auto"
+  ]
+ },
+ {
+  "route": "/salary/staff",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/salary/staff",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 422,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/salary/payroll",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/salary/payroll",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 378,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/salary/slips",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/salary/slips",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 322,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/salary/payments",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/salary/payments",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 334,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/salary/ledger",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/salary/ledger",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 374,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/salary/reports",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/salary/reports",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1212,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 791,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=791 range=791 auto"
+  ]
+ },
+ {
+  "route": "/reports/loan-interest",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/reports/loan-interest",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 356,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/reports/bank-book",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/reports/bank-book",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 358,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/reports/site-cost",
+  "device": "android",
+  "verdict": "fits",
+  "landed": "/reports/site-cost",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 351,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": []
+ },
+ {
+  "route": "/site-transfers/kpi",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/site-transfers/kpi",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 986,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 782,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=782 range=782 auto"
+  ]
+ },
+ {
+  "route": "/admin/company-reset",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/admin/company-reset",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1403,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1508,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1508 range=1508 auto"
+  ]
+ },
+ {
+  "route": "/challans/c513eb9a-4957-48d6-8b53-6af878e475e5",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/challans/c513eb9a-4957-48d6-8b53-6af878e475e5",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 934,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 962,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=962 range=962 auto"
+  ]
+ },
+ {
+  "route": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1709,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2591,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2591 range=2591 auto"
+  ]
+ },
+ {
+  "route": "/payments/572a35b7-eb33-424c-9650-8012ed14dac3",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/payments/572a35b7-eb33-424c-9650-8012ed14dac3",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1137,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 1475,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=1475 range=1475 auto"
+  ]
+ },
+ {
+  "route": "/expenses/0e58f3e2-5f06-45b2-a3f3-9f37a797e832",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/expenses/0e58f3e2-5f06-45b2-a3f3-9f37a797e832",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 731,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 727,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=727 range=727 auto"
+  ]
+ },
+ {
+  "route": "/challans/c513eb9a-4957-48d6-8b53-6af878e475e5/edit",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/challans/c513eb9a-4957-48d6-8b53-6af878e475e5/edit",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1845,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2617,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2617 range=2617 auto"
+  ]
+ },
+ {
+  "route": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41/edit",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41/edit",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1983,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2800,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2800 range=2800 auto"
+  ]
+ }
+]

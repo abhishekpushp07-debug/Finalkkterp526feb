@@ -1,0 +1,958 @@
+{
+  "desktop_ni0901_owner_critical": "see iteration_255_routes_desktop.json",
+  "mobile_390x844_ni0901_owner": [
+    {
+      "route": "/dashboard",
+      "size": "390x844",
+      "text_len": 2021,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/challans",
+      "size": "390x844",
+      "text_len": 3687,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/bills",
+      "size": "390x844",
+      "text_len": 1156,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/payments",
+      "size": "390x844",
+      "text_len": 889,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/expenses",
+      "size": "390x844",
+      "text_len": 781,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/receipts",
+      "size": "390x844",
+      "text_len": 1119,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/checking",
+      "size": "390x844",
+      "text_len": 8000,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/drive",
+      "size": "390x844",
+      "text_len": 1572,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/owner-alerts",
+      "size": "390x844",
+      "text_len": 967,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/ledgers",
+      "size": "390x844",
+      "text_len": 496,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports",
+      "size": "390x844",
+      "text_len": 6159,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/hub",
+      "size": "390x844",
+      "text_len": 6397,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/advanced",
+      "size": "390x844",
+      "text_len": 1242,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/expenses",
+      "size": "390x844",
+      "text_len": 976,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/inventory",
+      "size": "390x844",
+      "text_len": 1168,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/detailed",
+      "size": "390x844",
+      "text_len": 1628,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/salary",
+      "size": "390x844",
+      "text_len": 925,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/loans",
+      "size": "390x844",
+      "text_len": 671,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/advances",
+      "size": "390x844",
+      "text_len": 476,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/employee-tracking",
+      "size": "390x844",
+      "text_len": 2848,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/audit-trail",
+      "size": "390x844",
+      "text_len": 2509,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/inventory",
+      "size": "390x844",
+      "text_len": 1853,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/admin/access-control",
+      "size": "390x844",
+      "text_len": 1087,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/admin/audit-logs",
+      "size": "390x844",
+      "text_len": 4052,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/projects",
+      "size": "390x844",
+      "text_len": 1947,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/sites",
+      "size": "390x844",
+      "text_len": 1947,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/parties",
+      "size": "390x844",
+      "text_len": 2331,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/items",
+      "size": "390x844",
+      "text_len": 1586,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/banks",
+      "size": "390x844",
+      "text_len": 1869,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/users",
+      "size": "390x844",
+      "text_len": 2301,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/designations",
+      "size": "390x844",
+      "text_len": 894,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/work-programme",
+      "size": "390x844",
+      "text_len": 840,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/work-programme/reports",
+      "size": "390x844",
+      "text_len": 1341,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/roznamcha/wallets",
+      "size": "390x844",
+      "text_len": 967,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/roznamcha/transfer",
+      "size": "390x844",
+      "text_len": 657,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/roznamcha/expenses",
+      "size": "390x844",
+      "text_len": 495,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/pc",
+      "size": "390x844",
+      "text_len": 894,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/pc/new",
+      "size": "390x844",
+      "text_len": 819,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/pc/officers",
+      "size": "390x844",
+      "text_len": 557,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/pc/reports",
+      "size": "390x844",
+      "text_len": 739,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/insights/material-rates",
+      "size": "390x844",
+      "text_len": 3695,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/insights/low-stock",
+      "size": "390x844",
+      "text_len": 651,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/insights/stock-table",
+      "size": "390x844",
+      "text_len": 2518,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/market-rates",
+      "size": "390x844",
+      "text_len": 2375,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/p2",
+      "size": "390x844",
+      "text_len": 636,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/p2",
+      "size": "390x844",
+      "text_len": 676,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/fd",
+      "size": "390x844",
+      "text_len": 561,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/bg",
+      "size": "390x844",
+      "text_len": 572,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/fd-bg",
+      "size": "390x844",
+      "text_len": 792,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/company-report",
+      "size": "390x844",
+      "text_len": 8000,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/budget",
+      "size": "390x844",
+      "text_len": 3882,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/other-expenses",
+      "size": "390x844",
+      "text_len": 1079,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/outstanding/payables",
+      "size": "390x844",
+      "text_len": 839,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/outstanding/receivables",
+      "size": "390x844",
+      "text_len": 502,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/other-income",
+      "size": "390x844",
+      "text_len": 565,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/site-transfers",
+      "size": "390x844",
+      "text_len": 515,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/work-programme/reports/real-stock-status",
+      "size": "390x844",
+      "text_len": 5165,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/category-kharch-report",
+      "size": "390x844",
+      "text_len": 820,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/site-transfers",
+      "size": "390x844",
+      "text_len": 964,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/roznamcha",
+      "size": "390x844",
+      "text_len": 768,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/loans/statements",
+      "size": "390x844",
+      "text_len": 1040,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/masters",
+      "size": "390x844",
+      "text_len": 2034,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/opening-balances",
+      "size": "390x844",
+      "text_len": 491,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/inactive-sites",
+      "size": "390x844",
+      "text_len": 4068,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/backups",
+      "size": "390x844",
+      "text_len": 1669,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/storage",
+      "size": "390x844",
+      "text_len": 1623,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/work-programme/approvals",
+      "size": "390x844",
+      "text_len": 339,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/work-programme/templates",
+      "size": "390x844",
+      "text_len": 414,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    },
+    {
+      "route": "/pc/new",
+      "size": "390x844",
+      "text_len": 819,
+      "doc_w": 390,
+      "h_overflow": false,
+      "error_boundary": false,
+      "stuck_loader": false,
+      "blank": false,
+      "ok": true
+    }
+  ],
+  "android_412x915_ni0901_owner_sample": [
+    {
+      "route": "/dashboard",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/challans",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/bills",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/payments",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/expenses",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/receipts",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/checking",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/drive",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/owner-alerts",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/ledgers",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/reports",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/reports/advanced",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/salary",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/loans",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/employee-tracking",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/inventory",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/parties",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/items",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/settings/users",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/work-programme",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/pc",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/insights/stock-table",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/p2",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/fd",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    },
+    {
+      "route": "/company-report",
+      "doc_w": 412,
+      "h_overflow": false,
+      "ok": true
+    }
+  ],
+  "section_H_role_smoke": [
+    {
+      "user": "JO2026/9000000209",
+      "route": "/bills",
+      "ended_url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills",
+      "shows_no_perm": true,
+      "error_boundary": false,
+      "blank": false,
+      "stuck_loader": false,
+      "ok": true
+    },
+    {
+      "user": "JO2026/9000000209",
+      "route": "/payments",
+      "ended_url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/payments",
+      "shows_no_perm": true,
+      "error_boundary": false,
+      "blank": false,
+      "stuck_loader": false,
+      "ok": true
+    },
+    {
+      "user": "FU1750/9017532604",
+      "route": "/bills/new",
+      "ended_url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills/new",
+      "shows_no_perm": true,
+      "error_boundary": false,
+      "blank": false,
+      "stuck_loader": false,
+      "ok": true
+    },
+    {
+      "user": "JO2026/9000000206",
+      "route": "/bills/new",
+      "ended_url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills/new",
+      "shows_no_perm": true,
+      "error_boundary": false,
+      "blank": false,
+      "stuck_loader": false,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "rows": [
+    {
+      "route": "/dashboard",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/bills",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/challans",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/payments",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/expenses",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/receipts",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/checking",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/company-report",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/reports",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/ledgers",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/salary",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/inventory",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/drive",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/employee-tracking",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/settings/banks",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/settings/users",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/loans",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/bills/new",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    },
+    {
+      "route": "/challans/new",
+      "ok": true,
+      "detail": "",
+      "auth_me": 1
+    }
+  ]
+}

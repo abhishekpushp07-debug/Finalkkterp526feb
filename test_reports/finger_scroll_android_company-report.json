@@ -1,0 +1,26 @@
+[
+ {
+  "route": "/company-report",
+  "device": "android",
+  "verdict": "ok",
+  "landed": "/company-report",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 15370,
+  "pane": "DIV.",
+  "range": 32868,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=512 auto",
+   "DIV. top=32397 range=32868 auto"
+  ],
+  "per_pane": {
+   "DIV.": "ok",
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "covered"
+  },
+  "cut_off": []
+ }
+]

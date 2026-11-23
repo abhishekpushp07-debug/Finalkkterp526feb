@@ -1,0 +1,20 @@
+[
+ {
+  "route": "/admin/access-control",
+  "device": "android",
+  "verdict": "LOCK",
+  "landed": "/admin/access-control",
+  "h_overflow": false,
+  "doc_w": 412,
+  "boundary": false,
+  "loader": false,
+  "text": 1087,
+  "pane": null,
+  "range": null,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=147 auto"
+  ]
+ }
+]

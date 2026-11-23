@@ -1,0 +1,26 @@
+[
+ {
+  "route": "/admin/access-control",
+  "device": "iphone",
+  "verdict": "ok",
+  "landed": "/admin/access-control",
+  "h_overflow": false,
+  "doc_w": 390,
+  "boundary": false,
+  "loader": false,
+  "text": 1087,
+  "pane": "DIV.max-h-64.lg:max-h-[65vh].overflow-y-auto",
+  "range": 1270,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=0 range=218 auto",
+   "DIV.max-h-64.lg:max-h-[65vh].overflow-y-auto top=1001 range=1270 auto"
+  ],
+  "per_pane": {
+   "DIV.max-h-64.lg:max-h-[65vh].overflow-y-auto": "ok",
+   "MAIN.lg:ml-72.transition-[margin].duration-300": "ok"
+  },
+  "cut_off": []
+ }
+]

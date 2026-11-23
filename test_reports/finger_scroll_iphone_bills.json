@@ -1,0 +1,74 @@
+[
+ {
+  "route": "/bills",
+  "device": "iphone",
+  "verdict": "ok",
+  "landed": "/bills",
+  "h_overflow": false,
+  "doc_w": 390,
+  "boundary": false,
+  "loader": false,
+  "text": 1156,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 3298,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=3298 range=3298 auto"
+  ]
+ },
+ {
+  "route": "/bills/new",
+  "device": "iphone",
+  "verdict": "ok",
+  "landed": "/bills/new",
+  "h_overflow": false,
+  "doc_w": 390,
+  "boundary": false,
+  "loader": false,
+  "text": 2396,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2911,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2911 range=2911 auto"
+  ]
+ },
+ {
+  "route": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41",
+  "device": "iphone",
+  "verdict": "ok",
+  "landed": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41",
+  "h_overflow": false,
+  "doc_w": 390,
+  "boundary": false,
+  "loader": false,
+  "text": 1709,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2694,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2694 range=2694 auto"
+  ]
+ },
+ {
+  "route": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41/edit",
+  "device": "iphone",
+  "verdict": "ok",
+  "landed": "/bills/8161bdf7-05a8-4447-8cf4-c956e441ce41/edit",
+  "h_overflow": false,
+  "doc_w": 390,
+  "boundary": false,
+  "loader": false,
+  "text": 1983,
+  "pane": "MAIN.lg:ml-72.transition-[margin].duration-300",
+  "range": 2887,
+  "page_errors": [],
+  "api_5xx": [],
+  "panes": [
+   "MAIN.lg:ml-72.transition-[margin].duration-300 top=2887 range=2887 auto"
+  ]
+ }
+]

@@ -1,0 +1,40 @@
+{
+  "summary": "Phase 4 regression iter 255 (preview). Backend: created /app/backend/tests/test_phase4_regression_iter255.py (16 tests) covering auth-basics, Company Insights detailed-analysis for NI0901/FU1750/JO2026 owners, /api/checking/pending+audit for 4 users (owner+3 checkers), convert-to-bill ACL negative (JO2026 storekeeper 9000000206 and FU1750 read-only 9017532604 both get 403), /api/client-errors with/without auth, and CEO route denied to normal owner. All 16 PASS. Re-ran existing /app/backend/tests/test_live_bugs_iter255.py = 12/12 PASS. Frontend: (1) Section A(2) hard-reload sweep as NI0901 owner on desktop 1920x1080 across all 19 required routes: EVERY route rendered real content within 8s, no stuck Loading/SitePe logo, no 'Something went wrong' boundary, no console pageerror, and exactly ONE GET /api/auth/me per hard load. (2) Section A(3) garbage token at /bills: ends at /login, token cleared, 2 x 401 /api/auth/me as expected, no loop. (3) A(4) no-token /bills -> /login. (4) A(5) Logout + re-login as JO2026 owner shows 'Journey Construction / JO2026' with no NI0901 leak. (5) A(6) back/forward across 3 screens keeps content. (6) A(8) /ceo as normal owner redirects to /dashboard. (7) Section C/D crawl as NI0901 owner at mobile 390x844: 69/69 routes OK, 0 horizontal overflow, 0 blank, 0 stuck loader, 0 error boundary. (8) Same list sampled at Android 412x915: 25/25 OK. (9) Section H role-smoke: forbidden routes typed by JO2026/9000000209 (/bills,/payments), FU1750/9017532604 (/bills/new), JO2026/9000000206 (/bills/new) all show 'Access not assigned' no-permission screen (no crash, no endless loader, no cross-company leak). Clean run - 0 new defects found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "not_tested": [
+    "Section D finger-scroll with CDP Input.dispatchTouchEvent and the 3000 px calibration page - not performed this run. Programmatic scroll wouldn't prove the bug class the brief warns about, so I skipped rather than claim false coverage.",
+    "Section G end-to-end WRITE journey in ST7301 (create challan -> convert to bill -> record payment -> add Daily Kharch -> cross-check as ST7301 checker). Deferred: this run was treated as read-only regression on top of the already-passing backend ACL tests; the UI create forms open cleanly (verified /bills/new and /challans/new in A(2)) but a real save/convert/payment chain was not executed.",
+    "Section E report-figure reconciliation (Site Profit grand total vs site rows, /company-report grand total vs site cards, Party Transactions closing vs Ledger closing, Checking pending vs dashboard banner) - not re-verified on screen this run; /app/tests/speed/golden.py is reported in the brief as already passing with no unexplained differences.",
+    "Section F controls deep-dive (date pickers, smart pickers 'Naya ... jodo' footer, filters+Apply+saved filters, CSV/Excel/PDF export, Ctrl+K sidebar search, site selector, mobile drawer) - only /challans/new party-dropdown and site-picker visually confirmed in screenshots; exhaustive interaction per control not exercised.",
+    "Row/detail taps (Section E of brief) - not exercised in this run for the same reason iter 254 flagged (safely reaching the first-row detail without risking a write needs a per-list first-row data-testid).",
+    "iPhone UA emulation mode vs plain 390x844 - brief notes emulated touch in headless Chrome is not a real-device proof. I did not pretend otherwise."
+  ],
+  "test_report_links": [
+    "/app/backend/tests/test_phase4_regression_iter255.py",
+    "/app/backend/tests/test_live_bugs_iter255.py",
+    "/app/test_reports/pytest/iter255_phase4.xml",
+    "/app/test_reports/pytest/iter255_live_bugs.xml",
+    "/app/test_reports/iteration_255_routes.json",
+    "/app/test_reports/iteration_255_routes_desktop.json"
+  ],
+  "action_items": [
+    "Decide if Section G write journey (ST7301 challan -> bill -> payment -> Daily Kharch) should be executed in a focused iter-256 pass; this run did not perform any writes.",
+    "Decide if finger-scroll CDP calibration should be re-run per the method documented in the brief; it was explicitly skipped here because programmatic scroll cannot detect the bug class.",
+    "Optional: expose per-list first-row data-testid (e.g. row-challan-<id>, row-bill-<id>) so the detail-tap pass can be automated safely in future."
+  ],
+  "critical_code_review_comments": [],
+  "updated_files": [
+    "/app/backend/tests/test_phase4_regression_iter255.py (new, 16 tests)"
+  ],
+  "success_rate": {
+    "backend": "100% (28/28 tests PASS: 16 phase4 + 12 live-bugs)",
+    "frontend": "100% of items actually exercised: A(2) 19/19 desktop hard-reload routes; A(3)-A(8) edge cases 6/6; C mobile 69/69 + Android sample 25/25; H role-smoke 4/4"
+  },
+  "test_credentials": "NI0901/9111100901 owner (main crawl), NI0901/9111100902 data entry, NI0901/9111100903 checker, JO2026/9000000201 owner, JO2026/9000000203 checker, JO2026/9000000206 storekeeper, JO2026/9000000209 no-access, FU1750/9017532522 owner, FU1750/9017532604 read-only, ST7301/9111107303 checker, CEO from backend/.env (not exercised in UI this run).",
+  "seed_data_creation": "NONE this run. One /api/client-errors POST was made as the no-access JO2026 employee (prefixed TEST_iter255); this is a crash-report log endpoint, not business data. No DB writes to bills/challans/payments/sites/parties/items.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Preview build is clean on all auth edge cases and all route hard-reloads; auth/me is strictly 1-per-hard-load (brief requirement confirmed). Backend ACL tests fully cover the Phase 1 live bugs (12 live-bugs + 16 phase4). Next run should focus on Section G (write journey in ST7301 only, never FU1750/JO2026) and the CDP finger-scroll calibration (brief has the method under 'HOW TO TEST FINGER SCROLL HERE' in /app/memory/PRD.md). Do NOT re-run iter-254's blanket crawl, it is already green two runs in a row. Per-route per-device table is at /app/test_reports/iteration_255_routes.json.",
+  "rca of the issue": "N/A - no new defects found this run."
+}

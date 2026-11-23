@@ -1,0 +1,170 @@
+[
+ {
+  "route": "/dashboard",
+  "device": "iphone",
+  "step": "drawer scrolls inside",
+  "verdict": "ok",
+  "detail": "visible=True [0]->[365]"
+ },
+ {
+  "route": "/dashboard",
+  "device": "iphone",
+  "step": "screen scrolls after drawer",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/bills",
+  "device": "iphone",
+  "step": "drawer scrolls inside",
+  "verdict": "ok",
+  "detail": "visible=True [0]->[365]"
+ },
+ {
+  "route": "/bills",
+  "device": "iphone",
+  "step": "screen scrolls after drawer",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/checking",
+  "device": "iphone",
+  "step": "drawer scrolls inside",
+  "verdict": "ok",
+  "detail": "visible=True [0]->[365]"
+ },
+ {
+  "route": "/checking",
+  "device": "iphone",
+  "step": "screen scrolls after drawer",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/settings/banks",
+  "device": "iphone",
+  "step": "dialog",
+  "verdict": "dialog fits",
+  "detail": "top=153 bottom=691 vh=844"
+ },
+ {
+  "route": "/settings/banks",
+  "device": "iphone",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/settings/parties",
+  "device": "iphone",
+  "step": "dialog scrolls inside",
+  "verdict": "ok",
+  "detail": "range=1217 top 0->379"
+ },
+ {
+  "route": "/settings/parties",
+  "device": "iphone",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/settings/items",
+  "device": "iphone",
+  "step": "dialog",
+  "verdict": "dialog fits",
+  "detail": "top=178 bottom=666 vh=844"
+ },
+ {
+  "route": "/settings/items",
+  "device": "iphone",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/loans",
+  "device": "iphone",
+  "step": "dialog",
+  "verdict": "dialog fits",
+  "detail": "top=180 bottom=664 vh=844"
+ },
+ {
+  "route": "/loans",
+  "device": "iphone",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/advances",
+  "device": "iphone",
+  "step": "dialog scrolls inside",
+  "verdict": "ok",
+  "detail": "range=312 top 0->312"
+ },
+ {
+  "route": "/advances",
+  "device": "iphone",
+  "step": "screen scrolls after dialog",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/expenses",
+  "device": "iphone",
+  "step": "open [data-testid=new-expense-btn]",
+  "verdict": "button not found",
+  "detail": ""
+ },
+ {
+  "route": "/bills",
+  "device": "iphone",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/challans",
+  "device": "iphone",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/bills/new",
+  "device": "iphone",
+  "step": "screen scrolls after 2 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/challans/new",
+  "device": "iphone",
+  "step": "screen scrolls after 2 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/payments/new",
+  "device": "iphone",
+  "step": "screen scrolls after 2 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/reports",
+  "device": "iphone",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ },
+ {
+  "route": "/ledgers",
+  "device": "iphone",
+  "step": "screen scrolls after 0 picker(s)",
+  "verdict": "ok",
+  "detail": "{\"pe\": \"\", \"of\": \"hidden auto\", \"lock\": false}"
+ }
+]
