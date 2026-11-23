@@ -135,29 +135,29 @@ const CompanySignupPage = () => {
         minHeight: '100dvh', display: 'flex', flexDirection: 'column',
         alignItems: 'center', justifyContent: 'center', padding: '24px 20px',
         fontFamily: "'Manrope', 'Inter', sans-serif",
-        background: 'linear-gradient(165deg, #fffbeb 0%, #fef3c7 30%, #fde68a 60%, #fef9c3 100%)',
+        background: 'linear-gradient(165deg, #f5f8ff 0%, #e8efff 30%, #d5e0fd 60%, #f0f5ff 100%)',
         position: 'relative', overflowX: 'hidden', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
       }}>
         <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', width: 300, height: 300, borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(251,191,36,0.2) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(65,105,225,0.2) 0%, transparent 70%)',
             top: -100, right: 0, animation: 'float 8s ease-in-out infinite' }} />
         </div>
         <Link data-testid="company-signup-back-link" to="/login" style={{
           position: 'absolute', top: 20, left: 20, width: 40, height: 40, borderRadius: 12,
-          background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(251,191,36,0.3)',
+          background: 'rgba(255,255,255,0.8)', border: '1px solid rgba(65,105,225,0.3)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', zIndex: 10,
         }}>
-          <ArrowLeft style={{ width: 20, height: 20, color: '#92400e' }} />
+          <ArrowLeft style={{ width: 20, height: 20, color: '#1a3399' }} />
         </Link>
         <div style={{ textAlign: 'center', marginBottom: 28, position: 'relative', zIndex: 1 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🏗️</div>
-          <h1 style={{ fontSize: 26, fontWeight: 900, color: '#78350f', margin: '0 0 6px' }}>Create Company</h1>
-          <p style={{ fontSize: 12, color: '#92400e', margin: 0, opacity: 0.8 }}>Start your construction empire</p>
+          <h1 style={{ fontSize: 26, fontWeight: 900, color: '#14277a', margin: '0 0 6px' }}>Create Company</h1>
+          <p style={{ fontSize: 12, color: '#1a3399', margin: 0, opacity: 0.8 }}>Start your construction empire</p>
         </div>
         <form onSubmit={handleSubmit} data-testid="company-signup-form" style={{
           width: '100%', maxWidth: 340, background: 'rgba(255,255,255,0.9)', borderRadius: 24, padding: '28px 24px',
-          border: '1px solid rgba(251,191,36,0.3)', boxShadow: '0 8px 32px rgba(251,191,36,0.15)',
+          border: '1px solid rgba(65,105,225,0.3)', boxShadow: '0 8px 32px rgba(65,105,225,0.15)',
           backdropFilter: 'blur(20px)', position: 'relative', zIndex: 1,
         }}>
           {[{ key: 'companyName', label: 'Company Name', placeholder: 'e.g. Sharma Constructions', icon: Building2 },
@@ -165,42 +165,42 @@ const CompanySignupPage = () => {
             { key: 'phone', label: 'Phone Number', placeholder: 'Your phone number', icon: Phone, type: 'tel' },
           ].map(({ key, label, placeholder, icon: Icon, type }) => (
             <div key={key} style={{ marginBottom: 16 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, color: '#92400e', display: 'block', marginBottom: 6 }}>{label}</label>
+              <label style={{ fontSize: 11, fontWeight: 700, color: '#1a3399', display: 'block', marginBottom: 6 }}>{label}</label>
               <div style={{ position: 'relative' }}>
                 <Icon style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)',
-                  width: 18, height: 18, color: focusedField === key ? '#f59e0b' : '#d4a574', transition: 'color 0.2s' }} />
+                  width: 18, height: 18, color: focusedField === key ? '#2f55d4' : '#93a8e8', transition: 'color 0.2s' }} />
                 <Input type={type || 'text'} placeholder={placeholder} value={formData[key]} data-testid={`company-signup-${key.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}`}
                   onChange={e => setFormData({ ...formData, [key]: e.target.value })}
                   onFocus={() => setFocusedField(key)} onBlur={() => setFocusedField(null)}
                   style={{
                     width: '100%', height: 52, paddingLeft: 46, fontSize: 15, fontWeight: 500,
-                    background: focusedField === key ? '#fff' : '#fffbeb',
-                    border: focusedField === key ? '2px solid #f59e0b' : '2px solid #fde68a',
-                    borderRadius: 14, color: '#78350f', outline: 'none', transition: 'all 0.2s',
+                    background: focusedField === key ? '#fff' : '#f5f8ff',
+                    border: focusedField === key ? '2px solid #2f55d4' : '2px solid #d5e0fd',
+                    borderRadius: 14, color: '#14277a', outline: 'none', transition: 'all 0.2s',
                   }} />
               </div>
             </div>
           ))}
           <div style={{ marginBottom: 16 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: '#92400e', display: 'block', marginBottom: 6 }}>Choose 4 Digits</label>
+            <label style={{ fontSize: 11, fontWeight: 700, color: '#1a3399', display: 'block', marginBottom: 6 }}>Choose 4 Digits</label>
             <div style={{ position: 'relative' }}>
               <Hash style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)',
-                width: 18, height: 18, color: focusedField === 'code' ? '#f59e0b' : '#d4a574', transition: 'color 0.2s' }} />
+                width: 18, height: 18, color: focusedField === 'code' ? '#2f55d4' : '#93a8e8', transition: 'color 0.2s' }} />
               <Input type="text" placeholder="e.g. 5524" value={formData.ownerDigits4} data-testid="company-signup-digits" inputMode="numeric"
                 onChange={e => setFormData({ ...formData, ownerDigits4: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                 onFocus={() => setFocusedField('code')} onBlur={() => setFocusedField(null)} maxLength={4}
                 style={{
                   width: '100%', height: 52, paddingLeft: 46, fontSize: 22, fontWeight: 800, letterSpacing: '0.3em', textAlign: 'center',
-                  background: focusedField === 'code' ? '#fff' : '#fffbeb',
-                  border: focusedField === 'code' ? '2px solid #f59e0b' : '2px solid #fde68a',
-                  borderRadius: 14, color: '#78350f', outline: 'none', transition: 'all 0.2s',
+                  background: focusedField === 'code' ? '#fff' : '#f5f8ff',
+                  border: focusedField === 'code' ? '2px solid #2f55d4' : '2px solid #d5e0fd',
+                  borderRadius: 14, color: '#14277a', outline: 'none', transition: 'all 0.2s',
                 }} />
             </div>
             {previewCode && (
               <div data-testid="code-preview" style={{ textAlign: 'center', marginTop: 10, padding: '8px 16px', borderRadius: 10,
-                background: 'linear-gradient(135deg, #fffbeb, #fef3c7)', border: '1px solid #fde68a' }}>
-                <span style={{ fontSize: 10, fontWeight: 700, color: '#92400e', letterSpacing: '0.1em' }}>YOUR CODE: </span>
-                <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '0.2em', color: '#d97706' }}>{previewCode}</span>
+                background: 'linear-gradient(135deg, #f5f8ff, #e8efff)', border: '1px solid #d5e0fd' }}>
+                <span style={{ fontSize: 10, fontWeight: 700, color: '#1a3399', letterSpacing: '0.1em' }}>YOUR CODE: </span>
+                <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '0.2em', color: '#1a3399' }}>{previewCode}</span>
               </div>
             )}
           </div>
@@ -208,22 +208,22 @@ const CompanySignupPage = () => {
           <button type="submit" disabled={loading} data-testid="company-signup-submit"
             style={{
               width: '100%', height: 54, borderRadius: 14, border: 'none',
-              background: loading ? 'rgba(251,191,36,0.5)' : 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+              background: loading ? 'rgba(65,105,225,0.5)' : 'linear-gradient(135deg, #2f55d4 0%, #1a3399 100%)',
               color: '#fff', fontSize: 15, fontWeight: 800, cursor: loading ? 'wait' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-              boxShadow: loading ? 'none' : '0 8px 24px rgba(245,158,11,0.4)', transition: 'all 0.2s',
+              boxShadow: loading ? 'none' : '0 8px 24px rgba(47,85,212,0.4)', transition: 'all 0.2s',
             }}>
             {loading ? <Loader2 style={{ width: 20, height: 20, animation: 'spin 1s linear infinite' }} />
               : <>Create Empire <Sparkles style={{ width: 18, height: 18 }} /></>}
           </button>
         </form>
-        <p style={{ fontSize: 12, color: '#92400e', marginTop: 20, textAlign: 'center', position: 'relative', zIndex: 1, opacity: 0.8 }}>
-          Already have a company? <Link data-testid="company-signup-login-link" to="/login" style={{ color: '#d97706', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
+        <p style={{ fontSize: 12, color: '#1a3399', marginTop: 20, textAlign: 'center', position: 'relative', zIndex: 1, opacity: 0.8 }}>
+          Already have a company? <Link data-testid="company-signup-login-link" to="/login" style={{ color: '#1a3399', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
         </p>
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
           @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-          input::placeholder { color: #d4a574 !important; }
+          input::placeholder { color: #93a8e8 !important; }
         `}</style>
       </div>
     );

@@ -5,6 +5,7 @@ import { Input } from '../components/ui/input';
 import { Building2, Phone, ArrowRight, Loader2, Sparkles, CheckCircle, Shield, BarChart3, Zap, FlaskConical, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthError } from '../components/AuthError';
+import { CreateCompanyCard } from '../components/auth/CreateCompanyCard';
 import { authErrorMessage, companyCodeInput } from '../utils/authForm';
 
 // Fictional preview-only accounts; panel never renders outside preview/localhost hosts.
@@ -145,13 +146,14 @@ const LoginPage = () => {
           <div style={{
             width: 72, height: 72, borderRadius: 20, margin: '0 auto 16px',
             background: 'linear-gradient(135deg, #0d9488 0%, #7c3aed 50%, #ec4899 100%)',
-            padding: 4,
+            padding: 4, position: 'relative',
             boxShadow: '0 12px 40px rgba(13,148,136,0.3), 0 4px 16px rgba(124,58,237,0.2)',
-            animation: 'pulse 3s ease-in-out infinite',
           }}>
+            <span aria-hidden="true" style={{ position: 'absolute', inset: 0, borderRadius: 20, pointerEvents: 'none',
+              boxShadow: '0 16px 48px rgba(13,148,136,0.45)', animation: 'glow 3s ease-in-out infinite' }} />
             <div style={{
               width: '100%', height: '100%', borderRadius: 16,
-              background: '#fff',
+              background: '#fff', position: 'relative',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <img src="/sitepe-logo.png" alt="SitePe" style={{ width: 48, height: 48, borderRadius: 12 }} 
@@ -174,12 +176,11 @@ const LoginPage = () => {
         <form onSubmit={handleSubmit} data-testid="login-form" style={{
           width: '100%',
           maxWidth: 340,
-          background: 'rgba(255,255,255,0.85)',
+          background: 'rgba(255,255,255,0.94)',
           borderRadius: 24,
           padding: '28px 24px',
           border: '1px solid rgba(255,255,255,0.8)',
           boxShadow: '0 8px 32px rgba(13,148,136,0.1), 0 2px 8px rgba(0,0,0,0.04)',
-          backdropFilter: 'blur(20px)',
           position: 'relative',
           zIndex: 1,
         }}>
@@ -274,34 +275,14 @@ const LoginPage = () => {
           display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12,
           position: 'relative', zIndex: 1,
         }}>
-          <Link data-testid="login-create-company" to="/signup/company" style={{ textDecoration: 'none' }}>
-            <div style={{
-              borderRadius: 18, padding: '18px 16px', textAlign: 'center',
-              background: `
-                linear-gradient(175deg, rgba(255,255,255,0.18) 0%, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%, rgba(255,255,255,0.12) 100%),
-                repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0) 4px),
-                linear-gradient(160deg, #dda8a0 0%, #c88a82 25%, #b06860 50%, #c88a82 75%, #e8c0b8 100%)
-              `,
-              border: '1px solid rgba(255,255,255,0.25)',
-              boxShadow: '0 8px 24px rgba(180,110,100,0.35), 0 2px 8px rgba(200,138,130,0.25), inset 0 1px 0 rgba(255,220,210,0.4)',
-              transition: 'all 0.2s',
-            }}>
-              <div style={{
-                width: 30, height: 22, borderRadius: 5, margin: '0 auto 10px',
-                background: 'linear-gradient(135deg, #c88a82, #dda8a0 40%, #c88a82 70%, #b06860)',
-                border: '1px solid rgba(80,30,20,0.25)',
-              }} />
-              <p style={{ fontSize: 13, fontWeight: 800, color: '#2a0e0a', margin: '0 0 4px', textShadow: '0 1px 1px rgba(240,180,170,0.4)' }}>Create Company</p>
-              <p style={{ fontSize: 10, color: '#5a1a10', margin: 0, opacity: 0.7 }}>Start free today</p>
-            </div>
-          </Link>
+          <CreateCompanyCard compact />
           <Link data-testid="login-join-team" to="/signup/employee" style={{ textDecoration: 'none' }}>
             <div style={{
-              borderRadius: 18, padding: '18px 16px', textAlign: 'center',
-              background: 'rgba(255,255,255,0.8)',
+              borderRadius: 18, padding: '18px 16px', textAlign: 'center', height: '100%', boxSizing: 'border-box',
+              background: 'rgba(255,255,255,0.93)',
               border: '1px solid rgba(13,148,136,0.15)',
               boxShadow: '0 4px 16px rgba(13,148,136,0.08)',
-              backdropFilter: 'blur(10px)', transition: 'all 0.2s',
+              transition: 'all 0.2s',
             }}>
               <div style={{ fontSize: 28, marginBottom: 8 }}>👷</div>
               <p style={{ fontSize: 13, fontWeight: 800, color: '#0f172a', margin: '0 0 4px' }}>Join Team</p>
@@ -322,7 +303,7 @@ const LoginPage = () => {
         <style>{`
           @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
           @keyframes float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-20px) scale(1.05); } }
-          @keyframes pulse { 0%, 100% { box-shadow: 0 12px 40px rgba(13,148,136,0.3); } 50% { box-shadow: 0 16px 48px rgba(13,148,136,0.4); } }
+          @keyframes glow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
           input::placeholder { color: #94a3b8 !important; }
           .demo-chip:hover { transform: translateY(-1px); border-color: rgba(13,148,136,0.55) !important; }
           .demo-chip:active { transform: scale(0.98); }
@@ -568,36 +549,7 @@ const LoginPage = () => {
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            {/* Create Company — Rose Gold Metallic */}
-            <Link data-testid="login-create-company" to="/signup/company" style={{ textDecoration: 'none' }}>
-              <div style={{
-                borderRadius: 16, padding: '16px 14px',
-                background: `
-                  linear-gradient(175deg, rgba(255,255,255,0.18) 0%, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%, rgba(255,255,255,0.12) 100%),
-                  repeating-linear-gradient(90deg, rgba(255,255,255,0) 0px, rgba(255,255,255,0.06) 2px, rgba(255,255,255,0) 4px),
-                  linear-gradient(160deg, #dda8a0 0%, #c88a82 25%, #b06860 50%, #c88a82 75%, #e8c0b8 100%)
-                `,
-                boxShadow: '0 10px 28px rgba(180,110,100,0.40), 0 4px 12px rgba(200,138,130,0.30), inset 0 1px 0 rgba(255,220,210,0.5)',
-                border: '1px solid rgba(255,255,255,0.25)',
-                cursor: 'pointer', transition: 'all 0.2s', position: 'relative', overflow: 'hidden', minHeight: 140,
-              }}>
-                <div style={{ position: 'absolute', top: 0, left: '8%', width: '18%', height: '100%',
-                  background: 'linear-gradient(180deg,rgba(255,220,210,0.30),rgba(240,180,170,0.12),transparent)', pointerEvents: 'none' }}/>
-                <div style={{ position: 'relative' }}>
-                  <div style={{
-                    width: 38, height: 28, borderRadius: 6, marginBottom: 10,
-                    background: 'linear-gradient(135deg, #c88a82, #dda8a0 40%, #c88a82 70%, #b06860)',
-                    border: '1px solid rgba(80,30,20,0.25)',
-                  }} />
-                  <p style={{ fontSize: 13, fontWeight: 900, color: '#2a0e0a', margin: '0 0 3px', textShadow: '0 1px 0 rgba(240,180,170,0.4)' }}>Create Company</p>
-                  <p style={{ fontSize: 9, color: 'rgba(42,14,10,0.6)', margin: '0 0 12px', lineHeight: 1.4, fontWeight: 600 }}>Launch your empire free</p>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 20,
-                    background: 'rgba(42,14,10,0.15)', border: '1px solid rgba(42,14,10,0.2)', fontSize: 10, fontWeight: 800, color: '#2a0e0a' }}>
-                    Get Started <ArrowRight style={{ width: 10, height: 10 }} />
-                  </div>
-                </div>
-              </div>
-            </Link>
+            <CreateCompanyCard />
 
             {/* Join Team */}
             <Link data-testid="login-join-team" to="/signup/employee" style={{ textDecoration: 'none' }}>

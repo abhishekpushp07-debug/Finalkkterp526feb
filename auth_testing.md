@@ -37,3 +37,13 @@ design work, not silently added requirements for this registration bug fix.
    approval, cache-clearing advice, or blanket success claims. After fixes call
    testing_agent; only its verified results count. Preview success is NOT live
    success until the tested code is explicitly published and live verified.
+
+## 2026-11-23 change: login request has a 20 s time limit (frontend only)
+File: `frontend/src/context/AuthContext.js` -> `login()` passes `{ timeout: 20000 }`. Nothing changed on the server, in tokens or in sessions.
+Check, in preview only:
+a. Normal login (NI0901 / 9111100901) -> `/dashboard`, toast "Welcome back!".
+b. Wrong company code or phone -> the server's own message in `login-error`; Sign In usable again.
+c. Server gives no answer (browser test routes `**/api/auth/login` so it never responds) -> after about 20 s `login-error`
+   shows "Unable to reach the server. Please try again." and `login-submit` is enabled again. Before this change it kept spinning.
+d. A saved valid token still opens the app; logout returns to `/login`.
+UI automation: `page.keyboard.type` and `page.fill` both work on `login-company-code` and `login-phone`.

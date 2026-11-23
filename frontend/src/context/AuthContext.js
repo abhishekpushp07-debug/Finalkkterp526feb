@@ -121,11 +121,12 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  // A login that gets no answer must not spin for ever: after 20 s the page says so and the person can try again.
   const login = async (companyCode, phone) => {
     const response = await authClient.post(`${API}/auth/login`, {
       company_code: companyCode.replace(/\s/g, '').toUpperCase(),
       phone: phone.trim()
-    });
+    }, { timeout: 20000 });
     activateSession(response.data);
     return response.data;
   };
