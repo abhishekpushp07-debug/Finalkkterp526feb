@@ -586,3 +586,21 @@ agent_communication:
 
   - agent: "main"
     message: "2026-11-23 evening: (1) mobile /login did not scroll by finger: body + login .scroll-owner had overscroll-behavior: contain while not scrollable themselves (Chrome 144+ blocks chaining). Fixed in index.css (html only) and LoginPage.js mobile shell (app-shell + overflow hidden). (2) /checking crashed: FolderOpen not imported in CheckingPage.js; fixed. Self-tested with raw CDP touch events (synthesizeScrollGesture does not work in this harness; calibrate on a plain tall page). No testing agent run for this packet. Not tested: real phone, Safari, Drive file inside the Checking popup."
+
+
+# ===== 2026-11-23: FULL REGRESSION with real finger-scroll checks (owner request) =====
+frontend:
+  - task: "Every screen: renders without crash, finger scroll works (raw touch events), no sideways overflow, dialogs scroll; mobile 390x844 + desktop 1920x800"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/App.js (133 routes), frontend/src/components/Layout.js (sidebar), frontend/src/index.css, frontend/src/styles/mobile.css"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Run after the sign-in scroll fix (index.css html-only overscroll, LoginPage mobile shell) and the Checking page crash fix (FolderOpen import). Earlier UI runs used programmatic scroll only and never opened /checking."
+agent_communication:
+  - agent: "main"
+    message: "2026-11-23: iteration_253 = full regression, frontend only, READ-ONLY, no source edits by the tester. Finger scroll must be tested with raw CDP touch events after calibrating on a plain tall page (Input.synthesizeScrollGesture does nothing in this harness)."

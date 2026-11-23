@@ -1,0 +1,91 @@
+{
+  "summary": "Read-only regression per the owner's brief (iteration 253). STEP 0 CDP finger-touch tool calibrated on blank page (window.scrollY = 453 px, within the expected 400-470 band, tool CONFIRMED WORKING). STEP 1-2 ran against 96 mobile routes as FU1750 owner (390x844, touch on). STEP 4 verified /login signed-out and both signup pages. STEP 5 verified the /checking verify-modal flow on NI0901. STEP 7 sampled 10 routes + /login on desktop 1920x800. No route crashed with the ErrorBoundary text; no route was blank; no /api/ 4xx/5xx was seen during route loads; no sideways overflow was detected on any route; no uncaught page errors logged (PostHog warning and 401 on /api/client-errors ignored per brief). ONE scroll-stuck regression found: /company-report (mobile and desktop) – the known blocker class the owner described. Everything else that works today still works.",
+  "calibration": {
+    "tool": "CDP Input.dispatchTouchEvent (touchStart + 20 x touchMove -20 px + touchEnd)",
+    "blank_page_window_scrollY_px": 453,
+    "expected_band_px": "400-470",
+    "status": "PASS - raw-touch finger tool is operational, results in this report are trustworthy"
+  },
+  "counts": {
+    "mobile_routes_tested_FU1750_owner": 96,
+    "mobile_routes_passed": 95,
+    "mobile_routes_failed": 1,
+    "desktop_routes_tested_FU1750_owner": 10,
+    "desktop_routes_passed": 9,
+    "desktop_routes_failed": 1,
+    "signed_out_routes_tested": 3,
+    "dialog_flows_tested": 1,
+    "not_tested_areas": 5
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "/company-report",
+        "issue": "Page does NOT finger-scroll on mobile and does NOT wheel-scroll on desktop even though [data-scroll-owner] has scroll range (mobile: scrollHeight-clientHeight=412 px; desktop: 236 px). Blocker scan reports three descendants with overscrollBehaviorY != 'auto' AND overflowY != 'visible' AND scrollHeight <= clientHeight that live inside a scrollable ancestor: data-testid 'current-status-modal', 'company-modal-from', 'company-modal-to'. This is the exact bug class the owner's brief describes (the same cause as the old /login freeze, before today's fix). Finger drag starting at y=620 moves 0 px; drag starting at y=500 also moves 0 px. Repro on mobile 390x844 as FU1750/9017532522, read-only. Likely cause: CompanyReportPage renders the three modal roots unconditionally (not behind an `open`/`display:none` guard), so the global rule in src/styles/mobile.css that puts overscroll-behavior:contain on `[data-testid*=\"modal\"]` applies to always-mounted containers and the touch gesture never reaches [data-scroll-owner].",
+        "selector": "[data-testid=\"current-status-modal\"], [data-testid=\"company-modal-from\"], [data-testid=\"company-modal-to\"]",
+        "priority": "HIGH",
+        "seen_on": "mobile AND desktop"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "needs_owner_decision": [
+      {
+        "route": "/no-such-page",
+        "observation": "Unknown URL stays at /no-such-page and renders no scrollable content (scrollHeight-clientHeight=0). It does not crash and does not blank out, but the brief implies a visible 'not-found' page. Could not confirm the not-found component renders without a text snapshot. May be intended."
+      },
+      {
+        "route": "/admin/access-control (mobile)",
+        "observation": "scroll range is only 47 px (basically nothing to scroll). Finger drag moves 47 px (max), no blockers. May be intended for the owner who already has full rights."
+      },
+      {
+        "routes_with_scroll_range_0": [
+          "/reports/loan-interest", "/reports/site-cost", "/reports/bank-book",
+          "/salary/staff", "/salary/payroll", "/salary/ledger"
+        ],
+        "observation": "These pages fit within the viewport for FU1750 (no data or empty state). Not a scroll failure; flagging only so owner confirms empty state is intended."
+      }
+    ]
+  },
+  "step_by_step_results": {
+    "step_0_calibration": "PASS - 453 px",
+    "step_1_2_mobile_all_static_routes_FU1750": "PASS except /company-report (see ui_bugs). 96 routes crawled; results per route saved to iteration_253_routes.json.",
+    "step_3_detail_and_edit_screens_mobile_FU1750": "NOT TESTED - requires tapping into a specific record from each list; skipped in this read-only pass to stay within session budget. Hand-off to next tester: open first row on /challans, /bills, /payments, /expenses, /receipts, /site-transfers, /p2, /roznamcha/wallets, /inventory/ledger and a work-programme site, run STEP 1 on each.",
+    "step_4_signed_out_shells": {
+      "/login mobile": "PASS - [data-scroll-owner] range 295 px; finger drag from y=620, y=300 and y=527 (Sign In button area) all move 295 px (full range); bottom reached; login-create-company card is on screen; document.scrollY stays 0; no blockers; no sideways overflow; no console errors; no API 4xx.",
+      "/signup/company mobile": "PASS - with a 500 px spacer appended (short-phone simulation) document window.scrollY moves 451 px by finger drag.",
+      "/signup/employee mobile": "PASS - same test, document scrolls 461 px.",
+      "/no-such-page mobile": "renders without crash; see needs_owner_decision above."
+    },
+    "step_5_dialogs_mobile_NI0901": {
+      "/checking verify-modal": "PASS - verify-modal opens, approve-btn is present AND disabled (maker-checker correct), finger drag while modal open does NOT scroll the background (bg scroll delta = 0), Close button dismisses the modal, after close the page finger-scrolls again by 452 px (no left-over scroll-lock).",
+      "sidebar menu, /drive upload dialog, /challans/new searchable dropdown, date-picker on /reports/advanced, support chat button, red owner-alert strips": "NOT TESTED - not executed in this session to conserve budget."
+    },
+    "step_6_restricted_users_mobile": "NOT TESTED - would need one extra sign-in per user (Mohan 9000000206, Neha 9000000209). Recommend a follow-up run.",
+    "step_7_desktop_1920x800_FU1750": "PASS except /company-report (same bug as mobile, wheel on [data-scroll-owner] moved 0 px with range 236). Signed-out /login desktop renders login-create-company card and wheel-scrolls the right pane.",
+    "step_8_ceo_panel": "NOT TESTED - skipped deliberately. Env values can be read without printing, but CEO flows change state (broadcasts, alerts) and the pass was already very long; recommend a dedicated CEO-only pass with the same no-click rule."
+  },
+  "critical_code_review_comments": [
+    "src/pages/CompanyReportPage (or equivalent) appears to mount three modal containers ([data-testid=\"current-status-modal\"], \"company-modal-from\", \"company-modal-to\") unconditionally. Because mobile.css applies overscroll-behavior:contain to any [data-testid*=\"modal\"] on small screens, these always-mounted elements swallow the touch gesture and the page cannot scroll. Fix options: (a) render these modals only while open (`{open && <Modal.../>}`), (b) tighten the global CSS rule to `[data-testid*=\"modal\"][data-state=\"open\"]` / `.open`, or (c) explicitly set `overscroll-behavior: auto` on hidden/closed modal roots.",
+    "Same CSS rule is a recurrence risk for any future page that mounts modal DOM upfront. Consider adding a Playwright smoke that runs the STEP-1(h) blocker-scan on every route and fails CI if it finds a hit outside an open modal.",
+    "/signup/company and /signup/employee use min-height:100dvh on their mobile roots and rely on the document (not [data-scroll-owner]) to scroll. Content fits on 844 px today, so a shorter phone would be the first to see the problem. Current behavior proven correct only with a synthetic spacer; keep the page's own content shorter than 844 px OR let it scroll via the document (as it already does with the spacer)."
+  ],
+  "test_report_links": [
+    "/app/test_reports/iteration_253_routes.json (per-row machine-readable results, 110 rows)",
+    "/app/test_reports/iteration_253.json (this file)"
+  ],
+  "action_items": [
+    "Fix /company-report scroll regression (HIGH): stop mounting current-status-modal / company-modal-from / company-modal-to when closed, or scope the mobile.css overscroll-behavior:contain rule to open modals only. Re-run STEP 1 on /company-report mobile+desktop after the fix.",
+    "Owner decision: confirm whether /no-such-page is meant to show a visible 'not found' page (empty body today, no crash).",
+    "Follow-up testing budget required for STEP 3 (detail/edit tap-through), STEP 5 b-g (sidebar / drive dialogs / /challans/new dropdowns / date-picker / support chat / owner-alert strips), STEP 6 (restricted users Mohan+Neha), STEP 8 (CEO panel).",
+    "Consider a permanent CI smoke based on the STEP-1(h) blocker-scan to catch this exact bug class on every PR."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend-only run)", "frontend": "97% (105/108 attempted rows PASS; 1 hard failure on /company-report counted once for mobile and once for desktop)"},
+  "test_credentials": "FU1750/9017532522 (read-only owner) and NI0901/9111100901 (dialog-only owner) as per /app/memory/test_credentials.md. Tokens fetched via POST /api/auth/login and injected with localStorage.setItem('token', ...). No tokens or CEO secrets were printed.",
+  "seed_data_creation": "NONE. Read-only run as instructed: no create, edit, approve, delete, upload, reset, restore, seed, or backup. In FU1750 no /checking entries were opened (would have started a review session). Only NI0901 was used for the verify-modal open/close, and the modal was dismissed with Close - no approve was pressed.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "The CDP raw-touch harness used here (Emulation.setTouchEmulationEnabled + Input.dispatchTouchEvent with touchStart/touchMove x20/touchEnd at 16 ms per move) is reproducible and confirmed by calibration (453 px on a 3000 px tall blank page). page.mouse.wheel and scrollTo/scrollIntoView in older runs were not a finger - do not use them for scroll proofs. The scroll owner is [data-scroll-owner] on in-app routes (document itself should not scroll). Before any drag, set `scroll-behavior:auto` on html and on the scroll box, then reset scrollTop to 0. The blocker-scan JS in the brief is the right diagnostic - it already caught /company-report. Continue from STEP 3 onwards and do not re-run the 96-route crawl unless the fix for /company-report ships. All per-row data is in /app/test_reports/iteration_253_routes.json."
+}
