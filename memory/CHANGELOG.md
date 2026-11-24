@@ -852,3 +852,12 @@
 - PDF = print page built from the screen's own cards (`components/print/PrintSheet.jsx`); Excel in screen order (`utils/screenExcel.js`); only these three screens changed.
 - Party-wise purchased material with site names, totals first, challan / bill on tap: `routers/party_purchases.py`, `components/reports/PartyPurchases.jsx` on Real Stock Status (Part E) and WP Reports (Purchases card).
 - Tests: `test_reports/iteration_259.json` (backend 13/13, frontend 100%).
+
+## Payment 0-box fix · one pricing rule for Challan + Bill (optional GST per charge) · Tracking quarter / half-year / year (2026-11-24) — DONE in preview, not live
+- Owner report (live): payment amount became 10x (typed digits joined the 0 in the box); challan discount not reflected in the final figure; wanted tracking for quarter / half-year / year too.
+- Number boxes: `frontend/src/hooks/useNumberBox.js` used by shared `components/ui/input.jsx` (every type=number box).
+- Pricing: `components/ledger/billPricing.js` + `components/entry/PricingParts.jsx`; forms `ChallanFormPage.js`, `BillFormPage.js`; detail pages show "of which on charges". Backend fields `transport_gst_percent`, `labour_gst_percent`, `other_gst_percent`; `transaction_validation.py` (charge_gst, paise rounding), `routers/transactions.py`, `receipt_invoicing.py`.
+- Final amount everywhere: `routers/kpi.py`, `routers/dashboard.py` recent activity, `routers/reports_comprehensive.py` transaction summary, `pages/BillsPage.js` list + CSV.
+- Tracking: `routers/employee_tracking.py` (366-day limit, lean mode over 92 days, `user_id`, `days`), `EmployeeTrackingPage.js`, `components/tracking/{TrackingParts.jsx,trackingFormat.js,trackingExport.js}`.
+- Tests: `test_reports/iteration_262.json` (backend 15/15, UI green); `tests/test_pricing_tracking_iter262.py`; regression 74 passed; old-entry no-change update proved (totals + party ledger same). Stale test `test_step9_access_tracking.py::test_sections_grid_shape` updated for the "Company Drive" section.
+- Test entries left in ST7301 (preview): CH00013–CH00018, BILL00008, BILL00009 and TEST_iter262 challans.

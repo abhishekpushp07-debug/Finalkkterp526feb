@@ -57,3 +57,6 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P2: Native date pickers -> shadcn calendar on Tracking/Budget (cosmetic).
 - P1 (17-point list, still open): Govt Receipt save check end to end; Budget back-dated entry; BG/FD detail in Current Status; P2 on dashboard; Aggregate All date range; WP 423 retry on GET; redeploy + deployer check of Current Status 500.
 - P2: Party-wise purchases — Excel / print of the section; link from an item card's "Total Bought" to its parties.
+- P0 (owner action): re-deploy so LIVE gets the payment 0-box fix, the Challan/Bill pricing rule and tracking periods; then check on live: payment 10000, challan 10 x 100 - 100 + 50 + 20 = 970.
+- P2: GST summary report split by material vs charges (uses the new per-charge GST %).
+- P2: Tracking long-period comparison (this quarter vs last quarter per employee).
