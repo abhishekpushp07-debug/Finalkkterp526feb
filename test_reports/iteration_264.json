@@ -1,0 +1,26 @@
+{
+  "summary": "Iteration 264 — CA Master Book + supplier_invoice_no end-to-end + Tally + Share. Backend: existing suite /app/backend/tests/test_ca_book.py = 15/15 PASS. New suite /app/backend/tests/test_ca_book_iter264.py = 8/8 PASS. Frontend: /audit-book loads for WA2606 WK Owner, four pill tabs (audit-view-entries/book/tally/share) are all present with the correct data-testids, CA Master Book shows ca-book-head/nav/report/position + all ten ca-book-nav-<key> items + ca-book-download-pdf/excel; clicking ca-book-next advances position to '2 / 10' and the GST Purchase Register renders with GSTIN-wise + rate-wise + invoice-wise tables including the 'Supplier invoice no' column, no 'undefined/NaN/null' seen on that screen. Share tab shows ca-tax-gstin/pan/legal-name/save + ca-link-form + ca-logins-card; Tally tab shows tally-panel/download/ledgers.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_ca_book_iter264.py",
+    "/app/backend/tests/test_ca_book.py",
+    "/app/test_reports/pytest/pytest_iter264.xml",
+    "/app/test_reports/pytest/pytest_iter264_existing.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "/app/backend/routers/ca_portal.py line 42-45: the portal /sections/{key} endpoint hard-codes part='in' and silently ignores a client's ?part=out. That is safe (no Left-out can ever leak) but it is not a 400/403/404 as the brief text 'part=out = refused' might read; consider returning 400 'Left-out entries are not shared with the CA' instead of silently serving 'in' so a misbehaving client is told.",
+    "/app/backend/routers/transactions.py line 135-139: supplier_invoice_no() correctly preserves a saved value when the client omits the key and clears it when the client sends an empty string — unit tests now cover both cases."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_ca_book_iter264.py"
+  ],
+  "success_rate": {"backend": "100% (23/23)", "frontend": "100% smoke pass"},
+  "test_credentials": "WA2606 owner 9111102606 / PIN 4643 (TEST_LOGIN_PIN). CA Verma 9111102677 shared period 2026-10-01..2026-11-30 left ACTIVE with download ON (per brief). WA2606 GSTIN = 09ABCDE1234F1Z5, PAN = ABCDE1234F (restored).",
+  "seed_data_creation": "Created 2 GST supplier bills in WA2606 (bill_date 2026-11-15, party 'TEST PB Supplier', site 'WK Site A', remarks 'TEST_iter264 supplier_invoice_no') — one carrying supplier_invoice_no 'TEST/INV/777' (then cleared via PUT) and one without. Created or renewed one secret-link labelled 'TEST_iter264 link' and switched it OFF at the end of the run. No PIN was reset. No ERP user created. No bulk delete.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The test_ca_book.py module fixture renews the 'TEST_ca_book link' every run (labels: 'TEST_ca_book link' + 'TEST_iter264 link' may both exist). Both share rows are kept inactive at teardown. If re-running iter264, a few TEST_iter264 bills accumulate in WA2606 — delete by id if cleanup is needed, never by prefix (other runs may be live). CA Verma must stay ACTIVE with period 2026-10-01..2026-11-30 and download ON — iter264 does not touch it; test_ca_book.py's `ca` fixture restores it at the start of every run.",
+  "rca of the issue": "Not applicable — no defects found. One tiny spec-vs-code nuance noted in critical_code_review_comments (ca-portal/sections silently ignores client's part=out instead of refusing with 400); not user-visible and safe."
+}

@@ -111,3 +111,6 @@ TEST_LOGIN_PIN: `4643`
 - Secret link: Owner makes it at Audit (CA) -> "Share with CA" (`/audit-book?view=share`); the link (`/ca/<token>`) and the 6-digit access code are shown ONCE. 5 wrong codes lock the link for a while (429): never guess a code, renew the link instead.
 - WA2606 company tax details saved for tests: GSTIN 09ABCDE1234F1Z5 (fictional, Uttar Pradesh).
 - CA sign-ins are not employees: they never appear in Settings -> Users or Role Access.
+- Other links in WA2606 (state on 2026-11-25): "TEST_iter264 link" OFF; "TEST_ca_book link" ON (its test turns it on again at the end of each run); "View only CA" and "CA Sharma & Co" ON from hand testing (codes not kept anywhere; renew a link to get a fresh code). All expire 2026-12-24.
+- A person without the Audit right who opens `/audit-book` gets the app-wide panel `page-access-denied` ("Access not assigned"), not `audit-no-right`.
+- Screen sign-in selectors: `login-company-code`, `login-phone`, `login-pin` (click it, then type the 4 digits), `login-submit`.

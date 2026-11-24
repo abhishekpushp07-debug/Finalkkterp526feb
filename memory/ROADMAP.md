@@ -64,3 +64,11 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 ## Added 2026-11-25
 - P1: redeploy to Live, then check: Audit (CA) page totals + Bank Book seal on the real company; one new PC entry drops the Factory Cash Wallet; payment 10000 box; challan 10x100-100+50+20 = 970.
 - P2 (ask owner first): link old record-only PC entries to the Factory wallet (today they stay records); Audit (CA) GST summary sheet for the CA (GSTIN-wise purchase register); TDS section in Audit.
+
+## Added 2026-11-25 (b) — after CA Master Book
+- P0: second screen-test pass of the CA Master Book for what was only API-tested (list in PRD checkpoint 2026-11-25 "NOT CLICKED THROUGH ON SCREEN").
+- P0 (owner action): re-deploy to Live; then save the company GSTIN in Audit (CA) -> Share with CA, make one link for the real CA, check Audit totals + Bank Book seal on the real company.
+- P1: test "TDS deposited" with one real TDS deposit entry (none exists in preview data); confirm with the owner where he records a TDS deposit today.
+- P1: `ca-portal/sections` should refuse `part=out` (400) instead of quietly serving In Audit rows.
+- P2: GSTR-2B match (upload the portal's 2B Excel, show bills missing on either side); TDS quarter return sheet (26Q layout) from the party-wise TDS table; "send link on WhatsApp" button for a new CA link.
+- P2 (ask owner first): link old record-only PC entries to the Factory wallet.

@@ -866,3 +866,8 @@
 - New: `/audit-book` page, `backend/audit_book.py`, `routers/audit_book.py`, right `finance.audit_book.view/export`, Owner-only section-wise "Left out" tab, PDF / Excel of In Audit rows.
 - New: `backend/pc_cash.py`; `pc_entries.py` create / edit / reverse / check call it; `routers/transactions.py` verify_entry hooks for `pc_entries`; `company_cash_report.py` PC purpose; ledger labels.
 - Tests: iteration_263 (15/15), rule matrix + access grant + generic checking self-run, old PC tests 37/37.
+
+## 2026-11-25 — CA Master Book (preview, not live)
+- New: `backend/ca_book/` (reports, tax, lens, share, tally, desk), `routers/ca_book.py`, `routers/ca_portal.py`; `/audit-book` tabs CA Master Book / Tally / Share with CA; `/ca/<token>` secret link page; CA-only sign-in (`ca_only`); optional `supplier_invoice_no` on Bills.
+- Tests: `tests/test_ca_book.py` 15/15, `tests/test_ca_book_iter264.py` 8/8, `tests/test_audit_pc_iter263.py` 15/15; `test_reports/iteration_264.json` (backend 23/23; frontend = smoke of the owner's four tabs only). Main agent browser run: CA sign-in confinement, secret link gate / code / exit, phone width, checker denied.
+- Not clicked through on screen: download buttons, Share screen actions (make / switch / renew link, CA sign-in make / edit / PIN reset), Tally ledger rename, Supplier invoice no in the Bill form, view-without-export staff, link with download OFF, screen regression of Bill / Challan / Payment / Users / Universal Report.
