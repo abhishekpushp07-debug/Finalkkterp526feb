@@ -15242,5 +15242,194 @@
     "owner": "PartyRow",
     "line": 91,
     "code": "onClick={() => setOpen(v => !v)}"
+  },
+  "pages/UniversalReportPage.js:UniversalReport:Action:a961f29b569c": {
+    "permission": "reports.dashboard.view",
+    "file": "pages/UniversalReportPage.js",
+    "owner": "UniversalReport",
+    "line": 127,
+    "code": "onClick={openOnScreen}"
+  },
+  "pages/UniversalReportPage.js:UniversalReport:Action:5e820a6b68a6": {
+    "permission": "reports.dashboard.view",
+    "file": "pages/UniversalReportPage.js",
+    "owner": "UniversalReport",
+    "line": 129,
+    "code": "onClick={() => takeFile('pdf')}"
+  },
+  "pages/UniversalReportPage.js:UniversalReport:Action:450069ad124a": {
+    "permission": "reports.dashboard.view",
+    "file": "pages/UniversalReportPage.js",
+    "owner": "UniversalReport",
+    "line": 131,
+    "code": "onClick={() => takeFile('xlsx')}"
+  },
+  "pages/UniversalReportPage.js:UniversalReport:Action:99c3365ceb38": {
+    "action": "local",
+    "file": "pages/UniversalReportPage.js",
+    "owner": "UniversalReport",
+    "line": 133,
+    "code": "onClick={copyLink}"
+  },
+  "components/universal/BookBuilder.jsx:Chips:button:e5ce79c0367a": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chips",
+    "line": 18,
+    "code": "onClick={() => onPick(item)}"
+  },
+  "components/universal/BookBuilder.jsx:Pick:MultiSelectDropdown:eb2045d909d9": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Pick",
+    "line": 29,
+    "code": "onChange={onPick}"
+  },
+  "components/universal/BookBuilder.jsx:Filters:input:44c0ab8e992a": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Filters",
+    "line": 51,
+    "code": "onChange={e => onPatch({ due_above: number(e.target.value) })}"
+  },
+  "components/universal/BookBuilder.jsx:Filters:input:5ad4f610f4f5": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Filters",
+    "line": 54,
+    "code": "onChange={e => onPatch({ unpaid_days: number(e.target.value) })}"
+  },
+  "components/universal/BookBuilder.jsx:Filters:input:3f2a758c2076": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Filters",
+    "line": 57,
+    "code": "onChange={e => onPatch({ include_idle: e.target.checked })}"
+  },
+  "components/universal/BookBuilder.jsx:day:input:aa933bdffc47": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "day",
+    "line": 67,
+    "code": "onChange={e => onPatch({ [key]: e.target.value || null })}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:752e47e5e33e": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 105,
+    "code": "onClick={() => onPatch({ sections: keys })}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:aabfcb925188": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 106,
+    "code": "onClick={() => onPatch({ sections: [] })}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:input:9bce23e3e645": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 111,
+    "code": "onChange={() => toggle(chapter.key)}"
+  },
+  "components/universal/BookBuilder.jsx:SavedViews:button:d138c43e71aa": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "SavedViews",
+    "line": 129,
+    "code": "onClick={() => onUse(view)}"
+  },
+  "components/universal/BookBuilder.jsx:SavedViews:button:e0d83374cee2": {
+    "permission": "reports.dashboard.view",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "SavedViews",
+    "line": 130,
+    "code": "onClick={() => onRemove(view)}"
+  },
+  "components/universal/BookBuilder.jsx:SavedViews:input:41fa9a6b9dd8": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "SavedViews",
+    "line": 136,
+    "code": "onChange={e => setName(e.target.value)}"
+  },
+  "components/universal/BookBuilder.jsx:SavedViews:button:f53b1784e521": {
+    "permission": "reports.dashboard.view",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "SavedViews",
+    "line": 137,
+    "code": "onClick={keep}"
+  },
+  "components/universal/BookViewer.jsx:PageList:input:5a12a163c661": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "PageList",
+    "line": 39,
+    "code": "onChange={e => { setQuery(e.target.value); setShown(STEP); }}"
+  },
+  "components/universal/BookViewer.jsx:PageList:button:8ddfd26b5b85": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "PageList",
+    "line": 45,
+    "code": "onClick={() => onOpen(page.index)}"
+  },
+  "components/universal/BookViewer.jsx:PageList:button:a9f0bd7d1374": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "PageList",
+    "line": 54,
+    "code": "onClick={() => setShown(count => count + STEP * 2)}"
+  },
+  "components/universal/BookViewer.jsx:PageView:button:e31fff4e0f81": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "PageView",
+    "line": 65,
+    "code": "onClick={() => onGo(null)}"
+  },
+  "components/universal/BookViewer.jsx:PageView:button:74fae274c355": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "PageView",
+    "line": 67,
+    "code": "onClick={() => onGo(index - 1)}"
+  },
+  "components/universal/BookViewer.jsx:PageView:button:88bfad4e06a9": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "PageView",
+    "line": 69,
+    "code": "onClick={() => onGo(index + 1)}"
+  },
+  "components/universal/BookViewer.jsx:BookViewer:button:4dffa8536b9f": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "BookViewer",
+    "line": 111,
+    "code": "onClick={() => setActive(item.key)}"
+  },
+  "components/universal/BookViewer.jsx:BookViewer:button:cd7c5eee74e0": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "BookViewer",
+    "line": 119,
+    "code": "onClick={() => go(at - 1)}"
+  },
+  "components/universal/BookViewer.jsx:BookViewer:button:e15063afbec3": {
+    "action": "local",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "BookViewer",
+    "line": 121,
+    "code": "onClick={() => go(at + 1)}"
+  },
+  "components/universal/BookBlocks.jsx:DataTable:button:4703668da445": {
+    "action": "local",
+    "file": "components/universal/BookBlocks.jsx",
+    "owner": "DataTable",
+    "line": 174,
+    "code": "onClick={() => setShown(count => count + STEP * 3)}"
   }
 }

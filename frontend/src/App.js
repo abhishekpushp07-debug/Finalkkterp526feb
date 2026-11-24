@@ -136,6 +136,7 @@ const CIDashboardPage        = lazyRetry(() => import('./pages/CIDashboardPage')
 const EmployeeTrackingPage   = lazyRetry(() => import('./pages/EmployeeTrackingPage'));
 const DrivePage              = lazyRetry(() => import('./pages/DrivePage'));
 const OwnerAlertsPage        = lazyRetry(() => import('./pages/OwnerAlertsPage'));
+const UniversalReportPage   = lazyRetry(() => import('./pages/UniversalReportPage'));
 const StorageUsagePage       = lazyRetry(() => import('./pages/StorageUsagePage'));
 const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
 const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
@@ -409,6 +410,7 @@ function AppRoutes() {
         <Route path="employee-tracking" element={<EmployeeTrackingPage />} />
         <Route path="drive" element={<DrivePage />} />
         <Route path="owner-alerts" element={<OwnerAlertsPage />} />
+        <Route path="universal-report" element={<UniversalReportPage />} />
 
         {/* PC (govt officers): pages are gated by finance.pc.* in pagePolicies */}
         <Route path="pc" element={<PcPage />} />

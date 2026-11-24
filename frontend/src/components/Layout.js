@@ -17,7 +17,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -155,6 +155,7 @@ const Layout = () => {
     },
     { path: '/drive', label: 'Company Drive', icon: FolderOpen, permission: null },
     { path: '/owner-alerts', label: 'Owner Alerts', icon: BellRing, permission: null, bossOnly: true },
+    { path: '/universal-report', label: 'Universal Report', icon: LibraryBig, permission: null, bossOnly: true },
     { 
       path: '/ledgers', 
       label: 'Ledgers', 

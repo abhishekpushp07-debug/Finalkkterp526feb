@@ -26,6 +26,7 @@ const ALIASES = {
   '/employee-tracking': 'samay time tracking employee score monday report',
   '/drive': 'drive file folder document photo pdf excel word kagaz',
   '/owner-alerts': 'alert red checked entry badli email monday report',
+  '/universal-report': 'universal report book whole business pdf excel company status insights stock dues party register',
   '/settings/storage': 'storage photo hisaab jagah size supabase',
   '/pc': 'pc govt officer sarkari adhikari',
   '/pc/new': 'pc nayi entry bharo govt officer',
