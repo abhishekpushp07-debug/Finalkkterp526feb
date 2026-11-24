@@ -44,7 +44,7 @@ def score_of(report, checked_changes=0):
 
 
 async def team_scores(company_id, start: date, end: date, today: date, user_id=None):
-    people = await raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}, **({"id": user_id} if user_id else {})},
+    people = await raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}, "ca_only": {"$ne": True}, **({"id": user_id} if user_id else {})},
                                      {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1}).sort("name", 1).to_list(5000)
     if not people:
         return []

@@ -34,6 +34,7 @@ export const fmt = (value, kind = 'text', unit = 'auto', compact = false) => {
   if (kind === 'month') { const [y, m] = String(value).split('-'); return MONTHS[m - 1] && y ? `${MONTHS[m - 1]} ${y}` : String(value); }
   if (kind === 'text' || !Number.isFinite(Number(value))) return String(value);
   if (kind === 'money') return moneyText(value, unit, compact);
+  if (kind === 'rupee') { const digits = halfUp(value, 2); return `${minus(value, digits)}${grouped(Math.floor(digits / 100))}.${String(digits % 100).padStart(2, '0')}`; }
   if (kind === 'qty' || kind === 'num') {
     const digits = halfUp(value, 3), part = String(digits % 1000).padStart(3, '0').replace(/0+$/, '');
     return minus(value, digits) + grouped(Math.floor(digits / 1000)) + (part ? `.${part}` : '');

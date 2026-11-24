@@ -92,7 +92,7 @@ async def overview(user):
     cid = user["company_id"]
     wallets = await raw_db.roznamcha_wallets.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "wallet_type": 1, "owner_id": 1,
         "owner_name": 1, "active": 1, "is_factory_cash": 1}).sort("name", 1).to_list(500)
-    people = await raw_db.users.find({"company_id": cid, "status": "approved"}, {"_id": 0, "id": 1, "name": 1, "phone": 1, "is_owner": 1,
+    people = await raw_db.users.find({"company_id": cid, "status": "approved", "ca_only": {"$ne": True}}, {"_id": 0, "id": 1, "name": 1, "phone": 1, "is_owner": 1,
         "designation_id": 1, "rbac_version": 1, "company_id": 1}).sort("name", 1).to_list(2000)
     grants = {g["user_id"]: g async for g in raw_db.wallet_access.find({"company_id": cid}, {"_id": 0})}
     staff_phone = {p["id"]: p.get("phone") async for p in raw_db.parties.find(

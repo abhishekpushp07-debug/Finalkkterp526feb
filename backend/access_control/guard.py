@@ -30,6 +30,10 @@ def install_access_guards(app):
                 token = request.headers.get("authorization", "")
                 credentials = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token[7:]) if token.lower().startswith("bearer ") else None
                 user = await get_current_user(credentials)
+                if user.get("ca_only"):   # a CA's sign-in opens the Audit (CA) book and nothing else
+                    from ca_book.lens import CA_PATHS
+                    if not path.startswith(CA_PATHS):
+                        raise HTTPException(403, "This sign-in can open only the Audit (CA) book")
                 if policy["kind"] != "self":
                     if user.get("is_ceo"):
                         raise HTTPException(403, "Platform identity cannot access company resources")

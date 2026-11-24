@@ -1,0 +1,9 @@
+[
+  {"match": ["components/ca/MasterBook.jsx|BookHead|FileButton|"], "decision": {"permission": "finance.audit_book.export"}},
+  {"match": ["components/ca/TallyPanel.jsx|TallyPanel|button|", "takeFile"], "decision": {"permission": "finance.audit_book.export"}},
+  {"match": ["components/ca/TallyPanel.jsx|TallyPanel|button|", "saveNames"], "decision": {"permission": "finance.audit_book.export"}},
+  {"match": ["components/ca/ShareForms.jsx|", "|form|"], "decision": {"action": "explicit"}},
+  {"match": ["components/ca/SharePanel.jsx|LinkRow|button|"], "decision": {"action": "explicit"}},
+  {"match": ["components/ca/SharePanel.jsx|LoginRow|button|"], "decision": {"action": "explicit"}},
+  {"match": ["pages/CaPortalPage.js|CodeForm|form|"], "decision": {"action": "explicit"}}
+]

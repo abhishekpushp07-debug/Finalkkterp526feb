@@ -52,6 +52,7 @@ const BillFormPage = () => {
     party_id: '', 
     party_type: 'supplier', 
     due_date: '', 
+    supplier_invoice_no: '',
     remarks: '',
     discount_type: 'flat',
     discount_value: 0,
@@ -127,6 +128,7 @@ const BillFormPage = () => {
         party_type: b.party_type ?? 'supplier',
         party_name: b.party_name ?? '',
         due_date: b.due_date ?? '',
+        supplier_invoice_no: adjustmentOf ? '' : b.supplier_invoice_no ?? '',
         remarks: b.remarks ?? '',
         discount_type: b.discount_type ?? 'flat',
         discount_value: adjustmentOf ? 0 : b.discount_value ?? 0,
@@ -379,6 +381,20 @@ const BillFormPage = () => {
                 className="input-glossy" 
                 data-testid="bill-due-date" 
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="bill-supplier-invoice-no">Supplier invoice no <span className="text-xs font-normal text-slate-400">(optional)</span></Label>
+              <Input
+                id="bill-supplier-invoice-no"
+                value={formData.supplier_invoice_no || ''}
+                maxLength={40}
+                onChange={(e) => { const text = e.target.value; setFormData(prev => ({ ...prev, supplier_invoice_no: text })); }}
+                placeholder="The number printed on the party's own bill"
+                className="input-glossy"
+                data-testid="bill-supplier-invoice-no"
+              />
+              <p className="text-xs text-slate-500">Goes to the CA's GST purchase register and to Tally.</p>
             </div>
 
             <PartyBankSelect partyId={formData.party_id} partyName={formData.party_name} value={formData.party_bank_account_id} kept={keptPartyBank} autoMain={!isEdit}

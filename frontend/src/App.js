@@ -143,6 +143,8 @@ const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
 const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'));
 const PcReportsPage          = lazyRetry(() => import('./pages/PcReportsPage'));
 const AuditBookPage          = lazyRetry(() => import('./pages/AuditBookPage'));
+const CaPortalPage           = lazyRetry(() => import('./pages/CaPortalPage'));
+const CaOnlyPage             = lazyRetry(() => import('./pages/CaOnlyPage'));
 const CategoryKharchReportPage = lazyRetry(() => import('./pages/CategoryKharchReportPage'));
 
 // ── CEO Control Center pages ─────────────────────────────────────────────
@@ -210,7 +212,7 @@ const PageLoader = () => (
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading, sessionError, token } = useAuth();
+  const { isAuthenticated, loading, sessionError, token, user } = useAuth();
   
   if (loading) {
     return (
@@ -228,6 +230,9 @@ const ProtectedRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
+
+  // A CA's own sign-in opens only the Audit (CA) book, whatever the address says.
+  if (user?.ca_only) return <CaOnlyPage />;
   
   return children;
 };
@@ -289,6 +294,8 @@ function AppRoutes() {
       <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
       <Route path="/signup/company" element={<PublicRoute><CompanySignupPage /></PublicRoute>} />
       <Route path="/signup/employee" element={<PublicRoute><EmployeeSignupPage /></PublicRoute>} />
+      {/* A CA's secret link: its own access code, no SitePe sign-in */}
+      <Route path="/ca/:token" element={<CaPortalPage />} />
 
       {/* ── CEO Control Center (isolated namespace) ── */}
       <Route path="/ceo" element={<ProtectedRoute><CeoGuard /></ProtectedRoute>}>

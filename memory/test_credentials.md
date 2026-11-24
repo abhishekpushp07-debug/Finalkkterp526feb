@@ -100,3 +100,14 @@ TEST_LOGIN_PIN: `4643`
 
 ## Party bank / challan tests (2026-11-24)
 - Company WA2606 (owner 9111102606, checker 9111102607 has no party-master right). Party "TEST PB Supplier" carries several test bank accounts (one main). Item "OPC WK" (unit bgwk), bank "WK Bank", site "WK Site A".
+
+## CA Master Book test access (added 2026-11-25, preview company WA2606)
+
+| Name | Company code | Phone | Role intent |
+|---|---|---|---|
+| CA Verma | WA2606 | 9111102677 | CA-only sign-in (`ca_only`): opens ONLY the Audit (CA) desk, read-only, shared period 2026-10-01 to 2026-11-30, all sites, download allowed. Same TEST_LOGIN_PIN. |
+
+- `backend/tests/test_ca_book.py` puts this sign-in back to the shared period at the start of every run and reuses ONE secret link named "TEST_ca_book link" (renewed each run, so the list does not grow).
+- Secret link: Owner makes it at Audit (CA) -> "Share with CA" (`/audit-book?view=share`); the link (`/ca/<token>`) and the 6-digit access code are shown ONCE. 5 wrong codes lock the link for a while (429): never guess a code, renew the link instead.
+- WA2606 company tax details saved for tests: GSTIN 09ABCDE1234F1Z5 (fictional, Uttar Pradesh).
+- CA sign-ins are not employees: they never appear in Settings -> Users or Role Access.

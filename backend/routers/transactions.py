@@ -127,9 +127,17 @@ class BillRequest(NonNegativeAmounts):
     retention_amount: float = 0.0
     withholding_amount: float = 0.0
     remarks: Optional[str] = None
+    supplier_invoice_no: Optional[str] = Field(None, max_length=40)  # optional: the supplier's own invoice number, for the CA's GST register
     is_audit: Optional[bool] = None  # B2: audit/non-audit. Default: True if GST entered
     party_bank_account_id: Optional[str] = None      # optional: the party's account this bill should be paid into
     pay_from_bank_account_id: Optional[str] = None   # optional: the company account it should be paid from
+
+def supplier_invoice_no(request, before=None):
+    """The supplier's own invoice number; a save that does not send it keeps what the bill already has."""
+    if before is not None and "supplier_invoice_no" not in request.model_fields_set:
+        return before.get("supplier_invoice_no")
+    return " ".join((request.supplier_invoice_no or "").split()) or None
+
 
 class PaymentRequest(NonNegativeAmounts):
     payment_date: str
@@ -593,7 +601,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             is_audit = src_challan.get("is_audit", src_challan.get("gst_percent", 0) > 0 or src_challan.get("gst_amount", 0) > 0)
     if is_audit is None:
         is_audit = (request.gst_percent > 0 or request.gst_amount > 0)
-    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": grand_total, "due_date": due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "is_audit": is_audit, "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": grand_total, "due_date": due_date, "remarks": request.remarks, "supplier_invoice_no": supplier_invoice_no(request), "attachments": [], "checked_status": "unchecked", "is_audit": is_audit, "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
     from bill_settlement_core import invoice_fields
     bill.update(invoice_fields(request))
@@ -666,7 +674,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
         due_date = request.bill_date
-    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total if request.grand_total is not None else request.total_amount, "due_date": due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total if request.grand_total is not None else request.total_amount, "due_date": due_date, "remarks": request.remarks, "supplier_invoice_no": supplier_invoice_no(request, before), "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
     from bill_settlement_core import invoice_fields
     update_data.update(invoice_fields(request))

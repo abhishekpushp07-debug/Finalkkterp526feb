@@ -249,7 +249,7 @@ async def session_reply(company: dict, user: dict):
             "is_owner": user.get("is_owner", False),
             "is_admin": designation.get("is_admin", False) if designation else user.get("is_owner", False),
             "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
-            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", []), **access
+            "permissions": permissions, "assigned_site_ids": user.get("assigned_site_ids", []), "ca_only": bool(user.get("ca_only")), **access
         },
         "company": {"id": company["id"], "name": company["name"], "code": company["code"]}
     }
@@ -316,7 +316,7 @@ async def get_me(user: dict = Depends(get_current_user)):
             "id": user["id"], "name": user["name"], "phone": user.get("phone",""),
             "is_owner": user.get("is_owner", False), "is_admin": user.get("is_admin", False),
             "designation": designation["name"] if designation else ("Owner" if user.get("is_owner") else None),
-            "permissions": user.get("permissions", []), "assigned_site_ids": user.get("assigned_site_ids", []),
+            "permissions": user.get("permissions", []), "assigned_site_ids": user.get("assigned_site_ids", []), "ca_only": bool(user.get("ca_only")),
             **{k: user.get(k) for k in ("is_super_admin", "permission_keys", "roles", "role_ids", "direct_permission_keys", "legacy_access", "access_revision", "rbac_version")}
         },
         "company": serialize_doc(company) if company else None
@@ -416,7 +416,7 @@ async def get_pending_users(user: dict = Depends(require_permission("user_approv
 
 @router.get("/users")
 async def get_users(status: Optional[str] = None, user: dict = Depends(require_permission("user_manage"))):
-    query = {"company_id": user["company_id"]}
+    query = {"company_id": user["company_id"], "ca_only": {"$ne": True}}   # a CA's sign-in is managed only from Audit (CA) > Share with CA
     if status:
         query["status"] = status
     users = await db.users.find(query, {"_id": 0, "password_hash": 0}).to_list(500)

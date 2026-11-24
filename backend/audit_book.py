@@ -77,8 +77,13 @@ BASIS = ("Audit shows only what is shown to the government. Bank entries are the
          "A reversed entry stays with its minus entry, so the two cancel. Monthly FD interest that has not come into a bank is not listed.")
 
 
+def boss(user):
+    """Owner or Super Admin. A CA-only sign-in is never one, whatever role it is given."""
+    return bool(user and not user.get("ca_only") and (user.get("is_owner") or user.get("is_super_admin")))
+
+
 def can(user, action):
-    return bool(user and (user.get("is_owner") or user.get("is_super_admin") or f"finance.audit_book.{action}" in (user.get("permission_keys") or [])))
+    return bool(user and (boss(user) or f"finance.audit_book.{action}" in (user.get("permission_keys") or [])))
 
 
 def need(user, action):
@@ -87,7 +92,7 @@ def need(user, action):
 
 
 def sees_left_out(user):
-    return bool(user and (user.get("is_owner") or user.get("is_super_admin")))
+    return boss(user)
 
 
 def rights(user):

@@ -16,7 +16,7 @@ const cell = (row, [field, , type]) => {
   return value || '—';
 };
 
-const RowsTable = ({ columns, rows, sectionKey, part }) => (
+const RowsTable = ({ columns, rows, sectionKey, part, links }) => (
   <table className="w-full min-w-[900px] text-sm" data-testid={`audit-rows-${sectionKey}-${part}`}>
     <thead style={{ background: 'linear-gradient(90deg, rgba(13,148,136,0.08), rgba(13,148,136,0.03))' }}>
       <tr>{columns.map(c => <th key={c[0]} className={`${TH} ${c[2] === 'money' ? 'text-right' : ''}`}>{c[1]}</th>)}<th className={TH} /></tr>
@@ -28,7 +28,7 @@ const RowsTable = ({ columns, rows, sectionKey, part }) => (
             <td key={c[0]} className={`px-3 py-2 ${c[2] === 'money' ? `whitespace-nowrap text-right font-semibold tabular-nums ${r[c[0]] < 0 ? 'text-rose-700' : 'text-slate-900'}` : c[2] === 'date' ? 'whitespace-nowrap text-slate-700' : 'text-slate-700'}`}>{cell(r, c)}</td>
           ))}
           <td className="px-3 py-2 text-right">
-            {r.link && <Link to={r.link} target="_blank" rel="noreferrer" title="Open the entry" data-testid={`audit-row-open-${r.id}`} className="inline-flex text-teal-700 hover:text-teal-900"><ExternalLink className="h-4 w-4" /></Link>}
+            {links && r.link && <Link to={r.link} target="_blank" rel="noreferrer" title="Open the entry" data-testid={`audit-row-open-${r.id}`} className="inline-flex text-teal-700 hover:text-teal-900"><ExternalLink className="h-4 w-4" /></Link>}
           </td>
         </tr>
       ))}
@@ -37,7 +37,7 @@ const RowsTable = ({ columns, rows, sectionKey, part }) => (
   </table>
 );
 
-const SectionRows = ({ sectionKey, part, query }) => {
+const SectionRows = ({ sectionKey, part, query, api, links }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [find, setFind] = useState('');
@@ -45,9 +45,9 @@ const SectionRows = ({ sectionKey, part, query }) => {
   useEffect(() => {
     let live = true;
     setData(null); setError('');
-    auditApi.section(sectionKey, { ...query, part }).then(d => live && setData(d)).catch(e => live && setError(errText(e, 'These entries could not be loaded')));
+    api.section(sectionKey, { ...query, part }).then(d => live && setData(d)).catch(e => live && setError(errText(e, 'These entries could not be loaded')));
     return () => { live = false; };
-  }, [sectionKey, part, query]);
+  }, [sectionKey, part, query, api]);
   const columns = useMemo(() => {
     if (!data) return [];
     return part === 'out' && !data.columns.some(c => c[0] === 'reason') ? [...data.columns, ['reason', 'Why left out', 'text']] : data.columns;
@@ -69,7 +69,7 @@ const SectionRows = ({ sectionKey, part, query }) => {
         </label>
         <p className="text-xs text-slate-500" data-testid={`audit-rows-count-${sectionKey}`}>{Math.min(shown, rows.length)} of {rows.length} entries</p>
       </div>
-      <div className="overflow-x-auto"><RowsTable columns={columns} rows={rows.slice(0, shown)} sectionKey={sectionKey} part={part} /></div>
+      <div className="overflow-x-auto"><RowsTable columns={columns} rows={rows.slice(0, shown)} sectionKey={sectionKey} part={part} links={links} /></div>
       {rows.length > shown && (
         <div className="border-t border-slate-100 px-4 py-3 text-center">
           <button type="button" onClick={() => setShown(n => n + PAGE * 4)} data-testid={`audit-more-${sectionKey}`}
@@ -80,7 +80,8 @@ const SectionRows = ({ sectionKey, part, query }) => {
   );
 };
 
-export const AuditSection = ({ section, part, query }) => {
+// `api` is where the rows come from (the app, or a CA's secret link); `links` opens an entry in the app.
+export const AuditSection = ({ section, part, query, api = auditApi, links = true }) => {
   const [open, setOpen] = useState(false);
   const tally = section[part] || { count: 0, total: 0, by_kind: [] };
   const extras = Object.keys(EXTRA_LABELS).filter(k => tally[k] !== undefined);
@@ -107,7 +108,7 @@ export const AuditSection = ({ section, part, query }) => {
           {tally.by_kind.length > 1 && tally.by_kind.slice(0, 6).map(k => <span key={k.kind} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">{k.kind} · {k.count} · {rupees(k.total)}</span>)}
         </div>
       )}
-      {open && !empty && <SectionRows sectionKey={section.key} part={part} query={query} />}
+      {open && !empty && <SectionRows sectionKey={section.key} part={part} query={query} api={api} links={links} />}
     </section>
   );
 };

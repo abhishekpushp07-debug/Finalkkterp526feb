@@ -63,6 +63,7 @@ const BillDetailPage = () => {
           <Button variant="ghost" onClick={() => navigate('/bills')} data-testid="back-btn"><ArrowLeft className="w-5 h-5" /></Button>
           <div>
             <h1 className="text-2xl font-bold text-slate-800 break-all" data-testid="bill-no">{bill.bill_no}</h1>
+            {bill.supplier_invoice_no && <p className="text-sm text-slate-600 break-all" data-testid="bill-supplier-invoice-no">Supplier invoice no: <b className="text-slate-800">{bill.supplier_invoice_no}</b></p>}
             <div className="flex items-center gap-3 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeInfo.style}`}>{typeInfo.label}</span>
               <span className={bill.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>{bill.checked_status}</span>

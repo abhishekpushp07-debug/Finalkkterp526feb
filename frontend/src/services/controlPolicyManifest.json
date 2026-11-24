@@ -15543,5 +15543,390 @@
     "owner": "AuditSection",
     "line": 90,
     "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/ca/CaDesk.jsx:TopBar:button:614634d51590": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "TopBar",
+    "line": 25,
+    "code": "onClick={onExit}"
+  },
+  "components/ca/CaDesk.jsx:CaDesk:button:b38a2d7d2f0e": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "CaDesk",
+    "line": 58,
+    "code": "onClick={() => setRange([lens.date_from, lens.date_to])}"
+  },
+  "components/ca/CaDesk.jsx:CaDesk:button:7e0335a63f30": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "CaDesk",
+    "line": 60,
+    "code": "onClick={() => setRange([q.from, q.to])}"
+  },
+  "components/ca/CaDesk.jsx:CaDesk:input:c540cd2c05dd": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "CaDesk",
+    "line": 65,
+    "code": "onChange={e => setRange([e.target.value, to])}"
+  },
+  "components/ca/CaDesk.jsx:CaDesk:input:77eaf7a096f7": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "CaDesk",
+    "line": 67,
+    "code": "onChange={e => setRange([from, e.target.value])}"
+  },
+  "components/ca/CaDesk.jsx:CaDesk:MultiSelectDropdown:d0f9035b12bc": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "CaDesk",
+    "line": 70,
+    "code": "onChange={setSiteIds}"
+  },
+  "components/ca/CaDesk.jsx:CaDesk:button:91287f627781": {
+    "action": "local",
+    "file": "components/ca/CaDesk.jsx",
+    "owner": "CaDesk",
+    "line": 79,
+    "code": "onClick={() => setView(key)}"
+  },
+  "components/ca/MasterBook.jsx:BookHead:FileButton:8a1105d95a8f": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/MasterBook.jsx",
+    "owner": "BookHead",
+    "line": 38,
+    "code": "onClick={() => onFile('pdf')}"
+  },
+  "components/ca/MasterBook.jsx:BookHead:FileButton:eae660bdb50d": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/MasterBook.jsx",
+    "owner": "BookHead",
+    "line": 39,
+    "code": "onClick={() => onFile('excel')}"
+  },
+  "components/ca/MasterBook.jsx:SideNav:button:2201b60ad24f": {
+    "action": "local",
+    "file": "components/ca/MasterBook.jsx",
+    "owner": "SideNav",
+    "line": 56,
+    "code": "onClick={() => onGo(item.key)}"
+  },
+  "components/ca/MasterBook.jsx:ChipNav:button:2201b60ad24f": {
+    "action": "local",
+    "file": "components/ca/MasterBook.jsx",
+    "owner": "ChipNav",
+    "line": 69,
+    "code": "onClick={() => onGo(item.key)}"
+  },
+  "components/ca/MasterBook.jsx:MasterBook:button:1bee75205a0d": {
+    "action": "local",
+    "file": "components/ca/MasterBook.jsx",
+    "owner": "MasterBook",
+    "line": 120,
+    "code": "onClick={() => go(list[at - 1].key)}"
+  },
+  "components/ca/MasterBook.jsx:MasterBook:button:de2a7421982b": {
+    "action": "local",
+    "file": "components/ca/MasterBook.jsx",
+    "owner": "MasterBook",
+    "line": 122,
+    "code": "onClick={() => go(list[at + 1].key)}"
+  },
+  "components/ca/ShareForms.jsx:ScopeFields:input:2c76978b3e4b": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "ScopeFields",
+    "line": 31,
+    "code": "onChange={e => onChange({ ...value, date_from: e.target.value })}"
+  },
+  "components/ca/ShareForms.jsx:ScopeFields:input:269def576311": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "ScopeFields",
+    "line": 32,
+    "code": "onChange={e => onChange({ ...value, date_to: e.target.value })}"
+  },
+  "components/ca/ShareForms.jsx:ScopeFields:MultiSelectDropdown:3586a62989ad": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "ScopeFields",
+    "line": 34,
+    "code": "onChange={ids => onChange({ ...value, site_ids: ids })}"
+  },
+  "components/ca/ShareForms.jsx:ScopeFields:input:be7c0e2ea1bf": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "ScopeFields",
+    "line": 37,
+    "code": "onChange={e => onChange({ ...value, download: e.target.checked })}"
+  },
+  "components/ca/ShareForms.jsx:TaxCard:form:6182c841696a": {
+    "action": "explicit",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "TaxCard",
+    "line": 56,
+    "code": "onSubmit={save}"
+  },
+  "components/ca/ShareForms.jsx:TaxCard:input:45306d9a781d": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "TaxCard",
+    "line": 59,
+    "code": "onChange={set('gstin')}"
+  },
+  "components/ca/ShareForms.jsx:TaxCard:input:5aa9bf115031": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "TaxCard",
+    "line": 60,
+    "code": "onChange={set('pan')}"
+  },
+  "components/ca/ShareForms.jsx:TaxCard:input:44cf630b93dd": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "TaxCard",
+    "line": 61,
+    "code": "onChange={set('legal_name')}"
+  },
+  "components/ca/ShareForms.jsx:TaxCard:button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "TaxCard",
+    "line": 64,
+    "code": "SUBMIT"
+  },
+  "components/ca/ShareForms.jsx:FreshSecret:button:c2a5eaaaf1a6": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "FreshSecret",
+    "line": 84,
+    "code": "onClick={() => copy(link, 'Link copied')}"
+  },
+  "components/ca/ShareForms.jsx:FreshSecret:button:3db8f5e58cdd": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "FreshSecret",
+    "line": 88,
+    "code": "onClick={() => copy(fresh.code, 'Access code copied')}"
+  },
+  "components/ca/ShareForms.jsx:FreshSecret:button:61f84f300045": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "FreshSecret",
+    "line": 93,
+    "code": "onClick={onDone}"
+  },
+  "components/ca/ShareForms.jsx:NewLinkForm:form:8b7df9cd4cbc": {
+    "action": "explicit",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLinkForm",
+    "line": 109,
+    "code": "onSubmit={submit}"
+  },
+  "components/ca/ShareForms.jsx:NewLinkForm:input:bfde874ac19f": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLinkForm",
+    "line": 111,
+    "code": "onChange={e => setForm({ ...form, label: e.target.value })}"
+  },
+  "components/ca/ShareForms.jsx:NewLinkForm:input:4f020357bf51": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLinkForm",
+    "line": 112,
+    "code": "onChange={e => setForm({ ...form, expires_on: e.target.value })}"
+  },
+  "components/ca/ShareForms.jsx:NewLinkForm:ScopeFields:266f16f5aa49": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLinkForm",
+    "line": 114,
+    "code": "onChange={setForm}"
+  },
+  "components/ca/ShareForms.jsx:NewLinkForm:button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLinkForm",
+    "line": 115,
+    "code": "SUBMIT"
+  },
+  "components/ca/ShareForms.jsx:NewLoginForm:form:8b7df9cd4cbc": {
+    "action": "explicit",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLoginForm",
+    "line": 130,
+    "code": "onSubmit={submit}"
+  },
+  "components/ca/ShareForms.jsx:NewLoginForm:input:5933e2b74493": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLoginForm",
+    "line": 132,
+    "code": "onChange={e => setForm({ ...form, name: e.target.value })}"
+  },
+  "components/ca/ShareForms.jsx:NewLoginForm:input:59d55e05cc8a": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLoginForm",
+    "line": 133,
+    "code": "onChange={e => setForm({ ...form, phone: e.target.value.replace(/\\D/g, '').slice(0, 10) })}"
+  },
+  "components/ca/ShareForms.jsx:NewLoginForm:ScopeFields:266f16f5aa49": {
+    "action": "local",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLoginForm",
+    "line": 135,
+    "code": "onChange={setForm}"
+  },
+  "components/ca/ShareForms.jsx:NewLoginForm:button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/ca/ShareForms.jsx",
+    "owner": "NewLoginForm",
+    "line": 136,
+    "code": "SUBMIT"
+  },
+  "components/ca/SharePanel.jsx:LinkRow:button:ffcb019c729b": {
+    "action": "explicit",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LinkRow",
+    "line": 26,
+    "code": "onClick={() => onSwitch(row, row.state !== 'on')}"
+  },
+  "components/ca/SharePanel.jsx:LinkRow:button:0985efd42f35": {
+    "action": "explicit",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LinkRow",
+    "line": 27,
+    "code": "onClick={() => onRenew(row)}"
+  },
+  "components/ca/SharePanel.jsx:LoginRow:button:1160e6735267": {
+    "action": "explicit",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LoginRow",
+    "line": 44,
+    "code": "onClick={() => setEdit(edit ? null : scope)}"
+  },
+  "components/ca/SharePanel.jsx:LoginRow:button:b77c2be20a57": {
+    "action": "explicit",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LoginRow",
+    "line": 45,
+    "code": "onClick={() => save({ ...scope, active: row.state !== 'on' })}"
+  },
+  "components/ca/SharePanel.jsx:LoginRow:ScopeFields:8073d6627486": {
+    "action": "local",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LoginRow",
+    "line": 50,
+    "code": "onChange={setEdit}"
+  },
+  "components/ca/SharePanel.jsx:LoginRow:button:79f89be7ba06": {
+    "action": "explicit",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LoginRow",
+    "line": 51,
+    "code": "onClick={() => save({ ...edit, active: row.state === 'on' })}"
+  },
+  "components/ca/TallyPanel.jsx:Ledgers:input:04d916d19dc9": {
+    "action": "local",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "Ledgers",
+    "line": 48,
+    "code": "onChange={e => { setFind(e.target.value); setShown(STEP); }}"
+  },
+  "components/ca/TallyPanel.jsx:Ledgers:input:0e1521fd07ba": {
+    "action": "local",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "Ledgers",
+    "line": 62,
+    "code": "onChange={e => onName(l, { name: e.target.value })}"
+  },
+  "components/ca/TallyPanel.jsx:Ledgers:select:565a0434912f": {
+    "action": "local",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "Ledgers",
+    "line": 67,
+    "code": "onChange={e => onName(l, { group: e.target.value })}"
+  },
+  "components/ca/TallyPanel.jsx:Ledgers:button:1f256c38b584": {
+    "action": "local",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "Ledgers",
+    "line": 79,
+    "code": "onClick={() => setShown(n => n + STEP * 3)}"
+  },
+  "components/ca/TallyPanel.jsx:Skipped:button:1f256c38b584": {
+    "action": "local",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "Skipped",
+    "line": 112,
+    "code": "onClick={() => setShown(n => n + STEP * 3)}"
+  },
+  "components/ca/TallyPanel.jsx:TallyPanel:button:29a353e715cc": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "TallyPanel",
+    "line": 165,
+    "code": "onClick={takeFile}"
+  },
+  "components/ca/TallyPanel.jsx:TallyPanel:button:aad6208f5fab": {
+    "permission": "finance.audit_book.export",
+    "file": "components/ca/TallyPanel.jsx",
+    "owner": "TallyPanel",
+    "line": 201,
+    "code": "onClick={saveNames}"
+  },
+  "pages/CaPortalPage.js:CodeForm:form:8b7df9cd4cbc": {
+    "action": "explicit",
+    "file": "pages/CaPortalPage.js",
+    "owner": "CodeForm",
+    "line": 17,
+    "code": "onSubmit={submit}"
+  },
+  "pages/CaPortalPage.js:CodeForm:input:7d1bf133a27f": {
+    "action": "local",
+    "file": "pages/CaPortalPage.js",
+    "owner": "CodeForm",
+    "line": 23,
+    "code": "onChange={e => setCode(e.target.value.replace(/\\D/g, '').slice(0, 6))}"
+  },
+  "pages/CaPortalPage.js:CodeForm:button:bbf00c748144": {
+    "action": "submit",
+    "file": "pages/CaPortalPage.js",
+    "owner": "CodeForm",
+    "line": 27,
+    "code": "SUBMIT"
+  },
+  "pages/CaOnlyPage.js:CaOnlyPage:button:969fd9a5c32b": {
+    "action": "local",
+    "file": "pages/CaOnlyPage.js",
+    "owner": "CaOnlyPage",
+    "line": 22,
+    "code": "onClick={logout}"
+  },
+  "pages/AuditBookPage.js:AuditBookPage:button:37b6d01b5d69": {
+    "action": "local",
+    "file": "pages/AuditBookPage.js",
+    "owner": "AuditBookPage",
+    "line": 66,
+    "code": "onClick={() => setParams(key === 'entries' ? {} : { view: key }, { replace: true })}"
+  },
+  "pages/BillFormPage.js:BillFormPage:Input:d6ef9e978681": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 388,
+    "code": "onChange={(e) => { const text = e.target.value; setFormData(prev => ({ ...prev, supplier_invoice_no: text })); }}"
+  },
+  "components/ca/SharePanel.jsx:LoginRow:button:a28c7f552991": {
+    "action": "explicit",
+    "file": "components/ca/SharePanel.jsx",
+    "owner": "LoginRow",
+    "line": 46,
+    "code": "onClick={() => onResetPin(row)}"
   }
 }

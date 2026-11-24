@@ -59,7 +59,7 @@ async def section_layout(user=Depends(admin)):
 async def who_has_what(user=Depends(admin)):
     """Kiske paas kya hai: every approved employee x every section, from the access that is really in force."""
     from access_control.sections import ticks, COLUMNS
-    people = await db.users.find({"company_id": user["company_id"], "status": "approved"}, {"_id": 0, "password_hash": 0}).sort("name", 1).to_list(2000)
+    people = await db.users.find({"company_id": user["company_id"], "status": "approved", "ca_only": {"$ne": True}}, {"_id": 0, "password_hash": 0}).sort("name", 1).to_list(2000)
     sites = {s["id"]: s["name"] for s in await db.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)}
     rows = []
     for person in people:
@@ -75,7 +75,7 @@ async def who_has_what(user=Depends(admin)):
 
 @router.get("/users", response_model=DataResponse)
 async def users(search: str = Query("", max_length=100), after: Optional[str] = None, limit: int = Query(25, ge=1, le=100), user=Depends(admin)):
-    q = {"company_id": user["company_id"]}
+    q = {"company_id": user["company_id"], "ca_only": {"$ne": True}}   # a CA's sign-in is managed only from Audit (CA) > Share with CA
     if search: q["name"] = {"$regex": re.escape(search), "$options": "i"}
     if after: q["id"] = {"$gt": after}
     rows = await db.users.find(q, {"_id": 0, "id": 1, "name": 1, "phone": 1, "status": 1, "is_owner": 1, "access_revision": 1}).sort("id", 1).limit(limit + 1).to_list(limit + 1)

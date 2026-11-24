@@ -348,7 +348,7 @@ async def build_daily(company_id, day: date):
     """One day's report of every employee: time, minutes per main section, entry counts, checking mistakes, inactive spells and breaks, red line."""
     today = datetime.now(IST).date()
     people, designation_rows, (started, times, screens, checks), waiting, pending = await asyncio.gather(
-        raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
+        raw_db.users.find({"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}, "ca_only": {"$ne": True}},
                           {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1}).sort("name", 1).to_list(5000),
         raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000),
         tracked_rows(company_id, day, day), open_mistakes(company_id), open_pending(company_id))
@@ -427,7 +427,7 @@ async def tracking_summary(date_from: str, date_to: str, user_id: Optional[str] 
     lean = (end - start).days > DETAIL_RANGE_DAYS
     people, designation_rows, (started, times, screens, checks) = await asyncio.gather(
         raw_db.users.find(
-            {"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}, **({"id": user_id} if user_id else {})},
+            {"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}, "ca_only": {"$ne": True}, **({"id": user_id} if user_id else {})},
             {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1},
         ).sort("name", 1).to_list(5000),
         raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000),

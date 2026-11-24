@@ -6,7 +6,7 @@ from collections import Counter
 
 import xlsxwriter
 
-NUMBER = {"money": "#,##0.00", "qty": "#,##0.###", "count": "#,##0", "pct": '0.0" %"', "num": "#,##0.##"}
+NUMBER = {"money": "#,##0.00", "rupee": "#,##0.00", "qty": "#,##0.###", "count": "#,##0", "pct": '0.0" %"', "num": "#,##0.##"}
 BAD = re.compile(r"[\[\]:*?/\\]")
 TAIL = re.compile(r"\s*[·(].*$")
 

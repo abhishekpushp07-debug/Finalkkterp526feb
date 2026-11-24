@@ -115,6 +115,9 @@ def fmt(value, kind="text", unit="auto", compact=False):
         return "—"
     if kind == "money":
         return money_text(value, unit, compact)
+    if kind == "rupee":   # money to the paisa, for the CA Master Book
+        digits = half_up(value, 2)
+        return f"{minus(value, digits)}{grouped(digits // 100)}.{digits % 100:02d}"
     if kind == "qty":
         digits = half_up(value, 3)
         part = f"{digits % 1000:03d}".rstrip("0")
