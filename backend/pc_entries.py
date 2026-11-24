@@ -1,6 +1,7 @@
 """PC (govt officers): site-wise entries, the Govt Officers list, check, reverse and 4 reports.
 
-Owner rules 2026-11-23: PC is its own kharcha tab on every site card; it never touches a wallet or bank balance;
+Owner rules 2026-11-23: PC is its own kharcha tab on every site card; it never touches a bank balance;
+owner rule 2026-11-25: every new PC is paid from the Factory Cash Wallet (pc_cash), older entries stay records only;
 names / remarks / entries are seen only by the owner and people given a PC right — everyone else sees only the total.
 A mistake is corrected by Edit (reason, back to unchecked) or Reverse (minus entry); nothing is deleted."""
 import re
@@ -13,6 +14,7 @@ from fastapi import HTTPException
 
 from deps import db, get_next_number, create_audit_log
 from supplier_settlement import money
+import pc_cash
 
 ACTIONS = ("view", "create", "edit", "approve", "export")
 EDITABLE = ("site_id", "officer_id", "pc_date", "amount", "given_by", "is_cash", "remarks")
@@ -133,9 +135,12 @@ async def create_entry(user, body):
     cid = user["company_id"]
     fields = await entry_fields(user, body)
     now = stamp()
-    doc = {"id": str(uuid4()), "company_id": cid, "pc_no": await get_next_number(cid, "pc", "PC"), **fields, "checked_status": "unchecked",
+    doc = {"id": str(uuid4()), "company_id": cid, **fields, "is_cash": True, "factory_cash": True, "checked_status": "unchecked",
            "created_by": user["id"], "created_by_name": user.get("name", ""), "created_at": now, "updated_at": now}
+    await pc_cash.guard(user, doc)   # before a PC number is taken
+    doc["pc_no"] = await get_next_number(cid, "pc", "PC")
     await db.pc_entries.insert_one(dict(doc))
+    doc.update(await pc_cash.settle(user, doc["id"]))
     await create_audit_log(cid, "pc_entry", doc["id"], "create", user["id"], user.get("name", ""), after_data=doc)
     return doc
 
@@ -161,9 +166,12 @@ async def edit_entry(user, entry_id, body):
     if len(reason) < 3:
         raise HTTPException(400, "Badalne ki wajah likhiye")
     fields = await entry_fields(user, body)
+    if before.get("factory_cash"):
+        fields["is_cash"] = True
     changed = {k: {"from": before.get(k), "to": fields[k]} for k in EDITABLE if before.get(k) != fields[k]}
     if not changed:
         raise HTTPException(409, "Kuch badla nahi hai")
+    await pc_cash.guard(user, {**before, **fields, "checked_status": "unchecked"})
     now = stamp()
     edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": reason, "changes": changed,
             "was_status": before.get("checked_status") or "unchecked"}
@@ -171,6 +179,7 @@ async def edit_entry(user, entry_id, body):
         "$set": {**fields, "checked_status": "unchecked", "updated_at": now, "updated_by": user["id"], "updated_by_name": user.get("name", ""),
                  "edit_reason": reason},
         "$unset": UNCHECK, "$push": {"edits": edit}})
+    await pc_cash.settle(user, entry_id)
     after = await load_entry(user, entry_id)
     await create_audit_log(user["company_id"], "pc_entry", entry_id, "update", user["id"], user.get("name", ""), before_data=before, after_data=after)
     return after
@@ -196,13 +205,16 @@ async def reverse_entry(user, entry_id, body):
                 **{k: source.get(k) for k in ("site_id", "site_name", "officer_id", "officer_name", "given_by", "is_cash")},
                 "pc_date": when, "amount": -money(source["amount"]), "remarks": f"Reverse of {source['pc_no']}: {reason}", "reverses_pc_id": source["id"],
                 "reverses_pc_no": source["pc_no"], "checked_status": "unchecked", "created_by": user["id"], "created_by_name": user.get("name", ""),
-                "created_at": now, "updated_at": now}
+                "created_at": now, "updated_at": now,
+                **({"factory_cash": True, "cash_wallet_id": source.get("cash_wallet_id")} if source.get("factory_cash") else {})}
+    await pc_cash.guard(user, reversal)
     claimed = await db.pc_entries.update_one({"company_id": cid, "id": source["id"], "reversal_id": {"$in": [None, ""]}},
                                              {"$set": {"reversal_id": reversal["id"], "reversal_no": reversal["pc_no"], "reversal_date": when,
                                                        "reversal_reason": reason, "updated_at": now}})
     if not claimed.modified_count:
         raise HTTPException(409, "Yeh PC entry pehle hi reverse ho chuki hai")
     await db.pc_entries.insert_one(dict(reversal))
+    reversal.update(await pc_cash.settle(user, reversal["id"]))
     await create_audit_log(cid, "pc_entry", source["id"], "reverse", user["id"], user.get("name", ""), before_data=source,
                            after_data={"reversal_id": reversal["id"], "reversal_no": reversal["pc_no"], "date": when, "reason": reason})
     return reversal
@@ -220,20 +232,23 @@ async def check_entry(user, entry_id, body):
     now = stamp()
     fields = {"checked_status": "flagged", "flagged_by": user["id"], "flagged_at": now, "flag_reason": comment} if body.status == "flagged" else \
         {"checked_status": body.status, "checked_by": user["id"], "checked_by_name": user.get("name", ""), "checked_at": now, "checker_comment": comment}
+    await pc_cash.guard(user, {**entry, **fields})
     await db.pc_entries.update_one({"company_id": user["company_id"], "id": entry_id}, {"$set": fields})
-    await after_check(user["company_id"], entry, body.status)
+    await after_check(user["company_id"], entry, body.status, user)
     await db.verification_audit.insert_one({"id": str(uuid4()), "request_id": str(uuid4()), "company_id": user["company_id"], "operator_id": user["id"],
         "operator_name": user.get("name", ""), "module": "pc_entries", "entity_id": entry_id,
         "action": "flag" if body.status == "flagged" else body.status, "result": "success", "comment": comment, "created_at": now})
     return {**entry, **fields}
 
 
-async def after_check(company_id, entry, status):
-    """A rejected reversal never happened: its original entry becomes a live entry again."""
+async def after_check(company_id, entry, status, user=None):
+    """A rejected reversal never happened: its original entry becomes a live entry again. The Factory wallet follows the new status."""
     if status == "rejected" and entry.get("reverses_pc_id"):
         await db.pc_entries.update_one({"company_id": company_id, "id": entry["reverses_pc_id"], "reversal_id": entry["id"]},
                                        {"$unset": {"reversal_id": "", "reversal_no": "", "reversal_date": "", "reversal_reason": ""},
                                         "$set": {"updated_at": stamp()}})
+    if user:
+        await pc_cash.settle(user, entry["id"])
 
 
 def counted(doc):
@@ -345,3 +360,4 @@ async def ensure_indexes():
     await db.pc_entries.create_index([("company_id", 1), ("checked_status", 1), ("created_at", -1)], name="pc_checking")
     await db.pc_officers.create_index([("company_id", 1), ("name_key", 1), ("department_key", 1)], unique=True, name="pc_officer_name")
     await db.pc_officers.create_index([("company_id", 1), ("id", 1)], unique=True, name="pc_officer_id")
+    await pc_cash.ensure_indexes()

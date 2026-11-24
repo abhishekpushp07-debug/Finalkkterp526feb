@@ -32,6 +32,7 @@ const ALIASES = {
   '/pc/new': 'pc nayi entry bharo govt officer',
   '/pc/officers': 'pc govt officers list naam adhikari',
   '/pc/reports': 'pc report register site officer summary',
+  '/audit-book': 'audit ca chartered accountant gst tds government sarkar tax bank book',
   '/category-kharch-report': 'kharch category report daily kharch wallet spend diesel food',
   '/inventory': 'stock maal inventory godown',
   '/roznamcha/wallets': 'wallet cash rokad spend kharch',

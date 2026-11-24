@@ -367,6 +367,8 @@ from routers.user_pin import router as user_pin_router
 app.include_router(user_pin_router)
 from routers.pc import router as pc_router
 app.include_router(pc_router)
+from routers.audit_book import router as audit_book_router
+app.include_router(audit_book_router)
 
 from routers.roznamcha_reports import router as roznamcha_reports_router
 app.include_router(roznamcha_reports_router)

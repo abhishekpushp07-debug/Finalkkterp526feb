@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Save, UserPlus } from 'lucide-react';
+import { Loader2, Save, UserPlus, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSite, siteLabel } from '../../context/SiteContext';
 import { Button } from '../ui/button';
@@ -18,8 +18,9 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const fromEntry = e => ({ site_id: e?.site_id || '', officer_id: e?.officer_id || '', pc_date: e?.pc_date || today(), amount: e?.amount ? String(e.amount) : '',
   given_by: e?.given_by || '', is_cash: e ? Boolean(e.is_cash) : true, remarks: e?.remarks || '', reason: '' });
 
-// PC form: Site → Person → Date → Amount → Given by → Cash → Remarks. Koi wallet ya bank nahi kat'ta.
+// PC form: Site → Person → Date → Amount → Given by → Paid from → Remarks. Har nayi PC Factory Cash Wallet se kat'ti hai; purani entry sirf record hai.
 export const PcEntryForm = ({ entry }) => {
+  const fromWallet = !entry || Boolean(entry.factory_cash);
   const navigate = useNavigate();
   const { sites } = useSite();
   const [form, setForm] = useState(() => fromEntry(entry));
@@ -79,11 +80,18 @@ export const PcEntryForm = ({ entry }) => {
                 className="h-11 !pl-8 text-lg font-bold tabular-nums" data-testid="pc-amount" /></div></div>
           <div className="space-y-1.5"><Label>Given by</Label>
             <Input value={form.given_by} maxLength={120} onChange={e => set('given_by', e.target.value)} placeholder="Kisne diya (naam likhiye)" className="h-11" data-testid="pc-given-by" /></div>
-          <div className="space-y-1.5"><Label>Cash</Label>
-            <div className="flex h-11 items-center justify-between rounded-lg border border-slate-300 bg-white px-3">
-              <span className={`text-sm font-bold ${form.is_cash ? 'text-emerald-700' : 'text-slate-600'}`} data-testid="pc-cash-label">{cashText(form.is_cash)}</span>
-              <Switch checked={form.is_cash} onCheckedChange={v => set('is_cash', v)} data-testid="pc-cash-switch" aria-label="Cash" />
-            </div></div>
+          {fromWallet ? (
+            <div className="space-y-1.5"><Label>Paid from</Label>
+              <div className="flex h-11 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-sm font-bold text-emerald-800" data-testid="pc-paid-from">
+                <Wallet className="h-4 w-4" />Factory Cash Wallet
+              </div></div>
+          ) : (
+            <div className="space-y-1.5"><Label>Cash</Label>
+              <div className="flex h-11 items-center justify-between rounded-lg border border-slate-300 bg-white px-3">
+                <span className={`text-sm font-bold ${form.is_cash ? 'text-emerald-700' : 'text-slate-600'}`} data-testid="pc-cash-label">{cashText(form.is_cash)}</span>
+                <Switch checked={form.is_cash} onCheckedChange={v => set('is_cash', v)} data-testid="pc-cash-switch" aria-label="Cash" />
+              </div></div>
+          )}
           <div className="space-y-1.5 md:col-span-2"><Label>Remarks</Label>
             <Textarea rows={3} maxLength={500} value={form.remarks} onChange={e => set('remarks', e.target.value)} placeholder="Kis kaam ke liye..." data-testid="pc-remarks" /></div>
           {entry && <div className="space-y-1.5 md:col-span-2"><Label>Badalne ki wajah *</Label>
@@ -91,7 +99,8 @@ export const PcEntryForm = ({ entry }) => {
             <p className="text-xs text-slate-500">Badalne ke baad entry wapas Unchecked ho jayegi aur dobara check hogi.</p></div>}
         </div>
         <p className="mt-5 rounded-lg bg-stone-100 px-3 py-2 text-xs text-stone-600" data-testid="pc-form-note">
-          PC entry kisi wallet ya bank ka balance nahi ghatati. Save hote hi yeh site ke PC tab me gin li jati hai aur Checking me jati hai.
+          {fromWallet ? 'Yeh PC Factory Cash Wallet se kat\'ti hai. Wallet me paisa kam ho to entry save nahi hogi.' : 'Yeh purani PC entry sirf record hai; kisi wallet ya bank ka balance nahi ghatati.'}
+          {' '}Save hote hi yeh site ke PC tab me gin li jati hai aur Checking me jati hai.
         </p>
       </div>
       <div data-testid="pc-photos">

@@ -17,7 +17,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -292,6 +292,8 @@ const Layout = () => {
     { path: '/pc/reports', label: 'PC Reports', icon: BarChart3, permission: null },
   ];
 
+  const auditItems = [{ path: '/audit-book', label: 'Audit (CA)', icon: BookCheck, permission: null }];
+
   const insightItems = [
     { path: '/insights/material-rates', label: 'Material Rates', icon: BadgeIndianRupee, permission: null },
     { path: '/insights/low-stock', label: 'Low Stock Alert', icon: AlertTriangle, permission: null },
@@ -321,7 +323,7 @@ const Layout = () => {
   const visible = items => items.filter(item => canVisitPage(user, item.path));
   const navGroups = [
     { title: 'Menu', items: filteredMenuItems }, { title: 'Insight', items: visible(insightItems) },
-    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'PC', items: visible(pcItems) }, { title: 'P2', items: visible(p2Items) },
+    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'PC', items: visible(pcItems) }, { title: 'Audit', items: visible(auditItems) }, { title: 'P2', items: visible(p2Items) },
     { title: 'FD & BG', items: visible(fdBgItems) }, { title: 'Settings', items: filteredSettingsItems },
     { title: 'Work Programme', items: visible(wpNavItems) },
   ];
@@ -533,6 +535,20 @@ const Layout = () => {
                 </span>
               </div>}
               {visible(pcItems).map((item) => (
+                <NavItem
+                  key={item.path}
+                  item={item}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+
+              {/* Audit (CA): only for the owner and people given the Audit right */}
+              {visible(auditItems).length > 0 && <div className="sidebar-heading pt-6 pb-2" data-testid="nav-section-audit">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
+                  Audit
+                </span>
+              </div>}
+              {visible(auditItems).map((item) => (
                 <NavItem
                   key={item.path}
                   item={item}

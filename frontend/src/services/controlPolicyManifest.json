@@ -15501,5 +15501,47 @@
     "owner": "FoldRow",
     "line": 224,
     "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "pages/AuditBookPage.js:AuditBookPage:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "pages/AuditBookPage.js",
+    "owner": "AuditBookPage",
+    "line": 54,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "pages/AuditBookPage.js:AuditBookPage:MultiSelectDropdown:d0f9035b12bc": {
+    "action": "local",
+    "file": "pages/AuditBookPage.js",
+    "owner": "AuditBookPage",
+    "line": 57,
+    "code": "onChange={setSiteIds}"
+  },
+  "pages/AuditBookPage.js:AuditBookPage:button:afd0b4cf27e2": {
+    "action": "local",
+    "file": "pages/AuditBookPage.js",
+    "owner": "AuditBookPage",
+    "line": 62,
+    "code": "onClick={() => setPart(key)}"
+  },
+  "components/audit/AuditSection.jsx:SectionRows:input:4c2c6855f314": {
+    "action": "local",
+    "file": "components/audit/AuditSection.jsx",
+    "owner": "SectionRows",
+    "line": 67,
+    "code": "onChange={e => { setFind(e.target.value); setShown(PAGE); }}"
+  },
+  "components/audit/AuditSection.jsx:SectionRows:button:d6eaff7c7a33": {
+    "action": "local",
+    "file": "components/audit/AuditSection.jsx",
+    "owner": "SectionRows",
+    "line": 75,
+    "code": "onClick={() => setShown(n => n + PAGE * 4)}"
+  },
+  "components/audit/AuditSection.jsx:AuditSection:button:788771695aa8": {
+    "action": "local",
+    "file": "components/audit/AuditSection.jsx",
+    "owner": "AuditSection",
+    "line": 90,
+    "code": "onClick={() => setOpen(o => !o)}"
   }
 }

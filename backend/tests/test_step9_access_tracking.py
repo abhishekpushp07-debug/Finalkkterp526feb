@@ -170,7 +170,7 @@ class TestJ3SectionsAndRoles:
         names = [s["section"] for s in sections]
         expected = ["Dashboard","Challans","Bills","Payments","Receipts & Income",
                     "Expenses & Daily Kharch","Stock & Transfers","Salary & Advances",
-                    "Loans","FD & BG","P2","PC (Govt Officers)","Checking","Reports & Insights",
+                    "Loans","FD & BG","P2","PC (Govt Officers)","Audit (CA)","Checking","Reports & Insights",
                     "Work Programme","Budget","Masters","Company Drive","Settings & Access"]
         assert names == expected, names
         STATE["sections"] = {s["section"]: s for s in sections}

@@ -142,6 +142,7 @@ const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
 const PcFormPage             = lazyRetry(() => import('./pages/PcFormPage'));
 const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'));
 const PcReportsPage          = lazyRetry(() => import('./pages/PcReportsPage'));
+const AuditBookPage          = lazyRetry(() => import('./pages/AuditBookPage'));
 const CategoryKharchReportPage = lazyRetry(() => import('./pages/CategoryKharchReportPage'));
 
 // ── CEO Control Center pages ─────────────────────────────────────────────
@@ -418,6 +419,8 @@ function AppRoutes() {
         <Route path="pc/officers" element={<PcOfficersPage />} />
         <Route path="pc/reports" element={<PcReportsPage />} />
         <Route path="pc/:id/edit" element={<PcFormPage />} />
+        {/* Audit (CA): gated by finance.audit_book.* in pagePolicies */}
+        <Route path="audit-book" element={<AuditBookPage />} />
         <Route path="category-kharch-report" element={<CategoryKharchReportPage />} />
         
         {/* Inventory */}

@@ -24,9 +24,9 @@ const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const TYPE_LABELS = { CASH_PAYMENT: 'Cash payment', CASH_PAYMENT_REVERSAL: 'Cash payment cancelled', WALLET_TRANSFER: 'Transfer out',
-  P2_COLLECTION: 'P2 cash collection', EXPENSE_REVERSAL: 'Expense reversed' };
+  P2_COLLECTION: 'P2 cash collection', EXPENSE_REVERSAL: 'Expense reversed', PC_PAYMENT: 'PC', PC_PAYMENT_REVERSAL: 'PC reversed' };
 const TYPE_STYLES = { EXPENSE: 'bg-red-100 text-red-700', ADJUSTMENT: 'bg-amber-100 text-amber-700', CASH_PAYMENT: 'bg-orange-100 text-orange-800',
-  CASH_PAYMENT_REVERSAL: 'bg-teal-100 text-teal-800' };
+  CASH_PAYMENT_REVERSAL: 'bg-teal-100 text-teal-800', PC_PAYMENT: 'bg-stone-200 text-stone-800', PC_PAYMENT_REVERSAL: 'bg-teal-100 text-teal-800' };
 const typeLabel = t => TYPE_LABELS[t] || (t || '').replace(/_/g, ' ').toLowerCase().replace(/^\w/, c => c.toUpperCase());
 const sourceLink = e => e.source_payment_id ? `/payments/${e.source_payment_id}` : e.source_expense_id ? `/expenses/${e.source_expense_id}` : null;
 

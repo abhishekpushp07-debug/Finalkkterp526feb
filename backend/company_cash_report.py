@@ -121,6 +121,8 @@ async def classify_wallet(entries, names, payable):
             out.append(flow(base, group, purpose, "out", -signed, cost_family(p, payable)))
         elif e.get("source_module") == "expenses" or e.get("source_expense_id"):
             out.append(flow(base, "operating", "Expenses (daily kharch)", "out", -signed, "daily_kharch"))
+        elif kind.startswith("PC_PAYMENT"):
+            out.append(flow(base, "operating", "PC", "in" if signed > 0 else "out", abs(signed)))
         elif kind == "P2_COLLECTION" or e.get("p2_deal_id"):
             out.append(flow(base, "operating", "P2 collections", "in", signed))
         elif e.get("source_receipt_id"):

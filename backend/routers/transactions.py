@@ -1216,6 +1216,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
     from maker_checker import assert_not_maker
     assert_not_maker(user, entry)
+    if module == "pc_entries":
+        from pc_cash import guard as pc_guard
+        await pc_guard(user, {**entry, "checked_status": request.checked_status})
 
     # For flagged: skip timer + checkbox enforcement (operator just wants to tag)
     if request.checked_status == "flagged":
@@ -1224,6 +1227,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
             "flagged_by": user["id"], "flagged_at": now.isoformat(),
             "flag_reason": request.comment or "Flagged for senior review",
         }})
+        if module == "pc_entries":
+            from pc_cash import settle as pc_settle
+            await pc_settle(user, entry_id)
         # Audit log for flag
         await db.verification_audit.insert_one({
             "id": str(uuid.uuid4()), "request_id": request_id,
@@ -1295,7 +1301,7 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         await sync_check(user["company_id"], payment=entry, fields={"checked_status": request.checked_status, "checked_by": user["id"], "checked_at": now.isoformat()})
     if module == "pc_entries":
         from pc_entries import after_check
-        await after_check(user["company_id"], entry, request.checked_status)
+        await after_check(user["company_id"], entry, request.checked_status, user)
 
     # Audit log: successful verification
     await db.verification_audit.insert_one({

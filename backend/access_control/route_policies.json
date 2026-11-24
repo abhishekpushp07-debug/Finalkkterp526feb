@@ -7743,5 +7743,38 @@
  "POST /api/cron/monthly-book": {
   "kind": "public",
   "endpoint": "routers.cron_jobs.monthly_book"
+ },
+ "GET /api/audit-book": {
+  "kind": "business",
+  "permission": "finance.audit_book.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "view",
+  "endpoint": "routers.audit_book.audit_overview",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-24: Audit (CA) rights are given by name only."
+ },
+ "GET /api/audit-book/sections/{key}": {
+  "kind": "business",
+  "permission": "finance.audit_book.view",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "view",
+  "endpoint": "routers.audit_book.audit_section",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-24: Audit (CA) rights are given by name only."
+ },
+ "GET /api/audit-book/export": {
+  "kind": "business",
+  "permission": "finance.audit_book.export",
+  "legacy_permissions": [],
+  "module": "finance",
+  "feature": "audit_book",
+  "action": "export",
+  "endpoint": "routers.audit_book.audit_export",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-24: Audit (CA) rights are given by name only."
  }
 }

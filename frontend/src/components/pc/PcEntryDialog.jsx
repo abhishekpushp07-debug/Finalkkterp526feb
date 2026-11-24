@@ -60,6 +60,7 @@ export const PcEntryDialog = ({ entry, isMine, onClose, onChanged }) => {
           <Field label="Date">{formatDate(entry.pc_date)}</Field>
           <Field label="Amount"><span className={entry.amount < 0 ? 'text-rose-700' : ''}>{formatCurrency(entry.amount)}</span> · {cashText(entry.is_cash)}</Field>
           <Field label="Given by">{entry.given_by}</Field>
+          <Field label="Paid from"><span data-testid="pc-entry-dialog-paid-from">{entry.factory_cash ? 'Factory Cash Wallet' : 'Sirf record (koi wallet nahi kata)'}</span></Field>
           <Field label="Kisne bhari">{entry.updated_by_name || entry.created_by_name}</Field>
           <Field label="Remarks" wide>{entry.remarks}</Field>
           {entry.checker_comment && <Field label="Checker ka note" wide>{entry.checker_comment}</Field>}

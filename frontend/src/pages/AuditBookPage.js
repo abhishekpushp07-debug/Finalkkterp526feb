@@ -1,0 +1,102 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useSite, siteLabel } from '../context/SiteContext';
+import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
+import { BudgetPeriod, SumTile } from '../components/budget/budgetKit';
+import { ExportButtons, RANGE_PRESETS, presetRange } from '../components/reports/rangeExportKit';
+import { AuditSection } from '../components/audit/AuditSection';
+import { exportAuditBook } from '../components/audit/auditExport';
+import { AUDIT, auditApi, AuditShell, BankSeal, errText, GROUPS, NoAuditRight, rupees } from '../components/audit/auditKit';
+
+const TABS = [['in', 'In Audit'], ['out', 'Left out']];
+
+export default function AuditBookPage() {
+  const { sites } = useSite();
+  const [[from, to], setRange] = useState(() => presetRange(RANGE_PRESETS.find(p => p.key === 'year')));
+  const [siteIds, setSiteIds] = useState([]);
+  const [part, setPart] = useState('in');
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [denied, setDenied] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  const query = useMemo(() => ({ date_from: from, date_to: to, ...(siteIds.length ? { site_ids: siteIds.join(',') } : {}) }), [from, to, siteIds]);
+  const load = useCallback(async () => {
+    if (!from || !to || from > to) return;
+    setLoading(true);
+    try { setData(await auditApi.overview(query)); }
+    catch (e) { setData(null); if (e.response?.status === 403) setDenied(true); else toast.error(errText(e, 'Audit could not be loaded')); }
+    finally { setLoading(false); }
+  }, [query, from, to]);
+  useEffect(() => { load(); }, [load]);
+
+  const download = async format => {
+    setExporting(true);
+    try {
+      const names = siteIds.length ? (sites || []).filter(s => siteIds.includes(s.id)).map(siteLabel).join(', ') : 'All sites';
+      await exportAuditBook(format, await auditApi.exportCopy(query), names);
+      toast.success('Audit (CA) downloaded');
+    } catch (e) { toast.error(errText(e, 'Download failed')); }
+    finally { setExporting(false); }
+  };
+
+  const rights = data?.rights || {};
+  const leftOut = Boolean(rights.left_out);
+  const shown = leftOut ? part : 'in';
+  const s = data?.summary || {};
+  const sections = (data?.sections || []).filter(x => (shown === 'in' ? x.group !== 'left_only' : true));
+
+  return (
+    <AuditShell actions={rights.export && <div data-access-permission={AUDIT.export}><ExportButtons testId="audit-export" disabled={!data || loading || exporting} onExport={download} /></div>}>
+      {denied ? <NoAuditRight /> : <>
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid="audit-filters">
+          <BudgetPeriod from={from} to={to} onChange={(a, b) => setRange([a, b])} testId="audit-period" />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="w-full sm:w-72" data-testid="audit-site-filter">
+              <MultiSelectDropdown options={(sites || []).map(x => ({ value: x.id, label: siteLabel(x) }))} selected={siteIds} onChange={setSiteIds} placeholder="All sites" allLabel="All sites" data-testid="audit-sites" />
+            </div>
+            {leftOut && (
+              <div className="flex gap-2" data-testid="audit-tabs">
+                {TABS.map(([key, label]) => (
+                  <button key={key} type="button" onClick={() => setPart(key)} aria-pressed={shown === key} data-testid={`audit-tab-${key}`}
+                    className={`rounded-full border px-4 py-2 text-sm font-bold transition-colors ${shown === key ? (key === 'out' ? 'border-amber-600 bg-amber-600 text-white' : 'border-slate-900 bg-slate-900 text-white') : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {loading || !data ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div> : <>
+          {shown === 'in' ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="audit-summary">
+              <SumTile label="Money paid (in Audit)" value={rupees(s.paid)} tone="teal" sub={`Bank ${rupees(s.paid_bank)} · Cash ${rupees(s.paid_cash)} · Wallet ${rupees(s.paid_wallet)}`} testId="audit-paid" />
+              <SumTile label="Money received (in Audit)" value={rupees(s.received)} tone="green" sub={`Govt gross ${rupees(s.govt_gross)} · TDS ${rupees(s.govt_tds)} · GST ${rupees(s.govt_gst)} · Retention ${rupees(s.govt_retention)}`} testId="audit-received" />
+              <SumTile label="Bills with GST" value={rupees(s.bills)} sub={`${s.bills_count} bills · GST ${rupees(s.bills_gst)}`} testId="audit-bills" />
+              <SumTile label="Interest paid from account" value={rupees(s.interest)} testId="audit-interest" />
+              <BankSeal check={data.bank_check} leftOut={leftOut} />
+            </div>
+          ) : (
+            <p className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-900" data-testid="audit-left-out-note">
+              Left out of Audit, section by section. Only the Owner and the Super Admin see this list. It is never printed in the PDF or Excel.
+            </p>
+          )}
+
+          {GROUPS.map(([group, label]) => {
+            const list = sections.filter(x => x.group === group);
+            if (!list.length) return null;
+            return (
+              <div key={group} className="space-y-3" data-testid={`audit-group-${group}`}>
+                <p className="pt-2 text-xs font-extrabold uppercase tracking-[0.16em] text-slate-500">{label}</p>
+                {list.map(x => <AuditSection key={`${x.key}-${shown}-${data.generated_at}`} section={x} part={shown} query={query} />)}
+              </div>
+            );
+          })}
+          <p className="text-xs text-slate-500" data-testid="audit-basis">{data.basis}</p>
+        </>}
+      </>}
+    </AuditShell>
+  );
+}
