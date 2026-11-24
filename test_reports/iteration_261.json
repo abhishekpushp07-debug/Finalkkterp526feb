@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 261 regression testing of the Universal Report enhancement batch (party statement, Budget chapter, Monthly Book cron + panel, PDF/XLSX polish, owner-review polish). 16/16 pytest tests pass in /app/backend/tests/test_universal_report_iter261.py (46s). Deep UI smoke on FU1750 owner confirmed: Monthly panel (ub-monthly, ub-monthly-status with correct fallback text, ub-monthly-settings link to Owner Alerts, ub-monthly-books list), Budget chapter check (ub-chapter-check-budget) in builder, chapter nav (ub-chapter-budget) in book, 4 per-head Budget pages, 6 Party pages all with ub-page-statement-bar + ub-page-statement, and statement bar correctly HIDDEN on Site pages, Stock item pages, Budget head pages and Insights card pages. Cross-company/non-owner access all denied as expected. Monthly-book cron 401/401 on missing+wrong bearer (no valid-secret call issued). PDF text contains Budget, no raw 'none/nan/null/undefined' tokens, no bare YYYY-MM month tokens; XLSX has a Budget sheet. WA2606 owner 'Monthly Universal Report' toggle persists and was restored.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_universal_report_iter261.py",
+    "/app/test_reports/pytest/iter261_universal_report.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "backend/routers/universal_report.py /options endpoint mixes the per-user masters + alert read in one call; acceptable while it stays under ~3 db reads but any new field should keep the per-call budget in mind.",
+    "frontend/src/components/universal/MonthlyBook.jsx uses a single ub-monthly-status node for two very different messages (mail on vs mail off); the review spec expects the text to start with 'On the 1st of every month ...' -- in the mail-off branch it starts with 'Not switched on.' That is the designed fallback (confirmed via the WA toggle test), not a bug, but worth noting so future regressions check both branches.",
+    "The statement bar visibility rule is enforced only in BookViewer.jsx by checking the page kind; moving the gate into page data (e.g. page.can_statement from the backend) would be more robust against future page-type additions."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_universal_report_iter261.py (new)"
+  ],
+  "success_rate": {
+    "backend": "100% (16/16)",
+    "frontend": "100% on tested flows"
+  },
+  "test_credentials": "Standard preview PIN 4643. Used FU1750 owner 9017532522, FU1750 read_only 9017532604, JO2026 owner 9000000201, JO2026 accountant 9000000202, WA2606 owner 9111102606 (toggle restored).",
+  "seed_data_creation": "None. No writes to FU1750 or JO2026. Only universal_book_jobs rows for the FU1750 owner's own book (ephemeral, LRU-trimmed by store.limits). WA2606 owner_alerts.monthly_book toggled and restored to its original value in a finally block. Cron monthly-book only probed with invalid auth (401 paths); no valid-secret call was issued.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "iter261 covered: /api/universal-report/options monthly block (books list, mail_on bool, chapters contains 'budget'); job build + outline containing 'budget' chapter key; /sections/budget + /sections/budget/page?index=0 shape; meta.checks pass / meta.failed==[]; GET /api/ledgers/{party_id}/statement end-to-end against a real FU1750 party id drawn from parties/page[0].key (200 application/pdf, >1KB, %PDF magic, X-Statement-Closing header present); cross-company party-id -> 404; readonly + accountant 403 on options/views/jobs/estimate; JO owner cannot fetch FU job or its PDF (403/404); /api/cron/monthly-book 401 on no-auth + wrong bearer; other crons still 401; PDF has 'Budget' text, no bare 'none/nan/null/undefined', no YYYY-MM-only tokens (full ISO YYYY-MM-DD are allowed); XLSX has a Budget sheet; WA2606 Monthly Universal Report toggle persists and restores. UI (FU1750 owner): Monthly panel + status text + settings link render; chapter nav uses ub-chapter-<key> ids (NOT ub-chapter-pill-<key>); ub-chapter-budget has 4 per-head pages; ub-chapter-parties has 6 pages all with ub-page-statement-bar + ub-page-statement; statement bar HIDDEN on sites/items/insights/budget head pages. Not re-covered (prior iter260 already did): saved views CRUD, filters/date validation, chapter clear disables Open, estimate shape, share-link, mobile layout. The monthly-book cron valid-secret 202 + duplicate-safe path was NOT exercised (would send real mail); main agent already self-tested it per briefing.",
+  "rca of the issue": "No issues found."
+}
