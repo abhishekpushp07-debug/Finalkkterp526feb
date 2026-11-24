@@ -11,7 +11,7 @@ from deps import db, get_current_user, require_permission, serialize_doc, get_ne
 from feature_flags import flag_enabled
 from materialization import on_bill_create, on_challan_create, on_payment_create, on_expense_create, on_receipt_create
 from routers.site_lifecycle import guard_site_active
-from transaction_validation import NonNegativeAmounts, validate_invoice
+from transaction_validation import NonNegativeAmounts, charge_gst, validate_invoice
 from transaction_queries import transaction_page, site_scope, assert_site_access
 from stock_receipts import sync_stock_receipt, apply_receipt_change
 from stock_units import unit_table, stock_line
@@ -74,7 +74,10 @@ class ChallanRequest(NonNegativeAmounts):
     transport_charge: float = 0.0
     labour_charge: float = 0.0
     other_charge: float = 0.0
-    gst_percent: float = 0.0
+    gst_percent: float = 0.0  # on material after discount
+    transport_gst_percent: float = 0.0  # optional GST on each charge; 0 = none
+    labour_gst_percent: float = 0.0
+    other_gst_percent: float = 0.0
     gst_amount: float = 0.0
     grand_total: float = 0.0
     remarks: Optional[str] = None
@@ -112,7 +115,10 @@ class BillRequest(NonNegativeAmounts):
     transport_charge: float = 0.0
     labour_charge: float = 0.0
     other_charge: float = 0.0
-    gst_percent: float = 0.0
+    gst_percent: float = 0.0  # on material after discount
+    transport_gst_percent: float = 0.0  # optional GST on each charge; 0 = none
+    labour_gst_percent: float = 0.0
+    other_gst_percent: float = 0.0
     gst_amount: float = 0.0
     tax_amount: float = 0.0
     total_amount: float = 0.0
@@ -273,7 +279,7 @@ async def create_challan(request: ChallanRequest, user: dict = Depends(require_p
     total_amount = sum(line.amount for line in request.line_items)
     # FIX E043: Use 'is not None' for grand_total
     grand_total = request.grand_total
-    challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": grand_total, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    challan = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "challan_no": challan_no, "company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "grand_total": grand_total, "remarks": request.remarks, "attachments": [], "status": "submitted", "checked_status": "unchecked", "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.challans.insert_one(challan)
     resp = {"message": "Challan created", "id": challan["id"], "challan_no": challan_no}
     if line_warnings:
@@ -326,7 +332,7 @@ async def update_challan(challan_id: str, request: ChallanRequest, user: dict = 
     site = await db.sites.find_one({"id": request.site_id, "company_id": user["company_id"]}, {"_id": 0})
     if not site: raise HTTPException(status_code=404, detail="Site not found")
     total_amount = sum(line.amount for line in request.line_items)
-    update_data = {"company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    update_data = {"company_challan_no": request.company_challan_no, "challan_date": request.challan_date, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "vehicle_no": request.vehicle_no, "line_items": [line.model_dump() for line in request.line_items], "total_amount": total_amount, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "grand_total": request.grand_total or total_amount, "remarks": request.remarks, "is_audit": request.is_audit if request.is_audit is not None else (request.gst_percent > 0 or request.gst_amount > 0), "status": "office_edited", "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     update_data["grand_total"] = request.grand_total
     update_data["correction_reason"] = reason
     await apply_receipt_change(user["company_id"], before, {**before, **update_data})
@@ -587,7 +593,7 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
             is_audit = src_challan.get("is_audit", src_challan.get("gst_percent", 0) > 0 or src_challan.get("gst_amount", 0) > 0)
     if is_audit is None:
         is_audit = (request.gst_percent > 0 or request.gst_amount > 0)
-    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": grand_total, "due_date": due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "is_audit": is_audit, "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
+    bill = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_no": bill_no, "bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "source_challan_id": request.source_challan_id, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": grand_total, "due_date": due_date, "remarks": request.remarks, "attachments": [], "checked_status": "unchecked", "is_audit": is_audit, "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
     from bill_settlement_core import invoice_fields
     bill.update(invoice_fields(request))
@@ -660,7 +666,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:
         due_date = request.bill_date
-    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total if request.grand_total is not None else request.total_amount, "due_date": due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    update_data = {"bill_date": request.bill_date, "bill_type": request.bill_type, "site_id": request.site_id, "project_id": site["project_id"], "party_id": request.party_id, "party_type": request.party_type, "line_items": [line.model_dump() for line in request.line_items], "subtotal": request.subtotal, "discount_type": request.discount_type, "discount_value": request.discount_value, "discount_amount": request.discount_amount, "transport_charge": request.transport_charge, "labour_charge": request.labour_charge, "other_charge": request.other_charge, "gst_percent": request.gst_percent, **charge_gst(request), "gst_amount": request.gst_amount, "tax_amount": request.tax_amount, "total_amount": request.total_amount, "grand_total": request.grand_total if request.grand_total is not None else request.total_amount, "due_date": due_date, "remarks": request.remarks, "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
     # S-KPI2: retention_amount when flag ON
     from bill_settlement_core import invoice_fields
     update_data.update(invoice_fields(request))

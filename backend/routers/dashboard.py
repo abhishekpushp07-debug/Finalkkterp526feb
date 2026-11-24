@@ -13,6 +13,7 @@ from materialization import get_summary_range, rebuild_range, summary_range_is_v
 from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period
+from challan_numbers import amount as entry_total
 
 router = APIRouter(prefix="/api", tags=["Dashboard"])
 
@@ -142,16 +143,16 @@ async def get_recent_activity(limit: int = 10, user: dict = Depends(get_current_
 
     # STEP 8 FIX: Parallel fetches instead of sequential
     challans_t, bills_t, payments_t = await _aio.gather(
-        db.challans.find({"company_id": cid}, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5),
-        db.bills.find({"company_id": cid}, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5),
+        db.challans.find({"company_id": cid}, {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
+        db.bills.find({"company_id": cid}, {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
         db.payments.find({"company_id": cid}, {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5),
     )
 
     activities = []
     for c in challans_t:
-        activities.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c["status"], "amount": c.get("total_amount", 0), "created_at": c["created_at"]})
+        activities.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c["status"], "amount": entry_total(c), "created_at": c["created_at"]})
     for b in bills_t:
-        activities.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": b["total_amount"], "created_at": b["created_at"]})
+        activities.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": entry_total(b), "created_at": b["created_at"]})
     for p in payments_t:
         activities.append({"type": "payment", "id": p["id"], "title": f"Payment {p['payment_no']}", "amount": p["amount"], "created_at": p["created_at"]})
     activities.sort(key=lambda x: x["created_at"], reverse=True)

@@ -22,6 +22,15 @@ def money(value):
     return Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+CHARGE_GST = ("transport_gst_percent", "labour_gst_percent", "other_gst_percent")
+
+
+def charge_gst(source):
+    """GST % the operator put on each charge; 0 = that charge carries no GST. `source` is a request or a saved entry."""
+    read = source.get if isinstance(source, dict) else lambda field: getattr(source, field, 0)
+    return {field: float(read(field) or 0) for field in CHARGE_GST}
+
+
 def validate_invoice(request, *, is_bill=False):
     """Validate supplied arithmetic at paise precision, including per-line tax.
 
@@ -53,17 +62,19 @@ def validate_invoice(request, *, is_bill=False):
             line_tax += tax
     if is_bill and "subtotal" in request.model_fields_set and money(request.subtotal) != subtotal:
         raise HTTPException(400, f"subtotal must equal line amounts ({subtotal})")
-    discount = money(request.discount_amount)
+    discount, gst = money(request.discount_amount), money(request.gst_amount)
     if discount > subtotal:
         raise HTTPException(400, "discount_amount cannot exceed subtotal")
     charges = sum((money(getattr(request, field)) for field in ("transport_charge", "labour_charge", "other_charge")), Decimal("0"))
-    grand = subtotal - discount + charges + money(request.gst_amount) + line_tax
+    grand = subtotal - discount + charges + gst + line_tax
+    # Stored to the paisa, so the parts of an entry always add up to its total.
+    request.discount_amount, request.gst_amount = float(discount), float(gst)
     if "grand_total" in request.model_fields_set and money(request.grand_total) != grand:
         raise HTTPException(400, f"Grand total mismatch: expected {grand}")
     request.grand_total = float(grand)
     if is_bill:
         request.subtotal = float(subtotal)
-        request.tax_amount = float(line_tax + money(request.gst_amount))
+        request.tax_amount = float(line_tax + gst)
         request.total_amount = float(subtotal)
         if request.retention_amount > request.grand_total:
             raise HTTPException(400, "retention_amount cannot exceed grand_total")

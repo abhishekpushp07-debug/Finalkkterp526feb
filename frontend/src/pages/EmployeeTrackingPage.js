@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CalendarDays, ChevronDown, Mail, Search, Timer, Trophy, UserRound, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ExportButtons } from '../components/reports/rangeExportKit';
-import { DayList, PeriodBar, Tile, useTrackingData } from '../components/tracking/TrackingParts';
-import { exportTracking } from '../components/tracking/trackingExport';
+import { DayList, PeriodBar, PersonDays, Tile, useTrackingData } from '../components/tracking/TrackingParts';
+import { exportTeam, exportTracking } from '../components/tracking/trackingExport';
 import { DailyReport } from '../components/tracking/DailyReport';
 import { ScoreBoard } from '../components/tracking/ScoreBoard';
 import { WeeklyReport } from '../components/tracking/WeeklyReport';
@@ -14,7 +14,7 @@ const RULE = 'Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya sc
 const Loading = ({ testId }) => <div className="space-y-2" data-testid={testId}>{[0, 1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-xl bg-slate-200/70" />)}</div>;
 const ErrorNote = ({ text, testId }) => <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" data-testid={testId}>{text}</p>;
 
-const EmployeeCard = ({ person, canSeeChecks }) => {
+const EmployeeCard = ({ person, canSeeChecks, from, to, group }) => {
   const [open, setOpen] = useState(false);
   return (
     <div data-testid={`tracking-employee-${person.user_id}`} className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${person.alert_days ? 'border-red-200' : 'border-slate-200'}`}>
@@ -36,7 +36,10 @@ const EmployeeCard = ({ person, canSeeChecks }) => {
         <Stat label="Photos" value={person.photos ?? 0} testId={`tracking-employee-photos-${person.user_id}`} />
         <ChevronDown className={`hidden h-5 w-5 text-slate-400 transition-transform md:block ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="border-t border-slate-100 bg-slate-50/60 p-4"><DayList days={person.days} userId={person.user_id} canSeeChecks={canSeeChecks} testId={`tracking-employee-days-${person.user_id}`} /></div>}
+      {open && <div className="border-t border-slate-100 bg-slate-50/60 p-4">
+        {person.days ? <DayList days={person.days} userId={person.user_id} canSeeChecks={canSeeChecks} group={group} testId={`tracking-employee-days-${person.user_id}`} />
+          : <PersonDays userId={person.user_id} from={from} to={to} group={group} testId={`tracking-employee-days-${person.user_id}`} />}
+      </div>}
     </div>
   );
 };
@@ -49,7 +52,7 @@ const Stat = ({ label, value, sub, red = false, testId }) => (
   </div>
 );
 
-const TeamView = ({ from, to }) => {
+const TeamView = ({ from, to, group }) => {
   const { data, loading, error } = useTrackingData('/api/employee-tracking/summary', from, to);
   const [search, setSearch] = useState('');
   const [onlyAlerts, setOnlyAlerts] = useState(false);
@@ -84,17 +87,17 @@ const TeamView = ({ from, to }) => {
           <button type="button" aria-pressed={onlyAlerts} onClick={() => setOnlyAlerts(v => !v)} data-testid="tracking-only-alerts"
             className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${onlyAlerts ? 'border-red-600 bg-red-600 text-white' : 'border-red-300 bg-white text-red-700 hover:bg-red-50'}`}>Sirf laal wale</button>
         </div>
-        <ExportButtons testId="tracking-export" disabled={!shown.length} onExport={format => exportTracking(format, shown, from, to)} />
+        <ExportButtons testId="tracking-export" disabled={!shown.length} onExport={format => exportTeam(format, shown, from, to, group)} />
       </div>
       <div className="space-y-3" data-testid="tracking-employee-list">
         {!shown.length && <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600" data-testid="tracking-empty">Koi employee nahi mila.</p>}
-        {shown.map(person => <EmployeeCard key={person.user_id} person={person} canSeeChecks />)}
+        {shown.map(person => <EmployeeCard key={person.user_id} person={person} canSeeChecks from={from} to={to} group={group} />)}
       </div>
     </div>
   );
 };
 
-const MyView = ({ from, to }) => {
+const MyView = ({ from, to, group }) => {
   const { data, loading, error } = useTrackingData('/api/employee-tracking/me', from, to);
   if (loading) return <Loading testId="tracking-me-loading" />;
   if (error) return <ErrorNote text={error} testId="tracking-me-error" />;
@@ -109,8 +112,8 @@ const MyView = ({ from, to }) => {
         <Tile label="Avg / kaam ka din" value={duration(me.avg_seconds)} tone={me.avg_seconds && me.avg_seconds < data.target_seconds ? 'red' : 'green'} testId="tracking-me-avg" />
         <Tile label="Laal din" value={me.alert_days} sub={`${me.short_days} kam · ${me.absent_days} absent`} tone={me.alert_days ? 'red' : 'green'} testId="tracking-me-alerts" />
       </div>
-      <div className="flex justify-end"><ExportButtons testId="tracking-me-export" disabled={!me.days.length} onExport={format => exportTracking(format, [me], from, to, `Mera samay - ${me.name}`)} /></div>
-      <DayList days={me.days} userId={me.user_id} canSeeChecks={false} testId="tracking-me-days" />
+      <div className="flex justify-end"><ExportButtons testId="tracking-me-export" disabled={!me.days.length} onExport={format => exportTracking(format, [me], from, to, `Mera samay - ${me.name}`, group)} /></div>
+      <DayList days={me.days} userId={me.user_id} canSeeChecks={false} group={group} testId="tracking-me-days" />
     </div>
   );
 };
@@ -121,6 +124,7 @@ export default function EmployeeTrackingPage() {
   const tracked = Boolean(user) && !user.is_owner && !user.is_ceo;
   const [tab, setTab] = useState(canTeam ? 'daily' : 'me');
   const [[from, to], setRange] = useState(() => presetDays(TRACK_PRESETS.find(p => p.key === 'last7')));
+  const [group, setGroup] = useState('day');
   const tabs = [canTeam && { key: 'daily', label: 'Roz ki report', icon: CalendarDays }, canTeam && { key: 'team', label: 'Sab employees', icon: Users },
     canTeam && { key: 'weekly', label: 'Monday report', icon: Mail }, tracked && { key: 'me', label: 'Mera samay', icon: UserRound },
     { key: 'score', label: 'Mahine ka score', icon: Trophy }].filter(Boolean);
@@ -150,11 +154,11 @@ export default function EmployeeTrackingPage() {
         </div>
       </header>
       {ranged && <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <PeriodBar from={from} to={to} onChange={(a, b) => setRange([a, b])} />
+        <PeriodBar from={from} to={to} onChange={(a, b) => setRange([a, b])} group={group} onGroup={setGroup} />
         {from > to && <p className="mt-3 text-sm font-semibold text-red-700" data-testid="tracking-range-error">From taarikh, To taarikh se pehle honi chahiye.</p>}
       </section>}
-      {view === 'daily' ? <DailyReport /> : view === 'team' ? <TeamView from={from} to={to} /> : view === 'weekly' ? <WeeklyReport />
-        : view === 'score' ? <ScoreBoard /> : <MyView from={from} to={to} />}
+      {view === 'daily' ? <DailyReport /> : view === 'team' ? <TeamView from={from} to={to} group={group} /> : view === 'weekly' ? <WeeklyReport />
+        : view === 'score' ? <ScoreBoard /> : <MyView from={from} to={to} group={group} />}
     </div>
   );
 }

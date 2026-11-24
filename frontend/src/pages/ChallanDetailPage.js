@@ -12,6 +12,7 @@ import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
+import { ChargeGstNote } from '../components/entry/PricingParts';
 
 const ChallanDetailPage = () => {
   const { id } = useParams();
@@ -127,6 +128,7 @@ const ChallanDetailPage = () => {
               {challan.labour_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Labour Charges</span><span className="font-medium">+{formatCurrency(challan.labour_charge)}</span></div>}
               {challan.other_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Other Charges</span><span className="font-medium">+{formatCurrency(challan.other_charge)}</span></div>}
               {(challan.gst_amount > 0) && <div className="flex justify-between text-sm"><span className="text-slate-500">GST {challan.gst_percent ? `(${challan.gst_percent}%)` : ''}</span><span className="font-medium">+{formatCurrency(challan.gst_amount)}</span></div>}
+              <ChargeGstNote doc={challan} testId="challan-charge-gst" />
               <div className="flex justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="challan-total">{formatCurrency(challan.grand_total ?? challan.total_amount ?? 0)}</span></div>
             </div>
           </div>

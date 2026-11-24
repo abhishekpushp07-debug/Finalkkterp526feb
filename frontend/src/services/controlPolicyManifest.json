@@ -15452,5 +15452,54 @@
     "owner": "AlertEmailCard",
     "line": 63,
     "code": "onChange={v => setForm(f => ({ ...f, monthly_book: v }))}"
+  },
+  "components/entry/PricingParts.jsx:ChargeFields:Input:ee623a499dc7": {
+    "action": "local",
+    "file": "components/entry/PricingParts.jsx",
+    "owner": "ChargeFields",
+    "line": 13,
+    "code": "onChange={e => onChange(`${key}_charge`, e.target.value)}"
+  },
+  "components/entry/PricingParts.jsx:ChargeFields:Input:fb8e1054fe44": {
+    "action": "local",
+    "file": "components/entry/PricingParts.jsx",
+    "owner": "ChargeFields",
+    "line": 14,
+    "code": "onChange={e => onChange(`${key}_gst_percent`, e.target.value)}"
+  },
+  "pages/ChallanFormPage.js:ChallanFormPage:ChargeFields:c4689b357a08": {
+    "action": "local",
+    "file": "pages/ChallanFormPage.js",
+    "owner": "ChallanFormPage",
+    "line": 505,
+    "code": "onChange={updatePricing}"
+  },
+  "pages/BillFormPage.js:BillFormPage:ChargeFields:c4689b357a08": {
+    "action": "local",
+    "file": "pages/BillFormPage.js",
+    "owner": "BillFormPage",
+    "line": 543,
+    "code": "onChange={updatePricing}"
+  },
+  "components/tracking/TrackingParts.jsx:PeriodBar:button:cb555070111d": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "PeriodBar",
+    "line": 34,
+    "code": "onClick={() => { onChange(start, end); if (preset.group) onGroup?.(preset.group); }}"
+  },
+  "components/tracking/TrackingParts.jsx:PeriodBar:button:95b411c1fce9": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "PeriodBar",
+    "line": 50,
+    "code": "onClick={() => onGroup(g.key)}"
+  },
+  "components/tracking/TrackingParts.jsx:FoldRow:button:788771695aa8": {
+    "action": "local",
+    "file": "components/tracking/TrackingParts.jsx",
+    "owner": "FoldRow",
+    "line": 224,
+    "code": "onClick={() => setOpen(o => !o)}"
   }
 }

@@ -1,8 +1,10 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useNumberBox } from "@/hooks/useNumberBox"
 
 const Input = React.forwardRef(({ className, type, ...props }, ref) => {
+  const numberBox = useNumberBox(type, props);
   return (
     <input
       type={type}
@@ -11,7 +13,8 @@ const Input = React.forwardRef(({ className, type, ...props }, ref) => {
         className
       )}
       ref={ref}
-      {...props} />
+      {...props}
+      {...numberBox} />
   );
 })
 Input.displayName = "Input"

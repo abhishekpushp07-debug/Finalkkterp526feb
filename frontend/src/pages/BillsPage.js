@@ -122,7 +122,7 @@ const BillsPage = () => {
   const handleCSV = () => {
     if (!bills.length) return;
     const rows = [['Bill No','Company Challan No','System Challan No','Vehicle No','Date','Type','Site','Party','Amount','Status']];
-    bills.forEach(b => rows.push([b.bill_no, b.company_challan_nos, b.system_challan_nos, b.vehicle_nos, b.bill_date, b.bill_type, b.site_name, b.party_name, b.total_amount, b.checked_status]));
+    bills.forEach(b => rows.push([b.bill_no, b.company_challan_nos, b.system_challan_nos, b.vehicle_nos, b.bill_date, b.bill_type, b.site_name, b.party_name, b.grand_total ?? b.total_amount ?? 0, b.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bills_${new Date().toISOString().slice(0,10)}.csv`; a.click();
@@ -131,7 +131,7 @@ const BillsPage = () => {
 
   const columns = [
     { key: 'bill_no', label: 'Bill No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.bill_no}</span> },
-    { key: 'total_amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-slate-900">{formatReportMoney(r.total_amount)}</span> },
+    { key: 'total_amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`bill-amount-${r.id}`} className="font-semibold text-slate-900">{formatReportMoney(r.grand_total ?? r.total_amount ?? 0)}</span> },
     { key: 'bill_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.bill_date)}</span> },
     { key: 'bill_type', label: 'Type', priority: 2, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeStyles[r.bill_type] || 'bg-slate-100 text-slate-700'}`}>{typeLabels[r.bill_type] || r.bill_type}</span> },
     { key: 'site_name', label: 'Site', priority: 3, render: r => <span className="text-slate-600 text-xs truncate max-w-[150px] block">{r.site_name || '-'}</span> },

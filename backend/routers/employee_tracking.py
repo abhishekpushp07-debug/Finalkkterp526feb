@@ -3,6 +3,7 @@ Tracking rows are not business entries, so they bypass the save journal and the 
 import asyncio
 import re
 from datetime import datetime, timezone, timedelta, date, time
+from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
@@ -16,7 +17,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 IDLE_MINUTES = 3                  # no click or typing for this long: the clock stops (owner rule)
 DAY_TARGET_SECONDS = 7 * 3600     # less than this on a working day: red alert
 MAX_BEAT_SECONDS = 90
-MAX_RANGE_DAYS = 92
+MAX_RANGE_DAYS = 366              # one full financial year at a time
+DETAIL_RANGE_DAYS = 92            # a longer period comes without each day's screen list; a day's screens are read when that day is opened
 IDLE_SECONDS = IDLE_MINUTES * 60
 BREAK_MINUTES = 5                 # an inactive spell longer than this is a break (owner rule 2026-11-22)
 BREAK_SECONDS = BREAK_MINUTES * 60
@@ -222,19 +224,44 @@ def period(date_from: str, date_to: str):
     return start, min(end, today), today
 
 
-async def tracked_rows(company_id, start: date, end: date, user_id=None):
-    """Day times, screen times, checking / edit / photo counts of the period, keyed by (user, day); and the day tracking began."""
-    await ensure_indexes()
+def stretches(start: date, end: date):
+    """A long period as back-to-back stretches of at most a quarter, so no single read grows with the length of the period."""
+    while start <= end:
+        stop = min(end, start + timedelta(days=DETAIL_RANGE_DAYS - 1))
+        yield start, stop
+        start = stop + timedelta(days=1)
+
+
+async def _stretch_rows(company_id, start: date, end: date, user_id, with_screens):
     lo, hi = utc_bounds(start, end)
     span = {"company_id": company_id, **({"user_id": user_id} if user_id else {}), "date": {"$gte": start.isoformat(), "$lte": end.isoformat()}}
     # None of these lists needs another one: all are read together (was one after another).
-    saves, photos, mistakes, first, time_rows, screen_rows, actions, site_rows = await asyncio.gather(
+    return await asyncio.gather(
         save_counts(company_id, lo, hi, user_id), photo_counts(company_id, lo, hi, user_id), mistake_counts(company_id, lo, hi, user_id),
-        raw_db.employee_day_time.find({"company_id": company_id}, {"_id": 0, "date": 1}).sort("date", 1).limit(1).to_list(1),
         raw_db.employee_day_time.find(span, {"_id": 0}).to_list(200000),
-        raw_db.employee_screen_time.find(span, {"_id": 0, "user_id": 1, "date": 1, "screen": 1, "seconds": 1}).to_list(500000),
-        checking_actions(company_id, start, end, user_id),
-        raw_db.sites.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(5000))
+        raw_db.employee_screen_time.find(span, {"_id": 0, "user_id": 1, "date": 1, "screen": 1, "seconds": 1}).to_list(500000) if with_screens else _nothing(),
+        checking_actions(company_id, start, end, user_id))
+
+
+async def _nothing():
+    return []
+
+
+async def tracked_rows(company_id, start: date, end: date, user_id=None, with_screens=True):
+    """Day times, screen times, checking / edit / photo counts of the period, keyed by (user, day); and the day tracking began."""
+    await ensure_indexes()
+    first, site_rows, *parts = await asyncio.gather(
+        raw_db.employee_day_time.find({"company_id": company_id}, {"_id": 0, "date": 1}).sort("date", 1).limit(1).to_list(1),
+        raw_db.sites.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(5000),
+        *(_stretch_rows(company_id, a, b, user_id, with_screens) for a, b in stretches(start, end)))
+    saves, photos, mistakes, time_rows, screen_rows, actions = {}, {}, {}, [], [], []
+    for part_saves, part_photos, part_mistakes, part_times, part_screens, part_actions in parts:   # stretches never share a day
+        saves.update(part_saves)
+        photos.update(part_photos)
+        mistakes.update(part_mistakes)
+        time_rows += part_times
+        screen_rows += part_screens
+        actions += part_actions
     times = {(r["user_id"], r["date"]): r for r in time_rows}
     screens = {}
     for row in screen_rows:
@@ -251,7 +278,7 @@ SUMMED = ("checks", "edits", "photos", "entries_made", "entries_changed", "maste
           "break_count", "break_seconds")
 
 
-def person_report(person, designation, start, end, today, started, times, screens, counts, detail=False):
+def person_report(person, designation, start, end, today, started, times, screens, counts, detail=False, lean=False):
     checks = counts["checks"]
     joined = ist_day(person.get("approved_at") or person.get("created_at") or "")
     begins = max(started or "9999", joined)   # no alert before tracking began or before the person joined
@@ -270,7 +297,7 @@ def person_report(person, designation, start, end, today, started, times, screen
         day_checks, saves, mistakes = checks.get(key, {}), counts["saves"].get(key, {}), counts["mistakes"].get(key, {})
         days.append({"date": day.isoformat(), "weekday": day.strftime("%a"), "seconds": seconds, "status": status,
                      "alert": status in ("short", "absent"), "first_seen": row.get("first_seen"), "last_seen": row.get("last_seen"),
-                     "screens": sorted(({**s, "section": section_of(s["screen"])} for s in screens.get(key, [])), key=lambda s: -s["seconds"]),
+                     "screens": None if lean else sorted(({**s, "section": section_of(s["screen"])} for s in screens.get(key, [])), key=lambda s: -s["seconds"]),
                      "sections": sections_of(screens.get(key, [])),
                      "checks": sum(day_checks.values()), "checks_by_module": day_checks,
                      "edits": saves.get("edits", 0), "photos": counts["photos"].get(key, 0),
@@ -372,8 +399,9 @@ async def daily_report(day: str, user: dict = Depends(get_current_user)):
 async def my_tracking(date_from: str, date_to: str, user: dict = Depends(get_current_user)):
     """Apna samay: the signed-in employee's own working time, day by day. Nobody else's."""
     start, end, today = period(date_from, date_to)
+    lean = (end - start).days > DETAIL_RANGE_DAYS
     tracked = bool(user.get("company_id")) and not user.get("is_owner") and not user.get("is_ceo")
-    reply = {"date_from": start.isoformat(), "date_to": end.isoformat(), "today": today.isoformat(), "tracked": tracked,
+    reply = {"date_from": start.isoformat(), "date_to": end.isoformat(), "today": today.isoformat(), "tracked": tracked, "lean": lean,
              "target_seconds": DAY_TARGET_SECONDS, "idle_minutes": IDLE_MINUTES, "break_minutes": BREAK_MINUTES, "tracking_started_on": None, "employee": None}
     if not tracked:
         return reply
@@ -384,30 +412,34 @@ async def my_tracking(date_from: str, date_to: str, user: dict = Depends(get_cur
         return reply
     designation, (started, times, screens, checks) = await asyncio.gather(
         raw_db.designations.find_one({"company_id": company_id, "id": person.get("designation_id")}, {"_id": 0, "name": 1}),
-        tracked_rows(company_id, start, end, user["id"]))
+        tracked_rows(company_id, start, end, user["id"], with_screens=not lean))
     return {**reply, "tracking_started_on": started,
-            "employee": person_report(person, (designation or {}).get("name", ""), start, end, today, started, times, screens, checks)}
+            "employee": person_report(person, (designation or {}).get("name", ""), start, end, today, started, times, screens, checks, lean=lean)}
 
 
 @router.get("/summary")
-async def tracking_summary(date_from: str, date_to: str, user: dict = Depends(get_current_user)):
-    """Per employee, per day: working time, screens, checking decisions, and the under-7-hours alert."""
+async def tracking_summary(date_from: str, date_to: str, user_id: Optional[str] = None, days: Optional[bool] = None,
+                           user: dict = Depends(get_current_user)):
+    """Per employee, per day: working time, screens, checking decisions, and the under-7-hours alert. `user_id` = that one employee only.
+    A long period for the whole team comes as totals only; the days of an employee are read when asked for (`user_id`, or `days=true` for an export)."""
     company_id = user["company_id"]
     start, end, today = period(date_from, date_to)
+    lean = (end - start).days > DETAIL_RANGE_DAYS
     people, designation_rows, (started, times, screens, checks) = await asyncio.gather(
         raw_db.users.find(
-            {"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}},
+            {"company_id": company_id, "status": "approved", "is_owner": {"$ne": True}, **({"id": user_id} if user_id else {})},
             {"_id": 0, "id": 1, "name": 1, "phone": 1, "designation_id": 1, "created_at": 1, "approved_at": 1},
         ).sort("name", 1).to_list(5000),
         raw_db.designations.find({"company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(1000),
-        tracked_rows(company_id, start, end))
+        tracked_rows(company_id, start, end, user_id, with_screens=not lean))
     designations = {d["id"]: d.get("name", "") for d in designation_rows}
-    employees = [person_report(person, designations.get(person.get("designation_id"), ""), start, end, today, started, times, screens, checks)
+    employees = [person_report(person, designations.get(person.get("designation_id"), ""), start, end, today, started, times, screens, checks, lean=lean)
                  for person in people]
     employees.sort(key=lambda e: (-e["alert_days"], e["name"].lower()))
-    return {"date_from": start.isoformat(), "date_to": end.isoformat(), "today": today.isoformat(),
+    with_days = days if days is not None else bool(user_id) or not lean
+    return {"date_from": start.isoformat(), "date_to": end.isoformat(), "today": today.isoformat(), "lean": lean,
             "target_seconds": DAY_TARGET_SECONDS, "idle_minutes": IDLE_MINUTES, "break_minutes": BREAK_MINUTES, "tracking_started_on": started,
-            "employees": employees,
+            "employees": employees if with_days else [{k: v for k, v in e.items() if k != "days"} for e in employees],
             "totals": {"employees": len(employees), "alert_days": sum(e["alert_days"] for e in employees),
                        "absent_days": sum(e["absent_days"] for e in employees), "short_days": sum(e["short_days"] for e in employees),
                        "employees_with_alert": sum(1 for e in employees if e["alert_days"]),

@@ -6,7 +6,9 @@ import { billAPI, partyTypeAPI, bankAPI } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
 import { BillLineIdentity } from '../components/ledger/BillLineIdentity';
 import { ScopedControl } from '../components/access/ScopedControl';
-import { priceBillLine, priceBill } from '../components/ledger/billPricing';
+import { priceBillLine, priceBill, pricedFields, savedChargeGst, savedLine, withPricing } from '../components/ledger/billPricing';
+import { ChargeFields, PricingSummary } from '../components/entry/PricingParts';
+import { financialError } from '../hooks/useFinancialSave';
 import { useBillTypes } from '../hooks/useMasterTypes';
 import { ArrowLeft, Plus, Trash2, Save, Loader2, Upload } from 'lucide-react';
 import PreSubmitAttachments, { uploadQueuedFiles } from '../components/PreSubmitAttachments';
@@ -56,6 +58,7 @@ const BillFormPage = () => {
     transport_charge: 0,
     labour_charge: 0,
     other_charge: 0,
+    ...savedChargeGst({}),
     retention_amount: 0,
     withholding_amount: 0,
     gst_percent: 0,
@@ -130,6 +133,7 @@ const BillFormPage = () => {
         transport_charge: adjustmentOf ? 0 : b.transport_charge ?? 0,
         labour_charge: adjustmentOf ? 0 : b.labour_charge ?? 0,
         other_charge: adjustmentOf ? 0 : b.other_charge ?? 0,
+        ...savedChargeGst(adjustmentOf ? {} : b, b.source_challan_id ? 0 : b.gst_percent || 0),
         retention_amount: adjustmentOf ? 0 : b.retention_amount ?? 0,
         withholding_amount: adjustmentOf ? 0 : b.withholding_amount ?? 0,
         gst_percent: b.gst_percent ?? 0,
@@ -223,13 +227,10 @@ const BillFormPage = () => {
     }
   };
 
-  const { subtotal, lineTax, discountAmt, charges, gstAmt, grandTotal } = priceBill(formData);
+  const price = priceBill(formData);
+  const { subtotal, lineTax, gstAmt, grandTotal } = price;
 
-  const updatePricing = (field, value) => setFormData(prev => {
-    const next = { ...prev, [field]: value };
-    if (field === 'gst_percent') next.is_audit = (parseFloat(value) || 0) > 0;
-    return next;
-  });
+  const updatePricing = (field, value) => setFormData(prev => withPricing(prev, field, value));
 
   const handleSubmit = (e) => { e.preventDefault(); save(false); };
 
@@ -248,7 +249,7 @@ const BillFormPage = () => {
     setLoading(true);
     try {
       const { category_filter, challan_refs, source_challan_id, ...head } = formData;
-      const payload = { ...head, ...(fromChallan ? (sourceRefs ? { challan_refs: sourceRefs, confirm_challan_warnings: confirmWarnings } : {}) : { challan_refs: challans.refs, confirm_challan_warnings: confirmWarnings }), line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => ({ ...line, ...priceBillLine(line) })), subtotal, discount_amount: discountAmt, gst_amount: gstAmt, tax_amount: lineTax + gstAmt, total_amount: subtotal, grand_total: grandTotal };
+      const payload = { ...head, ...(fromChallan ? (sourceRefs ? { challan_refs: sourceRefs, confirm_challan_warnings: confirmWarnings } : {}) : { challan_refs: challans.refs, confirm_challan_warnings: confirmWarnings }), ...pricedFields(formData, price), line_items: head.line_items.map(({ legacy_text, category_id, category_name, ...line }) => savedLine(line, true)), subtotal, tax_amount: lineTax + gstAmt, total_amount: subtotal };
       if (adjustmentOf) payload.line_items = payload.line_items.filter(line => Number(line.quantity) !== 0);
       payload.party_bank_account_id = formData.party_bank_account_id || null;
       payload.pay_from_bank_account_id = formData.pay_from_bank_account_id || null;
@@ -276,7 +277,7 @@ const BillFormPage = () => {
     } catch (e) {
       const found = challanWarning(e);
       setWarning(found);
-      if (!found) toast.error(e.response?.data?.detail || 'Failed to save bill');
+      if (!found) toast.error(financialError(e, 'Bill save nahi hua'));
     }
     finally { setLoading(false); setUploadProgress(null); }
   };
@@ -523,12 +524,7 @@ const BillFormPage = () => {
                   <Input type="number" className="h-8 text-xs" value={formData.discount_value !== undefined && formData.discount_value !== null ? formData.discount_value : ''} onChange={e => updatePricing('discount_value', e.target.value)} placeholder="0" data-testid="bill-discount-value" />
                 </div>
               </div>
-              <div className="space-y-1"><Label className="text-xs">Transport</Label><Input type="number" className="h-8 text-xs" value={String(formData.transport_charge ?? '')} onChange={e => updatePricing('transport_charge', e.target.value)} placeholder="0" data-testid="bill-transport" /></div>
-              <div className="space-y-1"><Label className="text-xs">Labour Charge</Label><Input type="number" className="h-8 text-xs" value={String(formData.labour_charge ?? '')} onChange={e => updatePricing('labour_charge', e.target.value)} placeholder="0" data-testid="bill-labour" /></div>
-              <div className="space-y-1"><Label className="text-xs">Other Charge</Label><Input type="number" className="h-8 text-xs" value={String(formData.other_charge ?? '')} onChange={e => updatePricing('other_charge', e.target.value)} placeholder="0" data-testid="bill-other" /></div>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-              <div className="space-y-1"><Label className="text-xs">GST %</Label><Input type="number" className="h-8 text-xs" value={String(formData.gst_percent ?? '')} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="bill-gst-percent" /></div>
+              <div className="space-y-1"><Label className="text-xs">GST % on material</Label><Input type="number" className="h-8 text-xs" value={String(formData.gst_percent ?? '')} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="bill-gst-percent" /></div>
               <div className="flex items-center gap-2 sm:col-span-2 pt-4">
                 <Switch
                   id="bill-is-audit"
@@ -545,19 +541,13 @@ const BillFormPage = () => {
                 </Label>
               </div>
             </div>
+            <ChargeFields form={formData} onChange={updatePricing} ids={{ transport: 'bill-transport', labour: 'bill-labour', other: 'bill-other' }} />
             {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t py-4" data-testid="bill-liability-fields">
               <div className="space-y-1"><Label htmlFor="bill-retention-amount">Retention held</Label><Input id="bill-retention-amount" data-testid="bill-retention-amount" type="number" min="0" step="0.01" value={formData.retention_amount} onChange={e => setFormData(p => ({ ...p, retention_amount: Number(e.target.value) || 0 }))} /></div>
               <div className="space-y-1"><Label htmlFor="bill-withholding-amount">Tax withheld</Label><Input id="bill-withholding-amount" data-testid="bill-withholding-amount" type="number" min="0" step="0.01" value={formData.withholding_amount} onChange={e => setFormData(p => ({ ...p, withholding_amount: Number(e.target.value) || 0 }))} /></div>
               <p data-testid="bill-initial-payable" className="sm:col-span-2 text-sm font-semibold">Initial payable: {formatCurrency(grandTotal - Number(formData.retention_amount || 0) - Number(formData.withholding_amount || 0))}</p>
             </div>}
-            <div className="text-right space-y-1 text-sm">
-              <div className="flex justify-end gap-8"><span className="text-slate-500">Subtotal</span><span className="font-medium">₹{subtotal.toLocaleString('en-IN')}</span></div>
-              {lineTax > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">Line Tax</span><span>+₹{lineTax.toLocaleString('en-IN')}</span></div>}
-              {discountAmt > 0 && <div className="flex justify-end gap-8"><span className="text-red-500">Discount</span><span className="text-red-600">-₹{discountAmt.toLocaleString('en-IN')}</span></div>}
-              {charges > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">Charges</span><span>+₹{charges.toLocaleString('en-IN')}</span></div>}
-              {gstAmt > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">GST</span><span>+₹{gstAmt.toLocaleString('en-IN')}</span></div>}
-              <div className="flex justify-end gap-8 pt-2 border-t"><span className="text-slate-700 font-semibold">Grand Total</span><span className="text-2xl font-bold text-pink-600" data-testid="bill-total">₹{grandTotal.toLocaleString('en-IN')}</span></div>
-            </div>
+            <PricingSummary price={price} gstPercent={formData.gst_percent} totalTestId="bill-total" totalClass="text-pink-600" />
           </div>
           </>}
         </div>

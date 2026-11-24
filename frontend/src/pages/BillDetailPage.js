@@ -18,6 +18,7 @@ import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { SourceChallanDialog } from '../components/entry/SourceChallanDialog';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
+import { ChargeGstNote } from '../components/entry/PricingParts';
 
 const BillDetailPage = () => {
   const { id } = useParams();
@@ -144,6 +145,7 @@ const BillDetailPage = () => {
               {bill.labour_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Labour Charges</span><span className="font-medium">+{formatCurrency(bill.labour_charge)}</span></div>}
               {bill.other_charge > 0 && <div className="flex justify-between text-sm"><span className="text-slate-500">Other Charges</span><span className="font-medium">+{formatCurrency(bill.other_charge)}</span></div>}
               {(bill.gst_amount > 0 || bill.tax_amount > 0) && <div className="flex justify-between text-sm"><span className="text-slate-500">GST/Tax {bill.gst_percent ? `(${bill.gst_percent}%)` : ''}</span><span className="font-medium">+{formatCurrency(bill.gst_amount || bill.tax_amount)}</span></div>}
+              <ChargeGstNote doc={bill} testId="bill-charge-gst" />
               <div className="flex flex-wrap gap-2 justify-between text-lg font-bold pt-2 border-t border-slate-200"><span>Grand Total</span><span className="text-pink-600" data-testid="bill-total">{formatCurrency(bill.grand_total ?? bill.total_amount)}</span></div>
             </div>
           </div>

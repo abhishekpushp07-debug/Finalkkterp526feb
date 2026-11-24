@@ -571,6 +571,7 @@ async def transaction_summary(party_id: str, period: str = "fy", from_date: str 
     from routers.transactions import get_party_ledger
     from current_status_comparisons import classify, remark
     from supplier_settlement import money
+    from challan_numbers import amount as entry_total
     cid = user["company_id"]
     sd, ed = get_date_range(period, from_date, to_date)
     start, end = sd.date().isoformat(), ed.date().isoformat()
@@ -590,7 +591,7 @@ async def transaction_summary(party_id: str, period: str = "fy", from_date: str 
         (bill if side == "bill" else paid)[bucket] += signed if side == "bill" else -signed
         counts[bucket] += 1
     challans = await db.challans.find({"company_id": cid, "party_id": party_id, "status": {"$ne": "cancelled"},
-                                       **_date_filter("challan_date", sd, ed)}, {"_id": 0, "total_amount": 1}).to_list(None)
+                                       **_date_filter("challan_date", sd, ed)}, {"_id": 0, "total_amount": 1, "grand_total": 1}).to_list(None)
     bill_side, paid_side = money(sum(bill.values())), money(sum(paid.values()))
     opening, closing = money(ledger["summary"]["opening_balance"]), money(ledger["summary"]["closing_balance"])
     status = remark(-closing)
@@ -599,7 +600,7 @@ async def transaction_summary(party_id: str, period: str = "fy", from_date: str 
         "period": {"from": start, "to": end},
         "basis": "Balance = party ledger. Positive = you owe the party (DUE), negative = advance with the party.",
         "sections": {
-            "summary": {"challans": len(challans), "challan_value": money(sum(c.get("total_amount", 0) for c in challans)),
+            "summary": {"challans": len(challans), "challan_value": money(sum(entry_total(c) for c in challans)),
                         "bills": counts["bills"], "bill_value": money(bill["bills"]),
                         "opening_due_value": money(bill["opening"]),
                         "other_billed_value": money(bill_side - bill["bills"] - bill["opening"]),

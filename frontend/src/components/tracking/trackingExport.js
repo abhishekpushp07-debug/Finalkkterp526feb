@@ -1,8 +1,10 @@
+import { toast } from 'sonner';
+import axios from '../../services/managedAxios';
 import { exportSummaryDetail } from '../reports/rangeExportKit';
-import { duration, clock, STATUS, screenName } from './trackingFormat';
+import { duration, clock, groupDays, STATUS, screenName } from './trackingFormat';
 
 const hours = seconds => Math.round(((seconds || 0) / 3600) * 100) / 100;
-const topScreens = day => day.screens.slice(0, 3).map(s => `${screenName(s.screen)} ${duration(s.seconds)}`).join(', ');
+const topScreens = day => (day.screens || []).slice(0, 3).map(s => `${screenName(s.screen)} ${duration(s.seconds)}`).join(', ');
 
 const minutes = seconds => Math.floor((seconds || 0) / 60);
 
@@ -30,8 +32,29 @@ export const exportDaily = (format, rows, label, slug) => exportSummaryDetail(fo
   },
 });
 
-// Summary = one line per employee; Detail = one line per employee per day.
-export const exportTracking = (format, employees, from, to, title = 'Employee Tracking') => exportSummaryDetail(format, {
+// Detail of a week-wise or month-wise export: one line per employee per week / month.
+const foldDetail = (employees, group) => ({
+  head: ['Employee', group === 'month' ? 'Mahina' : 'Hafta', 'Time', 'Hours', 'Avg per working day', 'Working days', 'Present days', '7 ghante se kam (din)', 'Absent (din)', 'Checks', 'Edits', 'Photos',
+    'Inactive (baar)', 'Inactive minutes', 'Break (baar)', 'Break minutes'],
+  rows: employees.flatMap(e => groupDays(e.days, group).map(f => [e.name, f.label, duration(f.seconds), hours(f.seconds), duration(f.avg_seconds), f.working_days, f.present_days, f.short_days, f.absent_days,
+    f.checks, f.edits, f.photos, f.idle_count, minutes(f.idle_seconds), f.break_count, minutes(f.break_seconds)])),
+});
+
+// A long period lists the team by totals only; the export reads everyone's days once, when it is asked for.
+export const exportTeam = async (format, employees, from, to, group) => {
+  try {
+    let rows = employees;
+    if (employees.some(e => !e.days)) {
+      const res = await axios.get('/api/employee-tracking/summary', { params: { date_from: from, date_to: to, days: true } });
+      const wanted = new Set(employees.map(e => e.user_id));
+      rows = res.data.employees.filter(e => wanted.has(e.user_id));
+    }
+    await exportTracking(format, rows, from, to, 'Employee Tracking', group);
+  } catch { toast.error('Export nahi bana. Dobara koshish kijiye.'); }
+};
+
+// Summary = one line per employee; Detail = one line per employee per day (or per week / month, as the screen shows).
+export const exportTracking = (format, employees, from, to, title = 'Employee Tracking', group = 'day') => exportSummaryDetail(format, {
   filename: `employee_tracking_${from}_to_${to}`, title, period: `${from} to ${to}`,
   note: `Period: ${from} to ${to} · sirf kaam ka samay (3 minute bina kaam = ghadi band, inactive) · 5 minute se zyada inactive = break · 7 ghante se kam = laal (Sunday chhod kar)`,
   summary: {
@@ -40,7 +63,7 @@ export const exportTracking = (format, employees, from, to, title = 'Employee Tr
     rows: employees.map(e => [e.name, e.designation || '', duration(e.total_seconds), hours(e.total_seconds), duration(e.avg_seconds), e.working_days, e.present_days, e.short_days, e.absent_days, e.alert_days, e.checks, e.edits ?? 0, e.photos ?? 0,
       e.idle_count ?? 0, minutes(e.idle_seconds), e.break_count ?? 0, minutes(e.break_seconds)]),
   },
-  detail: {
+  detail: group !== 'day' ? foldDetail(employees, group) : {
     head: ['Employee', 'Date', 'Day', 'Time', 'Hours', 'Status', 'First seen', 'Last seen', 'Pehli entry', 'Aakhri entry', 'Top screens', 'Checks', 'Edits', 'Photos', 'Sites par kaam', 'Inactive (baar)', 'Inactive minutes', 'Break (baar)', 'Break minutes'],
     rows: employees.flatMap(e => e.days.map(d => [e.name, d.date, d.weekday, duration(d.seconds), hours(d.seconds), STATUS[d.status]?.label || d.status, clock(d.first_seen), clock(d.last_seen),
       d.first_entry_at ? clock(d.first_entry_at) : '', d.last_entry_at ? clock(d.last_entry_at) : '', topScreens(d), d.checks, d.edits ?? 0, d.photos ?? 0,

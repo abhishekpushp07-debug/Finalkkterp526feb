@@ -17,6 +17,7 @@ from feature_flags import flag_enabled
 from transaction_queries import site_scope
 from supplier_settlement import external_bill_query
 from ledger_periods import validate_period
+from challan_numbers import amount as entry_total
 
 router = APIRouter(prefix="/api", tags=["KPI"])
 logger = logging.getLogger("erp.kpi")
@@ -85,7 +86,7 @@ async def get_kpi_pack(
         ) = await asyncio.gather(
             db.challans.count_documents(ch_q),
             db.challans.count_documents({**ch_q, "checked_status": "unchecked"}),
-            db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "t": {"$sum": "$grand_total"}}}]).to_list(1),
+            db.challans.aggregate([{"$match": ch_q}, {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1),
             db.bills.count_documents(bl_q),
             db.bills.count_documents({**bl_q, "checked_status": "unchecked"}),
             db.bills.aggregate([{"$match": bl_q}, {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}]).to_list(1),
@@ -112,13 +113,13 @@ async def get_kpi_pack(
     async def _recent_activity():
         """Top 10 recent items — 3 queries."""
         ch, bl, py = await asyncio.gather(
-            db.challans.find(_q("challan_date"), {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1}).sort("created_at", -1).limit(5).to_list(5),
+            db.challans.find(_q("challan_date"), {"_id": 0, "id": 1, "challan_no": 1, "created_at": 1, "status": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
             db.bills.find(_q("bill_date"), {"_id": 0, "id": 1, "bill_no": 1, "created_at": 1, "total_amount": 1, "grand_total": 1}).sort("created_at", -1).limit(5).to_list(5),
             db.payments.find(_q("payment_date"), {"_id": 0, "id": 1, "payment_no": 1, "created_at": 1, "amount": 1}).sort("created_at", -1).limit(5).to_list(5),
         )
         acts = []
-        for c in ch: acts.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c.get("status",""), "amount": c.get("total_amount", 0), "created_at": c["created_at"]})
-        for b in bl: acts.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": b.get("grand_total", b.get("total_amount", 0)), "created_at": b["created_at"]})
+        for c in ch: acts.append({"type": "challan", "id": c["id"], "title": f"Challan {c['challan_no']}", "status": c.get("status",""), "amount": entry_total(c), "created_at": c["created_at"]})
+        for b in bl: acts.append({"type": "bill", "id": b["id"], "title": f"Bill {b['bill_no']}", "amount": entry_total(b), "created_at": b["created_at"]})
         for p in py: acts.append({"type": "payment", "id": p["id"], "title": f"Payment {p['payment_no']}", "amount": p["amount"], "created_at": p["created_at"]})
         acts.sort(key=lambda x: x["created_at"], reverse=True)
         return acts[:10]

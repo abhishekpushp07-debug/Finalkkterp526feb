@@ -21,6 +21,10 @@ export const timelineOf = (spans) => {
 export const dayLabel = day => new Date(`${day}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const back = (t, days) => new Date(t.getFullYear(), t.getMonth(), t.getDate() - days);
+// Financial year (April to March): its quarters begin in April, July, October, January; its halves in April and October.
+const yearStart = t => new Date(t.getMonth() >= 3 ? t.getFullYear() : t.getFullYear() - 1, 3, 1);
+const quarterStart = t => new Date(t.getFullYear(), t.getMonth() - ((t.getMonth() + 9) % 3), 1);
+const halfStart = t => (t.getMonth() >= 3 && t.getMonth() <= 8 ? yearStart(t) : new Date(t.getMonth() >= 9 ? t.getFullYear() : t.getFullYear() - 1, 9, 1));
 export const TRACK_PRESETS = [
   { key: 'today', label: 'Aaj', range: t => [t, t] },
   { key: 'yesterday', label: 'Kal', range: t => [back(t, 1), back(t, 1)] },
@@ -28,8 +32,34 @@ export const TRACK_PRESETS = [
   { key: 'last7', label: 'Pichhle 7 din', range: t => [back(t, 6), t] },
   { key: 'month', label: 'Is mahine', range: t => [new Date(t.getFullYear(), t.getMonth(), 1), t] },
   { key: 'lastMonth', label: 'Pichhla mahina', range: t => [new Date(t.getFullYear(), t.getMonth() - 1, 1), new Date(t.getFullYear(), t.getMonth(), 0)] },
+  { key: 'quarter', label: 'Is quarter (3 mahine)', group: 'month', range: t => [quarterStart(t), t] },
+  { key: 'half', label: 'Is chhamahi (6 mahine)', group: 'month', range: t => [halfStart(t), t] },
+  { key: 'year', label: 'Is saal (April se)', group: 'month', range: t => [yearStart(t), t] },
 ];
+export const TRACK_GROUPS = [{ key: 'day', label: 'Din-wise' }, { key: 'week', label: 'Hafta-wise' }, { key: 'month', label: 'Mahina-wise' }];
 export const presetDays = preset => preset.range(new Date()).map(isoDay);
+
+const mondayOf = day => { const d = new Date(`${day}T00:00:00`); return isoDay(back(d, (d.getDay() + 6) % 7)); };
+const WORKING = ['ok', 'short', 'absent'];   // Sunday and the running day are not judged, as on the employee card
+// Days folded into weeks (Monday to Sunday) or months, newest first, each with the totals an employee card shows.
+export const groupDays = (days, group) => {
+  const folds = new Map();
+  days.forEach((day) => {
+    const key = group === 'month' ? day.date.slice(0, 7) : mondayOf(day.date);
+    folds.set(key, [...(folds.get(key) || []), day]);
+  });
+  return [...folds.entries()].map(([key, list]) => {
+    const judged = list.filter(d => WORKING.includes(d.status));
+    const total = field => list.reduce((sum, d) => sum + (d[field] || 0), 0);
+    const from = list[list.length - 1].date, to = list[0].date;
+    return { key, days: list, from, to,
+      label: group === 'month' ? new Date(`${key}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : `${dayLabel(from)} – ${dayLabel(to)}`,
+      seconds: total('seconds'), working_days: judged.length, present_days: judged.filter(d => d.status !== 'absent').length,
+      short_days: judged.filter(d => d.status === 'short').length, absent_days: judged.filter(d => d.status === 'absent').length,
+      avg_seconds: judged.length ? Math.round(judged.reduce((sum, d) => sum + d.seconds, 0) / judged.length) : 0,
+      ...Object.fromEntries(['checks', 'edits', 'photos', 'break_count', 'break_seconds', 'idle_count', 'idle_seconds'].map(field => [field, total(field)])) };
+  });
+};
 
 // The last day whose work is over and counts for the alert: yesterday, or Saturday when yesterday was a Sunday.
 export const lastWorkingDay = () => {

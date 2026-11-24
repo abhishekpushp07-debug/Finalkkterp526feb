@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, ClipboardCheck, Coffee, Loader2, MonitorSmartphone, PencilLine } from 'lucide-react';
 import axios from '../../services/managedAxios';
-import { duration, clock, dayLabel, TRACK_PRESETS, presetDays, STATUS, screenName, timelineOf } from './trackingFormat';
+import { duration, clock, dayLabel, TRACK_PRESETS, TRACK_GROUPS, presetDays, groupDays, STATUS, screenName, timelineOf } from './trackingFormat';
 import { ActivityList } from './ActivityList';
 import { BreakList } from './DailyParts';
 
@@ -10,28 +10,28 @@ const MODULES = { challan: 'Challan', challans: 'Challan', bill: 'Bill', bills: 
 export const moduleName = key => MODULES[key] || (key || 'Other').replace(/[_-]/g, ' ');
 
 // Latest request wins: a slow answer for old dates never replaces the new one.
-export const useTrackingData = (url, from, to, skip = false) => {
+export const useTrackingData = (url, from, to, skip = false, userId = '') => {
   const [state, setState] = useState({ data: null, loading: !skip, error: null });
   useEffect(() => {
     if (skip || !from || !to || from > to) { setState({ data: null, loading: false, error: null }); return undefined; }
     let live = true;
     setState(s => ({ ...s, loading: true, error: null }));
-    axios.get(url, { params: { date_from: from, date_to: to } })
+    axios.get(url, { params: { date_from: from, date_to: to, ...(userId ? { user_id: userId } : {}) } })
       .then(res => live && setState({ data: res.data, loading: false, error: null }))
       .catch(err => live && setState({ data: null, loading: false, error: err.response?.data?.detail || 'Data load nahi hua' }));
     return () => { live = false; };
-  }, [url, from, to, skip]);
+  }, [url, from, to, skip, userId]);
   return state;
 };
 
-export const PeriodBar = ({ from, to, onChange, testId = 'tracking-period' }) => (
+export const PeriodBar = ({ from, to, onChange, group, onGroup, testId = 'tracking-period' }) => (
   <div className="flex flex-wrap items-end gap-3" data-testid={testId}>
     <div className="flex flex-wrap gap-2">
       {TRACK_PRESETS.map(preset => {
         const [start, end] = presetDays(preset);
         const on = start === from && end === to;
         return (
-          <button key={preset.key} type="button" aria-pressed={on} data-testid={`${testId}-${preset.key}`} onClick={() => onChange(start, end)}
+          <button key={preset.key} type="button" aria-pressed={on} data-testid={`${testId}-${preset.key}`} onClick={() => { onChange(start, end); if (preset.group) onGroup?.(preset.group); }}
             className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-150 ${on ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500'}`}>
             {preset.label}
           </button>
@@ -44,6 +44,16 @@ export const PeriodBar = ({ from, to, onChange, testId = 'tracking-period' }) =>
       <span>To</span>
       <input type="date" value={to} onChange={e => onChange(from, e.target.value)} data-testid={`${testId}-to`} className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800" />
     </div>
+    {onGroup && (
+      <div className="flex rounded-full border border-slate-300 bg-white p-1" role="group" aria-label="Har employee ka hisaab kaise dikhe" data-testid={`${testId}-group`}>
+        {TRACK_GROUPS.map(g => (
+          <button key={g.key} type="button" aria-pressed={group === g.key} data-testid={`${testId}-group-${g.key}`} onClick={() => onGroup(g.key)}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-150 ${group === g.key ? 'bg-emerald-600 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
+            {g.label}
+          </button>
+        ))}
+      </div>
+    )}
   </div>
 );
 
@@ -121,6 +131,21 @@ const ActivitySection = ({ day, userId }) => {
   );
 };
 
+// In a long period a day comes without its screen list; the full day is read when it is opened.
+const OpenDay = ({ day, userId, canSeeChecks }) => {
+  const [full, setFull] = useState(day.screens ? day : null);
+  useEffect(() => {
+    if (day.screens) { setFull(day); return undefined; }
+    let live = true;
+    axios.get(`/api/employee-tracking/${canSeeChecks ? 'summary' : 'me'}`, { params: { date_from: day.date, date_to: day.date, ...(canSeeChecks ? { user_id: userId } : {}) } })
+      .then(res => live && setFull((canSeeChecks ? res.data.employees?.[0] : res.data.employee)?.days?.[0] || { ...day, screens: [] }))
+      .catch(() => live && setFull({ ...day, screens: [] }));
+    return () => { live = false; };
+  }, [day, userId, canSeeChecks]);
+  if (!full) return <div className="border-t border-slate-200/70 px-4 py-3" data-testid={`tracking-day-loading-${day.date}`}><Loader2 className="h-4 w-4 animate-spin text-slate-400" /></div>;
+  return <DayDetail day={full} userId={userId} canSeeChecks={canSeeChecks} />;
+};
+
 const DayDetail = ({ day, userId, canSeeChecks }) => {
   const [showChecks, setShowChecks] = useState(false);
   const top = day.screens[0]?.seconds || 1;
@@ -185,14 +210,49 @@ export const DayRow = ({ day, userId, canSeeChecks }) => {
           <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
         </div>
       </button>
-      {open && <DayDetail day={day} userId={userId} canSeeChecks={canSeeChecks} />}
+      {open && <OpenDay day={day} userId={userId} canSeeChecks={canSeeChecks} />}
     </div>
   );
 };
 
-export const DayList = ({ days, userId, canSeeChecks, testId }) => (
-  <div className="space-y-2" data-testid={testId}>
+// One week or one month of an employee: its totals, and its days when opened.
+const FoldRow = ({ fold, userId, canSeeChecks }) => {
+  const [open, setOpen] = useState(false);
+  const red = fold.short_days + fold.absent_days;
+  return (
+    <div data-testid={`tracking-fold-${fold.key}`} data-alert={red > 0 || undefined} className={`overflow-hidden rounded-xl border transition-colors ${red ? 'border-red-200 bg-red-50/70' : 'border-slate-200 bg-white'}`}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} data-testid={`tracking-fold-toggle-${fold.key}`}
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 text-left">
+        <div className="min-w-0">
+          <p className="font-bold text-slate-900" data-testid={`tracking-fold-label-${fold.key}`}>{fold.label}</p>
+          <p className="text-xs text-slate-500" data-testid={`tracking-fold-days-${fold.key}`}>Haziri {fold.present_days} / {fold.working_days} kaam ke din · avg {duration(fold.avg_seconds)} / din
+            {red > 0 && <b className="text-red-700"> · {red} laal din ({fold.short_days} kam · {fold.absent_days} absent)</b>}</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="text-right">
+            <p className={`text-lg font-black tabular-nums ${red ? 'text-red-700' : 'text-slate-900'}`} data-testid={`tracking-fold-time-${fold.key}`}>{duration(fold.seconds)}</p>
+            <p className="text-xs text-slate-500">{fold.checks} check · {fold.edits} edit · {fold.photos} photo · {fold.break_count} break ({duration(fold.break_seconds)})</p>
+          </div>
+          <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </div>
+      </button>
+      {open && <div className="space-y-2 border-t border-slate-200/70 bg-slate-50/60 p-3">{fold.days.map(day => <DayRow key={day.date} day={day} userId={userId} canSeeChecks={canSeeChecks} />)}</div>}
+    </div>
+  );
+};
+
+export const DayList = ({ days, userId, canSeeChecks, testId, group = 'day' }) => (
+  <div className="space-y-2" data-testid={testId} data-group={group}>
     {!days.length && <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">Is period mein koi din nahi (tracking shuru hone se pehle ya joining se pehle ke din nahi gine jaate).</p>}
-    {days.map(day => <DayRow key={day.date} day={day} userId={userId} canSeeChecks={canSeeChecks} />)}
+    {group === 'day' ? days.map(day => <DayRow key={day.date} day={day} userId={userId} canSeeChecks={canSeeChecks} />)
+      : groupDays(days, group).map(fold => <FoldRow key={fold.key} fold={fold} userId={userId} canSeeChecks={canSeeChecks} />)}
   </div>
 );
+
+// A long period lists the team by totals only; one employee's days are read when that card is opened.
+export const PersonDays = ({ userId, from, to, group, testId }) => {
+  const { data, error } = useTrackingData('/api/employee-tracking/summary', from, to, false, userId);
+  if (error) return <p className="text-sm font-semibold text-red-700" data-testid={`${testId}-error`}>{error}</p>;
+  if (!data) return <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-loading`} />;
+  return <DayList days={data.employees?.[0]?.days || []} userId={userId} canSeeChecks group={group} testId={testId} />;
+};

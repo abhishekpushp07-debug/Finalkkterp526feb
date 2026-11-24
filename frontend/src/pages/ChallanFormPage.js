@@ -26,6 +26,9 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { partyTypeAPI } from '../services/api';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert, OUTSIDE_LINE_TEXT } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
+import { priceBill, priceBillLine, pricedFields, rupees, savedChargeGst, savedLine, withPricing } from '../components/ledger/billPricing';
+import { ChargeFields, PricingSummary } from '../components/entry/PricingParts';
+import { financialError } from '../hooks/useFinancialSave';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' });
 
@@ -54,6 +57,7 @@ const ChallanFormPage = () => {
     transport_charge: 0,
     labour_charge: 0,
     other_charge: 0,
+    ...savedChargeGst({}),
     gst_percent: 0,
     is_audit: false,
     category_filter: '',
@@ -116,6 +120,7 @@ const ChallanFormPage = () => {
         transport_charge: c.transport_charge ?? 0,
         labour_charge: c.labour_charge ?? 0,
         other_charge: c.other_charge ?? 0,
+        ...savedChargeGst(c),
         gst_percent: c.gst_percent ?? 0,
         is_audit: c.is_audit ?? (c.gst_percent > 0 || c.gst_amount > 0),
         category_filter: '',
@@ -169,10 +174,8 @@ const ChallanFormPage = () => {
     const newLines = [...formData.line_items];
     newLines[index][field] = value;
     
-    // Auto-calculate amount
-    if (field === 'quantity' || field === 'rate') {
-      newLines[index].amount = (parseFloat(newLines[index].quantity) || 0) * (parseFloat(newLines[index].rate) || 0);
-    }
+    // Amount = quantity × rate, to the paisa
+    if (field === 'quantity' || field === 'rate') newLines[index].amount = priceBillLine(newLines[index]).amount;
     
     setFormData({ ...formData, line_items: newLines });
   };
@@ -186,28 +189,10 @@ const ChallanFormPage = () => {
     }
   };
 
-  const calculateTotal = () => {
-    return formData.line_items.reduce((sum, line) => sum + (parseFloat(line.amount) || 0), 0);
-  };
+  // The same arithmetic as the bill form: every figure is worked out to the paisa, exactly as the server checks it.
+  const price = priceBill(formData);
 
-  const subtotal = calculateTotal();
-  const discountAmt = formData.discount_type === 'percent' ? subtotal * (parseFloat(formData.discount_value) || 0) / 100 : (parseFloat(formData.discount_value) || 0);
-  const afterDiscount = subtotal - discountAmt;
-  const charges = (parseFloat(formData.transport_charge) || 0) + (parseFloat(formData.labour_charge) || 0) + (parseFloat(formData.other_charge) || 0);
-  const gstAmt = afterDiscount * (parseFloat(formData.gst_percent) || 0) / 100;
-  const grandTotal = afterDiscount + charges + gstAmt;
-
-  // Keep formData in sync + auto-toggle audit based on GST
-  const updatePricing = (field, value) => {
-    setFormData(prev => {
-      const next = { ...prev, [field]: value };
-      if (field === 'gst_percent') {
-        const gstVal = parseFloat(value) || 0;
-        next.is_audit = gstVal > 0;
-      }
-      return next;
-    });
-  };
+  const updatePricing = (field, value) => setFormData(prev => withPricing(prev, field, value));
 
   const handleSubmit = (e) => { e.preventDefault(); save(false); };
 
@@ -222,7 +207,7 @@ const ChallanFormPage = () => {
     setLoading(true);
     try {
       const { category_filter, ...head } = formData;
-      const submitData = { ...head, confirm_duplicate: confirmDuplicate, line_items: head.line_items.map(({ category_id, category_name, ...line }) => line), discount_amount: discountAmt, gst_amount: gstAmt, grand_total: grandTotal };
+      const submitData = { ...head, confirm_duplicate: confirmDuplicate, ...pricedFields(formData, price), line_items: head.line_items.map(({ category_id, category_name, ...line }) => savedLine(line)) };
       let entityId;
       if (isEdit) {
         await challanAPI.updateChallan(id, submitData);
@@ -247,8 +232,7 @@ const ChallanFormPage = () => {
       const duplicate = challanWarning(error);
       if (duplicate) { setWarning(duplicate); return; }
       setWarning(null);
-      const message = error.response?.data?.detail || 'Failed to create challan';
-      toast.error(message);
+      toast.error(financialError(error, 'Challan save nahi hua'));
     } finally {
       setLoading(false);
       setUploadProgress(null);
@@ -452,7 +436,7 @@ const ChallanFormPage = () => {
                   <div className="md:col-span-2 space-y-2">
                     <Label>Amount</Label>
                     <div className="h-10 px-3 py-2 bg-slate-100 rounded-md font-medium text-slate-800">
-                      ₹{(line.amount || 0).toLocaleString('en-IN')}
+                      {rupees(line.amount)}
                     </div>
                   </div>
                 </div>
@@ -501,12 +485,7 @@ const ChallanFormPage = () => {
                   <Input type="number" className="h-8 text-xs" value={formData.discount_value || ''} onChange={e => updatePricing('discount_value', e.target.value)} placeholder="0" data-testid="discount-value" />
                 </div>
               </div>
-              <div className="space-y-1"><Label className="text-xs">Transport</Label><Input type="number" className="h-8 text-xs" value={formData.transport_charge || ''} onChange={e => updatePricing('transport_charge', e.target.value)} placeholder="0" data-testid="transport-charge" /></div>
-              <div className="space-y-1"><Label className="text-xs">Labour Charge</Label><Input type="number" className="h-8 text-xs" value={formData.labour_charge || ''} onChange={e => updatePricing('labour_charge', e.target.value)} placeholder="0" data-testid="labour-charge" /></div>
-              <div className="space-y-1"><Label className="text-xs">Other Charge</Label><Input type="number" className="h-8 text-xs" value={formData.other_charge || ''} onChange={e => updatePricing('other_charge', e.target.value)} placeholder="0" data-testid="other-charge" /></div>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
-              <div className="space-y-1"><Label className="text-xs">GST %</Label><Input type="number" className="h-8 text-xs" value={formData.gst_percent || ''} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="gst-percent" /></div>
+              <div className="space-y-1"><Label className="text-xs">GST % on material</Label><Input type="number" className="h-8 text-xs" value={formData.gst_percent || ''} onChange={e => updatePricing('gst_percent', e.target.value)} placeholder="0" data-testid="gst-percent" /></div>
               <div className="flex items-center gap-2 sm:col-span-2 pt-4">
                 <Switch
                   id="is-audit"
@@ -523,13 +502,8 @@ const ChallanFormPage = () => {
                 </Label>
               </div>
             </div>
-            <div className="text-right space-y-1 text-sm">
-              <div className="flex justify-end gap-8"><span className="text-slate-500">Subtotal</span><span className="font-medium">₹{subtotal.toLocaleString('en-IN')}</span></div>
-              {discountAmt > 0 && <div className="flex justify-end gap-8"><span className="text-red-500">Discount</span><span className="text-red-600">-₹{discountAmt.toLocaleString('en-IN')}</span></div>}
-              {charges > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">Charges</span><span>+₹{charges.toLocaleString('en-IN')}</span></div>}
-              {gstAmt > 0 && <div className="flex justify-end gap-8"><span className="text-slate-500">GST</span><span>+₹{gstAmt.toLocaleString('en-IN')}</span></div>}
-              <div className="flex justify-end gap-8 pt-2 border-t"><span className="text-slate-700 font-semibold">Grand Total</span><span className="text-2xl font-bold text-slate-800" data-testid="total-amount">₹{grandTotal.toLocaleString('en-IN')}</span></div>
-            </div>
+            <ChargeFields form={formData} onChange={updatePricing} ids={{ transport: 'transport-charge', labour: 'labour-charge', other: 'other-charge' }} />
+            <PricingSummary price={price} gstPercent={formData.gst_percent} totalTestId="total-amount" />
           </div>
           </>}
         </div>

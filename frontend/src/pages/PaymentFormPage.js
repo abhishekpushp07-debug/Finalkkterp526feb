@@ -419,7 +419,7 @@ const PaymentFormPage = () => {
           <div className="max-w-sm">
             <Label>Payment Amount *</Label>
             <div className="relative mt-2"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₹</span>
-              <Input type="number" step="0.01" value={formData.amount} readOnly={!!formData.source_loan_id} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy pl-8 text-2xl h-14 font-bold" required data-testid="payment-amount" />
+              <Input type="number" step="0.01" value={formData.amount} readOnly={!!formData.source_loan_id} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy !pl-9 text-2xl h-14 font-bold" required data-testid="payment-amount" />
             </div>
           </div>
           {pendingBills.length > 0 && (

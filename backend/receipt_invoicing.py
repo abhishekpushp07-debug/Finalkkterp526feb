@@ -8,6 +8,7 @@ from deps import db, create_audit_log, get_next_number, serialize_doc
 from materialization import on_bill_create
 from supplier_settlement import money
 from transaction_queries import assert_site_access
+from transaction_validation import charge_gst
 
 
 async def invoice_challan(challan_id, request, user):
@@ -77,7 +78,7 @@ async def invoice_challan(challan_id, request, user):
         "party_type": challan["party_type"], "source_challan_id": challan_id,
         "source_challan_lines": wanted, "document_type": "external_purchase",
         "line_items": lines, **amounts, "subtotal": amounts["total_amount"],
-        "tax_amount": amounts["gst_amount"], "gst_percent": challan.get("gst_percent", 0),
+        "tax_amount": amounts["gst_amount"], "gst_percent": challan.get("gst_percent", 0), **charge_gst(challan),
         "discount_type": "flat", "discount_value": amounts["discount_amount"],
         "remarks": challan.get("remarks"), "attachments": list(challan.get("attachments", [])),
         "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
