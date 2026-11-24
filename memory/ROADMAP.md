@@ -60,3 +60,7 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P0 (owner action): re-deploy so LIVE gets the payment 0-box fix, the Challan/Bill pricing rule and tracking periods; then check on live: payment 10000, challan 10 x 100 - 100 + 50 + 20 = 970.
 - P2: GST summary report split by material vs charges (uses the new per-charge GST %).
 - P2: Tracking long-period comparison (this quarter vs last quarter per employee).
+
+## Added 2026-11-25
+- P1: redeploy to Live, then check: Audit (CA) page totals + Bank Book seal on the real company; one new PC entry drops the Factory Cash Wallet; payment 10000 box; challan 10x100-100+50+20 = 970.
+- P2 (ask owner first): link old record-only PC entries to the Factory wallet (today they stay records); Audit (CA) GST summary sheet for the CA (GSTIN-wise purchase register); TDS section in Audit.

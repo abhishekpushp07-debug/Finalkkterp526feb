@@ -1,0 +1,26 @@
+{
+  "summary": "Iter 263 — verified new Audit (CA) read-only book and PC Factory-Cash-Wallet rule on WA2606 (write) and FU1750 (read-only). 15/15 backend pytest pass: audit overview + bank_check.matches true on both companies; section row sums equal overview totals for every section (in/out parts for owner); validation (422/400/404/400) correct; WK Checker gets 403 on /audit-book, /sections/<key>, /export; export payload has no 'pc' section, no 'out' key; PC create debits Factory wallet (factory_cash forced true, is_cash forced true, cash_wallet_id + cash_wallet_entry_id set, DEBIT PC_PAYMENT leg narration 'PC <pc_no>' without officer/remarks), overdraw 409 with no entry/no PC number consumed, reverse adds matching CREDIT leg and restores balance exactly, opening + credits - debits invariant holds. Frontend smoke: /audit-book renders with all expected data-testids (page, tabs in/out, period, sites, tiles paid/received/bills/interest, bank-seal-value='Matches the Bank Book', 13 section toggles that open row tables, left-out note on Out tab, PDF/Excel export buttons); sidebar shows 'Audit (CA)' under nav-section-audit; /pc/new shows pc-paid-from='Factory Cash Wallet', pc-form-note mentions Factory Cash Wallet, and has NO pc-cash-switch.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_audit_pc_iter263.py",
+    "/app/test_reports/pytest/iter263.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "audit_book.py (450 lines) is dense but well-structured; Book class concentrates all loaders in one place — keep it that way, but consider splitting SECTIONS/COLUMNS metadata to a small audit_schema.py if it grows further.",
+    "pc_cash.py settle() does a correct upsert + single-live-leg partial unique index (wallet_one_live_leg_per_pc); the ensure_indexes() must be invoked at startup — confirmed indirectly because repeated PC creates/reverses never produced duplicate legs in testing.",
+    "audit_book.py pc() narration path reads p.get('pc_no'); good — confirmed that wallet leg narration is 'PC <pc_no>' with no officer name / remarks leaking in.",
+    "audit-book export endpoint correctly strips 'pc' and 'out' from the payload and writes an audit log — good."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_audit_pc_iter263.py (new)"
+  ],
+  "success_rate": {"backend": "100% (15/15)", "frontend": "100% on tested surfaces (audit-book page + all testids, left-out tab, PC new form, sidebar link)"},
+  "test_credentials": "WA2606/9111102606 PIN 4643 (owner, write); WA2606/9111102607 PIN 4643 (checker, no audit right — used for 403 tests); FU1750/9017532522 PIN 4643 (owner, read-only).",
+  "seed_data_creation": "Created 2 TEST_iter263 PC entries on WA2606 (one directly reversed in test; one left live then reversed in module teardown). Factory wallet balance ended where it started (invariant test passed at the tail). No FU1750 writes. No hard deletes.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Audit sidebar testid 'nav-section-audit' can briefly be absent right after dashboard load — it appears after full React settle (~3-5s). Use wait_for_timeout(5000) after login before asserting sidebar counts. Factory Cash Wallet resolution: /api/roznamcha/wallets then filter wallet_type == 'OFFICE' (name contains 'Factory'). Wallet ledger: GET /api/roznamcha/ledger/{wallet_id} returns {entries:[...]} with entry_type DEBIT/CREDIT and sub_type PC_PAYMENT / PC_PAYMENT_REVERSAL. PC overdraw returns 409 with no PC number consumption. Not covered this run (owner-approval boundaries): generic /api/checking/pc_entries/{id}/verify reject flow and reject-reversal flow (would require granting finance.pc.approve to WK Checker through the access API and removing it after — left for the next run per main agent note).",
+  "rca of the issue": "Not applicable — no defects found."
+}

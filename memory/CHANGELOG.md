@@ -861,3 +861,8 @@
 - Tracking: `routers/employee_tracking.py` (366-day limit, lean mode over 92 days, `user_id`, `days`), `EmployeeTrackingPage.js`, `components/tracking/{TrackingParts.jsx,trackingFormat.js,trackingExport.js}`.
 - Tests: `test_reports/iteration_262.json` (backend 15/15, UI green); `tests/test_pricing_tracking_iter262.py`; regression 74 passed; old-entry no-change update proved (totals + party ledger same). Stale test `test_step9_access_tracking.py::test_sections_grid_shape` updated for the "Company Drive" section.
 - Test entries left in ST7301 (preview): CH00013–CH00018, BILL00008, BILL00009 and TEST_iter262 challans.
+
+## 2026-11-24/25 — Audit (CA) book + PC from Factory Cash Wallet (preview)
+- New: `/audit-book` page, `backend/audit_book.py`, `routers/audit_book.py`, right `finance.audit_book.view/export`, Owner-only section-wise "Left out" tab, PDF / Excel of In Audit rows.
+- New: `backend/pc_cash.py`; `pc_entries.py` create / edit / reverse / check call it; `routers/transactions.py` verify_entry hooks for `pc_entries`; `company_cash_report.py` PC purpose; ledger labels.
+- Tests: iteration_263 (15/15), rule matrix + access grant + generic checking self-run, old PC tests 37/37.
