@@ -88,7 +88,7 @@ async def summary(ctx):
              b.tile("Net profit (Insights)", an["grand_totals"].get("net_profit"), tone="gold"),
              b.tile("Bills raised", t.get("total_bill_value"), tone="blue", was=w.get("total_bill_value")),
              b.tile("Paid to suppliers", t.get("supplier_payment"), tone="teal", was=w.get("supplier_payment")),
-             b.tile("Due to parties", sum(due), tone="rose", sub=f"{len(due)} parties"), b.tile("Advance with parties", sum(adv), tone="purple", sub=f"{len(adv)} parties"),
+             b.tile("Due to parties", sum(due), tone="rose", sub=f"{len(due)} parties, all types"), b.tile("Advance with parties", sum(adv), tone="purple", sub=f"{len(adv)} parties, all types"),
              b.tile("Stock on hand", stock["total_stock_value"], tone="teal", sub=f"{stock['total_items']} items"),
              b.tile(find(kpis, "Active Loans").get("label", "Active Loans"), find(kpis, "Active Loans")["value"], tone="slate"),
              b.tile(find(kpis, "Active Fixed Deposits").get("label", "Active Fixed Deposits"), find(kpis, "Active Fixed Deposits")["value"], tone="blue"),

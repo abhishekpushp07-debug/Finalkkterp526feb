@@ -1,0 +1,33 @@
+{
+  "summary": "First test run of the Universal Report feature (whole-business book, owner/super-admin only). 48 backend tests across 2 pytest files + UI smoke covering owner builder, non-owner denial, and opening the book. All 48 backend tests pass; all critical UI contracts hold (builder loads, estimate '109 pages', chapter clear disables Open with message, book opens with 13 chapter pills, non-owner gets denied panel and sidebar entry is hidden, API /options returns 403 for non-owner). Regression (iter259) still passes (13/13).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_universal_report_iter260.py",
+    "/app/backend/tests/test_universal_report_iter260_deep.py",
+    "/app/test_reports/pytest/iter260_universal_report.xml",
+    "/app/test_reports/pytest/iter260_universal_report_deep.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "universal_book/pdf.py is 756 lines - sizeable; consider splitting (block renderers vs layout) if it grows further, but currently self-contained and acceptable.",
+    "Build loop in store.prepare() retries up to 3 times on concurrent write revisions; good defensive pattern. The 'stable' flag is preserved in meta - verified present.",
+    "store.py keep() mutates each section by popping 'entities'; harmless here because the dict is freshly built, but worth a comment for future maintainers.",
+    "book.estimate() does not validate date_from > date_to; current_status_comparisons.period_of handles it (raises -> 422), confirmed by tests. Still - the estimate endpoint could explicitly validate for a crisper error message."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (48/48 universal-report + 13/13 iter259 regression)", "frontend": "100% on tested flows (owner builder, non-owner denial, book open)"},
+  "test_credentials": "FU1750 owner 9017532522 / PIN 4643; FU1750 read_only 9017532604; JO2026 owner 9000000201, accountant 9000000202, no_access 9000000209; TE2571 empty-company owner 9111102571. Standard preview PIN 4643 from /app/memory/test_credentials.md.",
+  "seed_data_creation": "None. Only this feature's own collections (universal_book_jobs/parts/views) were written. Saved views created during tests were soft-deleted in finally blocks. No business entries made.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend covered: access (401/403 for non-owners on all 11 endpoint variants), cross-company isolation (job id 404, saved views isolated, foreign site_id refused on /jobs), options shape (13 chapters, party_type counts, period), estimate shape + extra='forbid' rejection + bad date + date_from>date_to + custom-compare missing dates + negative due_above, job flow (queued->running->done, meta, outline, sections, pages, 404 on unknown key/out-of-range), PDF (%PDF magic, Content-Disposition attachment with 'Universal-Report-<company>-<date>.pdf'), XLSX (openable openpyxl, first sheet 'Book', no 'bill no/challan no/payment no' in headers), no-raw-dump heuristic, saved views (save/rename-same-case-updates/soft-delete/empty+long-name 4xx/cross-company isolation), comparison (none/month/custom-bad), data checks all pass for FU1750 (meta.checks.passed == total), sparse company TE2571 builds + PDF + XLSX with failed=[], limits (3 places: 4th job evicts oldest -> 404 'This book is no longer kept'). UI smoke: non-owner read_only -> no sidebar entry, /universal-report shows 'universal-report-denied' panel, /api/universal-report/options -> 403; owner -> builder loads with all expected test-ids (ub-filter-sites/parties/positions/due-above/unpaid-days/include-idle/..., ub-range-*/ub-compare-*/ub-unit-*/ub-book-preset-*/ub-chapter-check-*, ub-chapters-all/clear, ub-open/ub-download-pdf/ub-download-xlsx), estimate line updates ('Book of about 109 pages ...' default, 'Tick at least one chapter.' when all cleared with ub-open disabled, 'Book of about 4 pages' for summary-only), clicking ub-open brings up ub-book with chapter pills within ~10s. NOT YET run deeply (optional, main agent can self-check): figure-by-figure comparison vs /api/company-insights, /api/company-report Current Status, /api/wp-reports/party-purchases, and each ledger; share-link round-trip via ub-copy-link; mobile 390x844 layout; AT_ONCE=2 429 trigger (needs concurrent fast POSTs). The meta.checks.passed == total assertion already covers the figures-tie-to-source mechanical check for FU1750; the Universal Report's own 'Data checks' chapter runs all cross-source oracles server-side and reports mismatches.",
+  "rca of the issue": "No issues found."
+}

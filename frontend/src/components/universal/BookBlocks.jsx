@@ -41,7 +41,7 @@ const Tile = ({ item, unit, testId }) => {
 const Tiles = ({ block, unit, testId }) => (
   <div data-testid={testId}>
     {block.title && <p className={`${CAPS} mb-2`}>{block.title}</p>}
-    <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+    <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2.5 md:grid-cols-4">
       {block.items.map((item, index) => <Tile key={`${item.label}-${index}`} item={item} unit={unit} testId={`${testId}-${index}`} />)}
     </div>
   </div>
