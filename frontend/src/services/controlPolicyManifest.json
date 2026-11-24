@@ -15431,5 +15431,26 @@
     "owner": "DataTable",
     "line": 174,
     "code": "onClick={() => setShown(count => count + STEP * 3)}"
+  },
+  "components/universal/BookViewer.jsx:Statement:button:49079641407c": {
+    "permission": "operations.ledgers.export",
+    "file": "components/universal/BookViewer.jsx",
+    "owner": "Statement",
+    "line": 69,
+    "code": "onClick={take}"
+  },
+  "components/universal/MonthlyBook.jsx:MonthlyBook:button:a1b9ea5270bf": {
+    "permission": "reports.dashboard.view",
+    "file": "components/universal/MonthlyBook.jsx",
+    "owner": "MonthlyBook",
+    "line": 22,
+    "code": "onClick={() => onOpen(book.id)}"
+  },
+  "components/alerts/AlertEmailCard.jsx:AlertEmailCard:Toggle:0a725855ee6d": {
+    "action": "local",
+    "file": "components/alerts/AlertEmailCard.jsx",
+    "owner": "AlertEmailCard",
+    "line": 63,
+    "code": "onChange={v => setForm(f => ({ ...f, monthly_book: v }))}"
   }
 }

@@ -107,3 +107,13 @@ async def monday_owner_mail(request: Request, authorization: str | None = Header
     # Weekly job: kept out of CRON_JOBS, whose jobs the CEO alert expects every night.
     await start(run_monday, run_id or "monday-mail", "monday-owner-mail")
     return {"accepted": True}
+
+
+@router.post("/monthly-book", status_code=202)
+async def monthly_book(request: Request, authorization: str | None = Header(None), x_webhook_id: str | None = Header(None)):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    run_id = await accept(request, authorization, x_webhook_id)
+    from universal_book.monthly import run_monthly
+    # Works on the first nights of a month only: kept out of CRON_JOBS, like the Monday mail.
+    await start(run_monthly, run_id or "monthly-book", "monthly-book")
+    return {"accepted": True}

@@ -1,6 +1,6 @@
 // How the book writes a number. Same rules as backend/universal_book/blocks.py, so screen, PDF and Excel agree to the rupee.
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const TEXT = ['text', 'date'];
+const TEXT = ['text', 'date', 'month'];
 
 const halfUp = (value, places = 0) => Math.floor(Math.abs(Number(value)) * 10 ** places + 0.5);
 const minus = (value, digits) => (Number(value) < 0 && digits ? '−' : '');
@@ -31,6 +31,7 @@ export const fmt = (value, kind = 'text', unit = 'auto', compact = false) => {
     const [y, m, d] = String(value).slice(0, 10).split('-');
     return MONTHS[m - 1] && d ? `${d} ${MONTHS[m - 1]} ${y}` : String(value);
   }
+  if (kind === 'month') { const [y, m] = String(value).split('-'); return MONTHS[m - 1] && y ? `${MONTHS[m - 1]} ${y}` : String(value); }
   if (kind === 'text' || !Number.isFinite(Number(value))) return String(value);
   if (kind === 'money') return moneyText(value, unit, compact);
   if (kind === 'qty' || kind === 'num') {

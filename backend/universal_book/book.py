@@ -12,6 +12,7 @@ from fastapi import HTTPException
 from deps import db
 
 from . import blocks as b
+from . import chapters_budget as plan
 from . import chapters_close as close
 from . import chapters_company as company
 from . import chapters_parties as people
@@ -28,6 +29,7 @@ CHAPTERS = [
     ("insights", "Company Insights", "Every Insights card on its own page", company.insights, "card"),
     ("status", "Current Status", "Company card and every site side by side", company.status, ""),
     ("sites", "Site pages", "One page per site", company.sites, "site"),
+    ("budget", "Budget against spend", "Budget, spend and Special Expense, with a page per head", plan.budget, "head"),
     ("stock", "Stock status", "Present stock by item and by site", stock.stock, ""),
     ("items", "Stock item pages", "One page per stock item", stock.items, "item"),
     ("wp", "Work Programme", "Every Work Programme report", stock.wp, ""),
@@ -41,7 +43,7 @@ CHAPTERS = [
 KEYS = [c[0] for c in CHAPTERS]
 BOOKS = [
     ("whole", "Whole-company book", KEYS),
-    ("finance", "Finance book", ["summary", "insights", "status", "dues", "register", "definitions", "checks"]),
+    ("finance", "Finance book", ["summary", "insights", "status", "budget", "dues", "register", "definitions", "checks"]),
     ("site", "Site book", ["summary", "status", "sites", "wp", "definitions", "checks"]),
     ("stock", "Stock book", ["stock", "items", "wp", "purchases", "definitions", "checks"]),
     ("party", "Party book", ["dues", "register", "parties", "purchases", "definitions", "checks"]),
@@ -121,11 +123,12 @@ async def estimate(user, state):
     party_query = {"company_id": cid, **pick(state.party_ids), **({"party_type": {"$in": state.party_types}} if state.party_types else {})}
     stock_query = {"company_id": cid, "quantity": {"$gt": 0}, **({"site_id": {"$in": state.site_ids}} if state.site_ids else {}),
                    **({"item_id": {"$in": state.item_ids}} if state.item_ids else {})}
-    sites, parties, items = await asyncio.gather(db.sites.count_documents({"company_id": cid, **pick(state.site_ids)}), db.parties.count_documents(party_query),
-                                                 db.inventory_stock.distinct("item_id", stock_query))
+    start, end = period(state)
+    sites, parties, items, heads = await asyncio.gather(
+        db.sites.count_documents({"company_id": cid, **pick(state.site_ids)}), db.parties.count_documents(party_query), db.inventory_stock.distinct("item_id", stock_query),
+        db.monthly_budgets.distinct("category_id", {"company_id": cid, "budget_amount": {"$gt": 0}, "month": {"$gte": start[:8] + "01", "$lte": end[:8] + "01"}}))
     items = len(items)
-    size = {"summary": 2, "insights": 50, "status": 3 + math.ceil(sites / 12), "sites": 2 + sites, "stock": 3 + math.ceil(items / 20), "items": 2 + items,
+    size = {"summary": 2, "insights": 50, "status": 3 + math.ceil(sites / 12), "sites": 2 + sites, "budget": 3 + len(heads), "stock": 3 + math.ceil(items / 20), "items": 2 + items,
             "wp": 3 + sites, "purchases": 2 + math.ceil(parties / 20), "dues": 4 + math.ceil(parties / 45), "register": 3 + math.ceil(parties / 40),
             "parties": 2 + parties, "definitions": 2, "checks": 2}
-    start, end = period(state)
     return {"pages": 2 + sum(size[k] for k in KEYS if k in wanted), "sites": sites, "parties": parties, "items": items, "period": {"from": start, "to": end}}

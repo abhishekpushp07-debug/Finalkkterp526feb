@@ -31,3 +31,11 @@ crons:
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     enabled: true
+  - name: monthly-book
+    description: "Makes each owner's monthly Universal Report and mails its link (1st of the month, retried up to the 5th)"
+    cron: "30 3 * * *"
+    timezone: "Asia/Kolkata"
+    endpoint: "{{BASE_URL}}/api/cron/monthly-book"
+    method: POST
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    enabled: true

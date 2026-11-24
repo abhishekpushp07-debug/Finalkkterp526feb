@@ -1354,8 +1354,10 @@ async def export_party_ledger(party_id: str, fmt: str, from_date: Optional[str] 
 
 
 @router.get("/ledgers/{party_id}/statement")
-async def party_statement(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, user: dict = Depends(require_permission("ledger_view"))):
-    """Shareable statement PDF: same entries/opening/closing as the /ledgers screen for these filters."""
+async def party_statement(party_id: str, from_date: Optional[str] = None, to_date: Optional[str] = None, site_ids: Optional[str] = None, position: bool = False,
+                          user: dict = Depends(require_permission("ledger_view"))):
+    """Shareable statement PDF: same entries/opening/closing as the /ledgers screen for these filters.
+    position=true also prints where the account stands, site by site and month by month, from the same ledger rows."""
     ledger_data = await get_party_ledger(party_id, from_date, to_date, site_ids, include_links=False, user=user, page_size=10000)
     if ledger_data.get("entries_complete") is False:
         raise HTTPException(409, "Choose a shorter date range for a complete statement")
@@ -1363,8 +1365,17 @@ async def party_statement(party_id: str, from_date: Optional[str] = None, to_dat
     party = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0, "name": 1, "party_type": 1, "phone": 1, "gstin": 1, "address": 1}) or ledger_data["party"]
     wanted = [s for s in (site_ids or "").split(",") if s.strip()]
     names = [s["name"] for s in await db.sites.find({"company_id": user["company_id"], "id": {"$in": wanted}}, {"_id": 0, "name": 1}).to_list(len(wanted))] if wanted else []
-    from party_statement import statement_pdf
-    return statement_pdf(ledger_data, company, party, ", ".join(names) or "All sites in your access")
+    from party_statement import position_of, statement_pdf
+    stands = None
+    if position:
+        from datetime import date, timedelta
+        prior = None
+        if from_date:
+            prior = await get_party_ledger(party_id, None, (date.fromisoformat(from_date) - timedelta(days=1)).isoformat(), site_ids, include_links=False, user=user, page_size=10000)
+        own = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0, "assigned_site_id": 1}) or {}
+        home = await db.sites.find_one({"company_id": user["company_id"], "id": own.get("assigned_site_id")}, {"_id": 0, "name": 1}) or {}
+        stands = position_of(ledger_data, prior, home.get("name") or "Unassigned")
+    return statement_pdf(ledger_data, company, party, ", ".join(names) or "All sites in your access", stands)
 
 
 def _retired_truncated_ledger_export(ledger_data, fmt, from_date, to_date, site_ids):

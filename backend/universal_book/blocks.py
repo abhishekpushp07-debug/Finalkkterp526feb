@@ -73,6 +73,11 @@ def filled(block):
                            or block["type"] == "headline"))
 
 
+def many(count, one, more=None):
+    """'1 party' / '3 parties': a count with its word."""
+    return f"{grouped(half_up(count))} {one if count == 1 else more or one + 's'}"
+
+
 def half_up(value, places=0):
     """The size of a number, scaled and rounded half-up to a whole number. The screen rounds with the very same sum."""
     return math.floor(abs(float(value)) * 10 ** places + 0.5)
@@ -120,9 +125,9 @@ def fmt(value, kind="text", unit="auto", compact=False):
     if kind == "pct":
         digits = half_up(value, 1)
         return f"{minus(value, digits)}{grouped(digits // 10)}.{digits % 10} %"
-    if kind == "date":
+    if kind in ("date", "month"):
         try:
-            return date.fromisoformat(str(value)[:10]).strftime("%d %b %Y")
+            return date.fromisoformat(str(value)[:10]).strftime("%d %b %Y") if kind == "date" else date.fromisoformat(str(value)[:7] + "-01").strftime("%b %Y")
         except ValueError:
             return str(value)
     return str(value)

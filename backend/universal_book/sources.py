@@ -1,10 +1,16 @@
 """One place where the book reads the screens' own engines. Nothing here calculates money."""
 import asyncio
+from collections import defaultdict
+from datetime import date
+
+from dateutil.relativedelta import relativedelta
 
 from deps import db
 
 from . import positions
 from .filters import csv, earlier, period
+
+BUDGET_MONTHS = 36
 
 
 class Ctx:
@@ -108,6 +114,51 @@ class Ctx:
                 data = {**data, "parties": keep, "party_count": len(keep), "total_value": round(sum(p["total_value"] for p in keep), 2)}
             return data
         return self.once(("purchases", start, end), load)
+
+    def scope(self):
+        """Chosen sites as the Budget screen takes them: only the heads of those sites, and no company-level Special Expense."""
+        return {"site_id": {"$in": list(self.state.site_ids)}} if self.state.site_ids else {}
+
+    def budget(self, span=None):
+        """Budget against spend between two dates: the Budget screen's own between-two-dates engine."""
+        from routers.budget import range_report
+        start, end = span or self.span
+        return self.once(("budget", start, end), lambda: range_report(self.cid, start, end, self.scope()))
+
+    def budget_months(self):
+        """The same heads month by month, from the sources the Budget screen itself names: {"heads": {id: {"head", "months": {YYYY-MM: [budget, spent, special]}}}}.
+        A very long period is split for its last 36 months only ("whole" tells whether every month is there)."""
+        from budget_actuals import month_actuals
+        from routers.budget import is_manual_head
+        from special_expenses import special_months
+
+        async def load():
+            scope, end = self.scope(), self.end
+            start = max(self.start, (date.fromisoformat(end).replace(day=1) - relativedelta(months=BUDGET_MONTHS - 1)).isoformat())
+            heads = await db.budget_categories.find({"company_id": self.cid, "is_active": True, **scope}, {"_id": 0}).to_list(500)
+            gate = asyncio.Semaphore(8)
+
+            async def spent(head):
+                async with gate:
+                    return {} if is_manual_head(head) else await month_actuals(self.cid, head.get("category_key", ""), head.get("site_id"), start, end) or {}
+            plans, special, *autos = await asyncio.gather(
+                db.monthly_budgets.find({"company_id": self.cid, "category_id": {"$in": [h["id"] for h in heads]}, "budget_amount": {"$gt": 0},
+                                         "month": {"$gte": start[:8] + "01", "$lte": end[:8] + "01"}}, {"_id": 0, "category_id": 1, "month": 1, "budget_amount": 1}).to_list(None),
+                special_months(self.cid, start, end) if not scope else asyncio.sleep(0, {}), *(spent(h) for h in heads))
+            out = {}
+            for head, auto in zip(heads, autos):
+                months = defaultdict(lambda: [0.0, 0.0, 0.0])
+                for plan in plans:
+                    if plan["category_id"] == head["id"]:
+                        months[plan["month"][:7]][0] += plan["budget_amount"]
+                for month, amount in auto.items():
+                    months[month][1] += amount
+                if is_manual_head(head) or head.get("category_key") == "pc":
+                    for month, amount in (special.get(head["id"]) or {}).items():
+                        months[month][2] += amount
+                out[head["id"]] = {"head": head, "months": dict(months)}
+            return {"heads": out, "from": start, "whole": start == self.start}
+        return self.once("budget_months", load)
 
     def natives(self):
         """Receivables and payables by family (the Party Summary report's own engine)."""

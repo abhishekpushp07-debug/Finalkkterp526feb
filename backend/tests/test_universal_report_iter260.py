@@ -113,7 +113,7 @@ class TestOptions:
                     "chapters", "books", "compare", "period", "views"):
             assert key in data, f"missing {key}"
         assert isinstance(data["sites"], list)
-        assert len(data["chapters"]) == 13, f"expected 13 chapters got {len(data['chapters'])}"
+        assert len(data["chapters"]) == 14, f"expected 14 chapters got {len(data['chapters'])}"
         for ch in data["chapters"]:
             assert set(ch) >= {"key", "title", "about"}
         assert "from" in data["period"] and "to" in data["period"]

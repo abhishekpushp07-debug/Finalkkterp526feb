@@ -6,18 +6,20 @@ from current_status_comparisons import BASIS as POSITION_BASIS
 from routers.party_purchases import BASIS as BOUGHT_BASIS
 
 from . import blocks as b
+from .chapters_budget import BASIS as BUDGET_BASIS
 from .chapters_company import FORMULA
 from .filters import COMPARE_LABEL, csv, describe, period_text
 
 WORDS = [
     ("Current Status", FORMULA),
     ("Recognised income", "Recognised Govt revenue plus income from source, as on the Current Status card."),
-    ("Company Insights card", "Each card page prints its own meaning, formula and source, exactly as the Insights screen shows them."),
+    ("Company Insights card", "Each card page prints its own meaning, formula and source, as the Insights screen gives them."),
     ("Billed, Paid, Due, Advance", POSITION_BASIS),
     ("Due brought forward", "What was due to the party on the day before the period starts. An advance on that day is shown as Advance brought forward."),
     ("Days since last payment", "Days from the party's last cash or bank payment to the end date. Never paid = no payment found up to the end date."),
     ("Stock on hand", "Material lying at the sites now with quantity above zero, valued as the Real Stock Status screen values it."),
     ("Purchased material", BOUGHT_BASIS),
+    ("Budget, Spent, Special Expense", BUDGET_BASIS),
     ("Work done % (WP)", "Progress entered in the Work Programme, against the planned programme of the same stages."),
     ("Amounts", "Auto writes large figures in Cr (crore) or L (lakh) on tiles and charts, and full rupees in tables. Exact writes every rupee everywhere."),
 ]
@@ -76,6 +78,10 @@ async def checks(ctx):
                                         only_positive=False, user=ctx.user)
         rows.append(tie("Purchases · party-wise total = bought value of Real Stock Status", buys["total_value"],
                         sum(c["total_bought_value"] or 0 for c in whole["item_cards"])))
+    plan, split = await asyncio.gather(ctx.budget(), ctx.budget_months())
+    if split["whole"] and any(plan["totals"][field] for field in ("total_budget", "total_auto_spent", "total_special_expense")):
+        rows += [tie(f"Budget · months add up to the period · {name}", sum(m[at] for h in split["heads"].values() for m in h["months"].values()), plan["totals"][field])
+                 for at, (field, name) in enumerate((("total_budget", "Budget"), ("total_auto_spent", "Spent"), ("total_special_expense", "Special Expense")))]
     passed = len([r for r in rows if r["result"] == "Ties"])
     section = b.section("checks", "Data checks", "Every figure here is read twice, from two places, and the two are compared.", [
         b.headline("Checks that tie", passed, "count", sub=f"of {len(rows)} checks · a difference under ₹1 counts as a tie"),

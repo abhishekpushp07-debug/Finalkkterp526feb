@@ -13,6 +13,18 @@ async def special_totals(company_id, date_from, date_to):
     return {row["_id"]: money(row["total"]) for row in rows}
 
 
+async def special_months(company_id, date_from, date_to):
+    """{category_id: {YYYY-MM: amount}} of active special expenses between two dates (both included)."""
+    rows = await db.special_expenses.aggregate([
+        {"$match": {"company_id": company_id, "status": "active", "expense_date": {"$gte": date_from, "$lte": date_to}}},
+        {"$group": {"_id": {"head": "$category_id", "month": {"$substrCP": ["$expense_date", 0, 7]}}, "total": {"$sum": "$amount"}}},
+    ]).to_list(None)
+    out = {}
+    for row in rows:
+        out.setdefault(row["_id"]["head"], {})[row["_id"]["month"]] = money(row["total"])
+    return out
+
+
 async def special_buckets(company_id, month_start, today, cutoff):
     """{category_id: (till yesterday, today)} inside one month, for the monthly budget screen."""
     month_end = month_start[:8] + "31"

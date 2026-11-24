@@ -24,6 +24,7 @@ SLICE, PAGES_PER_PART, PLACES, AT_ONCE = 8_000_000, 40, 3, 2
 STALE = timedelta(minutes=20)
 FILES = {"pdf": ("application/pdf", "pdf"), "xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx")}
 GONE = "This book is no longer kept. Prepare it again."
+MONTHLY = "monthly"   # the keeper of the automatic monthly books: every Owner / Super Admin of the company may open them
 running, indexed = set(), False
 
 
@@ -173,8 +174,30 @@ async def start(user, state):
     return public(job)
 
 
+async def keep_monthly(user, state, month):
+    """The automatic book of one month (YYYY-MM): prepared here and now, in a place of its own, so three months stay kept."""
+    await ready()
+    mine = {"company_id": user["company_id"], "user_id": MONTHLY, "place": int(month[5:]) % PLACES}
+    job = {"id": str(uuid.uuid4()), **mine, "month": month, "user_name": user.get("name") or "", "state": state.model_dump(), "status": "queued",
+           "step": "Waiting to start", "error": "", "meta": None, "sections": [], "files": {}, "created": now(), "updated": now()}
+    await JOBS.replace_one(mine, dict(job), upsert=True)
+    await prepare(job, user, state)
+    return await JOBS.find_one({"id": job["id"]}, {"_id": 0})
+
+
+async def monthly_book(company_id, month):
+    return await JOBS.find_one({"company_id": company_id, "user_id": MONTHLY, "month": month, "status": "done"}, {"_id": 0})
+
+
+async def monthly_books(company_id):
+    """The automatic monthly books still kept, newest first."""
+    rows = await JOBS.find({"company_id": company_id, "user_id": MONTHLY, "status": "done"},
+                           {"_id": 0, "id": 1, "month": 1, "meta.period": 1, "meta.generated_at": 1}).sort("month", -1).to_list(PLACES)
+    return [{"id": r["id"], "month": r["month"], "period": r["meta"]["period"]["text"], "prepared": r["meta"]["generated_at"]} for r in rows]
+
+
 async def find(user, job_id):
-    job = await JOBS.find_one({"id": job_id, "company_id": user["company_id"], "user_id": user["id"]}, {"_id": 0})
+    job = await JOBS.find_one({"id": job_id, "company_id": user["company_id"], "user_id": {"$in": [user["id"], MONTHLY]}}, {"_id": 0})
     if not job:
         raise HTTPException(404, GONE)
     if job["status"] in ("queued", "running") and not active(job):
@@ -184,7 +207,7 @@ async def find(user, job_id):
 
 
 def public(job):
-    return {**{k: job[k] for k in ("id", "state", "status", "step", "error", "meta", "sections")},
+    return {**{k: job[k] for k in ("id", "state", "status", "step", "error", "meta", "sections")}, "month": job.get("month"),
             "files": {fmt: {k: v for k, v in entry.items() if k != "started"} for fmt, entry in (job.get("files") or {}).items()},
             "created": aware(job["created"]).isoformat()}
 

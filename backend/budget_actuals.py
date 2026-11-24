@@ -55,6 +55,32 @@ async def range_actuals(company_id, key, site_id, date_from, date_to):
     return money(rows[0]["total"]) if rows else 0.0
 
 
+def month_spans(date_from, date_to):
+    """(first day, last day) of every month between two dates, cut to the dates."""
+    out, day, end = [], date.fromisoformat(date_from), date.fromisoformat(date_to)
+    while day <= end:
+        last = min(day.replace(day=1) + relativedelta(months=1) - timedelta(days=1), end)
+        out.append((day.isoformat(), last.isoformat()))
+        day = last + timedelta(days=1)
+    return out
+
+
+async def month_actuals(company_id, key, site_id, date_from, date_to):
+    """{YYYY-MM: automatic spend} of one head: range_actuals split by month. None when the head has no feature to read from."""
+    if key == "p2_commission":
+        from p2_reconciliation import commission_cost
+        return {first[:7]: money((await commission_cost(company_id, first, last))[0]) for first, last in month_spans(date_from, date_to)}
+    source = auto_source(key, site_id)
+    if not source:
+        return None
+    collection, field, match = source
+    rows = await db[collection].aggregate([
+        {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
+        {"$group": {"_id": {"$substrCP": [f"${field}", 0, 7]}, "total": {"$sum": "$amount"}}},
+    ], maxTimeMS=10000).to_list(None)
+    return {row["_id"]: money(row["total"]) for row in rows}
+
+
 async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
     end = (date.fromisoformat(month_start) + relativedelta(months=1) - timedelta(days=1)).isoformat()
     today_in_month = month_start <= today <= end

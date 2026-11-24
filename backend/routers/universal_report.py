@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from deps import get_current_user
+from deps import get_current_user, raw_db
 from universal_book import book, store
 from universal_book.filters import COMPARE_LABEL, BookState, period
 from universal_book.sources import Ctx
@@ -29,7 +29,9 @@ async def book_options(user: dict = Depends(boss)):
     for party in masters["parties"]:
         used[party.get("party_type") or "other"] = used.get(party.get("party_type") or "other", 0) + 1
     start, end = period(BookState())
-    return {"company": masters["company"].get("name") or "",
+    mail = await raw_db.owner_alert_settings.find_one({"company_id": user["company_id"]}, {"_id": 0, "email": 1, "monthly_book": 1}) or {}
+    return {"monthly": {"books": await store.monthly_books(user["company_id"]), "mail_on": bool(mail.get("email")) and mail.get("monthly_book", True) is not False},
+            "company": masters["company"].get("name") or "",
             "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive", "office": bool(s.get("is_office"))} for s in masters["sites"]],
             "party_types": [{"id": code, "name": masters["type_label"](code), "count": used.get(code, 0)} for code in dict.fromkeys([*masters["type_labels"], *used])],
             "parties": [{"id": p["id"], "name": p["name"], "type": p.get("party_type") or "other"} for p in masters["parties"]],

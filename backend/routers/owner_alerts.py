@@ -12,7 +12,8 @@ import user_pin
 from deps import db, get_current_user, raw_db
 
 router = APIRouter(prefix="/api/owner-alerts", tags=["Owner Alerts"])
-MAIL_LABELS = {"team_report": "Monday team report", "backup_week": "Hafte ka backup", "backup_failed": "Backup alert", "test": "Test mail"}
+MAIL_LABELS = {"team_report": "Monday team report", "backup_week": "Hafte ka backup", "backup_failed": "Backup alert", "test": "Test mail",
+               "monthly_book": "Monthly Universal Report"}
 TEST_GAP_SECONDS = 60
 
 
@@ -21,6 +22,7 @@ class EmailSettings(BaseModel):
     email: Optional[EmailStr] = None
     monday_report: bool = True
     backup_mail: bool = True
+    monthly_book: Optional[bool] = None   # None = keep what is saved (an older screen does not send it)
 
 
 def boss(user: dict = Depends(get_current_user)):
@@ -110,7 +112,7 @@ async def mark_seen(alert_id: str, user: dict = Depends(boss)):
 async def settings_of(company_id):
     row = await raw_db.owner_alert_settings.find_one({"company_id": company_id}, {"_id": 0}) or {}
     return {"company_id": company_id, "email": row.get("email"), "monday_report": row.get("monday_report", True), "backup_mail": row.get("backup_mail", True),
-            "app_url": row.get("app_url")}
+            "monthly_book": row.get("monthly_book", True), "app_url": row.get("app_url")}
 
 
 def same_origin(request: Request):
@@ -127,7 +129,7 @@ async def email_settings(user: dict = Depends(boss)):
     for m in mails:
         m["label"] = MAIL_LABELS.get(m["kind"], m["kind"])
     settings = await settings_of(cid)
-    return {"email": settings["email"], "monday_report": settings["monday_report"], "backup_mail": settings["backup_mail"],
+    return {"email": settings["email"], "monday_report": settings["monday_report"], "backup_mail": settings["backup_mail"], "monthly_book": settings["monthly_book"],
             "schedule": "Har Monday subah 8:00 baje (IST)", "recent": mails}
 
 
@@ -136,6 +138,8 @@ async def save_email_settings(body: EmailSettings, request: Request, user: dict 
     cid = user["company_id"]
     fields = {"email": (body.email or "").strip().lower() or None, "monday_report": body.monday_report, "backup_mail": body.backup_mail,
               "updated_by": user["id"], "updated_at": datetime.now(timezone.utc).isoformat()}
+    if body.monthly_book is not None:
+        fields["monthly_book"] = body.monthly_book
     origin = same_origin(request)
     if origin:
         fields["app_url"] = origin

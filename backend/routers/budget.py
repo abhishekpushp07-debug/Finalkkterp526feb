@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 import re
 from typing import Optional
 from datetime import datetime, timezone, timedelta, date
-from dateutil.relativedelta import relativedelta
 import uuid
 
 from pymongo.errors import DuplicateKeyError
@@ -512,6 +511,11 @@ async def budget_range(date_from: str, date_to: str, user: dict = Depends(get_cu
     start, end = valid_range(date_from, date_to)
     scope = site_scope(user)
     await ensure_predefined_categories(company_id, scope.get("site_id", {}).get("$in"))
+    return await range_report(company_id, start, end, scope)
+
+
+async def range_report(company_id: str, start: str, end: str, scope: dict):
+    """The figures of the between-two-dates view for the heads in scope. It only reads, so a report may call it too."""
     cats = await db.budget_categories.find({"company_id": company_id, "is_active": True, **scope}, {"_id": 0}).to_list(500)
     budgets = {r["_id"]: r["total"] for r in await db.monthly_budgets.aggregate([
         {"$match": {"company_id": company_id, "category_id": {"$in": [c["id"] for c in cats]},

@@ -1,7 +1,8 @@
 // The book on screen: chapters across the top, the chapter's own blocks, and a searchable list of its pages.
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, Search } from 'lucide-react';
-import { bookApi } from '../../services/universalBook';
+import { ArrowLeft, ChevronLeft, ChevronRight, FileText, Loader2, Search } from 'lucide-react';
+import { toast } from 'sonner';
+import { bookApi, downloadStatement } from '../../services/universalBook';
 import { apiError } from '../../services/driveApi';
 import { Blocks, ChapterTitle, NamePlate } from './BookBlocks';
 
@@ -56,7 +57,26 @@ const PageList = ({ entry, onOpen }) => {
   );
 };
 
-const PageView = ({ jobId, entry, index, unit, onGo }) => {
+// A party page can be sent to the party: its statement of account, for the book's own dates and sites.
+const Statement = ({ job, partyId }) => {
+  const [busy, setBusy] = useState(false);
+  const take = async () => {
+    setBusy(true);
+    try { await downloadStatement(job, partyId); toast.success('Statement ready'); } catch (e) { toast.error(apiError(e, 'The statement could not be made. Please try again.')); } finally { setBusy(false); }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-slate-50 px-4 py-3" data-testid="ub-page-statement-bar">
+      <button type="button" disabled={busy} onClick={take} data-testid="ub-page-statement"
+        className="flex items-center gap-1.5 rounded-full bg-[#101B3F] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1B2A5C] disabled:opacity-50">
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}Statement of account (PDF)
+      </button>
+      <span className="text-[11px] text-slate-500">Ready to send to this party: every bill and payment of {job.meta.period.text}, with the position site by site and month by month.</span>
+    </div>
+  );
+};
+
+const PageView = ({ job, entry, index, unit, onGo }) => {
+  const jobId = job.id;
   const { data, error } = useLoaded(() => bookApi.page(jobId, entry.key, index), [jobId, entry.key, index], 'This page could not be opened');
   const last = entry.pages.length - 1;
   return (
@@ -71,12 +91,15 @@ const PageView = ({ jobId, entry, index, unit, onGo }) => {
       </div>
       {error && <Oops text={error} testId="ub-page-error" />}
       {!data && !error && <Wait text="Opening the page…" testId="ub-page-loading" />}
-      {data && <><NamePlate page={data} testId="ub-page-plate" /><Blocks blocks={data.blocks} unit={unit} prefix="ub-page" /></>}
+      {data && <NamePlate page={data} testId="ub-page-plate" />}
+      {data && entry.key === 'parties' && <Statement job={job} partyId={data.key} />}
+      {data && <Blocks blocks={data.blocks} unit={unit} prefix="ub-page" />}
     </div>
   );
 };
 
-const Chapter = ({ jobId, entry, unit }) => {
+const Chapter = ({ job, entry, unit }) => {
+  const jobId = job.id;
   const [open, setOpen] = useState(null);
   const { data, error } = useLoaded(() => bookApi.section(jobId, entry.key), [jobId, entry.key], 'This chapter could not be opened');
   return (
@@ -90,7 +113,7 @@ const Chapter = ({ jobId, entry, unit }) => {
       {!data && !error && <Wait text="Opening the chapter…" testId="ub-chapter-loading" />}
       {data && open === null && <Blocks blocks={data.blocks} unit={unit} prefix={`ub-${entry.key}`} />}
       {data && open === null && entry.pages.length > 0 && <PageList entry={entry} onOpen={setOpen} />}
-      {open !== null && <PageView jobId={jobId} entry={entry} index={open} unit={unit} onGo={setOpen} />}
+      {open !== null && <PageView job={job} entry={entry} index={open} unit={unit} onGo={setOpen} />}
     </article>
   );
 };
@@ -114,7 +137,7 @@ export const BookViewer = ({ job }) => {
           </button>
         ))}
       </nav>
-      {entry && <Chapter key={entry.key} jobId={job.id} entry={entry} unit={job.meta.unit} />}
+      {entry && <Chapter key={entry.key} job={job} entry={entry} unit={job.meta.unit} />}
       <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <button type="button" disabled={at === 0} onClick={() => go(at - 1)} data-testid="ub-chapter-prev" className={PILL}><ChevronLeft className="h-3.5 w-3.5" />Previous chapter</button>
         <span className="text-xs font-semibold tabular-nums text-slate-500" data-testid="ub-chapter-position">{at + 1} / {outline.length}</span>

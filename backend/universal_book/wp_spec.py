@@ -11,6 +11,10 @@ def text(key, label):
     return col(key, label)
 
 
+def month(key, label):
+    return col(key, label, "month")
+
+
 def count(key, label):
     return col(key, label, "count")
 
@@ -25,15 +29,15 @@ def pct(key, label):
 
 SITE = text("site", "Site")
 ITEM = [SITE, text("item_name", "Item"), text("unit", "Unit")]
-STAGE_ROWS = [SITE, text("stage", "Stage"), text("month", "As-of month"), pct("planned_month", "Planned (month)"), pct("achieved_month", "Achieved (month)"),
+STAGE_ROWS = [SITE, text("stage", "Stage"), month("month", "As-of month"), pct("planned_month", "Planned (month)"), pct("achieved_month", "Achieved (month)"),
               pct("planned_cum", "Planned (cum.)"), pct("achieved_cum", "Achieved (cum.)"), pct("gap", "Gap (pts)"), pct("remaining", "Left to do"), text("status", "Status")]
 SITE_ROWS = [SITE, text("project", "Project"), count("stages", "Stages"), count("behind", "Behind"), pct("planned_cum", "Planned %"), pct("achieved_cum", "Work done % (WP)"),
              pct("gap", "Gap (pts)"), money("work_order", "Work order"), money("billed", "Govt billed (gross)"), pct("billing_pct", "Billed %"),
              pct("physical_vs_billing", "Work done − billed (pts)"), text("status", "Status")]
-MONTH_ROWS = [SITE, text("stage", "Stage"), text("month", "Month"), pct("planned", "Planned"), pct("achieved", "Achieved"), pct("planned_cum", "Planned (cum.)"),
+MONTH_ROWS = [SITE, text("stage", "Stage"), month("month", "Month"), pct("planned", "Planned"), pct("achieved", "Achieved"), pct("planned_cum", "Planned (cum.)"),
               pct("achieved_cum", "Achieved (cum.)"), pct("gap", "Gap (pts)")]
 SLIP_ROWS = [SITE, text("stage", "Stage"), pct("planned_cum", "Planned (cum.)"), pct("achieved_cum", "Achieved (cum.)"), pct("gap", "Slip (pts)"), pct("remaining", "Left to do"),
-             pct("next_target", "Next month target"), text("last_month", "Plan ends"), count("months_left", "Months left"), pct("needed_per_month", "Needed / month"),
+             pct("next_target", "Next month target"), month("last_month", "Plan ends"), count("months_left", "Months left"), pct("needed_per_month", "Needed / month"),
              text("slip_level", "Level"), text("plan_note", "Note")]
 TWO_EXEC = [qty("wp_qty", "WP executed"), qty("stock_qty", "Stock used"), qty("wp_vs_stock_qty", "WP − stock")]
 EXEC = [qty("target_qty", "Target qty"), qty("wp_qty", "Executed qty (WP)"), qty("var_qty", "Executed − target (qty)"), qty("stock_qty", "Stock used qty"),
@@ -42,7 +46,7 @@ EXEC = [qty("target_qty", "Target qty"), qty("wp_qty", "Executed qty (WP)"), qty
         money("qty_effect", "Qty effect"), money("price_effect", "Price effect")]
 STAGE_ITEM_ROWS = [SITE, text("stage", "Stage"), text("item_name", "Item"), text("unit", "Unit"), *EXEC, text("qty_status", "Qty"), text("amt_status", "Value")]
 ITEM_ROWS = [*ITEM, count("stages", "Stages"), *EXEC, text("qty_status", "Qty"), text("amt_status", "Value")]
-TREND_ROWS = [SITE, text("month", "Month"), money("target_value", "Target"), money("actual_value", "Actual use"), money("variance", "Variance"),
+TREND_ROWS = [SITE, month("month", "Month"), money("target_value", "Target"), money("actual_value", "Actual use"), money("variance", "Variance"),
               money("cum_target", "Target (cum.)"), money("cum_actual", "Actual (cum.)"), money("cum_variance", "Variance (cum.)"), text("status", "Status"), text("coverage", "Coverage")]
 
 PROGRESS_TILES = [("achieved_cum", "Work done % (WP)", "pct"), ("planned_cum", "Planned %", "pct"), ("gap", "Gap (pts)", "pct"), ("billed_to_date", "Govt billed to date", "money"),
@@ -71,9 +75,9 @@ REPORTS = [
         ("items", "Item: all stages' need vs one shared stock", [*ITEM, qty("joint_need", "Need (all stages)"), qty("on_hand", "On hand (shared)"), qty("joint_short", "Joint short"),
                                                                  pct("short_pct", "Short %"), count("stages_needing", "Stages needing"), text("risk", "Risk")])]),
     ("movement_vs_plan", "S4", TREND_TILES, [
-        ("months", "Month totals (value)", [SITE, text("month", "Month"), money("target_value", "Target"), money("actual_value", "Actual use"), money("var_value", "Variance"),
+        ("months", "Month totals (value)", [SITE, month("month", "Month"), money("target_value", "Target"), money("actual_value", "Actual use"), money("var_value", "Variance"),
                                             text("status", "Status"), text("coverage", "Coverage")]),
-        ("items", "Item by month: target vs actual use", [SITE, text("month", "Month"), text("item_name", "Item"), text("unit", "Unit"), qty("target_qty", "Target qty"),
+        ("items", "Item by month: target vs actual use", [SITE, month("month", "Month"), text("item_name", "Item"), text("unit", "Unit"), qty("target_qty", "Target qty"),
                                                           qty("actual_qty", "Actual qty"), qty("var_qty", "Qty variance"), money("target_value", "Target value"),
                                                           money("actual_value", "Actual value"), money("var_value", "Value variance"), text("status", "Status")])]),
     ("excess_stock", "S5", STOCK_TILES, [("items", "Stock beyond the unfinished plan", [

@@ -42,8 +42,9 @@ PAPER, ZEBRA, SUBTOTAL, TOTAL = HexColor("#F5F7FC"), HexColor("#F3F6FA"), HexCol
 TONES = {"navy": ("#0A1130", "#22315F"), "teal": ("#0A5A61", "#13868F"), "blue": ("#122C86", "#2C54C6"), "green": ("#09613F", "#179A63"),
          "purple": ("#45278A", "#7048BD"), "rose": ("#86103A", "#BE2753"), "gold": ("#7E6020", "#BC9A50"), "slate": ("#182033", "#39475F")}
 PALETTE = [NAVY, GOLD, TEAL, HexColor("#5B7FCB"), HexColor("#8A8F9C"), HexColor("#D9B66B"), GREEN, ROSE, HexColor("#6D45B8"), HexColor("#2AA7B8")]
-TAGS = {"DUE": ROSE, "ADVANCE": GREEN, "SETTLED": SLATE}
-TEXT = ("text", "date")
+SERIES = [NAVY, GREEN, GOLD, HexColor("#5B7FCB")]   # the bars of a column chart: first, second, third series
+TAGS = {"DUE": ROSE, "ADVANCE": GREEN, "SETTLED": SLATE, "OVER BUDGET": ROSE, "WITHIN BUDGET": GREEN, "NO BUDGET": SLATE}
+TEXT = ("text", "date", "month")
 MAXCOLS, CHUNK = 9, 250
 
 
@@ -261,6 +262,10 @@ def canvas_of(run):
             for number, (saved, info) in enumerate(self.kept, 1):
                 self.__dict__.update(saved)
                 chrome(self, run, info, number, run.total)
+                # A bookmark is tied to the page being written, so it is made here, not while the page was first laid out.
+                for key, title, level in info.get("marks", ()):
+                    self.bookmarkPage(key)
+                    self.addOutlineEntry(title, key, level, closed=True)
                 super().showPage()
             super().save()
     return BookCanvas
@@ -303,8 +308,7 @@ class Dark(Flowable):
             self.run.used = section.get("used") or ""
             key = f"s-{section['key']}"
             self.run.toc.append((section["title"], canv.getPageNumber(), self.count, key))
-            canv.bookmarkPage(key)
-            canv.addOutlineEntry(section["title"], key, 0, closed=True)
+            self.run.page.setdefault("marks", []).append((key, section["title"], 0))
             gem(canv, mid, self.height * 0.61, 52)
             self.centre(self.height * 0.5, section["title"], SERIF, 27, white)
             self.centre(self.height * 0.5 - 24, " · ".join(x for x in (section.get("tagline"), self.count) if x), REG, 9, pale)
@@ -412,6 +416,18 @@ class Headline(Flowable):
             canv.drawString(0, y - (56 if block.get("sub") else 46), fit(self.moved, REG, 7.2, self.width))
 
 
+def label_lines(label, w):
+    """A tile's name in capitals, on one line or, when it is long, on two."""
+    words, room = label.upper().split(), w - 16
+    wide = lambda text: stringWidth(text, REG, 5.4) + 0.4 * len(text)  # noqa: E731
+    first = []
+    while words and wide(" ".join([*first, words[0]])) <= room:
+        first.append(words.pop(0))
+    if not first:
+        return [fit(" ".join(words), REG, 5.4, room - 8)]
+    return [" ".join(first)] + ([fit(" ".join(words), REG, 5.4, room - 8)] if words else [])
+
+
 def tile(canv, x, y, w, h, item, unit):
     dark, light = TONES.get(item.get("tone")) or TONES["navy"]
     canv.saveState()
@@ -437,11 +453,12 @@ def tile(canv, x, y, w, h, item, unit):
     canv.setFillColor(white)
     canv.setFillAlpha(0.84)
     canv.setFont(REG, 5.4)
-    canv.drawString(x + 7, y + h - 11.5, fit(item["label"].upper(), REG, 5.4, w - 20), charSpace=0.4)
+    for at, text in enumerate(label_lines(item["label"], w)):
+        canv.drawString(x + 7, y + h - 11.5 - 7 * at, text, charSpace=0.4)
     canv.setFillAlpha(1)
     value = b.fmt(item["value"], item["kind"], unit, True)
     canv.setFont(BOLD, shrink(value, BOLD, 11.5, w - 14, 6.5))
-    canv.drawString(x + 7, y + h - 28, value)
+    canv.drawString(x + 7, y + 17, value)
     under = " · ".join(text for text in (item.get("sub"), delta(item["value"], item.get("was"), item["kind"], unit, short=True)) if text)
     if under:
         canv.setFillAlpha(0.82)
@@ -456,14 +473,14 @@ class TileRow(Flowable):
         self.items, self.unit, self.per, self.height = items, unit, per, 50
 
     def wrap(self, width, _):
-        self.width = width
+        self.width, self.each = width, (width - 5 * (self.per - 1)) / self.per
+        # A row with a long name is a little taller, so the name gets its second line.
+        self.height = 57 if any(len(label_lines(item["label"], self.each)) > 1 for item in self.items) else 50
         return width, self.height
 
     def draw(self):
-        gap = 5
-        each = (self.width - gap * (self.per - 1)) / self.per
         for index, item in enumerate(self.items):
-            tile(self.canv, index * (each + gap), 3, each, 45, item, self.unit)
+            tile(self.canv, index * (self.each + 5), 3, self.each, self.height - 5, item, self.unit)
 
 
 def wedge(canv, cx, cy, outer, inner, start, extent, color):
@@ -577,7 +594,7 @@ class Columns(Flowable):
             canv.setFillColor(INK)
             canv.drawString(x, self.height - 10, series[index]["name"])
             x -= 9
-            canv.setFillColor(PALETTE[(index * 6) % len(PALETTE)])
+            canv.setFillColor(SERIES[index % len(SERIES)])
             canv.rect(x, self.height - 10.5, 6, 6, stroke=0, fill=1)
             x -= 10
         base, tall = 20, self.height - 52
@@ -593,7 +610,7 @@ class Columns(Flowable):
             for j, one in enumerate(series):
                 value = one["values"][i] or 0
                 rise = tall * abs(value) / top
-                canv.setFillColor(ROSE if value < 0 else PALETTE[(j * 6) % len(PALETTE)])
+                canv.setFillColor(ROSE if value < 0 else SERIES[j % len(SERIES)])
                 canv.rect(left + j * wide, base, wide - 1.2, max(rise, 0.6), stroke=0, fill=1)
                 if labelled and value:
                     canv.setFont(BOLD, 4.8)
@@ -652,7 +669,8 @@ def grids(cols, rows, total, heat, unit, width):
     size = 7.2 if len(cols) <= 5 else 6.6 if len(cols) <= 7 else 6
     plain, right = style("cell", size=size), style("cell-right", size=size, alignment=TA_RIGHT)
     head, head_right = style("head", BOLD, size, white), style("head-right", BOLD, size, white, alignment=TA_RIGHT)
-    lines = [[cell(row, col, unit) for col in cols] for row in rows]
+    # A subtotal line leaves a column it has nothing for empty, instead of a dash.
+    lines = [["" if row.get("_total") and row.get(col["key"]) in (None, "") else cell(row, col, unit) for col in cols] for row in rows]
     last = [cell(total, col, unit) if total.get(col["key"]) not in (None, "") else "" for col in cols] if total else None
     widths = measure(cols, lines + ([last] if last else []), size, width)
     tops = {key: max((abs(row.get(key) or 0) for row in rows), default=0) for key in heat}
@@ -728,11 +746,8 @@ def flow(blocks, unit, width):
     return out
 
 
-def pin(key, title):
-    def action(canv):
-        canv.bookmarkPage(key)
-        canv.addOutlineEntry(title, key, 1, closed=True)
-    return action
+def pin(run, key, title):
+    return lambda _: run.page.setdefault("marks", []).append((key, title, 1))
 
 
 def render(book):
@@ -746,11 +761,11 @@ def render(book):
     story = [Dark(run), NextPageTemplate("body"), PageBreak(), Mark(lambda canv: run.page.update(contents=True)), Title("Contents")]
     for section in book["sections"]:
         pages = section["entities"]
-        count = f"{len(pages)} {section['entity_label'].lower()} pages" if pages else ""
+        count = b.many(len(pages), f"{section['entity_label'].lower()} page") if pages else ""
         # A chapter of pages whose opening holds only the page count goes straight to its first page.
         opening = [] if pages and len(section["blocks"]) <= 1 else [NextPageTemplate("body"), PageBreak(), Title(section["title"]), *flow(section["blocks"], unit, inner)]
         story += [NextPageTemplate("dark"), PageBreak(), Dark(run, section, count), NextPageTemplate("body"), *opening]
         for index, page in enumerate(pages):
-            story += [PageBreak(), Mark(pin(f"p-{section['key']}-{index}", page["title"])), Title(section["title"]), Card(page), *flow(page["blocks"], unit, inner)]
+            story += [PageBreak(), Mark(pin(run, f"p-{section['key']}-{index}", page["title"])), Title(section["title"]), Card(page), *flow(page["blocks"], unit, inner)]
     doc.build(story, canvasmaker=canvas_of(run))
     return out.getvalue(), run.total

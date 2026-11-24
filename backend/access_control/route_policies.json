@@ -7739,5 +7739,9 @@
   "permission": "reports.dashboard.view",
   "action": "view",
   "endpoint": "routers.universal_report.book_file"
+ },
+ "POST /api/cron/monthly-book": {
+  "kind": "public",
+  "endpoint": "routers.cron_jobs.monthly_book"
  }
 }

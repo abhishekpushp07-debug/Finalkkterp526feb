@@ -28,7 +28,7 @@ async def stock(ctx):
     short = [{"site": p["site"], "item": p["item"], "unit": p["unit"], "qty": p["quantity"], "reorder": p.get("reorder_level"), "deficit": p.get("deficit")} for p in low["data"]]
     summary = low["summary"]
     return b.section("stock", "Stock status", "What is on hand now, where it lies and how it moved in the period.", [
-        b.headline("Stock on hand", rs["total_stock_value"], sub=f"{rs['total_items']} items at {len(by_site)} sites · as of {day_text(ctx.end)}"),
+        b.headline("Stock on hand", rs["total_stock_value"], sub=f"{b.many(rs['total_items'], 'item')} at {b.many(len(by_site), 'site')} · as of {day_text(ctx.end)}"),
         b.tiles([b.tile("Stock value", rs["total_stock_value"], tone="teal"), b.tile("Items", rs["total_items"], "count", "navy"),
                  b.tile("Sites with stock", len(by_site), "count", "blue"), b.tile("Bought in the period", sum(c["total_bought_value"] or 0 for c in cards), tone="green"),
                  b.tile("Inward in the period", sum(m["inward_value"] or 0 for m in moves), tone="purple"),
@@ -96,15 +96,14 @@ async def stage_stock(ctx, masters):
 async def wp(ctx):
     masters = await ctx.masters()
     data = await asyncio.gather(*(ctx.wp(name) for name, *_ in REPORTS))
-    out = []
+    out, empty = [], []
     for (name, code, tile_spec, tables), report in zip(REPORTS, data):
         sections, summary = report["sections"], report["sections"].get("summary") or {}
         shown = [b.table(title, cols or pivot_columns(report), sections[key]) for key, title, cols in tables if sections.get(key)]
-        out.append(b.heading(f"{code} · {report['report_name']}"))
         if not shown:
-            out.append(b.note("No work programme figures for this report in the chosen sites."))
+            empty.append(f"{code} {report['report_name']}")
             continue
-        out += [b.tiles([b.tile(label, summary[key], kind) for key, label, kind in tile_spec if summary.get(key) is not None]), *shown, b.note(report.get("basis") or "")]
+        out += [b.heading(f"{code} · {report['report_name']}"), b.tiles([b.tile(label, summary[key], kind) for key, label, kind in tile_spec if summary.get(key) is not None]), *shown, b.note(report.get("basis") or "")]
     stock_rows, target_rows = await stage_stock(ctx, masters)
     if stock_rows:
         out += [b.heading("R1 · Stage-wise Stock Summary"),
@@ -118,10 +117,14 @@ async def wp(ctx):
                                                                  b.col("variance_qty", "Variance qty", "qty"), b.col("target_amt", "Target value", "money"),
                                                                  b.col("achieved_amt", "Achieved value", "money"), b.col("variance_amt", "Variance value", "money"),
                                                                  b.col("qty_status", "Qty"), b.col("amt_status", "Value")], target_rows)]
+    if empty:
+        out += [b.heading("Reports with nothing to show"), b.note(f"No Work Programme figures at the chosen sites for: {'; '.join(empty)}.")]
     progress = data[[r[0] for r in REPORTS].index("planned_vs_achieved")]["sections"].get("summary") or {}
+    staged = progress.get("stage_count") or 0
     return b.section("wp", "Work Programme", "Every Work Programme report: progress, slippage, material against plan.", [
         b.headline("Work done (WP)", progress.get("achieved_cum"), "pct", sub=f"planned {b.fmt(progress.get('planned_cum'), 'pct')} · "
-                   f"{progress.get('stage_count', 0)} stages at {progress.get('site_count', 0)} sites · {progress.get('behind_count', 0)} behind"), *out],
+                   f"{b.many(staged, 'stage')} at {b.many(progress.get('site_count', 0), 'site')} · {progress.get('behind_count', 0)} behind")
+        if staged else b.note("No Work Programme stages are planned at the chosen sites."), *out],
         used=describe(ctx.state, masters, ("sites", "asof")))
 
 

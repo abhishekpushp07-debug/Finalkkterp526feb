@@ -39,6 +39,11 @@ def screen_cards(kpis):
     return out + [("More", name, kpi) for name, cards in groups.items() if name not in seen for kpi in cards]
 
 
+def plain(text):
+    """A card's own words as a reader's book prints them: no code names, and nothing that asks to be clicked."""
+    return re.sub(r"\s*[—–-]\s*click to [^.|]*", "", str(text), flags=re.I).replace("_", " ") if text else text
+
+
 def card_key(kpi):
     return kpi.get("drilldown_type"), re.sub(r"\s*\(.*\)$", "", kpi["label"])
 
@@ -62,7 +67,8 @@ def card_tiles(row, was, company, title=""):
 
 async def summary(ctx):
     state, unit = ctx.state, ctx.state.unit
-    st, an, pos, stock, masters = await asyncio.gather(ctx.status(), ctx.analysis(), ctx.positions(), ctx.stock(), ctx.masters())
+    st, an, pos, stock, masters, plan = await asyncio.gather(ctx.status(), ctx.analysis(), ctx.positions(), ctx.stock(), ctx.masters(), ctx.budget())
+    plan = plan["totals"]
     was = (await ctx.status(ctx.was))["totals"] if ctx.was else None
     t, kpis, parts = st["totals"], an["kpis"], an.get("profit_components") or {}
     money = lambda v: b.fmt(v, "money", unit, compact=True)  # noqa: E731
@@ -71,9 +77,11 @@ async def summary(ctx):
     sites = sorted(st["sites"], key=lambda s: s.get("status_value") or 0)
     points = [f"Total expense {money(t.get('total_expense'))}: bills {money(t.get('total_bill_value'))}, other cost {money(t.get('other_cost'))}, "
               f"non-supplier payments {money(t.get('non_supplier_cost'))}, PC {money(t.get('pc_cost'))}.",
-              due and f"{len(due)} parties are due {money(sum(due))}; the top {min(3, len(due))} hold {sum(due[:3]) / sum(due) * 100:.1f} % of it.",
-              adv and f"{len(adv)} parties hold an advance of {money(sum(adv))}.",
-              stock["total_items"] and f"Stock on hand is worth {money(stock['total_stock_value'])} across {stock['total_items']} items.",
+              due and f"{b.many(len(due), 'party is', 'parties are')} due {money(sum(due))}" + (f"; the top 3 hold {sum(due[:3]) / sum(due) * 100:.1f} % of it." if len(due) > 3 else "."),
+              adv and f"{b.many(len(adv), 'party holds', 'parties hold')} an advance of {money(sum(adv))}.",
+              stock["total_items"] and f"Stock on hand is worth {money(stock['total_stock_value'])} across {b.many(stock['total_items'], 'item')}.",
+              plan["total_budget"] and f"Budget {money(plan['total_budget'])}: spent {money(plan['total_auto_spent'])}, Special Expense "
+                                       f"{money(plan['total_special_expense'])}, budget left {money(plan['total_budget_left'])}.",
               len(sites) > 1 and f"{sites[0]['site_name']} has the lowest status ({money(sites[0].get('status_value'))}); "
                                  f"{sites[-1]['site_name']} the highest ({money(sites[-1].get('status_value'))}).",
               was and f"In {period_text(ctx.was)} the status was {money(was.get('status_value'))}; change {money((t.get('status_value') or 0) - (was.get('status_value') or 0))}."]
@@ -88,13 +96,14 @@ async def summary(ctx):
              b.tile("Net profit (Insights)", an["grand_totals"].get("net_profit"), tone="gold"),
              b.tile("Bills raised", t.get("total_bill_value"), tone="blue", was=w.get("total_bill_value")),
              b.tile("Paid to suppliers", t.get("supplier_payment"), tone="teal", was=w.get("supplier_payment")),
-             b.tile("Due to parties", sum(due), tone="rose", sub=f"{len(due)} parties, all types"), b.tile("Advance with parties", sum(adv), tone="purple", sub=f"{len(adv)} parties, all types"),
-             b.tile("Stock on hand", stock["total_stock_value"], tone="teal", sub=f"{stock['total_items']} items"),
+             b.tile("Due to parties", sum(due), tone="rose", sub=f"{b.many(len(due), 'party', 'parties')}, all types"),
+             b.tile("Advance with parties", sum(adv), tone="purple", sub=f"{b.many(len(adv), 'party', 'parties')}, all types"),
+             b.tile("Stock on hand", stock["total_stock_value"], tone="teal", sub=b.many(stock['total_items'], "item")),
              b.tile(find(kpis, "Active Loans").get("label", "Active Loans"), find(kpis, "Active Loans")["value"], tone="slate"),
              b.tile(find(kpis, "Active Fixed Deposits").get("label", "Active Fixed Deposits"), find(kpis, "Active Fixed Deposits")["value"], tone="blue"),
              b.tile(find(kpis, "Active Bank Guarantees").get("label", "Active Bank Guarantees"), find(kpis, "Active Bank Guarantees")["value"], tone="green")]
     return b.section("summary", "Executive summary", "Where the company stands: the figures that matter, at a glance.", [
-        b.headline("Current status", t.get("status_value"), sub=f"recognised income {money(income(t))} · total expense {money(t.get('total_expense'))} · {len(st['sites'])} sites",
+        b.headline("Current status", t.get("status_value"), sub=f"recognised income {money(income(t))} · total expense {money(t.get('total_expense'))} · {b.many(len(st['sites']), 'site')}",
                    was=w.get("status_value")),
         b.bullets(points), b.tiles(cards), b.donut("Where the expense went", spend, center="expense"),
         b.bars("Current Status by site", [(s["site_name"], s.get("status_value")) for s in sites])], used=describe(state, masters))
@@ -111,7 +120,7 @@ async def insights(ctx):
             continue
         overview.append(b.heading(tab))
         for group in dict.fromkeys(c[1] for c in mine):
-            overview.append(b.tiles([b.tile(f"#{k['no']} {k['label']}", k.get("value"), KINDS.get(k["type"], "count"), was=earlier.get(card_key(k)))
+            overview.append(b.tiles([b.tile(f"#{k['no']} {plain(k['label'])}", k.get("value"), KINDS.get(k["type"], "count"), was=earlier.get(card_key(k)))
                                      for _, g, k in mine if g == group], group))
     for tab, group, kpi in cards:
         kind, details = KINDS.get(kpi["type"], "count"), kpi.get("details") or {}
@@ -122,9 +131,9 @@ async def insights(ctx):
         if abs(outside) >= 1:
             split.append({"site": "Company level (not on any site)", "value": outside, "share": None})
         extra_kind = "money" if kind == "money" else "num"
-        pages.append(b.entity(f"kpi-{kpi['no']}", f"#{kpi['no']} {kpi['label']}", f"{tab} · {group}", [
-            b.headline(kpi["label"], kpi.get("value"), kind, was=earlier.get(card_key(kpi))),
-            b.facts([("What it is", details.get("note")), ("Formula", details.get("formula")), ("Source", details.get("data_source"))]),
+        pages.append(b.entity(f"kpi-{kpi['no']}", f"#{kpi['no']} {plain(kpi['label'])}", f"{tab} · {group}", [
+            b.headline(plain(kpi["label"]), kpi.get("value"), kind, was=earlier.get(card_key(kpi))),
+            b.facts([("What it is", plain(details.get("note"))), ("Formula", plain(details.get("formula"))), ("Source", plain(details.get("data_source")))]),
             rows and b.bars("Site-wise", [(r["site"], r["value"]) for r in split if r["share"] is not None], kind),
             rows and b.table("Site-wise figures", [b.col("site", "Site"), b.col("value", "Value", kind), b.col("share", "Share", "pct")], split,
                              total={"site": "Card value", "value": kpi.get("value")} if kind == "money" else None),
@@ -167,7 +176,7 @@ async def sites(ctx):
     progress = {r.get("site_id"): r for r in wp["sections"].get("sites") or []}
     for s in st["sites"]:
         sid, site = s["site_id"], s["site_name"]
-        cards = [{"no": f"#{k['no']}", "card": k["label"], "value": r["value"], "kind": KINDS.get(k["type"], "count")} for _, _, k in screen_cards(an["kpis"])
+        cards = [{"no": f"#{k['no']}", "card": plain(k["label"]), "value": r["value"], "kind": KINDS.get(k["type"], "count")} for _, _, k in screen_cards(an["kpis"])
                  for r in (k.get("details") or {}).get("site_breakdown") or [] if r.get("site") == site and r.get("value")]
         people = sorted(({"party": p["party"]["name"], "type": label(p["party"].get("party_type")), "billed": r["bill_total"], "paid": r["pay_total"],
                           "due": max(-r["balance"], 0), "advance": max(r["balance"], 0)}

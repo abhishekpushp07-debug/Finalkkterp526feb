@@ -88,7 +88,7 @@ async def dues(ctx):
     never, stale = [r for r in due if r["idle"] is None], [r for r in due if r["idle"] is not None and r["idle"] > 90]
     seen = [b.col("last_bill", "Last bill", "date"), b.col("last_paid", "Last payment", "date")]
     return b.section("dues", "Dues and advances", "Who is to be paid, who holds an advance, and for how long.", [
-        b.headline("Total due to parties", total_due, sub=f"{len(due)} parties are due · {len(adv)} parties hold an advance of "
+        b.headline("Total due to parties", total_due, sub=f"{b.many(len(due), 'party is', 'parties are')} due · {b.many(len(adv), 'party holds', 'parties hold')} an advance of "
                    f"{b.fmt(total_adv, 'money', unit, True)} · as of {day_text(ctx.end)}", was=due_then(old, rows)),
         b.tiles([b.tile("Total due", total_due, tone="rose"), b.tile("Parties due", len(due), "count", "navy"),
                  b.tile("Advance with parties", total_adv, tone="purple"), b.tile("Parties in advance", len(adv), "count", "teal"),
@@ -122,7 +122,7 @@ async def register(ctx):
     for kind in dict.fromkeys(r["type"] for r in rows):
         mine = [r for r in rows if r["type"] == kind]
         by_type[kind] = sum(r["billed"] for r in mine)
-        listed += [*mine, {"party": f"{kind} · total", "type": f"{len(mine)} parties", **add(mine), "_total": True}]
+        listed += [*mine, {"party": f"{kind} · total", "type": b.many(len(mine), "party", "parties"), **add(mine), "_total": True}]
     months = defaultdict(lambda: [0.0, 0.0])
     for entry in pos["parties"]:
         for m in entry["months"]:
@@ -146,7 +146,7 @@ async def register(ctx):
                             [("Billed", [round(months[m][0], 2) for m in shown]), ("Paid", [round(months[m][1], 2) for m in shown])]),
         b.table(f"Individuals register ({len(rows)} parties)", [b.col("party", "Party"), b.col("type", "Type", pdf=False), *MONEY, b.col("status", "Status"),
                                                                  b.col("last_bill", "Last bill", "date"), b.col("last_paid", "Last payment", "date"), *compare], listed,
-                {"party": "Grand total", "type": f"{len(rows)} parties", **total},
+                {"party": "Grand total", "type": b.many(len(rows), "party", "parties"), **total},
                 note="Due at the end = Due brought forward + Billed − Paid. A minus figure under Due brought forward is an advance brought forward."),
         failed and b.note(f"Ledger could not be read for: {failed}. These parties are shown without figures.")],
         used=describe(ctx.state, masters, USED))
@@ -181,7 +181,7 @@ async def parties(ctx):
                      b.tile("Advance brought forward" if sub["before_balance"] > 0 else "Due brought forward", abs(sub["before_balance"]), tone="slate"),
                      b.tile("Largest bill", entry["largest_bill"], tone="gold"), b.tile("Bills", entry["bills"], "count", "navy"),
                      b.tile("Payments", entry["payments"], "count", "teal"), b.tile("Last bill", entry["last_bill"] or None, "date", "purple"),
-                     b.tile("Last payment", entry["last_paid"] or None, "date", "rose", sub=f"{days} days ago" if days is not None else "")]),
+                     b.tile("Last payment", entry["last_paid"] or None, "date", "rose", sub=f"{b.many(days, 'day')} ago" if days is not None else "")]),
             b.facts([("Sites", ", ".join(r["site"] for r in places)),
                      ("Earlier period", was and f"{period_text(ctx.was)}: billed {b.fmt(was['bill_total'], 'money', unit, True)} · paid "
                                                 f"{b.fmt(was['pay_total'], 'money', unit, True)} · {was['balance_remarks'].lower()} {b.fmt(abs(was['balance']), 'money', unit, True)}"),

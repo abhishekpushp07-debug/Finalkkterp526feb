@@ -90,3 +90,10 @@ export const downloadBook = async (job, fmt, alive) => {
   saveAs(await bookApi.file(job.id, fmt), `Universal-Report-${name}-${job.meta.as_of}.${fmt}`);
   return ready;
 };
+
+// The party's statement of account for the book's own period and sites: every bill and payment, plus where the account stands.
+export const downloadStatement = async (job, partyId) => {
+  const params = { from_date: job.meta.period.from, to_date: job.meta.period.to, site_ids: job.state.site_ids?.join(',') || undefined, position: true };
+  const res = await api.get(`/api/ledgers/${partyId}/statement`, { params, responseType: 'blob' });
+  saveAs(res.data, /filename="([^"]+)"/.exec(res.headers?.['content-disposition'] || '')?.[1] || 'Statement.pdf');
+};

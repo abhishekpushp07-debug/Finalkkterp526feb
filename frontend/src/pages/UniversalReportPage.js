@@ -8,6 +8,7 @@ import { apiError } from '../services/driveApi';
 import { EMPTY, bookApi, decodeState, downloadBook, encodeState, prepareBook, sameState } from '../services/universalBook';
 import { BookBuilder, SavedViews } from '../components/universal/BookBuilder';
 import { BookViewer } from '../components/universal/BookViewer';
+import { MonthlyBook } from '../components/universal/MonthlyBook';
 import { SERIF } from '../components/universal/BookBlocks';
 import { fmt, verdict } from '../components/universal/bookFormat';
 
@@ -56,6 +57,7 @@ function UniversalReport() {
       setOptions(data);
       setViews(data.views);
       setState({ ...EMPTY, ...(shared || {}), sections: shared?.sections?.length ? shared.sections : all });
+      if (params.get('book')) openKept(params.get('book'), all);
     }).catch(e => setError(apiError(e, 'Universal Report could not be opened')));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -67,6 +69,14 @@ function UniversalReport() {
     return () => { live = false; clearTimeout(timer); };
   }, [request]);
 
+  // A book that is already kept (the monthly book, or the link in its mail): shown as it was prepared, with its own choices.
+  const openKept = (id, all = keys) => run('screen', async () => {
+    const book = await bookApi.job(id);
+    if (book.status !== 'done') throw new Error('This book is not ready. Prepare it again.');
+    setState({ ...EMPTY, ...book.state, sections: book.state.sections?.length ? book.state.sections : all });
+    setJob(book);
+    setTimeout(() => document.querySelector('[data-testid="ub-book"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  });
   const patch = useCallback(change => setState(now => ({ ...now, ...change })), []);
   const none = !!state && state.sections.length === 0;
 
@@ -132,6 +142,7 @@ function UniversalReport() {
               disabled={!!busy || none} onClick={() => takeFile('xlsx')} data-testid="ub-download-xlsx" />
             <Action icon={Link2} title="Copy link" about="Opens this very view again" tone="bg-slate-100 text-slate-800" disabled={none} onClick={copyLink} data-testid="ub-copy-link" />
           </div>
+          <MonthlyBook monthly={options.monthly} busy={!!busy} onOpen={id => openKept(id)} />
           <SavedViews views={views} busy={!!busy || none} onUse={view => { setState(fromServer(view.state)); toast.success(`Showing “${view.name}”`); }} onRemove={removeView} onSave={saveView} />
         </section>
       )}

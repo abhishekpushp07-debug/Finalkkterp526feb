@@ -278,18 +278,30 @@ async def backup_check(day, late=False):
             continue   # the company did not exist yet that night
         what = {"partial": "adhura bana (sirf ek jagah save hua)", "failed": "fail ho gaya", None: "bana hi nahi"}[status]
         reasons = "".join(f"<li>{escape(str(e))}</li>" for e in (record or {}).get("errors", [])[:5])
-        body = (f'<p style="margin:0;font-size:14px;line-height:1.5">Aapka data safe hai, lekin us raat ki copy poori nahi hai. App me <b>Backup &amp; Restore</b> '
-                f'kholkar <b>Back Up Now</b> dabaiye, taaki aaj ki copy ban jaye.</p>' + (f'<ul style="font-size:13px;color:#475569">{reasons}</ul>' if reasons else ""))
+        body = ('<p style="margin:0;font-size:14px;line-height:1.5">Aapka data safe hai, lekin us raat ki copy poori nahi hai. App me <b>Backup &amp; Restore</b> '
+                'kholkar <b>Back Up Now</b> dabaiye, taaki aaj ki copy ban jaye.</p>' + (f'<ul style="font-size:13px;color:#475569">{reasons}</ul>' if reasons else ""))
         html = shell(company.get("name") or "Company", "Backup me dikkat", f"{nice(day)} ki raat ka automatic backup {red(what)}.", body,
                      page(settings, "/settings/backups"), "Backup aur Restore kholiye")
         await deliver(cid, "backup_failed", day, settings["email"], f"Backup alert: {nice(day)} ka backup {what.split(' (')[0]}", html)
+
+
+async def book_mail(settings, job):
+    """Monthly Universal Report: only a link. Every figure stays inside the app, behind the Owner's sign-in."""
+    cid, period = settings["company_id"], job["meta"]["period"]["text"]
+    pages = sum(s["pages"] for s in job["sections"])
+    lead = f"<b>{escape(period)}</b> ki <b>Universal Report</b> taiyar hai: {len(job['sections'])} chapters" + (f" aur {pages} alag pages." if pages else ".")
+    body = ('<p style="margin:0;font-size:14px;line-height:1.5">Is mail me koi figure nahi hai. Poori report app me <b>Universal Report</b> me khulti hai, aur wahin se '
+            'PDF ya Excel download hoti hai. Yeh sirf Owner aur Super Admin ke liye hai, aur teen mahine tak rakhi jati hai.</p>')
+    html = shell(await company_name(cid), "Monthly Universal Report", lead, body, page(settings, f"/universal-report?book={job['id']}"), "Universal Report kholiye")
+    return await deliver(cid, "monthly_book", job["month"], settings["email"], f"Universal Report: {period}", html)
 
 
 async def test_mail(settings, actor_name):
     cid = settings["company_id"]
     body = ('<p style="margin:0;font-size:14px;line-height:1.5">Is pate par yeh mail aayengi:</p><ul style="font-size:14px;line-height:1.6">'
             '<li>Har Monday subah: team report (har employee ka samay, entries, galtiyan, score)</li>'
-            '<li>Har Monday subah: hafte ka backup report</li><li>Jis raat backup fail ho: turant alert</li></ul>')
+            '<li>Har Monday subah: hafte ka backup report</li><li>Jis raat backup fail ho: turant alert</li>'
+            '<li>Har mahine ki 1 tareekh: Universal Report ka link</li></ul>')
     html = shell(await company_name(cid), "Test mail", f"{escape(actor_name or 'Owner')} ne yeh test mail bheji hai. Mail sahi pahunch rahi hai.", body,
                  page(settings, "/owner-alerts"), "Owner Alerts kholiye")
     return await deliver(cid, "test", datetime.now(timezone.utc).isoformat(), settings["email"], f"{brand()}: test mail", html)

@@ -34,6 +34,58 @@ def statement_totals(opening, rows):
     return {"opening": money(opening), "due": due, "paid": paid, "closing": money(opening + due - paid)}
 
 
+def position_of(ledger, prior, home):
+    """Where the account stands, from the same ledger rows: month by month, and site by site when the sites add up to the opening balance.
+    `prior` is the ledger of everything before the period (None when the statement starts at the beginning); `home` is the party's own site."""
+    rows, opening = statement_rows(ledger["entries"]), money(ledger["summary"].get("opening_balance") or 0)
+    months = []
+    for r in rows:
+        if not months or months[-1]["month"] != r["date"][:7]:
+            months.append({"month": r["date"][:7], "due": 0.0, "paid": 0.0})
+        line = months[-1]
+        line["due"], line["paid"], line["balance"] = money(line["due"] + r["due"]), money(line["paid"] + r["paid"]), r["balance"]
+    before = {home: opening}
+    if prior:
+        before = {home: prior["summary"].get("opening_balance") or 0}
+        for e in prior["entries"]:
+            site = e.get("site_name") or "Unassigned"
+            before[site] = before.get(site, 0) + (e.get("debit") or 0) - (e.get("credit") or 0)
+    sites = []
+    if not (prior and prior.get("entries_complete") is False) and abs(money(sum(before.values())) - opening) < 1:
+        for name in sorted({*before, *(r["site"] or "Unassigned" for r in rows)}):
+            mine = [r for r in rows if (r["site"] or "Unassigned") == name]
+            line = {"site": name, "before": money(before.get(name, 0)), "due": money(sum(r["due"] for r in mine)), "paid": money(sum(r["paid"] for r in mine))}
+            line["balance"] = money(line["before"] + line["due"] - line["paid"])
+            if any(line[key] for key in ("before", "due", "paid")):
+                sites.append(line)
+    return {"months": months, "sites": sites}
+
+
+def month_name(month):
+    return datetime.strptime(month, "%Y-%m").strftime("%b %Y")
+
+
+def position_tables(position, width):
+    """The two small tables above the date-wise list. A single site or a single month says nothing new, so it is not printed."""
+    out = []
+    plain = lambda text, **more: _p(text, 7.5, **more)  # noqa: E731
+    for title, heads, lines in (
+            ("Site by site", ("Site", "Brought forward", "Due (+)", "Paid (-)", "Balance"),
+             [[plain(s["site"]), plain(balance_text(s["before"]), align=TA_RIGHT), plain(inr(s["due"]), align=TA_RIGHT), plain(inr(s["paid"]), align=TA_RIGHT),
+               plain(balance_text(s["balance"]), bold=True, align=TA_RIGHT)] for s in position["sites"]]),
+            ("Month by month", ("Month", "Due (+)", "Paid (-)", "Balance at month end"),
+             [[plain(month_name(m["month"])), plain(inr(m["due"]), align=TA_RIGHT), plain(inr(m["paid"]), align=TA_RIGHT),
+               plain(balance_text(m["balance"]), bold=True, align=TA_RIGHT)] for m in position["months"]])):
+        if len(lines) < 2:
+            continue
+        grid = Table([[_p(h, 7, colors.white, True, TA_RIGHT if i else None) for i, h in enumerate(heads)], *lines],
+                     colWidths=[width * 0.26, *[width * 0.5 / (len(heads) - 2)] * (len(heads) - 2), width * 0.24], repeatRows=1)
+        grid.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), INK), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LINEBELOW", (0, 1), (-1, -1), 0.4, LINE),
+                                  ("TOPPADDING", (0, 0), (-1, -1), 3.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5)]))
+        out += [Spacer(1, 10), _p(title, 8.5, bold=True), Spacer(1, 3), grid]
+    return out
+
+
 def balance_text(value):
     return "Settled" if not value else f"{inr(abs(value))} {'payable' if value > 0 else 'advance'}"
 
@@ -52,7 +104,7 @@ def _footer(canvas, doc):
     canvas.restoreState()
 
 
-def statement_pdf(ledger, company, party, sites_label):
+def statement_pdf(ledger, company, party, sites_label, position=None):
     summary, filters = ledger["summary"], ledger.get("filters_applied") or {}
     rows = statement_rows(ledger["entries"])
     totals = statement_totals(summary.get("opening_balance") or 0, rows)
@@ -90,7 +142,8 @@ def statement_pdf(ledger, company, party, sites_label):
     style += [("BACKGROUND", (0, i + 2), (-1, i + 2), colors.HexColor("#fff1f2")) for i, r in enumerate(rows) if r["reversal"]]
     table.setStyle(TableStyle(style))
     note = _p("Balance: payable = amount due to the party; advance = amount paid ahead of dues.", 7, MUTED)
-    doc.build([head, to, Spacer(1, 8), strip, Spacer(1, 10), table, Spacer(1, 6), note], onFirstPage=_footer, onLaterPages=_footer)
+    doc.build([head, to, Spacer(1, 8), strip, *(position_tables(position, width) if position else []), Spacer(1, 10), table, Spacer(1, 6), note],
+              onFirstPage=_footer, onLaterPages=_footer)
     out.seek(0)
     name = re.sub(r"[^A-Za-z0-9_-]+", "_", party.get("name") or "party").strip("_")[:60]
     filename = f"Statement_{name}_{start or 'start'}_to_{end}.pdf"

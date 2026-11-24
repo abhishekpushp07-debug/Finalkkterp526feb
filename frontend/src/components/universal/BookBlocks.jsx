@@ -7,8 +7,9 @@ export const SERIF = { fontFamily: "'Noto Serif', Georgia, 'Times New Roman', se
 const TONES = { navy: ['#0A1130', '#22315F'], teal: ['#0A5A61', '#13868F'], blue: ['#122C86', '#2C54C6'], green: ['#09613F', '#179A63'],
   purple: ['#45278A', '#7048BD'], rose: ['#86103A', '#BE2753'], gold: ['#7E6020', '#BC9A50'], slate: ['#182033', '#39475F'] };
 const PALETTE = ['#101B3F', '#B8944A', '#0E6B6B', '#5B7FCB', '#8A8F9C', '#D9B66B', '#0B7A53', '#B4234C', '#6D45B8', '#2AA7B8'];
+const SERIES = ['#101B3F', '#0B7A53', '#B8944A', '#5B7FCB'];
 const HEAT = ['#FBEBD0', '#F4CF98', '#E8A862'];
-const TAGS = { DUE: 'text-rose-700', ADVANCE: 'text-emerald-700', SETTLED: 'text-slate-500' };
+const TAGS = { DUE: 'text-rose-700', ADVANCE: 'text-emerald-700', SETTLED: 'text-slate-500', 'OVER BUDGET': 'text-rose-700', 'WITHIN BUDGET': 'text-emerald-700', 'NO BUDGET': 'text-slate-500' };
 const CAPS = 'text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A7A32]';
 
 const Headline = ({ block, unit, testId }) => {
@@ -31,7 +32,7 @@ const Tile = ({ item, unit, testId }) => {
   return (
     <div data-testid={testId} className="relative min-w-0 overflow-hidden rounded-xl px-3 pb-2.5 pt-2.5 text-white shadow-[0_6px_16px_rgba(16,27,63,0.22)] ring-1 ring-inset ring-white/40"
       style={{ backgroundImage: `linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.09) 40%, rgba(255,255,255,0.09) 60%, transparent 60%), linear-gradient(135deg, ${dark}, ${light})` }}>
-      <p className="truncate text-[9px] font-semibold uppercase tracking-[0.12em] text-white/85">{item.label}</p>
+      <p className="line-clamp-2 text-[9px] font-semibold uppercase leading-tight tracking-[0.12em] text-white/85">{item.label}</p>
       <p className="mt-1 truncate text-lg font-extrabold leading-tight tabular-nums sm:text-xl" data-testid={`${testId}-value`}>{fmt(item.value, item.kind, unit, true)}</p>
       <p className="mt-0.5 min-h-[14px] truncate text-[10px] text-white/80">{under}</p>
     </div>
@@ -108,7 +109,7 @@ const Bars = ({ block, unit, testId }) => {
 
 const Columns = ({ block, unit, testId }) => {
   const top = Math.max(...block.series.flatMap(one => one.values.map(value => Math.abs(value || 0)))) || 1;
-  const tint = index => PALETTE[(index * 6) % PALETTE.length];
+  const tint = index => SERIES[index % SERIES.length];
   return (
     <div data-testid={testId}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -159,7 +160,7 @@ const DataTable = ({ block, unit, testId }) => {
           <tbody>
             {block.rows.slice(0, shown).map((row, index) => (
               <tr key={index} className={row._total ? 'bg-[#E9EEF6] font-bold' : index % 2 ? 'bg-[#F3F6FA]' : 'bg-white'}>
-                {block.columns.map(col => <td key={col.key} className={`max-w-[260px] border-t border-slate-200 px-2.5 py-1.5 text-slate-800 ${align(col)}`} style={{ background: heat(row, col.key) }}>{cellText(row, col, unit)}</td>)}
+                {block.columns.map(col => <td key={col.key} className={`max-w-[260px] border-t border-slate-200 px-2.5 py-1.5 text-slate-800 ${align(col)}`} style={{ background: heat(row, col.key) }}>{row._total && [null, undefined, ''].includes(row[col.key]) ? '' : cellText(row, col, unit)}</td>)}
               </tr>
             ))}
             {block.total && shown >= block.rows.length && (

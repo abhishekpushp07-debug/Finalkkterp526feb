@@ -25,7 +25,7 @@ export const AlertEmailCard = () => {
   const [schedule, setSchedule] = useState('');
   const [busy, setBusy] = useState('');
   const load = useCallback(() => api.get('/api/owner-alerts/email').then((res) => {
-    setForm({ email: res.data.email || '', monday_report: res.data.monday_report, backup_mail: res.data.backup_mail });
+    setForm({ email: res.data.email || '', monday_report: res.data.monday_report, backup_mail: res.data.backup_mail, monthly_book: res.data.monthly_book });
     setRecent(res.data.recent || []); setSchedule(res.data.schedule);
   }).catch(e => toast.error(apiError(e, 'Email setting load nahi hui'))), []);
   useEffect(() => { load(); }, [load]);
@@ -60,6 +60,8 @@ export const AlertEmailCard = () => {
           onChange={v => setForm(f => ({ ...f, monday_report: v }))} />
         <Toggle label="Backup ki mail" sub="Hafte ka backup report, aur jis raat backup fail ho uska alert" checked={form.backup_mail} testId="alert-email-backup-switch"
           onChange={v => setForm(f => ({ ...f, backup_mail: v }))} />
+        <Toggle label="Monthly Universal Report" sub="Har mahine ki 1 tareekh ko: saal ki ab tak ki poori report ka link" checked={form.monthly_book} testId="alert-email-monthly-switch"
+          onChange={v => setForm(f => ({ ...f, monthly_book: v }))} />
       </div>
       <div className="flex flex-wrap gap-2">
         <Button onClick={save} disabled={Boolean(busy)} data-testid="alert-email-save" className="bg-teal-700 text-white hover:bg-teal-800">{busy === 'save' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save</Button>
