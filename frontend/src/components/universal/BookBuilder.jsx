@@ -2,7 +2,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, BookmarkPlus, X } from 'lucide-react';
 import { MultiSelectDropdown } from '../MultiSelectDropdown';
-import { chapterOrder, quickRanges } from '../../services/universalBook';
+import { chapterOrder, ownOrder, quickRanges } from '../../services/universalBook';
 import { fmt } from './bookFormat';
 import { SiteCardsPick } from './SiteCardsPick';
 
@@ -110,7 +110,7 @@ const Chapters = ({ options, state, usual, onPatch, onSaveUsual, onRemoveUsual }
   const full = state.order.length ? chapterOrder(keys, state.order) : base;
   const on = key => state.sections.includes(key);
   const ticked = full.filter(on);
-  const saved = usual.order.length > 0, changed = ticked.join() !== base.filter(on).join();
+  const saved = usual.order.length > 0, changed = ownOrder(keys, state, usual.order);
   const wait = (work) => { setSaving(true); Promise.resolve(work).finally(() => setSaving(false)); };
   const inKeys = list => keys.filter(key => list.includes(key));
   const toggle = key => onPatch({ sections: inKeys(on(key) ? state.sections.filter(k => k !== key) : [...state.sections, key]) });

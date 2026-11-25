@@ -77,3 +77,9 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P0 (owner action): re-deploy so Live gets the new chapter order and the site cards; then open one whole book on the real company and look at the Current Status chapter (many sites: about 2 site cards per PDF page).
 - P1: click-test the PDF / Excel download buttons and Copy link with an own order; try a Super Admin who is not the Owner.
 - P2: let the Owner save one order as "my usual order" for every new book and for the automatic monthly book; drag-to-reorder on desktop; "Site cards only for chosen sites" switch when a company has very many sites.
+
+## Added 2026-11-25 (d) — after picked site cards + usual order
+- P0 (owner action): re-deploy (Live still has neither the chapter order nor the site cards / usual order); then save the usual order once on the real company and open one whole book.
+- P1: try the site-card picker on a company with many sites (search, "Select these N", first-150 note); watch the first real monthly book made with a saved usual order.
+- P1 (owner decision pending): `memory/test_credentials.md` in the repository.
+- P2: save the picked site cards (and ticked chapters) as part of the usual set-up for new books and the monthly book; drag-to-reorder on desktop; GSTR-2B match; WhatsApp button for a new CA link; TDS deposit check with one real deposit entry.

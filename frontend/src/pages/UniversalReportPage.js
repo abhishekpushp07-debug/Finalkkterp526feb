@@ -5,7 +5,7 @@ import { BookOpenCheck, Check, FileDown, FileSpreadsheet, Gem, Link2, Loader2, S
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { apiError } from '../services/driveApi';
-import { EMPTY, bookApi, decodeState, downloadBook, encodeState, prepareBook, sameState } from '../services/universalBook';
+import { EMPTY, bookApi, decodeState, downloadBook, encodeState, ownOrder, prepareBook, sameState } from '../services/universalBook';
 import { BookBuilder, SavedViews } from '../components/universal/BookBuilder';
 import { BookViewer } from '../components/universal/BookViewer';
 import { MonthlyBook } from '../components/universal/MonthlyBook';
@@ -111,13 +111,15 @@ function UniversalReport() {
     try { await navigator.clipboard.writeText(link); toast.success('Link copied. It opens this view for an Owner or Super Admin.'); } catch { toast.message(link); }
   };
   // The company's usual chapter order: kept for every new book and the automatic monthly book; an empty list removes it.
+  // Once kept, this book simply follows it (no order of its own), so the list on screen and the book stay as they are.
   const saveUsual = order => bookApi.saveUsualOrder(order).then((kept) => {
     setUsual(kept);
+    patch({ order: [] });
     toast.success(kept.order.length ? 'Saved as your usual order. Every new book and the monthly book will follow it.' : 'Your usual order is removed. New books open in the built-in order.');
   }).catch(e => toast.error(apiError(e, 'The usual order could not be saved')));
   const removeUsual = () => (window.confirm('Remove your usual order? New books and the monthly book will go back to the built-in order.') ? saveUsual([]) : Promise.resolve());
   // A saved view keeps only an order of its own; without one it follows the usual order of the day it is used.
-  const saveView = name => bookApi.saveView(name.trim(), { ...request, order: state.order }).then((rows) => { setViews(rows); toast.success(`Saved “${name.trim()}”`); return true; })
+  const saveView = name => bookApi.saveView(name.trim(), { ...request, order: ownOrder(keys, state, usual.order) ? state.order : [] }).then((rows) => { setViews(rows); toast.success(`Saved “${name.trim()}”`); return true; })
     .catch((e) => { toast.error(apiError(e, 'The view could not be saved')); return false; });
   const removeView = (view) => {
     if (!window.confirm(`Remove the saved view “${view.name}”?`)) return;

@@ -12,6 +12,12 @@ export const EMPTY = {
 // Every chapter key in a full order: the ones `order` names first, the rest after them in the built-in order.
 export const chapterOrder = (keys, order) => [...order.filter(key => keys.includes(key)), ...keys.filter(key => !order.includes(key))];
 
+// True when the book has an order of its own that really differs, for its ticked chapters, from the usual order.
+export const ownOrder = (keys, state, usual) => {
+  const ticked = list => list.filter(key => state.sections.includes(key)).join();
+  return state.order.length > 0 && ticked(chapterOrder(keys, state.order)) !== ticked(chapterOrder(keys, usual));
+};
+
 const plain = state => JSON.stringify(Object.keys(EMPTY).map(key => state?.[key] ?? EMPTY[key]));
 export const sameState = (a, b) => !!a && !!b && plain(a) === plain(b);
 

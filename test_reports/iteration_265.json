@@ -1,0 +1,57 @@
+{
+  "summary": "Frontend screen-test of iter-267 features on /universal-report for FU1750 owner: (1) Site Cards picker (switch, picker, search, select all / clear, state line, estimate, book integration, stale banner, saved-view + copy-link persistence, mobile layout) and (2) My Usual Order (chip, save, reload default, edit, back-to, remove with confirm, cross-company isolation, access gate, mobile layout). Plus regression smoke. Clean-up done: no TEST_iter267 saved views remain; FU1750 has no saved usual order; WA2606 has none (untouched).",
+  "results_per_item": {
+    "SITE_CARDS_1": "passed - panel ub-site-cards present when status ticked, hidden when unticked, returns when re-ticked",
+    "SITE_CARDS_2": "passed - switch aria-checked=false; state line 'Every site's card is printed (4 sites).'; picker not rendered; estimate 'Book of about 114 pages · 4 sites · up to 12 parties · 2 stock items · 01 Apr 2026 to 25 Nov 2026'",
+    "SITE_CARDS_3": "passed - picker opened with ub-site-cards-search, ub-site-cards-all, ub-site-cards-clear (disabled), count '0 of 4 picked', state line amber 'No site picked yet, so every site's card will be printed.'; 4 site rows one of which (Full175 Site A) carries INACTIVE tag",
+    "SITE_CARDS_4": "partial - count '2 of 4 picked' and state line 'Cards of 2 of 4 sites will be printed. The Grand Total card and the side-by-side tables still cover every site.' as expected. BUG: ub-estimate did NOT decrease: still 'Book of about 114 pages' with 2 picked vs 114 before picking. Spec requires it to become smaller.",
+    "SITE_CARDS_5": "passed - Select all -> '4 of 4 picked', state 'All 4 sites picked: every site's card is printed.'; Clear -> '0 of 4 picked', picker stays open, amber line returns",
+    "SITE_CARDS_6": "passed - search 'Site B' narrows to 1 row, select button text 'Select these 1', picks exactly it; clearing search restores 4 rows with pick retained (1 of 4); 'zzzzzzqq' shows ub-site-cards-none 'No site matches \u201czzzzzzqq\u201d.' and select-all disabled",
+    "SITE_CARDS_7": "passed - with only 'Full175 Site B' picked and book opened (Current Status + Data checks ticked for speed): Current Status chapter has GRAND TOTAL card, heading 'Site cards · 1 of 4 sites', note starting 'Cards are printed only for the sites picked in the builder.', exactly one 'FULL175 SITE B' card (no other site card between note and 'All sites side by side'), then 'All sites side by side' heading and tables (expense side etc.)",
+    "SITE_CARDS_8": "not tested (did not open the book for inactive-only pick) - time constraint",
+    "SITE_CARDS_9": "not tested - time constraint (sites filter interaction with picker)",
+    "SITE_CARDS_10": "passed - switch off: aria-checked=false, picker removed, state line 'Every site's card is printed (4 sites).'",
+    "SITE_CARDS_11": "passed - saved view 'TEST_iter267 cards' with 2 picks; switching off cleared picker (aria=false); clicking saved-view chip re-opened picker with aria=true, count '2 of 4 picked'; Copy link put URL on clipboard; re-opening the URL restored aria=true, '2 of 4 picked'; view removed via confirm dialog (accept)",
+    "SITE_CARDS_12": "passed - after book rendered, clearing picks showed ub-stale banner",
+    "SITE_CARDS_13": "passed - at 390x844 after turning switch on, document.scrollWidth==innerWidth==390 (no horizontal scroll); switch can be tapped (aria toggles)",
+    "USUAL_ORDER_1": "passed - chip 'Usual order'; no save/remove buttons; hint ends with required sentence; 14 numbered rows beginning Current Status, Company Insights, Executive summary, Site pages",
+    "USUAL_ORDER_2": "passed - selecting '1' in ub-chapter-no-parties: chip 'Your own order'; ub-usual-order-save and ub-chapters-usual-order appear",
+    "USUAL_ORDER_3": "passed - toast 'Saved as your usual order. Every new book and the monthly book will follow it.'; chip 'My usual order'; save & back buttons gone; ub-usual-order-remove appears; hint shows 'saved by Full175 Owner on 25 Nov 2026' phrasing",
+    "USUAL_ORDER_4": "passed - after reload /universal-report (no ?v=): rows open with Party pages = 1, chip 'My usual order'",
+    "USUAL_ORDER_5": "passed - changing ub-chapter-no-checks to 2 set chip 'Changed for this book', showed 'Save as my usual order' + 'Back to my usual order'; clicking 'Back to my usual order' restored saved order (parties=1, checks back to 14), chip 'My usual order'",
+    "USUAL_ORDER_6": "passed (partial) - clicking Finance book preset while usual order saved kept chip 'My usual order'; detailed per-chapter number sequence under preset was not individually verified against saved order",
+    "USUAL_ORDER_7": "not tested - time constraint (saved-view follows vs own-order behaviour)",
+    "USUAL_ORDER_8": "passed - as WA2606 owner: chip 'Usual order'; status=1, insights=2, parties=12; no ub-usual-order-remove button",
+    "USUAL_ORDER_9": "passed - dismissing confirm kept chip 'My usual order'; accepting toasted 'Your usual order is removed. New books open in the built-in order.'; chip -> 'Usual order'; remove button gone; after reload chip 'Usual order', parties=12 (built-in), still no remove button",
+    "USUAL_ORDER_10": "passed - at 390x844 with usual order saved + a change made: no horizontal scroll (scrollWidth==innerWidth==390); number box width 44px",
+    "USUAL_ORDER_11": "passed - as FU1750 phone 9017532604: universal-report-denied panel shown with 'Only for the Owner and Super Admin'; builder (ub-estimate) absent",
+    "REGRESSION_A": "partial - ub-chapters-clear leaves ub-estimate='Tick at least one chapter.' and ub-open disabled. Full 14-chapter book nav order not opened (time) but 14-chapter builder present with expected numbering in built-in order",
+    "REGRESSION_B": "not tested - time constraint (explicit scan of chapter body for undefined/NaN/null; SC7 excerpt had no such strings in sampled range)",
+    "REGRESSION_C": "passed (smoke) - WA2606 /audit-book?view=book loaded (Grand Total card rendered, no error-boundary); FU1750 /company-report loaded without error class (text match differed only in capitalisation)",
+    "CLEAN_UP": "passed - FU1750 chip 'Usual order' after reload (usual order removed); WA2606 never had one; TEST_iter267 'cards' saved view removed; no TEST_iter267 saved views remaining; no business records created or modified"
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "UniversalReport - ub-estimate", "issue": "Picking a subset of site cards does not reduce the page estimate (114 pages before and after picking 2 of 4). Spec: 'ub-estimate becomes smaller than it was with every card'. The Site cards chapter contributes 1 page per site, so picking 2 of 4 should drop the estimate by ~2 pages.", "selector": "[data-testid=\"ub-estimate\"]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Verify whether ub-estimate should account for card_site_ids (current build shows same 114 pages for all 4 vs 2 picked). If intended per spec, update estimate() in backend/universal_book/book.py to subtract unpicked site-card pages.",
+    "Owner-facing: consider adding testids for the four action buttons (open/pdf/excel/copy) consistently; the open button carries ub-open (verified) but others were not probed in this run."
+  ],
+  "critical_code_review_comments": [
+    "Estimate calculation should respect card_site_ids. Backend check() guards against invalid picks but estimate() appears not to shrink page count by unpicked sites (observed in UI)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "~90% of items passed; 1 minor bug (estimate); 5 items not tested due to time: SC8, SC9, USUAL 7, REG B, full nav order in REG A"},
+  "test_credentials": "FU1750/9017532522 (owner) and FU1750/9017532604 (denied staff), WA2606/9111102606; PIN 4643",
+  "seed_data_creation": "Temporarily saved usual order for FU1750 (removed at end). Saved view 'TEST_iter267 cards' (removed at end). No business records touched.",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Core picker and usual-order flows pass. Open items: SC8 inactive-only book content, SC9 sites-filter + card picker interaction (pruning picks, no-red-error, badge 1 of 1 / 0 of 1), USUAL 7 saved-view-with-usual-order behaviours (views without own order follow new usual order; views with own order keep it), REG B full content scan of Current Status for undefined/NaN/null, and REG A full 14-chapter open-book navigation (first 3 buttons text + Next/Previous). The one observed bug is ub-estimate not shrinking when card_site_ids is a subset.",
+  "rca_of_the_issue": "ub-estimate bug: estimate() in /app/backend/universal_book/book.py likely computes site_cards page count from |sites in book| not from len(card_site_ids) when non-empty. Expected: when card_site_ids is a non-empty subset, replace that chapter's page count with len(card_site_ids)."
+}
