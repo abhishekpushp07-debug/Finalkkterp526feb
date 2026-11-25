@@ -83,3 +83,7 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P1: try the site-card picker on a company with many sites (search, "Select these N", first-150 note); watch the first real monthly book made with a saved usual order.
 - P1 (owner decision pending): `memory/test_credentials.md` in the repository.
 - P2: save the picked site cards (and ticked chapters) as part of the usual set-up for new books and the monthly book; drag-to-reorder on desktop; GSTR-2B match; WhatsApp button for a new CA link; TDS deposit check with one real deposit entry.
+
+## 2026-11-25 (e) — after the Owner's second deploy
+- P0 (owner): run the Live checks listed in PRD checkpoint (c) "DEPLOY STATE" and report anything odd (say Preview or Live).
+- P0 (agent, when the owner agrees): second screen-test pass of the CA Master Book buttons that were only tested through the server.
