@@ -25,9 +25,9 @@ logger = logging.getLogger("universal_book")
 
 # key, title, what it holds, reader, what gets a page of its own
 CHAPTERS = [
+    ("status", "Current Status", "Company card, every site's card, then all sites side by side", company.status, ""),
+    ("insights", "Company Insights", "Every Insights card, and a page for each", company.insights, "card"),
     ("summary", "Executive summary", "The figures that matter, at a glance", company.summary, ""),
-    ("insights", "Company Insights", "Every Insights card on its own page", company.insights, "card"),
-    ("status", "Current Status", "Company card and every site side by side", company.status, ""),
     ("sites", "Site pages", "One page per site", company.sites, "site"),
     ("budget", "Budget against spend", "Budget, spend and Special Expense, with a page per head", plan.budget, "head"),
     ("stock", "Stock status", "Present stock by item and by site", stock.stock, ""),
@@ -43,8 +43,8 @@ CHAPTERS = [
 KEYS = [c[0] for c in CHAPTERS]
 BOOKS = [
     ("whole", "Whole-company book", KEYS),
-    ("finance", "Finance book", ["summary", "insights", "status", "budget", "dues", "register", "definitions", "checks"]),
-    ("site", "Site book", ["summary", "status", "sites", "wp", "definitions", "checks"]),
+    ("finance", "Finance book", ["status", "insights", "summary", "budget", "dues", "register", "definitions", "checks"]),
+    ("site", "Site book", ["status", "summary", "sites", "wp", "definitions", "checks"]),
     ("stock", "Stock book", ["stock", "items", "wp", "purchases", "definitions", "checks"]),
     ("party", "Party book", ["dues", "register", "parties", "purchases", "definitions", "checks"]),
 ]
@@ -61,7 +61,7 @@ def check(state, masters):
     """A saved view may name something deleted since: say so instead of printing a wrong book."""
     known = {"site": ({s["id"] for s in masters["sites"]}, state.site_ids), "party": ({p["id"] for p in masters["parties"]}, state.party_ids),
              "item": ({i["id"] for i in masters["items"]}, state.item_ids), "item category": ({c["id"] for c in masters["categories"]}, state.category_ids),
-             "chapter": (set(KEYS), state.sections)}
+             "chapter": (set(KEYS), [*state.sections, *state.order])}
     for name, (have, asked) in known.items():
         if set(asked) - have:
             raise HTTPException(400, f"A chosen {name} no longer exists. Open the filter, choose again and retry.")
@@ -72,6 +72,12 @@ async def verify(user, state):
     ctx = context(user, state)
     check(state, await ctx.masters())
     return ctx
+
+
+def arranged(state):
+    """The chosen chapters, in the builder's own order when one is given; any chapter it does not name follows in the usual order."""
+    wanted, by_key = set(state.sections) or set(KEYS), {c[0]: c for c in CHAPTERS}
+    return [by_key[key] for key in dict.fromkeys([*state.order, *KEYS]) if key in wanted]
 
 
 def failed(key, title, reason):
@@ -101,8 +107,7 @@ async def build(user, state):
     started = time.perf_counter()
     ctx = await verify(user, state)
     masters = await ctx.masters()
-    chosen = [c for c in CHAPTERS if not state.sections or c[0] in state.sections]
-    sections = list(await asyncio.gather(*(read(c, ctx) for c in chosen)))
+    sections = list(await asyncio.gather(*(read(c, ctx) for c in arranged(state))))
     now = datetime.now(IST)
     firm = masters["company"]
     meta = {"title": "Universal Report", "company": firm.get("name") or "", "address": firm.get("address") or "",
@@ -128,7 +133,7 @@ async def estimate(user, state):
         db.sites.count_documents({"company_id": cid, **pick(state.site_ids)}), db.parties.count_documents(party_query), db.inventory_stock.distinct("item_id", stock_query),
         db.monthly_budgets.distinct("category_id", {"company_id": cid, "budget_amount": {"$gt": 0}, "month": {"$gte": start[:8] + "01", "$lte": end[:8] + "01"}}))
     items = len(items)
-    size = {"summary": 2, "insights": 50, "status": 3 + math.ceil(sites / 12), "sites": 2 + sites, "budget": 3 + len(heads), "stock": 3 + math.ceil(items / 20), "items": 2 + items,
+    size = {"summary": 2, "insights": 50, "status": 3 + math.ceil(sites / 12) + math.ceil(sites / 2), "sites": 2 + sites, "budget": 3 + len(heads), "stock": 3 + math.ceil(items / 20), "items": 2 + items,
             "wp": 3 + sites, "purchases": 2 + math.ceil(parties / 20), "dues": 4 + math.ceil(parties / 45), "register": 3 + math.ceil(parties / 40),
             "parties": 2 + parties, "definitions": 2, "checks": 2}
     return {"pages": 2 + sum(size[k] for k in KEYS if k in wanted), "sites": sites, "parties": parties, "items": items, "period": {"from": start, "to": end}}

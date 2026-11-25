@@ -715,18 +715,37 @@ def table(block, unit, width):
     return out
 
 
+def card_room(block):
+    """Points a card of tiles takes, with its name line."""
+    return 57 * math.ceil(len(block["items"]) / 4) + 22
+
+
+def lead_room(blocks, at):
+    """Extra room a heading needs so the whole card it introduces follows on the same page (0 when it introduces none)."""
+    need = 0
+    for block in blocks[at + 1:at + 3]:
+        if block["type"] != "tiles":
+            break
+        need += card_room(block)
+        if block.get("whole"):
+            return need
+    return 0
+
+
 def flow(blocks, unit, width):
     out = []
-    for block in blocks:
+    for at, block in enumerate(blocks):
         kind = block["type"]
         if kind == "headline":
             out.append(Headline(block, unit))
         elif kind == "bullets":
             out += [Paragraph(escape(text), BULLET, bulletText="◆") for text in block["items"]] + [Spacer(1, 5)]
         elif kind == "tiles":
+            rows = [TileRow(block["items"][at:at + 4], unit) for at in range(0, len(block["items"]), 4)]
             if block.get("title"):
-                out += [CondPageBreak(74), Paragraph(escape(block["title"].upper()), LABEL)]
-            out += [TileRow(block["items"][at:at + 4], unit) for at in range(0, len(block["items"]), 4)] + [Spacer(1, 4)]
+                # A card marked "whole" (a site's card) starts on a new page rather than break in the middle.
+                out += [CondPageBreak(min(card_room(block), 600) if block.get("whole") else 74), Paragraph(escape(block["title"].upper()), LABEL)]
+            out += rows + [Spacer(1, 4)]
         elif kind == "donut":
             out.append(Donut(block, unit))
         elif kind == "bars":
@@ -742,7 +761,7 @@ def flow(blocks, unit, width):
         elif kind == "note":
             out += [Paragraph(escape(block["text"]), NOTE), Spacer(1, 3)]
         elif kind == "heading":
-            out += [CondPageBreak(96), Paragraph(escape(block["text"]), HEADING)]
+            out += [CondPageBreak(min(96 + lead_room(blocks, at), 640)), Paragraph(escape(block["text"]), HEADING)]
     return out
 
 

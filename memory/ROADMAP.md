@@ -72,3 +72,8 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P1: `ca-portal/sections` should refuse `part=out` (400) instead of quietly serving In Audit rows.
 - P2: GSTR-2B match (upload the portal's 2B Excel, show bills missing on either side); TDS quarter return sheet (26Q layout) from the party-wise TDS table; "send link on WhatsApp" button for a new CA link.
 - P2 (ask owner first): link old record-only PC entries to the Factory wallet.
+
+## Added 2026-11-25 (c) — after the Universal Report chapter order
+- P0 (owner action): re-deploy so Live gets the new chapter order and the site cards; then open one whole book on the real company and look at the Current Status chapter (many sites: about 2 site cards per PDF page).
+- P1: click-test the PDF / Excel download buttons and Copy link with an own order; try a Super Admin who is not the Owner.
+- P2: let the Owner save one order as "my usual order" for every new book and for the automatic monthly book; drag-to-reorder on desktop; "Site cards only for chosen sites" switch when a company has very many sites.

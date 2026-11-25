@@ -144,6 +144,20 @@ async def insights(ctx):
                      "Insights card", describe(ctx.state, masters))
 
 
+def site_cards(sites, totals, was_site, name):
+    """Every site's own card, in the screen's order; inactive sites come last under their own heading, as on the Current Status screen."""
+    out, parts = [b.heading(f"Site cards · {b.many(len(sites), 'site')}")] if sites else [], totals.get("status_segments")
+    for at, s in enumerate(sites):
+        if s.get("site_status") == "inactive" and (at == 0 or sites[at - 1].get("site_status") != "inactive"):
+            out.append(b.heading("Inactive sites"))
+            if parts:
+                out.append(b.tiles([b.tile("Active sites status", parts["active"].get("status_value"), tone="teal"),
+                                    b.tile("+ Inactive sites status", parts["inactive"].get("status_value"), tone="slate"),
+                                    b.tile("= Company status", totals.get("status_value"), tone="navy")]))
+        out.append({**card_tiles(s, was_site.get(s["site_id"]), False, name(s)), "whole": True})
+    return out
+
+
 async def status(ctx):
     st, masters = await asyncio.gather(ctx.status(), ctx.masters())
     old = await ctx.status(ctx.was) if ctx.was else None
@@ -154,11 +168,13 @@ async def status(ctx):
     grand = {"site": f"Grand Total · {len(sites)} sites", **{f: line_value(t, f, True) for f, _, _ in LINES}, "was": old["totals"].get("status_value") if old else None}
     cols = lambda fields: [b.col("site", "Site"), *(b.col(f, label, "money") for f, label, _ in LINES if f in fields)]  # noqa: E731
     compare = [b.col("was", "Status earlier", "money")] if old else []
-    return b.section("status", "Current Status", "The company card and every site side by side.", [
+    return b.section("status", "Current Status", "The company card, every site's card, then all sites side by side.", [
         b.headline("Current status · all sites", t.get("status_value"),
                    sub=f"recognised income {b.fmt(income(t), 'money', unit, True)} · total expense {b.fmt(t.get('total_expense'), 'money', unit, True)} · "
                        f"{t.get('active_sites', len(sites))} active and {t.get('inactive_sites', 0)} inactive sites", was=old["totals"].get("status_value") if old else None),
         card_tiles(t, old["totals"] if old else None, True, "Grand Total"), b.note(FORMULA),
+        *site_cards(sites, t, was_site, name),
+        sites and b.heading("All sites side by side"),
         b.bars("Status by site", [(name(s), s.get("status_value")) for s in sorted(sites, key=lambda s: s.get("status_value") or 0)], limit=40),
         b.table("All sites · expense side", cols({"status_value", "total_bill_value", "non_supplier_cost", "other_cost", "pc_cost", "total_cost", "total_expense"}) + compare,
                 rows, grand),

@@ -30,6 +30,7 @@ class BookState(BaseModel):
     compare_to: Optional[str] = None
     unit: Literal["auto", "cr", "lakh", "exact"] = "auto"
     sections: List[str] = Field(default_factory=list, max_length=40)
+    order: List[str] = Field(default_factory=list, max_length=40)   # the builder's own chapter order; empty = the usual order
 
     @field_validator("date_from", "date_to", "compare_from", "compare_to")
     @classmethod

@@ -15928,5 +15928,33 @@
     "owner": "LoginRow",
     "line": 46,
     "code": "onClick={() => onResetPin(row)}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:0dedcac3069c": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 126,
+    "code": "onClick={() => onPatch({ order: [] })}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:select:0f1f20306458": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 136,
+    "code": "onChange={e => place(key, Number(e.target.value))}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:1b0ba07f99da": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 146,
+    "code": "onClick={() => place(key, no - 1)}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:45871873a6ad": {
+    "action": "local",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 147,
+    "code": "onClick={() => place(key, no + 1)}"
   }
 }

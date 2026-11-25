@@ -118,7 +118,7 @@ function UniversalReport() {
         style={{ backgroundImage: 'linear-gradient(118deg, transparent 30%, rgba(255,255,255,0.045) 30%, rgba(255,255,255,0.045) 46%, transparent 46%, transparent 62%, rgba(255,255,255,0.03) 62%, rgba(255,255,255,0.03) 74%, transparent 74%)' }}>
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#D9B66B]"><Gem className="h-4 w-4 fill-[#6E9CF4] text-[#9CC2FF]" />Universal Report · Owner and Super Admin</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl" style={SERIF} data-testid="universal-report-title">The whole business, one book.</h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-300">{options?.company ? `${options.company} · ` : ''}Company Insights, Current Status, stock, Work Programme, dues and every party's position. No lists of bills or payments: only where things stand.</p>
+        <p className="mt-2 max-w-2xl text-sm text-slate-300">{options?.company ? `${options.company} · ` : ''}Current Status, Company Insights, stock, Work Programme, dues and every party's position. No lists of bills or payments: only where things stand.</p>
         {job && <BookLine job={job} />}
       </header>
 

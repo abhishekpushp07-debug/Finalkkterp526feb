@@ -6,7 +6,7 @@ const BASE = '/api/universal-report';
 
 export const EMPTY = {
   site_ids: [], party_types: [], party_ids: [], category_ids: [], item_ids: [], positions: [], due_above: null, unpaid_days: null,
-  date_from: null, date_to: null, include_idle: false, compare: 'none', compare_from: null, compare_to: null, unit: 'auto', sections: [],
+  date_from: null, date_to: null, include_idle: false, compare: 'none', compare_from: null, compare_to: null, unit: 'auto', sections: [], order: [],
 };
 
 const plain = state => JSON.stringify(Object.keys(EMPTY).map(key => state?.[key] ?? EMPTY[key]));

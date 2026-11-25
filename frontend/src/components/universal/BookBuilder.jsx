@@ -1,6 +1,6 @@
 // The builder: every choice that shapes a book. It only changes the choices; the page decides when a book is made.
 import React, { useCallback, useMemo, useState } from 'react';
-import { BookmarkPlus, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookmarkPlus, X } from 'lucide-react';
 import { MultiSelectDropdown } from '../MultiSelectDropdown';
 import { quickRanges } from '../../services/universalBook';
 import { fmt } from './bookFormat';
@@ -91,28 +91,66 @@ const Dates = ({ options, state, onPatch }) => {
 
 const same = (a, b) => a.length === b.length && a.every(key => b.includes(key));
 
+// "!w-11": the app's phone rule makes every select full width; this one stays a small number badge (it keeps the phone's 44px touch height).
+const NUMBER = 'h-8 !w-11 shrink-0 cursor-pointer appearance-none rounded-lg bg-[#101B3F] p-0 text-center text-sm font-bold tabular-nums text-white outline-none transition-colors hover:bg-[#1B2A5C] focus:ring-2 focus:ring-teal-500';
+const ARROW = 'flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-25 disabled:hover:bg-transparent';
+
+// Which chapters go in, and in what order. Order [] = the usual order (Current Status, Company Insights, then the rest).
 const Chapters = ({ options, state, onPatch }) => {
   const keys = options.chapters.map(c => c.key);
-  const order = list => keys.filter(key => list.includes(key));
-  const toggle = key => onPatch({ sections: order(state.sections.includes(key) ? state.sections.filter(k => k !== key) : [...state.sections, key]) });
+  const byKey = Object.fromEntries(options.chapters.map(c => [c.key, c]));
+  const full = state.order.length ? [...state.order.filter(key => byKey[key]), ...keys.filter(key => !state.order.includes(key))] : keys;
+  const on = key => state.sections.includes(key);
+  const ticked = full.filter(on);
+  const inKeys = list => keys.filter(key => list.includes(key));
+  const toggle = key => onPatch({ sections: inKeys(on(key) ? state.sections.filter(k => k !== key) : [...state.sections, key]) });
+  // Puts a chapter at place `to` (1 = first) among the ticked chapters; the others close up around it.
+  const place = (key, to) => {
+    const rest = full.filter(k => k !== key), others = rest.filter(on);
+    const at = others[to - 1] ? rest.indexOf(others[to - 1]) : rest.indexOf(others[others.length - 1]) + 1;
+    const next = [...rest.slice(0, at), key, ...rest.slice(at)];
+    onPatch({ order: next.filter(on).join() === keys.filter(on).join() ? [] : next });
+  };
   return (
     <div className="space-y-3" data-testid="ub-chapters-choice">
       <Field label="Ready-made books">
         <Chips items={options.books.map(book => ({ key: book.key, label: book.title, sections: book.sections }))} value={options.books.find(book => same(book.sections, state.sections))?.key}
-          onPick={book => onPatch({ sections: order(book.sections) })} testId="ub-book-preset" />
+          onPick={book => onPatch({ sections: inKeys(book.sections) })} testId="ub-book-preset" />
       </Field>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span className={`${CAPTION} mb-0`}>Chapters · {state.sections.length} of {keys.length}</span>
         <button type="button" onClick={() => onPatch({ sections: keys })} data-testid="ub-chapters-all" className="text-xs font-bold text-teal-700 hover:underline">Select all</button>
         <button type="button" onClick={() => onPatch({ sections: [] })} data-testid="ub-chapters-clear" className="text-xs font-bold text-slate-500 hover:underline">Clear</button>
+        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${state.order.length ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600'}`} data-testid="ub-chapter-order-state">
+          {state.order.length ? 'Your own order' : 'Usual order'}
+        </span>
+        {state.order.length > 0 && <button type="button" onClick={() => onPatch({ order: [] })} data-testid="ub-chapters-usual-order" className="text-xs font-bold text-teal-700 hover:underline">Back to the usual order</button>}
       </div>
-      <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-        {options.chapters.map(chapter => (
-          <label key={chapter.key} className="flex items-start gap-2 text-sm text-slate-800">
-            <input type="checkbox" checked={state.sections.includes(chapter.key)} onChange={() => toggle(chapter.key)} data-testid={`ub-chapter-check-${chapter.key}`} className="mt-0.5 h-4 w-4 accent-teal-700" />
-            <span><b>{chapter.title}</b><span className="block text-[11px] text-slate-500">{chapter.about}</span></span>
-          </label>
-        ))}
+      <p className="text-[11px] text-slate-500" data-testid="ub-chapter-order-hint">The book runs in these numbers. Pick another number, or use the arrows, to move a chapter earlier or later. Left alone, it opens with Current Status, then Company Insights, then the rest.</p>
+      <div className="gap-x-4 sm:columns-2" data-testid="ub-chapter-order">
+        {full.map((key) => {
+          const chapter = byKey[key], no = ticked.indexOf(key) + 1;
+          return (
+            <div key={key} data-testid={`ub-chapter-row-${key}`}
+              className={`mb-2 flex break-inside-avoid items-center gap-2 rounded-xl border px-2 py-1.5 transition-colors ${no ? 'border-slate-200 bg-white' : 'border-dashed border-slate-200 bg-slate-50'}`}>
+              {no ? (
+                <select value={no} onChange={e => place(key, Number(e.target.value))} aria-label={`Place of ${chapter.title} in the book`} data-testid={`ub-chapter-no-${key}`} className={NUMBER} style={{ textAlignLast: 'center' }}>
+                  {ticked.map((name, index) => <option key={name} value={index + 1}>{index + 1}</option>)}
+                </select>
+              ) : <span className="w-11 shrink-0 text-center text-sm font-bold text-slate-300" aria-hidden="true">–</span>}
+              <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-sm text-slate-800">
+                <input type="checkbox" checked={state.sections.includes(chapter.key)} onChange={() => toggle(chapter.key)} data-testid={`ub-chapter-check-${chapter.key}`} className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700" />
+                <span className="min-w-0"><b className={no ? '' : 'text-slate-500'}>{chapter.title}</b><span className="block text-[11px] leading-snug text-slate-500">{chapter.about}</span></span>
+              </label>
+              {no > 0 && (
+                <span className="flex shrink-0">
+                  <button type="button" disabled={no === 1} onClick={() => place(key, no - 1)} aria-label={`Move ${chapter.title} earlier`} data-testid={`ub-chapter-up-${key}`} className={ARROW}><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" disabled={no === ticked.length} onClick={() => place(key, no + 1)} aria-label={`Move ${chapter.title} later`} data-testid={`ub-chapter-down-${key}`} className={ARROW}><ArrowDown className="h-4 w-4" /></button>
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
