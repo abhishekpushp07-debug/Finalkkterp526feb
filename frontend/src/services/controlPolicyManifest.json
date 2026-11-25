@@ -15956,5 +15956,54 @@
     "owner": "Chapters",
     "line": 147,
     "code": "onClick={() => place(key, no + 1)}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:f9f4b4a07f71": {
+    "permission": "reports.dashboard.view",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 137,
+    "code": "onClick={() => wait(onSaveUsual(full))}"
+  },
+  "components/universal/BookBuilder.jsx:Chapters:button:b1c558d6417b": {
+    "permission": "reports.dashboard.view",
+    "file": "components/universal/BookBuilder.jsx",
+    "owner": "Chapters",
+    "line": 140,
+    "code": "onClick={() => wait(onRemoveUsual())}"
+  },
+  "components/universal/SiteCardsPick.jsx:SiteCardsPick:button:9c410c4643dd": {
+    "action": "local",
+    "file": "components/universal/SiteCardsPick.jsx",
+    "owner": "SiteCardsPick",
+    "line": 42,
+    "code": "onClick={flip}"
+  },
+  "components/universal/SiteCardsPick.jsx:SiteCardsPick:input:876a054b7ddc": {
+    "action": "local",
+    "file": "components/universal/SiteCardsPick.jsx",
+    "owner": "SiteCardsPick",
+    "line": 54,
+    "code": "onChange={e => setWords(e.target.value)}"
+  },
+  "components/universal/SiteCardsPick.jsx:SiteCardsPick:button:07ced1c953fd": {
+    "action": "local",
+    "file": "components/universal/SiteCardsPick.jsx",
+    "owner": "SiteCardsPick",
+    "line": 57,
+    "code": "onClick={() => keep([...picked, ...found.map(site => site.id)])}"
+  },
+  "components/universal/SiteCardsPick.jsx:SiteCardsPick:button:c71d6d4e8319": {
+    "action": "local",
+    "file": "components/universal/SiteCardsPick.jsx",
+    "owner": "SiteCardsPick",
+    "line": 60,
+    "code": "onClick={() => { setOpen(true); onPatch({ card_site_ids: [] }); }}"
+  },
+  "components/universal/SiteCardsPick.jsx:SiteCardsPick:input:bb76f12c5d59": {
+    "action": "local",
+    "file": "components/universal/SiteCardsPick.jsx",
+    "owner": "SiteCardsPick",
+    "line": 68,
+    "code": "onChange={() => toggle(site.id)}"
   }
 }

@@ -2,8 +2,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, BookmarkPlus, X } from 'lucide-react';
 import { MultiSelectDropdown } from '../MultiSelectDropdown';
-import { quickRanges } from '../../services/universalBook';
+import { chapterOrder, quickRanges } from '../../services/universalBook';
 import { fmt } from './bookFormat';
+import { SiteCardsPick } from './SiteCardsPick';
 
 const FIRST = 150;
 const POSITIONS = [{ id: 'DUE', label: 'Due' }, { id: 'ADVANCE', label: 'Advance' }, { id: 'SETTLED', label: 'Settled' }];
@@ -42,7 +43,8 @@ const Filters = ({ options, state, onPatch }) => {
     .map(i => ({ id: i.id, label: i.unit ? `${i.name} (${i.unit})` : i.name })), [options, state.category_ids]);
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="ub-filters">
-      <Pick label="Sites" all={options.sites.map(s => ({ id: s.id, label: s.name + (s.inactive ? ' (Inactive)' : '') }))} selected={state.site_ids} onPick={site_ids => onPatch({ site_ids })} allLabel="All sites" testId="ub-filter-sites" />
+      <Pick label="Sites" all={options.sites.map(s => ({ id: s.id, label: s.name + (s.inactive ? ' (Inactive)' : '') }))} selected={state.site_ids} allLabel="All sites" testId="ub-filter-sites"
+        onPick={site_ids => onPatch({ site_ids, card_site_ids: site_ids.length ? state.card_site_ids.filter(id => site_ids.includes(id)) : state.card_site_ids })} />
       <Pick label="Party types" all={options.party_types.map(t => ({ id: t.id, label: `${t.name} (${t.count})` }))} selected={state.party_types} onPick={party_types => onPatch({ party_types })} allLabel="All party types" testId="ub-filter-party-types" />
       <Pick label="Parties" all={parties} selected={state.party_ids} onPick={party_ids => onPatch({ party_ids })} allLabel="All parties" testId="ub-filter-parties" />
       <Pick label="Position" all={POSITIONS} selected={state.positions} onPick={positions => onPatch({ positions })} allLabel="Due, advance and settled" testId="ub-filter-positions" />
@@ -95,13 +97,21 @@ const same = (a, b) => a.length === b.length && a.every(key => b.includes(key));
 const NUMBER = 'h-8 !w-11 shrink-0 cursor-pointer appearance-none rounded-lg bg-[#101B3F] p-0 text-center text-sm font-bold tabular-nums text-white outline-none transition-colors hover:bg-[#1B2A5C] focus:ring-2 focus:ring-teal-500';
 const ARROW = 'flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-25 disabled:hover:bg-transparent';
 
-// Which chapters go in, and in what order. Order [] = the usual order (Current Status, Company Insights, then the rest).
-const Chapters = ({ options, state, onPatch }) => {
+const ORDER_CHIP = { usual: 'bg-slate-100 text-slate-600', mine: 'bg-teal-50 text-teal-900 ring-1 ring-teal-200', changed: 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' };
+const LINK = 'text-xs font-bold hover:underline disabled:opacity-40';
+const savedDay = moment => fmt(new Date(moment).toLocaleDateString('en-CA'), 'date');
+
+// Which chapters go in, and in what order. Order [] = the usual order: the one saved for the company, else Current Status, Company Insights, then the rest.
+const Chapters = ({ options, state, usual, onPatch, onSaveUsual, onRemoveUsual }) => {
+  const [saving, setSaving] = useState(false);
   const keys = options.chapters.map(c => c.key);
   const byKey = Object.fromEntries(options.chapters.map(c => [c.key, c]));
-  const full = state.order.length ? [...state.order.filter(key => byKey[key]), ...keys.filter(key => !state.order.includes(key))] : keys;
+  const base = chapterOrder(keys, usual.order);
+  const full = state.order.length ? chapterOrder(keys, state.order) : base;
   const on = key => state.sections.includes(key);
   const ticked = full.filter(on);
+  const saved = usual.order.length > 0, changed = ticked.join() !== base.filter(on).join();
+  const wait = (work) => { setSaving(true); Promise.resolve(work).finally(() => setSaving(false)); };
   const inKeys = list => keys.filter(key => list.includes(key));
   const toggle = key => onPatch({ sections: inKeys(on(key) ? state.sections.filter(k => k !== key) : [...state.sections, key]) });
   // Puts a chapter at place `to` (1 = first) among the ticked chapters; the others close up around it.
@@ -109,7 +119,7 @@ const Chapters = ({ options, state, onPatch }) => {
     const rest = full.filter(k => k !== key), others = rest.filter(on);
     const at = others[to - 1] ? rest.indexOf(others[to - 1]) : rest.indexOf(others[others.length - 1]) + 1;
     const next = [...rest.slice(0, at), key, ...rest.slice(at)];
-    onPatch({ order: next.filter(on).join() === keys.filter(on).join() ? [] : next });
+    onPatch({ order: next.filter(on).join() === base.filter(on).join() ? [] : next });
   };
   return (
     <div className="space-y-3" data-testid="ub-chapters-choice">
@@ -121,12 +131,20 @@ const Chapters = ({ options, state, onPatch }) => {
         <span className={`${CAPTION} mb-0`}>Chapters · {state.sections.length} of {keys.length}</span>
         <button type="button" onClick={() => onPatch({ sections: keys })} data-testid="ub-chapters-all" className="text-xs font-bold text-teal-700 hover:underline">Select all</button>
         <button type="button" onClick={() => onPatch({ sections: [] })} data-testid="ub-chapters-clear" className="text-xs font-bold text-slate-500 hover:underline">Clear</button>
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${state.order.length ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : 'bg-slate-100 text-slate-600'}`} data-testid="ub-chapter-order-state">
-          {state.order.length ? 'Your own order' : 'Usual order'}
+        <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${changed ? ORDER_CHIP.changed : saved ? ORDER_CHIP.mine : ORDER_CHIP.usual}`} data-testid="ub-chapter-order-state">
+          {changed ? (saved ? 'Changed for this book' : 'Your own order') : saved ? 'My usual order' : 'Usual order'}
         </span>
-        {state.order.length > 0 && <button type="button" onClick={() => onPatch({ order: [] })} data-testid="ub-chapters-usual-order" className="text-xs font-bold text-teal-700 hover:underline">Back to the usual order</button>}
+        {changed && <button type="button" disabled={saving} onClick={() => wait(onSaveUsual(full))} data-testid="ub-usual-order-save"
+          className="rounded-full bg-teal-700 px-3 py-1 text-[11px] font-bold text-white transition-colors hover:bg-teal-800 disabled:opacity-40">Save as my usual order</button>}
+        {changed && <button type="button" onClick={() => onPatch({ order: [] })} data-testid="ub-chapters-usual-order" className={`${LINK} text-teal-700`}>{saved ? 'Back to my usual order' : 'Back to the usual order'}</button>}
+        {!changed && saved && <button type="button" disabled={saving} onClick={() => wait(onRemoveUsual())} data-testid="ub-usual-order-remove" className={`${LINK} text-slate-500 hover:text-red-700`}>Remove my usual order</button>}
       </div>
-      <p className="text-[11px] text-slate-500" data-testid="ub-chapter-order-hint">The book runs in these numbers. Pick another number, or use the arrows, to move a chapter earlier or later. Left alone, it opens with Current Status, then Company Insights, then the rest.</p>
+      <p className="text-[11px] text-slate-500" data-testid="ub-chapter-order-hint">
+        The book runs in these numbers. Pick another number, or use the arrows, to move a chapter earlier or later.{' '}
+        {saved
+          ? <>This is your usual order{usual.saved_by ? `, saved by ${usual.saved_by}` : ''}{usual.saved_at ? ` on ${savedDay(usual.saved_at)}` : ''}: every new book and the automatic monthly book follow it. To edit it, move the chapters and press “Save as my usual order”.</>
+          : <>Left alone, it opens with Current Status, then Company Insights, then the rest. To keep an order of your own for every new book and the automatic monthly book, move the chapters and press “Save as my usual order”.</>}
+      </p>
       <div className="gap-x-4 sm:columns-2" data-testid="ub-chapter-order">
         {full.map((key) => {
           const chapter = byKey[key], no = ticked.indexOf(key) + 1;
@@ -180,10 +198,11 @@ export const SavedViews = ({ views, onUse, onRemove, onSave, busy }) => {
   );
 };
 
-export const BookBuilder = ({ options, state, onPatch }) => (
+export const BookBuilder = ({ options, state, usual, onPatch, onSaveUsual, onRemoveUsual }) => (
   <div className="space-y-6" data-testid="ub-builder">
     <Filters options={options} state={state} onPatch={onPatch} />
     <Dates options={options} state={state} onPatch={onPatch} />
-    <Chapters options={options} state={state} onPatch={onPatch} />
+    <Chapters options={options} state={state} usual={usual} onPatch={onPatch} onSaveUsual={onSaveUsual} onRemoveUsual={onRemoveUsual} />
+    {state.sections.includes('status') && <SiteCardsPick options={options} state={state} onPatch={onPatch} />}
   </div>
 );

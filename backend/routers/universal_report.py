@@ -1,10 +1,12 @@
 """Universal Report: the builder's lists, saved views, and book jobs. Owner and Super Admin only."""
+from typing import List
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from deps import get_current_user, raw_db
-from universal_book import book, store
+from universal_book import book, store, usual
 from universal_book.filters import COMPARE_LABEL, BookState, period
 from universal_book.sources import Ctx
 
@@ -14,6 +16,11 @@ router = APIRouter(prefix="/api/universal-report", tags=["Universal Report"])
 class ViewBody(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     state: BookState
+
+
+class OrderBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    order: List[str] = Field(default_factory=list, max_length=40)
 
 
 def boss(user: dict = Depends(get_current_user)):
@@ -40,7 +47,13 @@ async def book_options(user: dict = Depends(boss)):
             "chapters": [{"key": key, "title": title, "about": about, "pages_of": pages_of} for key, title, about, _, pages_of in book.CHAPTERS],
             "books": [{"key": key, "title": title, "sections": sections} for key, title, sections in book.BOOKS],
             "compare": [{"key": key, "label": label} for key, label in COMPARE_LABEL.items()],
-            "period": {"from": start, "to": end}, "views": await store.views(user)}
+            "period": {"from": start, "to": end}, "views": await store.views(user), "usual_order": await usual.read(user["company_id"], book.KEYS)}
+
+
+@router.put("/usual-order")
+async def save_usual_order(body: OrderBody, user: dict = Depends(boss)):
+    """The company's usual chapter order for new books and the automatic monthly book; an empty list goes back to the built-in order."""
+    return await usual.save(user, body.order, book.KEYS)
 
 
 @router.post("/estimate")

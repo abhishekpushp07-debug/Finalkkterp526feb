@@ -31,6 +31,7 @@ class BookState(BaseModel):
     unit: Literal["auto", "cr", "lakh", "exact"] = "auto"
     sections: List[str] = Field(default_factory=list, max_length=40)
     order: List[str] = Field(default_factory=list, max_length=40)   # the builder's own chapter order; empty = the usual order
+    card_site_ids: List[str] = Field(default_factory=list, max_length=2000)   # sites whose card is printed in Current Status; empty = every site
 
     @field_validator("date_from", "date_to", "compare_from", "compare_to")
     @classmethod

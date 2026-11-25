@@ -144,11 +144,17 @@ async def insights(ctx):
                      "Insights card", describe(ctx.state, masters))
 
 
-def site_cards(sites, totals, was_site, name):
-    """Every site's own card, in the screen's order; inactive sites come last under their own heading, as on the Current Status screen."""
-    out, parts = [b.heading(f"Site cards · {b.many(len(sites), 'site')}")] if sites else [], totals.get("status_segments")
-    for at, s in enumerate(sites):
-        if s.get("site_status") == "inactive" and (at == 0 or sites[at - 1].get("site_status") != "inactive"):
+def site_cards(sites, totals, was_site, name, chosen=()):
+    """Every site's own card, or only the cards of the sites picked in the builder, in the screen's order;
+    inactive sites come last under their own heading, as on the Current Status screen."""
+    shown = [s for s in sites if s["site_id"] in chosen] if chosen else sites
+    some, out, parts = len(shown) < len(sites), [], totals.get("status_segments")
+    if sites:
+        out.append(b.heading(f"Site cards · {len(shown)} of {b.many(len(sites), 'site')}" if some else f"Site cards · {b.many(len(sites), 'site')}"))
+    if some:
+        out.append(b.note("Cards are printed only for the sites picked in the builder. The Grand Total card above and the tables that follow cover every site of this book."))
+    for at, s in enumerate(shown):
+        if s.get("site_status") == "inactive" and (at == 0 or shown[at - 1].get("site_status") != "inactive"):
             out.append(b.heading("Inactive sites"))
             if parts:
                 out.append(b.tiles([b.tile("Active sites status", parts["active"].get("status_value"), tone="teal"),
@@ -173,7 +179,7 @@ async def status(ctx):
                    sub=f"recognised income {b.fmt(income(t), 'money', unit, True)} · total expense {b.fmt(t.get('total_expense'), 'money', unit, True)} · "
                        f"{t.get('active_sites', len(sites))} active and {t.get('inactive_sites', 0)} inactive sites", was=old["totals"].get("status_value") if old else None),
         card_tiles(t, old["totals"] if old else None, True, "Grand Total"), b.note(FORMULA),
-        *site_cards(sites, t, was_site, name),
+        *site_cards(sites, t, was_site, name, set(ctx.state.card_site_ids)),
         sites and b.heading("All sites side by side"),
         b.bars("Status by site", [(name(s), s.get("status_value")) for s in sorted(sites, key=lambda s: s.get("status_value") or 0)], limit=40),
         b.table("All sites · expense side", cols({"status_value", "total_bill_value", "non_supplier_cost", "other_cost", "pc_cost", "total_cost", "total_expense"}) + compare,

@@ -8,8 +8,8 @@ import owner_mail
 from access_control.service import fetch_user_access, load_access
 from deps import raw_db
 
-from . import store
-from .book import IST
+from . import store, usual
+from .book import IST, KEYS
 from .filters import BookState
 
 logger = logging.getLogger("universal_book")
@@ -40,7 +40,8 @@ async def one(settings, today):
         user = await owner_of(cid)
         if not user:
             return "no owner"
-        job = await store.keep_monthly(user, BookState(date_from=start, date_to=end, compare="month"), end[:7])
+        order = (await usual.read(cid, KEYS))["order"]   # the company's own usual chapter order, when one is saved
+        job = await store.keep_monthly(user, BookState(date_from=start, date_to=end, compare="month", order=order), end[:7])
         if job["status"] != "done":
             raise RuntimeError(job.get("error") or "the book was not prepared")
     result = await owner_mail.book_mail(settings, job)

@@ -33,11 +33,14 @@ const BookLine = ({ job }) => {
   );
 };
 
+const NO_USUAL = { order: [], saved_by: '', saved_at: '' };
+
 function UniversalReport() {
   const [params] = useSearchParams();
   const [options, setOptions] = useState(null);
   const [state, setState] = useState(null);
   const [views, setViews] = useState([]);
+  const [usual, setUsual] = useState(NO_USUAL);
   const [size, setSize] = useState(null);
   const [job, setJob] = useState(null);
   const [busy, setBusy] = useState('');
@@ -49,13 +52,16 @@ function UniversalReport() {
   const keys = useMemo(() => (options ? options.chapters.map(c => c.key) : []), [options]);
   // The screen keeps the ticked chapters by name; the server reads "no list" as every chapter.
   const fromServer = useCallback(saved => ({ ...EMPTY, ...saved, sections: saved.sections?.length ? saved.sections : keys }), [keys]);
-  const request = useMemo(() => (state ? { ...state, sections: state.sections.length === keys.length ? [] : state.sections } : null), [state, keys]);
+  // A book with no order of its own is asked for in the company's saved usual order, so the kept book remembers the order it was made in.
+  const request = useMemo(() => (state ? { ...state, sections: state.sections.length === keys.length ? [] : state.sections, order: state.order.length ? state.order : usual.order } : null),
+    [state, keys, usual]);
 
   useEffect(() => {
     bookApi.options().then((data) => {
       const all = data.chapters.map(c => c.key), shared = params.get('v') && decodeState(params.get('v'));
       setOptions(data);
       setViews(data.views);
+      setUsual(data.usual_order || NO_USUAL);
       setState({ ...EMPTY, ...(shared || {}), sections: shared?.sections?.length ? shared.sections : all });
       if (params.get('book')) openKept(params.get('book'), all);
     }).catch(e => setError(apiError(e, 'Universal Report could not be opened')));
@@ -104,7 +110,14 @@ function UniversalReport() {
     const link = `${window.location.origin}/universal-report?v=${encodeState(request)}`;
     try { await navigator.clipboard.writeText(link); toast.success('Link copied. It opens this view for an Owner or Super Admin.'); } catch { toast.message(link); }
   };
-  const saveView = name => bookApi.saveView(name.trim(), request).then((rows) => { setViews(rows); toast.success(`Saved “${name.trim()}”`); return true; })
+  // The company's usual chapter order: kept for every new book and the automatic monthly book; an empty list removes it.
+  const saveUsual = order => bookApi.saveUsualOrder(order).then((kept) => {
+    setUsual(kept);
+    toast.success(kept.order.length ? 'Saved as your usual order. Every new book and the monthly book will follow it.' : 'Your usual order is removed. New books open in the built-in order.');
+  }).catch(e => toast.error(apiError(e, 'The usual order could not be saved')));
+  const removeUsual = () => (window.confirm('Remove your usual order? New books and the monthly book will go back to the built-in order.') ? saveUsual([]) : Promise.resolve());
+  // A saved view keeps only an order of its own; without one it follows the usual order of the day it is used.
+  const saveView = name => bookApi.saveView(name.trim(), { ...request, order: state.order }).then((rows) => { setViews(rows); toast.success(`Saved “${name.trim()}”`); return true; })
     .catch((e) => { toast.error(apiError(e, 'The view could not be saved')); return false; });
   const removeView = (view) => {
     if (!window.confirm(`Remove the saved view “${view.name}”?`)) return;
@@ -127,7 +140,7 @@ function UniversalReport() {
 
       {options && state && (
         <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7">
-          <BookBuilder options={options} state={state} onPatch={patch} />
+          <BookBuilder options={options} state={state} usual={usual} onPatch={patch} onSaveUsual={saveUsual} onRemoveUsual={removeUsual} />
           <p className="text-xs text-slate-600" data-testid="ub-estimate" aria-live="polite">
             {none ? <b className="text-red-700">Tick at least one chapter.</b>
               : size?.error ? <b className="text-red-700">{size.error}</b>

@@ -7677,6 +7677,15 @@
   "action": "view",
   "endpoint": "routers.universal_report.remove_book_view"
  },
+ "PUT /api/universal-report/usual-order": {
+  "kind": "business",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "dashboard",
+  "permission": "reports.dashboard.view",
+  "action": "view",
+  "endpoint": "routers.universal_report.save_usual_order"
+ },
  "POST /api/universal-report/jobs": {
   "kind": "business",
   "legacy_permissions": [],

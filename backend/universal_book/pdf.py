@@ -723,12 +723,15 @@ def card_room(block):
 def lead_room(blocks, at):
     """Extra room a heading needs so the whole card it introduces follows on the same page (0 when it introduces none)."""
     need = 0
-    for block in blocks[at + 1:at + 3]:
-        if block["type"] != "tiles":
+    for block in blocks[at + 1:at + 4]:
+        if block["type"] == "note":
+            need += 34
+        elif block["type"] == "tiles":
+            need += card_room(block)
+            if block.get("whole"):
+                return need
+        else:
             break
-        need += card_room(block)
-        if block.get("whole"):
-            return need
     return 0
 
 

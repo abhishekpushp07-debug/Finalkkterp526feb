@@ -6,8 +6,11 @@ const BASE = '/api/universal-report';
 
 export const EMPTY = {
   site_ids: [], party_types: [], party_ids: [], category_ids: [], item_ids: [], positions: [], due_above: null, unpaid_days: null,
-  date_from: null, date_to: null, include_idle: false, compare: 'none', compare_from: null, compare_to: null, unit: 'auto', sections: [], order: [],
+  date_from: null, date_to: null, include_idle: false, compare: 'none', compare_from: null, compare_to: null, unit: 'auto', sections: [], order: [], card_site_ids: [],
 };
+
+// Every chapter key in a full order: the ones `order` names first, the rest after them in the built-in order.
+export const chapterOrder = (keys, order) => [...order.filter(key => keys.includes(key)), ...keys.filter(key => !order.includes(key))];
 
 const plain = state => JSON.stringify(Object.keys(EMPTY).map(key => state?.[key] ?? EMPTY[key]));
 export const sameState = (a, b) => !!a && !!b && plain(a) === plain(b);
@@ -54,6 +57,7 @@ export const bookApi = {
   file: (id, fmt) => api.get(`${BASE}/jobs/${id}/files/${fmt}`, { responseType: 'blob' }).then(res => res.data),
   saveView: (name, state) => api.post(`${BASE}/views`, { name, state }).then(res => res.data),
   removeView: id => api.delete(`${BASE}/views/${id}`).then(res => res.data),
+  saveUsualOrder: order => api.put(`${BASE}/usual-order`, { order }).then(res => res.data),
 };
 
 const pause = ms => new Promise((resolve) => { setTimeout(resolve, ms); });
