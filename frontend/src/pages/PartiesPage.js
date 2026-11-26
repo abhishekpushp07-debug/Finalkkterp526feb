@@ -411,7 +411,7 @@ const PartiesPage = () => {
                 />
               </div>
               <div className={`col-span-2 space-y-2 ${returnTo ? 'rounded-xl border border-amber-300 bg-amber-50 p-3' : ''}`} data-testid="party-item-categories-field">
-                <Label>Item categories</Label>
+                <Label>{partyKind(formData.party_type) === 'service' ? 'Service categories' : 'Item categories'}</Label>
                 {returnTo && <p className="text-xs font-semibold text-amber-900" data-testid="party-categories-return-hint">Yahan category chuniye, phir neeche Update dabaiye. Aap seedha {returnTo.label} entry par laut jayenge.</p>}
                 <p className="text-xs text-slate-500">Yeh party kin categories ka maal ya kaam deti hai? Challan aur bill mein sirf inhi ke items dikhenge.</p>
                 <CategoryChips categories={itemCategories} kind={partyKind(formData.party_type)} value={formData.item_category_ids} onChange={(ids) => setFormData({ ...formData, item_category_ids: ids })} testId="party-item-categories" />

@@ -154,7 +154,7 @@ def lines_of(rows, services, kind):
                 raise HTTPException(400, "Din: poora, aadha ya overtime")
             count = number(row.count, "Ginti")
             line = {"item_id": service["item_id"], "item_name": service["name"], "category": service["category"], "day_type": row.day_type,
-                    "day_label": DAY_TYPES[row.day_type][0], "count": count, "unit": service["rate_unit"] or "din", "rate": rate,
+                    "day_label": DAY_TYPES[row.day_type][0], "count": count, "unit": "din", "rate": rate,
                     "amount": money(count * rate * DAY_TYPES[row.day_type][1])}
         else:
             unit = clean(row.unit, 20) or service["rate_unit"]

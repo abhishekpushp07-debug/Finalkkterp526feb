@@ -99,7 +99,7 @@ export default function LabourRegisterPage() {
     <LrShell testId="labour-register-page" title="Labour Register" subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai)."
       actions={<>
         {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays]].map(([k, label, Icon]) => (
-          <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
+          <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
         ))}
         {rights.create && <Button onClick={() => setForm({ preset: {} })} data-access-permission={LR.create} className="rounded-full bg-amber-600 text-white hover:bg-amber-700" data-testid="lr-new-btn"><Plus className="mr-2 h-4 w-4" />Nayi entry</Button>}
       </>}>

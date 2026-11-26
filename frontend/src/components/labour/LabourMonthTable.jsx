@@ -37,7 +37,7 @@ export const LabourMonthTable = ({ sites, contractors, canCreate, onFill, onOpen
         {loading || !data ? <div className="flex justify-center py-12"><Loader2 className="h-6 w-6 animate-spin text-slate-400" /></div> : (
           <table className="w-full min-w-[900px] text-sm" data-testid="lr-month-table">
             <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-              <tr>{['Din', 'Contractor', 'Haazri', 'Kaam', 'Rakam', 'Haal', ''].map(h => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
+              <tr>{['Din', 'Contractor', 'Haazri', 'Kaam', 'Rakam', 'Haal', ''].map(h => <th key={h} className={`px-4 py-3 ${h === 'Rakam' ? 'text-right' : ''}`}>{h}</th>)}</tr>
             </thead>
             <tbody>
               {data.days.map(day => day.entries.length ? day.entries.map((e, i) => (
@@ -47,7 +47,8 @@ export const LabourMonthTable = ({ sites, contractors, canCreate, onFill, onOpen
                   <td className="px-4 py-2.5 text-slate-700">{attendanceText(e.attendance)}</td>
                   <td className="px-4 py-2.5 text-slate-700">{workText(e.work)}</td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right font-black tabular-nums">{formatCurrency(e.total_amount)}</td>
-                  <td className="px-4 py-2.5"><StateChips entry={e} /></td><td />
+                  <td className="px-4 py-2.5"><StateChips entry={e} /></td>
+                  <td className="px-4 py-2.5 text-right" onClick={ev => ev.stopPropagation()}>{canCreate && i === day.entries.length - 1 && <Button size="sm" variant="ghost" aria-label="Is din aur entry" onClick={() => onFill({ entry_date: day.date, site_id: siteId, party_id: partyId })} data-testid={`lr-month-add-${day.date}`}><Plus className="h-3 w-3" /></Button>}</td>
                 </tr>
               )) : (
                 <tr key={day.date} className="border-b border-slate-100 text-slate-400" data-testid={`lr-month-empty-${day.date}`}>

@@ -144,7 +144,7 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
         </Field>
         <TextField label="Phone" testId={`${testId}-phone`} value={form.phone} onChange={v => set('phone', v.replace(/[^\d+]/g, ''))} placeholder="Optional" inputMode="tel" maxLength={15} />
       </div>
-      <Field label={`Item categories${needCategories ? ' *' : ''}`}>
+      <Field label={`${partyKind(form.party_type) === 'service' ? 'Service' : 'Item'} categories${needCategories ? ' *' : ''}`}>
         {catsLoading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-categories-loading`} />
           : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} kind={partyKind(form.party_type)} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}
         <p className="text-xs text-slate-500">Is party ki entry mein sirf in categories ke items aayenge.</p>

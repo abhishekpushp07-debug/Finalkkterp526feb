@@ -107,6 +107,7 @@ def tenant():
         {"company_id": cid, "id": "p5", "site_id": "X", "payment_date": "2026-11-12", "amount": 4000.0, "party_id": staff, "party_type": "staff",
          "source_module": "salary"}])
     yield cid, sup
+    assert cid.startswith("pytest-rulev26-")  # cleanup touches only this run's synthetic tenant
     for name in ("parties", "challans", "bills", "payments"):
         mdb[name].delete_many({"company_id": cid})
 

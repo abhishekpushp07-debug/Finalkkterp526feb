@@ -1,0 +1,46 @@
+{
+  "summary": "Tested Pockets 0/2/3/4 (Labour Register, Services master, rate list, rule-v26 Excel) in ST7301 as owner, checker and site supervisor. Backend: earlier suites (iter267/268) 21/21 pass, new test_labour_register_roles_iter269.py 7 pass + 1 skip, section/PC regressions 16/16 pass. Frontend: page, tiles, filters, new entry (rate prefilled 850, 3 x 850 = 2550, half day = 1275, toggling Haazri par/Kaam par switches total), save toast 'LR00008/2026-27 save ho gayi', validation toasts (all-zero, future date), no-services message, edit with reason (goes back to Unchecked), cancel-reason gating, cancelled row in Cancel/Sab filters and locked, month table (every day, 0 x 0, Bharo prefill, no Bharo on future days, Feb = 28 rows), rate list Save -> new rate prefilled in form, party form kind filtering, both Pehle/Baad downloads, regressions (Challans/Bills/PC/Dashboard/Masters tabs; LR not in Challans). ONE CRITICAL UI BUG: the page crashes after you confirm a cancel.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/pending (module labour_register)", "issue": "Cancelled LR entries stay in the Checking queue. LR00001, 03-08 are all cancelled but still show under 'Labour Register (8)'. Core challans also only exclude 'converted' (cancelled ones stay too), so this may be on purpose. Product decision needed: add filter={'status': {'$ne': 'cancelled'}} to checking_types.TYPES['labour_register'] if cancelled entries should not be checked."},
+      {"endpoint": "GET /api/checking/labour_register/{id}/detail", "issue": "lines = attendance + work merged into one list. EntryFields.jsx LINE_KEYS = item_name, unit, quantity, physical_qty, variance_qty, rate, amount, so the checker never sees an attendance line's 'count' (ginti) or 'day_label' (Poora/Aadha/Overtime). Both sides' amounts also show with no mark of which side is charged (charge_on), so the checker cannot check count x rate."},
+      {"endpoint": "labour_register.lines_of (attendance)", "issue": "The attendance line unit comes from service['rate_unit'] (the first unit of the category, e.g. 'bag'), not 'din'. The checker detail shows 'bag' on a haazri line."},
+      {"endpoint": "Permissions / ST7301 data", "issue": "Step Checker (9111107303) has workflow.checking.view/approve but no operations.labour_register.view, so LR entries are hidden from their Checking queue. Challans and bills reach the checker without a module view grant. With the current grants, maker-checker for LR cannot be done in ST7301 (the owner only sees 'Aapki entry - koi doosra check karega')."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "LabourEntryForm CancelBox", "issue": "After 'Cancel pakka' the API call succeeds (entry becomes cancelled), but the page then crashes to the ErrorBoundary 'Something went wrong' screen. Console: TypeError: Cannot read properties of undefined (reading 'id'). RCA: onDone=onSaved -> close() sets form=null, so entry becomes undefined. The form stays mounted with cancelling=true, which is only reset when open turns true, so line 122 `{cancelling && <CancelBox entryId={entry.id} ...>}` throws. Fix: render `{cancelling && entry && <CancelBox .../>}` and/or reset cancelling when open turns false, then rebuild the static build.", "selector": "[data-testid='lr-cancel-confirm']", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Checking -> open LR entry -> Edit link", "issue": "Could not check this in the UI. The owner is the maker (no verify button) and the checker has no LR view grant. The editRoutes code maps labour_register to /labour-register?open=<id>, and opening /labour-register?open=<id> by URL logic was checked by code review only. The detail API returns 200 with fields and lines.", "affected_selectors": ["[data-testid^='verify-']", "[data-testid='edit-btn']"]}
+    ],
+    "design_issues": [
+      {"screen": "Labour Register / Month table", "issues": ["The 'Rakam' header is left-aligned but its values are right-aligned", "A day that already has an entry has no 'Bharo'/add button, so a second contractor for the same day cannot be added from the month table (only from 'Nayi entry')", "The active 'Mahine ki table' tab shows blue (default variant) while the active 'Entries' tab shows dark slate: the two active states do not match", "Native browser date/month inputs are used (lr-date, lr-period, lr-month-month) instead of a shadcn calendar"]},
+      {"screen": "Parties form", "issues": ["The field label still says 'Item categories' for subcontractor/labour contractor, where only service categories are shown"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_labour_register_roles_iter269.py", "/app/backend/tests/test_labour_register_iter268.py", "/app/test_reports/pytest/pytest_iter269.xml"],
+  "action_items": [
+    "HIGH: Fix the crash after cancel in LabourEntryForm (guard entry / reset cancelling on close), then run yarn build again",
+    "Show count + day_label (and which side is charged) in the Checking detail for labour_register: extend LINE_KEYS or send labelled lines from checking_types for labour_register",
+    "Decide whether cancelled LR entries should leave the Checking queue (add a status filter in checking_types)",
+    "Give the ST7301 checker operations.labour_register.view (owner action), or let checking.view cover LR the way it covers challans, so maker-checker works",
+    "Default the attendance line unit to 'din' instead of the category's first unit"
+  ],
+  "critical_code_review_comments": [
+    "LabourEntryForm: the `cancelling` state survives close and causes the crash above",
+    "checking_types labour_register has no status filter, so cancelled entries stay in the queue",
+    "partyKind() maps staff/lender/bank/government to 'service'; harmless but those types probably should not link categories at all",
+    "Backend validation is solid: Pydantic ge=0, finite, 4-decimal check, future date, wrong party kind, no-op edit 409, cancel lock 409, month 400 on bad input, route policies on every new route"
+  ],
+  "updated_files": ["/app/backend/tests/test_labour_register_roles_iter269.py"],
+  "success_rate": {"backend": "100% (44/44 executed; 1 skipped: supervisor has no LR view grant)", "frontend": "~92% (1 crash after cancel; Checking modal flow not reachable)"},
+  "test_credentials": "ST7301 owner 9111107301 / checker 9111107303 / supervisor 9111107302, PIN from /app/memory/test_credentials.md - all worked",
+  "seed_data_creation": "ST7301 only, via normal APIs: TEST_NoService Contractor iter269 (subcontractor, no categories); categories/items/parties tagged lrq10834, lrq10897 and lr10772 (iter268 rerun); LR00003-LR00008 created and all CANCELLED (no hard delete). Rate for Petidar lr10287 / Mistri lr10287 was set to 900 and put back to 850. LR00002 untouched (still active).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Frontend is a static build: rebuild after fixes. Retest the cancel flow: open an active LR row -> lr-cancel-btn -> lr-cancel-reason -> lr-cancel-confirm; the page must not crash. To test the Checking modal for LR you need a non-maker with operations.labour_register.view (the ST7301 checker lacks it). Lock Test Site is currently ACTIVE.",
+  "rca of the issue": "Cancel crash: LabourEntryForm.jsx line 122 `{cancelling && <CancelBox entryId={entry.id} onDone={onSaved} />}`. onSaved -> LabourRegisterPage.saved -> close() -> setForm(null), so entry=undefined while cancelling stays true (the useEffect only resets it when open becomes true). Reproduce: open any active entry, Cancel entry, type a reason, Cancel pakka; the toast is lost and the ErrorBoundary shows. The backend cancel itself succeeds. Fix: guard with `entry &&` or reset cancelling in the effect when !open."
+}

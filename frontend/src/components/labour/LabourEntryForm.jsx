@@ -72,7 +72,7 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
   const [form, setForm] = useState(blank(preset));
   const [saving, setSaving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  useEffect(() => { if (open) { setForm(entry ? fromEntry(entry) : blank(preset)); setCancelling(false); } }, [open, entry, preset]);
+  useEffect(() => { setCancelling(false); if (open) setForm(entry ? fromEntry(entry) : blank(preset)); }, [open, entry, preset]);
   const set = patch => setForm(f => ({ ...f, ...patch }));
   const services = useMemo(() => contractors.find(c => c.id === form.party_id)?.services || [], [contractors, form.party_id]);
   const charge = form.charge_on || (form.attendance.length ? 'attendance' : 'work');
@@ -119,7 +119,7 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
         </div>
         {entry && <label className="block text-xs font-bold text-slate-600">Badalne ki wajah (optional)<input className={fieldClass} value={form.reason} onChange={e => set({ reason: e.target.value })} data-testid="lr-reason" /></label>}
       </fieldset>
-      {cancelling && <CancelBox entryId={entry.id} onDone={onSaved} />}
+      {cancelling && entry && <CancelBox entryId={entry.id} onDone={onSaved} />}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
         <p className="text-lg font-black tabular-nums text-slate-900" data-testid="lr-form-total">Rakam {formatCurrency(total)}</p>
         <div className="flex gap-2">

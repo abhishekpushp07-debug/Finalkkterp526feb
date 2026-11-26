@@ -16342,5 +16342,12 @@
     "owner": "ServiceRateList",
     "line": 47,
     "code": "onClick={() => save(s)}"
+  },
+  "components/labour/LabourMonthTable.jsx:LabourMonthTable:td:8c5ace27851a": {
+    "action": "local",
+    "file": "components/labour/LabourMonthTable.jsx",
+    "owner": "LabourMonthTable",
+    "line": 51,
+    "code": "onClick={ev => ev.stopPropagation()}"
   }
 }
