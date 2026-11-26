@@ -265,3 +265,12 @@ Owner decisions so far (kharcha rule, to be planned in small pockets only after 
 - No change: a user with no site ticked keeps seeing all sites (audit A07); 500 sites / 500 loans / 200 KPI sites caps stay (audit A29).
 Open questions asked to owner (not answered yet): (1) staff advance — keep as kharcha until adjusted (today) or show separately like supplier advance; (2) register by headcount or named workers; (3) contractor rate from a master rate list or typed; (4) many daily challans -> one weekly/monthly bill (today convert is one challan -> one bill).
 Audit book (KKT_Construction_ERP_Audit_and_Suggestion_Book.pdf, 222 pages, pinned to commit df8c8f8): 55 recommendations = 16 P0 + 36 P1 + 3 P2, plus 28 owner decisions (B) and 24 checks (V). Only the 16 P0 were compared with code (read only, nothing run): 9 match the code, 4 are "keep as is" guardrails, 3 not looked at. A11 (company lock left behind if the server dies mid-save) is the one worth doing first — NOT started, owner must agree.
+
+## Final guideline written 2026-11-26 (still NOT built; waiting for owner's "haan") -> /app/plan/plan_final_guideline_2026-11-26.md
+Changes vs the discussion note above (owner's later answers):
+- Supplier ADVANCE now counts in Total Expense too (like staff advance), measured against bill + un-billed challan; "Advance to Supplier" tab moves into the kharcha group. Staff advance stays as today (Non-supplier payments).
+- Labour Register entries are challans internally but are HIDDEN from the Challan list (owner cancelled "show in both"). Register "Convert to bill": pick site -> un-billed entries -> tick one or many (same contractor) -> ONE bill in the Bill list. Never automatic.
+- Register: headcount, worker names optional, contractor mandatory; rate from master, editable at entry; month table per site with empty days 0 x 0 that can be filled later.
+- Audit book: work only on the 16 P0 for now (A07, A29 = owner says no change); rest later.
+- Work order: Pocket 0 Before/After sheet -> 1 kharcha rule + card -> 2 Services master -> 3 rate list -> 4 Labour Register -> 5 Convert to bill, then New Bill disabled with owner switch -> 6 register reports -> 7 audit 16 (A11 first).
+- One open decision: supplier invoice covering many challans stays one bill per challan (recommended) unless owner asks otherwise.
