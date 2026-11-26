@@ -487,6 +487,8 @@ async def get_bill_source_challan(bill_id: str, user: dict = Depends(require_per
 
 @router.post("/bills")
 async def create_bill(request: BillRequest, user: dict = Depends(require_permission("bill_create"))):
+    from bill_switch import guard_direct_bill
+    await guard_direct_bill(user, request)
     await services_keep_no_stock(user["company_id"], request.line_items)
     await validate_stages(user, request.site_id, [line.model_dump() for line in request.line_items])
     if request.adjustment_of_bill_id:
@@ -503,6 +505,8 @@ async def create_bill(request: BillRequest, user: dict = Depends(require_permiss
         adjustment_parent = await db.bills.find_one({"id": request.adjustment_of_bill_id, "company_id": user["company_id"], **external_bill_query()}, {"_id": 0})
         if not adjustment_parent or adjustment_parent["site_id"] != request.site_id or adjustment_parent["party_id"] != request.party_id:
             raise HTTPException(400, "Adjustment must preserve its source supplier and site")
+        if adjustment_parent.get("register_entry_ids"):
+            raise HTTPException(409, "Labour Register se bane bill ka adjustment nahi banta; register entries hi iska aadhaar hain")
         if len((request.correction_reason or "").strip()) < 3:
             raise HTTPException(400, "A linked adjustment needs a correction reason")
         if request.bill_date < adjustment_parent["bill_date"]:
@@ -669,7 +673,7 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     protect_linked_invoice(before, request)
     await protect_used_receipt(before, request)
     await guard_allocated_bill_edit(user, before, request)
-    challan_refs = await prepare_bill_refs(request, user["company_id"], before)
+    challan_refs = None if before.get("register_entry_ids") else await prepare_bill_refs(request, user["company_id"], before)
     # S-KPI2: due_date auto-fill when flag ON
     due_date = request.due_date
     if flag_enabled("FF_BILL_DUE_DATE_V1") and not due_date:

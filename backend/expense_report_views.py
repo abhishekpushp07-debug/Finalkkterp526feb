@@ -11,8 +11,10 @@ NAMES = {"summary": "Total Expense Summary", "by-site": "Site-wise Comparison", 
          "analysis": "Expenses Analysis", "detailed": "Other Expenses", "register": "Expense Register"}
 # Old filter values of the Detailed / Other Expenses screens -> family codes.
 ALIASES = {"roznamcha": "wallet", "p2_commission": "commission", "loan_interest": "interest", "bg": "bg_charges", "bills": "supplier_bills"}
-NOTES = {"supplier_bills": "Bill is cost on its date; cash when paid (incl. TDS deposited). Gap = change in dues, retention, TDS and advances.",
-         "payments": "Payments to non-supplier individuals (bank, cash or wallet) are cost when paid.", "daily_kharch": "Same entry is cost and cash.",
+NOTES = {"supplier_bills": "Supplier challan is cost on its date, its bill adds only the difference; cash when paid. Gap = change in dues, retention, TDS.",
+         "supplier_advance": "Paid to a supplier beyond bill + un-billed challan: cost until a bill absorbs it.",
+         "site_transfer": "Material received from a site outside the selection beyond what was sent back; no cash moves.",
+         "payments": "Payments to any individual except a supplier (bank, cash or wallet) are cost when paid; their bills are dues records.", "daily_kharch": "Same entry is cost and cash.",
          "salary": "Earned on slip date; paid later. Gap = change in salary payable / overpaid.",
          "advance": "Staff advance given and not yet adjusted is cost on the day given; once adjusted, the salary counts instead. A supplier advance is never cost.",
          "wallet": "Category kharch spent from a cash wallet (money given to a party from a wallet is a payment, not counted here).",
@@ -20,9 +22,10 @@ NOTES = {"supplier_bills": "Bill is cost on its date; cash when paid (incl. TDS 
          "commission": "Withheld from the P2 collection; no cash paid.", "bg_charges": "Charge cost vs bank debit (bank debit includes GST).",
          "government": "Deducted from the govt receipt; no cash paid.", "fd_loss": "FD principal lost; no cash paid.",
          "interest": "Earned interest vs interest paid. Gap = change in interest unpaid / prepaid."}
-BASIS = ("Owner's rule — kharcha = what was raised / earned, never what was paid: bills, earned salary, accrued interest, independent payments, "
-         "daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), FD loss, plus staff advances given "
-         "and not yet adjusted (on the day given). Supplier payments / advances, salary payments, loan / FD principal and transfers are money movements, not cost. "
+BASIS = ("Owner's rule (2026-11-26): supplier challan on its date + bill difference, supplier advance until absorbed, payments to every other individual, "
+         "earned salary, accrued interest, daily kharch, wallet category kharch, PC, P2 commission, BG charges, govt deductions (TDS / GST / other on the receipt date), "
+         "FD loss, staff advances not yet adjusted, and site-transfer kharcha from sites outside the selection. Supplier payments, contractor bills, salary payments, "
+         "loan / FD principal and wallet transfers are not cost. "
          "Minus rows = reversals / corrections; known amounts only where history is incomplete.")
 
 

@@ -15,6 +15,8 @@ import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
+import { DirectBillSwitch } from '../components/bills/DirectBillSwitch';
+import { useDirectBill } from '../hooks/useDirectBill';
 
 const BILL_TYPES = [
   { value: 'supplier_bill',      label: 'Supplier' },
@@ -43,6 +45,7 @@ const BillsPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const { hasPermission } = useAuth();
+  const directBill = useDirectBill(hasPermission('bill_create'));
   const [bills, setBills] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filtersExpanded, setFiltersExpanded] = useState(false);
@@ -177,7 +180,8 @@ const BillsPage = () => {
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 10, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', opacity: bills.length ? 1 : 0.5 }}>
                 <Download style={{ width: 13, height: 13 }} />CSV
               </button>
-              {hasPermission('bill_create') && (
+              {hasPermission('bill_create') && <DirectBillSwitch state={directBill} />}
+              {hasPermission('bill_create') && directBill?.direct_bill && (
                 <button onClick={() => navigate('/bills/new')} data-testid="new-bill-btn"
                   style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#e11d48,#be123c)', border: 'none', boxShadow: '0 4px 12px rgba(225,29,72,0.3)' }}>
                   <Plus style={{ width: 13, height: 13 }} />New Bill

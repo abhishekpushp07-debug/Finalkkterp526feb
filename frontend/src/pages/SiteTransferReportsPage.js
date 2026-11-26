@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { useSite } from '../context/SiteContext';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
@@ -86,28 +87,42 @@ const SiteTransferReportsPage = () => {
   const [activeReport, setActiveReport] = useState(null);
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [], checked_status: '', keyword: '' });
+  const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [], checked_status: '', keyword: '', source_sites: '', dest_sites: '' });
+  const [searchParams] = useSearchParams();
+  const [linked, setLinked] = useState(null);   // opened from a Current Status site-transfer line
 
   useEffect(() => {
-    api.get('/api/site-transfer-reports/catalog').then(r => setCatalog(r.data)).catch(() => toast.error('Failed to load catalog'));
-  }, []);
+    api.get('/api/site-transfer-reports/catalog').then(r => {
+      setCatalog(r.data);
+      const rpt = r.data.reports.find(x => x.endpoint === `/${searchParams.get('report')}`);
+      if (!rpt) return;
+      setFilters(f => ({ ...f, date_from: searchParams.get('date_from') || '', date_to: searchParams.get('date_to') || '',
+        source_sites: searchParams.get('source_sites') || '', dest_sites: searchParams.get('dest_sites') || '' }));
+      setLinked(rpt);
+    }).catch(() => toast.error('Failed to load catalog'));
+  }, [searchParams]);
 
-  const loadReport = useCallback(async (rpt) => {
+  const loadReport = useCallback(async (rpt, f = filters) => {
     if (!rpt) return; setLoading(true); setReportData(null);
     try {
       const params = {};
-      if (filters.date_from) params.date_from = filters.date_from;
-      if (filters.date_to) params.date_to = filters.date_to;
-      if (filters.site_ids_arr.length) params.site_ids = filters.site_ids_arr.join(',');
-      if (filters.checked_status && filters.checked_status !== 'all') params.checked_status = filters.checked_status;
-      if (filters.keyword?.trim()) params.keyword = filters.keyword.trim();
+      if (f.date_from) params.date_from = f.date_from;
+      if (f.date_to) params.date_to = f.date_to;
+      if (f.site_ids_arr.length) params.site_ids = f.site_ids_arr.join(',');
+      if (f.checked_status && f.checked_status !== 'all') params.checked_status = f.checked_status;
+      if (f.keyword?.trim()) params.keyword = f.keyword.trim();
+      if (f.source_sites) params.source_sites = f.source_sites;
+      if (f.dest_sites) params.dest_sites = f.dest_sites;
       const res = await api.get(`/api/site-transfer-reports${rpt.endpoint}`, { params });
       setReportData(res.data);
     } catch { toast.error('Failed to load report'); }
     finally { setLoading(false); }
   }, [filters]);
 
-  const selectReport = (rpt) => { setActiveReport(rpt); loadReport(rpt); };
+  const selectReport = useCallback((rpt) => { setActiveReport(rpt); loadReport(rpt); }, [loadReport]);
+  useEffect(() => { if (linked) { selectReport(linked); setLinked(null); } }, [linked, selectReport]);
+  const pairNames = (filters.source_sites || '').split(',').filter(Boolean).map(id => (sites || []).find(x => x.id === id)?.name || 'Site');
+  const clearPair = () => { const next = { ...filters, source_sites: '', dest_sites: '' }; setFilters(next); loadReport(activeReport, next); };
   const goBack = () => { setActiveReport(null); setReportData(null); };
 
   const handleExport = async (format) => {
@@ -146,6 +161,13 @@ const SiteTransferReportsPage = () => {
           palette={PALETTE[0]}
           testId="st-report-filter-panel"
         />
+        {filters.source_sites && (
+          <div data-testid="st-pair-filter" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '0 0 10px', padding: '8px 12px', borderRadius: 10, background: 'rgba(13,148,136,0.07)', border: '1px solid rgba(13,148,136,0.2)' }}>
+            <ArrowLeftRight style={{ width: 13, height: 13, color: PAL.accent }} />
+            <span style={{ fontSize: 11, fontWeight: 700, color: '#0f172a' }}>Sirf in do sites ke beech: {pairNames.join(' ↔ ')}</span>
+            <button type="button" onClick={clearPair} data-testid="st-pair-filter-clear" style={{ marginLeft: 'auto', fontSize: 10, fontWeight: 700, color: PAL.accent, background: 'transparent', border: 'none', cursor: 'pointer' }}>Hatao (sab transfer)</button>
+          </div>
+        )}
         <AdvancedFilters filters={filters} onChange={(k,v) => setFilters(f => ({...f,[k]:v}))} onApply={() => loadReport(activeReport)}
           config={[{key:'checked_status',label:'Status',type:'select',options:TRANSFER_STATUSES},{key:'keyword',label:'Keyword',type:'text',placeholder:'Transfer no or site...'}]} />
         {loading ? <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}><Loader2 style={{ width: 28, height: 28, color: PAL.accent, animation: 'spin 1s linear infinite' }} /></div>

@@ -31,7 +31,11 @@ GOOD_GSTIN = "09ABCDE1234F1Z5"
 
 @pytest.fixture(scope="module")
 def owner():
-    return login_session(*OWNER)
+    s = login_session(*OWNER)
+    was = s.get(f"{API}/labour-register/direct-bill").json()["direct_bill"]
+    s.put(f"{API}/labour-register/direct-bill", json={"on": True})  # these tests post direct supplier bills (switch OFF by default since iter270)
+    yield s
+    s.put(f"{API}/labour-register/direct-bill", json={"on": was})
 
 
 @pytest.fixture(scope="module")

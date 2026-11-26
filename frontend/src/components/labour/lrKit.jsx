@@ -11,6 +11,7 @@ export const lrApi = {
   save: (body, id) => data(id ? axios.put(`/api/labour-register/entries/${id}`, body) : axios.post('/api/labour-register/entries', body)),
   cancel: (id, reason) => data(axios.post(`/api/labour-register/entries/${id}/cancel`, { reason })),
   month: params => data(axios.get('/api/labour-register/month', { params })),
+  bill: body => data(axios.post('/api/labour-register/bill', body)),
 };
 
 export const LR = { create: 'operations.labour_register.create', edit: 'operations.labour_register.edit' };

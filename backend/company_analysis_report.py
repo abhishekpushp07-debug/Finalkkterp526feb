@@ -8,9 +8,15 @@ from supplier_settlement import money
 LINES = [("Govt income", ("revenue",), "rg", "income", "Gross − retention on the receipt date; retention / refund counts on the day it comes.",
           "Insights counts active sites only."),
          ("Other income + FD interest", ("other_income",), "oi", "income", "On its own date; actual FD interest included.", "Insights counts active sites only."),
-         ("Supplier / contractor bills", ("supplier_bills",), "supplier_bills", "cost", "Bill raised = kharcha; paying it is only a process.",
+         ("Site transfer income", ("site_transfer_income",), "ti", "income", "Sent more to a site outside the selection than received from it.",
           "Insights counts active sites only."),
-         ("Non-supplier payments", ("payments",), "payments", "cost", "Paid to a non-supplier individual from bank, cash or a wallet.",
+         ("Supplier challans / bills", ("supplier_bills",), "supplier_bills", "cost", "Challan = kharcha on its date; its bill adds only the difference.",
+          "Insights counts active sites only."),
+         ("Advance to supplier", ("supplier_advance",), "supplier_advance", "cost", "Paid beyond bill + un-billed challan; kharcha until a bill absorbs it.",
+          "Insights counts active sites only."),
+         ("Site transfer kharcha", ("site_transfer",), "site_transfer", "cost", "Received more from a site outside the selection than sent to it.",
+          "Insights counts active sites only."),
+         ("Payments to other individuals", ("payments",), "payments", "cost", "Paid to anyone except a supplier from bank, cash or a wallet.",
           "Insights counts active sites only."),
          ("Staff advances (not yet adjusted)", ("advance",), "advance", "cost", "Kharcha on the day given until a salary absorbs it. A supplier advance is never kharcha.",
           "Insights counts active sites only."),
@@ -36,7 +42,8 @@ async def analysis_report(user, date_from=None, date_to=None, site_ids=None, inc
     p = await population(user, start, end, site_ids)
     comp = insights["profit_components"]
     rows = p["rows"]
-    source = {"rg": operands(rows)["recognised_revenue"], "oi": operands(rows)["other_income"]}
+    totals = operands(rows)
+    source = {"rg": totals["recognised_revenue"], "oi": totals["other_income"], "ti": totals["site_transfer_income"]}
     for family in FAMILY:
         source[family] = money(sum(r["amount"] for r in rows if r["kind"] == "cost" and r["family"] == family))
     bridge = []

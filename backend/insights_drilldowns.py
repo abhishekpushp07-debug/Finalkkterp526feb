@@ -50,11 +50,12 @@ async def profit_drilldown(user, df, dt, s_filter, net):
         if r["is_office"] and not net:
             continue
         income = r["income_from_source"] if net else 0
-        profit = money(r["effective_revenue"] + income - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"])
+        rule = money(r.get("advance_to_supplier", 0) + r.get("transfer_kharcha", 0) - r.get("transfer_income", 0)) if r.get("transfer_pairs") is not None else 0.0
+        profit = money(r["effective_revenue"] + income - r["total_bill_value"] - r["non_supplier_cost"] - r["other_cost"] - rule)
         groups.append({"key": r["site_id"], "label": r["site_name"], "subtotals": {"profit": profit, "margin": _margin(profit, r["effective_revenue"] + income)},
                        "status": "settled" if profit >= 0 else "due", "status_label": "PROFIT" if profit >= 0 else "LOSS",
                        "rows": [{"eff_revenue": money(r["effective_revenue"]), "other_income": money(income), "bills": money(r["total_bill_value"]),
-                                 "payments": money(r["non_supplier_cost"]), "other_cost": money(r["other_cost"]), "profit": profit,
+                                 "payments": money(r["non_supplier_cost"]), "other_cost": money(r["other_cost"]), "advance_transfer": rule, "profit": profit,
                                  "margin": _margin(profit, r["effective_revenue"] + income)}]})
     groups.sort(key=lambda g: -g["subtotals"]["profit"])
     company = [("Loan interest earned", comp["interest"]), ("FD principal loss", comp["fd_loss"]), ("Unallocated salary (no site)", comp["salary_company_level"])]
@@ -65,11 +66,11 @@ async def profit_drilldown(user, df, dt, s_filter, net):
         total = money(-sum(v for _, v in company))
         groups.append({"key": "company", "label": "Company-level (not on a site)", "subtotals": {"profit": total, "margin": "—"},
                        "status": "due" if total < 0 else "settled", "status_label": "COMPANY",
-                       "rows": [{"eff_revenue": 0, "other_income": 0, "bills": 0, "payments": 0, "other_cost": money(v), "profit": money(-v), "margin": label}
+                       "rows": [{"eff_revenue": 0, "other_income": 0, "bills": 0, "payments": 0, "other_cost": money(v), "advance_transfer": 0, "profit": money(-v), "margin": label}
                                 for label, v in company if v]})
-    columns = [_col("eff_revenue", "Revenue", "13%"), _col("other_income", "Other income", "13%"), _col("bills", "Bills", "13%"),
-               _col("payments", "Payments & advances", "15%"), _col("other_cost", "Other cost", "14%"), _col("profit", "Profit", "16%"),
-               _col("margin", "Margin / line", "16%", "text")]
+    columns = [_col("eff_revenue", "Revenue", "12%"), _col("other_income", "Other income", "11%"), _col("bills", "Bills", "11%"),
+               _col("payments", "Payments & advances", "13%"), _col("other_cost", "Other cost", "12%"),
+               _col("advance_transfer", "Supplier adv. + transfer (net)", "13%"), _col("profit", "Profit", "14%"), _col("margin", "Margin / line", "14%", "text")]
     if not net:
         columns.pop(1)
     return {"config": {"title": "Net Profit — Full P&L (All Sites)" if net else "Gross Profit — Site-wise P&L (Office excluded)",

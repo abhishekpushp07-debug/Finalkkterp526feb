@@ -17,6 +17,7 @@ from status_commission import commission_components
 from status_transfers import transfer_components
 from status_references import reference_sources, reference_totals
 from site_status import counted_sites, is_active
+import kharcha_live
 from profit_rules import (GOVT_INCOME_EXPR, GOVT_COST_EXPR, advance_rows, supplier_advance_rows, independent_payment_query,
                           is_wallet_kharch, wallet_move, pc_by_site, supplier_payments_by_site)
 import asyncio
@@ -40,7 +41,9 @@ DRILLDOWN_FIELD_ENUM = {
     "total_expense",        # Data #10
     "pc_cost",              # PC (govt officers) — kharcha
     "supplier_payment",     # showcase only
-    "advance_to_supplier",  # showcase only
+    "advance_to_supplier",  # kharcha since rule v26 (paid beyond bill + unbilled challan)
+    "transfer_kharcha",     # rule v26: per-counterpart received > sent
+    "transfer_income",      # rule v26: per-counterpart sent > received (not Income from Source)
     "retention_money",      # Company KPI (from govt_receipts)
     "p2_receivables",       # Company KPI (from p2_deals)
     "bg_amount",            # Company KPI (from bg_master)
@@ -72,6 +75,7 @@ async def compute_partb_site_table(
     to_date: str,
     site_ids: list = None,
     user: dict = None,
+    rule: str = "v26",
 ):
     """
     Compute Part-B Site Summary for a company.
@@ -126,13 +130,16 @@ async def compute_partb_site_table(
     rec_match = scoped({"company_id": company_id, "receipt_date": {"$gte": df, "$lte": dt}})
     oi_match = scoped({"company_id": company_id, "income_date": {"$gte": df, "$lte": dt}, "auto_source": {"$ne": "fd_interest"}})
 
-    (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, _),
-     rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid) = await asyncio.gather(
-        db.bills.aggregate([
+    # Owner rule 2026-11-26 (kharcha_live): supplier challan → bill difference, supplier advance, every other individual's
+    # payment and per-counterpart site transfers replace the old bill / payment reads; rule="v25" keeps the old card for the Pehle / Baad sheet.
+    live_rule = rule != "v25"
+    (bills_agg, pays_agg, dk_agg, salary, roz_entries, (p2_by_site, p2_source_rows), bg_agg, (transfers_by_site, transfer_moves),
+     rec_agg, oi_agg, fd_income, reference_rows, advances, supplier_advances, pc_sites, supplier_paid, live_parts) = await asyncio.gather(
+        asyncio.sleep(0, []) if live_rule else db.bills.aggregate([
             {"$match": bill_match},
             {"$group": {"_id": "$site_id", "total_bill_value": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}, "count": {"$sum": 1}}},
         ]).to_list(500),
-        db.payments.aggregate([
+        asyncio.sleep(0, []) if live_rule else db.payments.aggregate([
             {"$match": pay_match},
             {"$group": {"_id": "$site_id", "non_supplier_cost": {"$sum": "$amount"}, "count": {"$sum": 1}}},
         ]).to_list(500),
@@ -176,11 +183,14 @@ async def compute_partb_site_table(
         ]).to_list(None),
         reference_sources(actor, df, dt, active_site_ids),
         advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
-        supplier_advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
+        asyncio.sleep(0, []) if live_rule else supplier_advance_rows(actor, df, dt, ",".join(active_site_ids) if active_site_ids else None),
         pc_by_site(company_id, df, dt, active_site_ids),
         supplier_payments_by_site(company_id, payable_types, df, dt, active_site_ids),
+        kharcha_live.live_parts(company_id, df, dt, active_site_ids) if live_rule and active_site_ids else asyncio.sleep(0, None),
     )
     db_queries += 19
+    live = (await kharcha_live.assemble(company_id, live_parts, active_site_ids, transfer_moves, {s["id"]: s["name"] for s in all_sites})
+            if live_parts else {})
     advance_by_site, advance_count = defaultdict(float), defaultdict(int)
     for row in advances:
         advance_by_site[row["site_id"]] += row["amount"]
@@ -238,6 +248,8 @@ async def compute_partb_site_table(
         "cheque_received": 0.0,
         "income_from_source": 0.0,
         "status_value": 0.0,
+        "transfer_kharcha": 0.0,
+        "transfer_income": 0.0,
         "effective_revenue": 0.0,
         "retention_money": 0.0,
         "salary_earned": 0.0,
@@ -251,17 +263,19 @@ async def compute_partb_site_table(
     for site in sorted(target_sites, key=lambda x: (not is_active(x), 1 if x.get("is_office") else 0, x["name"])):
         sid = site["id"]
 
-        s_bills = round(bills_by_site.get(sid, {}).get("total_bill_value", 0), 2)
-        s_bills_count = bills_by_site.get(sid, {}).get("count", 0)
+        lv = live.get(sid) if live_rule else None
+        s_bills = lv["bill_value"] if lv else round(bills_by_site.get(sid, {}).get("total_bill_value", 0), 2)
+        s_bills_count = lv["bill_count"] if lv else bills_by_site.get(sid, {}).get("count", 0)
 
         # Data #2 = payments to non-supplier individuals (bank / cash / wallet) + staff advances not yet adjusted.
         # A supplier advance is NOT kharcha: it only shows in "Advance to Supplier".
         s_advance = round(advance_by_site.get(sid, 0), 2)
-        s_sup_advance = round(sup_advance_by_site.get(sid, 0), 2)
+        s_sup_advance = lv["advance"] if lv else round(sup_advance_by_site.get(sid, 0), 2)
         s_sup_paid = round(supplier_paid.get(sid, {}).get("total", 0), 2)
         s_pc = round(pc_sites.get(sid, {}).get("total", 0), 2)
-        s_nsc = round(pays_by_site.get(sid, {}).get("non_supplier_cost", 0) + s_advance, 2)
-        s_nsc_count = pays_by_site.get(sid, {}).get("count", 0) + advance_count.get(sid, 0)
+        s_paid_individuals = lv["payments"] if lv else pays_by_site.get(sid, {}).get("non_supplier_cost", 0)
+        s_nsc = round(s_paid_individuals + s_advance, 2)
+        s_nsc_count = (lv["payment_count"] if lv else pays_by_site.get(sid, {}).get("count", 0)) + advance_count.get(sid, 0)
 
         s_dk = dk_by_site.get(sid, {}).get("total", 0)
         s_sal = salary_by_site.get(sid, 0)
@@ -296,9 +310,17 @@ async def compute_partb_site_table(
         s_income = round(oi_by_site.get(sid, {}).get("total", 0), 2)
 
         s_total_expense = round(s_bills + s_total_cost, 2)
+        s_t_kharcha = lv["transfer_kharcha"] if lv else 0.0
+        s_t_income = lv["transfer_income"] if lv else 0.0
 
         # Data #9: status uses effective_revenue (Gross-Retention) since other_cost now includes govt deductions
-        if s_transfer_net >= 0:
+        if lv is not None:
+            # Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha;
+            # Status = Recognised revenue + Income from Source + Site transfer income − Total Expense.
+            s_total_expense = round(s_bills + s_sup_advance + s_total_cost + s_t_kharcha, 2)
+            s_transfer_net = round(s_t_income - s_t_kharcha, 2)
+            s_status = round(s_effective_revenue + s_income + s_t_income - s_total_expense, 2)
+        elif s_transfer_net >= 0:
             s_status = round((s_effective_revenue + s_income + s_transfer_net) - s_total_expense, 2)
         else:
             s_status = round((s_effective_revenue + s_income) - (s_total_expense + abs(s_transfer_net)), 2)
@@ -315,6 +337,9 @@ async def compute_partb_site_table(
             "transfer_sent": s_sent,
             "transfer_received": s_recv,
             "transfer_net_effect": s_transfer_net,
+            "transfer_kharcha": s_t_kharcha,
+            "transfer_income": s_t_income,
+            "transfer_pairs": lv["pairs"] if lv else [],
             "pc_cost": s_pc,
             "total_cost": s_total_cost,
             "total_expense": s_total_expense,
@@ -345,6 +370,7 @@ async def compute_partb_site_table(
                 "supplier_advances": sup_advance_count.get(sid, 0),
                 "govt_receipts": s_rec_count,
                 "transfers": s_transfer_count,
+                "transfer_sites": len(lv["pairs"]) if lv else 0,
             },
         }
         sites_result.append(row)
@@ -354,25 +380,33 @@ async def compute_partb_site_table(
             "transfer_net_effect", "pc_cost", "total_cost", "total_expense", "supplier_payment", "advance_to_supplier",
             "gross_received", "cheque_received", "income_from_source",
             "status_value", "effective_revenue", "retention_money", "salary_earned", "salary_paid", "salary_legacy_cash",
-            "salary_basis_difference", "cash_salary_status_value",
+            "salary_basis_difference", "cash_salary_status_value", "transfer_kharcha", "transfer_income",
         ]:
             company_totals[k] += row[k]
 
     for k in company_totals:
         if k != "active_sites":
             company_totals[k] = round(float(company_totals[k]), 2)
+    if live_rule:
+        # Company card: a transfer between two counted sites is internal (kharcha on one, income on the other) and cancels.
+        kh, inc = kharcha_live.company_transfer(sites_result, active_site_ids)
+        company_totals["total_expense"] = round(company_totals["total_expense"] - company_totals["transfer_kharcha"] + kh, 2)
+        company_totals["site_transfer_kharcha_sum"] = company_totals["transfer_kharcha"]
+        company_totals["site_transfer_income_sum"] = company_totals["transfer_income"]
+        company_totals["transfer_kharcha"], company_totals["transfer_income"] = kh, inc
+        company_totals["transfer_net_effect"] = round(inc - kh, 2)
 
     # Active sites + Inactive sites = Company: the same per-site rows, only grouped by status.
     money_keys = [k for k in company_totals if k != "active_sites"]
     segments = {"active": dict.fromkeys(money_keys, 0.0), "inactive": dict.fromkeys(money_keys, 0.0)}
     for row in sites_result:
         for k in money_keys:
-            segments[row["site_status"]][k] += row[k]
+            segments[row["site_status"]][k] += row.get(k, 0)
     company_totals["inactive_sites"] = len(target_sites) - company_totals["active_sites"]
     company_totals["status_segments"] = {name: {k: round(v, 2) for k, v in bucket.items()} for name, bucket in segments.items()}
     company_totals["status_segments"]["inactive_sites"] = company_totals["inactive_sites"]
 
-    company_totals["calculation_basis"] = "earned_source_cost_v163_one_rupee_one_tab"
+    company_totals["calculation_basis"] = kharcha_live.RULE if live_rule else "earned_source_cost_v163_one_rupee_one_tab"
     company_totals["salary_coverage"] = {"unresolved_source_count": salary["unresolved_source_count"],
         "unallocated_earned_cost": salary["unallocated_earned_cost"], "legacy_cash_basis": company_totals["salary_legacy_cash"]}
     company_totals["unresolved_commission_count"] = sum(r["basis"].startswith("Unlinked") for r in p2_source_rows)
@@ -402,7 +436,7 @@ async def dashboard_summary_v1(
         return {"error": "FF_DASH_SUMMARY_V1 is DISABLED", "version": "summary_v1"}
 
     cid = user["company_id"]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))   # same "today" as current_status_v1
     fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
     df = from_date or fy_start
     dt = to_date or now.strftime("%Y-%m-%d")

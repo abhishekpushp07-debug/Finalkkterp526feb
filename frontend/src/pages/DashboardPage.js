@@ -14,6 +14,7 @@ import { MetalGatewayCard } from '../components/home/MetalGatewayCard';
 import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActivity, rangeFrom, WidgetSettings } from '../components/home/HomePanels';
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
 import { canVisitPage } from '../services/pagePolicies';
+import { useDirectBill } from '../hooks/useDirectBill';
 
 // Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
 const DashboardCharts = lazy(() => import(/* webpackChunkName: "dashboard-charts" */ '../components/DashboardCharts'));
@@ -31,6 +32,7 @@ const DashboardPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const showInsights = searchParams.get('insights') === '1';
   const { user, hasPermission, company } = useAuth();
+  const directBill = useDirectBill(hasPermission('bill_create'));
   const { sites } = useSite();
   const [stats, setStats] = useState(null);
   const [activities, setActivities] = useState([]);
@@ -147,7 +149,7 @@ const DashboardPage = () => {
     { testId: 'kpi-expenses', name: 'Daily Kharch', accent: ACCENT.amber, k: stats?.expenses, value: formatCurrency(stats?.expenses?.total_amount || 0), label: `Daily Kharch (${stats?.expenses?.total || 0})`, word: 'spent', path: '/other-expenses', cta: 'Open daily kharch' },
   ];
   const actions = [
-    hasPermission('bill_create') && { testId: 'qa-new-bill', label: 'New Bill', icon: Receipt, accent: ACCENT.ember, path: '/bills/new' },
+    hasPermission('bill_create') && directBill?.direct_bill && { testId: 'qa-new-bill', label: 'New Bill', icon: Receipt, accent: ACCENT.ember, path: '/bills/new' },
     hasPermission('payment_create') && { testId: 'qa-new-payment', label: 'New Payment', icon: CreditCard, accent: ACCENT.emerald, path: '/payments/new' },
     hasPermission('expense_create') && { testId: 'qa-new-expense', label: 'New Expense', icon: Wallet, accent: ACCENT.amber, path: '/expenses/new' },
     canCheck && { testId: 'qa-checking', label: 'Checking', icon: CheckCircle, accent: ACCENT.violet, path: '/checking' },

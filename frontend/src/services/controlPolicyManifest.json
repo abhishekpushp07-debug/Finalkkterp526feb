@@ -16349,5 +16349,96 @@
     "owner": "LabourMonthTable",
     "line": 51,
     "code": "onClick={ev => ev.stopPropagation()}"
+  },
+  "components/labour/RegisterBillDialog.jsx:EntryPicker:input:f54e1225752e": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "EntryPicker",
+    "line": 18,
+    "code": "onChange={onAll}"
+  },
+  "components/labour/RegisterBillDialog.jsx:EntryPicker:input:ec0bdc3125ad": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "EntryPicker",
+    "line": 24,
+    "code": "onChange={() => onToggle(e.id)}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 75,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:select:1a795396619a": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 81,
+    "code": "onChange={e => set({ site_id: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:select:06a642b368e6": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 82,
+    "code": "onChange={e => set({ party_id: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:input:ec4023ab3619": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 83,
+    "code": "onChange={e => set({ bill_date: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:select:ddb9ebfe2935": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 90,
+    "code": "onChange={e => set({ gst_percent: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:input:3dc59b73d59a": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 91,
+    "code": "onChange={e => set({ contractor_bill_no: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:input:f648d7d8b46c": {
+    "action": "local",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 92,
+    "code": "onChange={e => set({ remarks: e.target.value })}"
+  },
+  "components/labour/RegisterBillDialog.jsx:RegisterBillDialog:Button:66c8bf31338a": {
+    "permission": "finance.bill.create",
+    "file": "components/labour/RegisterBillDialog.jsx",
+    "owner": "RegisterBillDialog",
+    "line": 97,
+    "code": "onClick={save}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:32d142619403": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 106,
+    "code": "onClick={() => setBilling(true)}"
+  },
+  "components/bills/DirectBillSwitch.jsx:DirectBillSwitch:button:9c410c4643dd": {
+    "permission": "finance.bill.edit",
+    "file": "components/bills/DirectBillSwitch.jsx",
+    "owner": "DirectBillSwitch",
+    "line": 20,
+    "code": "onClick={flip}"
+  },
+  "pages/SiteTransferReportsPage.js:SiteTransferReportsPage:button:7abdd62ba5c5": {
+    "action": "local",
+    "file": "pages/SiteTransferReportsPage.js",
+    "owner": "SiteTransferReportsPage",
+    "line": 168,
+    "code": "onClick={clearPair}"
   }
 }

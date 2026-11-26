@@ -216,7 +216,7 @@ def editable(doc):
     if doc.get("status") == "cancelled":
         raise HTTPException(409, "Cancel hui entry badli nahi jaati")
     if doc.get("bill_id"):
-        raise HTTPException(409, "Is entry ka bill ban chuka hai; pehle bill cancel kariye")
+        raise HTTPException(409, f"Is entry ka bill ({doc.get('bill_no') or 'ban chuka'}) ban gaya hai; ab yeh badal ya cancel nahi hoti")
 
 
 async def edit_entry(user, entry_id, body):

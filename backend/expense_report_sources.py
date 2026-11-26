@@ -5,12 +5,14 @@ from financial_report_common import complete, scoped, period_bounds
 from status_salary import salary_components
 from status_commission import commission_components
 from supplier_settlement import money
-from deps import db, get_payable_party_types
+from deps import db
 from expense_interest_rows import interest_rows
-from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_independent_payment, is_wallet_kharch, pc_match
+from profit_rules import ADVANCE_LABEL, advance_rows, govt_cost, is_wallet_kharch, pc_match
+import kharcha_live
 
 # Exclusive cost families of E01, in display order.
-FAMILY = {"supplier_bills": "Supplier / contractor bills", "payments": "Independent payments", "daily_kharch": "Daily kharch",
+FAMILY = {"supplier_bills": "Supplier challans / bills", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha",
+          "payments": "Payments to other individuals", "daily_kharch": "Daily kharch",
           "salary": "Salary (earned)", "advance": ADVANCE_LABEL, "wallet": "Wallet / site cash spend", "commission": "P2 commission", "bg_charges": "BG charges",
           "government": "Govt deductions (cost)", "fd_loss": "FD principal loss", "interest": "Loan interest (accrued)", "pc": "PC"}
 
@@ -35,11 +37,10 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
 
     # Every source is independent of the others: all are read together here, then walked below in the same order as before.
     pc_query = pc_match(user["company_id"], start, end, scope.get("site_id", {}).get("$in"))
-    (bills, payments, payable, expenses, salary, wallet, (_, commissions), bg_rows, govt_rows, fd_rows, advances, pc_rows,
+    ((rule_rows, transfer_income), payments, expenses, salary, wallet, (_, commissions), bg_rows, govt_rows, fd_rows, advances, pc_rows,
      (interest, unknown), openings, remittances) = await asyncio.gather(
-        complete("bills", {**scope, "bill_date": date_query, "bill_type": {"$ne": "site_transfer_bill"}}),
+        kharcha_live.expense_rows(user["company_id"], start, end, scope, list(names), names),   # owner rule 2026-11-26
         complete("payments", {**scope, "payment_date": date_query}),
-        get_payable_party_types(user["company_id"]),
         complete("expenses", {**scope, "expense_date": date_query, "expense_type": {"$ne": "salary"}}),
         salary_components(user["company_id"], start or "0001-01-01", end, list(names), user),
         complete("roznamcha_expenses", {**scope, "$expr": {"$and": [
@@ -55,17 +56,12 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
         interest_rows(user, start, end, sites, daily),
         complete("opening_balances", {**scope, "kind": "supplier_tax", "status": "posted"}),
         complete("bill_withholding_remittances", {**scope, "remittance_date": date_query}))
-    for b in bills:
-        amount = b.get("grand_total", b.get("total_amount"))
-        if amount is None:
-            missing.append({"source_id": b["id"], "source_type": "bill", "status": "Invoice amount unavailable"})
-        else:
-            rows.append(row(b, b["bill_date"], amount, "supplier_bills", "bill"))
+    rows.extend(rule_rows)
     for p in payments:
         r = row(p, p["payment_date"], p["amount"], "payments", "payment")
         cash.append(r)
-        if is_independent_payment(p, payable):  # owner rule: non-supplier individual paid from bank, cash or a wallet
-            rows.append({**r, "basis": "Non-supplier payment (kharcha); supplier ka payment kharcha nahi"})
+        if kharcha_live.is_kharcha_payment(p):  # owner rule: any individual except a supplier, paid from bank, cash or a wallet
+            rows.append({**r, "basis": "Supplier ke alawa kisi ko diya payment = kharcha; supplier ka payment kharcha nahi"})
     expense_ids = {e["id"] for e in expenses}
     for e in expenses:
         r = row(e, e["expense_date"], e["amount"], "daily_kharch", "expense")
@@ -115,10 +111,11 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
     for t in remittances:
         cash.append(row(t, t["remittance_date"], t["amount"], "withholding_remittance",
                         "opening" if t.get("bill_id") in opening_ids else "bill", source_id=t.get("bill_id")))
+    rows_income = [r for r in transfer_income if r["amount"]]
     party_ids = {r.get("party_id") for r in rows + cash if r.get("party_id")}
     parties = {p["id"]: p["name"] for p in await complete("parties", {"company_id": user["company_id"], "id": {"$in": list(party_ids)}})}
-    for r in rows + cash:
+    for r in rows + cash + rows_income:
         r["site"] = names.get(r.get("site_id"), "Unallocated")
         r["party"] = parties.get(r.get("party_id"), r.get("party") or "Unallocated")
     return {"rows": [r for r in rows if r["amount"]], "cash": [r for r in cash if r["amount"]],
-        "salary_cash": salary["cash_rows"], "missing": missing, "start": start, "end": end}
+        "salary_cash": salary["cash_rows"], "missing": missing, "start": start, "end": end, "transfer_income": rows_income}

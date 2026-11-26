@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { formatReportMoney as formatCurrency } from '../services/reportMoney';
 import { useAuth } from '../context/AuthContext';
 import { useSite } from '../context/SiteContext';
@@ -18,6 +18,7 @@ import { ScopedControl } from '../components/access/ScopedControl';
 import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
 import { InactiveChip, InactiveSegmentHeading } from '../components/reports/InactiveSegment';
+import { TransferPairs } from '../components/reports/TransferPairs';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 import { canPermission } from '../services/pagePolicies';
 import { downloadFile, errorMessage } from '../services/fileDownload';
@@ -46,10 +47,11 @@ const LOCAL_DEFAULT_SPEC = {
     { key: 'non_supplier_cost', label_en: 'Non-supplier payments', format: 'money', order: 20, clickable: true, drilldown_key: 'non_supplier_cost' },
     { key: 'other_cost', label_en: 'Other cost', format: 'money', order: 30, clickable: true, drilldown_key: 'other_cost' },
     { key: 'pc_cost', label_en: 'PC', format: 'money', order: 35, clickable: true, drilldown_key: 'pc_cost' },
-    { key: 'transfer_net_effect', label_en: 'Transfer Net', format: 'money', order: 40, clickable: true, drilldown_key: 'transfer_net' },
+    { key: 'transfer_kharcha', label_en: 'Site transfer kharcha', format: 'money', order: 55, clickable: true, drilldown_key: 'transfer_kharcha' },
+    { key: 'transfer_income', label_en: 'Site transfer income', format: 'money', order: 65, clickable: true, drilldown_key: 'transfer_income' },
     { key: 'total_cost', label_en: 'Total expense excl suppl', format: 'money', order: 50, clickable: true, drilldown_key: 'total_cost' },
     { key: 'supplier_payment', label_en: 'Supplier payment', format: 'money', order: 104, clickable: true, drilldown_key: 'supplier_payment', info_only: true },
-    { key: 'advance_to_supplier', label_en: 'Advance to Supplier', format: 'money', order: 106, clickable: true, drilldown_key: 'advance_to_supplier', info_only: true },
+    { key: 'advance_to_supplier', label_en: 'Advance to Supplier', format: 'money', order: 15, clickable: true, drilldown_key: 'advance_to_supplier' },
     { key: 'total_expense', label_en: 'Total Expense', format: 'money', order: 60, clickable: true, drilldown_key: 'total_expense' },
     { key: 'gross_received', label_en: 'Gross Received', format: 'money', order: 70, clickable: true, drilldown_key: 'gross_received' },
     { key: 'cheque_received', label_en: 'Cheque Received', format: 'money', order: 80, clickable: true, drilldown_key: 'cheque_received' },
@@ -1439,6 +1441,7 @@ const FIELD_ICONS = {
   transfer_net: ArrowLeftRight, retention_money: Shield,
   p2_receivables: TrendingUp, bg_amount: Shield, interest_accrued: Layers,
   total_cost: Wallet, pc_cost: Stamp, supplier_payment: CreditCard, advance_to_supplier: CreditCard,
+  transfer_kharcha: ArrowLeftRight, transfer_income: ArrowLeftRight,
 };
 const FIELD_COLORS = {
   bill_value: { accent: '#7c3aed', shadow: '124,58,237', grad: 'linear-gradient(135deg,#7c3aed,#6d28d9)' },
@@ -1457,6 +1460,8 @@ const FIELD_COLORS = {
   supplier_payment: { accent: '#64748b', shadow: '100,116,139', grad: 'linear-gradient(135deg,#64748b,#475569)' },
   advance_to_supplier: { accent: '#64748b', shadow: '100,116,139', grad: 'linear-gradient(135deg,#64748b,#475569)' },
   total_expense: { accent: '#7f1d1d', shadow: '127,29,29', grad: 'linear-gradient(135deg,#7f1d1d,#991b1b)' },
+  transfer_kharcha: { accent: '#b45309', shadow: '180,83,9', grad: 'linear-gradient(135deg,#b45309,#92400e)' },
+  transfer_income: { accent: '#047857', shadow: '4,120,87', grad: 'linear-gradient(135deg,#047857,#065f46)' },
 };
 
 const TraceButton = ({ testId, onClick }) => (
@@ -1600,7 +1605,9 @@ const PartBDrillModal = ({ field, siteId, siteName, period, onClose }) => {
                       const isStatus = col === 'status';
                       return (
                         <td key={ci} style={{ padding:'9px 12px', textAlign:isMoney?'right':'left', whiteSpace: isMoney?'nowrap':'normal' }}>
-                          {col === 'source' && row.source_type ? <SourceRecordLink type={row.source_type} id={row.source_id} testId={`reference-source-${field}-${ri}`} /> : isMoney ? (
+                          {(col === 'source' || col === 'counterpart') && row.open_url ? (
+                            <Link to={row.open_url} data-testid={`reference-transfer-${field}-${ri}`} style={{ color:'#0369a1',fontWeight:700,textDecoration:'underline' }}>{String(val ?? '—')}</Link>
+                          ) : col === 'source' && row.source_type ? <SourceRecordLink type={row.source_type} id={row.source_id} testId={`reference-source-${field}-${ri}`} /> : isMoney ? (
                             <span data-testid={`reference-amount-${field}-${ri}`} style={{ fontWeight:700,color: val<0?'#b91c1c':val>0?'#0f172a':'#94a3b8',fontFamily:'monospace' }}>{val == null ? 'Not available' : formatCurrency(val)}</span>
                           ) : isStatus ? (
                             <span style={{ fontSize:8,fontWeight:800,padding:'2px 8px',borderRadius:20,
@@ -1907,13 +1914,15 @@ const CompanyReportPage = () => {
     const t = data.grand_totals || {};
     const sitesShown = data.site_table || [];
     const withSalary = t.calculation_basis === 'earned_source_cost_v162' || t.salary_earned !== undefined;
-    const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Non-supplier payments', r => r.non_supplier_cost],
+    const lines = [['Status', r => r.status_value], ['Bill Value', r => r.total_bill_value], ['Advance to Supplier', r => r.advance_to_supplier],
+      ['Non-supplier payments', r => r.non_supplier_cost],
       ['Other cost', (r, grand) => (grand ? r.company_other_cost || r.other_cost : r.other_cost)], ['PC', r => r.pc_cost], ['Total expense excl suppl', r => r.total_cost],
-      ['Total Expense', r => r.total_expense], ['Transfer Net', (r, grand) => (grand ? null : r.transfer_net_effect)], ['Gross Received', r => r.gross_received],
+      ['Site transfer kharcha', r => r.transfer_kharcha], ['Total Expense', r => r.total_expense], ['Site transfer income', r => r.transfer_income],
+      ['Gross Received', r => r.gross_received],
       ['Income from Source', r => r.income_from_source], ['Cheque Received', r => r.cheque_received], ['Retention Money', r => r.retention_money],
       ['Retention Outstanding', r => r.retention_outstanding], ['P2 Receivables', (r, grand) => (grand ? r.p2_receivables : null)],
       ['BG Amount', (r, grand) => (grand ? r.bg_amount : null)], ['Interest Accrued', (r, grand) => (grand ? r.total_interest_accrued : null)],
-      ['Supplier payment (sirf jaankari)', r => r.supplier_payment], ['Advance to Supplier (sirf jaankari)', r => r.advance_to_supplier],
+      ['Supplier payment (sirf jaankari)', r => r.supplier_payment],
       ...(withSalary ? [['Salary earned', r => r.salary_earned], ['Salary paid', r => r.salary_paid], ['Salary basis difference', r => r.salary_basis_difference],
         ['Status · cash-salary comparison', r => r.cash_salary_status_value]] : [])];
     const card = (no, name, row, grand) => [no, name, ...lines.map(([, pick]) => { const value = pick(row, grand); return value === null ? '' : money(value); })];
@@ -1996,8 +2005,8 @@ const CompanyReportPage = () => {
   const g         = data.grand_totals || {};
   const gtn       = g.transfer_net_effect || 0;
   const gtc       = (g.non_supplier_cost||0)+(g.other_cost||0);
-  const gInc      = (g.effective_revenue||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
-  const gExp      = (g.total_expense||0)+(gtn<0?Math.abs(gtn):0);
+  const gInc      = (g.effective_revenue||0)+(g.income_from_source||0)+(g.transfer_income !== undefined ? g.transfer_income : (gtn>0?gtn:0));
+  const gExp      = (g.total_expense||0)+(g.transfer_kharcha !== undefined ? 0 : (gtn<0?Math.abs(gtn):0));
   const gStatus   = g.status_value ?? 0;
 
   const Label = ({ text }) => (
@@ -2118,9 +2127,9 @@ const CompanyReportPage = () => {
                 { label: 'Recognised Income', value: formatCurrency((g.effective_revenue||0)+(g.income_from_source||0)), color: '#059669', shadow: '5,150,105',
                   sub: g.total_other_income > 0 ? `incl. ₹${Math.round((g.total_other_income||0)/100000*10)/10}L other income` : null },
                 { label: 'Total Expense', value: formatCurrency(g.total_expense ?? 0), color: '#dc2626', shadow: '220,38,38',
-                  sub: `Bills + Pmts + Other` },
+                  sub: `Bills + supplier advance + payments + other + transfer kharcha` },
                 { label: 'Current Status', value: formatCurrency(gStatus), color: gStatus>=0?'#059669':'#dc2626', shadow: gStatus>=0?'5,150,105':'220,38,38',
-                  sub: 'Recognised income + transfer net − expense' },
+                  sub: 'Recognised income + transfer income − expense' },
                 { label: 'Active Sites', value: String(totalSites), color: '#0284c7', shadow: '2,132,199', sub: null },
               ].map((item, i) => (
                 <div key={i} style={{
@@ -2188,11 +2197,14 @@ const CompanyReportPage = () => {
                           onDrill={(field) => setPartBDrill({ field, siteId: null, siteName: 'All Sites' })}
                           rows={[
                             { l:'Bill Value',             v:g2.total_bill_value,                                        c:'#7c3aed', field:'bill_value' },
+                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#6d28d9', field:'advance_to_supplier' },
                             { l:'Non-supplier payments',  v:g2.non_supplier_cost,                                       c:'#0891b2', field:'non_supplier_cost' },
                             { l:'Other cost',             v:g2.company_other_cost||g2.other_cost,                       c:'#d97706', field:'other_cost' },
                             { l:'PC',                     v:g2.pc_cost||0,                                              c:'#57534e', field:'pc_cost', lock:!canSeePc },
                             { l:'Total expense excl suppl', v:g2.total_cost||0,                                         c:'#475569', field:'total_cost', sum:true },
+                            { l:'Site transfer kharcha',  v:g2.transfer_kharcha||0,                                     c:'#b45309', field:'transfer_kharcha' },
                             { l:'Total Expense',          v:g2.total_expense||0,                                        c:'#dc2626', field:'total_expense' },
+                            { l:'Site transfer income',   v:g2.transfer_income||0,                                      c:'#047857', field:'transfer_income' },
                             { l:'Gross Received',         v:g2.gross_received,                                          c:'#059669', field:'gross_received' },
                             { l:'Income from Source',     v:g2.income_from_source,                                      c:'#16a34a', field:'income_from_source' },
                             { l:'Cheque Received',        v:g2.cheque_received,                                         c:'#0284c7', field:'cheque_received' },
@@ -2202,7 +2214,6 @@ const CompanyReportPage = () => {
                             { l:'BG Amount',              v:g2.bg_amount,                                               c:'#ca8a04', field:'bg_amount' },
                             { l:'Interest Accrued',       v:g2.total_interest_accrued, coverage:g2.interest_accrued_coverage, c:'#e11d48', field:'interest_accrued' },
                             { l:'Supplier payment',       v:g2.supplier_payment||0,                                     c:'#64748b', field:'supplier_payment', info:true },
-                            { l:'Advance to Supplier',    v:g2.advance_to_supplier||0,                                  c:'#64748b', field:'advance_to_supplier', info:true },
                           ]}
                         />
                       </div>
@@ -2213,7 +2224,6 @@ const CompanyReportPage = () => {
                   {/* Individual site cards */}
                   <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {data.site_table.map((s, i) => {
-                      const tn  = s.transfer_net_effect || 0;
                       const tc  = s.total_cost    || 0;
                       const totalExpAll = s.total_expense || 0;
                       const st  = s.status_value !== undefined ? s.status_value : 0;
@@ -2262,22 +2272,24 @@ const CompanyReportPage = () => {
                                 onDrill={(field) => setPartBDrill({ field, siteId: s.site_id, siteName: s.site_name })}
                                 rows={[
                                   { l:'Bill Value',         v:s.total_bill_value,     c:'#7c3aed', field:'bill_value' },
+                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#6d28d9', field:'advance_to_supplier' },
                                   { l:'Non-supplier payments', v:s.non_supplier_cost, c:'#0891b2', field:'non_supplier_cost' },
                                   { l:'Other cost',         v:s.other_cost,           c:'#d97706', field:'other_cost' },
                                   { l:'PC',                 v:s.pc_cost||0,           c:'#57534e', field:'pc_cost', lock:!canSeePc },
                                   { l:'Total expense excl suppl', v:tc,               c:'#475569', field:'total_cost', sum:true },
+                                  { l:'Site transfer kharcha', v:s.transfer_kharcha||0, c:'#b45309', field:'transfer_kharcha' },
                                   { l:'Total Expense',      v:totalExpAll,            c:'#dc2626', field:'total_expense' },
-                                  { l:'Transfer Net',       v:tn,                     c:tn>=0?'#059669':'#dc2626', field:'transfer_net' },
+                                  { l:'Site transfer income', v:s.transfer_income||0, c:'#047857', field:'transfer_income' },
                                   { l:'Gross Received',     v:s.gross_received,       c:'#059669', field:'gross_received' },
                                   { l:'Income from Source', v:s.income_from_source,   c:'#16a34a', field:'income_from_source' },
                                   { l:'Cheque Received',    v:s.cheque_received,      c:'#0284c7', field:'cheque_received' },
                                   { l:'Retention Money',    v:s.retention_money,      c:'#94a3b8', field:'retention_money' },
                                   { l:'Retention Outstanding', v:s.retention_outstanding, c:'#64748b', field:'retention_outstanding', coverage:s.retention_outstanding_coverage },
                                   { l:'Supplier payment',   v:s.supplier_payment||0,   c:'#64748b', field:'supplier_payment', info:true },
-                                  { l:'Advance to Supplier', v:s.advance_to_supplier||0, c:'#64748b', field:'advance_to_supplier', info:true },
                                 ]}
                               />
                             </div>
+                            <TransferPairs pairs={s.transfer_pairs} siteId={s.site_id} period={data.period} testId={`site-transfer-pairs-${s.site_id}`} />
                           </div>
                         </FloatCard>
                         </React.Fragment>
@@ -2296,16 +2308,19 @@ const CompanyReportPage = () => {
                       <p style={{ fontSize: 10, fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.12em', display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
                         <Shield style={{ width: 12, height: 12 }} />Status Formula
                       </p>
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 10 }}>
                         <div style={{ padding: 10, borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-                          <p style={{ fontSize: 9, fontWeight: 700, color: '#059669', marginBottom: 4 }}>Transfer Net GREEN</p>
-                          <p data-testid="status-positive-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#16a34a', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income + Transfer Net − Total Expense</p>
+                          <p style={{ fontSize: 9, fontWeight: 700, color: '#059669', marginBottom: 4 }}>Status</p>
+                          <p data-testid="status-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#16a34a', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense</p>
                         </div>
                         <div style={{ padding: 10, borderRadius: 10, background: '#fff1f2', border: '1px solid #fecdd3' }}>
-                          <p style={{ fontSize: 9, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>Transfer Net RED</p>
-                          <p data-testid="status-negative-transfer-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Status = Recognised Govt Revenue + Other Income − Total Expense − |Transfer Net|</p>
+                          <p style={{ fontSize: 9, fontWeight: 700, color: '#dc2626', marginBottom: 4 }}>Total Expense</p>
+                          <p data-testid="total-expense-formula" style={{ fontFamily: 'monospace', fontSize: 9, color: '#dc2626', lineHeight: 1.6 }}>Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha</p>
                         </div>
                       </div>
+                      <p data-testid="transfer-rule-note" style={{ fontSize: 10, color: '#64748b', lineHeight: 1.6, margin: '10px 0 0' }}>
+                        Site transfer har site ke saath alag ginta hai: zyada aaya = kharcha, zyada bheja = Site transfer income (Income from Source nahi). Company card par dikhayi gayi sites ke beech ka transfer cancel hota hai.
+                      </p>
                     </div>
                   </FloatCard>
       </>
@@ -2538,8 +2553,8 @@ const CompanyReportPage = () => {
           const g2   = data.grand_totals || {};
           const gtn2 = g2.transfer_net_effect || 0;
           const gtc2 = g2.total_cost || ((g2.non_supplier_cost||0)+(g2.other_cost||0));
-          const gInc2= (g2.effective_revenue||0)+(g2.income_from_source||0)+(gtn2>0?gtn2:0);
-          const gExp2= (g2.total_expense||0)+(gtn2<0?Math.abs(gtn2):0);
+          const gInc2= (g2.effective_revenue||0)+(g2.income_from_source||0)+(g2.transfer_income !== undefined ? g2.transfer_income : (gtn2>0?gtn2:0));
+          const gExp2= (g2.total_expense||0)+(g2.transfer_kharcha !== undefined ? 0 : (gtn2<0?Math.abs(gtn2):0));
 
           return (
             <div 

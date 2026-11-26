@@ -173,7 +173,7 @@ async def compute(user, df, dt):
     """Old card (live) next to the new rule, per site and for the company, with the reason of every difference."""
     from routers.dashboard_widgets import compute_partb_site_table
     cid = user["company_id"]
-    sites, _, _ = await compute_partb_site_table(company_id=cid, from_date=df, to_date=dt, user=user)
+    sites, _, _ = await compute_partb_site_table(company_id=cid, from_date=df, to_date=dt, user=user, rule="v25")
     site_ids = [s["site_id"] for s in sites]
     if not site_ids:
         return {"sites": [], "company": None}

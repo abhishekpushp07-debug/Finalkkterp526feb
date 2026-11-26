@@ -10,17 +10,19 @@ TABS = [("Financials", ["Revenue", "Current Reports", "Payments", "Cost"]), ("St
         ("Ad-Hoc", ["Finance", "Income", "Materials", "Loans"])]
 KINDS = {"currency": "money", "percent": "pct"}
 # The Current Status card, line by line, in the screen's order: (field, label, company card only).
-LINES = [("status_value", "Status", False), ("total_bill_value", "Bill Value", False), ("non_supplier_cost", "Non-supplier payments", False),
-         ("other_cost", "Other cost", False), ("pc_cost", "PC", False), ("total_cost", "Total expense excl suppl", False), ("total_expense", "Total Expense", False),
-         ("transfer_net_effect", "Transfer Net", False), ("gross_received", "Gross Received", False), ("income_from_source", "Income from Source", False),
+LINES = [("status_value", "Status", False), ("total_bill_value", "Bill Value", False), ("advance_to_supplier", "Advance to Supplier", False),
+         ("non_supplier_cost", "Payments to other individuals", False), ("other_cost", "Other cost", False), ("pc_cost", "PC", False),
+         ("total_cost", "Total expense excl suppl", False), ("transfer_kharcha", "Site transfer kharcha", False), ("total_expense", "Total Expense", False),
+         ("transfer_income", "Site transfer income", False), ("gross_received", "Gross Received", False), ("income_from_source", "Income from Source", False),
          ("cheque_received", "Cheque Received", False), ("retention_money", "Retention Money", False), ("retention_outstanding", "Retention Outstanding", False),
          ("p2_receivables", "P2 Receivables", True), ("bg_amount", "BG Amount", True), ("total_interest_accrued", "Interest Accrued", True),
-         ("supplier_payment", "Supplier payment (information only)", False), ("advance_to_supplier", "Advance to Supplier (information only)", False),
+         ("supplier_payment", "Supplier payment (information only)", False),
          ("salary_earned", "Salary earned", False), ("salary_paid", "Salary paid", False), ("salary_basis_difference", "Salary basis difference", False),
          ("cash_salary_status_value", "Status · cash-salary comparison", False)]
-FORMULA = ("Status = Recognised Govt Revenue + Other Income + Transfer Net − Total Expense (when Transfer Net is green); "
-           "Status = Recognised Govt Revenue + Other Income − Total Expense − |Transfer Net| (when Transfer Net is red). "
-           "Supplier payment and Advance to Supplier are shown for information only; they are not a second expense.")
+FORMULA = ("Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. "
+           "Total Expense = Bill Value (supplier challan + bill difference) + Advance to Supplier + payments to other individuals + other cost + PC "
+           "+ Site transfer kharcha. Site transfer is counted per counterpart site (received more = kharcha, sent more = income); on the company card "
+           "transfers between the shown sites cancel. Supplier payment is shown for information only.")
 TONE = {"status_value": "navy", "total_expense": "rose", "total_bill_value": "blue", "gross_received": "green", "cheque_received": "green",
         "income_from_source": "teal", "retention_money": "gold", "retention_outstanding": "gold"}
 
@@ -61,7 +63,7 @@ def income(row):
 
 
 def card_tiles(row, was, company, title=""):
-    shown = [(f, label) for f, label, only in LINES if (company or not only) and not (company and f == "transfer_net_effect") and row.get(f) is not None]
+    shown = [(f, label) for f, label, only in LINES if (company or not only) and row.get(f) is not None]
     return b.tiles([b.tile(label, line_value(row, f, company), tone=TONE.get(f), was=line_value(was, f, company) if was else None) for f, label in shown], title)
 
 
@@ -75,8 +77,9 @@ async def summary(ctx):
     due = sorted((-p["subtotal"]["balance"] for p in pos["parties"] if p["subtotal"]["balance_remarks"] == "DUE"), reverse=True)
     adv = [p["subtotal"]["balance"] for p in pos["parties"] if p["subtotal"]["balance_remarks"] == "ADVANCE"]
     sites = sorted(st["sites"], key=lambda s: s.get("status_value") or 0)
-    points = [f"Total expense {money(t.get('total_expense'))}: bills {money(t.get('total_bill_value'))}, other cost {money(t.get('other_cost'))}, "
-              f"non-supplier payments {money(t.get('non_supplier_cost'))}, PC {money(t.get('pc_cost'))}.",
+    points = [f"Total expense {money(t.get('total_expense'))}: bills {money(t.get('total_bill_value'))}, advance to supplier {money(t.get('advance_to_supplier'))}, "
+              f"other cost {money(t.get('other_cost'))}, payments to other individuals {money(t.get('non_supplier_cost'))}, PC {money(t.get('pc_cost'))}"
+              + (f", site transfer kharcha {money(t.get('transfer_kharcha'))}" if t.get("transfer_kharcha") else "") + ".",
               due and f"{b.many(len(due), 'party is', 'parties are')} due {money(sum(due))}" + (f"; the top 3 hold {sum(due[:3]) / sum(due) * 100:.1f} % of it." if len(due) > 3 else "."),
               adv and f"{b.many(len(adv), 'party holds', 'parties hold')} an advance of {money(sum(adv))}.",
               stock["total_items"] and f"Stock on hand is worth {money(stock['total_stock_value'])} across {b.many(stock['total_items'], 'item')}.",
@@ -85,7 +88,8 @@ async def summary(ctx):
               len(sites) > 1 and f"{sites[0]['site_name']} has the lowest status ({money(sites[0].get('status_value'))}); "
                                  f"{sites[-1]['site_name']} the highest ({money(sites[-1].get('status_value'))}).",
               was and f"In {period_text(ctx.was)} the status was {money(was.get('status_value'))}; change {money((t.get('status_value') or 0) - (was.get('status_value') or 0))}."]
-    spend = [("Supplier bills", parts.get("supplier_bills")), ("Non-supplier payments", parts.get("payments")), ("Advance", parts.get("advance")),
+    spend = [("Supplier challans / bills", parts.get("supplier_bills")), ("Advance to supplier", parts.get("supplier_advance")),
+             ("Site transfer kharcha", parts.get("site_transfer")), ("Payments to other individuals", parts.get("payments")), ("Staff advance", parts.get("advance")),
              ("Daily Kharch", parts.get("daily_kharch")), ("Salary", parts.get("salary")), ("Wallet", parts.get("wallet")), ("P2 commission", parts.get("commission")),
              ("BG charges", parts.get("bg_charges")), ("Govt deductions", parts.get("government")), ("PC", parts.get("pc")), ("Interest", parts.get("interest")),
              ("FD loss", parts.get("fd_loss"))]
@@ -182,11 +186,11 @@ async def status(ctx):
         *site_cards(sites, t, was_site, name, set(ctx.state.card_site_ids)),
         sites and b.heading("All sites side by side"),
         b.bars("Status by site", [(name(s), s.get("status_value")) for s in sorted(sites, key=lambda s: s.get("status_value") or 0)], limit=40),
-        b.table("All sites · expense side", cols({"status_value", "total_bill_value", "non_supplier_cost", "other_cost", "pc_cost", "total_cost", "total_expense"}) + compare,
+        b.table("All sites · expense side", cols({"status_value", "total_bill_value", "advance_to_supplier", "non_supplier_cost", "other_cost", "pc_cost", "total_cost",
+                                                  "transfer_kharcha", "total_expense"}) + compare, rows, grand),
+        b.table("All sites · income side", cols({"gross_received", "cheque_received", "income_from_source", "transfer_income", "retention_money", "retention_outstanding"}),
                 rows, grand),
-        b.table("All sites · income side", cols({"gross_received", "cheque_received", "income_from_source", "retention_money", "retention_outstanding", "transfer_net_effect"}),
-                rows, {**grand, "transfer_net_effect": None}),
-        b.table("All sites · for information", cols({"supplier_payment", "advance_to_supplier", "salary_earned", "salary_paid"}), rows, grand)],
+        b.table("All sites · for information", cols({"supplier_payment", "salary_earned", "salary_paid"}), rows, grand)],
         used=describe(ctx.state, masters))
 
 

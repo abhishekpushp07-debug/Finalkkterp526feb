@@ -8015,5 +8015,38 @@
   "feature": "labour_register",
   "action": "view",
   "endpoint": "routers.labour_register.month"
+ },
+ "POST /api/labour-register/bill": {
+  "kind": "business",
+  "permission": "finance.bill.create",
+  "legacy_permissions": [
+   "bill_create"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "create",
+  "endpoint": "routers.labour_register.make_bill"
+ },
+ "GET /api/labour-register/direct-bill": {
+  "kind": "business",
+  "permission": "finance.bill.view",
+  "legacy_permissions": [
+   "bill_view"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "view",
+  "endpoint": "routers.labour_register.direct_bill_state"
+ },
+ "PUT /api/labour-register/direct-bill": {
+  "kind": "business",
+  "permission": "finance.bill.edit",
+  "legacy_permissions": [
+   "bill_edit"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "edit",
+  "endpoint": "routers.labour_register.direct_bill_set"
  }
 }

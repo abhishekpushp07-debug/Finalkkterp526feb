@@ -176,6 +176,7 @@ if (typeof window !== 'undefined') {
 // Layout & Components
 import Layout from './components/Layout';
 import { PermissionGate } from './components/PermissionGate';
+import { DirectBillGate } from './components/bills/DirectBillSwitch';
 
 // ── Page loading skeleton ─────────────────────────────────────────────────
 const PageLoader = () => (
@@ -322,7 +323,7 @@ function AppRoutes() {
         
         {/* Bills */}
         <Route path="bills" element={<PermissionGate permission="bill_view"><BillsPage /></PermissionGate>} />
-        <Route path="bills/new" element={<PermissionGate permission="bill_create"><BillFormPage /></PermissionGate>} />
+        <Route path="bills/new" element={<PermissionGate permission="bill_create"><DirectBillGate><BillFormPage /></DirectBillGate></PermissionGate>} />
         <Route path="bills/:id" element={<PermissionGate permission="bill_view"><BillDetailPage /></PermissionGate>} />
         <Route path="bills/:id/edit" element={<PermissionGate permission="bill_edit"><BillFormPage /></PermissionGate>} />
         

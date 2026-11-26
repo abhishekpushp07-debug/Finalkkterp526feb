@@ -1,4 +1,4 @@
-"""Pocket 0 (guideline 2026-11-26): the Naya niyam Pehle / Baad sheet. Read-only; the live card must not change."""
+"""Pocket 0 (guideline 2026-11-26): the Naya niyam Pehle / Baad sheet. Read-only; since iter271 the live card equals its "new" column."""
 import asyncio
 import io
 import sys
@@ -14,7 +14,7 @@ import rule_v26  # noqa: E402
 from auth_session_helper import BASE_URL, login_session  # noqa: E402
 
 API = f"{BASE_URL}/api/simple-reports/company"
-LOOP = asyncio.new_event_loop()
+from shared_loop import LOOP  # noqa: E402
 
 
 def run(coro):
@@ -150,9 +150,9 @@ def test_api_sheet_matches_live_card_and_reasons(owner):
         te = {t["key"]: t for t in block["tabs"]}
         assert round(te["total_expense"]["difference"], 2) == round(sum(block["reasons"].values()), 2)
         assert block["unexplained_payments"] == 0
-        if block["site_id"]:
-            assert te["total_expense"]["old"] == round(by_site[block["site_id"]]["total_expense"], 2)
-            assert te["status_value"]["old"] == round(by_site[block["site_id"]]["status_value"], 2)
+        if block["site_id"]:  # since iter271 the live card IS the new rule
+            assert te["total_expense"]["new"] == round(by_site[block["site_id"]]["total_expense"], 2)
+            assert te["status_value"]["new"] == round(by_site[block["site_id"]]["status_value"], 2)
     after = owner.get(f"{BASE_URL}/api/dashboard/company-report/summary_v1").json()
     assert after.get("company_totals", after.get("totals")) == live.get("company_totals", live.get("totals"))
 

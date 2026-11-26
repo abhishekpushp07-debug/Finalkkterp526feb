@@ -5,12 +5,11 @@ from expense_report_sources import expense_sources
 from financial_report_common import complete, report
 from supplier_settlement import money
 
-BILL_KIND = {"supplier_bill": "material", "labour_bill": "labour", "subcontractor_bill": "subcontract"}
 FAMILY_KIND = {"salary": "salary", "interest": "interest"}
 COLUMNS = ("material", "labour", "subcontract", "other_bills", "salary", "interest", "other")
 OTHER_LABELS = {"payments": "Non-supplier payments", "daily_kharch": "Daily kharch", "wallet": "Wallet kharch (category)", "pc": "PC",
                 "commission": "P2 commission", "bg_charges": "BG charges", "government": "Govt receipt deductions", "fd_loss": "FD principal loss",
-                "advance": "Staff advances (not yet adjusted)"}
+                "advance": "Staff advances (not yet adjusted)", "supplier_advance": "Advance to supplier", "site_transfer": "Site transfer kharcha"}
 
 
 async def cost_split(user, site_ids=None, date_from=None, date_to=None, project_id=None):
@@ -19,13 +18,19 @@ async def cost_split(user, site_ids=None, date_from=None, date_to=None, project_
     if project_id:
         sites = {s["id"] for s in await complete("sites", {"company_id": user["company_id"], "project_id": project_id})}
         rows = [r for r in rows if r.get("site_id") in sites]
-    bill_ids = [r["source_id"] for r in rows if r["family"] == "supplier_bills"]
-    types = {b["id"]: b.get("bill_type") for b in await complete("bills", {"company_id": user["company_id"], "id": {"$in": bill_ids}},
-                                                                 projection={"_id": 0, "id": 1, "bill_type": 1})}
+    paid_to = list({r["party_id"] for r in rows if r["family"] == "payments" and r.get("party_id")})
+    party_kind = {p["id"]: p.get("party_type") or "" for p in await complete("parties", {"company_id": user["company_id"], "id": {"$in": paid_to}},
+                                                                            projection={"_id": 0, "id": 1, "party_type": 1})}
+
+    def kind_of(r):   # since 2026-11-26 supplier challans / bills are material; labour / contractor cost is their payment
+        if r["family"] == "supplier_bills":
+            return "material"
+        t = party_kind.get(r.get("party_id"), "") if r["family"] == "payments" else ""
+        return "labour" if "labour" in t else "subcontract" if "contract" in t else FAMILY_KIND.get(r["family"], "other")
     sites = defaultdict(lambda: dict.fromkeys((*COLUMNS, "total"), 0.0))
     names, families = {}, defaultdict(float)
     for r in rows:
-        kind = BILL_KIND.get(types.get(r["source_id"]), "other_bills") if r["family"] == "supplier_bills" else FAMILY_KIND.get(r["family"], "other")
+        kind = kind_of(r)
         r["cost_kind"] = kind
         target = sites[r.get("site_id")]
         target[kind] += r["amount"]

@@ -47,6 +47,21 @@ class RateBody(BaseModel):
     unit: Optional[str] = ""
 
 
+class BillBody(BaseModel):
+    site_id: str
+    party_id: str
+    entry_ids: List[str] = Field(min_length=1, max_length=200)
+    bill_date: str
+    due_date: Optional[str] = None
+    gst_percent: float = Field(default=0, ge=0, le=28, allow_inf_nan=False)
+    contractor_bill_no: Optional[str] = ""
+    remarks: Optional[str] = ""
+
+
+class SwitchBody(BaseModel):
+    on: bool
+
+
 def ids(value):
     return [s.strip() for s in (value or "").split(",") if s.strip()]
 
@@ -91,6 +106,25 @@ async def update_entry(entry_id: str, body: EntryBody, user: dict = Depends(get_
 async def cancel_entry(entry_id: str, body: CancelBody, user: dict = Depends(get_current_user)):
     doc = await lr.cancel_entry(user, entry_id, body.reason)
     return {"message": f"{doc['entry_no']} cancel ho gayi", "entry": doc}
+
+
+@router.post("/bill")
+async def make_bill(body: BillBody, user: dict = Depends(get_current_user)):
+    from register_billing import make_bill as build
+    bill = await build(user, body)
+    return {"message": f"{bill['bill_no']} ban gaya ({len(bill['register_entry_ids'])} entries)", "bill": bill}
+
+
+@router.get("/direct-bill")
+async def direct_bill_state(user: dict = Depends(get_current_user)):
+    import bill_switch
+    return await bill_switch.state(user)
+
+
+@router.put("/direct-bill")
+async def direct_bill_set(body: SwitchBody, user: dict = Depends(get_current_user)):
+    import bill_switch
+    return await bill_switch.set_state(user, body.on)
 
 
 @router.get("/month")

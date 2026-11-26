@@ -1,0 +1,4 @@
+[
+  {"match": ["components/labour/RegisterBillDialog.jsx", "RegisterBillDialog|", "onClick={save}"], "decision": {"permission": "finance.bill.create"}},
+  {"match": ["components/bills/DirectBillSwitch.jsx", "onClick={flip}"], "decision": {"permission": "finance.bill.edit"}}
+]

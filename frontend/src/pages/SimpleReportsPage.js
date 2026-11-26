@@ -352,10 +352,9 @@ const SimpleReportsPage = () => {
                       <tbody>
                         {(segmentRows('site_table', reportData.site_table, inactiveSites)?.rows || reportData.site_table)?.map((s, i, list) => {
                           const off = inactiveSites.ids.has(s.site_id);
-                          const tn = s.transfer_net_effect || 0;
-                          const totalCost = (s.total_bill_value||0)+(s.non_supplier_cost||0)+(s.other_cost||0)+(s.pc_cost||0);
-                          const income = (s.cheque_received||0)+(s.income_from_source||0)+(tn>0?tn:0);
-                          const status = income - (totalCost+(tn<0?Math.abs(tn):0));
+                          const tn = s.transfer_net_effect || 0;   // site transfer income − site transfer kharcha
+                          const totalCost = s.total_expense || 0;   // same Total Expense and Status as the Current Status card
+                          const status = s.status_value || 0;
                           return (
                             <React.Fragment key={s.site_id}>
                             {off && !inactiveSites.ids.has(list[i - 1]?.site_id) && <InactiveHeadingRow colSpan={13} testId="analysis-site-inactive-heading" />}
@@ -379,10 +378,10 @@ const SimpleReportsPage = () => {
                         })}
                         {reportData.grand_totals && (() => {
                           const g = reportData.grand_totals;
-                          const gtn = g.transfer_net_effect || 0;
-                          const gTotalCost = (g.total_bill_value||0)+(g.non_supplier_cost||0)+(g.other_cost||0)+(g.pc_cost||0);
-                          const gIncome = (g.cheque_received||0)+(g.income_from_source||0)+(gtn>0?gtn:0);
-                          const gStatus = gIncome - (gTotalCost+(gtn<0?Math.abs(gtn):0));
+                          const rows = reportData.site_table || [];
+                          const gtn = rows.reduce((t, r) => t + (r.transfer_net_effect || 0), 0);   // transfers between the shown sites cancel
+                          const gTotalCost = g.total_expense || 0;   // company card: incl. interest / unallocated salary, inside transfers cancel
+                          const gStatus = g.net_profit ?? rows.reduce((t, r) => t + (r.status_value || 0), 0);
                           return (
                             <tr style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81)', borderTop: '2px solid rgba(255,255,255,0.1)' }}>
                               <td style={{ padding: '9px 10px', color: 'rgba(255,255,255,0.5)', fontWeight: 900, fontSize: 8 }} colSpan="2">GRAND TOTAL</td>

@@ -23,8 +23,9 @@ def operands(rows):
     oi = money(sum(r["amount"] for r in rows if r["kind"] == "oi"))
     cn = money(sum(r["amount"] for r in rows if r["kind"] == "cost" and r["family"] != "interest"))
     ci = money(sum(r["amount"] for r in rows if r["kind"] == "cost" and r["family"] == "interest"))
-    gross, net = money(rg - cn), money(rg + oi - cn - ci)
-    return {"recognised_revenue": rg, "other_income": oi, "total_income": money(rg + oi), "non_interest_cost": cn, "interest_cost": ci,
+    ti = money(sum(r["amount"] for r in rows if r["kind"] == "ti"))   # site transfer income (sent more than received), not other income
+    gross, net = money(rg + ti - cn), money(rg + oi + ti - cn - ci)
+    return {"recognised_revenue": rg, "other_income": oi, "site_transfer_income": ti, "total_income": money(rg + oi + ti), "non_interest_cost": cn, "interest_cost": ci,
             "total_cost": money(cn + ci), "gross_profit": gross, "net_profit": net, "gross_margin_pct": pct(gross, rg), "net_margin_pct": pct(net, rg + oi)}
 
 
@@ -38,6 +39,7 @@ async def population(user, start=None, end=None, sites=None):
         complete("sites", {"company_id": user["company_id"]}, projection={"_id": 0, "id": 1, "name": 1}))
     names = {s["id"]: s["name"] for s in site_docs}
     rows = [{"kind": "cost", "family": r["family"], "site_id": r.get("site_id"), "date": r["date"], "amount": r["amount"]} for r in cost["rows"]]
+    rows += [{"kind": "ti", "family": "site_transfer_income", "site_id": r["site_id"], "date": r["date"], "amount": r["amount"]} for r in cost["transfer_income"]]
     for g in receipts:  # owner rule: gross − retention; retention / refund received = income on its own date
         rows.append({"kind": "rg", "family": "revenue", "site_id": g.get("site_id"), "date": g["receipt_date"], "amount": govt_income(g)})
     rows += [{"kind": "oi", "family": "other_income", "site_id": o.get("site_id"), "date": o["income_date"], "amount": money(o.get("total_amount") or 0)} for o in other]
@@ -67,7 +69,8 @@ def families(rows, with_interest=True):
 
 def bridge(rows, s):
     out = [{"line": "Recognised govt revenue", "amount": s["recognised_revenue"], "kind": "income"},
-           {"line": "Other income + FD interest", "amount": s["other_income"], "kind": "income"}]
+           {"line": "Other income + FD interest", "amount": s["other_income"], "kind": "income"},
+           *([{"line": "Site transfer income", "amount": s["site_transfer_income"], "kind": "income"}] if s["site_transfer_income"] else [])]
     out += [{"line": f["family"], "amount": -f["amount"], "kind": "cost"} for f in families(rows)]
     return out + [{"line": "Net profit", "amount": s["net_profit"], "kind": "result"}]
 
@@ -81,7 +84,10 @@ def finish(summary, missing):
     return summary
 
 
-BASIS = ("Owner's rule: kharcha = what was raised / earned (bills, earned salary, accrued interest), never what was paid. "
+BASIS = ("Owner's rule (2026-11-26): supplier challan is kharcha on its date and its bill adds only the difference; supplier advance counts "
+         "until a bill absorbs it; for every other individual the payment is the kharcha (their bill / challan is a dues record). "
+         "Site transfer per counterpart site: received more = kharcha, sent more = Site transfer income; transfers between the chosen sites cancel. "
+         "Earned salary and accrued interest are kharcha, never what was paid. "
          "Advances count on the day given until adjusted against a bill / salary. Govt income = gross − retention; TDS / GST / other deducted are "
          "kharcha that day; retention or a refund is income on the day it comes. Also daily kharch, wallet spend, P2 commission, BG charges, FD loss. "
          "Loan / FD principal and wallet transfers are money movements, not cost. Company-only / unallocated items are their own row.")
