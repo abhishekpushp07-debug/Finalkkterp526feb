@@ -1,0 +1,7 @@
+[
+  {"match": ["components/labour/LabourEntryForm.jsx", "LabourEntryForm|", "onClick={save}"], "decision": {"action": "write", "resource": "operations.labour_register"}},
+  {"match": ["components/labour/LabourEntryForm.jsx", "CancelBox|", "onClick={run}"], "decision": {"permission": "operations.labour_register.edit"}},
+  {"match": ["components/labour/LabourMonthTable.jsx", "onFill("], "decision": {"permission": "operations.labour_register.create"}},
+  {"match": ["pages/LabourRegisterPage.js", "setForm({ preset: {} })"], "decision": {"permission": "operations.labour_register.create"}},
+  {"match": ["components/masters/ServiceRateList.jsx", "onClick={() => save(s)}"], "decision": {"permission": "masters.rate_contract.edit"}}
+]

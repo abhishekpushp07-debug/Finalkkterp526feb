@@ -7287,6 +7287,28 @@
   "action": "view",
   "endpoint": "routers.site_trace.rule_change_excel"
  },
+ "GET /api/simple-reports/company/rule-v26": {
+  "kind": "business",
+  "permission": "reports.simple_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "simple_reports",
+  "action": "view",
+  "endpoint": "routers.rule_v26_sheet.rule_v26"
+ },
+ "GET /api/simple-reports/company/rule-v26/excel": {
+  "kind": "business",
+  "permission": "reports.simple_reports.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "simple_reports",
+  "action": "view",
+  "endpoint": "routers.rule_v26_sheet.rule_v26_excel"
+ },
  "POST /api/pc/entries": {
   "kind": "business",
   "permission": "finance.pc.create",
@@ -7919,5 +7941,79 @@
  "GET /api/ca-portal/tally/file": {
   "kind": "public",
   "endpoint": "routers.ca_portal.portal_tally_file"
+ },
+ "GET /api/labour-register/contractors": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.list_contractors"
+ },
+ "PUT /api/labour-register/rates": {
+  "kind": "business",
+  "permission": "masters.rate_contract.edit",
+  "legacy_permissions": [
+   "master_item"
+  ],
+  "module": "masters",
+  "feature": "rate_contract",
+  "action": "edit",
+  "endpoint": "routers.labour_register.save_rate"
+ },
+ "GET /api/labour-register/entries": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.list_entries"
+ },
+ "POST /api/labour-register/entries": {
+  "kind": "business",
+  "permission": "operations.labour_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "create",
+  "endpoint": "routers.labour_register.create_entry"
+ },
+ "GET /api/labour-register/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.get_entry"
+ },
+ "PUT /api/labour-register/entries/{entry_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.labour_register.update_entry"
+ },
+ "POST /api/labour-register/entries/{entry_id}/cancel": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.labour_register.cancel_entry"
+ },
+ "GET /api/labour-register/month": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.month"
  }
 }

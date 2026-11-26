@@ -23,7 +23,7 @@ KEPT_ON_RESTORE = {"companies", "users", "user_pins", "roles", "role_has_permiss
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
                    "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log"}
 MODULES = [
-    ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances")),
+    ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances", "labour_register")),
     ("Payments & advances", ("payments", "staff_advances", "staff_advance_settlements")),
     ("Govt receipts & income", ("govt_receipts", "govt_receipt_events", "other_income", "receivable_entries")),
     ("Expenses & cash wallets", ("expenses", "roznamcha_", "verification_audit")),
@@ -35,7 +35,7 @@ MODULES = [
     ("Site transfers", ("site_transfers", "transfer_accounting")),
     ("Work programme", ("wp_", "monthly_budgets", "budget_")),
     ("Masters & openings", ("sites", "projects", "parties", "items", "bank_accounts", "units", "party_types", "payment_types", "bill_types",
-                            "opening_balances", "item_", "site_party_mappings", "rate_contracts", "hsn_codes", "cost_centers", "departments",
+                            "opening_balances", "item_", "site_party_mappings", "rate_contracts", "service_rates", "hsn_codes", "cost_centers", "departments",
                             "expense_categories", "labour_categories", "vehicles", "equipment", "profit_settings", "saved_filters")),
     ("Team & access", ("users", "roles", "role_has_permissions", "user_has_", "permissions", "designations", "user_settings")),
     ("History & system", ("audit_logs", "business_commands", "daily_summary", "number_series", "master_audit_trails", "companies")),

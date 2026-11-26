@@ -14186,6 +14186,13 @@
     "line": 2504,
     "code": "onClick={downloadRuleChange}"
   },
+  "pages/CompanyReportPage.js:CompanyReportPage:button:45c8b14bdcea": {
+    "permission": "reports.simple_reports.view",
+    "file": "pages/CompanyReportPage.js",
+    "owner": "CompanyReportPage",
+    "line": 2612,
+    "code": "onClick={downloadRuleV26}"
+  },
   "pages/BillFormPage.js:BillFormPage:BillSourceChallanLine:4ed8f1d65382": {
     "action": "local",
     "file": "pages/BillFormPage.js",
@@ -16005,5 +16012,335 @@
     "owner": "SiteCardsPick",
     "line": 68,
     "code": "onChange={() => toggle(site.id)}"
+  },
+  "components/masters/ServicesTab.jsx:NewServiceCategory:Input:c99c54734180": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewServiceCategory",
+    "line": 39,
+    "code": "onChange={(e) => setForm({ ...form, name: e.target.value })}"
+  },
+  "components/masters/ServicesTab.jsx:NewServiceCategory:CategoryUnitPicker:fb54ce86d157": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewServiceCategory",
+    "line": 41,
+    "code": "onChange={(ids) => setForm(f => ({ ...f, unit_ids: ids }))}"
+  },
+  "components/masters/ServicesTab.jsx:NewServiceCategory:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewServiceCategory",
+    "line": 46,
+    "code": "onClick={onClose}"
+  },
+  "components/masters/ServicesTab.jsx:NewServiceCategory:Button:66c8bf31338a": {
+    "permission": "masters.item_category.create",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewServiceCategory",
+    "line": 47,
+    "code": "onClick={save}"
+  },
+  "components/masters/ServicesTab.jsx:NewService:Input:93eecd366a5e": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewService",
+    "line": 71,
+    "code": "onChange={(e) => setName(e.target.value)}"
+  },
+  "components/masters/ServicesTab.jsx:NewService:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewService",
+    "line": 74,
+    "code": "onClick={onClose}"
+  },
+  "components/masters/ServicesTab.jsx:NewService:Button:66c8bf31338a": {
+    "permission": "masters.item.create",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "NewService",
+    "line": 75,
+    "code": "onClick={save}"
+  },
+  "components/masters/ServicesTab.jsx:ServiceCard:Button:0dbf3103b5f9": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "ServiceCard",
+    "line": 88,
+    "code": "onClick={() => onAdd(category)}"
+  },
+  "components/masters/ServicesTab.jsx:ServicesTab:Button:c7fc160a1a1f": {
+    "action": "local",
+    "file": "components/masters/ServicesTab.jsx",
+    "owner": "ServicesTab",
+    "line": 120,
+    "code": "onClick={() => setNewCategory(true)}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:select:0d9a4f6132d5": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 28,
+    "code": "onChange={e => pick(i, e.target.value)}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:select:39a9ecaab1a1": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 32,
+    "code": "onChange={e => set(i, { day_type: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:select:cafa30b709dd": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 35,
+    "code": "onChange={e => set(i, { unit: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:input:80afccf10072": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 38,
+    "code": "onChange={e => set(i, kind === 'attendance' ? { count: e.target.value } : { quantity: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:input:285fd5b39de1": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 40,
+    "code": "onChange={e => set(i, { rate: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:button:a1ae01468dcf": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 42,
+    "code": "onClick={() => onChange(lines.filter((_, j) => j !== i))}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:Button:7ef67a74cacf": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 45,
+    "code": "onClick={() => onChange([...lines, kind === 'attendance'\n        ? { item_id: services[0].item_id, day_type: 'full', count: '', rate: services[0].rate || 0 }\n        : { item_id: services[0].item_id, unit: services[0].rate_unit || services[0].units?.[0] || '', quantity: '', rate: services[0].rate || 0 }])}"
+  },
+  "components/labour/LabourEntryForm.jsx:CancelBox:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "CancelBox",
+    "line": 65,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/LabourEntryForm.jsx:CancelBox:Button:362da41b7b9f": {
+    "permission": "operations.labour_register.edit",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "CancelBox",
+    "line": 66,
+    "code": "onClick={run}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:input:bb40cd10994b": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 97,
+    "code": "onChange={e => set({ entry_date: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:1a795396619a": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 98,
+    "code": "onChange={e => set({ site_id: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:f6e5a3f2433c": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 100,
+    "code": "onChange={e => set({ party_id: e.target.value, attendance: [], work: [] })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:Lines:2a233d088914": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 105,
+    "code": "onChange={v => set({ attendance: v })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:Lines:118d78e99fa6": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 107,
+    "code": "onChange={v => set({ work: v })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:button:7f3c5ee7049e": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 111,
+    "code": "onClick={() => set({ charge_on: k })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:input:28b8fb797c9e": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 117,
+    "code": "onChange={e => set({ workers: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:input:f648d7d8b46c": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 118,
+    "code": "onChange={e => set({ remarks: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:input:2104c4df0d87": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 120,
+    "code": "onChange={e => set({ reason: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:Button:d0568f8dca0c": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 126,
+    "code": "onClick={() => setCancelling(true)}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 127,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:Button:66c8bf31338a": {
+    "action": "write",
+    "resource": "operations.labour_register",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 128,
+    "code": "onClick={save}"
+  },
+  "components/labour/LabourMonthTable.jsx:LabourMonthTable:select:c28cde48372f": {
+    "action": "local",
+    "file": "components/labour/LabourMonthTable.jsx",
+    "owner": "LabourMonthTable",
+    "line": 29,
+    "code": "onChange={e => setSiteId(e.target.value)}"
+  },
+  "components/labour/LabourMonthTable.jsx:LabourMonthTable:select:cb98791d9470": {
+    "action": "local",
+    "file": "components/labour/LabourMonthTable.jsx",
+    "owner": "LabourMonthTable",
+    "line": 31,
+    "code": "onChange={e => setPartyId(e.target.value)}"
+  },
+  "components/labour/LabourMonthTable.jsx:LabourMonthTable:input:effbd68d4fd5": {
+    "action": "local",
+    "file": "components/labour/LabourMonthTable.jsx",
+    "owner": "LabourMonthTable",
+    "line": 33,
+    "code": "onChange={e => setMonth(e.target.value)}"
+  },
+  "components/labour/LabourMonthTable.jsx:LabourMonthTable:tr:316457acf08b": {
+    "action": "local",
+    "file": "components/labour/LabourMonthTable.jsx",
+    "owner": "LabourMonthTable",
+    "line": 44,
+    "code": "onClick={() => onOpen(e)}"
+  },
+  "components/labour/LabourMonthTable.jsx:LabourMonthTable:Button:96680cf66b4a": {
+    "permission": "operations.labour_register.create",
+    "file": "components/labour/LabourMonthTable.jsx",
+    "owner": "LabourMonthTable",
+    "line": 57,
+    "code": "onClick={() => onFill({ entry_date: day.date, site_id: siteId, party_id: partyId })}"
+  },
+  "pages/LabourRegisterPage.js:Row:tr:ca85e109b614": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Row",
+    "line": 19,
+    "code": "onClick={() => onOpen(entry)}"
+  },
+  "pages/LabourRegisterPage.js:Entries:BudgetPeriod:f8074fba3c2e": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 59,
+    "code": "onChange={(a, b) => setRange([a, b])}"
+  },
+  "pages/LabourRegisterPage.js:Entries:select:8f9d485e5662": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 61,
+    "code": "onChange={e => setF({ ...f, site: e.target.value })}"
+  },
+  "pages/LabourRegisterPage.js:Entries:select:7c6a089a6096": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 62,
+    "code": "onChange={e => setF({ ...f, party: e.target.value })}"
+  },
+  "pages/LabourRegisterPage.js:Entries:select:60b6daa20712": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 63,
+    "code": "onChange={e => setF({ ...f, status: e.target.value })}"
+  },
+  "pages/LabourRegisterPage.js:Entries:select:088e8501ad05": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "Entries",
+    "line": 64,
+    "code": "onChange={e => setF({ ...f, billed: e.target.value })}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:0554dfdc476f": {
+    "action": "local",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 102,
+    "code": "onClick={() => setTab(k)}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:eb36a8dc86b3": {
+    "permission": "operations.labour_register.create",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 104,
+    "code": "onClick={() => setForm({ preset: {} })}"
+  },
+  "components/masters/ServiceRateList.jsx:ServiceRateList:select:cb98791d9470": {
+    "action": "local",
+    "file": "components/masters/ServiceRateList.jsx",
+    "owner": "ServiceRateList",
+    "line": 32,
+    "code": "onChange={e => setPartyId(e.target.value)}"
+  },
+  "components/masters/ServiceRateList.jsx:ServiceRateList:select:2f58223ef97f": {
+    "action": "local",
+    "file": "components/masters/ServiceRateList.jsx",
+    "owner": "ServiceRateList",
+    "line": 44,
+    "code": "onChange={e => setDraft(d => ({ ...d, [s.item_id]: { ...d[s.item_id], unit: e.target.value } }))}"
+  },
+  "components/masters/ServiceRateList.jsx:ServiceRateList:input:e4c1f436b2c4": {
+    "action": "local",
+    "file": "components/masters/ServiceRateList.jsx",
+    "owner": "ServiceRateList",
+    "line": 46,
+    "code": "onChange={e => setDraft(d => ({ ...d, [s.item_id]: { ...d[s.item_id], rate: e.target.value } }))}"
+  },
+  "components/masters/ServiceRateList.jsx:ServiceRateList:Button:056842cc51b0": {
+    "permission": "masters.rate_contract.edit",
+    "file": "components/masters/ServiceRateList.jsx",
+    "owner": "ServiceRateList",
+    "line": 47,
+    "code": "onClick={() => save(s)}"
   }
 }

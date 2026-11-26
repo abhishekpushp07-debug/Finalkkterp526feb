@@ -1,0 +1,4 @@
+[
+  {"match": ["components/masters/ServicesTab.jsx", "NewServiceCategory", "onClick={save}"], "decision": {"permission": "masters.item_category.create"}},
+  {"match": ["components/masters/ServicesTab.jsx", "NewService|", "onClick={save}"], "decision": {"permission": "masters.item.create"}}
+]

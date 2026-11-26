@@ -17,15 +17,30 @@ def same_text(value):
     return {"$regex": f"^{re.escape(value)}$", "$options": "i"}
 
 
-async def category_links(company_id, ids, keep=()):
-    """De-duplicated category ids; every newly added one must be an active category of this company."""
+async def category_links(company_id, ids, keep=(), party_type=None):
+    """De-duplicated category ids; every newly added one must be an active category of this company.
+    Owner rule 2026-11-26: a supplier deals in material categories only, every other party in service categories only
+    (links that already exist stay as they are)."""
     ids = list(dict.fromkeys(i for i in (ids or []) if i))
     fresh = [i for i in ids if i not in set(keep)]
     if fresh:
-        active = await db.item_categories.distinct("id", {"company_id": company_id, "id": {"$in": fresh}, "status": "active"})
+        active = await db.item_categories.find({"company_id": company_id, "id": {"$in": fresh}, "status": "active"},
+                                               {"_id": 0, "id": 1, "name": 1, "kind": 1}).to_list(len(fresh))
         if len(active) != len(fresh):
             raise HTTPException(400, "Choose active item categories only")
+        if party_type:
+            want = party_kind(party_type)
+            wrong = next((c for c in active if c.get("kind", "material") != want), None)
+            if wrong:
+                raise HTTPException(400, f"'{wrong['name']}' {wrong.get('kind', 'material')} category hai. "
+                                         + ("Supplier par sirf material category judti hai." if want == "material"
+                                            else "Supplier ke alawa har party par sirf service category judti hai."))
     return ids
+
+
+def party_kind(party_type):
+    """Which category kind a party type may be linked to: supplier = material, everyone else = service."""
+    return "material" if party_type == "supplier" else "service"
 
 
 async def categories_by_id(company_id):

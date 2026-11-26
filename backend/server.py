@@ -420,6 +420,10 @@ from routers.lender_statements import router as lender_statements_router
 app.include_router(lender_statements_router)
 from routers.site_trace import router as site_trace_router
 app.include_router(site_trace_router)
+from routers.rule_v26_sheet import router as rule_v26_router
+app.include_router(rule_v26_router)
+from routers.labour_register import router as labour_register_router
+app.include_router(labour_register_router)
 from routers.documents import router as documents_router
 app.include_router(documents_router)
 from routers.drive import router as drive_router
@@ -825,6 +829,8 @@ async def command_and_settlement_indexes():
     await pc_indexes()
     from ca_book.share import ensure_indexes as ca_indexes
     await ca_indexes()
+    from labour_register import ensure_indexes as lr_indexes
+    await lr_indexes()
     # Old wallet spends to a party join that party's ledger once (backup first, owner report after); runs in the background.
     from wallet_payments import link_all_companies
     asyncio.get_running_loop().create_task(link_all_companies())

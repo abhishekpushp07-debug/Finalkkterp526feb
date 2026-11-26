@@ -2,7 +2,7 @@
 
 Kharch ka niyam, card ke tabs, Services master, Labour Register, Convert to bill, aur audit book ke 16 kaam.
 
-Status: sirf guideline. Owner ki "haan" ke baad Pocket 0 se kaam shuru hoga. Abhi kuch bana nahi hai.
+Status: owner ne "haan" kaha (26 Nov) aur technical faisle saunpe. Pocket 0 ho gaya; card Pocket 1 me owner ki sheet par "haan" ke baad badlega.
 
 ## 0. Golden rules (har pocket par lagu)
 
@@ -193,8 +193,8 @@ Har ek alag chhota pocket hai. Shuru karne se pehle owner ko bataya jayega ki ky
 | 2 | Services master + party se jod | Masters me Services tab |
 | 3 | Rate list | Contractor ke rate |
 | 4 | Labour Register: entry, mahine ki table, Checking | Naya section |
-| 5 | Convert to bill (kai entries → ek bill); phir New Bill band + owner ka switch | Bill list me bill |
-| 6 | Register ki reports | 6 reports |
+| 5 | Convert to bill (kai entries → ek bill); supplier ke kai challan → ek bill; phir New Bill band + owner ka switch | Bill list me bill |
+| 6 | Register ki reports + Dashboard me Site transfer section / reports | Reports |
 | 7 | Audit ke 16: A11 se, ek-ek karke | Har ek ki chhoti report |
 
 Pehle ki guideline (26 steps) ke bache kaam radd nahi hue; woh iske baad.
@@ -216,6 +216,15 @@ Pehle ki guideline (26 steps) ke bache kaam radd nahi hue; woh iske baad.
 13. Site transfer income alag tab hai; Other Income (Income from Source) me nahi milegi, taaki income ki reports, CA Book aur Tally na hilein.
 14. Jo staff sirf Site B dekh sakta hai, use B ke card par doosri site ka naam aur rakam dikhegi; "Aaya / Gaya" ki report tabhi khulegi jab uske paas uska haq ho.
 
-## 9. Ek faisla baaki
+## 9. Faisle (owner, 26 Nov)
 
-Supplier ka ek hi bill kai challan ka ho to: New Bill band hone ke baad har challan ka apna bill banega (aaj Convert to bill aise hi chalta hai). Salah: abhi aisa hi rahe; supplier ke liye "kai challan chun kar ek bill" chahiye to baad me alag pocket me.
+1. Site transfer income alag tab rahega, Other Income me nahi. Dashboard me bhi "Site transfer" ka apna section aur reports banenge, Company Status aur Company Insights ke saath; har jagah ek hi number (universal).
+2. Jo staff sirf Site B dekhta hai, use B ke card par doosri site ka naam aur rakam dikhegi.
+3. Supplier ke liye "kai challan chun kar ek bill" banega (Pocket 5, bahut dhyan se). Agar isse bahut kuch chhoone ka khatra dikhe to yeh hissa chhod diya jayega aur owner ko bataya jayega. Aaj ka "ek challan → ek ya kai bill (hisson me)" waisa hi rahega.
+4. Technical faisle owner ne mujh par chhode hain; golden rules hamesha upar.
+
+## 10. Pocket 0 — ho gaya (26 Nov)
+
+- Company Status → "Naya niyam · Pehle / Baad" button (purana "Pehle / Baad" button waisa hi hai).
+- Excel: "Saar" (har site: Total Expense aur Status pehle / baad / farq) aur "Pehle Baad" (har tab, har wajah, site transfer jodi).
+- Card abhi nahi badla. Owner sheet dekh kar "haan" kahe, tabhi Pocket 1.

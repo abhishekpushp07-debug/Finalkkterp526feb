@@ -1759,6 +1759,7 @@ const CompanyReportPage = () => {
   const [showSupplierAgg, setShowSupplierAgg] = useState(false);
   const [partBDrill, setPartBDrill] = useState(null);
   const [ruleBusy, setRuleBusy] = useState(false);
+  const [ruleV26Busy, setRuleV26Busy] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [showPartyAgg, setShowPartyAgg] = useState(false);
   const [showConcurrentSup, setShowConcurrentSup] = useState(false);
@@ -1888,6 +1889,16 @@ const CompanyReportPage = () => {
       toast.success('Pehle / Baad sheet download ho gayi');
     } catch (e) { toast.error(await errorMessage(e, 'Pehle / Baad sheet download nahi hui')); }
     finally { setRuleBusy(false); }
+  };
+
+  // Naya niyam (26 Nov guideline): what every tab would show, before the live card changes.
+  const downloadRuleV26 = async () => {
+    setRuleV26Busy(true);
+    try {
+      await downloadFile('/api/simple-reports/company/rule-v26/excel', { date_from: data?.period?.from, date_to: data?.period?.to }, 'Pehle_Baad_Naya_Niyam.xlsx');
+      toast.success('Naya niyam · Pehle / Baad sheet download ho gayi');
+    } catch (e) { toast.error(await errorMessage(e, 'Naya niyam sheet download nahi hui')); }
+    finally { setRuleV26Busy(false); }
   };
 
   // Excel: one row per card in the screen's order (Grand Total, then every site), columns in the card's own line order.
@@ -2597,6 +2608,10 @@ const CompanyReportPage = () => {
                       <button type="button" onClick={downloadRuleChange} disabled={ruleBusy} data-testid="rule-change-download-btn" title="Naye kharcha niyam se har tab ka purana aur naya number (Excel)"
                         style={{ height: 40, padding: '0 12px', borderRadius: 10, background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 11, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                         {ruleBusy ? <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : <Download style={{ width: 14, height: 14 }} />}Pehle / Baad
+                      </button>
+                      <button type="button" onClick={downloadRuleV26} disabled={ruleV26Busy} data-testid="rule-v26-download-btn" title="26 Nov guideline: naye niyam se har tab ka purana aur naya number, wajah ke saath (Excel). Card abhi nahi badla."
+                        style={{ height: 40, padding: '0 12px', borderRadius: 10, background: 'rgba(255,255,255,0.22)', border: '1px solid rgba(255,255,255,0.45)', color: '#fff', fontSize: 11, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
+                        {ruleV26Busy ? <Loader2 style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : <Download style={{ width: 14, height: 14 }} />}Naya niyam · Pehle / Baad
                       </button>
                       <FullscreenToggle tone="light" testId="company-popup-fullscreen-1" /><button aria-label="Close site summary" data-testid="company-modal-close"
                       onClick={() => setShowSiteSummary(false)}

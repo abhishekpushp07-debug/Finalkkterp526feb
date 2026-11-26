@@ -511,7 +511,7 @@ async def create_party(
     if flag_enabled("FF_PARTY_SECURITY_DEPOSIT_V1"):
         party["security_deposit_amount"] = max(0.0, request.security_deposit_amount)
     from item_identity import category_links
-    party["item_category_ids"] = await category_links(user["company_id"], request.item_category_ids)
+    party["item_category_ids"] = await category_links(user["company_id"], request.item_category_ids, party_type=request.party_type)
     if request.bank_accounts is not None:
         party["bank_accounts"] = party_banks.cleaned(request.bank_accounts)
         party.update(party_banks.mirror(party["bank_accounts"]))
@@ -538,7 +538,8 @@ async def set_party_item_categories(
     before = await db.parties.find_one({"id": party_id, "company_id": user["company_id"]}, {"_id": 0})
     if not before:
         raise HTTPException(status_code=404, detail="Party not found")
-    ids = await category_links(user["company_id"], request.item_category_ids, before.get("item_category_ids") or [])
+    ids = await category_links(user["company_id"], request.item_category_ids, before.get("item_category_ids") or [],
+                               party_type=before.get("party_type"))
     changes = {"item_category_ids": ids, "updated_at": datetime.now(timezone.utc).isoformat()}
     await db.parties.update_one({"id": party_id, "company_id": user["company_id"]}, {"$set": changes})
     await create_audit_log(user["company_id"], "party", party_id, "update", user["id"], user["name"],
@@ -595,7 +596,8 @@ async def update_party(
     if request.item_category_ids is not None:
         from item_identity import category_links
         update_data["item_category_ids"] = await category_links(
-            user["company_id"], request.item_category_ids, before.get("item_category_ids") or [])
+            user["company_id"], request.item_category_ids, before.get("item_category_ids") or [],
+            party_type=request.party_type or before.get("party_type"))
     if request.bank_accounts is not None:
         update_data["bank_accounts"] = party_banks.cleaned(request.bank_accounts)
         update_data.update(party_banks.mirror(update_data["bank_accounts"]))

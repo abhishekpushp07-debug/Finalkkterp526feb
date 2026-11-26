@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 const ALIASES = {
   '/dashboard': 'home ghar start',
   '/challans': 'challan delivery maal aaya',
+  '/labour-register': 'labour register haazri attendance mistri petidar contractor kaam work done',
   '/bills': 'bill invoice purchase',
   '/payments': 'payment bhugtan paisa diya',
   '/expenses': 'kharch kharcha expense daily wallet',

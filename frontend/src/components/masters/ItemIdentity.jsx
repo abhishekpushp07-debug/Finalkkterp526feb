@@ -37,9 +37,13 @@ export const KindBadge = ({ kind, short = false }) => (
 );
 
 // Multi-select of item categories. An inactive category stays visible only while it is still attached.
-export const CategoryChips = ({ categories, value = [], onChange, testId = 'category-chips' }) => {
-  const shown = categories.filter(c => c.status !== 'inactive' || value.includes(c.id));
+// kind (owner rule 2026-11-26): supplier → material only, every other party → service only; an attached one always stays visible.
+export const partyKind = (partyType) => (partyType === 'supplier' ? 'material' : 'service');
+
+export const CategoryChips = ({ categories, value = [], onChange, kind, testId = 'category-chips' }) => {
+  const shown = categories.filter(c => value.includes(c.id) || (c.status !== 'inactive' && (!kind || (c.kind || 'material') === kind)));
   if (!shown.length) {
+    if (kind) return <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid={`${testId}-empty`}>Abhi koi {kind === 'service' ? 'service' : 'material'} category nahi bani. Pehle <Link to={`/settings/masters?tab=${kind === 'service' ? 'services' : 'item-categories'}`} className="font-semibold underline" data-testid={`${testId}-go-categories`}>Data Masters → {kind === 'service' ? 'Services' : 'Item Categories'}</Link> mein category banaiye.</p>;
     return <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid={`${testId}-empty`}>Abhi koi item category nahi bani. Pehle <Link to="/settings/masters?tab=item-categories" className="font-semibold underline" data-testid={`${testId}-go-categories`}>Data Masters → Item Categories</Link> mein category banaiye.</p>;
   }
   return (

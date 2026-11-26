@@ -9,7 +9,7 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { ScopedControl } from '../access/ScopedControl';
-import { CategoryChips, MASTERS_CHANGED, identityAPI, useItemCategories } from './ItemIdentity';
+import { CategoryChips, MASTERS_CHANGED, identityAPI, useItemCategories, partyKind } from './ItemIdentity';
 
 // "Naya jodo" from any picker: the record goes into the one master list and comes back already chosen.
 const announce = (kind, record) => window.dispatchEvent(new CustomEvent(MASTERS_CHANGED, { detail: { kind, record } }));
@@ -146,7 +146,7 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
       </div>
       <Field label={`Item categories${needCategories ? ' *' : ''}`}>
         {catsLoading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-categories-loading`} />
-          : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}
+          : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} kind={partyKind(form.party_type)} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}
         <p className="text-xs text-slate-500">Is party ki entry mein sirf in categories ke items aayenge.</p>
       </Field>
     </Shell>

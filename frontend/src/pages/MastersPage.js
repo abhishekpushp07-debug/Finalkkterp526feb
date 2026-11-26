@@ -22,6 +22,7 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { useItemCategories, CategoryChips, CategoryNames, KindBadge } from '../components/masters/ItemIdentity';
 import { CategoryUnitPicker, RetiredMappingsNotice } from '../components/masters/CategoryUnits';
 import { MastersOrderBar } from '../components/masters/MastersOrderBar';
+import { ServicesTab } from '../components/masters/ServicesTab';
 import { ScopedControl } from '../components/access/ScopedControl';
 
 const API = `/api/masters`;
@@ -896,7 +897,7 @@ const MastersPage = () => {
   const [retired, setRetired] = useState(0);
   const isOwner = Boolean(user?.is_owner || user?.is_super_admin);
   useEffect(() => { if (isOwner) axios.get(`${API}/retired-mappings`).then(res => setRetired(res.data.total || 0)).catch(() => {}); }, [isOwner]);
-  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['expense-categories','expense_category','Kharch Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
+  const tabs = [['units','unit','Units',Scale],['item-categories','item_category','Item Categories',Folder],['services','item_category','Services',Wrench],['expense-categories','expense_category','Kharch Categories',Receipt],['vehicles','vehicle','Vehicles',Truck],['labour','labour_category','Labour',Users],['equipment','equipment','Equipment',Wrench],['hsn','hsn_code','HSN Codes',FileText]];
   const allowedTabs = tabs.filter(([, feature]) => hasPermission(`masters.${feature}.view`));
   const visibleTab = allowedTabs.some(([value]) => value === activeTab) ? activeTab : allowedTabs[0]?.[0];
 
@@ -925,7 +926,7 @@ const MastersPage = () => {
 
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '16px 20px' }}>
-            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes' }[visibleTab]} testId="master-tab-history" /></div>
+            <div className="flex justify-end mb-3"><GlobalHistoryButton module={{ units:'units', 'item-categories':'item_categories', services:'item_categories', 'expense-categories':'expense_categories', vehicles:'vehicles', labour:'labour_categories', equipment:'equipment', hsn:'hsn_codes' }[visibleTab]} testId="master-tab-history" /></div>
             <Tabs value={visibleTab} onValueChange={setActiveTab}>
               <TabsList className="mb-6 flex flex-wrap h-auto gap-1">
                 {allowedTabs.map(([value, feature, label, Icon]) => <TabsTrigger key={value} value={value} data-testid={`tab-${value}`} className="flex items-center gap-1"><Icon size={16} /><span>{label}</span></TabsTrigger>)}
@@ -933,6 +934,7 @@ const MastersPage = () => {
 
               <TabsContent data-access-resource="masters.unit" value="units"><UnitsTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.item_category" value="item-categories"><ItemCategoriesTab hasPermission={hasPermission} goTab={setActiveTab} /></TabsContent>
+              <TabsContent data-access-resource="masters.item_category" value="services"><ServicesTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.expense_category" value="expense-categories"><ExpenseCategoriesTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.vehicle" value="vehicles"><VehiclesTab hasPermission={hasPermission} /></TabsContent>
               <TabsContent data-access-resource="masters.labour_category" value="labour"><LabourCategoriesTab hasPermission={hasPermission} /></TabsContent>

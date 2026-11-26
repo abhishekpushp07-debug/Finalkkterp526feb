@@ -13,7 +13,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
 import PageSkeleton from '../components/PageSkeleton';
-import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn } from '../components/masters/ItemIdentity';
+import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn, partyKind } from '../components/masters/ItemIdentity';
 import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 import { PartyBankEditor, partyBanksOf, partyBanksToSend, partyBankLabel } from '../components/parties/PartyBankAccounts';
 
@@ -414,7 +414,7 @@ const PartiesPage = () => {
                 <Label>Item categories</Label>
                 {returnTo && <p className="text-xs font-semibold text-amber-900" data-testid="party-categories-return-hint">Yahan category chuniye, phir neeche Update dabaiye. Aap seedha {returnTo.label} entry par laut jayenge.</p>}
                 <p className="text-xs text-slate-500">Yeh party kin categories ka maal ya kaam deti hai? Challan aur bill mein sirf inhi ke items dikhenge.</p>
-                <CategoryChips categories={itemCategories} value={formData.item_category_ids} onChange={(ids) => setFormData({ ...formData, item_category_ids: ids })} testId="party-item-categories" />
+                <CategoryChips categories={itemCategories} kind={partyKind(formData.party_type)} value={formData.item_category_ids} onChange={(ids) => setFormData({ ...formData, item_category_ids: ids })} testId="party-item-categories" />
               </div>
               <div className="space-y-2">
                 <Label>Code</Label>

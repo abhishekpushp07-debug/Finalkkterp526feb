@@ -37,6 +37,8 @@ TYPES = {
     "roznamcha_entries": dict(label="Wallet top-up / transfer", date="entry_date", ref="entry_no", amount="amount", site="site_id", party="wallet_name",
                               view="finance.roznamcha.view", filter={"source_module": None, "sub_type": {"$nin": ["EXPENSE", "EXPENSE_REVERSAL"]}}),
     "pc_entries": dict(label="PC", date="pc_date", ref="pc_no", amount="amount", site="site_id", party="officer_name", view="finance.pc.approve"),
+    "labour_register": dict(label="Labour Register", date="entry_date", ref="entry_no", amount="total_amount", site="site_id", party="party_name",
+                            view="operations.labour_register.view"),
     "opening_balances": dict(label="Opening balance", date="effective_date", ref="reference", amount="amount", site="site_id", party="entity_name",
                              view="masters.opening_balance.view"),
     # Company Drive files share the file register with entry photos: strict = only drive rows, only the folders this person may open.
@@ -209,7 +211,7 @@ async def detail(user, kind, entry_id):
     if TYPES[kind].get("strict"):
         fields = [{"label": label, "value": doc[key]} for key, label in DRIVE_FIELDS if doc.get(key) not in ("", None)]
         doc = slim(kind, doc)
-    lines = doc.get("line_items") or doc.get("items") or []
+    lines = doc.get("line_items") or doc.get("items") or (doc.get("attendance") or []) + (doc.get("work") or [])
     files = doc.get("attachments") or ([doc["attachment"]] if doc.get("attachment") else [])
     return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns")}, "fields": fields,
             "lines": [li for li in lines if isinstance(li, dict)][:200], "attachments": files}
