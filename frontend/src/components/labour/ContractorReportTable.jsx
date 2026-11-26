@@ -30,7 +30,7 @@ const ReportRow = ({ r }) => (
     <td className="px-4 py-3 text-slate-700" data-testid={`lr-report-work-${r.party_id}-${r.site_id}`}>{workDoneText(r.work)}</td>
     <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums">{formatCurrency(r.amount)}</td>
     <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-emerald-700" data-testid={`lr-report-billed-${r.party_id}-${r.site_id}`}>{formatCurrency(r.billed)}</td>
-    <td className="whitespace-nowrap px-4 py-3 text-right font-black tabular-nums text-rose-700" data-testid={`lr-report-unbilled-${r.party_id}-${r.site_id}`}>
+    <td className={`whitespace-nowrap px-4 py-3 text-right font-black tabular-nums ${r.unbilled > 0 ? 'text-rose-700' : 'text-slate-400'}`} data-testid={`lr-report-unbilled-${r.party_id}-${r.site_id}`}>
       {formatCurrency(r.unbilled)}{r.unbilled_entries ? <p className="text-[11px] font-medium text-slate-500">{r.unbilled_entries} entry</p> : null}
     </td>
   </tr>
@@ -56,7 +56,7 @@ export const ContractorReportTable = ({ data }) => {
             <td className="px-4 py-3" colSpan={2}>{qty(t.man_days)} man-din{t.overtime ? ` · ${qty(t.overtime)} OT` : ''}</td>
             <td className="px-4 py-3 text-right tabular-nums">{formatCurrency(t.amount)}</td>
             <td className="px-4 py-3 text-right tabular-nums text-emerald-700">{formatCurrency(t.billed)}</td>
-            <td className="px-4 py-3 text-right tabular-nums text-rose-700">{formatCurrency(t.unbilled)}</td>
+            <td className={`px-4 py-3 text-right tabular-nums ${t.unbilled > 0 ? 'text-rose-700' : 'text-slate-400'}`}>{formatCurrency(t.unbilled)}</td>
           </tr>
         </tfoot>
       )}

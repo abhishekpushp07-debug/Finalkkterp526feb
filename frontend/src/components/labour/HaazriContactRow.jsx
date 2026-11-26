@@ -7,7 +7,7 @@ import { errText, fieldClass, lrApi } from './lrKit';
 
 const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const blank = c => ({ employee_user_id: c.employee_user_id || '', contact_name: c.contact_name || '', contact_phone: c.contact_phone || '',
-  contact_email: c.contact_email || '', enabled: c.enabled ?? true });
+  contact_email: c.contact_email || '', enabled: Boolean(c.enabled) });
 
 const TodayLine = ({ day, testId }) => {
   if (!day) return null;
@@ -39,10 +39,12 @@ export const HaazriContactRow = ({ site, people, today, canChange, onSaved }) =>
       const r = await lrApi.haazriSendNow({ site_id: sid });
       const mails = (r.sent || []).flatMap(x => x.emails || []);
       toast.success(`Summary bhej di: app alert${mails.length ? ` + ${mails.length} email (${mails.map(m => m.status).join(', ')})` : ''}`);
+      window.dispatchEvent(new Event('sitepe:haazri-alert-refresh'));
     } catch (e) { toast.error(errText(e, 'Summary nahi gayi')); }
     finally { setBusy(''); }
   };
   const saved = site.contact.site_id && site.contact.enabled;
+  const dirty = JSON.stringify(v) !== JSON.stringify(blank(site.contact));
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid={`hz-site-${sid}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -61,7 +63,9 @@ export const HaazriContactRow = ({ site, people, today, canChange, onSaved }) =>
       {canChange && (
         <div className="flex flex-wrap gap-2">
           <Button onClick={save} disabled={Boolean(busy)} className="rounded-full bg-amber-600 text-white hover:bg-amber-700" data-testid={`hz-save-${sid}`}>{busy === 'save' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Save</Button>
-          <Button variant="outline" onClick={sendNow} disabled={Boolean(busy) || !saved} className="rounded-full" data-testid={`hz-send-now-${sid}`}>{busy === 'send' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Abhi test bhejo</Button>
+          <Button variant="outline" onClick={sendNow} disabled={Boolean(busy) || !saved || dirty} className="rounded-full" data-testid={`hz-send-now-${sid}`}>{busy === 'send' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Abhi test bhejo</Button>
+          {dirty && <span className="self-center text-xs font-semibold text-amber-700" data-testid={`hz-unsaved-${sid}`}>Badlav save nahi hua; test bhejne se pehle Save karein</span>}
+          {!site.contact.site_id && !dirty && <span className="self-center text-xs text-slate-500" data-testid={`hz-not-set-${sid}`}>Abhi set nahi: is site ki summary nahi jati</span>}
         </div>
       )}
     </div>

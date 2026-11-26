@@ -23,7 +23,8 @@ export const HaazriAlert = () => {
       .then(res => { if (live) setAlert(res.data.alert || null); }).catch(() => {});
     load();
     window.addEventListener('focus', load);
-    return () => { live = false; window.removeEventListener('focus', load); };
+    window.addEventListener('sitepe:haazri-alert-refresh', load);
+    return () => { live = false; window.removeEventListener('focus', load); window.removeEventListener('sitepe:haazri-alert-refresh', load); };
   }, [allowed, user?.id]);
 
   if (!alert || hiddenKey === key || sessionStorage.getItem(key) === '1') return null;

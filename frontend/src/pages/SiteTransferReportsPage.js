@@ -121,11 +121,14 @@ const SiteTransferReportsPage = () => {
 
   const selectReport = useCallback((rpt) => { setActiveReport(rpt); loadReport(rpt); }, [loadReport]);
   useEffect(() => { if (linked) { selectReport(linked); setLinked(null); } }, [linked, selectReport]);
-  const pairNames = (filters.source_sites || '').split(',').filter(Boolean).map(id => (sites || []).find(x => x.id === id)?.name || 'Site');
+  const pairNames = [...new Set(`${filters.source_sites || ''},${filters.dest_sites || ''}`.split(',').filter(Boolean))].map(id => (sites || []).find(x => x.id === id)?.name || 'Site');
   const clearPair = () => {
     const next = { ...filters, source_sites: '', dest_sites: '' };
     setFilters(next);
-    setSearchParams({}, { replace: true });   // a refresh / Back does not bring the pair filter back
+    const kept = new URLSearchParams(searchParams);   // keep the report and dates; a refresh / Back does not bring the pair back
+    kept.delete('source_sites');
+    kept.delete('dest_sites');
+    setSearchParams(kept, { replace: true });
     loadReport(activeReport, next);
   };
   const goBack = () => { setActiveReport(null); setReportData(null); };

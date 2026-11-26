@@ -118,7 +118,7 @@ async def my_alert(user):
     still = set(await db.site_haazri_contacts.distinct("site_id", {"company_id": cid, "enabled": True, "employee_user_id": user["id"],
                                                                    "site_id": {"$in": [s["site_id"] for s in sent]}}))
     scope = site_ids_of(user)
-    sites = [s for s in sent if s["site_id"] in still and (not scope or s["site_id"] in scope)]
+    sites = list({s["site_id"]: s for s in sent if s["site_id"] in still and (not scope or s["site_id"] in scope)}.values())
     lines = await asyncio.gather(*[site_day(cid, s["site_id"], day) for s in sites])
     return {"alert": {"day": day, "sites": [{"site_name": s["site_name"], **line} for s, line in zip(sites, lines)]}} if sites else {"alert": None}
 
@@ -163,7 +163,8 @@ async def send_company(cid, day, docs, manual=False):
         record = {"company_id": cid, "site_id": doc["site_id"], "site_name": doc.get("site_name") or "", "day": day,
                   "alert_user_ids": [person["id"]] if person else [], "headcount": s["headcount"], "contractors": len(s["contractors"]),
                   "missing": len(s["missing"]), "emails": results, "sent_at": datetime.now(timezone.utc).isoformat(), "manual": manual}
-        await raw_db.haazri_daily.update_one({"_id": f"{cid}:{doc['site_id']}:{day}"}, {"$set": record}, upsert=True)
+        # A test send keeps its own record, so the 8 PM run's record (and its audit) is never overwritten.
+        await raw_db.haazri_daily.update_one({"_id": f"{cid}:{doc['site_id']}:{day}" + (":test" if manual else "")}, {"$set": record}, upsert=True)
         sent.append(record)
     return sent
 
@@ -172,9 +173,12 @@ async def run_evening(run_id=None):
     """8 PM IST cron: every company, every site whose summary is chalu. One record per site per day; a mail goes once."""
     day = today()
     docs = await raw_db.site_haazri_contacts.find({"enabled": True}, PUBLIC).to_list(None)
+    live = set(await raw_db.companies.distinct("id", {"id": {"$in": list({d["company_id"] for d in docs})},
+                                                      "ceo_status": {"$nin": ["disabled", "archived"]}}))
     by_company = {}
     for d in docs:
-        by_company.setdefault(d["company_id"], []).append(d)
+        if d["company_id"] in live:
+            by_company.setdefault(d["company_id"], []).append(d)
     gate = asyncio.Semaphore(4)
 
     async def one(cid, rows):

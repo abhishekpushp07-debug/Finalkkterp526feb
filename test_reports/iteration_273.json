@@ -1,0 +1,37 @@
+{
+  "summary": "Tested the Contractor Haazri Report, the 8 PM haazri summary settings and alert, the cron guard, and the iter272 fix regressions. Backend: 15/15 passed (16 tests, 1 skipped): 7 existing tests in test_haazri_iter273.py and 9 new ones in test_haazri_extra_iter274.py. Regression: iter270 + iter271 26/26 passed. The new tests check bad months (2026-13, abc, 2026-00, 2026-1 all give 400), that cancelled entries are left out, headcount 7 and man-days 6 for 5 full + 2 half, totals equal the sum of rows, billed + unbilled = amount on every row, the party, site and empty-month filters, that send-now gives an alert and switching OFF makes the alert null, that send-now gives 400 when nothing is on, and the cron 401. UI (ST7301 owner, 1920 and 390): the 4 tabs, report tiles, table, total row and Excel download (Contractor_haazri_2026-11.xlsx) work. The table totals equal the sum of rows (156 heads, Rs 1,00,700 billed, Rs 0 unbilled). The site filter narrows to 1 row and an empty month shows lr-report-empty. Summary tab: the bad phone, no-receiver and Step Checker (no Labour Register right) toasts all show the backend messages. Saving with the owner enables 'Abhi test bhejo'. Send-now puts haazri-alert on the dashboard with site, people and 'baaki Petidar lr10287'. Open goes to /labour-register and dismiss hides it for the session. Switching OFF disables send and the alert API returns null. Regression: the pair chip clear removes the URL params and the chip stays gone after reload. TransferPairs lines stack inside the card at 390px. All requested flows passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "HaazriContactRow", "issue": "A site that was never saved shows the 'Shaam ki summary' switch ON (blank() defaults enabled to true), but the server has no contact and nothing is sent. Seen on OFFICE and S1 Site 230741. The owner may think the summary is running. Clicking Save without an employee then gives the 'kam se kam ek dijiye' error.", "selector": "hz-enabled-{site_id}", "priority": "LOW"},
+      {"component": "HaazriContactRow", "issue": "The 'Abhi test bhejo' disabled state uses the saved server contact, not the form. If the owner switches OFF or changes the employee without saving, the button stays enabled and sends the old saved setup.", "selector": "hz-send-now-{site_id}", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Haazri alert after 'Abhi test bhejo'", "issue": "HaazriAlert loads only on mount and on window focus. After a send-now, the banner does not appear until the user moves to another page or the window regains focus. This may be by design.", "affected_selectors": ["haazri-alert"]}
+    ],
+    "design_issues": [
+      {"screen": "Contractor report", "issues": ["lr-report-month is the browser's native month input, not a shadcn picker", "The Bill Baaki tile and column show Rs 0 in red/rose even when nothing is left to bill; neutral or green would be clearer"]},
+      {"screen": "Site transfers pair chip", "issues": ["pairNames reads only source_sites. A link with source=A and dest=B shows only A. App links pass both ids in both params, so this is fine for them"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_haazri_iter273.py", "/app/backend/tests/test_haazri_extra_iter274.py", "/app/backend/tests/check_st7301_state.py", "/app/backend/tests/probe_haazri_rights.py", "/app/test_reports/pytest/iter274.xml"],
+  "action_items": [
+    "Optional: for sites with no saved contact, start the summary switch OFF (or show 'not saved')",
+    "Optional: base the hz-send-now disabled state on unsaved form changes too",
+    "Optional: show an unbilled Rs 0 in neutral colour"
+  ],
+  "critical_code_review_comments": [
+    "Permissions are fine: haazri/contacts, haazri/today, haazri-alert and contractor-report all give 403 to users without operations.labour_register.view (checked with ST7301 checker and supervisor and JO2026 supervisor, accountant and checker)",
+    "Not reachable: hz-readonly. No non-owner with a Labour Register view right exists in ST7301 or JO2026, so the read-only UI was not tested, and a site-scoped user's report could not be tested beyond the 403",
+    "Not reachable: Simple Reports Part B (14 columns). The catalog's 'Detailed Company Analysis' uses view=report (the Q21 layout), so this table is not reachable from the UI. Only the code was checked: 14 headers including 'Adv. Supplier' and 'Transfer (inc − kh)', InactiveHeadingRow colSpan=14",
+    "haazri_daily _id is company:site:day. A manual send-now overwrites the cron record for that day and the cron run overwrites it back (the record's manual flag changes). Mail dedupe keys differ, so no double mail, but the audit of the 8 PM run is lost if the owner tests after 8 PM",
+    "run_evening does not skip archived or suspended companies; enabled contacts of an archived company would still get mail and alert records",
+    "Site-transfer clearPair calls setSearchParams({}), which also drops report=by-item and the dates; after a refresh the user lands on the catalog instead of the item-wise report"
+  ],
+  "updated_files": ["/app/backend/tests/test_haazri_extra_iter274.py (new)", "/app/backend/tests/check_st7301_state.py (new helper)", "/app/backend/tests/probe_haazri_rights.py (new helper)"],
+  "success_rate": {"backend": "100% (41/41 incl. regression; 1 skip)", "frontend": "100% of reachable flows"},
+  "seed_data_creation": "In ST7301 only, through normal APIs: TEST_Kaam/TEST_Mistri/TEST_Kalu hx* category, item and party. 2 register entries: 1 cancelled (reason 'TEST cancel'), 1 billed via POST /labour-register/bill (HX-hx*). The iter273/270/271 test files made their own billed journeys. Final check: 0 open (unbilled active) entries. Lock Test Site and S1 Site haazri contacts saved enabled=false; OFFICE and S1 Site 230741 have no contact. No emails entered. Owner's haazri-alert is null.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 owner logs in through the UI with code + phone + click the first PIN box + keyboard.type('4643'). Site ids: Lock Test Site d4ba400d-26f2-4eac-9137-0e13b9629c50, OFFICE e8ec7440-..., S1 Site 19d839b6-160b-4059-a39b-fbf5d0488528, S1 Site 230741 4784f552-7518-428b-9b16-f7ef423f3cf7 (supervisor's site). Run check_st7301_state.py to confirm no open entries and all summaries OFF. FU1750 (read-only): Office 043c81f8-38ac-4a8a-b99a-c4312b2f4244, Site B 773bec4c-ef2f-417a-a70d-353efdfb07d7; /company-report opens the Current Status modal with site-transfer-pairs-*. Cron was not called with the real secret."
+}

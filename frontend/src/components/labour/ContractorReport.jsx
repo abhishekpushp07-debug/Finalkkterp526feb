@@ -34,7 +34,7 @@ export const ContractorReport = ({ sites, contractors }) => {
         <SumTile label="Contractor · site" value={t.rows ?? '—'} sub={`${t.contractors || 0} contractor, ${t.sites || 0} site`} testId="lr-report-tile-rows" />
         <SumTile label="Haazri (log-din)" value={qty(t.headcount)} tone="amber" sub={`${qty(t.man_days)} man-din${t.overtime ? ` · ${qty(t.overtime)} OT` : ''}`} testId="lr-report-tile-heads" />
         <SumTile label="Bill bana" value={formatCurrency(t.billed || 0)} tone="green" testId="lr-report-tile-billed" />
-        <SumTile label="Bill baaki" value={formatCurrency(t.unbilled || 0)} tone="red" sub={`${t.unbilled_entries || 0} entry ka bill banana hai`} testId="lr-report-tile-unbilled" />
+        <SumTile label="Bill baaki" value={formatCurrency(t.unbilled || 0)} tone={t.unbilled > 0 ? 'red' : undefined} sub={`${t.unbilled_entries || 0} entry ka bill banana hai`} testId="lr-report-tile-unbilled" />
       </div>
       <div className="grid grid-cols-1 items-end gap-2 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4" data-testid="lr-report-filters">
         <label className="text-xs font-bold text-slate-600">Mahina<input type="month" className={fieldClass} value={month} onChange={e => setMonth(e.target.value)} data-testid="lr-report-month" /></label>
