@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from typing import Optional, List
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
+from zoneinfo import ZoneInfo
 import asyncio
 
 import logging
@@ -545,7 +546,7 @@ async def company_detailed_analysis(
         # Most of the 40 points are company-wide (loans, dues, payroll); a site-limited user must use site reports.
         raise HTTPException(403, "Company detailed analysis needs company-wide access; use the site reports for your sites")
     cid = user["company_id"]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))   # IST 'today', same as Current Status
     fy_start = f"{now.year if now.month >= 4 else now.year - 1}-04-01"
     df = date_from or fy_start
     dt = date_to or now.strftime("%Y-%m-%d")
@@ -2405,7 +2406,7 @@ async def total_party_dues(
     user: dict = Depends(get_current_user),
 ):
     cid = user["company_id"]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))   # IST 'today', same as Current Status
     fy_start = f"{now.year}-04-01" if now.month >= 4 else f"{now.year - 1}-04-01"
     df = date_from or fy_start
     dt = date_to or now.strftime("%Y-%m-%d")

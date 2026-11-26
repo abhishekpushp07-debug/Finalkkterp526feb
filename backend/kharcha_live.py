@@ -6,7 +6,8 @@ kharcha (received more) or Site transfer income (sent more) — separate from In
 All reads are bounded by period, sites or parties (no whole-company scans)."""
 import asyncio
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from deps import db
 from opening_contracts import opening_signed
@@ -16,6 +17,7 @@ from status_transfers import transfer_components
 from supplier_settlement import money, external_bill_query
 
 SUPPLIER = "supplier"
+IST = ZoneInfo("Asia/Kolkata")
 RULE = "kharcha_rule_v26"
 CHALLAN_FIELDS = {"_id": 0, "id": 1, "challan_no": 1, "site_id": 1, "challan_date": 1, "grand_total": 1, "total_amount": 1, "status": 1,
                   "checked_status": 1, "document_type": 1, "party_id": 1, "party_type": 1, "is_deleted": 1,
@@ -91,7 +93,7 @@ async def supplier_advances(cid, df, dt, site_ids):
     ids = list({p["party_id"] for p in in_period if p.get("party_id")} | {p["id"] for p in opening})
     if not ids:
         return []
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(IST).date().isoformat()
     events, pays, parties = await asyncio.gather(
         supplier_events(cid, {"party_id": {"$in": ids}}, {"party_id": {"$in": ids}}),
         db.payments.find({"company_id": cid, "party_id": {"$in": ids}}, {"_id": 0, "id": 1, "party_id": 1, "amount": 1, "payment_no": 1,

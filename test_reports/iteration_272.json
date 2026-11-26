@@ -1,0 +1,43 @@
+{
+  "summary": "Tested the live kharcha rule v26 and per-counterpart site transfer through the backend API (FU1750, read-only) and the UI (Current Status modal, drill modal, deep link to the Item-wise transfer report, Company Insights, Simple Reports Q21, mobile 390px). Also tested Labour Register 'Register se bill' (API and UI) and the Direct New Bill switch (ST7301). All requested behaviour works. Backend: 46/46 pytest pass (new iter272 file with 20 tests, plus the existing iter270 and iter271 files). Frontend: every requested flow passed. Only minor UI and consistency issues were found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/simple-reports/company/detailed-analysis (grand_totals)", "issue": "grand_totals.total_expense is 172076.51 for 04-01..11-30, while the Current Status company_totals.total_expense is 168218.83. The difference is the accrued interest (3857.68), which Insights puts inside the expense. grand_totals.status_value is null. The site rows match exactly. Please confirm this is intended, or label it clearly (the UI shows 'Insights total expense ₹1,71,994')."},
+      {"endpoint": "default period", "issue": "Insights and Simple Reports use 2026-11-26 as 'today' (UTC), while the Current Status modal uses 2026-11-27 (IST). Around midnight IST the two screens show different periods by default."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TransferPairs (mobile 390px)", "issue": "The counterpart line is too cramped at 390px. 'Aaya ₹6,000.00' and 'Bheja ₹1,200.00' run into each other ('₹6,000.00₹1,200.00'), and the 'Kharcha ₹4,800.00' chip wraps onto two lines. The four-column grid needs to stack, e.g. site name on the first row and Aaya / Bheja / Kharcha on the second.", "selector": "[data-testid^='site-transfer-pairs-']", "priority": "MEDIUM"},
+      {"component": "SiteTransferReportsPage pair chip", "issue": "Clicking st-pair-filter-clear reloads the report for all transfers and removes the chip, which is correct. But the URL still has source_sites/dest_sites, so a browser refresh or Back brings the pair filter back. The params should be removed from the URL (setSearchParams).", "selector": "[data-testid='st-pair-filter-clear']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Current Status modal / Register se bill dialog / Insights", "issues": ["The From/To and 'Bill ki tareekh' fields use the browser's own date picker (input type=date, shows mm/dd/yyyy) instead of the shadcn calendar. In the Current Status modal the From/To boxes are empty even though the period 2026-04-01..2026-11-27 is in use."]},
+      {"screen": "Current Status modal (mobile)", "issues": ["The modal header with 4 export buttons, expand and close takes about 230px of an 844px screen, which leaves little room for the cards."]},
+      {"screen": "PartB drill modal (Site transfer kharcha)", "issues": ["The table is wider than the modal at 1920px: the Basis column text is cut off ('Bheja 12…'). It scrolls horizontally, which is acceptable."]},
+      {"screen": "/company-report", "issues": ["The Current Status modal re-opens by itself when the page loads (it remembers it was open). The overlay then covers the company-open-site-summary button, and Playwright reports the click as intercepted. This is not a user-blocking bug."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_kharcha_live_api_iter272.py", "/app/backend/tests/test_register_bill_iter270.py", "/app/backend/tests/test_kharcha_live_iter271.py", "/app/test_reports/pytest/iter272.xml"],
+  "action_items": [
+    "TransferPairs.jsx: make the counterpart line responsive at 390px so Aaya/Bheja/Kharcha do not overlap.",
+    "SiteTransferReportsPage: when the pair chip is cleared, also remove source_sites/dest_sites from the URL.",
+    "Decide whether the Insights grand_totals.total_expense should include accrued interest (it differs from the Current Status company Total Expense by the interest amount), and fill in grand_totals.status_value or drop the key.",
+    "Use one timezone (IST) for the default 'to' date everywhere (Insights and Simple Reports use UTC).",
+    "SimpleReportsPage.js about line 347: the legacy Part B 13-column table still shows the 'Transfer Net' column and has no Advance to Supplier column. It is only reached by non-view=report data; update it or remove it for consistency.",
+    "test_register_bill_iter270.py: each run leaves its 'late' (today) register entry unbilled (8 leftovers in ST7301: LR00015/18/21/24/27/30 and LR00022/23 from runs of rb20494). Bill it at the end of the test, or only create it if needed."
+  ],
+  "critical_code_review_comments": [
+    "The POST /api/labour-register/bill handler (register_billing.make_bill) checks only can(user,'view'). The real bill.create check comes from route_policies.json (finance.bill.create). That works, but it would be safer to also check rights(user)['bill'] in make_bill, so the check survives a policy-file change.",
+    "kharcha_live.supplier_advances uses datetime.now(timezone.utc).date() for 'today'. Near midnight it is out of step with the IST date the rest of the UI uses.",
+    "CompanyReportPage.js is a very large file (>2500 lines). The grand card and site card MetricGrid rows are duplicated and should be shared."
+  ],
+  "updated_files": ["/app/backend/tests/test_kharcha_live_api_iter272.py (new)"],
+  "success_rate": {"backend": "100% (46/46)", "frontend": "100% of requested flows (minor UI issues listed)"},
+  "seed_data_creation": "No seed data. One test_register_bill_iter270 run in ST7301 made its own category, item, party (Thekedar rb23009), 3 register entries and 1 bill. Its leftover 'late' entry LR00039 was billed via the API (BILL00021, contractor bill no TEST-iter272). An older leftover, LR00036 (Thekedar rb22807), was billed via the UI dialog (BILL00022). Nothing was written in FU1750. The Direct New Bill switch is OFF in both ST7301 and FU1750 (checked at the end).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Checked FU1750 values (04-01..11-30): Site B transfer_kharcha 4800 (received 6000, sent 1200 with Full175 Office), Office transfer_income 4800, company totals 0/0, company status -167068.83. With site filter Site B, the company transfer_kharcha is 4800. Partb drilldown reconciliation_difference is 0 for all 6 fields x 2 sites. Q21 difference is 0. net-profit has the key sections.summary.site_transfer_income (not top-level summary). Office id 043c81f8-38ac-4a8a-b99a-c4312b2f4244. Login for UI: POST /api/auth/login, then localStorage 'token'. Company analysis in Simple Reports: /reports -> section-company -> report-detailed-analysis. Insights: /dashboard?insights=1."
+}

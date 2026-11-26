@@ -9,6 +9,7 @@ import { createCancelGroup, cancelGroup } from '../services/requestManager';
 import { prefetchCommonRoutes } from '../services/routePrefetch';
 import { useActivityTracker } from '../hooks/useActivityTracker';
 import { TrackingAlert } from './tracking/TrackingAlert';
+import { HaazriAlert } from './labour/HaazriAlert';
 import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
 import { NavSearch } from './nav/NavSearch';
 import {
@@ -657,6 +658,7 @@ const Layout = () => {
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />
           <TrackingAlert />
+          <HaazriAlert />
           <OwnerAlertBanner />
           <AccessBoundary><Outlet /></AccessBoundary>
         </div>

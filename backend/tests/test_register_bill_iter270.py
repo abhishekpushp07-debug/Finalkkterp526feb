@@ -88,6 +88,8 @@ def test_entry_after_bill_date_cannot_be_billed_and_claim_is_released(w):
     assert r.status_code == 409
     fresh = s.get(f"{LR}/entries/{w['late']['id']}").json()["entry"]
     assert not fresh.get("bill_id") and not fresh.get("bill_no")
+    done = s.post(f"{LR}/bill", json=bill_body(w, [w["late"]["id"]], bill_date=date.today().isoformat(), contractor_bill_no=f"TK-{TAG}-late"))
+    assert done.status_code == 200, done.text  # the journey ends billed: no unbilled test entry is left behind
 
 
 def test_register_bill_amount_cannot_be_rewritten(w):

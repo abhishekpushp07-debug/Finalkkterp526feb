@@ -12,6 +12,11 @@ export const lrApi = {
   cancel: (id, reason) => data(axios.post(`/api/labour-register/entries/${id}/cancel`, { reason })),
   month: params => data(axios.get('/api/labour-register/month', { params })),
   bill: body => data(axios.post('/api/labour-register/bill', body)),
+  report: params => data(axios.get('/api/labour-register/contractor-report', { params })),
+  haazriContacts: () => data(axios.get('/api/labour-register/haazri/contacts')),
+  saveHaazriContact: body => data(axios.put('/api/labour-register/haazri/contacts', body)),
+  haazriToday: () => data(axios.get('/api/labour-register/haazri/today')),
+  haazriSendNow: body => data(axios.post('/api/labour-register/haazri/send-now', body)),
 };
 
 export const LR = { create: 'operations.labour_register.create', edit: 'operations.labour_register.edit' };

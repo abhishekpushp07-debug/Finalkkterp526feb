@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CalendarDays, ListChecks, Loader2, Plus, Receipt } from 'lucide-react';
+import { BarChart3, BellRing, CalendarDays, ListChecks, Loader2, Plus, Receipt } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -10,6 +10,8 @@ import { RANGE_PRESETS, presetRange } from '../components/reports/rangeExportKit
 import { LabourEntryForm } from '../components/labour/LabourEntryForm';
 import { LabourMonthTable } from '../components/labour/LabourMonthTable';
 import { RegisterBillDialog } from '../components/labour/RegisterBillDialog';
+import { ContractorReport } from '../components/labour/ContractorReport';
+import { HaazriSettings } from '../components/labour/HaazriSettings';
 import { attendanceText, errText, fieldClass, LR, LrShell, lrApi, StateChips, workText } from '../components/labour/lrKit';
 
 const monthRange = () => presetRange(RANGE_PRESETS.find(p => p.key === 'month') || RANGE_PRESETS[0]);
@@ -100,15 +102,16 @@ export default function LabourRegisterPage() {
   return (
     <LrShell testId="labour-register-page" title="Labour Register" subtitle="Mistri, labour, petidar ki haazri aur kaam (sq ft, din, nos). Har entry contractor ka service challan hai: Checking me jati hai, stock nahi hilta, kharcha nahi banta (contractor ka kharcha payment hai)."
       actions={<>
-        {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays]].map(([k, label, Icon]) => (
+        {[['entries', 'Entries', ListChecks], ['month', 'Mahine ki table', CalendarDays], ['report', 'Contractor report', BarChart3], ['summary', 'Shaam 8 baje', BellRing]].map(([k, label, Icon]) => (
           <Button key={k} variant={tab === k ? 'default' : 'outline'} onClick={() => setTab(k)} data-testid={`lr-tab-${k}`} className={tab === k ? 'bg-slate-900 text-white hover:bg-slate-800' : ''}><Icon className="mr-2 h-4 w-4" />{label}</Button>
         ))}
         {rights.bill && <Button variant="outline" onClick={() => setBilling(true)} data-access-permission="finance.bill.create" className="rounded-full border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-testid="lr-bill-btn"><Receipt className="mr-2 h-4 w-4" />Register se bill</Button>}
         {rights.create && <Button onClick={() => setForm({ preset: {} })} data-access-permission={LR.create} className="rounded-full bg-amber-600 text-white hover:bg-amber-700" data-testid="lr-new-btn"><Plus className="mr-2 h-4 w-4" />Nayi entry</Button>}
       </>}>
-      {tab === 'entries'
-        ? <Entries sites={siteList} contractors={contractors} onOpen={e => setForm({ entry: e })} version={version} />
-        : <LabourMonthTable sites={siteList} contractors={contractors} canCreate={rights.create} onFill={preset => setForm({ preset })} onOpen={e => setForm({ entry: e })} version={version} />}
+      {tab === 'entries' && <Entries sites={siteList} contractors={contractors} onOpen={e => setForm({ entry: e })} version={version} />}
+      {tab === 'month' && <LabourMonthTable sites={siteList} contractors={contractors} canCreate={rights.create} onFill={preset => setForm({ preset })} onOpen={e => setForm({ entry: e })} version={version} />}
+      {tab === 'report' && <ContractorReport sites={siteList} contractors={contractors} />}
+      {tab === 'summary' && <HaazriSettings />}
       <RegisterBillDialog open={billing} sites={siteList.filter(s => s.status !== 'inactive')} contractors={contractors} onClose={() => setBilling(false)} onDone={() => setVersion(v => v + 1)} />
       <LabourEntryForm open={Boolean(form)} entry={form?.entry} preset={form?.preset} contractors={contractors} sites={siteList} rights={rights} onClose={close} onSaved={saved} />
     </LrShell>

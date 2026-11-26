@@ -88,7 +88,7 @@ const SiteTransferReportsPage = () => {
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState({ date_from: '', date_to: '', site_ids_arr: [], checked_status: '', keyword: '', source_sites: '', dest_sites: '' });
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [linked, setLinked] = useState(null);   // opened from a Current Status site-transfer line
 
   useEffect(() => {
@@ -122,7 +122,12 @@ const SiteTransferReportsPage = () => {
   const selectReport = useCallback((rpt) => { setActiveReport(rpt); loadReport(rpt); }, [loadReport]);
   useEffect(() => { if (linked) { selectReport(linked); setLinked(null); } }, [linked, selectReport]);
   const pairNames = (filters.source_sites || '').split(',').filter(Boolean).map(id => (sites || []).find(x => x.id === id)?.name || 'Site');
-  const clearPair = () => { const next = { ...filters, source_sites: '', dest_sites: '' }; setFilters(next); loadReport(activeReport, next); };
+  const clearPair = () => {
+    const next = { ...filters, source_sites: '', dest_sites: '' };
+    setFilters(next);
+    setSearchParams({}, { replace: true });   // a refresh / Back does not bring the pair filter back
+    loadReport(activeReport, next);
+  };
   const goBack = () => { setActiveReport(null); setReportData(null); };
 
   const handleExport = async (format) => {

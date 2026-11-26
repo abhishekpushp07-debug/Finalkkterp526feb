@@ -1,4 +1,5 @@
-"""Platform cron webhooks (.emergent/crons.yml): nightly backups and monthly lender statements."""
+"""Platform cron webhooks (.emergent/crons.yml): nightly backups, monthly lender statements (+ monthly book), employee report,
+Monday owner mail and the 8 PM haazri summary."""
 import asyncio
 import hmac
 import json
@@ -79,6 +80,14 @@ async def lender_statements(request: Request, authorization: str | None = Header
     from routers.lender_statements import run_monthly
     from lender_statements import previous_month
     await start(run_monthly, run_id or f"statements:{previous_month()}", "STATEMENTS")
+    # The monthly book had its own 3:30 AM cron; that slot went to the 8 PM haazri summary (max 5 crons per app),
+    # so this 2:30 AM call starts it an hour later, exactly as before. It keeps its own claim and history row.
+    from universal_book.monthly import run_monthly as run_book
+
+    async def book_later(run):
+        await asyncio.sleep(3600)
+        await run_book(run)
+    await start(book_later, f"{run_id}:book" if run_id else "monthly-book", "monthly-book")
     return {"accepted": True}
 
 
@@ -106,6 +115,16 @@ async def monday_owner_mail(request: Request, authorization: str | None = Header
     from owner_mail import run_monday
     # Weekly job: kept out of CRON_JOBS, whose jobs the CEO alert expects every night.
     await start(run_monday, run_id or "monday-mail", "monday-owner-mail")
+    return {"accepted": True}
+
+
+@router.post("/haazri-evening", status_code=202)
+async def haazri_evening(request: Request, authorization: str | None = Header(None), x_webhook_id: str | None = Header(None)):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    run_id = await accept(request, authorization, x_webhook_id)
+    from haazri_summary import run_evening
+    # Daily 8 PM IST: each site's haazri to its in-charge (app alert + email). Kept out of CRON_JOBS (not a night job).
+    await start(run_evening, run_id or "haazri-evening", "haazri-evening")
     return {"accepted": True}
 
 

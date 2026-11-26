@@ -833,6 +833,8 @@ async def command_and_settlement_indexes():
     await lr_indexes()
     from bill_switch import ensure_indexes as switch_indexes
     await switch_indexes()
+    from haazri_summary import ensure_indexes as haazri_indexes
+    await haazri_indexes()
     # Old wallet spends to a party join that party's ledger once (backup first, owner report after); runs in the background.
     from wallet_payments import link_all_companies
     asyncio.get_running_loop().create_task(link_all_companies())

@@ -8,7 +8,7 @@ crons:
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     enabled: true
   - name: lender-statements
-    description: "Makes last month's lender interest statements (PDF + Excel); runs nightly, works only once per month"
+    description: "Monthly lender interest statements (nightly, once a month), then the monthly Universal Report"
     cron: "30 2 * * *"
     timezone: "Asia/Kolkata"
     endpoint: "{{BASE_URL}}/api/cron/lender-statements"
@@ -31,11 +31,11 @@ crons:
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     enabled: true
-  - name: monthly-book
-    description: "Makes each owner's monthly Universal Report and mails its link (1st of the month, retried up to the 5th)"
-    cron: "30 3 * * *"
+  - name: haazri-evening
+    description: "Sends each site's day haazri to its in-charge (app alert + email) every evening at 8:00 PM IST"
+    cron: "0 20 * * *"
     timezone: "Asia/Kolkata"
-    endpoint: "{{BASE_URL}}/api/cron/monthly-book"
+    endpoint: "{{BASE_URL}}/api/cron/haazri-evening"
     method: POST
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     enabled: true

@@ -8048,5 +8048,63 @@
   "feature": "bill",
   "action": "edit",
   "endpoint": "routers.labour_register.direct_bill_set"
+ },
+ "GET /api/labour-register/contractor-report": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.contractor_report"
+ },
+ "GET /api/labour-register/haazri/contacts": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.haazri_contacts"
+ },
+ "PUT /api/labour-register/haazri/contacts": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.labour_register.save_haazri_contact"
+ },
+ "GET /api/labour-register/haazri/today": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.haazri_today"
+ },
+ "POST /api/labour-register/haazri/send-now": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.labour_register.haazri_send_now"
+ },
+ "GET /api/labour-register/haazri-alert": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.haazri_alert"
+ },
+ "POST /api/cron/haazri-evening": {
+  "kind": "public",
+  "endpoint": "routers.cron_jobs.haazri_evening"
  }
 }

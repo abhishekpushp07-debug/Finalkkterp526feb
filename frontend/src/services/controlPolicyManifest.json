@@ -16440,5 +16440,96 @@
     "owner": "SiteTransferReportsPage",
     "line": 168,
     "code": "onClick={clearPair}"
+  },
+  "components/labour/ContractorReport.jsx:ContractorReport:input:effbd68d4fd5": {
+    "action": "local",
+    "file": "components/labour/ContractorReport.jsx",
+    "owner": "ContractorReport",
+    "line": 40,
+    "code": "onChange={e => setMonth(e.target.value)}"
+  },
+  "components/labour/ContractorReport.jsx:ContractorReport:select:8f9d485e5662": {
+    "action": "local",
+    "file": "components/labour/ContractorReport.jsx",
+    "owner": "ContractorReport",
+    "line": 41,
+    "code": "onChange={e => setF({ ...f, site: e.target.value })}"
+  },
+  "components/labour/ContractorReport.jsx:ContractorReport:select:7c6a089a6096": {
+    "action": "local",
+    "file": "components/labour/ContractorReport.jsx",
+    "owner": "ContractorReport",
+    "line": 43,
+    "code": "onChange={e => setF({ ...f, party: e.target.value })}"
+  },
+  "components/labour/ContractorReport.jsx:ContractorReport:Button:6aabcb07f4fd": {
+    "action": "export",
+    "file": "components/labour/ContractorReport.jsx",
+    "owner": "ContractorReport",
+    "line": 45,
+    "code": "onClick={download}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:Switch:b0ae90e7a771": {
+    "action": "local",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 51,
+    "code": "onCheckedChange={val => set('enabled', val)}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:select:6909f77bdadb": {
+    "action": "local",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 55,
+    "code": "onChange={e => set('employee_user_id', e.target.value)}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:input:a26cde44cc33": {
+    "action": "local",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 57,
+    "code": "onChange={e => set('contact_name', e.target.value)}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:input:744874309bf7": {
+    "action": "local",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 58,
+    "code": "onChange={e => set('contact_phone', e.target.value)}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:input:fc2a9e8fbb4e": {
+    "action": "local",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 59,
+    "code": "onChange={e => set('contact_email', e.target.value)}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:Button:66c8bf31338a": {
+    "permission": "operations.labour_register.edit",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 63,
+    "code": "onClick={save}"
+  },
+  "components/labour/HaazriContactRow.jsx:HaazriContactRow:Button:b4cf856ead3a": {
+    "permission": "operations.labour_register.edit",
+    "file": "components/labour/HaazriContactRow.jsx",
+    "owner": "HaazriContactRow",
+    "line": 64,
+    "code": "onClick={sendNow}"
+  },
+  "components/labour/HaazriAlert.jsx:HaazriAlert:button:95f01d1606bb": {
+    "action": "navigate",
+    "file": "components/labour/HaazriAlert.jsx",
+    "owner": "HaazriAlert",
+    "line": 36,
+    "code": "onClick={() => navigate('/labour-register')}"
+  },
+  "components/labour/HaazriAlert.jsx:HaazriAlert:button:a70caa027a71": {
+    "action": "local",
+    "file": "components/labour/HaazriAlert.jsx",
+    "owner": "HaazriAlert",
+    "line": 37,
+    "code": "onClick={dismiss}"
   }
 }

@@ -26,15 +26,17 @@ export const TransferPairs = ({ pairs, siteId, period, testId }) => {
           const tone = TONE[p.counted_as] || TONE.barabar;
           return (
             <Link key={p.site_id} to={transferReportUrl(siteId, p.site_id, period)} data-testid={`${testId}-${p.site_id}`}
-              style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.4fr) repeat(3,minmax(0,1fr)) 12px', alignItems: 'center', gap: 8, padding: '7px 10px',
-                borderRadius: 10, background: '#fff', border: '1px solid rgba(15,23,42,0.07)', textDecoration: 'none', transition: 'background-color 0.15s' }}>
-              <span style={{ fontSize: 11, fontWeight: 800, color: '#0f172a', overflowWrap: 'anywhere' }}>{p.site}</span>
-              <span style={{ fontSize: 10, color: '#475569' }}>Aaya <b data-testid={`${testId}-${p.site_id}-received`}>{formatCurrency(p.received)}</b></span>
-              <span style={{ fontSize: 10, color: '#475569' }}>Bheja <b data-testid={`${testId}-${p.site_id}-sent`}>{formatCurrency(p.sent)}</b></span>
-              <span data-testid={`${testId}-${p.site_id}-net`} style={{ fontSize: 10, fontWeight: 800, color: tone.color, background: tone.bg, borderRadius: 8, padding: '3px 7px', textAlign: 'right' }}>
-                {tone.label} {formatCurrency(p.net)}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 10, background: '#fff',
+                border: '1px solid rgba(15,23,42,0.07)', textDecoration: 'none', transition: 'background-color 0.15s' }}>
+              <span style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 14, rowGap: 4 }}>
+                <span style={{ flexBasis: '100%', fontSize: 11, fontWeight: 800, color: '#0f172a', overflowWrap: 'anywhere' }}>{p.site}</span>
+                <span style={{ fontSize: 10, color: '#475569', whiteSpace: 'nowrap' }}>Aaya <b data-testid={`${testId}-${p.site_id}-received`}>{formatCurrency(p.received)}</b></span>
+                <span style={{ fontSize: 10, color: '#475569', whiteSpace: 'nowrap' }}>Bheja <b data-testid={`${testId}-${p.site_id}-sent`}>{formatCurrency(p.sent)}</b></span>
+                <span data-testid={`${testId}-${p.site_id}-net`} style={{ fontSize: 10, fontWeight: 800, color: tone.color, background: tone.bg, borderRadius: 8, padding: '3px 7px', whiteSpace: 'nowrap' }}>
+                  {tone.label} {formatCurrency(p.net)}
+                </span>
               </span>
-              <ChevronRight style={{ width: 12, height: 12, color: '#94a3b8' }} />
+              <ChevronRight style={{ width: 12, height: 12, color: '#94a3b8', flexShrink: 0 }} />
             </Link>
           );
         })}

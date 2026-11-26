@@ -4,7 +4,8 @@ supplier advance = paid beyond bill + unbilled challan (now kharcha); every othe
 per-site-pair net (more received = kharcha, more sent = income), company effect 0."""
 import asyncio
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from deps import db, get_payable_party_types
 from opening_contracts import opening_signed
@@ -95,7 +96,7 @@ async def supplier_advance_rows(cid, events, df, dt, site_ids):
     ids = list({p["party_id"] for p in in_period if p.get("party_id")} | {p["id"] for p in opening})
     if not ids:
         return []
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
     incurred = defaultdict(float)
     for _, when, value, pid in events:
         if pid in ids and when <= today:

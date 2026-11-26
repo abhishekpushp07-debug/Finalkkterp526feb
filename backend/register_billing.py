@@ -7,7 +7,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from deps import db, create_audit_log, get_next_number, serialize_doc
-from labour_register import DAY_TYPES, PUBLIC, can, clean, contractor, stamp, valid_date
+from labour_register import DAY_TYPES, PUBLIC, can, clean, contractor, rights, stamp, valid_date
 from materialization import on_bill_create
 from supplier_settlement import money
 
@@ -47,6 +47,8 @@ async def make_bill(user, body):
     cid = user["company_id"]
     if not can(user, "view"):
         raise HTTPException(403, "Labour Register dekhne ki permission chahiye")
+    if not rights(user)["bill"]:
+        raise HTTPException(403, "Bill banane ki permission chahiye")
     ids = list(dict.fromkeys(body.entry_ids))
     if not ids or len(ids) > MAX_ENTRIES:
         raise HTTPException(400, f"1 se {MAX_ENTRIES} entries chuniye")

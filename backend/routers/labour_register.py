@@ -130,3 +130,54 @@ async def direct_bill_set(body: SwitchBody, user: dict = Depends(get_current_use
 @router.get("/month")
 async def month(site_id: str, month: str, party_id: Optional[str] = None, user: dict = Depends(get_current_user)):
     return await lr.month_table(user, site_id, month, party_id)
+
+
+# ── Contractor Haazri Report and the evening summary (owner 2026-11-26) ──────
+
+class HaazriContactBody(BaseModel):
+    site_id: str
+    employee_user_id: Optional[str] = None
+    contact_name: Optional[str] = ""
+    contact_phone: Optional[str] = ""
+    contact_email: Optional[str] = ""
+    enabled: bool = True
+
+
+class SendNowBody(BaseModel):
+    site_id: Optional[str] = None
+
+
+@router.get("/contractor-report")
+async def contractor_report(month: str, site_ids: Optional[str] = None, party_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    from labour_reports import contractor_month
+    return await contractor_month(user, month, ids(site_ids) or None, party_id)
+
+
+@router.get("/haazri/contacts")
+async def haazri_contacts(user: dict = Depends(get_current_user)):
+    import haazri_summary
+    return await haazri_summary.contacts(user)
+
+
+@router.put("/haazri/contacts")
+async def save_haazri_contact(body: HaazriContactBody, user: dict = Depends(get_current_user)):
+    import haazri_summary
+    return {"message": "Haazri summary ke log save ho gaye", "contact": await haazri_summary.save_contact(user, body)}
+
+
+@router.get("/haazri/today")
+async def haazri_today(user: dict = Depends(get_current_user)):
+    import haazri_summary
+    return await haazri_summary.today_all(user)
+
+
+@router.post("/haazri/send-now")
+async def haazri_send_now(body: SendNowBody, user: dict = Depends(get_current_user)):
+    import haazri_summary
+    return await haazri_summary.send_now(user, body.site_id)
+
+
+@router.get("/haazri-alert")
+async def haazri_alert(user: dict = Depends(get_current_user)):
+    import haazri_summary
+    return await haazri_summary.my_alert(user)
