@@ -44,8 +44,11 @@ Status: sirf guideline. Owner ki "haan" ke baad Pocket 0 se kaam shuru hoga. Abh
 | 4 | Other cost | Daily Kharch, wallet ka category kharch, salary, P2 commission, BG charges, govt katautiyan | Nahi |
 | 5 | PC | PC entries | Nahi |
 | 6 | Total expense excl suppl | Tab 3 + 4 + 5 | Nahi |
-| 7 | Total Expense | Tab 1 + 2 + 6 | Advance to Supplier juda |
-| — | Transfer Net, Gross Received, Cheque Received, Other Income, Status | Aaj jaisa | Nahi |
+| 7 | Site transfer kharcha | Jin sites se maal zyada aaya, unka net (section 2A) | Naya; sirf site card par |
+| 8 | Total Expense | Tab 1 + 2 + 6 + 7 | Advance to Supplier aur site transfer kharcha jude |
+| — | Site transfer income | Jin sites ko maal zyada gaya, unka net (section 2A) | Naya; "Transfer Net" box ki jagah; sirf site card par |
+| — | Gross Received, Cheque Received, Other Income | Aaj jaisa | Nahi |
+| — | Status | Revenue + Other Income + Site transfer income − Total Expense | Formula likhne ka tareeka badla; har site ka Status aaj jaisa hi aayega |
 | Aakhri | Supplier payment | Suppliers ko diya kul payment | Sirf jaankari, aaj jaisa |
 
 Salary kis tab me: Other cost me (jitni bani). Staff advance Non-supplier payments me. Jis staff par koi site nahi, uski salary sirf company card me.
@@ -74,7 +77,34 @@ Salary kis tab me: Other cost me (jitni bani). Staff advance Non-supplier paymen
 | Contractor ko bill se zyada diya | badhega |
 | Wallet Spend se staff ko seedha diya | badhega |
 
-**Pehle / Baad sheet:** card badalne se pehle har site ki sheet banegi: purana number, naya number, farq aur wajah. Owner dekh kar haan kahe, tabhi card badlega.
+**Pehle / Baad sheet:** card badalne se pehle har site ki sheet banegi: purana number, naya number, farq aur wajah. Site transfer ka farq alag column me. Owner dekh kar haan kahe, tabhi card badlega.
+
+## 2A. Site to site transfer
+
+**Ginti ka niyam aaj jaisa:** maal jab paane wali site par receive hota hai, usi tareekh par aur usi rakam par dono sites par ginta hai. Raste me pada ya wapas aaya maal nahi ginta.
+
+**Site card par sirf rakam, jodi ke hisaab se (item-wise ya har transaction nahi):**
+- Har doosri site ke saath ek jodi: us site se kitna aaya, us site ko kitna gaya, aur net.
+- Aaya zyada → net "Site transfer kharcha" me. Gaya zyada → net "Site transfer income" me. Barabar → 0.
+- 40 baar me, alag-alag item, kuch bhi ho: ek jodi ki ek hi line.
+
+**Example, Site B ka card:**
+
+| Site | Aaya | Gaya | Net | Kahan gina |
+|---|---|---|---|---|
+| A | 1,00,00,000 | 50,00,000 | 50,00,000 | Kharcha |
+| C | 50,00,000 | 70,00,000 | 20,00,000 | Income |
+| D | 18,00,000 | 0 | 18,00,000 | Kharcha |
+
+B par: Site transfer kharcha 68,00,000; Site transfer income 20,00,000; Status par asar −48,00,000 (aaj ke Transfer Net jaisa hi).
+
+**Do sites aapas me kaise judengi:** dono taraf ek hi transfers aur ek hi niyam. B ke card par "A se 50 lakh kharcha" hai to A ke card par apne aap "B ko 50 lakh income" hogi. Dono line ek hi jodi report kholti hain.
+
+**Tap karne par:** kharcha ya income tab par tap → upar wali jodi table. "Aaya" par tap → Site Transfer Reports ki Item-wise report, From A → To B, wahi tareekhein. "Gaya" par tap → From B → To A. Yeh reports aaj bani hui hain; wahi khulengi.
+
+**Company card:** transfer nahi dikhega aur kisi jod me nahi judega. Company par asar 0. Andar ek jaanch chalegi: sab sites ka transfer kharcha = sab sites ki transfer income; na mile to laal chetavani.
+
+**Har jagah ek hi:** Company Status, site-wise table, Company Insights, Dashboard, Site Trace, Universal Book, Company Analysis, Excel / PDF. CA Book aur Tally me aaj jaisa (andar ka transfer wahan nahi jata).
 
 ## 3. Challan aur Bill
 
@@ -146,7 +176,7 @@ Book me 55 sujhaav hain. Abhi sirf 16 sabse zaruri padhe aur code se milaye gaye
 | A29 | 500 sites / 500 loans / 200 sites ki had | Code me mila | Owner ka faisla: nahi badlega |
 | A16 | Ek challan ke kai bill (hisson me) | Aaj sahi | Todna nahi; Pocket 5 me dobara jaanch |
 | A18 | Retention, TDS aur payable alag-alag | Aaj sahi | Todna nahi |
-| A20 | Site transfer ka maal aur keemat | Aaj sahi | Todna nahi |
+| A20 | Site transfer ka maal aur keemat | Aaj sahi | Ginti ka niyam nahi badlega; sirf card par dikhne ki jagah (section 2A) |
 | A24 | Salary, payout aur advance alag-alag | Aaj sahi | Todna nahi; Pocket 1 me dobara jaanch |
 | A21 | Stock ginti aur manzoori ke beech maal hile to | Abhi nahi dekha | Pehle jaanch |
 | A31 | Dashboard ke tez numbers ko asli entries se milana | Abhi nahi dekha | Pehle jaanch |
@@ -159,7 +189,7 @@ Har ek alag chhota pocket hai. Shuru karne se pehle owner ko bataya jayega ki ky
 | Pocket | Kaam | Owner ko kya dikhega |
 |---|---|---|
 | 0 | Pehle / Baad sheet (kuch nahi badalta) | Har site ka purana aur naya number |
-| 1 | Kharch ka niyam + card ke tabs (owner ki haan ke baad) | Naya card; har jagah wahi number |
+| 1 | Kharch ka niyam + card ke tabs + site transfer (owner ki haan ke baad) | Naya card; har jagah wahi number |
 | 2 | Services master + party se jod | Masters me Services tab |
 | 3 | Rate list | Contractor ke rate |
 | 4 | Labour Register: entry, mahine ki table, Checking | Naya section |
@@ -173,7 +203,7 @@ Pehle ki guideline (26 steps) ke bache kaam radd nahi hue; woh iske baad.
 
 1. Sirf "Supplier" type ka bill kharch hai. Bank, government aur owner ke banaye type bhi "baaki individual" hain.
 2. Bill Value tab ka naam wahi rahega; tap karne par Bills aur Challan (bill baaki) alag dikhenge.
-3. Supplier ka challan save hote hi ginta hai; cancel / reject hua to nahi. Site-to-site transfer ka challan kabhi nahi ginta.
+3. Supplier ka challan save hote hi ginta hai; cancel / reject hua to nahi. Site-to-site transfer Bill Value me nahi judta; woh section 2A ke hisaab se apne alag tab me ginta hai, taaki do baar na gine.
 4. Staff advance Non-supplier payments tab me hi rahega, aaj jaisa.
 5. Labour Register subcontractor, labour contractor aur har us individual ke liye hai jisse service judi hai (transport, interior bhi). Normal Challan form sirf supplier ke maal ke liye hai.
 6. Register ki entry me Company Challan No nahi poocha jata; uska apna number banta hai.
@@ -182,6 +212,9 @@ Pehle ki guideline (26 steps) ke bache kaam radd nahi hue; woh iske baad.
 9. Bill ki rakam = chuni hui entries ka jod.
 10. Bill ban jane ke baad entry nahi badalti; pehle bill cancel karna hoga.
 11. Work Programme se jod is guideline me nahi hai.
+12. Kuch hi sites chuni hon aur maal chuni sites ke bahar se aaya / gaya ho: company card par sirf woh bahar wala hissa ek line me dikhega, taaki Status aaj jaisa rahe. Sab sites chuni hon to 0.
+13. Site transfer income alag tab hai; Other Income (Income from Source) me nahi milegi, taaki income ki reports, CA Book aur Tally na hilein.
+14. Jo staff sirf Site B dekh sakta hai, use B ke card par doosri site ka naam aur rakam dikhegi; "Aaya / Gaya" ki report tabhi khulegi jab uske paas uska haq ho.
 
 ## 9. Ek faisla baaki
 
