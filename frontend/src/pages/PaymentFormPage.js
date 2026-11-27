@@ -22,6 +22,7 @@ import { tradePaymentType } from '../components/ledger/tradePaymentType';
 import { isSettlementParty } from '../components/ledger/settlementParty';
 import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
 import { PartyBankSelect } from '../components/parties/PartyBankAccounts';
+import { todayIST } from '../utils/istDate';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -49,7 +50,7 @@ const PaymentFormPage = () => {
   const [crossLinkLoading, setCrossLinkLoading] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [formData, setFormData] = useState({
-    payment_date: new Date().toISOString().split('T')[0], payment_type: '',
+    payment_date: todayIST(), payment_type: '',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '', party_bank_account_id: '',
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: ''
@@ -208,7 +209,7 @@ const PaymentFormPage = () => {
         const type = tradePaymentType(types, b.party_type);
         if (!type) throw new Error('Choose an active trade payment type in Payments');
         setPaymentTypes(types);
-        const dates = [new Date().toISOString().slice(0, 10), b.bill_date, ...(position.retention_events || []).filter(e => e.amount > 0).map(e => e.effective_date)];
+        const dates = [todayIST(), b.bill_date, ...(position.retention_events || []).filter(e => e.amount > 0).map(e => e.effective_date)];
         setFormData(previous => ({ ...previous, payment_type: type, party_type: b.party_type, party_id: b.party_id,
           party_name: b.party_name, site_id: b.site_id, amount: position.position.payable_now,
           party_bank_account_id: b.party_bank?.id || '', bank_account_id: b.pay_from_bank_account_id || previous.bank_account_id,

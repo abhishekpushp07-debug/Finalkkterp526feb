@@ -5,11 +5,9 @@ import { challanAPI, formatCurrency } from '../services/api';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
+import { todayIST } from '../utils/istDate';
 
-const localToday = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
+const localToday = todayIST;
 
 export const ChallanConversionDialog = ({ challan, onClose, onConverted }) => {
   const [billDate, setBillDate] = useState(localToday);

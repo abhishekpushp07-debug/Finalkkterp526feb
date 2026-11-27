@@ -7,11 +7,12 @@ import { ScopedControl } from '../access/ScopedControl';
 import { OpeningSourcePicker } from './OpeningSourcePicker';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
+import { todayIST } from '../../utils/istDate';
 
 const actions = { supplier_retention: [['release', 'Release retention'], ['pay', 'Pay released amount']], supplier_tax: [['remit', 'Remit withholding']], salary_arrears: [['pay', 'Pay salary arrears']], loan_interest_due: [['pay', 'Pay prior interest']], loan_interest_credit: [['refund', 'Receive credit refund']] };
 const labels = { retention_held: 'Retention held', payable_now: 'Payable now', withholding_due: 'Tax payable', remaining: 'Remaining', cash_paid: 'Cash paid', opening_interest_remaining: 'Prior interest payable', prepaid_interest: 'Prepaid interest', interest_accrued_total: 'New earned interest', new_salary_cost: 'New salary cost' };
 export const SpecialisedSettlement = ({ entry, onRecorded }) => {
-  const [form, setForm] = useState({ action: actions[entry.kind][0][0], date: new Date().toISOString().slice(0, 10), amount: '', reference: '', reason: '', bank_account_id: '' });
+  const [form, setForm] = useState({ action: actions[entry.kind][0][0], date: todayIST(), amount: '', reference: '', reason: '', bank_account_id: '' });
   const [position, setPosition] = useState({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ export const SpecialisedSettlement = ({ entry, onRecorded }) => {
     finally { setBusy(false); }
   };
   return <section className="border-t pt-4 space-y-4" data-testid="specialised-opening-settlement"><h2 className="font-semibold">Source position & settlement</h2>
-    <p className="text-xs text-slate-500" data-testid="opening-position-as-of">As of {form.date || new Date().toISOString().slice(0, 10)}</p>
+    <p className="text-xs text-slate-500" data-testid="opening-position-as-of">As of {form.date || todayIST()}</p>
     {position.effective === false && <p className="text-sm text-amber-700" data-testid="opening-position-not-effective">Not effective on this date</p>}
     <dl className="grid grid-cols-2 gap-3">{Object.keys(labels).filter(k => k in position).map(k => <div key={k}><dt className="text-xs text-slate-500">{labels[k]}</dt><dd className="text-sm font-semibold break-words" data-testid={`opening-position-${k.replaceAll('_', '-')}`}>{formatReportMoney(position[k])}</dd></div>)}</dl>
     <ScopedControl as="form" policy={{ permission: 'masters.opening_balance.edit' }} data-testid="specialised-settlement-form" onSubmit={submit} className="space-y-3">

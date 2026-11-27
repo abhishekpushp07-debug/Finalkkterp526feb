@@ -8,6 +8,7 @@ import { Input } from '../components/ui/input';
 import { Button } from '../components/ui/button';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
+import { todayIST } from '../utils/istDate';
 
 const config = {
   'loan-interest': { title: 'Earned loan interest', icon: Percent, key: 'loan_id', label: 'Loan', response: 'loans', labelKey: 'loan_name', permission: 'loan_interest' },
@@ -22,10 +23,10 @@ const labels = { purchase_cost: 'External bill purchase cost', closing_stock_val
 
 export default function SourceReportsPage({ kind }) {
   const c = config[kind]; const Icon = c.icon; const { hasPermission } = useAuth();
-  const [filters, setFilters] = useState({ from_date: `${new Date().getFullYear()}-01-01`, to_date: new Date().toISOString().slice(0, 10), [c.key]: '' });
+  const [filters, setFilters] = useState({ from_date: `${new Date().getFullYear()}-01-01`, to_date: todayIST(), [c.key]: '' });
   const [applied, setApplied] = useState(null); const [data, setData] = useState(null); const [error, setError] = useState('');
   const [busy, setBusy] = useState(false); const [stack, setStack] = useState([null]); const sequence = useRef(0);
-  useEffect(() => { setData(null); setApplied(null); setFilters({ from_date: `${new Date().getFullYear()}-01-01`, to_date: new Date().toISOString().slice(0, 10), [c.key]: '' }); setStack([null]); }, [kind, c.key]);
+  useEffect(() => { setData(null); setApplied(null); setFilters({ from_date: `${new Date().getFullYear()}-01-01`, to_date: todayIST(), [c.key]: '' }); setStack([null]); }, [kind, c.key]);
   const load = async (params = filters, cursors = [null]) => {
     if (kind !== 'loan-interest' && !params[c.key]) { setError(`Select ${c.label.toLowerCase()}`); return; }
     const seq = ++sequence.current; setBusy(true); setError('');

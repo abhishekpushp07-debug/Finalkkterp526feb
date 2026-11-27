@@ -25,6 +25,7 @@ STEPS = {  # stage -> (step, who decides)
 }
 TRANSFER_STAGE = {"requested": "transfer_approval", "approved": "transfer_dispatch", "dispatched": "transfer_receipt",
                   "in_transit": "transfer_receipt", "partially_received": "transfer_receipt", "received": "transfer_close"}
+CHECKABLE = {"bills", "challans", "payments", "expenses", "govt_receipts"}
 
 
 def row(stage, ref, party, site, day, end, amount, source_type=None, source_id=None, since=None, entry=None):
@@ -46,6 +47,8 @@ async def checking_items(user, end, site_ids, rows=None):
             continue
         since = r["checked_on"] if stage == "correction" else r["entered_on"]
         out.append(row(stage, f"{r['kind']} {r['ref']}".strip(), r["party"], r["site"], r["date"], end, r["amount"], r["source_type"], r["source_id"], since, r["source_entry_id"]))
+        if stage != "correction" and r["module"] in CHECKABLE:
+            out[-1].update(check_module=r["module"], check_id=r["entry_id"])  # owner plan 13: Check straight from this report
     return out
 
 

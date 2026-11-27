@@ -4,6 +4,7 @@ import { Filter, Calendar } from 'lucide-react';
 import { MultiSelectDropdown } from './MultiSelectDropdown';
 import { ServerSelect } from './ServerSelect';
 import { FloatCard } from './Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 /**
  * ReportFilterPanel — Universal filter panel for ALL report pages.
@@ -48,7 +49,7 @@ import { FloatCard } from './Theme.jsx';
  * ui_contract_guard enforces this upstream.
  */
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fyStart = () => {
   const n = new Date();
   const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1;

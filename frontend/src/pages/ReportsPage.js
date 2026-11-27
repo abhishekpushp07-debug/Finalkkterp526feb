@@ -22,6 +22,7 @@ import {
 } from '../components/ui/select';
 import { toast } from 'sonner';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 const REPORT_SECTIONS = [
   { id: 'dues-summary', label: 'Dues Summary', icon: DollarSign, color: 'bg-red-100 text-red-700' },
@@ -292,7 +293,7 @@ const ReportsPage = () => {
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `${activeReport}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      link.setAttribute('download', `${activeReport}_${todayIST()}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -313,7 +314,7 @@ const ReportsPage = () => {
       const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `${activeReport}_${new Date().toISOString().slice(0,10)}.pdf`);
+      link.setAttribute('download', `${activeReport}_${todayIST()}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();

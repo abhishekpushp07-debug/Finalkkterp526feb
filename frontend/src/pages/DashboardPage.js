@@ -15,6 +15,7 @@ import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActi
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
 import { canVisitPage } from '../services/pagePolicies';
 import { useDirectBill } from '../hooks/useDirectBill';
+import { daysAgoIST, todayIST } from '../utils/istDate';
 
 // Phase 2: Charts lazy-loaded (recharts 403KB chunk deferred until needed)
 const DashboardCharts = lazy(() => import(/* webpackChunkName: "dashboard-charts" */ '../components/DashboardCharts'));
@@ -54,8 +55,8 @@ const DashboardPage = () => {
   // Filter state - defaults to 1 year
   const [filters, setFilters] = useState({
     site_ids: [],
-    from_date: new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10),
-    to_date: new Date().toISOString().slice(0, 10),
+    from_date: daysAgoIST(365),
+    to_date: todayIST(),
   });
 
   const loadDashboard = useCallback(async () => {
@@ -182,7 +183,7 @@ const DashboardPage = () => {
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 24 }} data-testid="home-range-chips">
             {RANGES.map(([label, d]) => { const fd = rangeFrom(d); return <GhostButton key={label} tk={tk} active={filters.from_date === fd}
-              onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: new Date().toISOString().slice(0, 10) }))} data-testid={`home-range-${label}`}>{label === 'All' ? 'All time' : label}</GhostButton>; })}
+              onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() }))} data-testid={`home-range-${label}`}>{label === 'All' ? 'All time' : label}</GhostButton>; })}
           </div>
         </header>
 
@@ -239,7 +240,7 @@ const DashboardPage = () => {
 
       {filtersOpen && <FiltersDrawer tk={tk} filters={filters} setFilters={setFilters} sites={sites}
         onClose={() => setFiltersOpen(false)} onToggleSite={toggleSite} onAllSites={selectAllSites}
-        onReset={() => setFilters({ site_ids: [], from_date: rangeFrom(365), to_date: new Date().toISOString().slice(0, 10) })} />}
+        onReset={() => setFilters({ site_ids: [], from_date: rangeFrom(365), to_date: todayIST() })} />}
     </div>
   );
 };

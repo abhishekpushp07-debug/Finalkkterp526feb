@@ -4,12 +4,13 @@ import { Input } from '../ui/input';
 import { formatCurrency } from '../../services/api';
 import { ACCENT, FONT_SANS } from './homeTheme';
 import { DotPill, GhostButton, Panel, PanelTitle } from './HomeKit';
+import { daysAgoIST } from '../../utils/istDate';
 
 export const WIDGETS = [['kpi_cards', 'KPI Cards'], ['monthly_trend', 'Monthly Trend'], ['site_spending', 'Site Spending'],
   ['party_distribution', 'Party Distribution'], ['expense_categories', 'Expense Categories'], ['top_parties', 'Top Parties'],
   ['quick_actions', 'Quick Actions'], ['recent_activity', 'Recent Activity']];
 export const RANGES = [['1M', 30], ['3M', 90], ['6M', 180], ['1Y', 365], ['2Y', 730], ['All', 3650]];
-export const rangeFrom = days => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+export const rangeFrom = daysAgoIST;
 
 export const WidgetSettings = ({ tk, isVisible, onToggle }) => <Panel tk={tk} testId="widget-settings-panel" style={{ padding: 20 }} className="sp-rise">
   <PanelTitle tk={tk}>Toggle dashboard widgets</PanelTitle>

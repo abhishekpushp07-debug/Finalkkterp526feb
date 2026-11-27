@@ -543,7 +543,7 @@ async def new_parties(period: str = "fy", from_date: str = None, to_date: str = 
 
 @router.get("/parties/inactive-parties")
 async def inactive_parties(from_date: str = None, to_date: str = None, site_id: str = None, user: dict = Depends(get_current_user)):
-    """V45: no entry for 180+ days (owner's rule) or never used, with money still open."""
+    """V45: no entry for 1800+ days (owner's rule) or never used, with money still open."""
     from party_control_reports import inactive_parties as build
     return await build(user, to_date, site_id)
 

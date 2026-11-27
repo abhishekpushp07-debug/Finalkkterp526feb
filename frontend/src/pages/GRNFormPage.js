@@ -16,6 +16,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { todayIST } from '../utils/istDate';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', unit: '', quantity: 0, rate: 0, amount: 0 });
 
@@ -28,7 +29,7 @@ const GRNFormPage = () => {
   const [draft] = useState(() => entryDraft('grn'));
   const [partyName, setPartyName] = useState(draft?.partyName || '');
   const [form, setForm] = useState(draft?.form || {
-    grn_date: new Date().toISOString().split('T')[0], 
+    grn_date: todayIST(), 
     site_id: '', 
     party_id: '', 
     vehicle_no: '', 

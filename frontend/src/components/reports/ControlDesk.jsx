@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, CheckCircle2, Radar } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Mail, Radar } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
+import { useAuth } from '../../context/AuthContext';
+import { MorningMailDialog } from './MorningMailDialog';
 
 // O60 on the Reports home: big numbers + red / amber alerts; every card and alert opens the report behind it.
 const op = n => `/reports/advanced?open=operations/${n}`;
@@ -56,6 +58,18 @@ const Alerts = ({ alerts }) => (!alerts.length
       </Link></li>; })}
   </ul>);
 
+const MorningMail = () => {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  if (!(user?.is_owner || user?.is_super_admin)) return null;
+  return <>
+    <button type="button" onClick={() => setOpen(true)} data-testid="control-desk-morning-mail"
+      className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 transition-[border-color,background-color] duration-150 hover:border-rose-300 hover:bg-rose-50">
+      <Mail size={13} className="text-rose-600" />Morning email</button>
+    {open && <MorningMailDialog open={open} onOpenChange={setOpen} />}
+  </>;
+};
+
 export const ControlDesk = () => {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -72,7 +86,7 @@ export const ControlDesk = () => {
   return <div className="px-5 py-5 space-y-4 border-b border-slate-200/90 bg-gradient-to-b from-slate-50 to-white" data-testid="control-desk">
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500" data-testid="control-desk-period">
       <Radar size={14} className="text-rose-600" /><span className="font-semibold text-slate-700">Control desk</span>
-      <span>Entries {data.period?.from} → {data.period?.to} · waiting position on {data.period?.to}</span></p>
+      <span>Entries {data.period?.from} → {data.period?.to} · waiting position on {data.period?.to}</span><MorningMail /></p>
     <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] sm:grid-cols-[repeat(3,minmax(0,1fr))] gap-3">
       {CARDS.map(([field, name, to, kind, sub], i) => <Card key={field} field={field} name={name} to={to} kind={kind} sub={sub} summary={summary} i={i} />)}
     </div>

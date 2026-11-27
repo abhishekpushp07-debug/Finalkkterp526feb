@@ -11,9 +11,10 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
+import { todayIST } from '../utils/istDate';
 
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
 const monthStart = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; };
 const DATE_PRESETS = [
@@ -79,7 +80,7 @@ const ExpensesPage = () => {
     expenses.forEach(e => rows.push([e.expense_no, e.expense_date, e.wallet_name, e.paid_to || e.description, e.category, e.site_name, e.remarks, e.wallet_kharch ? 'Wallet' : e.is_cash ? 'Cash' : 'Bank', e.amount, e.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v||''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `expenses_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `expenses_${todayIST()}.csv`; a.click();
     toast.success('CSV exported');
   };
 

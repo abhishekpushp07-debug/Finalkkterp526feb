@@ -16608,5 +16608,68 @@
     "owner": "InvoiceGroupDone",
     "line": 24,
     "code": "onClick={onClose}"
+  },
+  "pages/DashboardPage.js:DashboardPage:GhostButton:d1424a3e5e0d": {
+    "action": "local",
+    "file": "pages/DashboardPage.js",
+    "owner": "DashboardPage",
+    "line": 185,
+    "code": "onClick={() => setFilters(f => ({ ...f, from_date: fd, to_date: todayIST() }))}"
+  },
+  "pages/OtherIncomePage.js:OtherIncomePage:Button:8c3e7c30189a": {
+    "action": "create",
+    "file": "pages/OtherIncomePage.js",
+    "owner": "OtherIncomePage",
+    "line": 88,
+    "code": "onClick={() => { setForm({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' }); setShowForm(true); }}"
+  },
+  "components/reports/CheckFromReport.jsx:CheckFromReport:button:6be369a8b915": {
+    "action": "local",
+    "file": "components/reports/CheckFromReport.jsx",
+    "owner": "CheckFromReport",
+    "line": 20,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "components/reports/MorningMailDialog.jsx:Person:button:ea05d86a0dbe": {
+    "action": "local",
+    "file": "components/reports/MorningMailDialog.jsx",
+    "owner": "Person",
+    "line": 27,
+    "code": "onClick={() => onRemove(p.email)}"
+  },
+  "components/reports/MorningMailDialog.jsx:MorningMailDialog:Input:f28046be5518": {
+    "action": "local",
+    "file": "components/reports/MorningMailDialog.jsx",
+    "owner": "MorningMailDialog",
+    "line": 68,
+    "code": "onChange={e => setEmail(e.target.value)}|onKeyDown={e => { if (e.key === 'Enter' && email.trim()) add(); }}"
+  },
+  "components/reports/MorningMailDialog.jsx:MorningMailDialog:Button:945385cb07af": {
+    "action": "local",
+    "file": "components/reports/MorningMailDialog.jsx",
+    "owner": "MorningMailDialog",
+    "line": 70,
+    "code": "onClick={add}"
+  },
+  "components/reports/MorningMailDialog.jsx:MorningMailDialog:Button:fb90e8fad79e": {
+    "action": "local",
+    "file": "components/reports/MorningMailDialog.jsx",
+    "owner": "MorningMailDialog",
+    "line": 73,
+    "code": "onClick={() => act('test', () => api.post(`${URL}/test`, {}))}"
+  },
+  "components/reports/ControlDesk.jsx:MorningMail:button:6be369a8b915": {
+    "action": "local",
+    "file": "components/reports/ControlDesk.jsx",
+    "owner": "MorningMail",
+    "line": 66,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "pages/MorningMailLinkPage.js:MorningMailLinkPage:button:39559139bbda": {
+    "action": "local",
+    "file": "pages/MorningMailLinkPage.js",
+    "owner": "MorningMailLinkPage",
+    "line": 36,
+    "code": "onClick={go}"
   }
 }

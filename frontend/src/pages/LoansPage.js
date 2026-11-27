@@ -20,6 +20,7 @@ import axios from '../services/managedAxios';
 import { LoanLifecycleDetail } from '../components/loans/LoanLifecycleDetail';
 import { useSite } from '../context/SiteContext';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -50,7 +51,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     lender_type: 'PARTY', lender_bank_id: '', lender_party_id: '',
-    loan_name: '', start_date: new Date().toISOString().split('T')[0],
+    loan_name: '', start_date: todayIST(),
     principal_amount: '', interest_rate: '', interest_frequency: 'MONTHLY',
     repayment_type: 'INTEREST_ONLY', day_count_convention: 'ACTUAL/365',
     tenure_months: '', notes: '', principal_basis: 'drawdowns', site_id: '',
@@ -251,8 +252,8 @@ const LoanDetail = ({ loanId, onBack }) => {
   const [editId, setEditId] = useState(null);
   const [editVal, setEditVal] = useState('');
   const [editReason, setEditReason] = useState('');
-  const [disbForm, setDisbForm] = useState({ date: new Date().toISOString().split('T')[0], amount: '', remarks: '' });
-  const [payForm, setPayForm] = useState({ date: new Date().toISOString().split('T')[0], amount_total: '', allocation_interest: '', remarks: '' });
+  const [disbForm, setDisbForm] = useState({ date: todayIST(), amount: '', remarks: '' });
+  const [payForm, setPayForm] = useState({ date: todayIST(), amount_total: '', allocation_interest: '', remarks: '' });
   const [showDisbForm, setShowDisbForm] = useState(false);
   const [showPayForm, setShowPayForm] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -300,7 +301,7 @@ const LoanDetail = ({ loanId, onBack }) => {
     try {
       await loanAPI.addDisbursement(loanId, { ...disbForm, amount: parseFloat(disbForm.amount) });
       toast.success('Disbursement recorded');
-      setShowDisbForm(false); setDisbForm({ date: new Date().toISOString().split('T')[0], amount: '', remarks: '' });
+      setShowDisbForm(false); setDisbForm({ date: todayIST(), amount: '', remarks: '' });
       loadLoan();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
   };
@@ -314,7 +315,7 @@ const LoanDetail = ({ loanId, onBack }) => {
         allocation_interest: payForm.allocation_interest ? parseFloat(payForm.allocation_interest) : undefined,
       });
       toast.success('Payment recorded & allocated to schedule');
-      setShowPayForm(false); setPayForm({ date: new Date().toISOString().split('T')[0], amount_total: '', allocation_interest: '', remarks: '' });
+      setShowPayForm(false); setPayForm({ date: todayIST(), amount_total: '', allocation_interest: '', remarks: '' });
       loadLoan();
     } catch (e) { toast.error(e.response?.data?.detail || 'Failed'); }
   };
@@ -712,7 +713,7 @@ const LoansPage = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge s={loan.status} />
-                  {loan.next_due_date && loan.next_due_date <= new Date().toISOString().split('T')[0] && (
+                  {loan.next_due_date && loan.next_due_date <= todayIST() && (
                     <span className="text-[9px] font-bold bg-red-100 text-red-700 px-2 py-0.5 rounded-full border border-red-200">OVERDUE</span>
                   )}
                 </div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import { reportApi } from '../components/insights/insightModalKit';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FONT_SANS, HOME_TOKENS } from '../components/home/homeTheme';
 import { DotPill, Eyebrow, HomeStyles, ModeToggle } from '../components/home/HomeKit';
@@ -502,7 +502,7 @@ const CompanyInsightsShell = ({ onClose, mode = 'dark', onToggleMode }) => {
     setLoading(true);
     setError(null);
     setDenied(false);
-    axios.get(`${API}/api/simple-reports/company/detailed-analysis`, {
+    reportApi.get(`${API}/api/simple-reports/company/detailed-analysis`, {
       headers: { Authorization: `Bearer ${token}` },
       params: custom ? { date_from: range.from, date_to: range.to } : {},
     }).then(res => {

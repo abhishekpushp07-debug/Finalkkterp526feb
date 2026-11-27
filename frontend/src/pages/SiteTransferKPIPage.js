@@ -14,6 +14,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -148,7 +149,7 @@ const SiteTransferKPIPage = () => {
       const res = await api.post('/api/export/report', { report_name: activeKPI.name, data: kpiData, format }, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a'); a.href = url;
-      a.download = `${activeKPI.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.download = `${activeKPI.name.replace(/\s+/g, '_')}_${todayIST()}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
       a.click(); window.URL.revokeObjectURL(url);
       toast.success(`Exported as ${format.toUpperCase()}`);
     } catch { toast.error('Export failed'); }

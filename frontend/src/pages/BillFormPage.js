@@ -26,6 +26,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { usePartyIdentity, blocksEntry, PartyIdentityNotice, useCategoryJodo, entryDraft, outsideLines, OutsideLinesAlert } from '../components/masters/ItemIdentity';
 import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } from '../components/masters/EntryOrder';
 import { BillChallanLines, BillSourceChallanLine, ChallanWarningDialog, blankChallanRef, cleanChallanRefs, challanWarning } from '../components/entry/ChallanNumbers';
+import { todayIST } from '../utils/istDate';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', track_inventory: true, description: '', unit: '', quantity: 1, rate: 0, amount: 0, tax_percent: 0, tax_amount: 0, total_amount: 0, wp_stage_id: '' });
 const BUILT_IN_BILL_TYPES = ['supplier_bill', 'subcontractor_bill', 'labour_bill', 'staff_claim', 'office_expense', 'site_transfer_bill'];
@@ -46,7 +47,7 @@ const BillFormPage = () => {
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(existing && !draft);
   const [formData, setFormData] = useState(() => draft || {
-    bill_date: new Date().toISOString().split('T')[0], 
+    bill_date: todayIST(), 
     bill_type: 'supplier_bill',
     site_id: '', 
     party_id: '', 
@@ -115,7 +116,7 @@ const BillFormPage = () => {
       const b = res.data.bill;
       if (!adjustmentOf) setKeptPartyBank(b.party_bank || null);
       setFormData({
-        bill_date: adjustmentOf ? new Date().toISOString().slice(0, 10) : b.bill_date ?? '',
+        bill_date: adjustmentOf ? todayIST() : b.bill_date ?? '',
         adjustment_of_bill_id: adjustmentOf || null,
         source_challan_id: adjustmentOf ? null : b.source_challan_id || null,
         challan_refs: adjustmentOf ? [blankChallanRef()] : b.source_challan_id

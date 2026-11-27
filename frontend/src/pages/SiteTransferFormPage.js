@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -124,7 +125,7 @@ const SiteTransferFormPage = () => {
   const [loadingStock, setLoadingStock] = useState(false);
   const [wpStages, setWpStages] = useState([]);
   const [form, setForm] = useState({
-    transfer_date: new Date().toISOString().slice(0, 10),
+    transfer_date: todayIST(),
     source_site_id: '',
     destination_site_id: '',
     vehicle_no: '',

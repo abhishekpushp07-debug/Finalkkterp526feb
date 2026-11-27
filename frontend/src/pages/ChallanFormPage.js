@@ -29,6 +29,7 @@ import { useEntryCategories, EntryCategoryPicker, useLastRates, LastRateHint } f
 import { priceBill, priceBillLine, pricedFields, rupees, savedChargeGst, savedLine, withPricing } from '../components/ledger/billPricing';
 import { ChargeFields, PricingSummary } from '../components/entry/PricingParts';
 import { financialError } from '../hooks/useFinancialSave';
+import { todayIST } from '../utils/istDate';
 
 const blankLine = () => ({ item_id: '', item_name: '', category_id: '', category_name: '', unit: '', quantity: 0, rate: 0, amount: 0, remarks: '', wp_stage_id: '' });
 
@@ -44,7 +45,7 @@ const ChallanFormPage = () => {
   const [loadingData, setLoadingData] = useState(isEdit && !draft);
   
   const [formData, setFormData] = useState(() => draft || {
-    challan_date: new Date().toISOString().split('T')[0],
+    challan_date: todayIST(),
     site_id: selectedSite?.id || '',
     party_id: '',
     party_name: '',
@@ -107,7 +108,7 @@ const ChallanFormPage = () => {
       const c = res.data.challan;
       setSystemNo(c.challan_no || '');
       setFormData({
-        challan_date: c.challan_date ?? new Date().toISOString().split('T')[0],
+        challan_date: c.challan_date ?? todayIST(),
         site_id: c.site_id ?? '',
         party_id: c.party_id ?? '',
         party_name: c.party_name ?? '',

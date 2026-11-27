@@ -8139,5 +8139,53 @@
   "feature": "bill",
   "action": "view",
   "endpoint": "routers.supplier_invoices.invoice_group"
+ },
+ "GET /api/morning-mail": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.view",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "view",
+  "endpoint": "routers.morning_mail.settings"
+ },
+ "POST /api/morning-mail/recipients": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.morning_mail.add_recipient"
+ },
+ "POST /api/morning-mail/recipients/remove": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.morning_mail.remove_recipient"
+ },
+ "POST /api/morning-mail/test": {
+  "kind": "business",
+  "permission": "admin.owner_alerts.edit",
+  "legacy_permissions": [],
+  "module": "admin",
+  "feature": "owner_alerts",
+  "action": "edit",
+  "endpoint": "routers.morning_mail.test_mail"
+ },
+ "POST /api/morning-mail/confirm": {
+  "kind": "public",
+  "endpoint": "routers.morning_mail.confirm"
+ },
+ "POST /api/morning-mail/stop": {
+  "kind": "public",
+  "endpoint": "routers.morning_mail.stop"
+ },
+ "POST /api/cron/morning-mail": {
+  "kind": "public",
+  "endpoint": "routers.cron_jobs.morning_mail"
  }
 }

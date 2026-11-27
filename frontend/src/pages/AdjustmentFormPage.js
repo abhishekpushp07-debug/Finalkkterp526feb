@@ -11,13 +11,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { SmartItemSelector, SmartUnitSelector, StockUnitSelect, useSiteStock } from '../components/SmartSelectors';
 import { toast } from 'sonner';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 const AdjustmentFormPage = () => {
   const navigate = useNavigate();
   const { sites } = useSite();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    adjustment_date: new Date().toISOString().split('T')[0], site_id: '', adjustment_type: 'increase', remarks: '',
+    adjustment_date: todayIST(), site_id: '', adjustment_type: 'increase', remarks: '',
     items: [{ item_id: '', item_name: '', unit: '', quantity: 0, reason: '' }]
   });
   const positions = useSiteStock(form.site_id);

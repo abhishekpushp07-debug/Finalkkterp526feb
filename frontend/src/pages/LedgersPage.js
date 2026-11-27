@@ -21,6 +21,7 @@ import { LedgerEntries, typeLabel } from '../components/ledger/LedgerEntries';
 import { PrintSheet } from '../components/print/PrintSheet';
 import { exportScreenExcel, money } from '../utils/screenExcel';
 import { ScopedControl } from '../components/access/ScopedControl';
+import { todayIST } from '../utils/istDate';
 
 // ── Theme ─────────────────────────────────────────────────────────────────
 const T = FF_THEME_LEDGERS_V1 ? {
@@ -41,7 +42,7 @@ api.interceptors.request.use(c => {
 });
 
 // ── Date presets ──────────────────────────────────────────────────────────
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const pad = n => String(n).padStart(2, '0');
 const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 

@@ -9,13 +9,14 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
+import { todayIST } from '../utils/istDate';
 
 export default function ConsumptionDetailPage() {
   const { id } = useParams();
   const { hasPermission } = useAuth();
   const [data, setData] = useState(null);
   const [quantities, setQuantities] = useState({});
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayIST());
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);

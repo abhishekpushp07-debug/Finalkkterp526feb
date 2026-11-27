@@ -426,6 +426,8 @@ from routers.labour_register import router as labour_register_router
 app.include_router(labour_register_router)
 from routers.supplier_invoices import router as supplier_invoices_router
 app.include_router(supplier_invoices_router)
+from routers.morning_mail import router as morning_mail_router
+app.include_router(morning_mail_router)
 from routers.documents import router as documents_router
 app.include_router(documents_router)
 from routers.drive import router as drive_router

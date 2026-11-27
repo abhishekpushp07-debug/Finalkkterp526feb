@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -21,7 +22,7 @@ const RoznamchaTransferPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
     from_wallet_id: '', to_wallet_id: '', amount: '',
-    entry_date: new Date().toISOString().slice(0, 10), narration: ''
+    entry_date: todayIST(), narration: ''
   });
 
   useEffect(() => {
@@ -38,7 +39,7 @@ const RoznamchaTransferPage = () => {
         ...form, amount: parseFloat(form.amount),
       });
       toast.success(res.data.message);
-      setForm({ from_wallet_id: '', to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
+      setForm({ from_wallet_id: '', to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
       // Refresh wallet balances
       const r = await api.get('/api/roznamcha/wallets');
       setWallets(r.data.wallets || []);

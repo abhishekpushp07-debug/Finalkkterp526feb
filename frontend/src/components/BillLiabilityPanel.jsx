@@ -10,6 +10,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
+import { todayIST } from '../utils/istDate';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const explainError = error => typeof error.response?.data?.detail === 'string' ? error.response.data.detail : 'Settlement could not be saved';
@@ -32,7 +33,7 @@ export const BillLiabilityPanel = ({ bill, onUpdated }) => {
   useEffect(() => { load(); }, [load, bill.checked_status, bill.updated_at]);
   const open = async (kind, event) => {
     setError(''); setAction({ kind, event });
-    setForm({ effective_date: [new Date().toISOString().slice(0, 10), bill.bill_date, event?.effective_date || ''].sort().at(-1),
+    setForm({ effective_date: [todayIST(), bill.bill_date, event?.effective_date || ''].sort().at(-1),
       amount: event?.amount || (kind === 'remit' ? data?.position.withholding_due : data?.position.retention_held),
       reason: '', reference: '', bank_account_id: '' });
     if (kind === 'remit') {

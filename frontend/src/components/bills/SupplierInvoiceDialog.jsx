@@ -6,11 +6,9 @@ import { Button } from '../ui/button';
 import { formatCurrency, invoiceGroupAPI } from '../../services/api';
 import { InvoiceChallanPicker } from './InvoiceChallanPicker';
 import { InvoiceGroupDone } from './InvoiceGroupDone';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-};
+const today = todayIST;
 const field = 'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none transition-colors focus:border-sky-500';
 const errText = (e, fallback) => (typeof e?.response?.data?.detail === 'string' && e.response.data.detail) || fallback;
 const Pick = ({ label, children }) => <label className="space-y-1 text-xs font-bold uppercase tracking-wide text-slate-500"><span>{label}</span>{children}</label>;

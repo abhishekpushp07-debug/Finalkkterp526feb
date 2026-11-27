@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -25,7 +26,7 @@ const P2DealFormPage = () => {
   const [saving, setSaving] = useState(false);
   const save = useFinancialSave();
   const [form, setForm] = useState({
-    deal_date: new Date().toISOString().slice(0, 10),
+    deal_date: todayIST(),
     counterparty_party_id: '',
     bill_amount: '',
     commission_type: 'PERCENT',

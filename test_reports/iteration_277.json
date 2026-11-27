@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only run on the static build (PREVIEW). All 4 requested flows pass. F1 Govt Receipt: net 980 shown for gross 1000 and TDS 20. Saving with no bank gives the toast 'Select the bank account in which this money came'. Saving with no reference gives 'Enter the cheque / transfer reference no.'. Bank WK Bank + ref TEST277-66988 + WK Site A saves REC00001/2026-27 (id 10f89870-617c-4b85-a1d6-8c50f4dc065a). It shows in /receipts as ₹980 and its detail page shows gross ₹1,000, TDS ₹20, net ₹980. I changed net to 999 inside the request in flight: the server refused it with 422 and the toast read 'Net must exactly equal gross minus all deductions', with the 'Value error,' prefix removed and no raw axios text. F2 CA Master Book: the PDF download gave a 129,817-byte .pdf and the Excel download a 31,688-byte .xlsx. Tally: the download gave a 6,643-byte zip. I renamed 'WK Labour' to 'WK Labour TEST277': the save bar showed and the download was disabled while unsaved. I saved, reloaded and the name had stuck. I renamed it back to 'WK Labour', saved, and checked it again after reload. Share: 'TEST277 link' made, and the link and code 292242 were shown. Switching it off worked. Renewing from the row (confirm dialog) gave a new code each time: 026816, then 949177. CA sign-in 'TEST277 CA' 9111102778 made; Change period saved (01 Oct 2026); switched off. Invalid GSTIN 'ABC' gave a readable toast; the server refused it and the GSTIN is still 09ABCDE1234F1Z5 after reload. At 390x844 all 4 tabs are reachable on /audit-book and scrollWidth equals clientWidth on every view. F3 CA guest (fresh context, no token): a wrong code gives 'Wrong access code. 4 tries left.', and the old code before the renew gives '3 tries left.'. The right code opens ca-desk. All 10 reports load with no error and no undefined/NaN/null text. The Entries view loads rows for bills (30), challans (1) and supplier (20), and every section request uses part=in. Direct calls: part=out with a session gives 400 'A CA sees only the entries that are In Audit', part=in gives 200, and no session gives 401. When switched off, the link shows 'This link is switched off or has expired.'. F4 ST7301 Bills: the 'Kai challan, ek invoice' button opens si-modal and the only supplier listed is 'S1 Supplier · 1 challan'. On a device set to Asia/Kolkata with the clock at 2026-11-27 20:00Z (01:30 IST on 28 Nov), si-date and its max are both 2026-11-28, so the fix is correct. Closed with Escape; nothing billed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ReceiptFormPage", "issue": "The same UTC-date bug that was fixed in SupplierInvoiceDialog is still here. The default receipt_date is new Date().toISOString().split('T')[0], a UTC date. Proven on an Asia/Kolkata device at 01:30 IST on 28 Nov: the form defaults to 2026-11-27. Between 00:00 and 05:30 IST a receipt gets yesterday's date unless the user changes it.", "selector": "[data-testid='receipt-date']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Receipt detail /receipts/:id", "issues": ["The subtitle reads 'WK Site A · 2026-11-27 · · unchecked': an empty field (RA bill no) leaves a double separator."]},
+      {"screen": "Receipts list /receipts", "issues": ["The row title reads 'REC00001/2026-27 ·' with a trailing separator when the RA bill no is empty."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "ReceiptFormPage: build the default receipt_date from the local (IST) date, the same way as today() in SupplierInvoiceDialog, not from toISOString().",
+    "Receipt detail subtitle and list row: leave out empty parts (RA bill no) so they do not show '· ·' or a trailing '·'."
+  ],
+  "critical_code_review_comments": [
+    "SupplierInvoiceDialog today() uses the device's local date. It is correct for Indian devices, but it is not a hard IST rule: a device set to UTC shows the UTC date. Use Intl with timeZone 'Asia/Kolkata' if the rule must be strict.",
+    "Renewing a switched-off CA link switches it back ON (the row shows Working after renew). This seems to be by design, because the toast and the confirm text both say a new link is made. Owners should know that renew re-opens access.",
+    "'TEST_ca_book link' from an earlier run is still Working in WA2606. I did not touch it."
+  ],
+  "updated_files": ["/app/test_reports/iteration_277.json"],
+  "success_rate": {"backend": "not run (frontend-only request); direct CA part=out/in/no-session checks passed", "frontend": "100% of requested flows (1 medium date bug found in ReceiptFormPage)"},
+  "seed_data_creation": "WA2606, made through the normal UI: Govt receipt REC00001/2026-27 (id 10f89870-617c-4b85-a1d6-8c50f4dc065a, ref TEST277-66988, remarks 'TEST277 receipt by testing agent', unchecked; not deleted, because the rule is no hard delete). This receipt now shows in the Audit totals (Govt gross ₹1,000 / net ₹980). CA link 'TEST277 link' (id b64cf2bb-31fb-48a1-adec-c319bd72a325) is left SWITCHED OFF. CA sign-in 'TEST277 CA' 9111102778 (id 3186eb50-a699-4f95-9337-a6effa30609c) is left SWITCHED OFF. The Tally ledger 'WK Labour' was renamed and then put back. GSTIN was not changed. ST7301: nothing saved.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Get tokens with POST /api/auth/login {company_code, phone, pin:4643}, put the token in localStorage 'token', then use absolute URLs. Audit tabs: /audit-book?view=book|tally|share. In the CA fresh box the link is an <input>, so read it with input_value. The CA guest gate uses ca-portal-code and ca-portal-open. Entries sections open with audit-section-toggle-<key>. The playwright browser defaults to UTC; for IST checks use new_context(timezone_id='Asia/Kolkata') with clock.set_fixed_time."
+}

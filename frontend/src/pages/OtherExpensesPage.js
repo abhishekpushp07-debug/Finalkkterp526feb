@@ -9,16 +9,17 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const PRESETS = [
-  { label: 'Past 1 Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
-  { label: 'Past 2 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-2}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
-  { label: 'Past 3 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-3}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
-  { label: 'This FY', fn: () => { const n = new Date(); const fy = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear()-1; return { from: `${fy}-04-01`, to: n.toISOString().slice(0,10) }; }},
+  { label: 'Past 1 Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: todayIST() }; }},
+  { label: 'Past 2 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-2}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: todayIST() }; }},
+  { label: 'Past 3 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-3}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: todayIST() }; }},
+  { label: 'This FY', fn: () => { const n = new Date(); const fy = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear()-1; return { from: `${fy}-04-01`, to: todayIST() }; }},
 ];
 
 const EXPENSE_TYPES = [

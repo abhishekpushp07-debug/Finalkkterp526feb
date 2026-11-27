@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { SmartItemSelector, StockUnitSelect, useSiteStock } from '../components/SmartSelectors';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 const TransferFormPage = () => {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ const TransferFormPage = () => {
   const targets = useTransferTargets();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
-    transfer_date: new Date().toISOString().split('T')[0], 
+    transfer_date: todayIST(), 
     from_site_id: '', 
     to_site_id: '', 
     remarks: '',

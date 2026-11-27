@@ -7,12 +7,13 @@ import { Textarea } from '../ui/textarea';
 import { ReportModal, ReportModalBtn } from '../ReportModal.jsx';
 import { PALETTE } from '../Theme.jsx';
 import { formatCurrency, formatDate } from '../../services/api';
+import { todayIST } from '../../utils/istDate';
 
 const PATHS = { daily: id => `/api/daily-kharch/${id}/reverse`, wallet: id => `/api/roznamcha/expenses/${id}/reverse` };
 
 // Galti = Reverse + nayi entry: the whole amount goes back to the same wallet; the old entry stays in history.
 export const ReverseKharchDialog = ({ kind, entry, onClose, onDone }) => {
-  const [form, setForm] = useState({ date: new Date().toISOString().slice(0, 10), reason: '' });
+  const [form, setForm] = useState({ date: todayIST(), reason: '' });
   const [busy, setBusy] = useState(false);
   if (!entry) return null;
   const submit = async () => {

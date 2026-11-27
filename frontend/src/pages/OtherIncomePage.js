@@ -16,6 +16,7 @@ import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { ReportModal } from '../components/ReportModal.jsx';
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -30,7 +31,7 @@ const OtherIncomePage = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const photos = useFormPhotos();
-  const [form, setForm] = useState({ site_id: '', income_source: 'Service Income', received_from: '', income_date: new Date().toISOString().slice(0, 10), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' });
+  const [form, setForm] = useState({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' });
   const [saving, setSaving] = useState(false);
   const [siteFilter, setSiteFilter] = useState([]);
   const [sourceFilter, setSourceFilter] = useState('');
@@ -84,7 +85,7 @@ const OtherIncomePage = () => {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => setView('reports')} data-testid="income-reports-btn"><BarChart3 className="w-4 h-4 mr-1" />Reports</Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setForm({ site_id: '', income_source: 'Service Income', received_from: '', income_date: new Date().toISOString().slice(0, 10), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' }); setShowForm(true); }} data-testid="add-income-btn"><Plus className="w-4 h-4 mr-1" />Add Income</Button>
+          <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setForm({ site_id: '', income_source: 'Service Income', received_from: '', income_date: todayIST(), payment_mode: 'cash', cash_amount: 0, bank_amount: 0, reference_no: '', remarks: '' }); setShowForm(true); }} data-testid="add-income-btn"><Plus className="w-4 h-4 mr-1" />Add Income</Button>
         </div>
       </div>
 

@@ -15,6 +15,7 @@ import { SavedFilters } from '../components/SavedFilters';
 import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
+import { todayIST } from '../utils/istDate';
 
 const PAYMENT_TYPES = [
   { value: 'supplier_payment',      label: 'Supplier' },
@@ -26,7 +27,7 @@ const PAYMENT_TYPES = [
   { value: 'loan_repayment',        label: 'Loan Repayment' },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fyStart = () => {
   const n = new Date();
   const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1;
@@ -108,7 +109,7 @@ const PaymentsPage = () => {
     payments.forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `payments_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `payments_${todayIST()}.csv`; a.click();
     toast.success('CSV exported');
   };
 

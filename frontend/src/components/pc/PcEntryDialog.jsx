@@ -9,8 +9,9 @@ import { formatCurrency, formatDate } from '../../services/api';
 import { MAKER_NOTE } from '../../services/makerChecker';
 import { EntryDocuments } from '../documents/EntryDocuments';
 import { cashText, errText, KindChip, PC, pcApi, StatusChip } from './pcKit';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const Field = ({ label, children, wide }) => (
   <div className={`rounded-lg bg-slate-50 px-3 py-2 ${wide ? 'sm:col-span-2' : ''}`}>
     <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{label}</p>

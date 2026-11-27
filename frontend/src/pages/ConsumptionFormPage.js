@@ -15,6 +15,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { VehicleFuelFields } from '../components/VehicleFuelFields';
 import { ServerSelect } from '../components/ServerSelect';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { todayIST } from '../utils/istDate';
 
 const ConsumptionFormPage = () => {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const ConsumptionFormPage = () => {
   const [stages, setStages] = useState([]);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
-    consumption_date: new Date().toISOString().split('T')[0], 
+    consumption_date: todayIST(), 
     site_id: '', 
     issued_to: '', 
     work_description: '', 

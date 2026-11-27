@@ -88,23 +88,37 @@ async def lender_statements(request: Request, authorization: str | None = Header
         await asyncio.sleep(3600)
         await run_book(run)
     await start(book_later, f"{run_id}:book" if run_id else "monthly-book", "monthly-book")
+    # The employee report had its own 12:20 AM cron; that slot went to the 7 AM morning email (max 5 crons),
+    # so this 2:30 AM call makes it too. Same "yesterday", same claim name, so the CEO alert still sees it.
+    await start(employee_job, f"{run_id}:employee" if run_id else "employee-daily", "EMPLOYEE_DAILY")
     return {"accepted": True}
+
+
+async def employee_job(run):
+    from routers.employee_tracking import run_daily_reports
+    await run_daily_reports(run)
+    from datetime import datetime, timedelta
+    from backup_service import IST
+    from owner_mail import backup_check
+    # Yesterday's nightly backup never came (cron missed, server down): the owner is told as well.
+    await backup_check((datetime.now(IST).date() - timedelta(days=1)).isoformat(), late=True)
 
 
 @router.post("/employee-daily-report", status_code=202)
 async def employee_daily_report(request: Request, authorization: str | None = Header(None), x_webhook_id: str | None = Header(None)):
     # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
     run_id = await accept(request, authorization, x_webhook_id)
-    from routers.employee_tracking import run_daily_reports
+    await start(employee_job, run_id or "employee-daily", "EMPLOYEE_DAILY")
+    return {"accepted": True}
 
-    async def job(run):
-        await run_daily_reports(run)
-        from datetime import datetime, timedelta
-        from backup_service import IST
-        from owner_mail import backup_check
-        # Yesterday's nightly backup never came (cron missed, server down): the owner is told as well.
-        await backup_check((datetime.now(IST).date() - timedelta(days=1)).isoformat(), late=True)
-    await start(job, run_id or "employee-daily", "EMPLOYEE_DAILY")
+
+@router.post("/morning-mail", status_code=202)
+async def morning_mail(request: Request, authorization: str | None = Header(None), x_webhook_id: str | None = Header(None)):
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    run_id = await accept(request, authorization, x_webhook_id)
+    from morning_mail import run_morning
+    # Daily 7 AM IST Control Desk numbers to confirmed owner addresses. Kept out of CRON_JOBS (not a night job).
+    await start(run_morning, run_id or "morning-mail", "morning-mail")
     return {"accepted": True}
 
 

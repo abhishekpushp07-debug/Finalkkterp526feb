@@ -12,9 +12,10 @@ import { AdvanceDialogs } from '../components/AdvanceDialogs';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { toast } from 'sonner';
+import { todayIST } from '../utils/istDate';
 
 const API = process.env.REACT_APP_BACKEND_URL;
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const errorMessage = e => typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Could not complete this request';
 
 export default function StaffAdvancesPage() {

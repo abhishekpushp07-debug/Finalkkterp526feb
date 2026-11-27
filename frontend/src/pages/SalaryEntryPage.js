@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -30,17 +31,16 @@ const SalaryEntryPage = () => {
   const [totalEntries, setTotalEntries] = useState(0);
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState({
-    salary_month: new Date().toISOString().slice(0, 7),
+    salary_month: todayIST().slice(0, 7),
     site_id: '',
     staff_party_id: '',
   });
 
-  const now = new Date();
   const [form, setForm] = useState({
     staff_party_id: '',
     amount: '',
-    salary_month: now.toISOString().slice(0, 7),
-    payment_date: now.toISOString().slice(0, 10),
+    salary_month: todayIST().slice(0, 7),
+    payment_date: todayIST(),
     payment_mode: 'bank',
     bank_account_id: '',
     remarks: '',
@@ -101,8 +101,8 @@ const SalaryEntryPage = () => {
       toast.success(`Salary recorded - ${res.data?.payment_no || ''} (Site: ${res.data?.site_resolution || 'auto'})`);
       setShowForm(false);
       setForm({
-        staff_party_id: '', amount: '', salary_month: now.toISOString().slice(0, 7),
-        payment_date: now.toISOString().slice(0, 10), payment_mode: 'bank',
+        staff_party_id: '', amount: '', salary_month: todayIST().slice(0, 7),
+        payment_date: todayIST(), payment_mode: 'bank',
         bank_account_id: '', remarks: '', override_site_id: '',
       });
       setSiteResolution(null);

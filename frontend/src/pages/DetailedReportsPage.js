@@ -26,6 +26,7 @@ import { SourcePositionReport, SourceRecordLink } from '../components/reports/So
 import { SectionReportView } from '../components/reports/SectionReportView';
 import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
+import { todayIST } from '../utils/istDate';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -36,7 +37,7 @@ api.interceptors.request.use(c => {
 });
 
 /* ─────────── Date presets (Indian FY) ─────────── */
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fmtD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const DATE_PRESETS = [
   { key:'this_fy',  label:'This FY',     get:() => { const n=new Date(),s=new Date(n.getMonth()>=3?n.getFullYear():n.getFullYear()-1,3,1); return {from:fmtD(s),to:today()}; }},

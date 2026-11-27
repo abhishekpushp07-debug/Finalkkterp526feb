@@ -1,3 +1,4 @@
+import { CheckFromReport } from './CheckFromReport';
 // Batch15 views: checking (Q05 L08 O50 O55), approvals & exceptions (O51 O56), audit & users (O52 O53), control desk (O58 O60),
 // party & data controls (V43 V44 V45 V47 O54 O57). Linked rows open the original entry in a new tab.
 const money = (key, label, extra = {}) => ({ key, label, money: true, total: 'sum', ...extra });
@@ -8,6 +9,8 @@ const chip = (key, label) => ({ key, label, status: true });
 // Day counts are never added up; `over` paints the cell red above that many days.
 const days = (key, label, over) => count(key, label, null, over == null ? {} : { over });
 const loose = { total: null };
+// Approval Workflow: bill / challan / payment / expense / govt receipt rows waiting for the checker get a Check button.
+const checkAction = (row, data, testId, onRefresh) => <CheckFromReport row={row} testId={testId} onDone={onRefresh} />;
 // Hero (first) tile is never alert-toned; phones show 50 cards at a time.
 const base = (tables, titles, tableColumns, tiles, extra = {}) => ({ hero: true, sticky: true, mobilePage: 50, tables, titles, tableColumns, tiles, ...extra });
 const severity = (label, words) => ({ key: 'severity', label, status: true, get: r => words[r.severity] || r.severity });
@@ -67,7 +70,8 @@ export const CONTROL_VIEWS = {
     [['waiting_count', 'Waiting for a decision', 'count'], ['oldest_days', 'Oldest wait (days)', 'count'], ['over_7_count', 'Waiting 7+ days', 'count', 'warn'],
       ['checking_count', 'To check', 'count', 'warn'], ['flagged_count', 'Senior review', 'count', 'warn'], ['rejected_count', 'Back for correction', 'count', 'bad'],
       ['billing_count', 'Challans to bill', 'count'], ['to_bill_amount', 'Value to bill'], ['transfer_count', 'Transfers mid-way', 'count'], ['stock_count_count', 'Stock counts', 'count'],
-      ['opening_count', 'Openings to verify', 'count'], ['new_user_count', 'New users waiting', 'count', 'warn']], { tableLinks: ['waiting'] }),
+      ['opening_count', 'Openings to verify', 'count'], ['new_user_count', 'New users waiting', 'count', 'warn']],
+    { tableLinks: ['waiting'], actions: { waiting: checkAction }, actionLabels: { waiting: 'Check' } }),
   'Exception Report': base(['by_rule', 'exceptions', 'by_kind', 'by_site'],
     { by_rule: 'By rule (an entry can hit two rules)', exceptions: 'Every exception — tap a row to open the entry', by_kind: 'By entry type', by_site: 'By site' },
     { by_rule: ruleCols, by_kind: groupCols('kind', 'Type'), by_site: groupCols('site', 'Site'),

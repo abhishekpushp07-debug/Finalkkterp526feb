@@ -22,6 +22,7 @@ import { TransferPairs } from '../components/reports/TransferPairs';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 import { canPermission } from '../services/pagePolicies';
 import { downloadFile, errorMessage } from '../services/fileDownload';
+import { todayIST } from '../utils/istDate';
 
 // CS5-S4 P0: Lazy-load debug panels (not bundled unless ?debugSpec=1 or ?debugCoverage=1)
 const _isDebug = typeof window !== 'undefined' && (() => { const p = new URLSearchParams(window.location.search); return p.get('debugSpec') === '1' || p.get('debugCoverage') === '1'; })();
@@ -1779,7 +1780,7 @@ const CompanyReportPage = () => {
   const companyName = company?.name || 'Company';
 
   // ── Advanced Filters ─────────────────────────────────────────────────────
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => todayIST();
   const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
   const [filterSites, setFilterSites] = useState([]);  // [] = all sites
   const [filterFrom,  setFilterFrom]  = useState('');

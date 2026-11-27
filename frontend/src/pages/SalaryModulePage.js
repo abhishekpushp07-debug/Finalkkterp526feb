@@ -24,6 +24,7 @@ import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { StaffLedgerView } from '../components/salary/StaffLedgerView';
 import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
+import { todayIST } from '../utils/istDate';
 
 // Salary amounts carry paise; never round them for display.
 const formatCurrency = value => formatLedgerMoney(value ?? 0);
@@ -57,9 +58,9 @@ const SalaryHomePage = () => {
   useEffect(() => { loadKpis(); }, [loadKpis]);
 
   const presets = [
-    { label: 'This Month', fn: () => { const n=new Date(); setDateFrom(`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`); setDateTo(n.toISOString().slice(0,10)); }},
-    { label: '1 Year', fn: () => { const n=new Date(); setDateFrom(`${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`); setDateTo(n.toISOString().slice(0,10)); }},
-    { label: 'This FY', fn: () => { const n=new Date(); const fy=n.getMonth()>=3?n.getFullYear():n.getFullYear()-1; setDateFrom(`${fy}-04-01`); setDateTo(n.toISOString().slice(0,10)); }},
+    { label: 'This Month', fn: () => { const n=new Date(); setDateFrom(`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`); setDateTo(todayIST()); }},
+    { label: '1 Year', fn: () => { const n=new Date(); setDateFrom(`${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`); setDateTo(todayIST()); }},
+    { label: 'This FY', fn: () => { const n=new Date(); const fy=n.getMonth()>=3?n.getFullYear():n.getFullYear()-1; setDateFrom(`${fy}-04-01`); setDateTo(todayIST()); }},
   ];
 
   const modules = [
@@ -135,7 +136,7 @@ const StaffMasterPage = () => {
   }, []);
   useEffect(() => { loadStaff(); }, [loadStaff]);
 
-  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: new Date().toISOString().slice(0, 10) }], pf_enabled: false, esi_enabled: false }); setShowForm(true); };
+  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], pf_enabled: false, esi_enabled: false }); setShowForm(true); };
   const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], pf_enabled: s.pf_enabled || false, esi_enabled: s.esi_enabled || false }); setShowForm(true); };
 
   const handleSave = async () => {
@@ -270,7 +271,7 @@ const StaffMasterPage = () => {
 // ═══ PAYROLL RUN ═══
 const PayrollRunPage = () => {
   const navigate = useNavigate();
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(todayIST().slice(0, 7));
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
 
@@ -336,7 +337,7 @@ const SalarySlipsPage = () => {
   const [loading, setLoading] = useState(true);
   const [month, setMonth] = useState('');
   const [payDialog, setPayDialog] = useState({ open: false, slip: null });
-  const [payForm, setPayForm] = useState({ amount: 0, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', bank_account_id: '', remarks: '' });
+  const [payForm, setPayForm] = useState({ amount: 0, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', remarks: '' });
   const [paying, setPaying] = useState(false);
   const photos = useFormPhotos();
 
@@ -349,7 +350,7 @@ const SalarySlipsPage = () => {
   }, [month, sourceId]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
 
-  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: new Date().toISOString().slice(0, 10), payment_mode: 'bank', bank_account_id: '', remarks: '' }); };
+  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', remarks: '' }); };
 
   const handlePay = async () => {
     if (!payForm.amount || payForm.amount <= 0) { toast.error('Enter amount'); return; }
@@ -495,13 +496,13 @@ const StaffLedgerPage = () => {
 
 // ═══ SALARY REPORTS ═══
 const TIME_PRESETS = [
-  { label: 'This Month', fn: () => { const n = new Date(); return { from: `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`, to: n.toISOString().slice(0,10) }; }},
-  { label: 'This Quarter', fn: () => { const n = new Date(); const qm = Math.floor(n.getMonth()/3)*3; return { from: `${n.getFullYear()}-${String(qm+1).padStart(2,'0')}-01`, to: n.toISOString().slice(0,10) }; }},
-  { label: 'This Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()}-01-01`, to: n.toISOString().slice(0,10) }; }},
-  { label: '1 Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
-  { label: '2 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-2}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
-  { label: '3 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-3}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: n.toISOString().slice(0,10) }; }},
-  { label: 'This FY', fn: () => { const n = new Date(); const fy = n.getMonth()>=3?n.getFullYear():n.getFullYear()-1; return { from: `${fy}-04-01`, to: n.toISOString().slice(0,10) }; }},
+  { label: 'This Month', fn: () => { const n = new Date(); return { from: `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`, to: todayIST() }; }},
+  { label: 'This Quarter', fn: () => { const n = new Date(); const qm = Math.floor(n.getMonth()/3)*3; return { from: `${n.getFullYear()}-${String(qm+1).padStart(2,'0')}-01`, to: todayIST() }; }},
+  { label: 'This Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()}-01-01`, to: todayIST() }; }},
+  { label: '1 Year', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-1}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: todayIST() }; }},
+  { label: '2 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-2}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: todayIST() }; }},
+  { label: '3 Years', fn: () => { const n = new Date(); return { from: `${n.getFullYear()-3}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`, to: todayIST() }; }},
+  { label: 'This FY', fn: () => { const n = new Date(); const fy = n.getMonth()>=3?n.getFullYear():n.getFullYear()-1; return { from: `${fy}-04-01`, to: todayIST() }; }},
 ];
 
 const SalaryReportsPage = () => {
@@ -724,7 +725,7 @@ const SalaryPaymentsPage = () => {
     slip_id: '',
     amount: '',
     payment_mode: 'bank',
-    payment_date: new Date().toISOString().slice(0, 10),
+    payment_date: todayIST(),
     reference: '',
     bank_account_id: '',
   });
@@ -768,7 +769,7 @@ const SalaryPaymentsPage = () => {
       toast.success('Payment recorded successfully');
       await photos.saveTo('salary_payments', r.data?.payment?.id);
       setShowForm(false);
-      setFormData({ staff_id: '', slip_id: '', amount: '', payment_mode: 'bank', payment_date: new Date().toISOString().slice(0, 10), reference: '', bank_account_id: '' });
+      setFormData({ staff_id: '', slip_id: '', amount: '', payment_mode: 'bank', payment_date: todayIST(), reference: '', bank_account_id: '' });
       loadPayments();
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Failed to record payment');

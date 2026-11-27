@@ -4,8 +4,9 @@ import { toast } from 'sonner';
 import { Button } from '../ui/button';
 import { formatCurrency } from '../../services/api';
 import { attendanceText, errText, fieldClass, lrApi, StateChips, workText } from './lrKit';
+import { todayIST } from '../../utils/istDate';
 
-const thisMonth = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 7);
+const thisMonth = () => todayIST().slice(0, 7);
 
 // Har din ki ek line; jis din entry nahi hui wahan 0 × 0, us din par tap karke baad me bhar sakte hain.
 export const LabourMonthTable = ({ sites, contractors, canCreate, onFill, onOpen, version }) => {

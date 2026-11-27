@@ -20,6 +20,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -33,7 +34,7 @@ const P2DealDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [showReceipt, setShowReceipt] = useState(false);
   const [receiptForm, setReceiptForm] = useState({
-    receipt_date: new Date().toISOString().slice(0, 10),
+    receipt_date: todayIST(),
     amount_received: '', mode: 'bank', bank_account_id: '', cash_wallet_id: '', reference_no: '', remarks: ''
   });
   const [banks, setBanks] = useState([]);
@@ -78,14 +79,14 @@ const P2DealDetailPage = () => {
       toast.success('Receipt recorded');
       await receiptPhotos.saveTo('p2_receipts', saved?.data?.receipt?.id);
       setShowReceipt(false);
-      setReceiptForm({ receipt_date: new Date().toISOString().slice(0, 10), amount_received: '', mode: 'bank', bank_account_id: '', cash_wallet_id: '', reference_no: '', remarks: '' });
+      setReceiptForm({ receipt_date: todayIST(), amount_received: '', mode: 'bank', bank_account_id: '', cash_wallet_id: '', reference_no: '', remarks: '' });
       load();
     } catch (err) { toast.error(financialError(err, 'Failed to add receipt')); }
     finally { setSaving(false); }
   };
 
   const cancelDeal = async () => {
-    const effectiveDate = [new Date().toISOString().slice(0, 10), deal.deal_date].sort().at(-1);
+    const effectiveDate = [todayIST(), deal.deal_date].sort().at(-1);
     if (!window.confirm(`Cancel this uncollected deal on ${effectiveDate}? Original posting stays in history with a linked contra; no collected cash is erased.`)) return;
     try {
       await save(`/api/p2/deals/${dealId}/cancel`, { action: 'cancel_recorded_posting', date: effectiveDate, reason: 'Operator confirmed cancellation of uncollected deal' });

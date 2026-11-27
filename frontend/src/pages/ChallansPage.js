@@ -16,6 +16,7 @@ import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
+import { todayIST } from '../utils/istDate';
 
 const CHALLAN_STATUSES = [
   { value: 'pending',      label: 'Pending' },
@@ -26,7 +27,7 @@ const CHALLAN_STATUSES = [
   { value: 'rejected',     label: 'Rejected' },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
 const monthStart = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; };
 const DATE_PRESETS = [
@@ -116,7 +117,7 @@ const ChallansPage = () => {
     challans.forEach(c => rows.push([c.company_challan_no, c.challan_no, c.vehicle_no, c.challan_date, c.status, c.site_name, c.party_name, c.grand_total ?? c.total_amount ?? 0, c.checked_status]));
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `challans_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `challans_${todayIST()}.csv`; a.click();
     toast.success('Current page exported');
   };
 

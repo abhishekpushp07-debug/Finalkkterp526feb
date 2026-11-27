@@ -18,6 +18,7 @@ import PageSkeleton from '../components/PageSkeleton';
 import { DirectBillSwitch } from '../components/bills/DirectBillSwitch';
 import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
 import { useDirectBill } from '../hooks/useDirectBill';
+import { todayIST } from '../utils/istDate';
 
 const BILL_TYPES = [
   { value: 'supplier_bill',      label: 'Supplier' },
@@ -28,7 +29,7 @@ const BILL_TYPES = [
   { value: 'site_transfer_bill', label: 'Site Transfer' },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fyStart = () => {
   const n = new Date();
   const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1;
@@ -130,7 +131,7 @@ const BillsPage = () => {
     bills.forEach(b => rows.push([b.bill_no, b.company_challan_nos, b.system_challan_nos, b.vehicle_nos, b.bill_date, b.bill_type, b.site_name, b.party_name, b.grand_total ?? b.total_amount ?? 0, b.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bills_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `bills_${todayIST()}.csv`; a.click();
     toast.success('CSV exported');
   };
 

@@ -13,6 +13,7 @@ import {
 import { toast } from 'sonner';
 import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { todayIST } from '../utils/istDate';
 
 const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction'];
 
@@ -23,7 +24,7 @@ const ReceiptFormPage = () => {
   const [loading, setLoading] = useState(false);
   const [banks, setBanks] = useState(null);
   const [formData, setFormData] = useState({
-    receipt_date: new Date().toISOString().split('T')[0],
+    receipt_date: todayIST(),
     site_id: '', ra_bill_no: '', gross_amount: '',
     tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '',
     net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''

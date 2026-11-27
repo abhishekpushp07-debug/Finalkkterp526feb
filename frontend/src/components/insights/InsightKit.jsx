@@ -3,6 +3,7 @@ import axios from '../../services/managedAxios';
 import { useAuth } from '../../context/AuthContext';
 import { useSite } from '../../context/SiteContext';
 import { STATUS } from '../reports/reportFormat';
+import { daysAgoIST, todayIST } from '../../utils/istDate';
 
 // Only sites this user may read, so a site-scoped user is never offered a site that would be refused.
 export const useScopedSites = () => {
@@ -14,8 +15,8 @@ export const useScopedSites = () => {
 export const insightApi = axios.create({ baseURL: process.env.REACT_APP_BACKEND_URL });
 insightApi.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
-export const today = () => new Date().toISOString().slice(0, 10);
-export const daysAgo = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+export const today = () => todayIST();
+export const daysAgo = daysAgoIST;
 export const fyStart = () => { const d = new Date(); const y = d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; return `${y}-04-01`; };
 
 export const InsightStyles = () => <style>{`

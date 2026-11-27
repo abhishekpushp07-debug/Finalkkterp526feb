@@ -15,6 +15,7 @@ import { ReportModal } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -36,7 +37,7 @@ const StockCountPage = () => {
 
   // Create form state
   const [formSiteId, setFormSiteId] = useState('');
-  const [formDate, setFormDate] = useState(new Date().toISOString().slice(0, 10));
+  const [formDate, setFormDate] = useState(todayIST());
   const [formRemarks, setFormRemarks] = useState('');
   const [siteItems, setSiteItems] = useState([]);
   const [countItems, setCountItems] = useState([]);

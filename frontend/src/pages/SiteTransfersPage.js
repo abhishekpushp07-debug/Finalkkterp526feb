@@ -10,6 +10,7 @@ import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
+import { todayIST } from '../utils/istDate';
 
 const statusConfig = {
   requested: { label: 'Requested', bg: 'bg-amber-100 text-amber-700', icon: Clock },
@@ -21,7 +22,7 @@ const statusConfig = {
 
 const STATUS_OPTS = Object.entries(statusConfig).map(([k, v]) => ({ value: k, label: v.label }));
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fyStart = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return `${y}-04-01`; };
 const monthStart = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`; };
 const DATE_PRESETS = [

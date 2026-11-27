@@ -7,8 +7,9 @@ import { SumTile } from '../budget/budgetKit';
 import { exportScreenExcel } from '../../utils/screenExcel';
 import { errText, fieldClass, lrApi } from './lrKit';
 import { ContractorReportTable, reportSheet } from './ContractorReportTable';
+import { todayIST } from '../../utils/istDate';
 
-const thisMonth = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 7);
+const thisMonth = () => todayIST().slice(0, 7);
 const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 // Contractor Haazri Report: one month, one row per contractor and site.

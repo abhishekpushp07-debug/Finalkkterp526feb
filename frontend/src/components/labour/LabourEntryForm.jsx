@@ -7,8 +7,9 @@ import { ReportModal } from '../ReportModal.jsx';
 import { PALETTE } from '../Theme.jsx';
 import { formatCurrency } from '../../services/api';
 import { DAY_LABEL, errText, fieldClass, lrApi } from './lrKit';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+const today = todayIST;
 const amountOf = (line, kind) => (kind === 'attendance' ? (+line.count || 0) * (+line.rate || 0) * (line.day_type === 'half' ? 0.5 : 1) : (+line.quantity || 0) * (+line.rate || 0));
 const blank = preset => ({ entry_date: preset?.entry_date || today(), site_id: preset?.site_id || '', party_id: preset?.party_id || '', attendance: [], work: [],
   charge_on: '', workers: '', remarks: '', reason: '' });

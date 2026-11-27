@@ -9,8 +9,9 @@ import PreSubmitAttachments, { uploadQueuedFiles } from '../PreSubmitAttachments
 import { SmartPartySelector } from '../SmartSelectors';
 import { entryDraft } from '../masters/ItemIdentity';
 import { KharchCategoryPicker, orderCategories, useWalletKharchCategories } from './KharchCategoryPicker';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const blank = () => ({ spend_type: 'individual', amount: '', entry_date: today(), site_id: '', party_id: '', party_name: '', paid_to_name: '',
   kharch_category_id: '', remarks: '', bill_ref: '', challan_ref: '' });
 const label = 'text-xs text-slate-500 block mb-1';

@@ -18,6 +18,7 @@ import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { useAuth } from '../context/AuthContext';
 import { ReverseKharchDialog, ReverseButton } from '../components/wallet/ReverseKharchDialog';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -53,7 +54,7 @@ const RoznamchaLedgerPage = () => {
   const [showTransfer, setShowTransfer] = useState(false);
   // Back from "Category jodo" in Parties Master: the half-filled expense opens again.
   const [showExpense, setShowExpense] = useState(() => Boolean(entryDraft(walletExpenseDraftKey(walletId))));
-  const [transferForm, setTransferForm] = useState({ to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
+  const [transferForm, setTransferForm] = useState({ to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -100,7 +101,7 @@ const RoznamchaLedgerPage = () => {
       });
       toast.success(res.data.message);
       setShowTransfer(false);
-      setTransferForm({ to_wallet_id: '', amount: '', entry_date: new Date().toISOString().slice(0, 10), narration: '' });
+      setTransferForm({ to_wallet_id: '', amount: '', entry_date: todayIST(), narration: '' });
       load();
     } catch (err) { toast.error(err.response?.data?.detail || 'Transfer failed'); }
   };

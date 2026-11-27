@@ -22,7 +22,7 @@ const GROUPS = [
     ['O53', 'User Activity', 'Logins, entries and checking per user', op(53)],
     ['O58', 'KPI Dashboard', 'Profit, cash and checking by month and site', op(58)]] },
   { id: 'masters', title: 'Party & Data Controls', icon: UserCheck, accent: 'text-sky-700 bg-sky-50 border-sky-200', reports: [
-    ['V45', 'Inactive Parties', 'No entry for 180+ days, money still open', pt(45)],
+    ['V45', 'Inactive Parties', 'No entry for 1800+ days, money still open', pt(45)],
     ['V43', 'Credit Analysis', 'What we owe and what they owe us, with risk', pt(43)],
     ['V44', 'New Parties', 'Added in the period and whether in use', pt(44)],
     ['V47', 'Party Compliance', 'GSTIN / PAN / phone / bank check', pt(47)],

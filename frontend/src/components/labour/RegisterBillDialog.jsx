@@ -6,8 +6,9 @@ import { ReportModal } from '../ReportModal';
 import { Button } from '../ui/button';
 import { formatCurrency, formatDate } from '../../services/api';
 import { attendanceText, errText, fieldClass, lrApi, workText } from './lrKit';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const GST = [0, 5, 12, 18, 28];
 
 const Pick = ({ label, children }) => <label className="space-y-1 text-xs font-bold uppercase tracking-wide text-slate-500"><span>{label}</span>{children}</label>;

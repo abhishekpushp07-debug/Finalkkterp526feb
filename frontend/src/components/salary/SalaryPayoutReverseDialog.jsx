@@ -5,8 +5,9 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../ui/dialog';
 import { formatLedgerMoney as formatCurrency } from '../ledger/ledgerFormat';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 
 export const SalaryPayoutReverseDialog = ({ api, payment, onClose, onDone }) => {
   const [form, setForm] = useState({ reversal_date: today(), reason: '' });

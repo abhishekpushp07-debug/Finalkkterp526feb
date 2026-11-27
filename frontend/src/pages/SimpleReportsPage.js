@@ -30,6 +30,7 @@ import { ProfitReportsSection } from '../components/reports/ProfitReportsSection
 import { ProgressReportsSection } from '../components/reports/ProgressReportsSection';
 import { ControlReportsSection } from '../components/reports/ControlReportsSection';
 import { useOpenParam } from '../hooks/useOpenParam';
+import { todayIST } from '../utils/istDate';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -181,7 +182,7 @@ const SimpleReportsPage = () => {
       const res = await api.post('/api/export/report', { report_name: report.name, data: reportData, format }, { responseType: 'blob' });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a'); a.href = url;
-      a.download = `${report.name.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.download = `${report.name.replace(/\s+/g, '_')}_${todayIST()}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
       a.click(); window.URL.revokeObjectURL(url);
       toast.success(`Exported as ${format.toUpperCase()}`);
     } catch { toast.error('Export failed'); }

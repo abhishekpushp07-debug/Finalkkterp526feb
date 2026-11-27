@@ -13,8 +13,9 @@ import { Textarea } from '../ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { FormPhotos, useFormPhotos } from '../documents/FormPhotos';
 import { KharchCategoryPicker, orderCategories } from '../wallet/KharchCategoryPicker';
+import { todayIST } from '../../utils/istDate';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIST();
 const fromExpense = e => ({ wallet_id: e.wallet_id || '', paid_to: e.paid_to || '', site_id: e.site_id || '', kharch_category_id: e.kharch_category_id || '',
   amount: e.amount || '', expense_date: e.expense_date || today(), remarks: e.remarks || '', equipment_id: e.equipment_id || null });
 const blank = () => fromExpense({});

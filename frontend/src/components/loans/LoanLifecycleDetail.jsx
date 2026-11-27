@@ -8,11 +8,12 @@ import { LoanAction, loanError, loanMoney, loanActionPermission } from './LoanAc
 import { LoanHistory } from './LoanHistory';
 import { GlobalHistoryButton } from '../access/GlobalHistory';
 import { EntryDocuments } from '../documents/EntryDocuments';
+import { todayIST } from '../../utils/istDate';
 
 export const LoanLifecycleDetail = ({ initialLoan, onBack }) => {
   const { hasPermission } = useAuth();
   const [loan, setLoan] = useState(initialLoan);
-  const [asOf, setAsOf] = useState(new Date().toISOString().slice(0, 10));
+  const [asOf, setAsOf] = useState(todayIST());
   const [position, setPosition] = useState(null);
   const [action, setAction] = useState(null);
   const [error, setError] = useState('');

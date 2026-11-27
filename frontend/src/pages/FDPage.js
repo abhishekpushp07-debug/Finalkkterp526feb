@@ -23,6 +23,7 @@ import { IntentBar, IntentSwitch, matchesIntent } from '../components/fdbg/Break
 import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -45,8 +46,8 @@ const FDPage = () => {
   const [showClose, setShowClose] = useState(null);
   const photos = useFormPhotos();
   const [filters, setFilters] = useState({ site_id: '', status: '' });
-  const [form, setForm] = useState({ site_id: '', bank_account_id: '', fd_number: '', principal_amount: '', start_date: new Date().toISOString().slice(0, 10), maturity_date: '', interest_rate: '', notes: '' });
-  const [closeForm, setCloseForm] = useState({ amount_received: '', interest_earned: '0', close_date: new Date().toISOString().slice(0, 10), interest_to_site: true });
+  const [form, setForm] = useState({ site_id: '', bank_account_id: '', fd_number: '', principal_amount: '', start_date: todayIST(), maturity_date: '', interest_rate: '', notes: '' });
+  const [closeForm, setCloseForm] = useState({ amount_received: '', interest_earned: '0', close_date: todayIST(), interest_to_site: true });
 
   const load = async () => {
     setLoading(true);

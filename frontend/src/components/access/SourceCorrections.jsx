@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { canPermission } from '../../services/pagePolicies';
 import api from '../../services/managedAxios';
 import { toast } from 'sonner';
+import { todayIST } from '../../utils/istDate';
 const PermissionGate = ({ permission, children }) => {
   const { user } = useAuth();
   return canPermission(user, permission) ? children : null;
@@ -13,7 +14,7 @@ const PermissionGate = ({ permission, children }) => {
 
 export const SourceCorrections = ({ module, recordId, actions = [] }) => {
   const [selected, setSelected] = useState(null), [busy, setBusy] = useState(false), [error, setError] = useState('');
-  const [form, setForm] = useState({ date: new Date().toISOString().slice(0, 10), reason: '', amount: '', interest: '0', principal_loss: '0', target_id: '' });
+  const [form, setForm] = useState({ date: todayIST(), reason: '', amount: '', interest: '0', principal_loss: '0', target_id: '' });
   const save = useRef(null);
   if (!actions.length) return null;
   const open = action => { setError(''); setSelected(action); setForm(f => ({ ...f, target_id: action.targets?.[0]?.id || '' })); };

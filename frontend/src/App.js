@@ -145,6 +145,7 @@ const PcOfficersPage         = lazyRetry(() => import('./pages/PcOfficersPage'))
 const PcReportsPage          = lazyRetry(() => import('./pages/PcReportsPage'));
 const AuditBookPage          = lazyRetry(() => import('./pages/AuditBookPage'));
 const CaPortalPage           = lazyRetry(() => import('./pages/CaPortalPage'));
+const MorningMailLinkPage    = lazyRetry(() => import('./pages/MorningMailLinkPage'));
 const CaOnlyPage             = lazyRetry(() => import('./pages/CaOnlyPage'));
 const CategoryKharchReportPage = lazyRetry(() => import('./pages/CategoryKharchReportPage'));
 
@@ -298,6 +299,9 @@ function AppRoutes() {
       <Route path="/signup/employee" element={<PublicRoute><EmployeeSignupPage /></PublicRoute>} />
       {/* A CA's secret link: its own access code, no SitePe sign-in */}
       <Route path="/ca/:token" element={<CaPortalPage />} />
+      {/* The confirm / stop links inside the morning Control email */}
+      <Route path="/morning-mail/confirm" element={<MorningMailLinkPage />} />
+      <Route path="/morning-mail/stop" element={<MorningMailLinkPage />} />
 
       {/* ── CEO Control Center (isolated namespace) ── */}
       <Route path="/ceo" element={<ProtectedRoute><CeoGuard /></ProtectedRoute>}>

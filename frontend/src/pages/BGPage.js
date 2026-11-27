@@ -22,6 +22,7 @@ import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -48,8 +49,8 @@ const BGPage = () => {
   const chargePhotos = useFormPhotos();
   const [detailData, setDetailData] = useState(null);
   const [filters, setFilters] = useState({ site_id: '', status: '' });
-  const [form, setForm] = useState({ site_id: '', bg_number: '', bank_account_id: '', beneficiary_name: '', bg_amount: '', issue_date: new Date().toISOString().slice(0, 10), expiry_date: '', linked_fd_id: '', notes: '' });
-  const [chargeForm, setChargeForm] = useState({ charge_date: new Date().toISOString().slice(0, 10), charge_type: 'COMMISSION', amount: '', gst_amount: '0', payment_reference: '', remarks: '' });
+  const [form, setForm] = useState({ site_id: '', bg_number: '', bank_account_id: '', beneficiary_name: '', bg_amount: '', issue_date: todayIST(), expiry_date: '', linked_fd_id: '', notes: '' });
+  const [chargeForm, setChargeForm] = useState({ charge_date: todayIST(), charge_type: 'COMMISSION', amount: '', gst_amount: '0', payment_reference: '', remarks: '' });
 
   const load = async () => {
     setLoading(true);

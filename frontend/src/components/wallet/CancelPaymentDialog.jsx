@@ -6,8 +6,9 @@ import { Label } from '../ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../ui/dialog';
 import { formatLedgerMoney } from '../ledger/ledgerFormat';
 import { walletApi, errorText } from './factoryCashApi';
+import { todayIST } from '../../utils/istDate';
 
-const localToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const localToday = todayIST;
 
 export const CancelPaymentDialog = ({ payment, open, onClose, onDone }) => {
   const [form, setForm] = useState({ reversal_date: '', reason: '' });

@@ -29,6 +29,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import {
   PieChart, Pie, Cell, ResponsiveContainer, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Bar
 } from 'recharts';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 const COLORS = ['#0f766e', '#0369a1', '#7c3aed', '#c2410c', '#be185d', '#15803d', '#a16207', '#6d28d9'];
@@ -216,10 +217,9 @@ const ReportsCenterPage = () => {
     api.get('/api/reports/catalog').then(r => { setCatalog(r.data); setLoadingCatalog(false); }).catch(() => { toast.error('Failed to load reports catalog'); setLoadingCatalog(false); });
   }, []);
 
-  const loadReport = useCallback(async (report) => {
+  const loadReport = useCallback(async (report, quiet = false) => {
     if (!report) return;
-    setLoading(true);
-    setReportData(null);
+    if (!quiet) { setLoading(true); setReportData(null); }
     try {
       let endpoint = report.endpoint;
       const params = {};
@@ -258,7 +258,7 @@ const ReportsCenterPage = () => {
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${activeSection.id}_${slug}_${new Date().toISOString().slice(0, 10)}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
+      a.download = `${activeSection.id}_${slug}_${todayIST()}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
       a.click();
       window.URL.revokeObjectURL(url);
       toast.success(`Exported as ${format.toUpperCase()}`);
@@ -360,7 +360,7 @@ const ReportsCenterPage = () => {
         {loading ? (
           <div className="flex items-center justify-center h-48"><Loader2 className="w-6 h-6 animate-spin text-slate-400" /></div>
         ) : registerView(reportData) ? (
-          <SectionReportView key={JSON.stringify(reportData.period) + activeReport.id} view={registerView(reportData)} data={reportData} prefix="register" showExport={false} />
+          <SectionReportView key={JSON.stringify(reportData.period) + activeReport.id} view={registerView(reportData)} data={reportData} prefix="register" showExport={false} onRefresh={() => loadReport(activeReport, true)} />
         ) : reportData?.report_contract === 'source-positions-v165' ? (
           <SourcePositionReport key={JSON.stringify(reportData.period)} data={reportData} tableToggle={activeSection.id === 'inventory'} />
         ) : reportData?.basis === 'supplier-settlement-v164' ? (

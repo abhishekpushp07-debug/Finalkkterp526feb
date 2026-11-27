@@ -12,6 +12,7 @@ import { registerView } from '../components/reports/registerReportConfig';
 import { useOpenParam } from '../hooks/useOpenParam';
 import { PartyPurchases } from '../components/reports/PartyPurchases';
 import axios from '../services/managedAxios';
+import { todayIST } from '../utils/istDate';
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
@@ -36,7 +37,7 @@ const WP_ReportsPage = () => {
   const [selectedSites, setSelectedSites] = useState([]);
   const [wpDateFrom, setWpDateFrom] = useState('');
   const [wpDateTo, setWpDateTo] = useState('');
-  const [pointDate, setPointDate] = useState(new Date().toISOString().slice(0, 10));
+  const [pointDate, setPointDate] = useState(todayIST());
   const [purchases, setPurchases] = useState(null); // applied filters of the party-wise purchases panel
 
   useEffect(() => { api.get('/api/wp-reports/catalog').then(r => setCatalog(r.data)).catch(() => {}); }, []);

@@ -1,0 +1,72 @@
+"""Owner plan 13 (Approve From Report): Approval Workflow rows waiting for the checker carry the entry to open in the
+Checking window; the same server rules (30 seconds, maker never checks) apply. In-process, preview company WA2606 (fictional).
+Checks the waiting govt receipt TEST277 made by the owner through the UI (the journey ends checked by the checker)."""
+import os
+import sys
+import time
+
+import httpx
+import pytest
+
+sys.path.insert(0, "/app/backend")
+os.chdir("/app/backend")
+import server  # noqa: E402
+from auth import create_access_token  # noqa: E402
+from deps import raw_db  # noqa: E402
+
+CODE, OWNER, CHECKER = "WA2606", "9111102606", "9111102607"
+CHECKABLE = {"bills", "challans", "payments", "expenses", "govt_receipts"}
+
+
+@pytest.fixture(scope="module")
+def loop():
+    from tests.inprocess_loop import LOOP
+    return LOOP
+
+
+@pytest.fixture(scope="module")
+def w(loop):
+    async def heads():
+        cid = (await raw_db.companies.find_one({"code": CODE}, {"_id": 0, "id": 1}))["id"]
+        out = {"cid": cid}
+        for name, phone in (("owner", OWNER), ("checker", CHECKER)):
+            u = await raw_db.users.find_one({"company_id": cid, "phone": phone}, {"_id": 0})
+            out[name] = {"Authorization": "Bearer " + create_access_token({"user_id": u["id"], "company_id": cid, "pv": u.get("pin_version", 0)})}
+        return out
+    data = loop.run_until_complete(heads())
+    client = httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t", timeout=120)
+    data["call"] = lambda who, method, path, **kw: loop.run_until_complete(client.request(method, "/api" + path, headers=data[who], **kw))
+    yield data
+    loop.run_until_complete(client.aclose())
+
+
+def waiting(w):
+    r = w["call"]("owner", "GET", "/reports/operations/approval-workflow")
+    assert r.status_code == 200, r.text[:300]
+    return r.json()["sections"]["waiting"]
+
+
+def test_rows_carry_the_entry_to_check(w):
+    rows = waiting(w)
+    marked = [r for r in rows if r.get("check_module")]
+    assert marked, "no checkable row in WA2606"
+    assert all(r["check_module"] in CHECKABLE and r["check_id"] and r["stage"] in ("checking", "senior review") for r in marked)
+    assert not any(r.get("check_module") for r in rows if r["stage"] not in ("checking", "senior review"))
+
+
+def test_check_from_report_follows_the_checking_rules(w):
+    receipt = next((r for r in waiting(w) if r.get("check_module") == "govt_receipts" and r["stage"] == "checking"), None)
+    if not receipt:
+        pytest.skip("no govt receipt waiting for the checker")
+    path = f"/checking/govt_receipts/{receipt['check_id']}"
+    assert w["call"]("owner", "POST", f"{path}/open", json={"page_session_id": "t277-owner"}).status_code in (200, 403)
+    owner_pass = w["call"]("owner", "POST", f"{path}/verify", json={"checked_status": "checked", "checkbox_confirmed": True})
+    assert owner_pass.status_code in (403, 429), owner_pass.text   # the maker never checks his own entry
+    opened = w["call"]("checker", "POST", f"{path}/open", json={"page_session_id": "t277-checker"})
+    assert opened.status_code == 200, opened.text
+    early = w["call"]("checker", "POST", f"{path}/verify", json={"checked_status": "checked", "checkbox_confirmed": True})
+    assert early.status_code == 429, early.text                     # 30-second rule, counted by the server
+    time.sleep(max(0, opened.json().get("remaining_seconds", 30)) + 1)
+    ok = w["call"]("checker", "POST", f"{path}/verify", json={"checked_status": "checked", "checkbox_confirmed": True})
+    assert ok.status_code == 200, ok.text
+    assert not any(r.get("check_id") == receipt["check_id"] for r in waiting(w))   # the row leaves the report

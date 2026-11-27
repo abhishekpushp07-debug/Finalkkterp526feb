@@ -8,6 +8,7 @@ import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { FloatCard } from '../components/Theme.jsx';
 import { toast } from 'sonner';
+import { todayIST } from '../utils/istDate';
 
 const API = '';
 
@@ -56,7 +57,7 @@ const OutstandingPayablesPage = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `outstanding_payables_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `outstanding_payables_${todayIST()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success('CSV exported');
