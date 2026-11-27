@@ -19,6 +19,7 @@ import { SourceRecordLink } from '../components/reports/SourcePositionReport';
 import { SiteCardTracePanel } from '../components/reports/SiteCardTracePanel';
 import { InactiveChip, InactiveSegmentHeading } from '../components/reports/InactiveSegment';
 import { TransferPairs } from '../components/reports/TransferPairs';
+import { CardFdBgBlock, CardFdBgList, fdBgSheet, useCardFdBg } from '../components/fdbg/CardFdBg';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 import { canPermission } from '../services/pagePolicies';
 import { downloadFile, errorMessage } from '../services/fileDownload';
@@ -1776,8 +1777,10 @@ const CompanyReportPage = () => {
   const [expenseAggKpi, setExpenseAggKpi] = useState(null);
   const [showSiteSummary, setShowSiteSummary] = useState(false);  // Part B modal
   const [trace, setTrace] = useState(null);  // { siteId, siteName } — site card trace panel
+  const [fdBgOpen, setFdBgOpen] = useState(null);  // { siteId, title } — FD / BG behind a card's information block
   const closeTrace = useCallback(() => setTrace(null), []);
   const companyName = company?.name || 'Company';
+  const fdBg = useCardFdBg(data?.applied_sites, !!data && canPermission(user, 'finance.fd_bg.view'));
 
   // ── Advanced Filters ─────────────────────────────────────────────────────
   const today = () => todayIST();
@@ -1935,7 +1938,7 @@ const CompanyReportPage = () => {
         ['#', 'Card', ...lines.map(([label]) => label)],
         card('', `Grand Total · ${sitesShown.length} sites`, t, true),
         ...sitesShown.map((s, i) => card(s.sl_no || i + 1, `${s.site_name}${s.is_office ? ' (Office)' : ''}${s.site_status === 'inactive' ? ' (Inactive)' : ''}`, s, false)),
-      ] }]);
+      ] }, ...(fdBg && fdBg.company.fd.count + fdBg.company.bg.count > 0 ? [fdBgSheet(fdBg, `Grand Total · ${sitesShown.length} sites`, sitesShown)] : [])]);
       toast.success('Excel download ho gayi');
     } catch { toast.error('Excel nahi bani. Dobara dabaiye.'); }
   };
@@ -2218,6 +2221,7 @@ const CompanyReportPage = () => {
                           ]}
                         />
                       </div>
+                      <CardFdBgBlock info={fdBg} testId="company-grand-fdbg" onOpen={() => setFdBgOpen({ siteId: null, title: `${companyName} · Grand Total` })} />
                     </div>
                   </FloatCard>
 
@@ -2291,6 +2295,7 @@ const CompanyReportPage = () => {
                               />
                             </div>
                             <TransferPairs pairs={s.transfer_pairs} siteId={s.site_id} period={data.period} testId={`site-transfer-pairs-${s.site_id}`} />
+                            <CardFdBgBlock info={fdBg} siteId={s.site_id} testId={`company-site-${s.site_id}-fdbg`} onOpen={() => setFdBgOpen({ siteId: s.site_id, title: s.site_name })} />
                           </div>
                         </FloatCard>
                         </React.Fragment>
@@ -2732,6 +2737,7 @@ const CompanyReportPage = () => {
           <SiteCardTracePanel siteId={trace.siteId} siteName={trace.siteName} period={data?.period} onClose={closeTrace}
             onDrill={field => setPartBDrill({ field, siteId: trace.siteId, siteName: trace.siteName })} />
         )}
+        {fdBgOpen && fdBg && <CardFdBgList info={fdBg} siteId={fdBgOpen.siteId} title={fdBgOpen.title} onClose={() => setFdBgOpen(null)} />}
 
 
         <p style={{ textAlign: 'center', fontSize: 9, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.15em', paddingBottom: 8 }}>

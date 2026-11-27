@@ -17,6 +17,9 @@ from ledger_periods import validate_period
 from supplier_settlement import money
 from fd_lifecycle import close_deposit
 from financial_access import fd_bg_access
+from fd_bg_haal import haal, fd_money, watch, card_block, SOON_DAYS
+from control_sources import today_ist
+from site_status import counted_sites
 
 router = APIRouter(prefix="/api/fd-bg", tags=["FD & BG"], dependencies=[Depends(fd_bg_access)])
 
@@ -124,13 +127,23 @@ async def list_fds(site_id: Optional[str] = None, status: Optional[str] = None,
     if date_from: q["start_date"] = {"$gte": date_from}
     if date_to: q.setdefault("start_date", {})["$lte"] = date_to
     fds = await db.fd_master.find(q, {"_id": 0}).sort("start_date", -1).to_list(500)
-    backing = {}
+    return {"fds": await _with_fd_haal(user, fds), "total": len(fds)}
+
+
+async def _with_fd_haal(user, fds):
+    """Adds to each FD the running BG numbers behind it and its "Abhi ka haal" (with held / free money)."""
+    backing, liens, hidden = {}, {}, set()
+    allowed = site_scope(user).get("site_id", {}).get("$in")
     for b in await db.bg_master.find({"company_id": user["company_id"], "status": "ACTIVE", "linked_fd_id": {"$in": [f["id"] for f in fds]}},
-                                     {"_id": 0, "linked_fd_id": 1, "bg_number": 1}).to_list(2000):
+                                     {"_id": 0, "linked_fd_id": 1, "bg_number": 1, "lien_amount": 1, "site_id": 1}).to_list(2000):
         backing.setdefault(b["linked_fd_id"], []).append(b["bg_number"])
+        liens.setdefault(b["linked_fd_id"], []).append(b.get("lien_amount"))
+        if allowed is not None and b.get("site_id") not in allowed:
+            hidden.add(b["linked_fd_id"])   # same rule as the FD detail: a link on a site he cannot see is not disclosed
     for f in fds:
         f["active_bg_numbers"] = backing.get(f["id"], [])
-    return {"fds": fds, "total": len(fds)}
+        f["haal"] = {**haal(f, "maturity_date"), **fd_money(f, liens.get(f["id"], []), f["id"] in hidden)}
+    return fds
 
 
 @router.get("/fd/{fd_id}")
@@ -176,8 +189,8 @@ def _fd_amount(fd):
 async def intent_summary(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
     """The four buttons: running FDs and BGs split into Ongoing / To be broken, with count and amount."""
     q = {"company_id": user["company_id"], "status": "ACTIVE", **site_scope(user, site_id)}
-    fds = await db.fd_master.find(q, {"_id": 0, "principal_amount": 1, "principal_remaining": 1, "break_intent": 1}).to_list(5000)
-    bgs = await db.bg_master.find(q, {"_id": 0, "bg_amount": 1, "break_intent": 1}).to_list(5000)
+    fds = await db.fd_master.find(q, {"_id": 0, "principal_amount": 1, "principal_remaining": 1, "break_intent": 1, "status": 1, "maturity_date": 1}).to_list(5000)
+    bgs = await db.bg_master.find(q, {"_id": 0, "bg_amount": 1, "break_intent": 1, "status": 1, "expiry_date": 1}).to_list(5000)
 
     def bucket(rows, amount, marked):
         picked = [r for r in rows if (r.get("break_intent") == "to_be_broken") == marked]
@@ -186,7 +199,29 @@ async def intent_summary(site_id: Optional[str] = None, user: dict = Depends(get
     return {"ongoing_fd": bucket(fds, _fd_amount, False), "fd_to_be_broken": bucket(fds, _fd_amount, True),
             "ongoing_bg": bucket(bgs, bg_amount, False), "bg_to_be_broken": bucket(bgs, bg_amount, True),
             "running_fd": {"count": len(fds), "amount": money(sum(_fd_amount(f) for f in fds))},
-            "running_bg": {"count": len(bgs), "amount": money(sum(bg_amount(b) for b in bgs))}}
+            "running_bg": {"count": len(bgs), "amount": money(sum(bg_amount(b) for b in bgs))},
+            "watch": watch(fds, bgs)}
+
+
+FD_CARD = {"_id": 0, "id": 1, "site_id": 1, "site_name": 1, "bank_name": 1, "fd_number": 1, "principal_amount": 1, "principal_remaining": 1,
+           "funding_basis": 1, "start_date": 1, "maturity_date": 1, "status": 1, "break_intent": 1, "break_date": 1}
+BG_CARD = {"_id": 0, "id": 1, "site_id": 1, "site_name": 1, "bank_name": 1, "bg_number": 1, "beneficiary_name": 1, "bg_amount": 1, "total_charges": 1,
+           "issue_date": 1, "expiry_date": 1, "linked_fd_id": 1, "status": 1, "break_intent": 1, "break_date": 1}
+
+
+@router.get("/card-blocks")
+async def card_blocks(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    """Current Status: the "FD / BG (sirf jaankari)" block of the company card and of each site card, with the running
+    records behind it, as they stand today. Information only: it reads FD / BG and is added to no total."""
+    cid = user["company_id"]
+    shown = {s["id"] for s in await db.sites.find(counted_sites({"company_id": cid}), {"_id": 0, "id": 1}).to_list(5000)}
+    q = {"company_id": cid, "status": "ACTIVE", **site_scope(user, site_id)}
+    by_days = lambda r: (r["haal"]["days"] is None, r["haal"]["days"] or 0)  # noqa: E731
+    fds = sorted((f for f in await _with_fd_haal(user, await db.fd_master.find(q, FD_CARD).to_list(5000)) if f["site_id"] in shown), key=by_days)
+    bgs = sorted((b for b in await _with_bg_haal(user, await db.bg_master.find(q, BG_CARD).to_list(5000)) if b["site_id"] in shown), key=by_days)
+    sites = {sid: card_block([f for f in fds if f["site_id"] == sid], [b for b in bgs if b["site_id"] == sid])
+             for sid in dict.fromkeys(r["site_id"] for r in fds + bgs)}
+    return {"as_of": today_ist(), "soon_days": SOON_DAYS, "company": card_block(fds, bgs), "sites": sites, "fds": fds, "bgs": bgs}
 
 
 async def _set_intent(collection, module, record_id, req, user):
@@ -304,6 +339,11 @@ async def list_bgs(site_id: Optional[str] = None, status: Optional[str] = None,
     if date_from: q["issue_date"] = {"$gte": date_from}
     if date_to: q.setdefault("issue_date", {})["$lte"] = date_to
     bgs = await db.bg_master.find(q, {"_id": 0}).sort("issue_date", -1).to_list(500)
+    return {"bgs": await _with_bg_haal(user, bgs), "total": len(bgs)}
+
+
+async def _with_bg_haal(user, bgs):
+    """Adds to each BG the number of its linked FD, the "FD to be broken" warning and its "Abhi ka haal"."""
     fd_ids = list({b["linked_fd_id"] for b in bgs if b.get("linked_fd_id")})
     fds = {f["id"]: f for f in await db.fd_master.find({"company_id": user["company_id"], "id": {"$in": fd_ids}},
                                                        {"_id": 0, "id": 1, "fd_number": 1, "status": 1, "break_intent": 1, "break_date": 1}).to_list(len(fd_ids) or 1)}
@@ -311,7 +351,8 @@ async def list_bgs(site_id: Optional[str] = None, status: Optional[str] = None,
         fd = fds.get(b.get("linked_fd_id"))
         b["linked_fd_number"] = fd.get("fd_number") if fd else None
         b["linked_fd_to_be_broken"] = bool(fd and fd.get("status") == "ACTIVE" and fd.get("break_intent") == "to_be_broken" and b.get("status") == "ACTIVE")
-    return {"bgs": bgs, "total": len(bgs)}
+        b["haal"] = haal(b, "expiry_date")
+    return bgs
 
 
 @router.get("/bg/{bg_id}")

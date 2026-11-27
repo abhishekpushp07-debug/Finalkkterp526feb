@@ -8,6 +8,7 @@ import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { ScopedControl } from '../access/ScopedControl';
+import { HaalStrip } from './Haal';
 
 const LOCAL = { action: 'local' };
 const EDIT = { permission: 'finance.fd_bg.edit' };
@@ -20,12 +21,13 @@ export const isMarked = (r) => r.break_intent === 'to_be_broken';
 export const matchesIntent = (r, intent) => !intent || (r.status === 'ACTIVE' && isMarked(r) === (intent === 'to_be_broken'));
 
 // The four buttons above FD / BG lists and reports: running records split into Ongoing and To be broken.
-export const IntentBar = ({ page, intent, onPick, refreshKey = 0 }) => {
+export const IntentBar = ({ page, intent, onPick, refreshKey = 0, haalPick, onHaal }) => {
   const navigate = useNavigate();
   const [sum, setSum] = useState(null);
   useEffect(() => { axios.get('/api/fd-bg/intent-summary').then(r => setSum(r.data)).catch(() => setSum(null)); }, [refreshKey]);
   if (!sum) return null;
   return (
+    <>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="fdbg-intent-bar">
       {BUTTONS.map(([key, label, kind, value]) => {
         const on = page === kind && intent === value;
@@ -41,6 +43,8 @@ export const IntentBar = ({ page, intent, onPick, refreshKey = 0 }) => {
         );
       })}
     </div>
+    {onHaal && <HaalStrip page={page} watch={sum.watch} pick={haalPick} onPick={onHaal} />}
+    </>
   );
 };
 

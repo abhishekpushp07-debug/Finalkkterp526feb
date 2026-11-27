@@ -16,6 +16,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { toast } from 'sonner';
 import { IntentBar, IntentSwitch, FdBreakWarning, matchesIntent } from '../components/fdbg/BreakIntent';
+import { HaalChip, byDaysLeft, matchesHaal } from '../components/fdbg/Haal';
 import { BGLienField } from '../components/access/SourceFields';
 import { loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
@@ -36,6 +37,7 @@ const BGPage = () => {
   const [sourceParams] = useSearchParams();
   const [intent, setIntent] = useState(sourceParams.get('intent') || '');
   const [intentKey, setIntentKey] = useState(0);
+  const [haalPick, setHaalPick] = useState(sourceParams.get('haal') || '');
   const requestedSource = sourceParams.get('source');
   const { sites } = useSite();
   const [bgs, setBgs] = useState([]);
@@ -123,7 +125,7 @@ const BGPage = () => {
         <Button onClick={() => setShowForm(true)} className="bg-violet-600 hover:bg-violet-700" data-testid="new-bg-btn"><Plus className="w-4 h-4 mr-2" />New BG</Button>
       </div>
 
-      <IntentBar page="bg" intent={intent} onPick={setIntent} refreshKey={intentKey} />
+      <IntentBar page="bg" intent={intent} onPick={setIntent} refreshKey={intentKey} haalPick={haalPick} onHaal={setHaalPick} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <FloatCard bg={PALETTE[1].bg} accent={PALETTE[1].accent} shadow={PALETTE[1].shadow}>
@@ -166,6 +168,7 @@ const BGPage = () => {
             { key: 'total_charges', label: 'Charges', priority: 2, align: 'right', render: b => <span className="text-red-600">{formatCurrency(b.total_charges)}</span> },
             { key: 'expiry_date', label: 'Expiry', priority: 3, render: b => <span className="text-slate-600 text-xs">{formatDate(b.expiry_date)}</span> },
             { key: 'linked', label: 'FD', priority: 3, render: b => b.linked_fd_id ? <div data-testid={`bg-fd-${b.id}`}><span className="inline-flex items-center gap-1 text-xs text-cyan-700"><Link2 className="w-4 h-4" />{b.linked_fd_number || 'FD'}</span><FdBreakWarning bg={b} /></div> : <span className="text-xs text-slate-500" data-testid={`bg-fd-${b.id}`}>FD nahi: seedhi</span> },
+            { key: 'haal', label: 'Abhi ka haal', priority: 1, render: b => <HaalChip kind="bg" record={b} /> },
             { key: 'intent', label: 'Plan', priority: 1, render: b => <IntentSwitch kind="bg" record={b} onChanged={load} /> },
             { key: 'status', label: 'Status', priority: 1, render: b => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[b.status] || 'bg-slate-100'}`}>{b.status}</span> },
             { key: 'actions', label: '', priority: 1, render: b => (
@@ -177,7 +180,7 @@ const BGPage = () => {
               </div>
             )},
           ]}
-          data={bgs.filter(b => matchesIntent(b, intent))}
+          data={byDaysLeft(bgs.filter(b => matchesIntent(b, intent) && matchesHaal(b, haalPick)))}
           testIdPrefix="bg"
           emptyMessage="No Bank Guarantees"
         />

@@ -20,6 +20,7 @@ import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { ResponsiveTable, SkeletonTable } from '../components/ResponsiveTable';
 import { toast } from 'sonner';
 import { IntentBar, IntentSwitch, matchesIntent } from '../components/fdbg/BreakIntent';
+import { HaalChip, byDaysLeft, matchesHaal } from '../components/fdbg/Haal';
 import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
@@ -36,6 +37,7 @@ const FDPage = () => {
   const requestedSource = sourceParams.get('source');
   const [intent, setIntent] = useState(sourceParams.get('intent') || '');
   const [intentKey, setIntentKey] = useState(0);
+  const [haalPick, setHaalPick] = useState(sourceParams.get('haal') || '');
   const [originalSource, setOriginalSource] = useState(null);
   const [sourceError, setSourceError] = useState('');
   const { sites } = useSite();
@@ -112,7 +114,7 @@ const FDPage = () => {
         <Button onClick={() => setShowForm(true)} className="bg-cyan-600 hover:bg-cyan-700" data-testid="new-fd-btn"><Plus className="w-4 h-4 mr-2" />New FD</Button>
       </div>
 
-      <IntentBar page="fd" intent={intent} onPick={setIntent} refreshKey={intentKey} />
+      <IntentBar page="fd" intent={intent} onPick={setIntent} refreshKey={intentKey} haalPick={haalPick} onHaal={setHaalPick} />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <FloatCard bg={PALETTE[6].bg} accent={PALETTE[6].accent} shadow={PALETTE[6].shadow}>
@@ -154,11 +156,12 @@ const FDPage = () => {
             { key: 'bank_name', label: 'Bank', priority: 3, render: f => <span className="text-slate-600 text-xs">{f.bank_name}</span> },
             { key: 'maturity_date', label: 'Maturity', priority: 2, render: f => <span className="text-slate-600 text-xs">{formatDate(f.maturity_date)}</span> },
             { key: 'status', label: 'Status', priority: 1, render: f => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[f.status] || 'bg-slate-100'}`}>{f.status}</span> },
+            { key: 'haal', label: 'Abhi ka haal', priority: 1, render: f => <HaalChip kind="fd" record={f} /> },
             { key: 'intent', label: 'Plan', priority: 1, render: f => <div><IntentSwitch kind="fd" record={f} onChanged={load} />{f.status === 'ACTIVE' && <p className="mt-1 text-[11px] text-slate-500" data-testid={`fd-bgs-${f.id}`}>{f.active_bg_numbers?.length ? `BG: ${f.active_bg_numbers.join(', ')}` : 'Koi BG nahi'}</p>}</div> },
             { key: 'history', label: '', priority: 1, render: f => <div className="flex items-center gap-1"><AttachmentHeartBadge entityType="fd_master" entityId={f.id} count={f.attachments?.length || 0} title={`FD ${f.fd_number} photos`} /><GlobalHistoryButton module="fd_master" recordId={f.id} testId={`fd-history-${f.id}`} /></div> },
             { key: 'action', label: '', priority: 1, render: f => f.status === 'ACTIVE' ? <Button size="sm" variant="ghost" data-access-permission="finance.fd_bg.edit" onClick={e => { e.stopPropagation(); setShowClose(f.id); setCloseForm(c => ({ ...c, amount_received: String(f.funding_basis === 'record_only' ? 0 : (f.principal_remaining ?? f.principal_amount)), interest_earned: '0', principal_loss: '0' })); }} data-testid={`close-fd-${f.id}`}><Unlock className="w-4 h-4" /></Button> : null },
           ]}
-          data={fds.filter(f => matchesIntent(f, intent))}
+          data={byDaysLeft(fds.filter(f => matchesIntent(f, intent) && matchesHaal(f, haalPick)))}
           testIdPrefix="fd"
           emptyMessage="No Fixed Deposits"
         />

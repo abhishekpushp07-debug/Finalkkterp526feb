@@ -128,7 +128,8 @@ class TestAccessSections:
             names = [row.get("section") or row.get("name") for row in data]
         print(f"[sections] count={len(names)} names={names}")
         assert "PC (Govt Officers)" in names
-        assert len(names) == 18, f"expected 18 sections, got {len(names)}"
+        # Sections added after this step (Audit (CA), Company Drive, ...) are fine: none of the 18 may go missing.
+        assert len(names) >= 18 and len(set(names)) == len(names), f"expected at least 18 distinct sections, got {names}"
 
     def test_matrix_accessible_to_owner(self, owner):
         r = owner.get(f"{BASE_URL}/api/access-control/matrix")

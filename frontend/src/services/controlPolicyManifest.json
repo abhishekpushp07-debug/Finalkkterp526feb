@@ -16820,5 +16820,19 @@
     "owner": "BudgetAsOfBar",
     "line": 61,
     "code": "onChange={e => onAsOf(!e.target.value || e.target.value >= today ? '' : e.target.value)}"
+  },
+  "components/fdbg/CardFdBg.jsx:CardFdBgList:div:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/fdbg/CardFdBg.jsx",
+    "owner": "CardFdBgList",
+    "line": 193,
+    "code": "onClick={onClose}"
+  },
+  "components/fdbg/CardFdBg.jsx:CardFdBgList:div:5ae1b9dda521": {
+    "action": "local",
+    "file": "components/fdbg/CardFdBg.jsx",
+    "owner": "CardFdBgList",
+    "line": 194,
+    "code": "onClick={e => e.stopPropagation()}"
   }
 }

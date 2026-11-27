@@ -7077,6 +7077,17 @@
   "action": "view",
   "endpoint": "routers.fd_bg.intent_summary"
  },
+ "GET /api/fd-bg/card-blocks": {
+  "kind": "business",
+  "permission": "finance.fd_bg.view",
+  "legacy_permissions": [
+   "fd_view"
+  ],
+  "module": "finance",
+  "feature": "fd_bg",
+  "action": "view",
+  "endpoint": "routers.fd_bg.card_blocks"
+ },
  "POST /api/fd-bg/fd/{fd_id}/intent": {
   "kind": "business",
   "permission": "finance.fd_bg.edit",
