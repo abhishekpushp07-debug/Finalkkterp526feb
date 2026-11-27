@@ -14,14 +14,17 @@ export const CheckFromReport = ({ row, testId, onDone }) => {
   const [done, setDone] = useState(false);
   if (!row.check_module || !canVisitPage(user, '/checking')) return null;
   if (done) return <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700" data-testid={`${testId}-done`}><CheckCircle2 size={14} />Ho gaya</span>;
+  if (row.check_mine) return <span className="text-xs font-medium text-slate-400" title="Apni entry khud check nahi hoti" data-testid={`${testId}-mine`}>Aapki entry</span>;
   const entry = { _module: row.check_module, id: row.check_id, _ref: row.ref, amount: row.amount, site_name: row.site, party_name: row.party,
     created_at: row.date, checked_status: row.stage === 'senior review' ? 'flagged' : 'unchecked' };
-  return <>
+  // Clicks and keys inside the popup must not reach the row (the row opens the entry in a new tab).
+  const keep = e => e.stopPropagation();
+  return <span onClick={keep} onKeyDown={keep} className="inline-flex">
     <button type="button" onClick={() => setOpen(true)} data-testid={testId}
       className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-rose-700">
       <ShieldCheck size={14} />Check</button>
     {open && <Suspense fallback={null}>
       <VerifyPopup entry={entry} pageSessionId={SESSION} onClose={() => setOpen(false)} onVerified={() => { setOpen(false); setDone(true); onDone?.(); }} />
     </Suspense>}
-  </>;
+  </span>;
 };

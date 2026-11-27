@@ -16671,5 +16671,12 @@
     "owner": "MorningMailLinkPage",
     "line": 36,
     "code": "onClick={go}"
+  },
+  "components/reports/CheckFromReport.jsx:CheckFromReport:span:06e6ed4a4fc1": {
+    "action": "local",
+    "file": "components/reports/CheckFromReport.jsx",
+    "owner": "CheckFromReport",
+    "line": 22,
+    "code": "onClick={keep}|onKeyDown={keep}"
   }
 }

@@ -1,7 +1,6 @@
 """Owner plan 12 (Morning Control Email): up to 3 owner addresses, each confirmed by its own link, then one mail a day at
 7 AM IST with only Control Desk counts, a stop link in every mail. In-process, preview company WA2606 (fictional);
 the mail service is replaced by a recorder, so no real mail leaves and no email credit is used."""
-import asyncio
 import os
 import re
 import sys
@@ -47,16 +46,26 @@ def w(loop):
             out[name] = {"Authorization": "Bearer " + create_access_token({"user_id": u["id"], "company_id": cid, "pv": u.get("pin_version", 0)})}
         out["anon"] = {}
         return out
-    real = owner_mail.send_email
+    async def clean():
+        await raw_db.morning_mail_recipients.delete_many({"email": {"$in": MAILS}})   # this test's own fictional rows only
+        await raw_db.owner_mail_log.delete_many({"to": {"$in": MAILS}})
+
+    real, cap = owner_mail.send_email, morning_mail.MAX_ADDRESSES
     owner_mail.send_email = recorder
     data = loop.run_until_complete(heads())
+    others = loop.run_until_complete(raw_db.morning_mail_recipients.count_documents(
+        {"company_id": data["cid"], "status": {"$in": morning_mail.LIVE}, "email": {"$nin": MAILS}}))
+    morning_mail.MAX_ADDRESSES = cap + others          # addresses someone else left live do not take this test's 3 slots
     client = httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t", timeout=120)
     data["call"] = lambda who, method, path, **kw: loop.run_until_complete(
         client.request(method, "/api" + path, headers={**data[who], **kw.pop("extra", {})}, **kw))
     data["run"] = loop.run_until_complete
-    yield data
-    owner_mail.send_email = real
-    loop.run_until_complete(client.aclose())
+    try:
+        yield data
+    finally:
+        owner_mail.send_email, morning_mail.MAX_ADDRESSES = real, cap
+        loop.run_until_complete(clean())               # a failed run never leaves a live address for the real 7 AM cron
+        loop.run_until_complete(client.aclose())
 
 
 def token_in(html, path):
@@ -86,7 +95,8 @@ def test_confirm_link_works_once(w):
     assert w["call"]("anon", "POST", "/morning-mail/confirm", json={"token": "x" * 40}).status_code == 404
     ok = w["call"]("anon", "POST", "/morning-mail/confirm", json={"token": w["confirm"]})
     assert ok.status_code == 200 and "***@example.com" in ok.json()["email"], ok.text
-    assert w["call"]("anon", "POST", "/morning-mail/confirm", json={"token": w["confirm"]}).status_code in (404, 409)
+    again = w["call"]("anon", "POST", "/morning-mail/confirm", json={"token": w["confirm"]})
+    assert again.status_code == 409 and "pehle hi" in again.json()["detail"]
     people = {p["email"]: p["status"] for p in w["call"]("owner", "GET", "/morning-mail").json()["recipients"]}
     assert people[MAILS[0]] == "active"
 
@@ -95,7 +105,7 @@ def test_at_most_three_live_addresses(w):
     for m in MAILS[1:3]:
         assert w["call"]("owner", "POST", "/morning-mail/recipients", json={"email": m}, extra=SITE).status_code == 200
     full = w["call"]("owner", "POST", "/morning-mail/recipients", json={"email": MAILS[3]}, extra=SITE)
-    assert full.status_code == 409 and "3" in full.json()["detail"]
+    assert full.status_code == 409 and str(morning_mail.MAX_ADDRESSES) in full.json()["detail"]
     assert w["call"]("owner", "POST", "/morning-mail/recipients/remove", json={"email": MAILS[2]}).status_code == 200
     assert w["call"]("owner", "POST", "/morning-mail/recipients", json={"email": MAILS[3]}, extra=SITE).status_code == 200
 
@@ -134,7 +144,3 @@ def test_stop_link_from_any_mail_stops_it(w):
     w["run"](morning_mail.send_company(w["cid"], "2099-01-01"))
     assert len(w["sent"]) == before                       # stopped: no more mail
 
-
-def test_cleanup(w):
-    w["run"](asyncio.gather(raw_db.morning_mail_recipients.delete_many({"company_id": w["cid"], "email": {"$in": MAILS}}),
-                            raw_db.owner_mail_log.delete_many({"company_id": w["cid"], "to": {"$in": MAILS}})))

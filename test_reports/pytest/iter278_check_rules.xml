@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="64.963" timestamp="2026-11-27T12:17:11.886569+00:00" hostname="agent-env-c499e940-b811-4a96-a0e8-3237a59d3f4f"><testcase classname="tests.test_check_rules_api_iter278" name="test_checker_report_access" time="0.918" /><testcase classname="tests.test_check_rules_api_iter278" name="test_approve_payment" time="32.131" /><testcase classname="tests.test_check_rules_api_iter278" name="test_reject_needs_reason" time="31.822"><failure message="Failed: server accepted reject without reason for Other expense EXP00001/2026-27">h = {'checker': {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMGRmNGYyMzMtMTA1OC00M2VlLTk...FkZTMtNDdkMy05ODk2LTE4ODNiZjQ0OWI3OCIsInB2IjoyMSwiZXhwIjoxNzk1ODY4MjMyfQ.OB1Dvnga-OQyBGMOCsdQrlrc1zKrvUO7SPWlHmzQAcI'}}
+
+    def test_reject_needs_reason(h):
+        row = pick(waiting(h), "expenses")
+        p = f"{BASE}/api/checking/expenses/{row['check_id']}"
+        o = requests.post(f"{p}/open", headers=h["checker"], json={"page_session_id": f"t278-{uuid.uuid4().hex[:8]}"}, timeout=60)
+        assert o.status_code == 200
+        time.sleep(o.json()["remaining_seconds"] + 1)
+        bare = requests.post(f"{p}/verify", headers=h["checker"], json={"checked_status": "rejected", "checkbox_confirmed": True}, timeout=60)
+        print("reject without reason:", bare.status_code, bare.text[:200], row["ref"])
+        if bare.status_code == 200:
+            after = [r for r in waiting(h) if r.get("source_id") == row["source_id"]]
+            print("after bare reject stage:", [r["stage"] for r in after])
+&gt;           pytest.fail(f"server accepted reject without reason for {row['ref']}")
+E           Failed: server accepted reject without reason for Other expense EXP00001/2026-27
+
+tests/test_check_rules_api_iter278.py:76: Failed</failure></testcase></testsuite></testsuites>

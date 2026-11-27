@@ -1,0 +1,62 @@
+{
+  "summary": "Iter 278 (preview, WA2606). Tested Approve-From-Report (A), Morning Control Email (B), IST default dates (C1), receipt separators (C2), Company Insights (D1). B, C1, C2, D1 pass, with 3 bugs in B/A. Feature A cannot be used by WK Checker at all: GET /api/reports/operations/approval-workflow returns 403 'Permission denied: reports.operations.view' and the UI shows 'Access not assigned'. All 161 checkable rows in WA2606 were made by WK Owner, so no approve or reject from the report UI was possible with the given accounts. The same server rules were tested by API as the checker instead. Found: (1) the server accepts a reject with no reason; (2) clicks inside the Check popup bubble to the row and open the entry in a new tab; (3) the public confirm/stop page crashes on a short token; (4) the 'pehle hi kaam me aa chuka' message can never appear.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/checking/{module}/{id}/verify", "issue": "A reject with no reason is ACCEPTED (200 'Entry marked as rejected'). Reproduced on Other expense EXP00001/2026-27 as WK Checker after 30s with {checked_status:'rejected', checkbox_confirmed:true} and no comment; the row moved to 'correction'. Only the frontend (CheckingPage.js:206/386) asks for a reason, so the claim 'same server rules ... reject needs reason' is false. Fix: in verify_entry, raise 400 when checked_status in ('rejected','flagged') and not (request.comment or '').strip().", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/morning-mail/confirm", "issue": "Reusing a confirm link returns 404 'Link purana ya galat hai', not 409 'Yeh link pehle hi kaam me aa chuka hai'. morning_mail.confirm() $unsets confirm_hash on success, so by_link() never finds the doc again and the 409 branch is dead code. Keep the hash (or a used_confirm_hash field) so a reused link gets the 409 message the spec asks for."},
+      {"endpoint": "GET /api/reports/operations/approval-workflow", "issue": "WK Checker (the intended user of the 'Check' button) gets 403 reports.operations.view, so owner plan 13 only works for people who have BOTH report access and checking rights. In WA2606 only the owner can open the report, and every pending entry there was made by the owner, so all 161 Check buttons lead only to the maker block. Decide on a product fix: grant report view to checkers, or let workflow.checking.view open this one report."},
+      {"endpoint": "POST /api/checking/{module}/{id}/open (pre-existing)", "issue": "The 30s timer (first_opened_at) is stored per entry, not per user. A second user who calls /open without page_session_id (or /verify directly) inherits the first user's elapsed time, so a checker can pass an entry the owner opened 30s ago without viewing it for 30s. The UI always sends a session id, so this matters only for direct API use."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CheckFromReport.jsx inside SectionReportView row", "issue": "React synthetic events bubble through the Radix portal to the <tr onClick> opener. Any click inside the VerifyPopup that is not on <a>/<button> (text, items table, reason textarea, a native checkbox) runs window.open on the entry. Reproduced: clicking inside the BILL00001 popup opened /bills/d9f12189-... in a new tab. Fix: wrap the CheckFromReport output in <span onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}> (Enter in the reason box would also hit onKeyDown).", "selector": "[data-testid^='register-row-waiting-'][data-testid$='-action']", "priority": "HIGH"},
+      {"component": "MorningMailLinkPage.js", "issue": "A short token (e.g. /morning-mail/confirm?t=abc) gives a 422 whose detail is an ARRAY. The page renders {state.error} = array of objects, so React crashes to the global 'Something went wrong' screen. Fix: const d = e.response?.data?.detail; setState({error: typeof d === 'string' ? d : 'Link purana ya galat hai'}). Same file covers /stop.", "selector": "[data-testid='morning-mail-confirm-page']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Approve From Report end-to-end (A2 popup approve -> quiet row removal)", "issue": "Not reachable in the UI: the checker can't open the report and the owner is the maker of every checkable row. The quiet reload was only reviewed in code (loadReport(report, true) skips setLoading/setReportData(null); the SectionReportView key is unchanged), not seen in action. Server path verified by API: PAY00002 approved by checker, the row left the waiting list.", "affected_selectors": ["register-row-waiting-<i>-action", "register-row-waiting-<i>-action-done"]}
+    ],
+    "design_issues": [
+      {"screen": "Approval Workflow report (owner)", "issues": ["All 161 'Check' buttons show for the owner even though every row is his own; each one opens a popup that only says 'Apni entry khud check nahi hoti'. Consider hiding the button (or showing a muted 'Aapki entry') when maker == current user."]}
+    ]
+  },
+  "passed_tests": [
+    "A1 (as owner): header 'Check'; 161 Check buttons, all on 'Checking' rows of bills/payments/expenses/challans; none on Billing(17)/Correction/New User/Senior Review(PC, not CHECKABLE)/wallet-PC checking rows",
+    "A2 popup: opens the same VerifyPopup (Verify Bill BILL00001, items, photos, 30s countdown); clicking the Check button does not open a new tab; clicking the row cell elsewhere opens the original entry",
+    "A3: owner own entry -> popup maker block + API 403 'Yeh entry aapne banayi ya badli hai...' (readable)",
+    "Server rules via API as checker: early verify 429, checkbox missing 400, after 30s approve 200 and row leaves report",
+    "B1: control-desk-morning-mail shown for owner, absent for checker",
+    "B2: dialog lists t277-pending 'Confirm baaki', t277-active 'Chalu'; Jodo disabled with empty input; Test button enabled (Jodo/Test NOT clicked)",
+    "B3: confirm page shows only a button before tap; tap -> 'Confirm ho gaya... (t2***@example.com)'; garbage token -> 'Link purana ya galat hai'; no token -> button disabled",
+    "B4: stop page tap 'Haan, band karo' -> success; repeating it is safe; owner dialog: t277-active 'Band (email link)', t277-pending 'Chalu' then X -> 'Band (WK Owner)', toast 'Pata hata diya', no new mail in recent list",
+    "B5: GET /api/morning-mail checker 403, anon 401; confirm {token:'x'} 422; POST /api/cron/morning-mail without secret 401",
+    "C1: Asia/Kolkata AND UTC browser at 2026-11-27T20:00Z -> receipt-date, kharch-date, lr-date, salary payment date = 2026-11-28, input-salary-month = 2026-11, Other Income date = 2026-11-28 (nothing saved)",
+    "C2: /receipts and receipt detail: 'REC00001/2026-27' / '2026-11-27 · WK Site A · original' - no '· ·' and no trailing '·'",
+    "D1: /dashboard?insights=1 loads (no error badge, no API >=400); Active FD (#33) and Active BG (#34) drilldowns open and close"
+  ],
+  "test_report_links": ["/app/backend/tests/test_check_rules_api_iter278.py", "/app/backend/tests/test_morning_mail_iter277.py", "/app/backend/tests/test_check_from_report_iter277.py", "/app/test_reports/pytest/iter278_check_rules.xml", "/app/test_reports/pytest/iter278_morning_check.xml"],
+  "action_items": [
+    "Backend: require a non-empty comment for checked_status 'rejected' (and 'flagged') in verify_entry (routers/transactions.py ~line 1236)",
+    "Frontend: stop click/keydown propagation from CheckFromReport (button + VerifyPopup) to the row opener in SectionReportView",
+    "Frontend: MorningMailLinkPage must show a string error when detail is an array (422), not crash",
+    "Backend: make a reused confirm link answer 409 'Yeh link pehle hi kaam me aa chuka hai' (don't lose the hash on confirm)",
+    "Product: give WK Checker / checkers access to the Approval Workflow report, otherwise 'Approve From Report' is unusable for them; then re-test A2 end-to-end (quiet row removal, 'Ho gaya' state) with a checker on an owner-made entry",
+    "Test hygiene: test_morning_mail_iter277.py only cleans its rows at the start. A failed run leaves t277m0@example.com ACTIVE, and the real 7 AM cron would then mail it. Add teardown. It also fails with 409 whenever seeded addresses fill the 3 slots (my first run: 6 failed until B4 freed the slots; rerun 9 passed / 1 skipped)"
+  ],
+  "critical_code_review_comments": [
+    "CheckFromReport: the 'done' state lives on a row component keyed `${source_id}-${i}`, so the removed row's done chip never shows after the quiet reload. Fine, but the 'button state shows done if the row stays' case only happens if the reload fails.",
+    "SESSION in CheckFromReport is module-level (one per JS load, not per report page open). Reopening the report in the same tab keeps the timer, which is the intent, but it is shared across all reports.",
+    "morning_mail.by_link: tokens shorter than 20 chars are refused by Pydantic (422) before by_link runs, so the frontend must handle array details (see bug).",
+    "verify_entry mixes timer and reason checks: the timer is checked first, so a reject without reason after 30s goes through. Validate the payload before any audit insert."
+  ],
+  "updated_files": ["/app/backend/tests/test_check_rules_api_iter278.py (new)"],
+  "success_rate": {"backend": "85% (morning-mail 9/9 + 1 skip; check rules 2/3, reject-reason fail)", "frontend": "80% (B/C/D pass; 2 UI bugs; A2 end-to-end unreachable)"},
+  "test_credentials": "WA2606 WK Owner 9111102606 / WK Checker 9111102607, PIN 4643 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None created. Data changed by this run (all WA2606, fictional): Payment PAY00002/2026-27 CHECKED by WK Checker; Other expense EXP00001/2026-27 REJECTED by WK Checker WITHOUT a reason (it shows the bug; now in 'correction', and the owner must correct and resend it). Morning-mail seeds consumed as the brief asked: t277-pending confirmed then removed (Band), t277-active stopped via email link (Band); both B3/B4 tokens are now used. A leftover t277m0@example.com from a failed backend test run was removed by that test's own rerun (now only the 2 t277 seed rows exist). Many entries now carry first_opened_at/page_session_id from opening popups (BILL00001 by owner).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Approval Workflow = /reports/advanced?open=operations/51; table testids register-table-waiting, register-row-waiting-<i>, register-cell-waiting-<i>-<col>, action button register-row-waiting-<i>-action. Checker currently gets 403 on this report. All pending checkable WA2606 entries are owner-made. To test approve from the UI you need a checker with report access (or an entry made by the checker, checked by the owner). Insights = /dashboard?insights=1, Ad-Hoc tab, cards insight-card-33/34-label open drilldown-overlay (Esc closes). Morning-mail tokens from the brief are used up; new ones need Jodo (real email) or the in-process test. For IST checks: browser.new_context(timezone_id=...) + page.clock.set_fixed_time(...).",
+  "rca of the issue": "Reject-without-reason: verify_entry in routers/transactions.py never checks request.comment for 'rejected'. Popup click leak: React portals forward synthetic events up the React tree, so a click inside the Radix Dialog reaches the <tr onClick> from useOpener, whose guard only skips a/button targets. Link page crash: FastAPI 422 detail is a list[dict], and it is rendered as a React child."
+}

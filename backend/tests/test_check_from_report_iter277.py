@@ -70,3 +70,25 @@ def test_check_from_report_follows_the_checking_rules(w):
     ok = w["call"]("checker", "POST", f"{path}/verify", json={"checked_status": "checked", "checkbox_confirmed": True})
     assert ok.status_code == 200, ok.text
     assert not any(r.get("check_id") == receipt["check_id"] for r in waiting(w))   # the row leaves the report
+
+
+def test_reject_needs_a_reason_and_the_clock_is_per_person(w):
+    rows = [r for r in waiting(w) if r.get("check_module") in ("bills", "payments", "challans") and r["stage"] == "checking"]
+    if not rows:
+        pytest.skip("nothing waiting")
+    path = f"/checking/{rows[0]['check_module']}/{rows[0]['check_id']}"
+    bare = w["call"]("checker", "POST", f"{path}/verify", json={"checked_status": "rejected", "checkbox_confirmed": True})
+    assert bare.status_code == 400 and "reason" in bare.json()["detail"], bare.text
+    flag = w["call"]("checker", "POST", f"{path}/verify", json={"checked_status": "flagged", "comment": "  "})
+    assert flag.status_code == 400, flag.text
+    assert w["call"]("owner", "POST", f"{path}/open", json={"page_session_id": "t277-owner-2"}).status_code == 200
+    borrowed = w["call"]("checker", "POST", f"{path}/verify", json={"checked_status": "checked", "checkbox_confirmed": True})
+    assert borrowed.status_code == 429, borrowed.text               # the owner's open never counts for the checker
+    mine = w["call"]("checker", "POST", f"{path}/open", json={"page_session_id": "t277-checker-2"})
+    assert mine.status_code == 200 and mine.json()["remaining_seconds"] >= 28   # his own clock starts now
+
+
+def test_own_rows_are_marked(w):
+    marked = [r for r in waiting(w) if r.get("check_module")]
+    assert all(isinstance(r.get("check_mine"), bool) for r in marked)
+    assert any(r["check_mine"] for r in marked)                       # WK Owner made most of WA2606's entries

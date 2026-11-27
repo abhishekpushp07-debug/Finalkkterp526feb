@@ -1165,6 +1165,8 @@ async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRe
 
     # Page refresh detection: if page_session_id changed, reset timer
     session_changed = page_session_id and stored_session and page_session_id != stored_session
+    # Someone else opening it starts his own 30 seconds (the clock is never inherited from another person)
+    session_changed = session_changed or (entry.get("opened_by") and entry["opened_by"] != user["id"])
 
     if not first_opened_at or session_changed:
         # First open OR page refresh — stamp new timestamp + session
@@ -1226,6 +1228,8 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
     valid_statuses = {"checked", "rejected", "flagged"}
     if request.checked_status not in valid_statuses:
         raise HTTPException(status_code=400, detail=f"Invalid status. Must be one of: {', '.join(valid_statuses)}")
+    if request.checked_status in ("rejected", "flagged") and not (request.comment or "").strip():
+        raise HTTPException(status_code=400, detail="Please add a reason")   # same rule as the Checking popup
     from maker_checker import assert_not_maker
     assert_not_maker(user, entry)
     if module == "pc_entries":
@@ -1253,7 +1257,9 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
         await on_source_change(user["company_id"], module, entry, {**entry, "checked_status": "flagged"})
         return {"message": "Entry flagged for review", "request_id": request_id}
 
-    # Timer enforcement for checked/rejected
+    # Timer enforcement for checked/rejected: the 30 seconds count only for the person who opened it
+    if first_opened_at and entry.get("opened_by") and entry["opened_by"] != user["id"]:
+        raise HTTPException(status_code=429, detail=f"Open the entry and review it for {MIN_REVIEW} seconds first.")
     if first_opened_at:
         try:
             opened_dt = datetime.fromisoformat(first_opened_at.replace("Z", "+00:00"))

@@ -151,7 +151,8 @@ async def _module_rows(user, start, end, site_ids, modules):
                      "amount": amount_of(module, d), "checked_status": status, "checked_by": people.get(d.get("checked_by") or d.get("flagged_by")) or "",
                      "checker_id": d.get("checked_by") or d.get("flagged_by"), "checked_on": ist(d.get("checked_at") or d.get("flagged_at")),
                      "reversal": reversal_of(module, d), "bill_type": d.get("bill_type") or d.get("document_type") or "",
-                     "_gst": money((d.get("gst_amount") or 0) or (d.get("tax_amount") or 0)) if module in ("bills", "challans") else 0.0})
+                     "_gst": money((d.get("gst_amount") or 0) or (d.get("tax_amount") or 0)) if module in ("bills", "challans") else 0.0,
+                     "_makers": (d.get("created_by"), d.get("updated_by"))})
     return rows
 
 
@@ -166,7 +167,8 @@ async def new_type_rows(user, start, end, site_ids):
              "site_id": d.get("_site_id"), "site": d.get("site_name") or "Company", "date": d.get("_date"), "entered_on": ist(d.get("created_at")),
              "entered_by": people.get(d.get("created_by")) or "", "amount": money(d["_amount"]), "checked_status": d.get("checked_status") or "unchecked",
              "checked_by": people.get(d.get("checked_by") or d.get("flagged_by")) or "", "checker_id": d.get("checked_by") or d.get("flagged_by"),
-             "checked_on": ist(d.get("checked_at") or d.get("flagged_at")), "reversal": None, "bill_type": "", "_gst": 0.0} for kind, d in docs]
+             "checked_on": ist(d.get("checked_at") or d.get("flagged_at")), "reversal": None, "bill_type": "", "_gst": 0.0,
+             "_makers": (d.get("created_by"), d.get("updated_by"))} for kind, d in docs]
 
 
 def pending_at(row, cutoff):

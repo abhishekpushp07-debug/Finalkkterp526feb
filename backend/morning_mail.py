@@ -105,7 +105,7 @@ async def confirm(token):
     if doc["status"] != "pending":
         raise HTTPException(409, "Yeh link pehle hi kaam me aa chuka hai")
     await raw_db.morning_mail_recipients.update_one({"_id": doc["_id"], "status": "pending"},
-                                                     {"$set": {"status": "active", "confirmed_at": stamp()}, "$unset": {"confirm_hash": ""}})
+                                                     {"$set": {"status": "active", "confirmed_at": stamp()}})   # hash kept: a reused link says "already used"
     return {"message": "Confirm ho gaya. Kal subah 7 baje se roz mail aayegi.", "email": masked(doc["email"]),
             "company": await owner_mail.company_name(doc["company_id"])}
 

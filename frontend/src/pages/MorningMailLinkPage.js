@@ -21,7 +21,9 @@ export default function MorningMailLinkPage() {
       const r = await axios.post(`${process.env.REACT_APP_BACKEND_URL}/api/morning-mail/${kind}`, { token });
       setState({ busy: false, done: r.data, error: '' });
     } catch (e) {
-      setState({ busy: false, done: null, error: e.response?.data?.detail || 'Abhi nahi ho saka. Thodi der baad dobara kholiye.' });
+      const detail = e.response?.data?.detail;
+      setState({ busy: false, done: null, error: typeof detail === 'string' ? detail
+        : e.response?.status === 422 ? 'Link purana ya galat hai' : 'Abhi nahi ho saka. Thodi der baad dobara kholiye.' });
     }
   };
   return <main className="min-h-screen grid place-items-center bg-slate-50 px-5" data-testid={`morning-mail-${kind}-page`}>
