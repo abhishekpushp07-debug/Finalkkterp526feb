@@ -13,7 +13,6 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from pymongo.errors import DuplicateKeyError
 
-import site_lock
 from deps import create_audit_log, db, get_current_user, raw_db
 from hot_cache import cache_invalidate_company
 from site_inactive_facts import entries_since, pending_entries, site_ledger, site_photos, sites_summary
@@ -115,7 +114,6 @@ async def write_status(site, user, fields):
     # Same signal a save gives: cached reads are dropped and open screens re-read.
     await raw_db.business_read_versions.update_one({"_id": site["company_id"]}, {"$inc": {"revision": 1}}, upsert=True)
     cache_invalidate_company(site["company_id"])
-    site_lock.forget(site["company_id"])   # an inactive site is view only from this moment (and open again on reactivation)
 
 
 async def claim(site_id, company_id, stamp):

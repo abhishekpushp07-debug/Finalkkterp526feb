@@ -15,7 +15,8 @@ from auth import create_access_token  # noqa: E402
 from deps import raw_db  # noqa: E402
 
 CODE, OWNER, CHECKER = "WA2606", "9111102606", "9111102607"
-CHECKABLE = {"bills", "challans", "payments", "expenses", "govt_receipts"}
+from approval_reports import CHECKABLE  # noqa: E402
+import checking_types  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +51,9 @@ def test_rows_carry_the_entry_to_check(w):
     rows = waiting(w)
     marked = [r for r in rows if r.get("check_module")]
     assert marked, "no checkable row in WA2606"
-    assert all(r["check_module"] in CHECKABLE and r["check_id"] and r["stage"] in ("checking", "senior review") for r in marked)
+    allowed = CHECKABLE | set(checking_types.TYPES)
+    assert all(r["check_module"] in allowed and r["check_id"] and r["check_label"] and r["stage"] in ("checking", "senior review") for r in marked)
+    assert not any(r.get("check_module") == "roznamcha_expenses" for r in rows)   # wallet kharch is not on the Checking screen
     assert not any(r.get("check_module") for r in rows if r["stage"] not in ("checking", "senior review"))
 
 

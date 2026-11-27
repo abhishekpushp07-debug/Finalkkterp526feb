@@ -16678,5 +16678,19 @@
     "owner": "CheckFromReport",
     "line": 22,
     "code": "onClick={keep}|onKeyDown={keep}"
+  },
+  "components/stock/StockMovedDialog.jsx:StockMovedDialog:Button:2cd3e7beb51e": {
+    "action": "local",
+    "file": "components/stock/StockMovedDialog.jsx",
+    "owner": "StockMovedDialog",
+    "line": 26,
+    "code": "onClick={onCancel}"
+  },
+  "components/stock/StockMovedDialog.jsx:StockMovedDialog:Button:eeb6323d2784": {
+    "action": "local",
+    "file": "components/stock/StockMovedDialog.jsx",
+    "owner": "StockMovedDialog",
+    "line": 27,
+    "code": "onClick={onAccept}"
   }
 }

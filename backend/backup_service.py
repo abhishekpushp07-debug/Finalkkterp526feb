@@ -6,6 +6,7 @@ overwritten (restoring must not lock anyone out or erase history). A safety back
 so every restore can be undone with the same button."""
 import asyncio
 import gzip
+import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -251,6 +252,33 @@ def comparison(backup_counts, now_counts):
     return sorted(grouped.values(), key=lambda g: order.index(g["module"]))
 
 
+MONEY_FIELDS = ("amount", "grand_total", "total_amount", "net_amount", "cash_amount", "principal_amount", "bg_amount", "opening_balance")
+
+
+def fingerprint(rows):
+    """Audit A50: what a list really holds — every record's full content (digest) and its money total, not only the count."""
+    h = hashlib.sha256()
+    for line in sorted(json_util.dumps(r, sort_keys=True) for r in rows):
+        h.update(line.encode() + b"\n")
+    money = sum(v for r in rows for f in MONEY_FIELDS for v in [r.get(f)] if isinstance(v, (int, float)) and not isinstance(v, bool))
+    return {"count": len(rows), "money": round(money, 2), "digest": h.hexdigest()}
+
+
+def proof(expected, actual, names):
+    """Per list: count, money and content as in the backup. business_commands is skipped (the restore's own save is in it)."""
+    rows, bad = [], []
+    for n in names:
+        if n == "business_commands":
+            continue
+        want, got = fingerprint(expected.get(n, [])), fingerprint(actual.get(n, []))
+        ok = want == got
+        rows.append({"collection": n, "count": want["count"], "count_now": got["count"], "money": want["money"], "money_now": got["money"], "same": ok})
+        if not ok:
+            bad.append(n)
+    money = round(sum(r["money"] for r in rows), 2), round(sum(r["money_now"] for r in rows), 2)
+    return {"lists": len(rows), "same": not bad, "mismatch": bad, "money_in_backup": money[0], "money_now": money[1], "rows": rows}
+
+
 async def _replace(cid, docs, names, own_command):
     for name in names:
         query = {"company_id": cid}
@@ -281,16 +309,16 @@ async def restore(cid, backup_id, actor, own_command, *, kind="pre_restore"):
         raise HTTPException(503, "Restore stopped and today's data was put back exactly; nothing changed") from None
     await raw_db.business_read_versions.update_one({"_id": cid}, {"$inc": {"revision": 1}}, upsert=True)
     await raw_db.report_versions.update_one({"_id": "bank-book"}, {"$inc": {"revision": 1}}, upsert=True)
-    after = await current_counts(cid)
-    mismatch = [n for n in names if after.get(n, 0) != len([d for d in docs.get(n, []) if not (n == "business_commands" and d.get("_id") == own_command)])
-                and n != "business_commands"]
+    check = proof(docs, await read_company(cid), names)   # every record read back: content + money, not only the count
+    mismatch = check["mismatch"]
     event = {"_id": str(uuid.uuid4()), "company_id": cid, "type": "restore", "backup_id": backup_id, "safety_backup_id": safety["id"],
              "restored_at": now_utc().isoformat(), "by": actor.get("name"), "by_id": actor.get("id"), "opened_from": source,
-             "collections": len(names), "records": sum(len(docs.get(n, [])) for n in names), "check_passed": not mismatch}
+             "collections": len(names), "records": sum(len(docs.get(n, [])) for n in names), "check_passed": not mismatch,
+             "money_in_backup": check["money_in_backup"], "money_now": check["money_now"]}
     await raw_db.backup_records.update_one({"_id": backup_id}, {"$set": {"last_restored_at": event["restored_at"]}})
     await raw_db.backup_records.update_one({"_id": safety["id"]}, {"$set": {"undo_for": backup_id}})
     return {"status": "restored", "restored_from": public(record), "safety_backup": public(safety), "check_passed": not mismatch,
-            "mismatch": mismatch, "records_restored": event["records"], "opened_from": source, "event": event}
+            "mismatch": mismatch, "money_in_backup": check["money_in_backup"], "money_now": check["money_now"], "lists_checked": check["lists"], "records_restored": event["records"], "opened_from": source, "event": event}
 
 
 def keep_set(records, today):

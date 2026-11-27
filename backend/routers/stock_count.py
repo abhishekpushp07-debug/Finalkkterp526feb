@@ -27,6 +27,28 @@ class CreateStockCountRequest(BaseModel):
 class ApproveStockCountRequest(BaseModel):
     approve: bool = True
     remarks: Optional[str] = None
+    accept_moved: bool = False   # A21: approver saw that stock moved after the count and still wants the counted difference
+
+
+def stock_of(rows, item_id, unit):
+    """The site stock row a counted line belongs to (same rule as when the count was made)."""
+    unit = (unit or "").strip().lower()
+    same = [r for r in rows if r["item_id"] == item_id]
+    return next((r for r in same if r["unit"].strip().lower() == unit), same[0] if len(same) == 1 and not unit else None)
+
+
+async def moved_since_count(user, session):
+    """A21: lines whose system quantity changed between the count and its approval (stock came or went in between)."""
+    rows = await db.inventory_stock.find({"company_id": user["company_id"], "site_id": session["site_id"],
+                                          "item_id": {"$in": [i["item_id"] for i in session["items"]]}, "wp_stage_id": None},
+                                         {"_id": 0, "item_id": 1, "unit": 1, "quantity": 1}).to_list(None)
+    moved = []
+    for i in session["items"]:
+        now = (stock_of(rows, i["item_id"], i.get("unit")) or {}).get("quantity", 0) or 0
+        if round(now - (i.get("system_qty") or 0), 4):
+            moved.append({"item_name": i["item_name"], "unit": i.get("unit"), "at_count": i.get("system_qty") or 0, "now": now,
+                          "physical_qty": i["physical_qty"], "variance_qty": i["variance_qty"]})
+    return moved
 
 # ── Endpoints ──
 
@@ -155,6 +177,12 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
         }})
         return {"message": "Stock count rejected"}
 
+    moved = await moved_since_count(user, session)
+    if moved and not request.accept_moved:
+        await db.stock_counts.update_one({"id": session_id, "status": "processing"}, {"$set": {"status": "pending"}})
+        names = ", ".join(f"{m['item_name']} ({m['at_count']:g} -> {m['now']:g})" for m in moved[:5])
+        raise HTTPException(409, {"code": "STOCK_MOVED_SINCE_COUNT", "items": moved,
+                                  "message": f"Count ke baad stock badla: {names}. Dobara ginti karein, ya ginti ke waqt ka farq hi lagayein."})
     # Approve: post each variance as a valued, dated stock adjustment (carrying value out, average rate in).
     variance_items = [i for i in session["items"] if i["variance_qty"] != 0]
     note = f"Stock count {session['count_no']}"
@@ -187,6 +215,7 @@ async def approve_stock_count(session_id: str, request: ApproveStockCountRequest
         "approved_by": user["id"],
         "approved_at": datetime.now(timezone.utc).isoformat(),
         "approve_remarks": request.remarks,
+        "moved_since_count": moved,
         "updated_at": datetime.now(timezone.utc).isoformat()
     }})
     await create_audit_log(user["company_id"], "stock_count", session_id, "approve",

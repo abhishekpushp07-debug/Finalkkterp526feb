@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import axios from '../services/managedAxios';
 import { EntryDocuments } from '../components/documents/EntryDocuments';
 import { todayIST } from '../utils/istDate';
+import { StockMovedDialog } from '../components/stock/StockMovedDialog';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -43,6 +44,7 @@ const StockCountPage = () => {
   const [countItems, setCountItems] = useState([]);
   const [loadingSiteItems, setLoadingSiteItems] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [moved, setMoved] = useState(null);
 
   const loadSessions = useCallback(async () => {
     setLoading(true);
@@ -107,10 +109,11 @@ const StockCountPage = () => {
     }
   };
 
-  const handleApprove = async (sessionId, approve) => {
+  const handleApprove = async (sessionId, approve, acceptMoved = false) => {
     try {
       const remarks = approve ? 'Approved' : 'Rejected';
-      await api.post(`/api/stock-count/sessions/${sessionId}/approve`, { approve, remarks });
+      await api.post(`/api/stock-count/sessions/${sessionId}/approve`, { approve, remarks, accept_moved: acceptMoved });
+      setMoved(null);
       toast.success(approve ? 'Stock count approved and adjustments applied' : 'Stock count rejected');
       if (selectedSession?.id === sessionId) {
         const res = await api.get(`/api/stock-count/sessions/${sessionId}`);
@@ -118,7 +121,9 @@ const StockCountPage = () => {
       }
       loadSessions();
     } catch (err) {
-      toast.error(err.response?.data?.detail || 'Failed to process');
+      const detail = err.response?.data?.detail;
+      if (detail?.code === 'STOCK_MOVED_SINCE_COUNT') { setMoved({ sessionId, items: detail.items }); return; }
+      toast.error(typeof detail === 'string' ? detail : 'Failed to process');
     }
   };
 
@@ -197,6 +202,7 @@ const StockCountPage = () => {
             </Button>
           </div>
         )}
+        <StockMovedDialog moved={moved} onCancel={() => setMoved(null)} onAccept={() => handleApprove(moved.sessionId, true, true)} />
       </div>
     );
   }

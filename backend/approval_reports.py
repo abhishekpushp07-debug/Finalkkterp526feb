@@ -25,7 +25,8 @@ STEPS = {  # stage -> (step, who decides)
 }
 TRANSFER_STAGE = {"requested": "transfer_approval", "approved": "transfer_dispatch", "dispatched": "transfer_receipt",
                   "in_transit": "transfer_receipt", "partially_received": "transfer_receipt", "received": "transfer_close"}
-CHECKABLE = {"bills", "challans", "payments", "expenses", "govt_receipts"}
+# Every entry type of the Checking screen (its own list + the Step-4 types the person may check)
+CHECKABLE = {"challans", "bills", "payments", "expenses", "govt_receipts", "staff_advances", "salary_slips"}
 
 
 def row(stage, ref, party, site, day, end, amount, source_type=None, source_id=None, since=None, entry=None):
@@ -37,7 +38,8 @@ def row(stage, ref, party, site, day, end, amount, source_type=None, source_id=N
 
 async def checking_items(user, end, site_ids, rows=None):
     """rows: the caller's own (already asked) control_rows(user, None, None, site_ids), so the same list is not read twice."""
-    out = []
+    import checking_types
+    out, checkable = [], CHECKABLE | set(checking_types.allowed(user))
     for r in await (rows if rows is not None else control_rows(user, None, None, site_ids)):
         if r["checked_status"] == "rejected" and (r["checked_on"] or "") <= end:
             stage = "correction"
@@ -47,9 +49,9 @@ async def checking_items(user, end, site_ids, rows=None):
             continue
         since = r["checked_on"] if stage == "correction" else r["entered_on"]
         out.append(row(stage, f"{r['kind']} {r['ref']}".strip(), r["party"], r["site"], r["date"], end, r["amount"], r["source_type"], r["source_id"], since, r["source_entry_id"]))
-        if stage != "correction" and r["module"] in CHECKABLE:
+        if stage != "correction" and r["module"] in checkable:
             # owner plan 13: Check straight from this report (the maker's own entry is marked, never checkable by him)
-            out[-1].update(check_module=r["module"], check_id=r["entry_id"], check_mine=user["id"] in (r.get("_makers") or ()))
+            out[-1].update(check_module=r["module"], check_id=r["entry_id"], check_label=r["kind"], check_mine=user["id"] in (r.get("_makers") or ()))
     return out
 
 

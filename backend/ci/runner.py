@@ -30,7 +30,20 @@ def _parse_summary(output: str):
     skipped = int(m.group(1)) if m else 0
     m = re.search(r"in\s+([\d.]+)s", output)
     duration = float(m.group(1)) if m else 0
-    return passed, failed, skipped, duration
+    m = re.search(r"(\d+)\s+errors?\b", output)
+    errors = int(m.group(1)) if m else 0
+    return passed, failed, skipped, duration, errors
+
+
+def verdict(returncode, passed, failed, errors):
+    """Audit A51: green only when the suite really ran tests, none failed or errored, and pytest itself said OK."""
+    if failed or errors:
+        return "fail", f"{failed} failed, {errors} errors"
+    if passed == 0:
+        return "no_tests", f"no test ran (pytest exit code {returncode})"
+    if returncode != 0:
+        return "fail", f"pytest exit code {returncode}"
+    return "pass", f"{passed} passed"
 
 
 def _extract_failures(output: str):
@@ -65,6 +78,12 @@ def run_regression(triggered_by: str = "scheduler"):
     all_failures = []
 
     for suite in SUITES:
+        if not os.path.isfile(os.path.join(BACKEND_DIR, suite["file"])):
+            suite_results.append({"name": suite["name"], "file": suite["file"], "passed": 0, "failed": 0, "skipped": 0, "duration_s": 0,
+                                  "status": "missing", "reason": "required test file not found", "failures": []})
+            total_failed += 1
+            all_failures.append({"test": "SUITE_MISSING", "error": f"{suite['file']} not found", "suite": suite["name"]})
+            continue
         try:
             result = subprocess.run(
                 [PYTHON, "-m", "pytest", suite["file"], "-v", "--tb=short", "-q"],
@@ -73,7 +92,8 @@ def run_regression(triggered_by: str = "scheduler"):
                 env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
             )
             output = (result.stdout or "") + "\n" + (result.stderr or "")
-            passed, failed, skipped, duration = _parse_summary(output)
+            passed, failed, skipped, duration, errors = _parse_summary(output)
+            status, reason = verdict(result.returncode, passed, failed, errors)
 
             # If pytest found 0 tests, log full output for debugging
             if passed == 0 and failed == 0 and skipped == 0:
@@ -88,11 +108,14 @@ def run_regression(triggered_by: str = "scheduler"):
                 "failed": failed,
                 "skipped": skipped,
                 "duration_s": round(duration, 2),
-                "status": "pass" if failed == 0 else "fail",
+                "errors": errors,
+                "returncode": result.returncode,
+                "status": status,
+                "reason": reason,
                 "failures": failures
             })
             total_passed += passed
-            total_failed += failed
+            total_failed += failed + errors + int(status != "pass" and not (failed or errors))   # a suite that never ran counts as failed
             total_skipped += skipped
             total_duration += duration
             all_failures.extend([{**f, "suite": suite["name"]} for f in failures])
@@ -120,7 +143,7 @@ def run_regression(triggered_by: str = "scheduler"):
             all_failures.append({"test": "SUITE_ERROR", "error": str(e), "suite": suite["name"]})
 
     finished_at = datetime.now(timezone.utc)
-    overall_status = "pass" if total_failed == 0 else "fail"
+    overall_status = "pass" if suite_results and all(r["status"] == "pass" for r in suite_results) else "fail"
 
     report = {
         "id": run_id,

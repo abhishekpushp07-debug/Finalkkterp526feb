@@ -146,8 +146,11 @@ def command_handler(fn, raw_db):
             from global_audit.service import emit_journal_changes
             await emit_journal_changes(journal, context)
             encoded = jsonable_encoder(result, custom_encoder={ObjectId: str})
+            # A12: after-commit work still to do is written down with the success, so a stop before it is repairable.
+            marks = {"projections": "pending", "projection_keys": sorted(set(context.get("projection_keys") or [])),
+                     "actor_is_owner": bool(user.get("is_owner"))} if context.get("after_commit") else {}
             done = await journal.commands.update_one({"_id": command_id, "state": "running"}, {"$set": {
-                "state": "succeeded", "result": encoded, "finished_at": now()}})
+                "state": "succeeded", "result": encoded, "finished_at": now(), **marks}})
             if done.matched_count != 1:
                 raise HTTPException(409, INTERRUPTED)
             context["command_state"] = "succeeded"
@@ -205,7 +208,13 @@ def command_handler(fn, raw_db):
         try:
             jobs = context.pop("after_commit", [])
             if jobs:
-                await asyncio.gather(*(job() for job in jobs))
+                outcomes = await asyncio.gather(*(job() for job in jobs), return_exceptions=True)
+                if any(isinstance(o, BaseException) for o in outcomes):
+                    logger.error("BUSINESS_AFTER_COMMIT_FAILED command=%s", command_id)
+                    from .projections import repair
+                    await repair(raw_db, cid, command_id)
+                else:
+                    await journal.commands.update_one({"_id": command_id}, {"$set": {"projections": "done"}})
             from cache import report_cache
             await report_cache.invalidate_company(cid)
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})

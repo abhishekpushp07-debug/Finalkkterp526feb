@@ -51,12 +51,13 @@ async def _inc_summary(company_id: str, date: str, inc_fields: dict, site_id: Op
     from business_commands.context import active_journal, request_context
     context = request_context.get()
     if active_journal.get() is not None and context is not None:
-        context.setdefault("after_commit", []).append(lambda: _inc_summary_now(company_id, date, inc_fields, site_id))
+        context.setdefault("after_commit", []).append(lambda: _inc_summary_now(company_id, date, inc_fields, site_id, strict=True))
+        context.setdefault("projection_keys", []).append(_summary_id(company_id, date, site_id))   # A12: repairable if it never runs
         return
     await _inc_summary_now(company_id, date, inc_fields, site_id)
 
 
-async def _inc_summary_now(company_id: str, date: str, inc_fields: dict, site_id: Optional[str] = None):
+async def _inc_summary_now(company_id: str, date: str, inc_fields: dict, site_id: Optional[str] = None, strict: bool = False):
     from pymongo.errors import DuplicateKeyError
     try:
         doc_id = _summary_id(company_id, date, site_id)
@@ -83,6 +84,8 @@ async def _inc_summary_now(company_id: str, date: str, inc_fields: dict, site_id
         await report_cache.invalidate_company(company_id)
     except Exception as e:
         logger.warning(f"daily_summary inc failed ({company_id} {date}): {e}")
+        if strict:
+            raise   # after a save: the save stays saved and its after-commit step repairs this bucket (A12)
 
 
 async def _inc_site_and_company(company_id: str, date: str, inc_fields: dict, site_id: Optional[str]):

@@ -1,7 +1,5 @@
 """Inactive site = view only (owner rule 2026-11-22): no new entry and no change on its entries.
 Reading, export and checking stay open. One lock for the whole app: it sits in the save wrapper every entry write passes through."""
-import time
-
 from fastapi import HTTPException
 
 SITE_FIELDS = ("site_id", "source_site_id", "destination_site_id", "office_site_id", "from_site_id", "to_site_id")
@@ -11,8 +9,6 @@ OPEN_FIELDS = {"first_opened_at", "opened_by", "open_count", "page_session_id", 
                "updated_at"}
 # The site status door itself, backup restore / company reset, scheduled jobs and the platform panel are not entries.
 FREE_PATHS = ("/api/site-inactive/", "/api/admin/", "/api/cron/", "/api/ceo/")
-TTL_SECONDS = 5
-_cache = {}
 _entries = None
 
 
@@ -29,18 +25,11 @@ def entry_collections():
     return _entries
 
 
-def forget(company_id):
-    _cache.pop(company_id, None)
-
-
-async def inactive_sites(database, company_id):
-    hit = _cache.get(company_id)
-    if hit and hit[0] > time.monotonic():
-        return hit[1]
-    rows = await database.sites.find({"company_id": company_id, "status": "inactive"}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)
-    names = {row["id"]: row.get("name") for row in rows}
-    _cache[company_id] = (time.monotonic() + TTL_SECONDS, names)
-    return names
+async def inactive_sites(database, company_id, site_ids):
+    """Audit A13: read fresh at every write (no per-server memory), so a status change holds on every server copy at once."""
+    rows = await database.sites.find({"company_id": company_id, "id": {"$in": sorted(site_ids)}, "status": "inactive"},
+                                     {"_id": 0, "id": 1, "name": 1}).to_list(len(site_ids))
+    return {row["id"]: row.get("name") for row in rows}
 
 
 def written(value):
@@ -71,7 +60,7 @@ async def assert_open(collection, context, docs, update=None):
     sites = {site for site in sites if isinstance(site, str) and site}
     if not sites:
         return
-    closed = await inactive_sites(collection.database, context["actor"]["company_id"])
+    closed = await inactive_sites(collection.database, context["actor"]["company_id"], sites)
     hit = next((site for site in sites if site in closed), None)
     if hit:
         raise HTTPException(409, message(closed[hit]))

@@ -187,14 +187,14 @@ const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky
   <div className={`max-w-full ${sticky ? 'max-h-[70vh] overflow-auto' : 'overflow-x-auto'}`}>
     <table className="w-full text-xs">
       <thead><tr className="bg-slate-800 text-white">{columns.map(c => <th key={c.key} className={`${th} ${isNum(c) ? 'text-right' : 'text-left'}`}>{c.label}</th>)}
-        {link && <th className={`${th} text-left`}>Source</th>}{action && <th className={`${th} text-left`}>{actionLabel || 'Share'}</th>}</tr></thead>
+        {link && <th className={`${th} text-left`}>Source</th>}{action && <th className={`${th} text-left sticky right-0 z-20 bg-slate-800`}>{actionLabel || 'Share'}</th>}</tr></thead>
       <tbody>{rows.map((row, i) => { const tap = opener(row), off = seg ? i >= seg.split : isInactiveRow(row, inactive); return <React.Fragment key={`${row.source_id || i}-${i}`}>
         {seg && i === seg.split && <>{subtotal('active')}<InactiveHeadingRow colSpan={columns.length + extra} testId={`${prefix}-inactive-heading-${name}`} /></>}
         <tr {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${seg && off ? 'bg-slate-50/80' : ''} ${tap.className || ''}`} data-site-status={seg ? (off ? 'inactive' : 'active') : undefined} data-testid={`${prefix}-row-${name}-${i}`}>
         {columns.map((c, ci) => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${isNum(c) ? 'text-right tabular-nums' : ''} ${valueTone(c, row[c.key])}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
           {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}{off && chip(c, ci) && <InactiveChip status="inactive" testId={`${prefix}-inactive-chip-${name}-${i}`} />}</td>)}
         {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink {...linkOf(row)} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
-        {action && <td className="p-2 whitespace-nowrap">{action(row, data, `${prefix}-row-${name}-${i}-action`, onRefresh)}</td>}
+        {action && <td className="p-2 whitespace-nowrap sticky right-0 bg-white shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.18)]">{action(row, data, `${prefix}-row-${name}-${i}-action`, onRefresh)}</td>}
       </tr>
         {seg && i === rows.length - 1 && subtotal('inactive')}
       </React.Fragment>; })}</tbody>

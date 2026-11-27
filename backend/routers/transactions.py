@@ -201,8 +201,8 @@ async def get_challans(site_id: Optional[str] = None, party_id: Optional[str] = 
     challans, meta = await transaction_page(db.challans, query, "challan_date", page, limit, cursor_date, cursor_id, include_total)
     site_ids_set = {c.get("site_id") for c in challans if c.get("site_id")}
     party_ids_set = {c.get("party_id") for c in challans if c.get("party_id")}
-    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
-    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
+    party_map = {p["id"]: p["name"] for p in await db.parties.find({"id": {"$in": list(party_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None)} if party_ids_set else {}
     for challan in challans:
         challan["site_name"] = site_map.get(challan.get("site_id"))
         if challan.get("party_id"): challan["party_name"] = party_map.get(challan["party_id"])
@@ -213,14 +213,14 @@ async def get_challan(challan_id: str, user: dict = Depends(require_permission("
     challan = await db.challans.find_one({"id": challan_id, "company_id": user["company_id"]}, {"_id": 0})
     if not challan: raise HTTPException(status_code=404, detail="Challan not found")
     assert_site_access(user, challan["site_id"])
-    site = await db.sites.find_one({"id": challan["site_id"]}, {"_id": 0})
+    site = await db.sites.find_one({"id": challan["site_id"], "company_id": user["company_id"]}, {"_id": 0})
     challan["site_name"] = site["name"] if site else None
     challan["project_name"] = None
     if site:
-        project = await db.projects.find_one({"id": site["project_id"]}, {"_id": 0})
+        project = await db.projects.find_one({"id": site["project_id"], "company_id": user["company_id"]}, {"_id": 0})
         challan["project_name"] = project["name"] if project else None
     if challan.get("party_id"):
-        party = await db.parties.find_one({"id": challan["party_id"]}, {"_id": 0})
+        party = await db.parties.find_one({"id": challan["party_id"], "company_id": user["company_id"]}, {"_id": 0})
         challan["party_name"] = party["name"] if party else None
     return {"challan": challan}
 
@@ -440,8 +440,8 @@ async def get_bills(site_id: Optional[str] = None, party_id: Optional[str] = Non
     site_ids_set = {b.get("site_id") for b in bills if b.get("site_id")}
     party_ids_set = {b.get("party_id") for b in bills if b.get("party_id")}
     sites_rows, party_rows = await asyncio.gather(
-        db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if site_ids_set else _empty(),
-        db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if party_ids_set else _empty())
+        db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if site_ids_set else _empty(),
+        db.parties.find({"id": {"$in": list(party_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if party_ids_set else _empty())
     site_map = {s["id"]: s["name"] for s in sites_rows}
     party_map = {p["id"]: p["name"] for p in party_rows}
     for bill in bills:
@@ -455,12 +455,12 @@ async def get_bill(bill_id: str, user: dict = Depends(require_permission("bill_v
     bill = await db.bills.find_one({"id": bill_id, "company_id": user["company_id"]}, {"_id": 0})
     if not bill: raise HTTPException(status_code=404, detail="Bill not found")
     assert_site_access(user, bill["site_id"])
-    site = await db.sites.find_one({"id": bill["site_id"]}, {"_id": 0})
+    site = await db.sites.find_one({"id": bill["site_id"], "company_id": user["company_id"]}, {"_id": 0})
     bill["site_name"] = site["name"] if site else None
-    party = await db.parties.find_one({"id": bill["party_id"]}, {"_id": 0})
+    party = await db.parties.find_one({"id": bill["party_id"], "company_id": user["company_id"]}, {"_id": 0})
     bill["party_name"] = party["name"] if party else None
     if bill.get("source_challan_id"):
-        challan = await db.challans.find_one({"id": bill["source_challan_id"]}, {"_id": 0})
+        challan = await db.challans.find_one({"id": bill["source_challan_id"], "company_id": user["company_id"]}, {"_id": 0})
         bill["source_challan_no"] = challan["challan_no"] if challan else None
     await attach_bill_refs(user["company_id"], [bill])
     if bill.get("pay_from_bank_account_id"):
@@ -718,9 +718,9 @@ async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = 
     party_ids_set = {p.get("party_id") for p in payments if p.get("party_id")}
     bank_ids_set = {p.get("bank_account_id") for p in payments if p.get("bank_account_id")}
     sites_rows, party_rows, bank_rows = await asyncio.gather(
-        db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if site_ids_set else _empty(),
-        db.parties.find({"id": {"$in": list(party_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if party_ids_set else _empty(),
-        db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100) if bank_ids_set else _empty())
+        db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if site_ids_set else _empty(),
+        db.parties.find({"id": {"$in": list(party_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if party_ids_set else _empty(),
+        db.bank_accounts.find({"id": {"$in": list(bank_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "bank_name": 1, "name": 1}).to_list(100) if bank_ids_set else _empty())
     site_map = {s["id"]: s["name"] for s in sites_rows}
     party_map = {p["id"]: p["name"] for p in party_rows}
     bank_map = {b["id"]: b.get("bank_name", b.get("name", "")) for b in bank_rows}
@@ -909,7 +909,7 @@ async def get_expenses(site_id: Optional[str] = None, category: Optional[str] = 
     expenses, meta = await transaction_page(db.expenses, query, "expense_date", page, limit, cursor_date, cursor_id, include_total)
     # Bulk prefetch sites (eliminates N+1)
     site_ids_set = {e.get("site_id") for e in expenses if e.get("site_id")}
-    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     for expense in expenses:
         expense["site_name"] = site_map.get(expense.get("site_id"))
     return {"expenses": expenses, **meta}
@@ -944,7 +944,7 @@ async def get_expense(expense_id: str, user: dict = Depends(require_permission("
     expense = await db.expenses.find_one({"id": expense_id, "company_id": user["company_id"]}, {"_id": 0})
     if not expense: raise HTTPException(status_code=404, detail="Expense not found")
     assert_site_access(user, expense["site_id"])
-    site = await db.sites.find_one({"id": expense["site_id"]}, {"_id": 0})
+    site = await db.sites.find_one({"id": expense["site_id"], "company_id": user["company_id"]}, {"_id": 0})
     expense["site_name"] = site["name"] if site else None
     if expense.get("party_id"):
         party = await db.parties.find_one({"id": expense["party_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
@@ -1006,7 +1006,7 @@ async def get_govt_receipts(site_id: Optional[str] = None, checked_status: Optio
     receipts, meta = await transaction_page(db.govt_receipts, query, "receipt_date", page, limit, cursor_date, cursor_id, include_total)
     # Bulk prefetch sites (eliminates N+1)
     site_ids_set = {r.get("site_id") for r in receipts if r.get("site_id")}
-    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
+    site_map = {s["id"]: s["name"] for s in await db.sites.find({"id": {"$in": list(site_ids_set)}, "company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(500)} if site_ids_set else {}
     for receipt in receipts:
         receipt["site_name"] = site_map.get(receipt.get("site_id"))
     return {"receipts": receipts, **meta}
@@ -1046,7 +1046,7 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
     if not receipt: raise HTTPException(status_code=404, detail="Receipt not found")
     assert_site_access(user, receipt["site_id"])
     if receipt.get("site_id"):
-        site = await db.sites.find_one({"id": receipt["site_id"]}, {"_id": 0, "name": 1})
+        site = await db.sites.find_one({"id": receipt["site_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
         if site: receipt["site_name"] = site.get("name")
     return {"receipt": serialize_doc(receipt)}
 
@@ -1088,7 +1088,8 @@ async def _pending_module_entries(user, company_id, modules_to_check):
         query = {"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}, **site_scope(user)}
         if mod == "challans":
             query["status"] = {"$ne": "converted"}
-        docs = await collection.find(query, {"_id": 0, "line_items": 0}).to_list(100)
+        # Oldest first and up to 500 per type, so a busy company's newest entries are not cut off at 100 (the page sorts them again)
+        docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", 1).to_list(500)
         for d in docs:
             d["_module"] = mod
         return docs
@@ -1103,9 +1104,9 @@ async def _pending_module_entries(user, company_id, modules_to_check):
     all_uids = {d.get("created_by") for d in entries if d.get("created_by")}
 
     async def _empty(): return []
-    sm_task = db.sites.find({"id": {"$in": list(all_sids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _empty()
-    pm_task = db.parties.find({"id": {"$in": list(all_pids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if all_pids else _empty()
-    um_task = db.users.find({"id": {"$in": list(all_uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_uids else _empty()
+    sm_task = db.sites.find({"id": {"$in": list(all_sids)}, "company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_sids else _empty()
+    pm_task = db.parties.find({"id": {"$in": list(all_pids)}, "company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(None) if all_pids else _empty()
+    um_task = db.users.find({"id": {"$in": list(all_uids)}, "company_id": company_id}, {"_id": 0, "id": 1, "name": 1}).to_list(500) if all_uids else _empty()
 
     sites_l, parties_l, users_l = await _asyncio.gather(sm_task, pm_task, um_task)
     sm = {s["id"]: s["name"] for s in sites_l}

@@ -108,6 +108,10 @@ async def recover(raw_db, cid, lock):
             await raw_db.business_read_versions.update_one({"_id": cid}, {"$inc": {"revision": 1}}, upsert=True)
             from cache import report_cache
             await report_cache.invalidate_company(cid)
+        else:
+            # A12: the save had committed; the server stopped before its after-commit work. Keep the save, repair the rest.
+            from .projections import repair
+            await repair(raw_db, cid, command_id)
         await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
     except Exception:
         logger.exception("BUSINESS_LOCK_RECOVERY_FAILED company=%s command=%s", cid, command_id)

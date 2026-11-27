@@ -1,0 +1,23 @@
+{
+  "summary": "Iter 279 retest of the iter-278 fixes on preview WA2606. All 7 items (R1-R7) pass. R1: reject/flag with no comment, an empty comment or a blank comment returns 400 'Please add a reason' for both checker and owner (the maker). Only an invalid status is checked before it. With a reason, the maker block still gives 403. R2: after the owner /open, the checker's /verify gives 429 'Open the entry and review it for 30 seconds first.'. The checker's own /open then gives remaining_seconds >= 28 (also with no session id), and an early verify gives 429 '... seconds remaining'. R4: 159 rows show 'Aapki entry' (-action-mine); only the checker-made TEST278 row shows a Check button; API rows carry check_mine:boolean and no '_' internal fields. R5 end-to-end: WK Checker made EXP00020/2026-27 (Rs 11, 'TEST278 from report', WK Staff Wallet, WK Site A, Diesel) through /expenses/new. The owner opened /reports/advanced?open=operations/51 and clicked Check; the popup showed the entry. After the 30s wait he ticked the box and pressed Verify: toast 'Entry verified', the popup closed, and rows went 338 -> 337. A MutationObserver saw the row count never drop below 337 and the table never went blank (quiet refresh). DB: checked_status=checked, checked_by=owner. R3: clicks on the popup header, body, reason textarea, Enter in the reason box and the checkbox opened 0 new tabs. Clicking a row cell still opens the entry in a new tab. R6: /morning-mail/confirm and /stop with t=abc and with a 40-char bad token show 'Link purana ya galat hai' (morning-mail-link-error), with no crash screen. R7: test_morning_mail_iter277.py + test_check_from_report_iter277.py: 10 passed, 1 skipped ('no govt receipt waiting for the checker' - data dependent).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Approval Workflow report (1920px)", "issues": ["The last 'Check' column is cut off at the right edge on first view (the Check button shows as 'Chec'). The user has to scroll the table sideways to see the column. Consider a narrower Entry column or a sticky Check column."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_check_rules_api_iter279.py", "/app/backend/tests/test_morning_mail_iter277.py", "/app/backend/tests/test_check_from_report_iter277.py", "/app/test_reports/pytest/iter279_rules.xml"],
+  "action_items": ["Optional: make the Check column visible without sideways scroll on the Approval Workflow table."],
+  "critical_code_review_comments": [
+    "check_mine uses (created_by, updated_by), the same as maker_checker.makers(); this is consistent, so an editor also sees 'Aapki entry'. OK.",
+    "backend/tests/test_check_rules_api_iter278.py changes real seed checked statuses (it approves one payment and rejects one expense) every time it runs. Do not include it in routine regression runs; it is replaced by the non-mutating test_check_rules_api_iter279.py."
+  ],
+  "updated_files": ["/app/backend/tests/test_check_rules_api_iter279.py"],
+  "success_rate": {"backend": "100% (20 passed, 1 data-dependent skip)", "frontend": "100%"},
+  "seed_data_creation": "Created EXP00020/2026-27 (id b68ba5a0-65f9-426c-9ae3-00dccde72565, Rs 11, paid_to 'TEST278 chai', remarks 'TEST278 from report', WK Staff Wallet, made by WK Checker) and approved it as WK Owner from the report, as R5 asked. Not deleted (brief says do not delete). The R2 test called /open on one owner-made entry as owner and as checker, which updates first_opened_at/opened_by tracking fields only; no checked status was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Tokens: POST /api/auth/login {company_code:'WA2606', phone, pin:'4643'}, then localStorage.setItem('token'). Report rows: tr[data-testid^=register-row-waiting-]; Check button: button[data-testid$='-action']; own entries: [data-testid$='-action-mine']. Popup: verify-modal, confirm-checkbox, approve-btn, verify-comment. Nearly all WA2606 checkable rows are owner-made; for a new owner-side approve, the checker must make a fresh Daily Kharch (category is required)."
+}

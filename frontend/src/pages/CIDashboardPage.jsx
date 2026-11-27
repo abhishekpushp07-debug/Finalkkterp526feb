@@ -165,6 +165,7 @@ export default function CIDashboardPage() {
                 <div className="flex items-center gap-3">
                   {s.status === 'pass' ? <CheckCircle className="w-4 h-4 text-emerald-400" /> : <XCircle className="w-4 h-4 text-red-400" />}
                   <span className="text-sm text-zinc-200 font-medium">{s.name}</span>
+                  {s.status !== 'pass' && s.reason && <span className="text-xs text-red-300 font-mono" data-testid={`ci-suite-${i}-reason`}>{s.reason}</span>}
                 </div>
                 <div className="flex items-center gap-4 text-xs font-mono">
                   <span className="text-emerald-400">{s.passed} pass</span>
