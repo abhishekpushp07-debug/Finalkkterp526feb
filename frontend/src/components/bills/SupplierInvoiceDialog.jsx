@@ -7,15 +7,18 @@ import { formatCurrency, invoiceGroupAPI } from '../../services/api';
 import { InvoiceChallanPicker } from './InvoiceChallanPicker';
 import { InvoiceGroupDone } from './InvoiceGroupDone';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
 const field = 'h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none transition-colors focus:border-sky-500';
 const errText = (e, fallback) => (typeof e?.response?.data?.detail === 'string' && e.response.data.detail) || fallback;
 const Pick = ({ label, children }) => <label className="space-y-1 text-xs font-bold uppercase tracking-wide text-slate-500"><span>{label}</span>{children}</label>;
-const BLANK = { party_id: '', supplier_invoice_no: '', bill_date: today(), due_date: '', remarks: '' };
+const blank = () => ({ party_id: '', supplier_invoice_no: '', bill_date: today(), due_date: '', remarks: '' });
 
 // One supplier invoice covering many challans, from any site: one bill per challan, saved together.
 export const SupplierInvoiceDialog = ({ open, onClose, onDone }) => {
-  const [form, setForm] = useState(BLANK);
+  const [form, setForm] = useState(blank);
   const [suppliers, setSuppliers] = useState([]);
   const [rows, setRows] = useState([]);
   const [chosen, setChosen] = useState(new Set());
@@ -25,7 +28,7 @@ export const SupplierInvoiceDialog = ({ open, onClose, onDone }) => {
   const set = patch => setForm(f => ({ ...f, ...patch }));
   useEffect(() => {
     if (!open) return;
-    setMade(null); setForm(BLANK); setChosen(new Set());
+    setMade(null); setForm(blank()); setChosen(new Set());
     invoiceGroupAPI.openChallans().then(r => setSuppliers(r.data.suppliers || [])).catch(e => toast.error(errText(e, 'Suppliers load nahi hue')));
   }, [open]);
   useEffect(() => {

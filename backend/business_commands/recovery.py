@@ -40,10 +40,16 @@ def lapsed(lock, now=None):
     now = now or utcnow()
     lease = lock.get("lease_until")
     if lease is None:
-        try:
-            started = datetime.fromisoformat(lock.get("acquired_at") or "")
-        except ValueError:
+        started = lock.get("acquired_at")
+        if isinstance(started, str):
+            try:
+                started = datetime.fromisoformat(started)
+            except ValueError:
+                return False
+        if not isinstance(started, datetime):
             return False
+        if started.tzinfo is None:
+            started = started.replace(tzinfo=timezone.utc)
         return now - started > timedelta(seconds=LEGACY)
     if lease.tzinfo is None:
         lease = lease.replace(tzinfo=timezone.utc)

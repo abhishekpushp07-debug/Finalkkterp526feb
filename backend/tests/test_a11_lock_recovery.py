@@ -162,3 +162,5 @@ def test_fence_before_takeover(monkeypatch):
     assert recovery.lapsed({"lease_until": utc(-1)}) and not recovery.lapsed({"lease_until": utc(30)})
     assert recovery.lapsed({"lease_until": utc(-1).replace(tzinfo=None)})
     assert not recovery.lapsed({"acquired_at": None})
+    assert recovery.lapsed({"acquired_at": utc(-1200).replace(tzinfo=None)}) and not recovery.lapsed({"acquired_at": utc(-60)})
+    assert not recovery.lapsed({"acquired_at": "not-a-date"})

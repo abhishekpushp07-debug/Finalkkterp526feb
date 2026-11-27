@@ -1,0 +1,52 @@
+{
+  "summary": "Iteration 276: tested every item in this round. Backend: Phase 1 regression files (q13-q18 independent + site_inactive_phase_a) 21 passed, 3 skipped (no bill on the site to probe). A11 lock recovery: 7/7 passed. Bank fence unit tests: 13/13 passed. Supplier invoice iter275: 6/6 passed. New edge-case file iter276: 5/5 passed. It covers >50 ids or [] -> 422, future bill date -> 4xx, a challan from another supplier -> 409, unknown challan or party -> 404, invoice no longer than 60 -> 422, bad date -> 4xx, the same challan sent in 2 PARALLEL groups -> exactly one bill, the A39 live fence (company revision +2, no fence row, login leaves revision and global fence alone, bank-book 200 with the same data twice), no business_locks row after a save, and kharcha per site moved only by the challans. Login after the passlib->bcrypt change: 19/19 passed (18 test accounts across ST7301, FU1750, JO2026, WA2606 and NI0901 log in; ONE wrong PIN on throwaway TE2571 was refused and the right PIN then worked). Combined regression run (kharcha 271/272, register bill 270, haazri 273/274, labour register 268/269, audit pc 263, supplier invoice 275 + 276): 100 passed, 2 skipped (supervisor has no register right). UI (ST7301 owner, 1920x1080): Bills-page button 'Kai challan, ek invoice' -> si-modal. The supplier list shows only suppliers with un-billed challans. The picker groups by site (si-site-*). Count, total, si-late warning and the disabled save button all behave correctly. Saved a 2-challan / 2-site group -> si-done lists 2 bills -> chips 'Inv ... · 1/2', '2/2' on the bills list. Challans page: 3rd challan; the invoice number of the earlier group typed in lowercase was refused (toast 'pehle se BILL00082 me darj hai'), then saved with a new number. After that the supplier no longer appears in the list. Bill detail shows bill-invoice-group with 2 parts and total '2 bill · 2 site · ₹1,000'. Smoke: single 'Convert to bill' dialog opens; Labour Register 'Register se bill' dialog opens. Every challan I made ended converted; the only open supplier challan in ST7301 is the pre-existing S1 Supplier CH00024. business_locks=0 and bank_write_fences=0 at the end.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "requirements.txt", "issue": "passlib==1.7.4 is still listed although no code imports it any more (auth.py uses bcrypt directly). Harmless; remove when convenient."},
+      {"endpoint": "business_commands/recovery.py lapsed()", "issue": "A legacy lock reads acquired_at with datetime.fromisoformat and catches only ValueError. If acquired_at is ever stored as a BSON datetime (not a string), a TypeError is raised and is not caught inside lapsed(). Catch (ValueError, TypeError) or accept datetime values."},
+      {"endpoint": "bank_read_cache.BankWriteFenceMiddleware", "issue": "Any unauthenticated or invalid-token POST/PUT/PATCH/DELETE under /api (except /api/auth/*) bumps the GLOBAL 'bank-book' revision and inserts a fence row. That turns off bank-book caching for every company while the request runs. Anonymous spam could keep the cache cold platform-wide. Not a correctness bug; you could skip the fence when there is no valid token (the request will 401 anyway)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SupplierInvoiceDialog", "issue": "today() = new Date().toISOString().slice(0,10) is a UTC date. Between 00:00 and 05:30 IST the default bill date is YESTERDAY and max= stops the user picking today. So challans made today show the si-late warning and cannot be invoiced until 05:30. BLANK is also built once when the module loads, so if the tab stays open across midnight the default date stays old. Use the local date (or the IST helper the app already uses), worked out each time the dialog opens.", "selector": "[data-testid=si-date]", "priority": "MEDIUM"},
+      {"component": "InvoiceChallanPicker", "issue": "Rows are grouped by site_name, not site_id. Two sites with the same name would be merged under one heading, and the heading's testid would come from the first site only.", "selector": "[data-testid^=si-site-]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Bills page header", "issues": ["The bill count under the 'Bills' title ('83 bills') is very light, small grey text on a pink background, so contrast is low (minor)."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_supplier_invoice_edges_iter276.py",
+    "/app/backend/tests/test_login_bcrypt_iter276.py",
+    "/app/backend/tests/ui_seed_supplier_invoice_iter276.py",
+    "/app/backend/tests/test_supplier_invoice_iter275.py",
+    "/app/backend/tests/test_a11_lock_recovery.py",
+    "/app/backend/tests/test_bank_write_fence_middleware_unit.py",
+    "/app/test_reports/pytest/pytest_iter276.xml"
+  ],
+  "action_items": [
+    "SupplierInvoiceDialog: use the local/IST date for the default and max bill date (not toISOString), and work it out each time the dialog opens",
+    "Optional: group the InvoiceChallanPicker by site_id instead of site_name",
+    "Optional: catch TypeError in recovery.lapsed() for legacy locks whose acquired_at is not a string",
+    "Optional: remove the unused passlib from requirements.txt; consider skipping the bank fence for unauthenticated writes"
+  ],
+  "critical_code_review_comments": [
+    "supplier_invoice.create_group: the duplicate-invoice check and the per-challan status checks run before the writes. Under parallel requests, correctness depends on the company business lock. I verified this live: two parallel groups for the same challan -> exactly one bill.",
+    "Group atomicity relies on install_command_routes wrapping every business POST in command_handler. The route is a business 'convert' action, so it is wrapped. I could not force a failure in the middle of a group through the public API, so the mid-group rollback was not exercised live; only the validation failures (which leave nothing saved) were.",
+    "group_view: hidden_bills is counted correctly. The S1 supervisor gets a scoped view (iter275 test passes)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_supplier_invoice_edges_iter276.py (new)",
+    "/app/backend/tests/test_login_bcrypt_iter276.py (new)",
+    "/app/backend/tests/ui_seed_supplier_invoice_iter276.py (new, UI data helper)"
+  ],
+  "success_rate": {"backend": "100% (all requested suites pass; 5 skips are data/permission conditional)", "frontend": "100% of flows tested (1 medium date bug found by code review: midnight-IST default date)"},
+  "seed_data_creation": "ST7301 only, through normal APIs, all ending billed. iter275 run: Supplier si53439 (4 challans -> groups INV-/INV2-). iter276 edges (2 runs): TEST_SupA/SupB se53376 and se<tag> (1 challan each -> billed). UI: TEST_UI Supplier ui53641 with 3 challans (U1/U2 on S1 Site, U3 on S1 Site 230741) -> billed through the UI as TEST-UI-INV-276A (2 bills: BILL00082, BILL00083) and TEST-UI-INV-276B (BILL00084). Plus categories/items with the same tags. One wrong-PIN attempt on TE2571 owner (counter cleared by a successful login).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 company_id c3e85d16-fede-4ce2-ab36-468fde877400. The only open supplier challan in ST7301 is the pre-existing S1 Supplier CH00024 (do not touch). Every edge-test run creates 2 suppliers and 2 challans and bills them. The login test does ~19 paced logins (~3.5 min); run it in the background.",
+  "rca of the issue": ""
+}
