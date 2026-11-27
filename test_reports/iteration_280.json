@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend run of the Audit Book pocket (iter280). S1-S6 all pass. S1 A21: SC00003 Approve opens stock-moved-dialog with 'S1 Cement 53 bag · ginti ke waqt 207 → ab 208 · farq 0'. Cancel closes it and the count stays pending. Approve then 'Ginti ka farq lagao' shows the toast 'Stock count approved and adjustments applied', status becomes approved, the session stores moved_since_count and S1 Site stock stays 208 (checked through the API). S2 A50 (TE2571 only): Back up now added row 8 (230 records), the detail sheet opened, Restore with RESTORE showed 'Restored · 80 entries put back ... Every list was read back: same records and same money (₹0) as in the backup ✓'. S3 A06 (WA2606 owner): the Bills, Challans and Payments lists all show site and party names (API check: no blank names on any row). Bill BILL00031 detail shows Site, Party and 'Converted from Challan CH00021/2026-27', and the link opens the challan detail. The challan and payment (REV00045) details show names. S4 (Checker /checking): 173 pending, module counts Challan 20 + Bill 89 + Payment 46 + Daily Kharch 18 = 173, the Payment filter shows 46, the verify-modal opens for BILL00089 with names. No API or console errors. S5: Approval Workflow at 1920px: last header 'Check' is sticky right:0 and fully inside the scroller (1813-1895 of 313-1895); 297 'Aapki entry' cells. S6: /settings/ci-pipeline loads for the WA2606 owner (last run 799 tests, 17 failing). Trigger Run was not clicked. Checker gets 403 on /api/ci/*.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/pending", "issue": "Each type is now read oldest-first with to_list(500). If a type has more than 500 pending, the NEWEST ones are silently left out and 'total' and the per-type counts undercount, with no 'more than 500' sign. The code comment says this is so the newest are not cut off, which only holds below 500. Fine at current volumes (max 89 per type in WA2606)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "CI Pipeline (/settings/ci-pipeline)", "issues": ["Page title 'CI Pipeline' uses text-zinc-100 (CIDashboardPage.js line 103) on the light app background, so it is almost invisible. Use a dark text colour or give the header a dark background."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_iter280_names_checking_ui_support.py", "/app/test_reports/pytest/iter280.xml"],
+  "action_items": [
+    "Optional: on /checking/pending, show a cap indicator (or return the real count) when a type has more than 500 pending, so the newest entries are never hidden without notice",
+    "Fix the low-contrast 'CI Pipeline' title (text-zinc-100 on a light background)"
+  ],
+  "critical_code_review_comments": [
+    "transactions.py _fetch_docs: sort('created_at', 1).to_list(500) and then a global newest-first sort. Past 500 per type the newest entries are dropped. Consider reading newest-first and showing the total from count_documents.",
+    "SC00003 test data has system_qty 207, physical_qty 208 but variance_qty 0. create_session would normally store variance 1, so this record was built by hand for the moved-stock case. That is fine, but the detail table looks odd (207 / 208 / variance 0).",
+    "The S2 money proof could only be seen as ₹0 because TE2571 is empty. The non-zero money path was not exercised in the UI (it is covered by the backend unit test test_a50_restore_proof_iter279.py).",
+    "/api/ci/* uses get_current_user. A global policy blocks the Checker (403), but any company Owner can see platform CI results and, in preview (require_test_tools), trigger runs. Confirm this is intended."
+  ],
+  "updated_files": ["/app/backend/tests/test_iter280_names_checking_ui_support.py"],
+  "success_rate": {"backend": "100% (5/5 read-only API support checks)", "frontend": "100% (S1-S6)"},
+  "seed_data_creation": "None created. State changes, all as the brief asked: SC00003 (ST7301) approved via the moved-stock accept path; TE2571 got 1 manual backup, 1 restore and 1 automatic 'safety before restore' copy.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: POST /api/auth/login {company_code, phone, pin:'4643'} then localStorage 'token'. Routes: stock count /inventory/stock-count (not /stock-count), backups /settings/backups, CI /settings/ci-pipeline. SC00003 is now approved, so a new pending count is needed to retest A21. Restore only in TE2571. The screenshot tool rewrites paths built with f-strings; use literal names."
+}

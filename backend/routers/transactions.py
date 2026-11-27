@@ -1052,6 +1052,9 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
 
 # ═══ CHECKING / VERIFICATION ═══
 
+PENDING_CAP = 500
+
+
 @router.get("/checking/pending")
 async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, user: dict = Depends(require_permission("checking_view"))):
     import checking_types
@@ -1063,7 +1066,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
 
     import asyncio as _asyncio
     # The Step-4 entry types are read while the older modules below are read; both are joined exactly as before.
-    (entries, labels), (extra, legacy_total) = await _asyncio.gather(
+    (entries, labels, capped), (extra, legacy_total) = await _asyncio.gather(
         _pending_module_entries(user, company_id, modules_to_check),
         checking_types.pending(user, [module] if module else None, include_legacy))
     entries.extend(extra)
@@ -1073,13 +1076,15 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
         row = counts.setdefault(e["_module"], {"key": e["_module"], "label": labels.get(e["_module"]) or checking_types.TYPES[e["_module"]]["label"], "count": 0})
         row["count"] += 1
     known = [{"key": k, "label": v} for k, v in labels.items()] + [{"key": k, "label": checking_types.TYPES[k]["label"]} for k in checking_types.allowed(user)]
-    return {"entries": entries, "total": len(entries), "types": [{**k, "count": counts.get(k["key"], {}).get("count", 0)} for k in known],
-            "legacy_total": legacy_total}
+    return {"entries": entries, "total": len(entries) + sum(n - PENDING_CAP for n in capped.values()),
+            "types": [{**k, "count": capped.get(k["key"]) or counts.get(k["key"], {}).get("count", 0)} for k in known],
+            "legacy_total": legacy_total, "capped": capped, "cap": PENDING_CAP}
 
 
 async def _pending_module_entries(user, company_id, modules_to_check):
     import asyncio as _asyncio
     entries = []
+    capped = {}
 
     # STEP 8 FIX: Pre-fetch ALL pending docs in parallel, then do ONE batch lookup
     # instead of N lookup queries per module
@@ -1088,8 +1093,11 @@ async def _pending_module_entries(user, company_id, modules_to_check):
         query = {"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}, **site_scope(user)}
         if mod == "challans":
             query["status"] = {"$ne": "converted"}
-        # Oldest first and up to 500 per type, so a busy company's newest entries are not cut off at 100 (the page sorts them again)
-        docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", 1).to_list(500)
+        # Oldest first, up to 500 per type; past that the real total is counted so the page can say more are waiting
+        docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", 1).to_list(PENDING_CAP + 1)
+        if len(docs) > PENDING_CAP:
+            docs = docs[:PENDING_CAP]
+            capped[mod] = await collection.count_documents(query)
         for d in docs:
             d["_module"] = mod
         return docs
@@ -1128,7 +1136,7 @@ async def _pending_module_entries(user, company_id, modules_to_check):
               "staff_advances": "Staff advance", "salary_slips": "Salary slip"}
     for e in entries:
         e["_label"] = labels.get(e["_module"], e["_module"])
-    return entries, labels
+    return entries, labels, capped
 
 
 @router.get("/checking/{module}/{entry_id}/detail")

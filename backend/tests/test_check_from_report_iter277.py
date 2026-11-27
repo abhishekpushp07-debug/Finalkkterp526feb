@@ -95,3 +95,19 @@ def test_own_rows_are_marked(w):
     marked = [r for r in waiting(w) if r.get("check_module")]
     assert all(isinstance(r.get("check_mine"), bool) for r in marked)
     assert any(r["check_mine"] for r in marked)                       # WK Owner made most of WA2606's entries
+
+
+
+def test_checking_pending_reports_cap(w, monkeypatch):
+    """Past the per-type cap the page gets the real total and a capped note."""
+    import routers.transactions as tx
+    monkeypatch.setattr(tx, "PENDING_CAP", 2)
+    body = w["call"]("checker", "GET", "/checking/pending").json()
+    q = {"company_id": w["cid"], "checked_status": {"$in": ["unchecked", "flagged"]}}
+    from tests.inprocess_loop import LOOP
+    n = LOOP.run_until_complete(raw_db.bills.count_documents(q))
+    assert n > 2, "WA2606 needs more than 2 bills waiting"
+    assert body["capped"]["bills"] == n and body["cap"] == 2
+    assert len([e for e in body["entries"] if e["_module"] == "bills"]) == 2
+    assert next(t for t in body["types"] if t["key"] == "bills")["count"] == n
+    assert body["total"] >= n

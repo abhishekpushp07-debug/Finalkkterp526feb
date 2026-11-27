@@ -416,6 +416,7 @@ const CheckingPage = () => {
   const [types,           setTypes]            = useState([]);
   const [showLegacy,      setShowLegacy]       = useState(false);
   const [legacyTotal,     setLegacyTotal]      = useState(0);
+  const [capped,          setCapped]           = useState({});
   const [siteFilter,      setSiteFilter]       = useState([]);
   const [searchQuery,     setSearchQuery]      = useState('');
   const [dateFrom,        setDateFrom]         = useState('');
@@ -459,6 +460,7 @@ const CheckingPage = () => {
       setEntries(r.data.entries||[]);
       if (!moduleFilter) setTypes(r.data.types||[]);
       setLegacyTotal(r.data.legacy_total||0);
+      setCapped(r.data.capped||{});
     } catch { toast.error('Failed to load pending entries'); }
     finally { setLoading(false); }
   };
@@ -565,6 +567,12 @@ const CheckingPage = () => {
             </div>
           )}
         </div>
+
+        {Object.keys(capped).length > 0 && (
+          <p data-testid="checking-capped-note" style={{ fontSize:12,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',margin:'0 0 12px' }}>
+            Sabse purani 500 entries dikh rahi hain ({Object.entries(capped).map(([k,n]) => `${k}: ${n}`).join(', ')} baaki). Inhe check karne par aage ki entries aayengi.
+          </p>
+        )}
 
         {/* Entry list */}
         {loading ? (

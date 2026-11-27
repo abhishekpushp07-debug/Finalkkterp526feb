@@ -879,3 +879,12 @@
 ## 2026-11-25 (c) — Universal Report: picked site cards, saved usual chapter order, download buttons screen-checked (preview, not live)
 - New: `universal_book/usual.py`, `components/universal/SiteCardsPick.jsx`, `PUT /api/universal-report/usual-order`, `BookState.card_site_ids`. Changed: `book.py` (check, estimate), `chapters_company.py` (`site_cards` chosen), `pdf.py` (`lead_room`), `monthly.py` (usual order), `routers/universal_report.py`, `route_policies.json`, `BookBuilder.jsx`, `UniversalReportPage.js`, `services/universalBook.js`, 7 control-policy entries.
 - Tests: `tests/test_universal_cards_usual_iter266.py` 16/16; regression 78/78 + 16/16 + 15/15; `test_reports/iteration_265.json` (screen run by the testing agent, 5 items skipped by it and then run by the main agent on the final build); download buttons + Copy link checked on screen with sha256 match.
+
+
+## 2026-11-27 — Old list + Audit Book pocket (iterations 277–280, PREVIEW ONLY)
+- Done + tested: Approve From Report (Report se Checking, same rules as Checking page, reason required for reject/flag); Morning Control Email (7:00 AM IST, max 3 confirmed owner emails, counts only; real scheduled send NOT yet seen); IST default dates; busy-retry on Company Insights.
+- Audit fixes (tested): A06 company-scoped name lookups; A12 after-save summary repair (projections.py); A13 fresh inactive-site check on every write; A21 stock count asks before approving if stock moved after count (StockMovedDialog); A50 restore reads every list back and compares records + money (PARTIAL: no staging restore / interruption proof yet); A51 CI fails closed when 0 tests parsed.
+- Investigated, safe, guard test added: A42 report cache identity (company+user+sites+access); A31 fast dashboard path stays off until certified.
+- Checking pending list: up to 500 per type (oldest first) with real total + note when more are waiting (was silent cut at 100).
+- Tests: iteration_280 frontend 100% (S1–S6); backend regression 22 files pass. Do NOT run test_check_rules_api_iter278.py (mutates WA2606).
+- Still open: A50 staging restore, other Audit Book items, old-list leftovers (Budget backdate, BG/FD current status, Aggregate date range, CA Master Book controls, "Dildol" site), morning/haazri cron real-send proof, 10 lakh users load proof.

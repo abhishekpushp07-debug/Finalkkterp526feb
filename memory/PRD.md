@@ -300,3 +300,12 @@ Changes vs the discussion note above (owner's later answers):
 - Phase 4 A39 DONE: bank-book write fence per company (report_versions 'bank-book:<cid>') with expiring fence rows (collection bank_write_fences, TTL 600s) instead of the global pending counter (it was stuck at 19 = bank cache was OFF for all companies). Platform/anonymous writers still fence globally; /api/auth/* never fences. tests/test_bank_write_fence_middleware_unit.py 13/13.
 - Testing: test_reports/iteration_276.json all green (backend 100%, UI 100%); its MEDIUM (dialog date in UTC) + LOWs fixed and self-verified.
 - NEXT: owner preview check + redeploy decision; audit P0 remaining: A06, A12, A13, A50, A51, A21, A31, A42; WhatsApp/SMS for site phone (needs provider).
+
+
+## 2026-11-27 — Old list + Audit Book pocket (iterations 277–280, PREVIEW ONLY)
+- Done + tested: Approve From Report (Report se Checking, same rules as Checking page, reason required for reject/flag); Morning Control Email (7:00 AM IST, max 3 confirmed owner emails, counts only; real scheduled send NOT yet seen); IST default dates; busy-retry on Company Insights.
+- Audit fixes (tested): A06 company-scoped name lookups; A12 after-save summary repair (projections.py); A13 fresh inactive-site check on every write; A21 stock count asks before approving if stock moved after count (StockMovedDialog); A50 restore reads every list back and compares records + money (PARTIAL: no staging restore / interruption proof yet); A51 CI fails closed when 0 tests parsed.
+- Investigated, safe, guard test added: A42 report cache identity (company+user+sites+access); A31 fast dashboard path stays off until certified.
+- Checking pending list: up to 500 per type (oldest first) with real total + note when more are waiting (was silent cut at 100).
+- Tests: iteration_280 frontend 100% (S1–S6); backend regression 22 files pass. Do NOT run test_check_rules_api_iter278.py (mutates WA2606).
+- Still open: A50 staging restore, other Audit Book items, old-list leftovers (Budget backdate, BG/FD current status, Aggregate date range, CA Master Book controls, "Dildol" site), morning/haazri cron real-send proof, 10 lakh users load proof.

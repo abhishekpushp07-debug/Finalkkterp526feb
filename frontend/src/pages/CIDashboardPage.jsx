@@ -100,7 +100,7 @@ export default function CIDashboardPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Shield className="w-6 h-6 text-blue-400" />
-          <h1 className="text-xl font-bold text-zinc-100 tracking-tight">CI Pipeline</h1>
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight">CI Pipeline</h1>
           <StatusBadge status={status} />
         </div>
         <div className="flex gap-2">
