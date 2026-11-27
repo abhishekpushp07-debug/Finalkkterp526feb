@@ -20,7 +20,8 @@ const CAPS = 'text-[10px] font-bold uppercase tracking-[0.14em] text-[#9A7A32]';
 
 export const rupees = value => moneyText(value, 'exact');
 // "Pehle ka baaki" carries its side in words: minus = dues, plus = advance.
-export const beforeText = value => (Math.round(value) ? `${rupees(Math.abs(value))} ${value < 0 ? 'dues' : 'advance'}` : '—');
+export const beforeText = value => (Math.floor(Math.abs(value) + 0.5) ? `${rupees(Math.abs(value))} ${value < 0 ? 'dues' : 'advance'}` : '—');
+export const people = count => `${fmt(count, 'count')} ${count === 1 ? 'individual' : 'individuals'}`;
 
 export const Legend = () => (
   <div data-testid="dues-book-legend" data-print-keep className="flex flex-wrap gap-x-6 gap-y-1.5 rounded-2xl border border-[#E6D9B8] bg-[#FBF6EA] px-4 py-3 text-xs text-slate-800 sm:text-sm">
@@ -111,7 +112,7 @@ const Both = ({ label, tone, value, testId }) => (
 // The sum of a type (or of the whole book): dues and advance stay two figures.
 const Jod = ({ label, total, ranged, testId }) => (
   <div data-print-keep className={`grid items-center gap-x-3 gap-y-1.5 rounded-2xl bg-[#E9EEF6] px-4 py-3 text-sm font-bold text-slate-900 ${GRID[ranged]}`} data-testid={testId}>
-    <div className="min-w-0"><span className="block truncate">{label}</span><span className="block text-[11px] font-normal text-slate-600">{total.count} individuals</span></div>
+    <div className="min-w-0"><span className="block truncate">{label}</span><span className="block text-[11px] font-normal text-slate-600">{people(total.count)}</span></div>
     <div className="grid gap-y-1 sm:contents">
       {ranged && <Cell label="Pehle ka baaki" tone="text-slate-600">{beforeText(total.before)}</Cell>}
       <Cell label="Bill bana">{rupees(total.billed)}</Cell>
@@ -130,7 +131,7 @@ export const TypeChapter = ({ book, type, canLedger, allOpen }) => {
     <section className="space-y-3" data-testid={`dues-type-${type.type}`}>
       <div data-print-head>
         <ChapterTitle text={type.label} testId={`dues-type-title-${type.type}`} />
-        <p className="mt-2 text-xs text-slate-600">{type.total.count} individuals · <b className="text-rose-700">{type.total.dues_count} par dues</b> · <b className="text-teal-700">{type.total.advance_count} ke paas advance</b> · {type.total.settled_count} settled</p>
+        <p className="mt-2 text-xs text-slate-600">{people(type.total.count)} · <b className="text-rose-700">{type.total.dues_count} par dues</b> · <b className="text-teal-700">{type.total.advance_count} ke paas advance</b> · {type.total.settled_count} settled</p>
       </div>
       <Head ranged={ranged} />
       {list.map(party => <PartyCard key={party.id} book={book} party={party} ranged={ranged} canLedger={canLedger} allOpen={allOpen} />)}
@@ -162,9 +163,9 @@ export const Saar = ({ book }) => {
     <section className="space-y-4" data-testid="dues-book-saar">
       <ChapterTitle text="Saar" testId="dues-book-saar-title" />
       <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2.5 md:grid-cols-4" data-print-keep>
-        <Tile tone="rose" label="Kul Dues · humein dena hai" value={rupees(total.dues)} sub={`${total.dues_count} individuals ko`} testId="dues-tile-dues" />
-        <Tile tone="teal" label="Kul Advance · unse lena hai" value={rupees(total.advance)} sub={`${total.advance_count} individuals ke paas`} testId="dues-tile-advance" />
-        <Tile tone="navy" label="Kitne individuals par dues" value={fmt(total.dues_count, 'count')} sub={`kul ${total.count} individuals me se`} testId="dues-tile-dues-count" />
+        <Tile tone="rose" label="Kul Dues · humein dena hai" value={rupees(total.dues)} sub={`${people(total.dues_count)} ko`} testId="dues-tile-dues" />
+        <Tile tone="teal" label="Kul Advance · unse lena hai" value={rupees(total.advance)} sub={`${people(total.advance_count)} ke paas`} testId="dues-tile-advance" />
+        <Tile tone="navy" label="Kitne individuals par dues" value={fmt(total.dues_count, 'count')} sub={`kul ${people(total.count)} me se`} testId="dues-tile-dues-count" />
         <Tile tone="slate" label="Settled · hisaab barabar" value={fmt(total.settled_count, 'count')} sub="individuals" testId="dues-tile-settled" />
       </div>
       <div data-print-keep>

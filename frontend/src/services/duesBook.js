@@ -1,4 +1,5 @@
 // Dues & Advance Book: talks to /api/dues-advance-book. Every figure is the party's own ledger; the screen only shows it.
+import { saveAs } from 'file-saver';
 import api from './managedAxios';
 
 const BASE = '/api/dues-advance-book';
@@ -27,4 +28,21 @@ export const ledgerLink = (book, party, site) => {
   if (book.period.from) query.set('from', book.period.from);
   if (site?.site_id) query.set('site', site.site_id);
   return `/ledgers?${query.toString()}`;
+};
+
+const pause = ms => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+// One click: the server makes the PDF book or the Excel file for these filters, the screen shows its step, then the file is saved.
+// `alive()` turns false when the page is left.
+export const takeBookFile = async (fmt, filters, alive, onStep) => {
+  let job = (await api.post(`${BASE}/files/${fmt}`, null, { params: bookQuery(filters) })).data;
+  for (let turn = 0; alive() && job.status === 'running'; turn += 1) {
+    onStep(job.step);
+    await pause(turn < 6 ? 600 : 1500);
+    job = (await api.get(`${BASE}/files/${job.id}`)).data;
+  }
+  if (!alive()) return null;
+  if (job.status !== 'done') throw new Error(job.error || 'File nahi ban saki. Dobara koshish karein.');
+  saveAs((await api.get(`${BASE}/files/${job.id}/download`, { responseType: 'blob' })).data, job.name);
+  return job;
 };

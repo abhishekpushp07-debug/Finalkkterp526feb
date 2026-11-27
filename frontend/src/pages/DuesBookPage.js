@@ -1,16 +1,23 @@
 // Dues & Advance Book: one click shows whom we have to pay and who holds our money, type -> individual -> site.
-import React, { useCallback, useEffect, useState } from 'react';
-import { Gem, Loader2, ShieldAlert } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { FileDown, FileSpreadsheet, Gem, Loader2, ShieldAlert } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { apiError } from '../services/driveApi';
-import { canVisitPage } from '../services/pagePolicies';
-import { EMPTY, duesBookApi, isChanged } from '../services/duesBook';
+import { canPermission, canVisitPage } from '../services/pagePolicies';
+import { EMPTY, duesBookApi, isChanged, takeBookFile } from '../services/duesBook';
+import { ScopedControl } from '../components/access/ScopedControl';
 import { SERIF } from '../components/universal/BookBlocks';
 import { fmt } from '../components/universal/bookFormat';
 import { DuesBookFilters } from '../components/duesbook/DuesBookFilters';
-import { Basis, Legend, Saar, TypeChapter } from '../components/duesbook/DuesBookParts';
+import { Basis, Legend, Saar, TypeChapter, people } from '../components/duesbook/DuesBookParts';
 
 export const periodText = period => (period.whole ? `Shuru se ${fmt(period.to, 'date')} tak` : `${fmt(period.from, 'date')} se ${fmt(period.to, 'date')} tak`);
+
+const FILES = [
+  ['pdf', FileDown, 'Download PDF book', 'Cover, Saar, har type ka chapter, har individual ka segment', 'bg-[#F3E9D2] text-[#3B2F12]'],
+  ['xlsx', FileSpreadsheet, 'Download Excel', 'Teen sheet: Saar, Individual-wise, Site-wise', 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200'],
+];
 
 const NoRight = () => (
   <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center" data-testid="dues-book-denied">
@@ -41,6 +48,19 @@ export default function DuesBookPage() {
   }, [filters, fail]);
 
   const patch = useCallback(change => setFilters(now => ({ ...now, ...change })), []);
+  const [busy, setBusy] = useState('');
+  const [step, setStep] = useState('');
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // One click: the book of the filters on screen, as a PDF book or an Excel file.
+  const take = async (kind) => {
+    setBusy(kind);
+    setStep('');
+    try {
+      const file = await takeBookFile(kind, filters, () => alive.current, setStep);
+      if (file) toast.success(kind === 'pdf' ? `PDF book taiyar: ${file.pages} panne` : 'Excel file taiyar');
+    } catch (e) { toast.error(apiError(e, e.message || 'File nahi ban saki. Dobara koshish karein.')); } finally { if (alive.current) { setBusy(''); setStep(''); } }
+  };
   if (denied) return <NoRight />;
   const canLedger = canVisitPage(user, '/ledgers');
   return (
@@ -53,13 +73,25 @@ export default function DuesBookPage() {
         <p className="mt-3 max-w-2xl text-sm text-slate-300">{company?.name ? `${company.name} · ` : ''}Har individual ka hisaab, site-wise. Bill ya payment ki list nahi: sirf yeh ki hisaab kahan khada hai.</p>
         {book && <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300" data-testid="dues-book-line">
           <span data-testid="dues-book-scope">{book.first_line}</span><span>· <span data-testid="dues-book-period">{periodText(book.period)}</span></span>
-          <span>· {book.summary.count} individuals</span>
+          <span>· {people(book.summary.count)}</span>
           {loading && <span className="flex items-center gap-1 font-bold text-[#D9B66B]"><Loader2 className="h-3.5 w-3.5 animate-spin" />naya hisaab aa raha hai</span>}
         </p>}
       </header>
 
       <Legend />
       {options && <DuesBookFilters options={options} filters={filters} changed={isChanged(filters)} onPatch={patch} onReset={() => setFilters(EMPTY)} />}
+      {book && canPermission(user, 'reports.dues_advance_book.export') && (
+        <div className="grid gap-3 sm:grid-cols-2" data-testid="dues-book-downloads">
+          {FILES.map(([kind, Icon, title, about, tone]) => (
+            <ScopedControl as="button" type="button" key={kind} policy={{ action: 'export' }} disabled={!!busy} onClick={() => take(kind)} data-testid={`dues-book-download-${kind}`}
+              className={`flex min-w-0 items-center gap-3 rounded-2xl px-4 py-3.5 text-left transition-transform duration-150 hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-50 ${tone}`}>
+              {busy === kind ? <Loader2 className="h-5 w-5 shrink-0 animate-spin" /> : <Icon className="h-5 w-5 shrink-0" />}
+              <span className="min-w-0"><b className="block text-sm">{title}</b>
+                <span className="block truncate text-[11px] opacity-80" data-testid={`dues-book-download-${kind}-step`}>{busy === kind ? step || 'Shuru ho raha hai…' : about}</span></span>
+            </ScopedControl>
+          ))}
+        </div>
+      )}
       {error && <p role="alert" className="rounded-2xl bg-red-50 px-5 py-4 text-sm font-semibold text-red-800" data-testid="dues-book-error">{error}</p>}
       {!book && !error && <p className="flex items-center gap-2 py-8 text-sm text-slate-500" data-testid="dues-book-loading"><Loader2 className="h-4 w-4 animate-spin" />Book khul rahi hai…</p>}
 

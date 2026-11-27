@@ -8229,5 +8229,38 @@
   "endpoint": "routers.dues_book.dues_book_options",
   "owner_grant_only": true,
   "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
+ },
+ "POST /api/dues-advance-book/files/{fmt}": {
+  "kind": "business",
+  "permission": "reports.dues_advance_book.export",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "dues_advance_book",
+  "action": "export",
+  "endpoint": "routers.dues_book.start_dues_book_file",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
+ },
+ "GET /api/dues-advance-book/files/{job_id}": {
+  "kind": "business",
+  "permission": "reports.dues_advance_book.export",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "dues_advance_book",
+  "action": "export",
+  "endpoint": "routers.dues_book.dues_book_file_status",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
+ },
+ "GET /api/dues-advance-book/files/{job_id}/download": {
+  "kind": "business",
+  "permission": "reports.dues_advance_book.export",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "dues_advance_book",
+  "action": "export",
+  "endpoint": "routers.dues_book.dues_book_file",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
  }
 }

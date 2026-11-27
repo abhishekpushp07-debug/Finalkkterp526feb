@@ -4,6 +4,8 @@ DUES = we have to pay. ADVANCE = they hold our money. SETTLED = square (to the r
 Every figure is the party's own ledger (universal_book.positions, the engine of the Ledgers screen and of the
 Universal Book's "Dues and advances" chapter). Nothing is calculated here except sums; no bill or payment is listed.
 """
+from fastapi import HTTPException
+
 from control_sources import today_ist
 from deps import db
 from ledger_periods import validate_period
@@ -72,13 +74,17 @@ async def options(user):
             "sites": [{"id": s["id"], "name": s["name"], "inactive": s.get("status") == "inactive"} for s in sites], "site_limited": bool(allowed)}
 
 
+def check(date_from=None, date_to=None, show="all", sort="amount", **_):
+    """Refuses a filter the book cannot read, before any figure is touched."""
+    validate_period(date_from or BEGINNING, date_to or today_ist())
+    if show not in SHOW or sort not in ("amount", "name"):
+        raise HTTPException(400, "Unknown filter value")
+
+
 async def book(user, date_from=None, date_to=None, site_ids=None, party_types=None, party_ids=None, show="all", hide_settled=False, sort="amount"):
     end, whole = date_to or today_ist(), not date_from
     start = date_from or BEGINNING
-    validate_period(start, end)
-    if show not in SHOW or sort not in ("amount", "name"):
-        from fastapi import HTTPException
-        raise HTTPException(400, "Unknown filter value")
+    check(date_from, date_to, show, sort)
     chosen = ids(site_ids)
     allowed = site_scope(user, ",".join(chosen) if chosen else None).get("site_id", {}).get("$in")   # a site-limited person: only his sites, always
     data = await positions.collect(user, start, end, ",".join(allowed) if allowed else None, ids(party_types) or None, ids(party_ids) or None, False)

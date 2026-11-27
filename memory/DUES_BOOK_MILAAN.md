@@ -2,7 +2,7 @@
 
 Plan rule: the book follows each individual's own ledger. Any difference from "Total Party Dues" (Company Insights card) and the Outstanding pages is shown to the owner with its reason. **No old screen or number was changed.**
 
-Checked read-only on every preview company, "Shuru se 28 Nov 2026 tak". Script: `/tmp/milaan2.py` logic (book vs `/api/simple-reports/company/total-party-dues` vs `/api/outstanding/payables`).
+Checked read-only on every preview company, "Shuru se 28 Nov 2026 tak". Script (read-only): `/app/backend/tests/tools/dues_book_milaan.py` (book vs `/api/simple-reports/company/total-party-dues` vs `/api/outstanding/payables`).
 
 ## Result
 
