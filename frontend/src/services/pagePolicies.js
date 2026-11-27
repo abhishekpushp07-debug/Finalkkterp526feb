@@ -43,7 +43,7 @@ const specs = [
   ['work-programme/reports|work-programme/reports/real-stock-status', 'reports.wp_reports'],
   ['reports', 'reports.simple_reports'], ['reports/expenses', 'reports.expense_reports'], ['reports/inventory', 'reports.inventory_reports'],
   ['reports/detailed', 'reports.detailed_reports'], ['reports/site-transfers', 'operations.site_transfer'],
-  ['reports/roznamcha', 'reports.roznamcha_reports'], ['reports/fd-bg', 'reports.fd_bg_reports'], ['reports/p2', 'reports.p2_reports'],
+  ['reports/roznamcha', 'reports.roznamcha_reports'], ['reports/cash-day-book', 'reports.cash_day_book'], ['reports/fd-bg', 'reports.fd_bg_reports'], ['reports/p2', 'reports.p2_reports'],
   ['reports/loan-interest', 'reports.loan_interest'], ['reports/bank-book', 'reports.bank_book'], ['reports/site-cost', 'reports.site_cost'],
   ['reports/advanced', ['reports.financial', 'reports.inventory', 'reports.projects', 'reports.parties', 'reports.operations']],
   ['insights/material-rates', 'reports.parties'], ['insights/low-stock|insights/stock-table', 'reports.inventory_reports'],

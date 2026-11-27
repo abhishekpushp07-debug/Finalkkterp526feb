@@ -285,6 +285,7 @@ const Layout = () => {
     { path: '/roznamcha/wallets', label: 'Wallets', icon: Wallet, permission: null },
     { path: '/roznamcha/transfer', label: 'Cash Transfer', icon: Send, permission: null },
     { path: '/roznamcha/expenses', label: 'Expense Review', icon: ClipboardCheck, permission: null },
+    { path: '/reports/cash-day-book', label: 'Cash Day Book', icon: BookOpen, permission: null },
   ];
 
   const pcItems = [

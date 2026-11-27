@@ -16785,5 +16785,19 @@
     "owner": "LoanAction",
     "line": 64,
     "code": "onChange={v => set('pay_from_wallet_id', v)}"
+  },
+  "components/cashbook/CashBookSegment.jsx:CashBookSegment:button:788771695aa8": {
+    "action": "local",
+    "file": "components/cashbook/CashBookSegment.jsx",
+    "owner": "CashBookSegment",
+    "line": 31,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/cashbook/OneDayDownload.jsx:OneDayDownload:input:86515835a29a": {
+    "action": "local",
+    "file": "components/cashbook/OneDayDownload.jsx",
+    "owner": "OneDayDownload",
+    "line": 23,
+    "code": "onChange={e => setDay(e.target.value)}"
   }
 }

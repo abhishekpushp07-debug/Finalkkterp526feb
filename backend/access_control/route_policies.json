@@ -3216,6 +3216,15 @@
   "action": "view",
   "endpoint": "routers.reports_legacy.report_site_profit"
  },
+ "GET /api/reports/cash-day-book": {
+  "kind": "business",
+  "permission": "reports.cash_day_book.view",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "cash_day_book",
+  "action": "view",
+  "endpoint": "routers.cash_day_book.cash_day_book_report"
+ },
  "GET /api/roznamcha-reports/catalog": {
   "kind": "business",
   "permission": "reports.roznamcha_reports.view",

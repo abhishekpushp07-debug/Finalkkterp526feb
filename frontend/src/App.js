@@ -96,6 +96,7 @@ const RoznamchaLedgerPage    = lazyRetry(() => import('./pages/RoznamchaLedgerPa
 const RoznamchaTransferPage  = lazyRetry(() => import('./pages/RoznamchaTransferPage'));
 const RoznamchaExpenseReviewPage = lazyRetry(() => import('./pages/RoznamchaExpenseReviewPage'));
 const RoznamchaReportsPage   = lazyRetry(() => import('./pages/RoznamchaReportsPage'));
+const CashDayBookPage        = lazyRetry(() => import('./pages/CashDayBookPage'));
 const MaterialRatesPage      = lazyRetry(() => import('./pages/insights/MaterialRatesPage'));
 const LowStockPage           = lazyRetry(() => import('./pages/insights/LowStockPage'));
 const StockTablePage         = lazyRetry(() => import('./pages/insights/StockTablePage'));
@@ -384,6 +385,7 @@ function AppRoutes() {
         <Route path="roznamcha/transfer" element={<RoznamchaTransferPage />} />
         <Route path="roznamcha/expenses" element={<RoznamchaExpenseReviewPage />} />
         <Route path="reports/roznamcha" element={<PermissionGate permission="report_view"><RoznamchaReportsPage /></PermissionGate>} />
+        <Route path="reports/cash-day-book" element={<PermissionGate permission="reports.cash_day_book.view"><CashDayBookPage /></PermissionGate>} />
 
         {/* Insight */}
         <Route path="insights/material-rates" element={<PermissionGate permission="report_view"><MaterialRatesPage /></PermissionGate>} />
