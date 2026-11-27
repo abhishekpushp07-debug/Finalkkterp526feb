@@ -2,7 +2,7 @@
 carries that session in X-CA-Session and is checked against the link again (switched off, expired, locked, period, sites)."""
 from typing import Optional
 
-from fastapi import APIRouter, Header, Request
+from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 import audit_book
@@ -40,8 +40,11 @@ async def portal_overview(date_from: str, date_to: str, site_ids: Optional[str] 
 
 
 @router.get("/sections/{key}")
-async def portal_section(key: str, date_from: str, date_to: str, site_ids: Optional[str] = None, x_ca_session: Optional[str] = Header(None)):
+async def portal_section(key: str, date_from: str, date_to: str, site_ids: Optional[str] = None, part: Optional[str] = None,
+                         x_ca_session: Optional[str] = Header(None)):
     _, guest, picked = await reading(x_ca_session, date_from, date_to, site_ids)
+    if part not in (None, "in"):
+        raise HTTPException(400, "A CA sees only the entries that are In Audit")
     return await audit_book.section_rows(guest, key, "in", *picked)
 
 

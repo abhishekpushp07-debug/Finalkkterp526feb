@@ -164,3 +164,8 @@ def test_fence_before_takeover(monkeypatch):
     assert not recovery.lapsed({"acquired_at": None})
     assert recovery.lapsed({"acquired_at": utc(-1200).replace(tzinfo=None)}) and not recovery.lapsed({"acquired_at": utc(-60)})
     assert not recovery.lapsed({"acquired_at": "not-a-date"})
+    # BSON dates, ISO text with a zone and unreadable values never raise
+    assert recovery.lapsed({"acquired_at": utc(-1200)}) and not recovery.lapsed({"acquired_at": utc(-60)})
+    assert recovery.lapsed({"acquired_at": utc(-1200).isoformat().replace("+00:00", "Z")})
+    assert recovery.lapsed({"lease_until": utc(-1).isoformat()}) and not recovery.lapsed({"lease_until": utc(30).isoformat()})
+    assert recovery.lapsed({"lease_until": 12345, "acquired_at": utc(-1200)}) and not recovery.lapsed({"lease_until": [], "acquired_at": 7})

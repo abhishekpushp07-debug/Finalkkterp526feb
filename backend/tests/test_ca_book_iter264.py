@@ -200,10 +200,11 @@ class TestSecretLinkExtras:
         assert requests.get(f"{API}/ca-portal/tally", params=SHARED, headers=head).status_code == 200
         assert requests.get(f"{API}/ca-portal/tally/file", params=SHARED, headers=head).status_code == 200
         assert requests.get(f"{API}/ca-portal/tally", params=OUTSIDE, headers=head).status_code == 403
-        # The portal section endpoint always serves part="in"; a client that tries
-        # to ask for "out" gets 'in' data (the param is simply not honoured) so no
-        # Left-out entry can ever leak.
+        # A CA asking for "out" (Left-out entries) is refused outright; "in" and no part both serve In Audit rows only.
         r = requests.get(f"{API}/ca-portal/sections/bills", params={**SHARED, "part": "out"}, headers=head)
+        assert r.status_code == 400 and "In Audit" in r.text, r.text[:200]
+        assert requests.get(f"{API}/ca-portal/sections/bills", params={**SHARED, "part": "out"}).status_code == 401  # no session first
+        r = requests.get(f"{API}/ca-portal/sections/bills", params={**SHARED, "part": "in"}, headers=head)
         assert r.status_code == 200, r.status_code
         body = r.json()
         rows = body.get("rows", []) if isinstance(body, dict) else []

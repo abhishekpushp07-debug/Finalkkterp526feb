@@ -36,24 +36,25 @@ def new_lease():
     return utcnow() + timedelta(seconds=LEASE)
 
 
+def moment(value):
+    """A stored time (BSON date or ISO text, with or without zone) as aware UTC; anything else = None."""
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value)
+        except ValueError:
+            return None
+    if not isinstance(value, datetime):
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
 def lapsed(lock, now=None):
     now = now or utcnow()
-    lease = lock.get("lease_until")
-    if lease is None:
-        started = lock.get("acquired_at")
-        if isinstance(started, str):
-            try:
-                started = datetime.fromisoformat(started)
-            except ValueError:
-                return False
-        if not isinstance(started, datetime):
-            return False
-        if started.tzinfo is None:
-            started = started.replace(tzinfo=timezone.utc)
-        return now - started > timedelta(seconds=LEGACY)
-    if lease.tzinfo is None:
-        lease = lease.replace(tzinfo=timezone.utc)
-    return lease < now
+    lease = moment(lock.get("lease_until"))
+    if lease is not None:
+        return lease < now
+    started = moment(lock.get("acquired_at"))
+    return started is not None and now - started > timedelta(seconds=LEGACY)
 
 
 async def keep_alive(raw_db, cid, command_id, journal):
@@ -79,8 +80,9 @@ async def recover(raw_db, cid, lock):
         return False
     command_id = lock["command_id"]
     stale = [{"lease_until": {"$lt": now}}]
-    if lock.get("lease_until") is None:
-        stale.append({"lease_until": {"$exists": False}})
+    if moment(lock.get("lease_until")) is None:
+        # legacy lock (no lease) or an unreadable one: claim it only while it is still exactly as read
+        stale.append({"lease_until": lock.get("lease_until")})
     claimed = await raw_db.business_locks.find_one_and_update(
         {"_id": cid, "command_id": command_id, "$or": stale},
         {"$set": {"lease_until": new_lease(), "recovering": INSTANCE, "recovery_started_at": now.isoformat()}})

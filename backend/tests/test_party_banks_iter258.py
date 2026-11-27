@@ -131,7 +131,12 @@ def test_party_account_is_optional_and_cash_has_none(world, party):
     assert r.status_code == 400 and "master me nahi mila" in r.json()["detail"], r.text
 
 
-def test_bill_carries_both_optional_accounts(world, party):
+def test_bill_carries_both_optional_accounts(world, party, monkeypatch):
+    import bill_switch
+
+    async def switched_on(_cid):
+        return True
+    monkeypatch.setattr(bill_switch, "direct_bill_on", switched_on)  # owner has switched direct New Bill on (OFF by default since 2026-11-27)
     chosen = accounts(world, party["id"])[0]
     line = {"item_id": world["item"]["id"], "item_name": "OPC WK", "unit": "bgwk", "quantity": 1, "rate": 10, "amount": 10, "tax_percent": 0, "tax_amount": 0, "total_amount": 10}
     body = {"bill_date": "2026-11-20", "bill_type": "supplier_bill", "site_id": world["site"], "party_id": party["id"], "party_type": "supplier",

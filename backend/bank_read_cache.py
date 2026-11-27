@@ -1,7 +1,7 @@
 """Shared write fence for bank-book caching, including across API workers.
 
-An unfinished write disables caching of its company's bank book (A39: per company; platform / anonymous
-writers fence every company) until it ends or its fence lapses. Cash-only expense creation cannot affect
+An unfinished write disables caching of its company's bank book (A39: per company; CEO / cron writers fence
+every company; a write without a valid sign-in is refused before it runs and fences nothing) until it ends or its fence lapses. Cash-only expense creation cannot affect
 bank balances and is the sole financial-write exemption. Direct maintenance
 writers must use the fence or the authenticated cache-flush API afterwards.
 """
@@ -21,19 +21,27 @@ FENCE_TTL = 600  # no bank-changing request runs this long; a fence left by a de
 
 
 def fence_id(company_id=None):
-    # A39: a company's save fences only that company's bank book; platform / unknown writers keep the global fence.
+    # A39: a company's save fences only that company's bank book; CEO / cron writers keep the global fence.
     return f"{VERSION_ID}:{company_id}" if company_id else VERSION_ID
 
 
-def writer_company(scope):
-    """Company of the signed-in writer, read from its token only (no DB); None = global fence."""
+GLOBAL = ""
+# Writes that never touch bank data: presence ping, screen error report, file chunks.
+NO_BANK_PATHS = ("/api/auth/", "/api/employee-tracking/heartbeat", "/api/client-errors", "/api/documents/uploads/")
+
+
+def writer_fence(scope):
+    """Fence of a write, read from its token only (no DB): the writer's company id, GLOBAL, or None = no fence."""
     from auth import decode_access_token
     for name, value in scope.get("headers") or []:
         if name == b"authorization" and value[:7].lower() == b"bearer ":
-            payload = decode_access_token(value[7:].decode("latin-1").strip()) or {}
-            cid = payload.get("company_id")
-            return None if payload.get("is_ceo") or not isinstance(cid, str) or not cid else cid
-    return None
+            payload = decode_access_token(value[7:].decode("latin-1").strip())
+            if payload:
+                cid = payload.get("company_id")
+                return GLOBAL if payload.get("is_ceo") or not isinstance(cid, str) or not cid else cid
+            break
+    # No valid sign-in: only the platform's cron jobs can write; every other such write is refused before it runs.
+    return GLOBAL if scope["path"].startswith("/api/cron/") else None
 
 
 async def ensure_indexes():
@@ -80,7 +88,10 @@ class BankWriteFenceMiddleware:
     async def __call__(self, scope, receive, send):
         if (scope["type"] != "http" or not scope.get("path", "").startswith("/api/")
                 or scope.get("method") not in {"POST", "PUT", "PATCH", "DELETE"}
-                or scope["path"].startswith("/api/auth/")):  # sign-in / sign-up / PIN never touch bank data
+                or scope["path"].startswith(NO_BANK_PATHS)):
+            return await self.app(scope, receive, send)
+        company_id = writer_fence(scope)
+        if company_id is None:
             return await self.app(scope, receive, send)
 
         if scope["method"] == "POST" and scope["path"] == "/api/expenses":
@@ -108,7 +119,6 @@ class BankWriteFenceMiddleware:
                 if isinstance(body, dict) and body.get("is_cash") is True and body.get("bank_account_id") is None:
                     return await self.app(scope, receive, send)
 
-        company_id = writer_company(scope)
         token = await fence_write(True, company_id)
         finished = False
 

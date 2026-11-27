@@ -178,14 +178,41 @@ async def test_sign_in_never_fences(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_ceo_or_anonymous_writer_uses_global_fence(monkeypatch):
-    for headers in (bearer("sitepe-platform", is_ceo=True), [], [(b"authorization", b"Bearer not-a-jwt")]):
+async def test_ceo_and_cron_writers_use_global_fence(monkeypatch):
+    cron = [(b"authorization", b"Bearer cron-secret-not-a-jwt")]
+    for path, headers in (("/api/x", bearer("sitepe-platform", is_ceo=True)), ("/api/cron/lender-statements", cron),
+                          ("/api/cron/daily-backup", [])):
         fake = _FakeDb()
         monkeypatch.setattr(bank_read_cache, "db", fake)
         await bank_read_cache.BankWriteFenceMiddleware(_ok_app)(
-            {"type": "http", "method": "PUT", "path": "/api/x", "headers": headers},
+            {"type": "http", "method": "POST", "path": path, "headers": headers},
             _receive_factory([{"type": "http.request", "body": b"", "more_body": False}]), lambda _m: _async_noop())
-        assert fake.report_versions.updates == ["bank-book", "bank-book"]
+        assert fake.report_versions.updates == ["bank-book", "bank-book"], path
+
+
+@pytest.mark.asyncio
+async def test_write_without_valid_sign_in_fences_nothing(monkeypatch):
+    """Refused (401) before it runs, so it must not switch off any company's bank cache."""
+    expired = [(b"authorization", f"Bearer {create_access_token({'user_id': 'u1', 'company_id': 'co1'}, timedelta(seconds=-5))}".encode())]
+    for headers in ([], [(b"authorization", b"Bearer not-a-jwt")], [(b"authorization", b"Basic abc")], expired):
+        fake = _FakeDb()
+        monkeypatch.setattr(bank_read_cache, "db", fake)
+        await bank_read_cache.BankWriteFenceMiddleware(_ok_app)(
+            {"type": "http", "method": "PUT", "path": "/api/payments/x", "headers": headers},
+            _receive_factory([{"type": "http.request", "body": b"", "more_body": False}]), lambda _m: _async_noop())
+        assert fake.report_versions.updates == [] and fake.bank_write_fences.rows == {}
+
+
+@pytest.mark.asyncio
+async def test_presence_ping_error_report_and_file_chunks_never_fence(monkeypatch):
+    for method, path in (("POST", "/api/employee-tracking/heartbeat"), ("POST", "/api/client-errors"),
+                         ("PUT", "/api/documents/uploads/u1/chunks/0"), ("POST", "/api/documents/uploads/u1/complete")):
+        fake = _FakeDb()
+        monkeypatch.setattr(bank_read_cache, "db", fake)
+        await bank_read_cache.BankWriteFenceMiddleware(_ok_app)(
+            {"type": "http", "method": method, "path": path, "headers": bearer("co1")},
+            _receive_factory([{"type": "http.request", "body": b"{}", "more_body": False}]), lambda _m: _async_noop())
+        assert fake.report_versions.updates == [] and fake.bank_write_fences.rows == {}, path
 
 
 @pytest.mark.asyncio
@@ -213,7 +240,7 @@ async def test_expense_cash_multichunk_body_replayed_once_and_bypasses_fence(mon
         sent.append(msg)
 
     await bank_read_cache.BankWriteFenceMiddleware(app)(
-        {"type": "http", "method": "POST", "path": "/api/expenses"},
+        {"type": "http", "method": "POST", "path": "/api/expenses", "headers": bearer("co")},
         _receive_factory([{"type": "http.request", "body": payload[:cut], "more_body": True},
                           {"type": "http.request", "body": payload[cut:], "more_body": False}]), _send)
     assert observed["body"] == payload and observed["calls"] == 2
@@ -234,9 +261,9 @@ async def test_expense_malformed_json_keeps_fence_and_finishes(monkeypatch):
         await send({"type": "http.response.body", "body": b"ok"})
 
     await bank_read_cache.BankWriteFenceMiddleware(app)(
-        {"type": "http", "method": "POST", "path": "/api/expenses"},
+        {"type": "http", "method": "POST", "path": "/api/expenses", "headers": bearer("co")},
         _receive_factory([{"type": "http.request", "body": b"{bad-json", "more_body": False}]), lambda _m: _async_noop())
-    assert fake.report_versions.updates == ["bank-book", "bank-book"] and fake.bank_write_fences.rows == {}
+    assert fake.report_versions.updates == ["bank-book:co", "bank-book:co"] and fake.bank_write_fences.rows == {}
 
 
 @pytest.mark.asyncio
@@ -256,11 +283,11 @@ async def test_oversized_multichunk_body_replay_and_conservative_fence(monkeypat
 
     first, second = b"a" * 65537, b"b" * 10
     await bank_read_cache.BankWriteFenceMiddleware(app)(
-        {"type": "http", "method": "POST", "path": "/api/expenses"},
+        {"type": "http", "method": "POST", "path": "/api/expenses", "headers": bearer("co")},
         _receive_factory([{"type": "http.request", "body": first, "more_body": True},
                           {"type": "http.request", "body": second, "more_body": False}]), lambda _m: _async_noop())
     assert observed["body"] == first + second
-    assert fake.report_versions.updates == ["bank-book", "bank-book"]
+    assert fake.report_versions.updates == ["bank-book:co", "bank-book:co"]
 
 
 @pytest.mark.asyncio
@@ -292,9 +319,9 @@ async def test_exception_or_cancellation_path_finishes_fence(monkeypatch):
 
     with pytest.raises(RuntimeError):
         await bank_read_cache.BankWriteFenceMiddleware(app)(
-            {"type": "http", "method": "DELETE", "path": "/api/payments/x"},
+            {"type": "http", "method": "DELETE", "path": "/api/payments/x", "headers": bearer("co")},
             _receive_factory([{"type": "http.request", "body": b"", "more_body": False}]), lambda _m: _async_noop())
-    assert fake.bank_write_fences.rows == {} and fake.report_versions.updates == ["bank-book", "bank-book"]
+    assert fake.bank_write_fences.rows == {} and fake.report_versions.updates == ["bank-book:co", "bank-book:co"]
 
 
 @pytest.mark.asyncio
@@ -314,7 +341,7 @@ async def test_success_post_body_delivered_exactly_once(monkeypatch):
 
     payload = b'{"x":1}'
     await bank_read_cache.BankWriteFenceMiddleware(app)(
-        {"type": "http", "method": "POST", "path": "/api/payments"},
+        {"type": "http", "method": "POST", "path": "/api/payments", "headers": bearer("co")},
         _receive_factory([{"type": "http.request", "body": payload, "more_body": False}]), lambda _m: _async_noop())
     assert b"".join(observed["chunks"]) == payload and len(observed["chunks"]) == 1
 

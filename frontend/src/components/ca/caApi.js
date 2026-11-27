@@ -3,6 +3,7 @@ import axios from 'axios';
 import { saveAs } from 'file-saver';
 import managed from '../../services/managedAxios';
 import { BACKEND_URL } from '../../services/backendUrl';
+import { installBusyReadRetry } from '../../services/busyReadRetry';
 
 const data = promise => promise.then(res => res.data);
 const save = async (promise, fallback) => {
@@ -35,7 +36,7 @@ const GONE = /^(This link is switched off|Too many wrong codes)/;
 
 // A secret-link session. `onGone(words)` is called when the link stops working, so the access-code screen comes back.
 export const portalSource = (session, onGone) => {
-  const http = axios.create({ baseURL: `${BACKEND_URL}/api/ca-portal`, headers: { 'X-CA-Session': session } });
+  const http = installBusyReadRetry(axios.create({ baseURL: `${BACKEND_URL}/api/ca-portal`, headers: { 'X-CA-Session': session } }));
   http.interceptors.response.use(res => res, async (e) => {
     const words = await problem(e, '');
     if (e.response?.status === 401 || (e.response?.status === 403 && GONE.test(words))) onGone(words);
