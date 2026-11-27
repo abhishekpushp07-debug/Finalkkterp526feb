@@ -177,6 +177,13 @@ def valid_range(date_from: str, date_to: str):
     return start.isoformat(), end.isoformat()
 
 
+async def reports_reread(company_id: str):
+    """Special Expense saves run outside the save journal, so they give the same signal a save gives: cached reports are dropped and re-read."""
+    from cache import report_cache
+    await raw_db.business_read_versions.update_one({"_id": company_id}, {"$inc": {"revision": 1}}, upsert=True)
+    await report_cache.invalidate_company(company_id)
+
+
 def company_level(user: dict):
     if site_scope(user):
         raise HTTPException(403, "Special Expense is company level; it needs company-wide access")
@@ -193,11 +200,25 @@ class UpdateBudgetRequest(BaseModel):
 
 # ── Endpoints ──────────────────────────────────────────────────────────────
 
+def past_view_day(as_of: Optional[str], today: str) -> Optional[str]:
+    """A past day to read the budget at; None means the live (editable) view of today."""
+    if not as_of:
+        return None
+    try:
+        day = date.fromisoformat(as_of).isoformat()
+    except ValueError:
+        raise HTTPException(400, "as_of must be YYYY-MM-DD")
+    if day > today:
+        raise HTTPException(400, "Aage ki tareekh ka budget nahi dekh sakte")
+    return None if day == today else day
+
+
 @router.get("/budget/monthly")
-async def get_monthly_budget(month: str, user: dict = Depends(get_current_user)):
+async def get_monthly_budget(month: str, as_of: Optional[str] = None, user: dict = Depends(get_current_user)):
     """
     Fetch budget rows for a given month (YYYY-MM-01).
     Initializes categories + rows if missing.
+    as_of = a past day: that day's month, read only, spend counted up to that day, hand overrides not applied.
     """
     company_id = user["company_id"]
 
@@ -207,6 +228,9 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
         month = parsed.replace(day=1).isoformat()  # normalize to 1st
     except ValueError:
         raise HTTPException(400, "month must be YYYY-MM-DD (use 1st of month)")
+    view_day = past_view_day(as_of, ist_today())
+    if view_day:
+        month = view_day[:8] + "01"
 
     # Ensure predefined + site categories exist
     scope = site_scope(user)
@@ -226,9 +250,10 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
     ).to_list(500)
 
     rows = []
-    today_str = ist_today()
-    month_start, till_yest_str = month_range(month)
+    today_str = view_day or ist_today()
+    month_start, till_yest_str = budget_period(month, today_str)
     special = {} if scope else await special_buckets(company_id, month_start, today_str, till_yest_str)
+    overrides_ignored = []
     serial = 1
     for row in rows_raw:
         cat = cats.get(row["category_id"])
@@ -245,13 +270,18 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
             cat.get("site_id"), month_start, today_str, till_yest_str)
         # A head without a feature takes its spend from the Special Expense entries typed for it.
         manual = is_manual_head(cat)
-        # Special Expense keeps its own column: never inside Till Yesterday / Today, only taken off Budget Left.
-        # PC became automatic on 2026-11-24: Special Expense typed on it earlier stays visible, nothing is dropped silently.
-        special_spent = money(sum(special.get(cat["id"], (0.0, 0.0)))) if manual or cat.get("category_key") == "pc" else 0.0
+        # Special Expense keeps its own column on every head (owner 2026-11-28: also old spend typed on an automatic head):
+        # never inside Till Yesterday / Today, only taken off Budget Left.
+        special_spent = money(sum(special.get(cat["id"], (0.0, 0.0))))
         if manual:
             till_auto, today_auto = 0.0, 0.0
         till_over   = row.get("exp_till_yesterday_override")
         today_over  = row.get("exp_today_override")
+        if view_day:
+            # An override is tied to no date, so a past-day view shows the automatic figure and says so.
+            if till_over is not None or today_over is not None:
+                overrides_ignored.append(cat["name"])
+            till_over = today_over = None
 
         till_final  = till_over  if till_over  is not None else (till_auto  or 0.0)
         today_final = today_over if today_over is not None else (today_auto or 0.0)
@@ -305,6 +335,9 @@ async def get_monthly_budget(month: str, user: dict = Depends(get_current_user))
     return {
         "month": month,
         "today": ist_today(),
+        "view_date": today_str,
+        "read_only": bool(view_day),
+        "overrides_ignored": sorted(overrides_ignored),
         "actuals_through": today_str if today_str[:7] == month[:7] else till_yest_str,
         "reconciliation_note": "Planning-row totals may overlap across site and company categories; they are not consolidated company expense. Salaries use cash paid, not accrued payroll cost. P2 Amount Sent has no automatic source; gross deal value is not cash sent.",
         "rows": rows,
@@ -528,7 +561,7 @@ async def range_report(company_id: str, start: str, end: str, scope: dict):
     for cat in sorted(cats, key=lambda c: (order.get(c["category_type"], 3), c["name"])):
         manual = is_manual_head(cat)
         auto = 0.0 if manual else (await range_actuals(company_id, cat.get("category_key", ""), cat.get("site_id"), start, end) or 0.0)
-        extra = special.get(cat["id"], 0.0) if manual or cat.get("category_key") == "pc" else 0.0
+        extra = special.get(cat["id"], 0.0)
         budget = money(budgets.get(cat["id"], 0.0))
         rows.append({"serial": len(rows) + 1, "category_id": cat["id"], "category_name": cat["name"],
                      "category_type": cat["category_type"], "manual_head": manual,
@@ -568,7 +601,7 @@ async def list_special_expenses(date_from: str, date_to: str, category_id: Optio
             "total": money(sum(e["amount"] for e in entries)),
             "by_head": sorted(({**h, "amount": money(h["amount"])} for h in by_head.values()), key=lambda h: -h["amount"]),
             "by_day": [{"date": day, "amount": money(amount)} for day, amount in sorted(by_day.items(), reverse=True)],
-            "heads": [{"id": c["id"], "name": c["name"]} for c in cats if is_manual_head(c)]}
+            "heads": [{"id": c["id"], "name": c["name"], "auto": not is_manual_head(c)} for c in cats]}
 
 
 async def special_fields(company_id: str, req: SpecialExpenseRequest) -> dict:
@@ -579,10 +612,11 @@ async def special_fields(company_id: str, req: SpecialExpenseRequest) -> dict:
     category = await db.budget_categories.find_one({"company_id": company_id, "id": req.category_id, "is_active": True}, {"_id": 0})
     if not category:
         raise HTTPException(404, "Budget head not found")
-    if not is_manual_head(category):
-        raise HTTPException(400, f"{category['name']} ka kharcha apne feature se apne aap aata hai; yahan haath se nahi dalta")
+    note = (req.note or "").strip() or None
+    if not is_manual_head(category) and not note:
+        raise HTTPException(400, f"{category['name']} ka kharcha app se apne aap aata hai. Yahan haath se likhne ke liye note zaroori hai")
     return {"expense_date": day, "category_id": category["id"], "category_name": category["name"],
-            "amount": money(req.amount), "note": (req.note or "").strip() or None}
+            "amount": money(req.amount), "note": note}
 
 
 @router.post("/budget/special-expenses")
@@ -593,6 +627,7 @@ async def add_special_expense(req: SpecialExpenseRequest, user: dict = Depends(g
              "status": "active", "created_by": user["id"], "created_by_name": user.get("name", ""),
              "created_at": datetime.now(timezone.utc).isoformat()}
     await db.special_expenses.insert_one(dict(entry))
+    await reports_reread(company_id)
     return {"success": True, "entry": entry}
 
 
@@ -610,6 +645,7 @@ async def edit_special_expense(entry_id: str, req: SpecialExpenseRequest, user: 
     await db.special_expenses.update_one({"company_id": company_id, "id": entry_id}, {
         "$set": {**fields, "updated_by": user["id"], "updated_by_name": user.get("name", ""), "updated_at": now},
         "$push": {"history": {**before, "changed_by": user["id"], "changed_by_name": user.get("name", ""), "changed_at": now}}})
+    await reports_reread(company_id)
     return {"success": True, "entry": {**entry, **fields, "updated_by_name": user.get("name", ""), "updated_at": now}}
 
 
@@ -624,4 +660,5 @@ async def remove_special_expense(entry_id: str, user: dict = Depends(get_current
     await db.special_expenses.update_one({"company_id": company_id, "id": entry_id}, {"$set": {
         "status": "removed", "removed_by": user["id"], "removed_by_name": user.get("name", ""),
         "removed_at": datetime.now(timezone.utc).isoformat()}})
+    await reports_reread(company_id)
     return {"success": True}

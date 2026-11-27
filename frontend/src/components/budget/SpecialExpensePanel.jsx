@@ -3,22 +3,41 @@ import { Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '../../services/managedAxios';
 import { Button } from '../ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '../ui/select';
 import { ExportButtons, exportSummaryDetail } from '../reports/rangeExportKit';
 import { BudgetPeriod, money, monthRange, SumTile, todayIso } from './budgetKit';
 
 const blank = () => ({ expense_date: todayIso(), category_id: '', amount: '', note: '' });
 const PERM = 'operations.budget.view'; // owner rule: whoever opens Budget may add, correct or remove a Special Expense
 
+const GROUPS = [[false, 'Haath wale heads'], [true, 'Apne aap wale heads']];
+
+// Every head, in two groups; an automatic head takes old spend only with a note and a clear warning.
+const HeadPicker = ({ heads, value, onPick }) => (
+  <Select value={value} onValueChange={onPick}>
+    <SelectTrigger data-testid="special-expense-head" className="h-10 bg-white"><SelectValue placeholder="Head chuniye" /></SelectTrigger>
+    <SelectContent>
+      {GROUPS.map(([auto, label]) => heads.some(h => !!h.auto === auto) && (
+        <SelectGroup key={label} data-testid={`special-expense-group-${auto ? 'auto' : 'manual'}`}>
+          <SelectLabel className={auto ? 'text-teal-800' : 'text-amber-800'}>{label}</SelectLabel>
+          {heads.filter(h => !!h.auto === auto).map(h => <SelectItem key={h.id} value={h.id} data-testid={`special-expense-head-option-${h.id}`}>{h.name}</SelectItem>)}
+        </SelectGroup>
+      ))}
+    </SelectContent>
+  </Select>
+);
+
 const EntryForm = ({ heads, editing, onSaved, onCancel }) => {
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
   useEffect(() => { setForm(editing ? { expense_date: editing.expense_date, category_id: editing.category_id, amount: String(editing.amount), note: editing.note || '' } : blank()); }, [editing]);
   const set = (key, value) => setForm(f => ({ ...f, [key]: value }));
+  const autoHead = !!heads.find(h => h.id === form.category_id)?.auto;
   const submit = async (e) => {
     e.preventDefault();
     if (!form.category_id) { toast.error('Budget head chuniye'); return; }
     if (!(Number(form.amount) > 0)) { toast.error('Rakam 0 se zyada likhiye'); return; }
+    if (autoHead && !form.note.trim()) { toast.error('Apne aap wale head par note zaroori hai'); return; }
     setSaving(true);
     const body = { ...form, amount: Number(form.amount), note: form.note.trim() || null };
     try {
@@ -45,13 +64,15 @@ const EntryForm = ({ heads, editing, onSaved, onCancel }) => {
         </label>
       </div>
       <div className="space-y-1 text-sm font-semibold text-slate-700">Budget head
-        <Select value={form.category_id} onValueChange={v => set('category_id', v)}>
-          <SelectTrigger data-testid="special-expense-head" className="h-10 bg-white"><SelectValue placeholder="Head chuniye (jiska apna feature nahi)" /></SelectTrigger>
-          <SelectContent>{heads.map(h => <SelectItem key={h.id} value={h.id} data-testid={`special-expense-head-option-${h.id}`}>{h.name}</SelectItem>)}</SelectContent>
-        </Select>
+        <HeadPicker heads={heads} value={form.category_id} onPick={v => set('category_id', v)} />
       </div>
-      <label className="block space-y-1 text-sm font-semibold text-slate-700">Note (optional)
-        <input value={form.note} maxLength={500} onChange={e => set('note', e.target.value)} placeholder="Jaise: zameen ka bayana, agreement fees" data-testid="special-expense-note" className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-normal" />
+      {autoHead && (
+        <p role="alert" data-testid="special-expense-auto-warning" className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800">
+          Is head ka kharcha app se apne aap aata hai. Yahan sirf woh kharcha likhiye jo app me kahin aur nahi bhara, warna budget me do baar ginega.
+        </p>
+      )}
+      <label className="block space-y-1 text-sm font-semibold text-slate-700">{autoHead ? 'Note (zaroori)' : 'Note (optional)'}
+        <input value={form.note} maxLength={500} required={autoHead} onChange={e => set('note', e.target.value)} placeholder={autoHead ? 'Jaise: app se pehle ka purana kharcha, March 2026' : 'Jaise: zameen ka bayana, agreement fees'} data-testid="special-expense-note" className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 font-normal" />
       </label>
       <Button type="submit" disabled={saving} data-testid="special-expense-save" className="w-full rounded-full bg-amber-600 text-white hover:bg-amber-700">
         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="mr-2 h-4 w-4" />{editing ? 'Update karo' : 'Special Expense jodo'}</>}

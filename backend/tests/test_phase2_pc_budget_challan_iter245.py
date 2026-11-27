@@ -25,9 +25,14 @@ import sys
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
+
+
+def ist_date() -> date:
+    """Budget 'today' is the IST day, also between 18:30 and 24:00 UTC."""
+    return (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date()
 import requests
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -73,7 +78,7 @@ def cleanup_pc(created_pc_ids):
 # ── 1. Budget head integrity ───────────────────────────────────────────────
 class TestBudgetHeadIntegrity:
     def _month(self):
-        today = date.today().replace(day=1)
+        today = ist_date().replace(day=1)
         return today.isoformat()
 
     def test_monthly_one_row_per_category_key(self, owner_sess):
@@ -108,22 +113,22 @@ class TestSpecialExpenseOnPCHead:
         cats = r.json().get("categories") or r.json()
         return next((c for c in cats if c.get("category_key") == key), None)
 
-    def test_pc_head_rejected_400(self, owner_sess):
+    def test_pc_head_without_note_rejected_400(self, owner_sess):
+        """Owner 2026-11-28: old spend may be typed on an automatic head (PC), but never without a note."""
         pc = self._find(owner_sess, "pc")
         assert pc, "no PC category"
-        today = date.today().isoformat()
+        today = ist_date().isoformat()
         r = owner_sess.post(f"{BASE_URL}/api/budget/special-expenses",
-                            json={"category_id": pc["id"], "expense_date": today,
-                                  "amount": 100.0, "note": "TEST_IT245 should fail"},
+                            json={"category_id": pc["id"], "expense_date": today, "amount": 100.0, "note": None},
                             timeout=60)
         assert r.status_code == 400, f"expected 400, got {r.status_code}: {r.text[:300]}"
-        assert "apne aap" in r.text or "auto" in r.text.lower() or "feature" in r.text.lower()
+        assert "apne aap" in r.text and "note zaroori" in r.text
 
     def test_manual_head_accepted_then_removed(self, owner_sess):
         land = self._find(owner_sess, "land")
         if not land:
             pytest.skip("no Land head present on this company")
-        today = date.today().isoformat()
+        today = ist_date().isoformat()
         r = owner_sess.post(f"{BASE_URL}/api/budget/special-expenses",
                             json={"category_id": land["id"], "expense_date": today,
                                   "amount": 1.23, "note": "TEST_IT245 manual accept"},
@@ -138,7 +143,7 @@ class TestSpecialExpenseOnPCHead:
 # ── 3. PC entry feeds budget PC row ────────────────────────────────────────
 class TestPCFlowsIntoBudget:
     def _get_pc_row_today(self, sess):
-        month = date.today().replace(day=1).isoformat()
+        month = ist_date().replace(day=1).isoformat()
         r = sess.get(f"{BASE_URL}/api/budget/monthly", params={"month": month}, timeout=60)
         assert r.status_code == 200
         rows = r.json().get("rows") or r.json().get("budgets") or r.json()
@@ -161,8 +166,11 @@ class TestPCFlowsIntoBudget:
         exp_before = float(before.get("exp_today_final") or 0)
 
         site_id, officer_id = self._find_site_and_officer(owner_sess)
-        today = date.today().isoformat()
+        today = ist_date().isoformat()
         amt = 234.56
+        day_total = lambda: float((owner_sess.get(f"{BASE_URL}/api/pc/entries", params={"date_from": today, "date_to": today},  # noqa: E731
+                                                  timeout=60).json().get("totals") or {}).get("total") or 0)
+        pc_before = day_total()
         r = owner_sess.post(f"{BASE_URL}/api/pc/entries", json={
             "site_id": site_id, "officer_id": officer_id, "amount": amt,
             "pc_date": today, "given_by": "cash", "is_cash": True,
@@ -181,12 +189,8 @@ class TestPCFlowsIntoBudget:
                             params={"date_from": today, "date_to": today}, timeout=60)
         assert rr.status_code == 200, rr.text
         # /pc/entries totals.total for today
-        pe = owner_sess.get(f"{BASE_URL}/api/pc/entries",
-                            params={"date_from": today, "date_to": today}, timeout=60).json()
-        pc_total = float((pe.get("totals") or {}).get("total") or pe.get("total") or 0)
-        # The budget/range payload shape may vary; just assert pc entry's value
-        # contributes at least its magnitude to the day.
-        assert pc_total >= amt, (pc_total, amt)
+        # The new entry adds exactly its amount to the day (earlier reversals may already sit on the same day).
+        assert round(day_total() - pc_before, 2) == amt, (pc_before, amt)
 
 
 # ── 4. Concurrency: no duplicate heads for a never-opened month ────────────

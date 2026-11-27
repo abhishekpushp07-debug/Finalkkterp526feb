@@ -16799,5 +16799,26 @@
     "owner": "OneDayDownload",
     "line": 23,
     "code": "onChange={e => setDay(e.target.value)}"
+  },
+  "components/budget/BudgetAsOfBar.jsx:ReadOnlyNote:button:242256ff3ad5": {
+    "action": "local",
+    "file": "components/budget/BudgetAsOfBar.jsx",
+    "owner": "ReadOnlyNote",
+    "line": 48,
+    "code": "onClick={onLive}"
+  },
+  "components/budget/SpecialExpensePanel.jsx:HeadPicker:Select:c283cc43a425": {
+    "action": "local",
+    "file": "components/budget/SpecialExpensePanel.jsx",
+    "owner": "HeadPicker",
+    "line": 17,
+    "code": "onValueChange={onPick}"
+  },
+  "components/budget/BudgetAsOfBar.jsx:BudgetAsOfBar:input:624f467acf09": {
+    "action": "local",
+    "file": "components/budget/BudgetAsOfBar.jsx",
+    "owner": "BudgetAsOfBar",
+    "line": 61,
+    "code": "onChange={e => onAsOf(!e.target.value || e.target.value >= today ? '' : e.target.value)}"
   }
 }

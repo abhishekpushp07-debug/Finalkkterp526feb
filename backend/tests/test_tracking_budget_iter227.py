@@ -147,8 +147,10 @@ class TestBudget:
         heads = r.json()["heads"]
         names = {h["name"] for h in heads}
         print("manual heads", names)
-        assert "Daily Kharch" not in names and "PC" not in names and len(heads) >= 6  # PC is automatic since 2026-11-24
-        head = heads[0]["id"]
+        # Owner 2026-11-28: every head is offered; the automatic ones are marked and need a note.
+        auto = {h["name"] for h in heads if h["auto"]}
+        assert {"Daily Kharch", "PC", "Salaries", "P2 Commissions"} <= auto and "Land" in names - auto and len(names - auto) >= 6
+        head = next(h["id"] for h in heads if not h["auto"])
         TestBudget.head = head
         r = fu.post(f"{BASE_URL}/api/budget/special-expenses", json={"expense_date": "2026-11-19", "category_id": head, "amount": 777, "note": NOTE})
         assert r.status_code == 200, r.text
@@ -175,14 +177,15 @@ class TestBudget:
         assert eid2 not in [e["id"] for e in r.json()["entries"]]
 
     def test_special_future_400(self, fu):
-        r = fu.post(f"{BASE_URL}/api/budget/special-expenses", json={"expense_date": "2026-11-25", "category_id": TestBudget.head, "amount": 5, "note": NOTE})
+        r = fu.post(f"{BASE_URL}/api/budget/special-expenses", json={"expense_date": (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30, days=1)).date().isoformat(), "category_id": TestBudget.head, "amount": 5, "note": NOTE})
         assert r.status_code == 400
 
     def test_special_auto_head_400(self, fu):
         cats = fu.get(f"{BASE_URL}/api/budget/categories").json()["categories"]
         auto = next(c for c in cats if c["name"].lower().startswith("daily kharch"))
-        r = fu.post(f"{BASE_URL}/api/budget/special-expenses", json={"expense_date": "2026-11-19", "category_id": auto["id"], "amount": 5, "note": NOTE})
-        assert r.status_code == 400, r.text
+        # Owner 2026-11-28: an automatic head takes old hand-typed spend too, but only with a note.
+        r = fu.post(f"{BASE_URL}/api/budget/special-expenses", json={"expense_date": "2026-11-19", "category_id": auto["id"], "amount": 5, "note": "  "})
+        assert r.status_code == 400 and "note zaroori" in r.text, r.text
 
     def test_special_site_scoped_403(self):
         s = login_session("FU1750", "9017532602")

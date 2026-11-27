@@ -137,8 +137,11 @@ def test_site_cards_add_up_to_the_company_card(status_section):
     blocks = status_section["blocks"]
     grand = {tile["label"]: tile["value"] for tile in next(b for b in blocks if b["type"] == "tiles" and b.get("title") == "Grand Total")["items"]}
     cards = [block for block in blocks if block["type"] == "tiles" and block.get("whole")]
+    of = lambda card, label: next((tile["value"] or 0 for tile in card["items"] if tile["label"] == label), 0)  # noqa: E731
     for label in ("Status", "Total Expense", "Bill Value"):
-        total = sum(next(tile["value"] or 0 for tile in card["items"] if tile["label"] == label) for card in cards)
+        total = sum(of(card, label) for card in cards)
+        if label == "Total Expense":   # a site-to-site transfer is kharcha on the receiving card and cancels on the company card
+            total += (grand.get("Site transfer kharcha") or 0) - sum(of(card, "Site transfer kharcha") for card in cards)
         assert abs(total - (grand[label] or 0)) < 1, label
 
 

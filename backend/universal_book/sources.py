@@ -153,9 +153,8 @@ class Ctx:
                         months[plan["month"][:7]][0] += plan["budget_amount"]
                 for month, amount in auto.items():
                     months[month][1] += amount
-                if is_manual_head(head) or head.get("category_key") == "pc":
-                    for month, amount in (special.get(head["id"]) or {}).items():
-                        months[month][2] += amount
+                for month, amount in (special.get(head["id"]) or {}).items():   # every head: Special Expense is its own column
+                    months[month][2] += amount
                 out[head["id"]] = {"head": head, "months": dict(months)}
             return {"heads": out, "from": start, "whole": start == self.start}
         return self.once("budget_months", load)

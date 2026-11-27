@@ -61,7 +61,10 @@ async def checks(ctx):
     from routers.real_stock_status import real_stock_status
     st, pos, rs, value, buys, masters = await asyncio.gather(ctx.status(), ctx.positions(), ctx.stock(), ctx.valuation(), ctx.purchases(), ctx.masters())
     totals, state, cards = st["totals"], ctx.state, rs["item_cards"]
-    rows = [tie(f"Current Status · site cards add up to the company card · {name}", sum(s.get(field) or 0 for s in st["sites"]), totals.get(field))
+    # A transfer between two sites of the book is kharcha on the receiving site's card and cancels on the company card.
+    inner = round((totals.get("site_transfer_kharcha_sum") or 0) - (totals.get("transfer_kharcha") or 0), 2) if "site_transfer_kharcha_sum" in totals else 0
+    rows = [tie(f"Current Status · site cards add up to the company card · {name}", sum(s.get(field) or 0 for s in st["sites"]) - (inner if field == "total_expense" else 0), totals.get(field),
+                f"Site cards less {b.fmt(inner, 'money', state.unit)} of site-to-site transfer: kharcha on the receiving site, cancelled on the company card." if inner and field == "total_expense" else "")
             for field, name in (("status_value", "Status"), ("total_expense", "Total Expense"), ("total_bill_value", "Bill Value"))]
     if pos["parties"]:
         rows.append(await ledger_tie(ctx, pos))

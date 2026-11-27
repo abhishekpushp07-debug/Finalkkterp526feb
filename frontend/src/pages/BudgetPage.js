@@ -13,6 +13,7 @@ import { ProvideBudgetDialog } from '../components/budget/ProvideBudgetDialog';
 import { SpecialExpensePanel } from '../components/budget/SpecialExpensePanel';
 import { BudgetRangePanel } from '../components/budget/BudgetRangePanel';
 import { BudgetTabs } from '../components/budget/BudgetTabs';
+import { BudgetAsOfBar, monthColumns } from '../components/budget/BudgetAsOfBar';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 
 const API = '';
@@ -45,7 +46,7 @@ const currentMonth = () => {
 };
 
 // ── Inline Editable Cell ──────────────────────────────────────────────────
-const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special = false, onSave, onReset, accent, testId }) => {
+const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special = false, onSave, onReset, accent, testId, readOnly = false }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
@@ -94,11 +95,11 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special =
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{fmt(displayValue)}</span>
-            <button onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit override" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }} data-testid={`${testId}-value`}>{fmt(displayValue)}</span>
+            {!readOnly && <button onClick={start} data-testid={`${testId}-edit`} data-access-permission="operations.budget.edit" aria-label="Edit override" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
               <Edit3 style={{ width: 10, height: 10, color: '#64748b' }} />
-            </button>
-            {isManual && onReset && (
+            </button>}
+            {!readOnly && isManual && onReset && (
               <button onClick={onReset} title="Reset to auto" style={{ padding: 2, background: 'rgba(0,0,0,0.04)', border: 'none', borderRadius: 4, cursor: 'pointer', opacity: 0.6 }}>
                 <RotateCcw style={{ width: 10, height: 10, color: '#d97706' }} />
               </button>
@@ -125,7 +126,7 @@ const EditableCell = ({ value, autoValue, hasOverride, hasAutoSupport, special =
 };
 
 // ── Budget Cell (simple editable) ────────────────────────────────────────
-const BudgetCell = ({ value, onSave, accent, testId }) => {
+const BudgetCell = ({ value, onSave, accent, testId, readOnly = false }) => {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
@@ -142,6 +143,7 @@ const BudgetCell = ({ value, onSave, accent, testId }) => {
     await onSave(num);
   };
 
+  if (readOnly) return <span style={{ fontSize: 12, fontWeight: 800, color: '#0f172a' }} data-testid={`${testId}-value`}>{fmt(value)}</span>;
   return editing ? (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
       <input ref={inputRef} type="number" min="0" value={draft} data-testid={`${testId}-input`} data-access-permission="operations.budget.edit"
@@ -246,7 +248,11 @@ const AddCategoryModal = ({ onClose, onAdded }) => {
 const BudgetPage = () => {
   const { user } = useAuth();
   const companyWide = user?.is_owner || user?.is_admin || !user?.assigned_site_ids?.length;
-  const [month, setMonth] = useState(currentMonth());
+  const [month, setMonthRaw] = useState(currentMonth());
+  const [asOf, setAsOf] = useState('');  // '' = live view of today; a past day = read-only view of that day
+  const setMonth = useCallback(m => { setAsOf(''); setMonthRaw(m); }, []);
+  const pickDay = useCallback(d => { setAsOf(d); if (d) setMonthRaw(`${d.slice(0, 8)}01`); }, []);
+  const latestLoad = useRef(0);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [recalcLoading, setRecalcLoading] = useState(false);
@@ -256,18 +262,19 @@ const BudgetPage = () => {
   const [showProvide, setShowProvide] = useState(false);
 
   const loadBudget = useCallback(async () => {
+    const ticket = ++latestLoad.current;
     setLoading(true);
     try {
-      const r = await api.get('/api/budget/monthly', { params: { month } });
-      setData(r.data);
+      const r = await api.get('/api/budget/monthly', { params: { month, ...(asOf ? { as_of: asOf } : {}) } });
+      if (ticket === latestLoad.current) setData(r.data);
     } catch (e) {
-      toast.error(e.response?.data?.detail || 'Failed to load budget');
+      if (ticket === latestLoad.current) toast.error(e.response?.data?.detail || 'Failed to load budget');
     } finally {
-      setLoading(false);
+      if (ticket === latestLoad.current) setLoading(false);
     }
-  }, [month]);
+  }, [month, asOf]);
 
-  useEffect(() => { loadBudget(); }, [loadBudget]);
+  useEffect(() => { if (view === 'month') loadBudget(); }, [view, loadBudget]);  // coming back from Special Expense re-reads the month
 
   const handleRecalculate = async () => {
     setRecalcLoading(true);
@@ -290,6 +297,8 @@ const BudgetPage = () => {
 
   const totals = data?.totals || {};
   const rows = data?.rows || [];
+  const readOnly = !!data?.read_only;
+  const cols = monthColumns(readOnly);
   const today = data?.actuals_through || 'No elapsed dates in selected month';
   // Client-side site filter (budget rows are per-site)
   const filteredRows = siteFilter ? rows.filter(r => r.category_name?.toLowerCase().includes(siteFilter.toLowerCase()) || r.site_id === siteFilter) : rows;
@@ -337,11 +346,11 @@ const BudgetPage = () => {
                 Today
               </button>
 
-              <button onClick={handleRecalculate} disabled={recalcLoading}
+              {!readOnly && <button onClick={handleRecalculate} disabled={recalcLoading}
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 13px', fontSize: 11, fontWeight: 700, color: '#7c3aed', borderRadius: 10, cursor: 'pointer', background: 'rgba(124,58,237,0.08)', border: '1px solid rgba(124,58,237,0.2)', opacity: recalcLoading ? 0.7 : 1 }}>
                 <RefreshCw style={{ width: 12, height: 12, animation: recalcLoading ? 'spin 1s linear infinite' : 'none' }} />
                 {recalcLoading ? 'Recalculating…' : 'Recalculate'}
-              </button>
+              </button>}
 
               <button data-access-permission="operations.budget.edit" data-testid="budget-provide-btn" onClick={() => setShowProvide(true)}
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 13px', fontSize: 11, fontWeight: 800, color: '#fff', borderRadius: 10, cursor: 'pointer', background: '#0f172a', border: 'none', boxShadow: '0 4px 12px rgba(15,23,42,0.25)' }}>
@@ -362,6 +371,7 @@ const BudgetPage = () => {
         {view === 'range' && <BudgetRangePanel />}
         {view === 'special' && <SpecialExpensePanel companyWide={companyWide} />}
         {view === 'month' && <>
+        <BudgetAsOfBar asOf={asOf} onAsOf={pickDay} data={data} />
         {/* Site filter (client-side — budget is site-specific) */}
         <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#64748b" shadow="100,116,139">
           <div style={{ padding: '10px 16px', display: 'flex', gap: 10, alignItems: 'center' }}>
@@ -400,17 +410,17 @@ const BudgetPage = () => {
 
               <FloatCard bg="linear-gradient(145deg,#fff7ed,#fed7aa)" accent="#d97706" shadow="217,119,6">
                 <div style={{ padding: '14px 16px' }}>
-                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Till Yesterday</p>
-                  <p style={{ fontSize: 20, fontWeight: 900, color: '#d97706', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent_till_yesterday)}</p>
-                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>Month start → yesterday</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{cols.till}</p>
+                  <p data-testid="budget-total-till-tile" style={{ fontSize: 20, fontWeight: 900, color: '#d97706', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent_till_yesterday)}</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>{readOnly ? 'Mahine ki shuruaat → us din se pehle' : 'Month start → yesterday'}</p>
                 </div>
               </FloatCard>
 
               <FloatCard bg="linear-gradient(145deg,#eef2ff,#e0e7ff)" accent="#4f46e5" shadow="79,70,229">
                 <div style={{ padding: '14px 16px' }}>
-                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Today</p>
-                  <p style={{ fontSize: 20, fontWeight: 900, color: '#4f46e5', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent_today)}</p>
-                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>Today only</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{cols.today}</p>
+                  <p data-testid="budget-total-today-tile" style={{ fontSize: 20, fontWeight: 900, color: '#4f46e5', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent_today)}</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>{readOnly ? 'Sirf us din' : 'Today only'}</p>
                 </div>
               </FloatCard>
 
@@ -418,13 +428,13 @@ const BudgetPage = () => {
                 <div style={{ padding: '14px 16px' }}>
                   <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Planning Row Total</p>
                   <p data-testid="budget-planning-row-total" style={{ fontSize: 20, fontWeight: 900, color: '#7c3aed', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_spent)}</p>
-                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>Till yesterday + today</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>{cols.till} + {cols.today.toLowerCase()}</p>
                 </div>
               </FloatCard>
 
               <FloatCard bg="linear-gradient(145deg,#fffbeb,#fef3c7)" accent="#b45309" shadow="180,83,9">
                 <div style={{ padding: '14px 16px' }} data-testid="budget-special-tile">
-                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Special Expense</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{readOnly ? cols.special : 'Special Expense'}</p>
                   <p style={{ fontSize: 20, fontWeight: 900, color: '#b45309', margin: 0, letterSpacing: '-0.02em' }}>{fmt(totals.total_special_expense || 0)}</p>
                   <p style={{ fontSize: 9, color: '#94a3b8', margin: '3px 0 0' }}>Alag column · haath se dala</p>
                 </div>
@@ -432,8 +442,8 @@ const BudgetPage = () => {
 
               <FloatCard bg={leftBg} accent={leftColor} shadow={leftShadow}>
                 <div style={{ padding: '14px 16px' }}>
-                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>Budget Left</p>
-                  <p style={{ fontSize: 20, fontWeight: 900, color: leftColor, margin: 0, letterSpacing: '-0.02em' }}>{fmt(totalLeft)}</p>
+                  <p style={{ fontSize: 9, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 4px', fontWeight: 700 }}>{cols.left}</p>
+                  <p data-testid="budget-total-left-tile" style={{ fontSize: 20, fontWeight: 900, color: leftColor, margin: 0, letterSpacing: '-0.02em' }}>{fmt(totalLeft)}</p>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 3 }}>
                     {totalLeft >= 0
                       ? <TrendingUp style={{ width: 11, height: 11, color: leftColor }} />
@@ -449,7 +459,7 @@ const BudgetPage = () => {
         )}
 
         {/* ── MAIN TABLE ── */}
-        <SectionLabel text={`Budget Details · ${monthLabel(month)} · Click any value to edit`} />
+        <SectionLabel text={`Budget Details · ${monthLabel(month)} · ${readOnly ? 'Sirf padhne ke liye' : 'Click any value to edit'}`} />
 
         {loading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '48px 0' }}>
@@ -473,7 +483,7 @@ const BudgetPage = () => {
               <table className="budget-ledger-table" data-testid="budget-ledger-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
                   <tr style={{ background: 'linear-gradient(90deg,rgba(13,148,136,0.08),rgba(13,148,136,0.04))' }}>
-                    {['#', 'Category', 'Budget', 'Till Yesterday', 'Today', 'Special Exp.', 'Budget Left', 'Status', 'Remarks'].map((h, i) => (
+                    {['#', 'Category', 'Budget', cols.till, cols.today, cols.special, cols.left, 'Status', 'Remarks'].map((h, i) => (
                       <th key={i} style={{
                         padding: '10px 12px', fontSize: 9, fontWeight: 800,
                         color: '#0d9488', textTransform: 'uppercase', letterSpacing: '0.12em',
@@ -519,7 +529,7 @@ const BudgetPage = () => {
 
                         {/* Budget — editable */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                          <BudgetCell value={row.budget_amount} accent={pal.accent} testId={`budget-value-${row.monthly_budget_id}`}
+                          <BudgetCell value={row.budget_amount} accent={pal.accent} testId={`budget-value-${row.monthly_budget_id}`} readOnly={readOnly}
                             onSave={async val => await updateRow(row.monthly_budget_id, { budget_amount: val })}
                           />
                         </td>
@@ -527,7 +537,7 @@ const BudgetPage = () => {
                         {/* Till Yesterday — auto + override */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                           <EditableCell
-                            value={row.exp_till_yesterday_final} testId={`budget-till-${row.monthly_budget_id}`}
+                            value={row.exp_till_yesterday_final} testId={`budget-till-${row.monthly_budget_id}`} readOnly={readOnly}
                             autoValue={row.exp_till_yesterday_auto}
                             hasOverride={row.has_override_till_yesterday}
                             hasAutoSupport={row.has_auto_support}
@@ -542,7 +552,7 @@ const BudgetPage = () => {
                         {/* Today — auto + override */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
                           <EditableCell
-                            value={row.exp_today_final} testId={`budget-today-${row.monthly_budget_id}`}
+                            value={row.exp_today_final} testId={`budget-today-${row.monthly_budget_id}`} readOnly={readOnly}
                             autoValue={row.exp_today_auto}
                             hasOverride={row.has_override_today}
                             hasAutoSupport={row.has_auto_support}
@@ -561,7 +571,7 @@ const BudgetPage = () => {
 
                         {/* Budget Left */}
                         <td style={{ padding: '10px 12px', textAlign: 'right' }}>
-                          <span style={{ fontSize: 13, fontWeight: 900, color: isNeg ? '#dc2626' : '#059669', letterSpacing: '-0.01em' }}>
+                          <span data-testid={`budget-left-${row.monthly_budget_id}`} style={{ fontSize: 13, fontWeight: 900, color: isNeg ? '#dc2626' : '#059669', letterSpacing: '-0.01em' }}>
                             {fmt(row.budget_left)}
                           </span>
                         </td>
