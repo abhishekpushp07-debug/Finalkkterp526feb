@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Shield, Stamp, TrendingDown } from 'lucide-react';
+import { ArrowLeftRight, Banknote, Clock, Shield, Stamp, TrendingDown } from 'lucide-react';
 import { fmt } from '../positionParts';
 import { DateRow, ModalHeader, ModalShell } from '../DrilldownShared';
 import { ExportButtons, exportSummaryDetail } from '../reports/rangeExportKit';
@@ -8,6 +8,8 @@ import { BodyNote, Spinner, usePeriodKpi } from './insightModalKit';
 // Heads of the total, in the server's order. The optional ones show only when they carry an amount.
 const HEADS = [
   { no: '2', key: 'bills', label: 'Bills (Excl. Transfer)', sub: 'Site-to-site transfer bills excluded · all active sites', color: '#7c3aed', shadow: '124,58,237', bg: 'linear-gradient(145deg,#f5f3ff,#ede9fe)', icon: '🧾' },
+  { no: '2a', key: 'supplier_advance_in_total', optional: true, label: 'Advance to Supplier (Not Yet Adjusted)', sub: 'Supplier ko bill aur challan se zyada diya paisa · bill aane par yeh advance hat jata hai', color: '#4338ca', shadow: '67,56,202', bg: 'linear-gradient(145deg,#eef2ff,#e0e7ff)', icon: <Banknote size={22} color="#4338ca" /> },
+  { no: '2b', key: 'transfer_kharcha', optional: true, label: 'Site Transfer Kharcha', sub: 'Chuni hui sites ke bahar ki site se aaya maal (net) · do chuni hui sites ke beech ka transfer barabar ho jata hai', color: '#9f1239', shadow: '159,18,57', bg: 'linear-gradient(145deg,#fff1f2,#ffe4e6)', icon: <ArrowLeftRight size={22} color="#9f1239" /> },
   { no: '3', key: 'payments_non_supplier', label: 'Non-supplier payments', sub: 'Supplier ke alawa individuals ko payment (bank, cash, wallet) · supplier ka payment kharcha nahi', color: '#0891b2', shadow: '8,145,178', bg: 'linear-gradient(145deg,#f0f9ff,#e0f2fe)', icon: '💸' },
   { no: '3a', key: 'advance', optional: true, label: 'Staff Advances (Not Yet Adjusted)', sub: 'Staff advance given in the period, not yet adjusted against salary', color: '#be185d', shadow: '190,24,93', bg: 'linear-gradient(145deg,#fdf2f8,#fce7f3)', icon: <Clock size={22} color="#be185d" /> },
   { no: '3b', key: 'pc', optional: true, label: 'PC', sub: 'PC entries of the sites (sirf total) · rejected entries excluded', color: '#57534e', shadow: '87,83,78', bg: 'linear-gradient(145deg,#fafaf9,#e7e5e4)', icon: <Stamp size={22} color="#57534e" /> },

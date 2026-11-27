@@ -1608,6 +1608,7 @@ async def company_detailed_analysis(
         "pc":                       part_b_pc,
         "supplier_payments_excl":   supplier_payments_excl,   # info only, not in total
         "advance_to_supplier":      round(sum(r["advance_to_supplier"] for r in site_rows), 2),   # in the total under the 2026-11-26 rule
+        "supplier_advance_in_total": round(part_b_supplier_advance, 2),   # the part of the line above that the total carries (0 under the old rule)
         "transfer_kharcha":         company_t_kharcha,
         "p2_commission":            round(total_p2_commission, 2),
         "interest":                 round(total_interest_cost, 2),

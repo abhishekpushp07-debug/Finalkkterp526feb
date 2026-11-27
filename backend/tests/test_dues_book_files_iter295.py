@@ -192,3 +192,20 @@ def test_an_individual_is_not_cut_across_two_pages():
     names = [x.strip() for lines in pages for x in lines if x.startswith("Madeup Individual")]
     assert names == [p["name"] for p in data["types"][0]["parties"]]   # nobody lost, nobody twice, the screen's order
     assert "Madeup Unread" in "\n".join(pages[1])   # a ledger that could not be read is named on the Saar page
+
+
+def test_files_follow_site_and_dikhana_filters(fu):
+    whole = book(fu)
+    site = next(s for p in everyone(whole) for s in p["sites"] if s["site_id"])
+    data = book(fu, site_ids=site["site_id"], show="dues", hide_settled="true")
+    _, content = take(fu, "xlsx", site_ids=site["site_id"], show="dues", hide_settled="true")
+    rows = sheet_rows(content, "Site-wise")
+    assert rows and {r["Site"] for r in rows} == {site["site_name"]} and {r["Status"] for r in rows} == {"DUES"}
+    assert [(r["Individual"], r["Baaki"]) for r in rows] == [(p["name"], s["baaki"]) for p in everyone(data) for s in p["sites"]]
+    said = {row[0]: row[1] for row in load_workbook(io.BytesIO(content), read_only=True)["Saar"].iter_rows(values_only=True) if row[0]}
+    assert said["Filter"] == f"Sites: {site['site_name']} · Sab types · Sirf Dues · Settled chhupe hain"
+    _, pdf = take(fu, "pdf", site_ids=site["site_id"], show="dues", hide_settled="true")
+    pages = [page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf)).pages]
+    assert said["Filter"] in pages[0] and said["Filter"] in pages[1]
+    lines = [x.strip() for page in pages for x in page.split("\n")]
+    assert {x for x in lines if x.startswith("– ")} == {"– " + site["site_name"]}

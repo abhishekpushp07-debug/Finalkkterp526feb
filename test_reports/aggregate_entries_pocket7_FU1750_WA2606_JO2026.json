@@ -1,0 +1,276 @@
+[
+ {
+  "company": "FU1750",
+  "period": "aaj",
+  "date_from": "2026-11-28",
+  "date_to": "2026-11-28",
+  "aggregate": {
+   "total": 20.52,
+   "interest": 20.52,
+   "total_with_special": 20.52
+  },
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "FU1750",
+  "period": "is mahine",
+  "date_from": "2026-11-01",
+  "date_to": "2026-11-28",
+  "aggregate": {
+   "total": 150724.73,
+   "bills": 150000.0,
+   "interest": 574.73,
+   "daily_kharch": 150.0,
+   "total_with_special": 150724.73
+  },
+  "entries_by_source": {
+   "Supplier challan": 30000.0,
+   "Supplier bill": 120000.0,
+   "Daily Kharch": 150.0
+  },
+  "entries_total": 150150.0,
+  "rows_complete": true
+ },
+ {
+  "company": "FU1750",
+  "period": "pichhla saal",
+  "date_from": "2025-04-01",
+  "date_to": "2026-03-31",
+  "aggregate": {
+   "total": 79.65,
+   "interest": 78.65,
+   "fd_loss": 1.0,
+   "total_with_special": 79.65
+  },
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "FU1750",
+  "period": "chuni tareekh",
+  "date_from": "2026-06-10",
+  "date_to": "2026-09-20",
+  "aggregate": {
+   "total": 5269.46,
+   "advance": 230.0,
+   "p2_commission": 308.64,
+   "interest": 2330.64,
+   "salary": 2400.18,
+   "total_with_special": 5269.46
+  },
+  "entries_by_source": {
+   "Staff advance not yet adjusted": 230.0,
+   "P2 commission": 308.64,
+   "Salary earned": 2400.18
+  },
+  "entries_total": 2938.82,
+  "rows_complete": true
+ },
+ {
+  "company": "FU1750",
+  "period": "is saal",
+  "date_from": "2026-04-01",
+  "date_to": "2026-11-28",
+  "aggregate": {
+   "total": 172035.46,
+   "bills": 150000.0,
+   "advance": 230.0,
+   "p2_commission": 15308.64,
+   "interest": 3816.63,
+   "daily_kharch": 150.0,
+   "salary": 2500.19,
+   "govt_expense": 30.0,
+   "govt_expense_gst": 20.0,
+   "govt_expense_other": 10.0,
+   "total_with_special": 172035.46
+  },
+  "entries_by_source": {
+   "P2 commission": 15308.64,
+   "Government deduction (TDS / GST / other)": 30.0,
+   "Salary earned": 2500.19,
+   "Staff advance not yet adjusted": 230.0,
+   "Supplier challan": 30000.0,
+   "Supplier bill": 120000.0,
+   "Daily Kharch": 150.0
+  },
+  "entries_total": 168218.83,
+  "rows_complete": true
+ },
+ {
+  "company": "WA2606",
+  "period": "aaj",
+  "date_from": "2026-11-28",
+  "date_to": "2026-11-28",
+  "aggregate": {
+   "total": -226.92,
+   "pc": -234.56,
+   "interest": 7.64,
+   "total_with_special": -226.92
+  },
+  "entries_by_source": {
+   "PC (sirf total)": -234.56
+  },
+  "entries_total": -234.56,
+  "rows_complete": true
+ },
+ {
+  "company": "WA2606",
+  "period": "is mahine",
+  "date_from": "2026-11-01",
+  "date_to": "2026-11-28",
+  "aggregate": {
+   "total": 39807.28,
+   "bills": 37914.0,
+   "payments_non_supplier": 530.0,
+   "advance": 90.0,
+   "supplier_payments_excl": 9275.0,
+   "interest": 15.28,
+   "daily_kharch": 1023.0,
+   "wallet": 215.0,
+   "govt_expense": 20.0,
+   "govt_expense_tds": 20.0,
+   "special_expense": 3300.0,
+   "total_with_special": 43107.28
+  },
+  "entries_by_source": {
+   "Supplier bill": 36988.0,
+   "Daily Kharch": 1023.0,
+   "Wallet kharch (category)": 215.0,
+   "Payment to staff (wallet se: WK Staff Wallet)": 500.0,
+   "Supplier challan": 13534.0,
+   "Bill ne challan ki jagah li": -12608.0,
+   "Staff advance not yet adjusted": 90.0,
+   "Government deduction (TDS / GST / other)": 20.0,
+   "Payment to staff": 30.0
+  },
+  "entries_total": 39792.0,
+  "rows_complete": true
+ },
+ {
+  "company": "WA2606",
+  "period": "pichhla saal",
+  "date_from": "2025-04-01",
+  "date_to": "2026-03-31",
+  "aggregate": {},
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "WA2606",
+  "period": "chuni tareekh",
+  "date_from": "2026-06-10",
+  "date_to": "2026-09-20",
+  "aggregate": {
+   "special_expense": 42000.0,
+   "total_with_special": 42000.0
+  },
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "WA2606",
+  "period": "is saal",
+  "date_from": "2026-04-01",
+  "date_to": "2026-11-28",
+  "aggregate": {
+   "total": 39807.28,
+   "bills": 37914.0,
+   "payments_non_supplier": 530.0,
+   "advance": 90.0,
+   "supplier_payments_excl": 9275.0,
+   "interest": 15.28,
+   "daily_kharch": 1023.0,
+   "wallet": 215.0,
+   "govt_expense": 20.0,
+   "govt_expense_tds": 20.0,
+   "special_expense": 118800.0,
+   "total_with_special": 158607.28
+  },
+  "entries_by_source": {
+   "Supplier bill": 36988.0,
+   "Daily Kharch": 1023.0,
+   "Wallet kharch (category)": 215.0,
+   "Payment to staff (wallet se: WK Staff Wallet)": 500.0,
+   "Supplier challan": 13534.0,
+   "Bill ne challan ki jagah li": -12608.0,
+   "Staff advance not yet adjusted": 90.0,
+   "Government deduction (TDS / GST / other)": 20.0,
+   "Payment to staff": 30.0
+  },
+  "entries_total": 39792.0,
+  "rows_complete": true
+ },
+ {
+  "company": "JO2026",
+  "period": "aaj",
+  "date_from": "2026-11-28",
+  "date_to": "2026-11-28",
+  "aggregate": {},
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "JO2026",
+  "period": "is mahine",
+  "date_from": "2026-11-01",
+  "date_to": "2026-11-28",
+  "aggregate": {},
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "JO2026",
+  "period": "pichhla saal",
+  "date_from": "2025-04-01",
+  "date_to": "2026-03-31",
+  "aggregate": {
+   "total": 100342.46,
+   "payments_non_supplier": 3000.0,
+   "p2_commission": 15000.0,
+   "interest": 2342.46,
+   "salary": 69000.0,
+   "bg_charges": 1000.0,
+   "govt_expense": 10000.0,
+   "govt_expense_tds": 4000.0,
+   "govt_expense_gst": 4000.0,
+   "govt_expense_other": 2000.0,
+   "total_with_special": 100342.46
+  },
+  "entries_by_source": {
+   "Payment to staff": 3000.0,
+   "BG charges": 1000.0,
+   "Government deduction (TDS / GST / other)": 10000.0,
+   "Legacy salary cash basis": 69000.0,
+   "P2 commission": 15000.0
+  },
+  "entries_total": 98000.0,
+  "rows_complete": true
+ },
+ {
+  "company": "JO2026",
+  "period": "chuni tareekh",
+  "date_from": "2026-06-10",
+  "date_to": "2026-09-20",
+  "aggregate": {},
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ },
+ {
+  "company": "JO2026",
+  "period": "is saal",
+  "date_from": "2026-04-01",
+  "date_to": "2026-11-28",
+  "aggregate": {},
+  "entries_by_source": {},
+  "entries_total": 0.0,
+  "rows_complete": true
+ }
+]
