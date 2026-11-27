@@ -15,6 +15,7 @@ import axios from '../services/managedAxios';
 import { ReportModal, ReportModalBtn } from '../components/ReportModal.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { todayIST } from '../utils/istDate';
+import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -94,6 +95,7 @@ const SalaryEntryPage = () => {
         payment_mode: form.payment_mode,
         bank_account_id: form.bank_account_id || null,
         is_cash: form.payment_mode === 'cash',
+        pay_from_wallet_id: form.payment_mode === 'cash' ? (form.pay_from_wallet_id || null) : null,
         remarks: form.remarks || null,
         override_site_id: form.override_site_id || null,
       };
@@ -241,6 +243,8 @@ const SalaryEntryPage = () => {
                   </Select>
                 </div>
               )}
+
+              {form.payment_mode === 'cash' && <CashWalletPicker value={form.pay_from_wallet_id} onChange={v => setForm(f => ({ ...f, pay_from_wallet_id: v }))} amount={form.amount} testId="salary-entry-wallet" />}
 
               {/* Override Site (admin) */}
               <div>

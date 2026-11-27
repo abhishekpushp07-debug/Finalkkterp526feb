@@ -27,6 +27,7 @@ class SalaryEntry(BaseModel):
     payment_mode: str = "bank"  # bank | cash | upi
     bank_account_id: Optional[str] = None
     is_cash: bool = False
+    pay_from_wallet_id: Optional[str] = None   # cash salary from this wallet; empty = Factory Cash
     remarks: Optional[str] = None
     override_site_id: Optional[str] = None  # admin only
 
@@ -74,7 +75,7 @@ async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_per
     validate_period(None, req.payment_date)
     req.bank_account_id = await payment_bank(user, req.is_cash, req.bank_account_id)
     from factory_cash import cash_precheck, prepare_cash, commit_cash
-    await cash_precheck(user, req.is_cash, req.amount, req.payment_date)
+    await cash_precheck(user, req.is_cash, req.amount, req.payment_date, req.pay_from_wallet_id)
 
     # Duplicate check for same staff + month
     existing = await db.salary_entries.find_one({
@@ -130,7 +131,7 @@ async def create_salary_entry(req: SalaryEntry, user: dict = Depends(require_per
         "created_by": user["id"],
         "created_at": now, "updated_at": now,
     }
-    cash_leg = await prepare_cash(user, payment)
+    cash_leg = await prepare_cash(user, payment, wallet_id=req.pay_from_wallet_id)
     await db.payments.insert_one(payment)
     await commit_cash(user, cash_leg)
 

@@ -62,7 +62,7 @@ async def post_payment(loan, user, pay):
         "remarks": pay.get("remarks", ""), "checked_status": "unchecked", "reference_no": loan["loan_no"],
         "created_by": user["id"], "created_at": pay["created_at"], "updated_at": pay["created_at"]}
     from factory_cash import prepare_cash, commit_cash
-    cash_leg = await prepare_cash(user, main)
+    cash_leg = await prepare_cash(user, main, wallet_id=pay.get("pay_from_wallet_id"))
     await db.loan_payments_v2.insert_one(dict(pay))
     await db.payments.insert_one(dict(main))
     await commit_cash(user, cash_leg)

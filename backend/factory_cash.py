@@ -57,10 +57,25 @@ async def outflow_wallet(user, amount, when):
     return wallet
 
 
-async def cash_precheck(user, is_cash, amount, when):
+async def pick_wallet(user, amount, when, wallet_id=None):
+    """Factory Cash by default; a chosen wallet must be one this person may use, active, dated and holding the cash."""
+    if not wallet_id:
+        return await outflow_wallet(user, amount, when)
+    wallet = await db.roznamcha_wallets.find_one({"company_id": user["company_id"], "id": wallet_id}, {"_id": 0})
+    if wallet and wallet.get("is_factory_cash"):
+        await check_wallet_cash(user, wallet, amount, when)
+        return wallet
+    from wallet_sources import get_wallet_source
+    from daily_kharch import wallet_cash
+    wallet = await get_wallet_source(user, wallet_id)
+    await wallet_cash(user, wallet, amount, when)
+    return wallet
+
+
+async def cash_precheck(user, is_cash, amount, when, wallet_id=None):
     """Reject an unaffordable cash outflow before a multi-document command writes anything."""
     if is_cash and money(amount) > 0:
-        await outflow_wallet(user, amount, when)
+        await pick_wallet(user, amount, when, wallet_id)
 
 
 async def original_leg(cid, row):
@@ -78,7 +93,7 @@ async def original_leg(cid, row):
     return True, leg
 
 
-async def prepare_cash(user, row, kind="payments"):
+async def prepare_cash(user, row, kind="payments", wallet_id=None):
     """Validate and build the wallet leg of a cash source before it is saved; None when no wallet moves."""
     for key in LINKS:
         row.pop(key, None)
@@ -104,7 +119,7 @@ async def prepare_cash(user, row, kind="payments"):
         entry_type, sub_type = "DEBIT", "CASH_PAYMENT"
         narration = f"Daily Kharch {row.get(no_key)}: {row.get('category')} · {row.get('paid_to')}"
     elif amount > 0:
-        wallet = await outflow_wallet(user, amount, when)
+        wallet = await pick_wallet(user, amount, when, wallet_id)
         entry_type, sub_type, narration = "DEBIT", "CASH_PAYMENT", f"{label} {row.get(no_key)}"
         if row.get("source_module") == "loan":
             narration = f"Loan kisht {row.get('reference_no')} · {row.get(no_key)}"

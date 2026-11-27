@@ -11,6 +11,7 @@ class AdvanceCreate(BaseModel):
     amount: float = Field(gt=0, allow_inf_nan=False)
     bank_account_id: str | None = None
     is_cash: bool = True
+    pay_from_wallet_id: str | None = None   # cash advance from this wallet; empty = Factory Cash
     purpose: str | None = None
     remarks: str | None = None
 

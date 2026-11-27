@@ -70,6 +70,7 @@ class PayReq(LoanCommand):
     allocation_principal: Optional[float] = Field(default=None, ge=0)
     linked_schedule_id: Optional[str] = None
     bank_account_id: Optional[str] = None
+    pay_from_wallet_id: Optional[str] = None   # cash kisht from this wallet; empty = Factory Cash
     remarks: Optional[str] = None
 
     @model_validator(mode="after")

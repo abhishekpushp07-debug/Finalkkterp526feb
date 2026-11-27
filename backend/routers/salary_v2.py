@@ -94,6 +94,7 @@ class SalaryPaymentRequest(BaseModel):
     payment_date: str
     payment_mode: Literal["bank", "cash", "upi", "cheque"] = "bank"
     bank_account_id: Optional[str] = None
+    pay_from_wallet_id: Optional[str] = None   # cash salary from this wallet; empty = Factory Cash
     remarks: Optional[str] = None
 
 
@@ -454,7 +455,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         raise HTTPException(400, "Salary payout cannot predate its payroll period; use a linked staff advance instead")
     req.bank_account_id = await payment_bank(user, req.payment_mode == "cash", req.bank_account_id)
     from factory_cash import cash_precheck, prepare_cash, commit_cash
-    await cash_precheck(user, req.payment_mode == "cash", req.amount, req.payment_date)
+    await cash_precheck(user, req.payment_mode == "cash", req.amount, req.payment_date, req.pay_from_wallet_id)
     if round(req.amount, 2) != req.amount:
         raise HTTPException(400, "Salary payment must use at most two decimal places")
     if req.amount > slip["balance"]:
@@ -526,7 +527,7 @@ async def create_salary_payment(req: SalaryPaymentRequest, user: dict = Depends(
         if slip.get("source_opening_balance_id"):
             main_payment["source_opening_balance_id"] = slip["source_opening_balance_id"]
             main_payment["cost_basis"] = "opening_liability_settlement"
-        cash_leg = await prepare_cash(user, main_payment)
+        cash_leg = await prepare_cash(user, main_payment, wallet_id=req.pay_from_wallet_id)
         await db.payments.insert_one(main_payment)
         await commit_cash(user, cash_leg)
         await db.salary_payments.update_one({"id": payment["id"], "company_id": cid},

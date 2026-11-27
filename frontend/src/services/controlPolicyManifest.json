@@ -16743,5 +16743,47 @@
     "owner": "NewLenderInline",
     "line": 39,
     "code": "onClick={save}"
+  },
+  "components/wallet/CashWalletPicker.jsx:CashWalletPicker:select:95f222dd3e59": {
+    "action": "local",
+    "file": "components/wallet/CashWalletPicker.jsx",
+    "owner": "CashWalletPicker",
+    "line": 17,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "pages/SalaryModulePage.js:SalarySlipsPage:CashWalletPicker:b833e60b7d2e": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalarySlipsPage",
+    "line": 442,
+    "code": "onChange={v => setPayForm(f => ({ ...f, pay_from_wallet_id: v }))}"
+  },
+  "pages/SalaryModulePage.js:SalaryPaymentsPage:CashWalletPicker:38605d5704f4": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalaryPaymentsPage",
+    "line": 846,
+    "code": "onChange={v => setFormData(f => ({ ...f, pay_from_wallet_id: v }))}"
+  },
+  "pages/SalaryEntryPage.js:SalaryEntryPage:CashWalletPicker:45554826ee34": {
+    "action": "local",
+    "file": "pages/SalaryEntryPage.js",
+    "owner": "SalaryEntryPage",
+    "line": 247,
+    "code": "onChange={v => setForm(f => ({ ...f, pay_from_wallet_id: v }))}"
+  },
+  "components/AdvanceDialogs.js:AdvanceDialogs:CashWalletPicker:08b63df6571a": {
+    "action": "local",
+    "file": "components/AdvanceDialogs.js",
+    "owner": "AdvanceDialogs",
+    "line": 47,
+    "code": "onChange={v => set('pay_from_wallet_id', v)}"
+  },
+  "components/loans/LoanAction.jsx:LoanAction:CashWalletPicker:08b63df6571a": {
+    "action": "local",
+    "file": "components/loans/LoanAction.jsx",
+    "owner": "LoanAction",
+    "line": 64,
+    "code": "onChange={v => set('pay_from_wallet_id', v)}"
   }
 }

@@ -69,6 +69,7 @@ export default function StaffAdvancesPage() {
     e.preventDefault(); setSaving(true); setActionError('');
     try {
       const payload = { ...form, amount: Number(form.amount), bank_account_id: form.bank_account_id || null, salary_slip_id: form.salary_slip_id || null };
+      if (mode === 'create') payload.pay_from_wallet_id = form.is_cash ? (form.pay_from_wallet_id || null) : null;
       const path = mode === 'create' ? '/api/staff-advances' : `/api/staff-advances/${selected.id}/settle`;
       const result = await axios.post(`${API}${path}`, payload, { headers });
       toast.success(result.data.message);

@@ -30,7 +30,7 @@ import { todayIST } from '../utils/istDate';
 const formatCurrency = value => formatLedgerMoney(value ?? 0);
 import { SalaryPayoutReverseDialog } from '../components/salary/SalaryPayoutReverseDialog';
 import { ScopedControl } from '../components/access/ScopedControl';
-import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
+import { CashWalletPicker } from '../components/wallet/CashWalletPicker';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 
@@ -350,14 +350,15 @@ const SalarySlipsPage = () => {
   }, [month, sourceId]);
   useEffect(() => { loadSlips(); }, [loadSlips]);
 
-  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', remarks: '' }); };
+  const openPay = (slip) => { setPayDialog({ open: true, slip }); setPayForm({ amount: slip.balance, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', pay_from_wallet_id: '', remarks: '' }); };
 
   const handlePay = async () => {
     if (!payForm.amount || payForm.amount <= 0) { toast.error('Enter amount'); return; }
     if (payForm.payment_mode !== 'cash' && !payForm.bank_account_id) { toast.error('Select bank account'); return; }
     setPaying(true);
     try {
-      const r = await api.post('/api/salary-v2/payments', { slip_id: payDialog.slip.id, ...payForm, bank_account_id: payForm.payment_mode === 'cash' ? null : payForm.bank_account_id });
+      const cash = payForm.payment_mode === 'cash';
+      const r = await api.post('/api/salary-v2/payments', { slip_id: payDialog.slip.id, ...payForm, bank_account_id: cash ? null : payForm.bank_account_id, pay_from_wallet_id: cash ? (payForm.pay_from_wallet_id || null) : null });
       toast.success(`Payment recorded. Balance: ${formatCurrency(r.data.new_balance)}`);
       await photos.saveTo('salary_payments', r.data?.payment?.id);
       setPayDialog({ open: false, slip: null });
@@ -438,7 +439,7 @@ const SalarySlipsPage = () => {
                 </Select></div>
             </div>
             <SalaryBankField mode={payForm.payment_mode} value={payForm.bank_account_id} onChange={v => setPayForm(f => ({ ...f, bank_account_id: v }))} testId="slip-payment-bank" />
-            {payForm.payment_mode === 'cash' && <FactoryCashHint amount={payForm.amount} testId="slip-payment-factory-cash" />}
+            {payForm.payment_mode === 'cash' && <CashWalletPicker value={payForm.pay_from_wallet_id} onChange={v => setPayForm(f => ({ ...f, pay_from_wallet_id: v }))} amount={payForm.amount} testId="slip-payment-wallet" />}
             <div><label className="text-xs text-slate-500">Remarks</label><Input data-testid="slip-payment-remarks" value={payForm.remarks} onChange={e => setPayForm(f => ({ ...f, remarks: e.target.value }))} placeholder="Optional" /></div>
             <FormPhotos photos={photos} />
           </div>
@@ -765,6 +766,7 @@ const SalaryPaymentsPage = () => {
         payment_date: formData.payment_date,
         remarks: formData.reference,
         bank_account_id: formData.payment_mode === 'cash' ? null : formData.bank_account_id,
+        pay_from_wallet_id: formData.payment_mode === 'cash' ? (formData.pay_from_wallet_id || null) : null,
       });
       toast.success('Payment recorded successfully');
       await photos.saveTo('salary_payments', r.data?.payment?.id);
@@ -841,6 +843,7 @@ const SalaryPaymentsPage = () => {
               </div>
             </div>
             <SalaryBankField mode={formData.payment_mode} value={formData.bank_account_id} onChange={v => setFormData(f => ({ ...f, bank_account_id: v }))} testId="native-salary-payment-bank" />
+            {formData.payment_mode === 'cash' && <CashWalletPicker value={formData.pay_from_wallet_id} onChange={v => setFormData(f => ({ ...f, pay_from_wallet_id: v }))} amount={formData.amount} testId="native-salary-wallet" />}
             <div>
               <label className="text-xs font-medium text-slate-700 block mb-1">Reference / Notes</label>
               <Input data-testid="native-salary-reference" placeholder="e.g. Bank ref #, cheque no" value={formData.reference} onChange={e => setFormData(p => ({ ...p, reference: e.target.value }))} />

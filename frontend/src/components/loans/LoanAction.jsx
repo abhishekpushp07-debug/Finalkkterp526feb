@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { CashWalletPicker } from '../wallet/CashWalletPicker';
 import { loanAPI, bankAPI } from '../../services/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
@@ -14,7 +15,7 @@ const CASH = '__cash__';
 const titles = { payment: 'Record payment', drawdown: 'Record drawdown', refund: 'Refund prepaid interest', rate: 'Change interest rate', reverse: 'Reverse payment', close: 'Close loan', override: 'Correct period interest' };
 
 export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
-  const [form, setForm] = useState({ date: position.as_of, amount: '', principal: '0', interest: '', interest_rate: '', bank_account_id: '', linked_schedule_id: '', reason: '' });
+  const [form, setForm] = useState({ date: position.as_of, amount: '', principal: '0', interest: '', interest_rate: '', bank_account_id: '', pay_from_wallet_id: '', linked_schedule_id: '', reason: '' });
   const [banks, setBanks] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -31,7 +32,7 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
     const bank = { bank_account_id: viaCash ? null : (form.bank_account_id || null) };
     try {
       let res;
-      if (kind === 'payment') res = await loanAPI.addPayment(loan.id, { date: form.date, ...bank, amount_total: Math.round((Number(form.principal) + Number(form.interest)) * 100) / 100, allocation_principal: Number(form.principal), allocation_interest: Number(form.interest), linked_schedule_id: form.linked_schedule_id || null, remarks: form.reason });
+      if (kind === 'payment') res = await loanAPI.addPayment(loan.id, { date: form.date, ...bank, pay_from_wallet_id: form.bank_account_id ? null : (form.pay_from_wallet_id || null), amount_total: Math.round((Number(form.principal) + Number(form.interest)) * 100) / 100, allocation_principal: Number(form.principal), allocation_interest: Number(form.interest), linked_schedule_id: form.linked_schedule_id || null, remarks: form.reason });
       if (kind === 'drawdown') res = await loanAPI.addDisbursement(loan.id, { date: form.date, ...bank, is_cash: viaCash, amount: Number(form.amount), remarks: form.reason });
       if (kind === 'refund') res = await loanAPI.refund(loan.id, { ...dated, ...bank, amount: Number(form.amount), linked_schedule_id: form.linked_schedule_id || null });
       if (kind === 'rate') await loanAPI.changeRate(loan.id, { ...dated, interest_rate: Number(form.interest_rate) });
@@ -60,6 +61,7 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
           {kind === 'drawdown' && <option value={CASH} data-testid="loan-bank-cash">Cash — Factory wallet me jama</option>}
           {banks.filter(b => b.status !== 'inactive').map(b => <option data-testid={`loan-bank-${b.id}`} key={b.id} value={b.id}>{b.bank_name || b.name} {b.account_no || b.account_number || ''}</option>)}
         </select></label>}
+        {kind === 'payment' && !form.bank_account_id && <CashWalletPicker value={form.pay_from_wallet_id} onChange={v => set('pay_from_wallet_id', v)} amount={Number(form.principal) + Number(form.interest)} testId="loan-action-wallet" />}
         {kind === 'reverse' && <p className="text-sm break-words" data-testid="loan-reversal-source">{action.source.date} · {loanMoney(action.source.amount_total)} · {action.source.id}</p>}
         {input('reason', cash && kind !== 'refund' ? 'Reference / remarks' : 'Reason', 'text', { required: !['payment', 'drawdown'].includes(kind), minLength: ['payment', 'drawdown'].includes(kind) ? 0 : 3, maxLength: 1000 })}
         {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="loan-action-error">{error}{error.includes('Factory Cash Wallet') && <> <Link to="/roznamcha/wallets" className="underline font-semibold" data-testid="loan-action-wallet-setup">Wallet Setup kholiye</Link></>}</p>}

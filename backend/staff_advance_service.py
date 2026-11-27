@@ -51,7 +51,7 @@ async def create_advance(request, user):
         "remarks": request.remarks or request.purpose, "allocations": [], "bill_references": [], "attachments": [],
         "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
     from factory_cash import prepare_cash, commit_cash
-    cash_leg = await prepare_cash(user, payment)
+    cash_leg = await prepare_cash(user, payment, wallet_id=request.pay_from_wallet_id)
     await db.staff_advances.insert_one(dict(advance))
     await db.payments.insert_one(dict(payment))
     await commit_cash(user, cash_leg)
