@@ -116,7 +116,8 @@ async def money_sources(user, site_ids, start, end, salary_cash):
         add("in", "p2_collected", r, r["receipt_date"], r.get("amount_received"), "p2_deal", r.get("p2_deal_id"),
             deal_site.get(r.get("p2_deal_id")) or r.get("site_id"), r.get("mode") == "cash")
     for d in drawdowns:
-        add("in", "loan_drawn", d, d["date"], d.get("amount"), "loan", d.get("loan_id"), loan_site.get(d.get("loan_id")) or d.get("site_id"))
+        add("in", "loan_drawn", d, d["date"], d.get("amount"), "loan", d.get("loan_id"), loan_site.get(d.get("loan_id")) or d.get("site_id"),
+            cash=bool(d.get("is_cash")))
     for m in fd_cash:
         add("in", "fd_returned", m, m["movement_date"], m.get("amount"), "fd", m.get("fd_id"), m.get("site_id") or fd_site.get(m.get("fd_id")))
     return rows

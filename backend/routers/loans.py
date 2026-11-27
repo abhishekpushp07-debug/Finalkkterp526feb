@@ -459,6 +459,8 @@ async def add_disbursement(loan_id: str, req: DisbReq, user: dict = Depends(requ
     if loan.get("interest_contract_version") == 2:
         from loan_commands import draw_loan
         return await draw_loan(loan, req, user)
+    if req.is_cash:
+        raise HTTPException(409, "Purane loan me cash drawdown nahi hota; naya loan banaiye")
     await _event_allowed(loan, req.date, req.bank_account_id)
     await ensure_schedule(loan_id, user["company_id"])
     d = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "loan_id": loan_id,

@@ -21,6 +21,7 @@ import { LoanLifecycleDetail } from '../components/loans/LoanLifecycleDetail';
 import { useSite } from '../context/SiteContext';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { todayIST } from '../utils/istDate';
+import { NewLenderInline } from '../components/loans/NewLenderInline';
 
 const API = '';
 const api = axios.create({ baseURL: API });
@@ -46,6 +47,7 @@ const StatusBadge = ({ s }) => {
 // ── Create Loan Modal ──────────────────────────────────────────────────────
 const CreateLoanModal = ({ onClose, onCreated }) => {
   const { sites } = useSite();
+  const { hasPermission } = useAuth();
   const [step, setStep] = useState(1);
   const [lenders, setLenders] = useState({ banks: [], parties: [] });
   const [saving, setSaving] = useState(false);
@@ -138,13 +140,17 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                 <div>
                   <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Select Lender Party *</Label>
                   {lenders.parties.length === 0 ? (
-                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-700">
-                      No lender parties found. Go to Parties and add a party with type "Lender".
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-700" data-testid="loan-create-no-lender">
+                      Abhi koi lender nahi hai. Neeche naya lender jodiye (ya Parties me type "Lender").
                     </div>
                   ) : (
                     <SearchableSelect testId="loan-create-party-lender" value={form.lender_party_id} onChange={v => set('lender_party_id', v)} placeholder="Lender khojiye…"
                       options={lenders.parties.map(p => ({ value: p.id, label: p.name, subtitle: p.phone || '' }))} />
                   )}
+                  {hasPermission('master_party') && <NewLenderInline onCreated={p => {
+                    setLenders(prev => ({ ...prev, parties: [...prev.parties, { id: p.id, name: p.name, phone: p.phone || '', lender_type: 'PARTY' }] }));
+                    set('lender_party_id', p.id);
+                  }} />}
                 </div>
               )}
 
@@ -164,7 +170,7 @@ const CreateLoanModal = ({ onClose, onCreated }) => {
                 <Input data-testid="loan-create-name" value={form.loan_name || `${lenderName} Loan — ${form.start_date}`}
                   onChange={e => set('loan_name', e.target.value)} className="rounded-xl" placeholder="Auto-generated" />
               </div>
-              <label className="block text-sm space-y-1">Principal basis<select data-testid="loan-create-basis" className="w-full border rounded p-2 bg-white" value={form.principal_basis} onChange={e => set('principal_basis', e.target.value)}><option value="drawdowns">Borrowing limit — debt starts on drawdown</option><option value="opening_balance">Existing opening debt — no new bank receipt</option></select></label>
+              <label className="block text-sm space-y-1">Principal basis<select data-testid="loan-create-basis" className="w-full border rounded p-2 bg-white" value={form.principal_basis} onChange={e => set('principal_basis', e.target.value)}><option value="drawdowns">Borrowing limit — debt starts on drawdown</option><option value="opening_balance">Existing opening debt — no new cash/bank receipt</option></select></label>
               <label className="block text-sm space-y-1">Site<select data-testid="loan-create-site" className="w-full border rounded p-2 bg-white" value={form.site_id} onChange={e => set('site_id', e.target.value)}><option value="">Company office</option>{(sites || []).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>

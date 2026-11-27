@@ -58,6 +58,7 @@ class DisbReq(LoanCommand):
     date: str
     amount: float = Field(gt=0)
     bank_account_id: Optional[str] = None
+    is_cash: bool = False   # cash received goes into the Factory Cash Wallet
     reference: Optional[str] = None
     remarks: Optional[str] = None
 

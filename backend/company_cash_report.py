@@ -115,6 +115,8 @@ async def classify_wallet(entries, names, payable):
             out.append({**flow(base, "other", "Wallet transfers", "in" if signed > 0 else "out", abs(signed)), "internal": True})
         elif kind.startswith("EXPENSE"):
             out.append(flow(base, "operating", "Site & staff cash spend", "out", -signed, "wallet"))
+        elif e.get("source_loan_disbursement_id"):
+            out.append(flow(base, "financing", "Loan drawdowns", "in", signed))
         elif e.get("source_payment_id"):
             p = pay.get(e["source_payment_id"], {})
             group, purpose = payment_purpose(p)

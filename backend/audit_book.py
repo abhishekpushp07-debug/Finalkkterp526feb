@@ -310,8 +310,9 @@ class Book:
         rows = []
         for d in {**{x["id"]: x for x in loans}, **lines["loan_disbursements_v2"]}.values():
             in_bank = d["id"] in lines["loan_disbursements_v2"]
-            rows.append(line(d, "received", in_bank, "Received in a bank account" if in_bank else "Loan received without a bank account", date=d["date"],
-                             ref=d.get("reference") or "", kind="Loan received", mode=BANK if in_bank else NO_BANK,
+            rows.append(line(d, "received", in_bank, "Received in a bank account" if in_bank else "Loan received in cash (Factory wallet)"
+                             if d.get("is_cash") else "Loan received without a bank account", date=d["date"],
+                             ref=d.get("reference") or "", kind="Loan received", mode=BANK if in_bank else CASH if d.get("is_cash") else NO_BANK,
                              bank_id=d.get("bank_account_id") if in_bank else None, detail=d.get("remarks") or "", amount=money(d.get("amount") or 0),
                              loan_id=d.get("loan_id")))
         for f in lines["fd_cash_movements"].values():

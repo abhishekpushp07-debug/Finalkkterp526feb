@@ -73,7 +73,7 @@ def test_reason_given_maker_still_blocked(h, rows):
 
 # R2: owner opened it; checker verifies without opening -> 429; checker /open starts his own clock
 def test_per_person_clock(h, rows):
-    row = owner_made(rows)[-1]
+    row = [r for r in owner_made(rows) if r["check_module"] in ("bills", "payments", "challans", "expenses", "govt_receipts")][-1]   # types the WK checker may check
     p = f"{BASE}/api/checking/{row['check_module']}/{row['check_id']}"
     o1 = requests.post(f"{p}/open", headers=h["owner"], json={"page_session_id": f"t279o-{uuid.uuid4().hex[:6]}"}, timeout=60)
     assert o1.status_code == 200, o1.text

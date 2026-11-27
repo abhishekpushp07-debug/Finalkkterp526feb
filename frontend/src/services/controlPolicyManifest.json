@@ -16692,5 +16692,56 @@
     "owner": "StockMovedDialog",
     "line": 27,
     "code": "onClick={onAccept}"
+  },
+  "components/payments/CashElsewhereNote.jsx:CashElsewhereNote:Button:2b43f1640fd6": {
+    "action": "navigate",
+    "destination": "/roznamcha/wallets",
+    "file": "components/payments/CashElsewhereNote.jsx",
+    "owner": "CashElsewhereNote",
+    "line": 16,
+    "code": "onClick={() => navigate('/roznamcha/wallets')}"
+  },
+  "components/payments/CashElsewhereNote.jsx:CashElsewhereNote:Button:c85cad04a7ff": {
+    "action": "navigate",
+    "destination": "/expenses/new",
+    "file": "components/payments/CashElsewhereNote.jsx",
+    "owner": "CashElsewhereNote",
+    "line": 19,
+    "code": "onClick={() => navigate('/expenses/new')}"
+  },
+  "components/loans/NewLenderInline.jsx:NewLenderInline:Button:6be369a8b915": {
+    "action": "local",
+    "file": "components/loans/NewLenderInline.jsx",
+    "owner": "NewLenderInline",
+    "line": 29,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "components/loans/NewLenderInline.jsx:NewLenderInline:Input:41fa9a6b9dd8": {
+    "action": "local",
+    "file": "components/loans/NewLenderInline.jsx",
+    "owner": "NewLenderInline",
+    "line": 35,
+    "code": "onChange={e => setName(e.target.value)}"
+  },
+  "components/loans/NewLenderInline.jsx:NewLenderInline:Input:f586e5f62571": {
+    "action": "local",
+    "file": "components/loans/NewLenderInline.jsx",
+    "owner": "NewLenderInline",
+    "line": 36,
+    "code": "onChange={e => setPhone(e.target.value)}"
+  },
+  "components/loans/NewLenderInline.jsx:NewLenderInline:Button:cfeec55afc3b": {
+    "action": "local",
+    "file": "components/loans/NewLenderInline.jsx",
+    "owner": "NewLenderInline",
+    "line": 38,
+    "code": "onClick={() => setOpen(false)}"
+  },
+  "components/loans/NewLenderInline.jsx:NewLenderInline:Button:66c8bf31338a": {
+    "permission": "masters.party.create",
+    "file": "components/loans/NewLenderInline.jsx",
+    "owner": "NewLenderInline",
+    "line": 39,
+    "code": "onClick={save}"
   }
 }

@@ -379,7 +379,7 @@ class TestPaymentsAPI:
             "amount": 5000, "payment_mode": "cash", "is_cash": True,
             "payment_type": "supplier_payment",
         })
-        assert r.status_code in (200, 201), r.text[:200]
+        assert r.status_code == 409 and "wallet" in r.text.lower(), r.text[:200]   # owner rule 2026-11-27: no cash from the Payment page
 
     def test_P04_payment_types(self, api, headers):
         assert _get(api, headers, "/api/payment-types").status_code == 200

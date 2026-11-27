@@ -86,14 +86,19 @@ async def pay_loan(loan, req, user):
 
 async def draw_loan(loan, req, user):
     sources = await writable(loan, req.date, req.bank_account_id)
-    if not req.bank_account_id:
-        raise HTTPException(400, "Drawdown requires a bank account; opening debt uses opening balance basis")
+    if req.is_cash and req.bank_account_id:
+        raise HTTPException(400, "Paisa bank me aaya ya cash me: ek hi chuniye")
+    if not req.is_cash and not req.bank_account_id:
+        raise HTTPException(400, "Drawdown requires a bank account or cash (Factory wallet); opening debt uses opening balance basis")
     row = event(loan, user, req.date, **req.model_dump(exclude={"date"}), event_type="drawdown")
     sources["draws"].append(row)
     validate_timeline(loan, sources)
+    from factory_cash import loan_cash_leg, commit_cash
+    leg = await loan_cash_leg(user, loan, row) if req.is_cash else None
     await db.loan_disbursements_v2.insert_one(dict(row))
+    await commit_cash(user, leg)
     await touch(loan, user, "drawdown", row)
-    return {"message": "Disbursement recorded", "disbursement": row}
+    return {"message": f"Cash loan {leg['wallet_name']} me jama" if leg else "Disbursement recorded", "disbursement": row}
 
 
 async def refund_interest(loan, req, user):
@@ -156,17 +161,21 @@ async def reverse_drawdown(loan, req, user):
     when = req.date.isoformat()
     sources = await writable(loan, when)
     original = await db.loan_disbursements_v2.find_one({**scope(loan), "id": req.target_id}, {"_id": 0})
-    if not original or original.get("event_type") != "drawdown" or not original.get("bank_account_id"):
+    if not original or original.get("event_type") != "drawdown" or not (original.get("bank_account_id") or original.get("is_cash")):
         raise HTTPException(409, "Select an original funded drawdown, not an opening balance")
     if await db.loan_disbursements_v2.find_one({**scope(loan), "reverses_drawdown_id": original["id"]}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "Drawdown already reversed")
     from source_corrections import dated
     dated(req, max([original["date"], *[r["date"] for r in sources["draws"] + sources["payments"]]]))
-    row = event(loan, user, when, amount=-original["amount"], bank_account_id=original["bank_account_id"],
-        event_type="drawdown_reversal", reverses_drawdown_id=original["id"], remarks=req.reason,
-        site_id=loan.get("site_id"))
+    row = event(loan, user, when, amount=-original["amount"], bank_account_id=original.get("bank_account_id"),
+        is_cash=bool(original.get("is_cash")), event_type="drawdown_reversal", reverses_drawdown_id=original["id"],
+        remarks=req.reason, site_id=loan.get("site_id"))
     sources["draws"].append(row)
     validate_timeline(loan, sources)
+    from factory_cash import loan_cash_leg, commit_cash
+    leg = await loan_cash_leg(user, loan, row, original.get("cash_wallet_id"), original.get("cash_wallet_entry_id")) if original.get("is_cash") else None
     await db.loan_disbursements_v2.insert_one(dict(row))
+    await commit_cash(user, leg)
     await touch(loan, user, "drawdown_reversal", row)
-    return {"message": "Drawdown reversed in original bank; principal and history retained", "disbursement": row}
+    where = f"cash {leg['wallet_name']} se wapas" if leg else "in original bank"
+    return {"message": f"Drawdown reversed {where}; principal and history retained", "disbursement": row}

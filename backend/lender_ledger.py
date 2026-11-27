@@ -47,7 +47,8 @@ def principal_rows(loan, src, as_of):
     for d in src["draws"]:
         reversal = money(d["amount"]) < 0
         item = row(loan["id"], "loan", "loan_drawdown_reversal" if reversal else "loan_drawdown", d["date"], ref, site, d["amount"],
-                   "Drawdown reversed; principal returned" if reversal else "Loan principal received", loan,
+                   ("Drawdown reversed; principal returned" if reversal else "Loan principal received")
+                   + (" (cash, Factory wallet)" if d.get("is_cash") else ""), loan,
                    principal=d["amount"], remarks=d.get("remarks", ""), recorded_at=d.get("created_at"), event_id=d["id"])
         item["row_id"] = f"draw:{d['id']}"
         rows.append(item)

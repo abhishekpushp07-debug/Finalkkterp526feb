@@ -1,5 +1,6 @@
 """Every cash outflow is paid from the one designated Factory Cash Wallet; a cancelled cash outflow restores it.
-Owner rule: cash coming in (staff refunds, other income, lender refunds) stays outside every wallet."""
+Owner rule: cash coming in (staff refunds, other income, lender refunds) stays outside every wallet,
+except a loan received in cash, which goes into the Factory Cash Wallet (owner rule 2026-11-27)."""
 from datetime import datetime, timezone
 import uuid
 
@@ -114,6 +115,33 @@ async def prepare_cash(user, row, kind="payments"):
            "entry_date": when, "is_expense": False, "source_module": kind, link_key: row["id"],
            "source_no": row.get(no_key), "source_site_id": row.get("site_id"), "party_id": row.get("party_id"),
            "reverses_entry_id": original["id"] if contra else None, "narration": narration,
+           "checked_status": "unchecked", "created_by": user["id"], "created_by_name": user.get("name", ""),
+           "created_at": now, "updated_at": now}
+    row["cash_wallet_id"], row["cash_wallet_entry_id"] = wallet["id"], leg["id"]
+    return leg
+
+
+async def loan_cash_leg(user, loan, row, wallet_id=None, reverses=None):
+    """Wallet leg of a cash loan drawdown (CREDIT into Factory Cash) or of its reversal (DEBIT from the same wallet)."""
+    cid, amount, when = user["company_id"], money(row["amount"]), row["date"]
+    wallet = await (db.roznamcha_wallets.find_one({"company_id": cid, "id": wallet_id}, {"_id": 0}) if wallet_id else factory_wallet(cid))
+    if not wallet:
+        raise HTTPException(409, "Cash loan ke liye pehle Wallet Setup me Factory Cash Wallet chuniye")
+    if not wallet.get("active", True):
+        raise HTTPException(409, f"{wallet['name']} band hai; pehle use chalu kijiye")
+    if when < wallet.get("opening_date", ""):
+        raise HTTPException(409, f"{wallet['name']} {wallet['opening_date']} se shuru hota hai; cash loan us se pehle ki tareekh ka nahi ho sakta")
+    if amount < 0:
+        await check_wallet_cash(user, wallet, -amount, when)
+    now = stamp()
+    leg = {"id": str(uuid.uuid4()), "company_id": cid, "entry_no": await get_next_number(cid, "roznamcha", "RZ"),
+           "wallet_id": wallet["id"], "wallet_name": wallet["name"], "wallet_type": wallet["wallet_type"],
+           "site_id": wallet.get("site_id"), "entry_type": "CREDIT" if amount > 0 else "DEBIT",
+           "sub_type": "LOAN_CASH_RECEIPT" if amount > 0 else "LOAN_CASH_RECEIPT_REVERSAL", "amount": abs(amount),
+           "entry_date": when, "is_expense": False, "source_module": "loan", "source_loan_id": loan["id"],
+           "source_loan_disbursement_id": row["id"], "source_no": loan.get("loan_no"), "source_site_id": loan.get("site_id"),
+           "party_id": loan.get("lender_party_id"), "reverses_entry_id": reverses,
+           "narration": f"{'Loan cash mila' if amount > 0 else 'Cash loan wapas (drawdown reversed)'}: {loan.get('loan_no')} · {loan.get('lender_name', '')}",
            "checked_status": "unchecked", "created_by": user["id"], "created_by_name": user.get("name", ""),
            "created_at": now, "updated_at": now}
     row["cash_wallet_id"], row["cash_wallet_entry_id"] = wallet["id"], leg["id"]

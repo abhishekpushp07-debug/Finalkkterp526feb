@@ -8,6 +8,7 @@ import { Button } from '../ui/button';
 export const loanError = e => typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'Save could not complete. Check the amounts and dates.';
 export const loanMoney = n => Number(n || 0).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 });
 export const loanActionPermission = kind => `finance.loan.${['drawdown', 'payment', 'refund'].includes(kind) ? 'create' : 'edit'}`;
+const CASH = '__cash__';
 const titles = { payment: 'Record payment', drawdown: 'Record drawdown', refund: 'Refund prepaid interest', rate: 'Change interest rate', reverse: 'Reverse payment', close: 'Close loan', override: 'Correct period interest' };
 
 export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
@@ -24,10 +25,11 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
   const submit = async e => {
     e.preventDefault(); setSaving(true); setError('');
     const dated = { date: form.date, reason: form.reason };
-    const bank = { bank_account_id: form.bank_account_id || null };
+    const viaCash = kind === 'drawdown' && form.bank_account_id === CASH;
+    const bank = { bank_account_id: viaCash ? null : (form.bank_account_id || null) };
     try {
       if (kind === 'payment') await loanAPI.addPayment(loan.id, { date: form.date, ...bank, amount_total: Math.round((Number(form.principal) + Number(form.interest)) * 100) / 100, allocation_principal: Number(form.principal), allocation_interest: Number(form.interest), linked_schedule_id: form.linked_schedule_id || null, remarks: form.reason });
-      if (kind === 'drawdown') await loanAPI.addDisbursement(loan.id, { date: form.date, ...bank, amount: Number(form.amount), remarks: form.reason });
+      if (kind === 'drawdown') await loanAPI.addDisbursement(loan.id, { date: form.date, ...bank, is_cash: viaCash, amount: Number(form.amount), remarks: form.reason });
       if (kind === 'refund') await loanAPI.refund(loan.id, { ...dated, ...bank, amount: Number(form.amount), linked_schedule_id: form.linked_schedule_id || null });
       if (kind === 'rate') await loanAPI.changeRate(loan.id, { ...dated, interest_rate: Number(form.interest_rate) });
       if (kind === 'reverse') await loanAPI.reverse(loan.id, action.source.id, dated);
@@ -50,7 +52,8 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
           {position.schedule.filter(s => s.is_materialized).map(s => <option key={s.id} value={s.id} data-testid={`loan-pool-${s.id}`}>{s.period_start_date} → {s.period_end_date}</option>)}
         </select></label>}
         {cash && <label className="block text-sm space-y-1">{kind === 'refund' ? 'Refund received into' : 'Bank / cash'}<select data-testid="loan-action-bank" className="w-full min-w-0 rounded border p-2 bg-white" value={form.bank_account_id} onChange={e => set('bank_account_id', e.target.value)} required={kind === 'drawdown'}>
-          <option value="">{kind === 'drawdown' ? 'Select receiving bank' : 'Cash'}</option>
+          <option value="">{kind === 'drawdown' ? 'Select receiving bank or cash' : 'Cash'}</option>
+          {kind === 'drawdown' && <option value={CASH} data-testid="loan-bank-cash">Cash — Factory wallet me jama</option>}
           {banks.filter(b => b.status !== 'inactive').map(b => <option data-testid={`loan-bank-${b.id}`} key={b.id} value={b.id}>{b.bank_name || b.name} {b.account_no || b.account_number || ''}</option>)}
         </select></label>}
         {kind === 'reverse' && <p className="text-sm break-words" data-testid="loan-reversal-source">{action.source.date} · {loanMoney(action.source.amount_total)} · {action.source.id}</p>}

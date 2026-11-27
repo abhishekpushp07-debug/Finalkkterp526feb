@@ -20,7 +20,7 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { LoanPaymentSplit } from '../components/LoanPaymentSplit';
 import { tradePaymentType } from '../components/ledger/tradePaymentType';
 import { isSettlementParty } from '../components/ledger/settlementParty';
-import { FactoryCashHint } from '../components/wallet/FactoryCashHint';
+import { CashElsewhereNote } from '../components/payments/CashElsewhereNote';
 import { PartyBankSelect } from '../components/parties/PartyBankAccounts';
 import { todayIST } from '../utils/istDate';
 
@@ -56,6 +56,7 @@ const PaymentFormPage = () => {
     source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: ''
   });
   const [keptPartyBank, setKeptPartyBank] = useState(null);
+  const [wasCash, setWasCash] = useState(false);   // only an old cash payment may stay cash
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadInitialData(); if (isEdit) loadPayment(); partyTypeAPI.list().then(r => setPayPartyTypes(r.data?.party_types || [])).catch(() => {}); }, []);
@@ -86,6 +87,7 @@ const PaymentFormPage = () => {
         bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? ''
       });
       setKeptPartyBank(p.party_bank || null);
+      setWasCash(!!p.is_cash);
     } catch { toast.error('Failed to load payment'); navigate('/payments'); }
     finally { setLoadingData(false); }
   };
@@ -157,7 +159,7 @@ const PaymentFormPage = () => {
     setSaveError('');
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
-    if (!formData.is_cash && !formData.bank_account_id) { toast.error('Select bank or mark as cash'); return; }
+    if (!formData.is_cash && !formData.bank_account_id) { toast.error('Company ka bank account chuniye'); return; }
     if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
     if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
     setLoading(true);
@@ -291,15 +293,16 @@ const PaymentFormPage = () => {
 
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Payment Mode</h2>
-          <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl mb-4">
-            <div className="flex items-center gap-3"><Banknote className={`w-5 h-5 ${formData.is_cash ? 'text-emerald-600' : 'text-slate-400'}`} /><div><p className="font-medium text-slate-800">Cash Payment</p><p className="text-sm text-slate-500">Mark if paying in cash</p></div></div>
-            <Switch checked={formData.is_cash} onCheckedChange={(v) => setFormData({ ...formData, is_cash: v, bank_account_id: v ? '' : formData.bank_account_id })} data-testid="is-cash-switch" />
-          </div>
+          {wasCash ? (
+            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl mb-4">
+              <div className="flex items-center gap-3"><Banknote className={`w-5 h-5 ${formData.is_cash ? 'text-emerald-600' : 'text-slate-400'}`} /><div><p className="font-medium text-slate-800">Cash Payment (purani entry)</p><p className="text-sm text-slate-500">Bank par badal sakte hain; nayi cash payment wallet ya Daily Kharch se</p></div></div>
+              <Switch checked={formData.is_cash} onCheckedChange={(v) => setFormData({ ...formData, is_cash: v, bank_account_id: v ? '' : formData.bank_account_id })} data-testid="is-cash-switch" />
+            </div>
+          ) : <CashElsewhereNote />}
           <div className={`p-3 rounded-lg mb-4 flex items-center gap-2 text-sm ${formData.is_cash ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`} data-testid="payment-audit-status">
             <span className="font-medium">{formData.is_cash ? 'Non-Audit Payment' : 'Audit Payment'}</span>
             <span className="text-xs opacity-75">({formData.is_cash ? 'Cash = Non-Audit' : 'Account = Audit'})</span>
           </div>
-          {formData.is_cash && !isEdit && <FactoryCashHint amount={formData.amount} testId="payment-factory-cash" />}
           {!formData.is_cash && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2"><Label>Company ka bank account (paisa kahan se gaya) *</Label>

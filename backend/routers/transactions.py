@@ -767,9 +767,15 @@ async def keep_party_bank(user, result, party_bank):
     return result
 
 
+CASH_NOT_HERE = ("Payment page se cash payment band hai. Cash dena ho to Wallet se (Kharch ka type: Individual, party ke ledger me judta hai) "
+                 "ya Daily Kharch se kijiye.")
+
+
 @router.post("/payments")
 async def create_payment(request: PaymentRequest, user: dict = Depends(require_permission("payment_create"))):
     assert_site_access(user, request.site_id)
+    if request.is_cash:
+        raise HTTPException(409, CASH_NOT_HERE)   # owner rule 2026-11-27: cash goes out only through a wallet or Daily Kharch
     if request.payment_type == "staff_advance":
         from financial_access import check
         from staff_advance_models import AdvanceCreate
@@ -855,6 +861,8 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
     guard_site_active(site)
     if before.get("source_module"):
         raise HTTPException(409, "Correct linked payments through their source workflow")
+    if request.is_cash and not before.get("is_cash"):
+        raise HTTPException(409, CASH_NOT_HERE)   # an old cash payment may stay cash; a bank payment cannot become cash
     party = await db.parties.find_one({"id": request.party_id, "company_id": user["company_id"]}, party_banks.PARTY_FIELDS)
     if not party or party.get("party_type") != request.party_type:
         raise HTTPException(400, "Payment supplier/type is invalid")
