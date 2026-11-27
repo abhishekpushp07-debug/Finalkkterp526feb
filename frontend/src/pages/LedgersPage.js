@@ -338,6 +338,17 @@ const LedgersPage = () => {
 
   const refresh = () => { if (selectedPartyId) loadLedger(selectedPartyId); };
 
+  // Opened from the Dues & Advance Book (?party=&name=&site=&from=&to=): that party's ledger for that site and those dates.
+  const [linkedName] = useState(() => new URLSearchParams(window.location.search).get('name') || '');
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search), party = query.get('party');
+    if (!party) return;
+    const site = query.get('site'), from = query.get('from') || '', to = query.get('to') || '';
+    if (site) setSelectedSiteIds([site]);
+    setPreset('custom'); setCustomFrom(from); setCustomTo(to);
+    loadLedger(party, 1, { include_links: true, ...(from ? { from_date: from } : {}), ...(to ? { to_date: to } : {}), ...(site ? { site_ids: site } : {}) });
+  }, [loadLedger]);
+
   const resetFilters = () => {
     ++requestSequence.current;
     setAppliedFilters(null);
@@ -570,6 +581,7 @@ const LedgersPage = () => {
                   value={selectedPartyId}
                   onValueChange={(id) => { setSelectedPartyId(id); if (id) loadLedger(id); }}
                   placeholder="Search party…"
+                  initialLabel={linkedName}
                   testId="ledger-party-select"
                 />
               </div>

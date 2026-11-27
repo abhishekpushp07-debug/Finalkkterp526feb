@@ -138,6 +138,7 @@ const EmployeeTrackingPage   = lazyRetry(() => import('./pages/EmployeeTrackingP
 const DrivePage              = lazyRetry(() => import('./pages/DrivePage'));
 const OwnerAlertsPage        = lazyRetry(() => import('./pages/OwnerAlertsPage'));
 const UniversalReportPage   = lazyRetry(() => import('./pages/UniversalReportPage'));
+const DuesBookPage          = lazyRetry(() => import('./pages/DuesBookPage'));
 const StorageUsagePage       = lazyRetry(() => import('./pages/StorageUsagePage'));
 const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
 const LabourRegisterPage     = lazyRetry(() => import('./pages/LabourRegisterPage'));
@@ -427,6 +428,8 @@ function AppRoutes() {
         <Route path="drive" element={<DrivePage />} />
         <Route path="owner-alerts" element={<OwnerAlertsPage />} />
         <Route path="universal-report" element={<UniversalReportPage />} />
+        {/* Dues & Advance Book: gated by reports.dues_advance_book.* in pagePolicies */}
+        <Route path="dues-advance-book" element={<DuesBookPage />} />
 
         {/* PC (govt officers): pages are gated by finance.pc.* in pagePolicies */}
         <Route path="pc" element={<PcPage />} />

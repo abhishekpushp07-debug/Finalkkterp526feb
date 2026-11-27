@@ -8207,5 +8207,27 @@
  "POST /api/cron/morning-mail": {
   "kind": "public",
   "endpoint": "routers.cron_jobs.morning_mail"
+ },
+ "GET /api/dues-advance-book": {
+  "kind": "business",
+  "permission": "reports.dues_advance_book.view",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "dues_advance_book",
+  "action": "view",
+  "endpoint": "routers.dues_book.dues_book",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
+ },
+ "GET /api/dues-advance-book/options": {
+  "kind": "business",
+  "permission": "reports.dues_advance_book.view",
+  "legacy_permissions": [],
+  "module": "reports",
+  "feature": "dues_advance_book",
+  "action": "view",
+  "endpoint": "routers.dues_book.dues_book_options",
+  "owner_grant_only": true,
+  "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
  }
 }

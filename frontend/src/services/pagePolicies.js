@@ -16,6 +16,7 @@ const specs = [
   ['drive', 'operations.drive'], ['owner-alerts', 'admin.owner_alerts'], ['universal-report', 'reports.dashboard'], ['settings/storage', 'operations.admin'],
   ['pc|pc/officers|pc/reports', 'finance.pc'], ['pc/new', 'finance.pc', 'create'], ['pc/:id/edit', 'finance.pc', 'edit'],
   ['audit-book', 'finance.audit_book'],
+  ['dues-advance-book', 'reports.dues_advance_book'],
   ['category-kharch-report', 'finance.expense'],
   ['site-transfers|site-transfers/:id', 'operations.site_transfer'], ['site-transfers/new', 'operations.site_transfer', 'create'],
   ['site-transfers/kpi', 'operations.site_transfer_kpi'],

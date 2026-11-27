@@ -1,4 +1,4 @@
-"""Section access (Step 7): the 18 main sections of the app as plain ticks over the registered permission keys.
+"""Section access (Step 7): the main sections of the app as plain ticks over the registered permission keys.
 Each section opens into its parts (sub-sections): a tick on the section gives every part, and any part can be taken away."""
 from .catalog import CATALOG
 
@@ -24,6 +24,7 @@ SECTIONS = {
     "Reports & Insights": ("reports.catalog", "reports.detailed_reports", "reports.simple_reports", "reports.financial", "reports.operations", "reports.parties",
                            "reports.party_outstanding", "reports.projects", "reports.site_cost", "reports.site_profit", "reports.bank_book", "reports.export",
                            "operations.ledgers", "operations.market"),
+    "Dues & Advance Book": ("reports.dues_advance_book",),
     "Work Programme": ("operations.work_programme", "reports.wp_reports"),
     "Budget": ("operations.budget",),
     "Masters": ("masters.bank", "masters.bill_type", "masters.cost_center", "masters.department", "masters.designation", "masters.equipment", "masters.expense_category",
@@ -59,6 +60,7 @@ PART_LABELS = {
     "operations.stock_count": "Stock count", "finance.salary": "Salary", "finance.advance": "Staff advance", "operations.staff": "Staff list",
     "finance.loan": "Loans", "finance.fd_bg": "FD & BG entry", "operations.fd": "FD", "operations.bg": "BG", "finance.p2": "P2 entry", "finance.pc": "PC entry aur reports",
     "finance.audit_book": "Audit (CA) book",
+    "reports.dues_advance_book": "Dues & Advance Book (kisko dena, kisse lena)",
     "workflow.checking": "Checking screen", "operations.ledgers": "Ledgers", "operations.market": "Market rates", "operations.work_programme": "Work Programme",
     "operations.budget": "Budget", "admin.user": "Employees / users", "admin.employee_tracking": "Employee tracking", "audit.history": "Record history",
     "operations.saved_filters": "Saved filters", "operations.support": "Support",

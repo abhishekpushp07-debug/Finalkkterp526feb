@@ -18,7 +18,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -296,6 +296,7 @@ const Layout = () => {
   ];
 
   const auditItems = [{ path: '/audit-book', label: 'Audit (CA)', icon: BookCheck, permission: null }];
+  const duesBookItems = [{ path: '/dues-advance-book', label: 'Dues & Advance Book', icon: HandCoins, permission: null }];
 
   const insightItems = [
     { path: '/insights/material-rates', label: 'Material Rates', icon: BadgeIndianRupee, permission: null },
@@ -326,7 +327,7 @@ const Layout = () => {
   const visible = items => items.filter(item => canVisitPage(user, item.path));
   const navGroups = [
     { title: 'Menu', items: filteredMenuItems }, { title: 'Insight', items: visible(insightItems) },
-    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'PC', items: visible(pcItems) }, { title: 'Audit', items: visible(auditItems) }, { title: 'P2', items: visible(p2Items) },
+    { title: 'Roznamcha', items: visible(roznamchaItems) }, { title: 'PC', items: visible(pcItems) }, { title: 'Audit', items: visible(auditItems) }, { title: 'Dues Book', items: visible(duesBookItems) }, { title: 'P2', items: visible(p2Items) },
     { title: 'FD & BG', items: visible(fdBgItems) }, { title: 'Settings', items: filteredSettingsItems },
     { title: 'Work Programme', items: visible(wpNavItems) },
   ];
@@ -553,6 +554,20 @@ const Layout = () => {
                 </span>
               </div>}
               {visible(auditItems).map((item) => (
+                <NavItem
+                  key={item.path}
+                  item={item}
+                  onClick={() => setSidebarOpen(false)}
+                />
+              ))}
+
+              {/* Dues & Advance Book: its own right; nobody gets it from an older role */}
+              {visible(duesBookItems).length > 0 && <div className="sidebar-heading pt-6 pb-2" data-testid="nav-section-dues-book">
+                <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-4">
+                  Dues Book
+                </span>
+              </div>}
+              {visible(duesBookItems).map((item) => (
                 <NavItem
                   key={item.path}
                   item={item}

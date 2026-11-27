@@ -392,6 +392,8 @@ from routers.party_purchases import router as party_purchases_router
 app.include_router(party_purchases_router)
 from routers.universal_report import router as universal_report_router
 app.include_router(universal_report_router)
+from routers.dues_book import router as dues_book_router
+app.include_router(dues_book_router)
 
 from routers.other_income import router as other_income_router
 app.include_router(other_income_router)

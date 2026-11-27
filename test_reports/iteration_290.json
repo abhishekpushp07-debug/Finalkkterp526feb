@@ -1,0 +1,19 @@
+{
+  "summary": "Tested Pocket 3 (FD/BG 'Abhi ka haal' list + 30-day strip) and Pocket 4 (Current Status 'FD/BG sirf jaankari' block on company + site cards, popup with Excel/PDF, print sheet). Ran existing in-process suites (test_fd_bg_haal_iter290.py 15/15, test_fd_bg_card_blocks_iter291.py 7/7). Added public-URL smoke test_fd_bg_public_smoke_iter292.py (8/8 passed): list haal shape, intent-summary.watch, card-blocks structure, checker (9111107303) view 200, supervisor (9111107302) 403, site filter, and the full create-record_only-overdue+soon+bg->strip-bump->close->baseline-restore cycle via preview URL. Playwright UI smoke on both desktop (1920) and mobile (390) confirmed: fdbg-haal-strip renders on /fd and /bg; Current Status modal auto-opens on /company-report with data-testid company-grand-fdbg ('CHALU FD 15 · ₹12,00,000 · Roki ₹2,00,000 · Khuli ₹10,00,000 · 3 sirf record'), two company-site-<id>-fdbg blocks (S1 Site, Lock Test Site), no block for the empty OFFICE / S1 Site 230741 sites; tapping the grand block opens card-fdbg-list popup with Chalu FD · 15 and Chalu BG · 4 tables plus Jod row, Excel + PDF buttons present, PDF opens card-fdbg-print with card-fdbg-print-paper width = 794px (A4), card-fdbg-print-close returns to popup, Escape closes only the popup (Current Status modal stays). Mobile scrollWidth == 390 on /fd, /bg and /company-report (no horizontal overflow). All owner rules upheld: existing values and the first 'Current Status' Excel sheet untouched (asserted inside create/close test).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_fd_bg_haal_iter290.py", "/app/backend/tests/test_fd_bg_card_blocks_iter291.py", "/app/backend/tests/test_fd_bg_public_smoke_iter292.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Pocket 3/4 implementation reads only; honors owner rules 1-9. No existing current_status_v1 total moved when new TEST FDs/BG were added (asserted plain(totals) equality in test_fd_bg_card_blocks_iter291.py::test_new_records_show_in_the_block_and_no_card_number_moves and in iter292 baseline-restore).",
+    "Access control: GET /api/fd-bg/card-blocks correctly 403 for S1 Site Supervisor (no FD/BG right) and 200 for Step Checker (view-only). Verified against live preview."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (30/30 across 3 suites)", "frontend": "100% (all testids + mobile overflow checks)"},
+  "test_credentials": "ST7301 / 9111107301 (owner), 9111107302 (no FD/BG right), 9111107303 (checker view-only); PIN 4643",
+  "seed_data_creation": "In test runs: TEST290-* and TEST291-* FDs/BG created and closed in setup/teardown by in-process tests. TEST292-* record-only FDs and BG created in S1 Site 230741 of ST7301 via preview URL and closed in the finally block of test_create_close_record_only_no_bank_move. Verified strip + company card-block return to baseline. No live writes.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Pocket 3 and Pocket 4 are green. For Pocket 5+ keep using /app/backend/tests/auth_session_helper.py (preview_pin()), prefix records TEST<iter>-, close with POST /api/fd-bg/fd/{id}/close and /api/fd-bg/bg/{id}/close, and create FDs with funding_basis='record_only' in ST7301 (never FU1750/JO2026). ST7301 has 15 running FDs (3 record-only on Lock Test Site) and 4 running BGs at this writing; do NOT hard-code totals. Note: /api/fd-bg/fd list endpoint does NOT pre-sort by nearest date; UI sorts via Haal.jsx byDaysLeft — don't assert server-side sort on the plain list.",
+  "rca of the issue": "N/A — no defects found."
+}

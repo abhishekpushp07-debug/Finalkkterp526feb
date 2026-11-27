@@ -16834,5 +16834,68 @@
     "owner": "CardFdBgList",
     "line": 194,
     "code": "onClick={e => e.stopPropagation()}"
+  },
+  "components/duesbook/DuesBookParts.jsx:PartyCard:button:8854438dbbc6": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookParts.jsx",
+    "owner": "PartyCard",
+    "line": 83,
+    "code": "onClick={() => setOpen(value => !value)}"
+  },
+  "components/duesbook/DuesBookParts.jsx:TypeChapter:button:a9f0bd7d1374": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookParts.jsx",
+    "owner": "TypeChapter",
+    "line": 134,
+    "code": "onClick={() => setShown(count => count + STEP * 2)}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:Pills:button:1deffe04cbb8": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "Pills",
+    "line": 14,
+    "code": "onClick={() => onPick(key)}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:DuesBookFilters:MultiSelectDropdown:12d119a5141c": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "DuesBookFilters",
+    "line": 32,
+    "code": "onChange={pickTypes}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:DuesBookFilters:MultiSelectDropdown:020b0e8ff41c": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "DuesBookFilters",
+    "line": 37,
+    "code": "onChange={party_ids => onPatch({ party_ids })}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:DuesBookFilters:MultiSelectDropdown:f1cd673f7f48": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "DuesBookFilters",
+    "line": 42,
+    "code": "onChange={site_ids => onPatch({ site_ids })}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:DuesBookFilters:PeriodDropdown:bc3526567a2e": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "DuesBookFilters",
+    "line": 47,
+    "code": "onChange={period => onPatch({ period })}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:DuesBookFilters:input:63924efec8ee": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "DuesBookFilters",
+    "line": 54,
+    "code": "onChange={e => onPatch({ hide_settled: e.target.checked })}"
+  },
+  "components/duesbook/DuesBookFilters.jsx:DuesBookFilters:button:b9a57b1d5b2e": {
+    "action": "local",
+    "file": "components/duesbook/DuesBookFilters.jsx",
+    "owner": "DuesBookFilters",
+    "line": 60,
+    "code": "onClick={onReset}"
   }
 }
