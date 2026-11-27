@@ -121,8 +121,10 @@ async def prepare_cash(user, row, kind="payments", wallet_id=None):
     elif amount > 0:
         wallet = await pick_wallet(user, amount, when, wallet_id)
         entry_type, sub_type, narration = "DEBIT", "CASH_PAYMENT", f"{label} {row.get(no_key)}"
-        if row.get("source_module") == "loan":
-            narration = f"Loan kisht {row.get('reference_no')} · {row.get(no_key)}"
+        named = {"loan": "Loan kisht", "staff_advance": "Staff advance", "salary": "Salary"}.get(row.get("source_module")) \
+            or ("Salary" if row.get("payment_type") == "staff_salary" else None)
+        if named and kind == "payments":
+            narration = f"{named} {row.get('reference_no') or ''} · {row.get(no_key)}".replace("  ", " ")
     else:
         return None
     now = stamp()

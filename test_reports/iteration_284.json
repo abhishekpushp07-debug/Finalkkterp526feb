@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend E2E (desktop 1920) on the preview, signed in as WA2606 owner, testing the new cash-wallet choice for staff advance, loan kisht and salary. W1, W2, W3, W5 and W6 pass; W4 passes in part. W1: in the advance dialog, turning Cash on shows the picker with 'Factory Cash wallet' plus 'WK Site Wallet · ₹4,650.00' and 'WK Staff Wallet · ₹14,412.00'. With the Factory option the hint reads 'Cash is paid from WK Factory Cash · balance ₹32,170.00'. Choosing Staff Wallet shows 'Cash WK Staff Wallet se jayega.' in teal. Save worked (toast 'Advance and payment recorded', ADV00007). In the DB the Staff Wallet went 14412 -> 14402 with entry RZ00171 (DEBIT 10), Factory unchanged, and the wallet card shows ₹14,402. W2: 9999999 from Site Wallet shows the red text, and Save shows 'WK Site Wallet me itna paisa nahi hai. Us tareekh par wallet me bacha: ₹4,650.00. Pehle wallet me paisa daaliye.' No advance was created (count stayed 7, one TEST284). W3: on LOAN00005 (TEST282 Ramesh Kumar), Payment with Bank/cash = Cash shows the picker. Picking WK Bank hides it; going back to Cash shows it again. Site Wallet, principal 10, interest 0: toast 'Loan cash event recorded', history row 'TEST284 kisht site wallet ₹10', and the Site Wallet ledger shows RZ00172 'Loan kisht LOAN00005/2026-27 · PAY00078/2026-27' -10, balance 4640. W4: no salary slip in WA2606 has balance > 0, so the slip Pay dialog (slip-payment-wallet-select) could not be opened in the UI and nothing was saved. The Salary Payments 'New Payment' form with mode Cash shows native-salary-wallet-select with all 3 options plus the Factory hint. W5: /salary/old with mode Cash shows salary-entry-wallet-select with options and the Factory hint; not saved. W6: /payments/new shows the payment-cash-elsewhere note and no cash switch. The loan drawdown dialog still offers 'Cash — Factory wallet me jama' and shows no wallet picker.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Wallet ledger (WK Staff Wallet)", "issues": ["The cash leg of a staff advance taken from a chosen wallet reads only 'Cash payment PAY00077/2026-27'. It does not name the staff advance (ADV no) or the staff member, while the loan kisht legs say 'Loan kisht LOAN… · PAY…'. Hard to recognise in the wallet ledger."]},
+      {"screen": "Salary Payments form", "issues": ["The Payment Mode SelectTrigger has no data-testid (the slip dialog uses slip-payment-mode). Please add one, e.g. native-salary-payment-mode."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/iter284_bal.py"],
+  "action_items": [
+    "Optional: make the staff-advance cash leg narration clearer, e.g. 'Staff advance ADV… · WK Staff · PAY…'.",
+    "Optional: add data-testid to the Payment Mode select in the SalaryPaymentsPage form.",
+    "W4 slip Pay dialog picker not checked in the UI: no slip with balance > 0 exists in WA2606. Create a TEST payroll slip to verify it if needed."
+  ],
+  "critical_code_review_comments": [
+    "CashWalletPicker: if /api/daily-kharch/options fails, the error is swallowed silently and only 'Factory Cash wallet' is offered. Consider showing a small error.",
+    "CashWalletPicker: the client-side 'short' check uses the current balance, not the balance on the chosen date. The backend checks the date and is authoritative, so this only affects the hint.",
+    "LoanAction: pay_from_wallet_id is kept when a bank is picked, but the submit nulls it whenever a bank is set. Correct."
+  ],
+  "updated_files": ["/app/tests/iter284_bal.py (new, read-only DB balance helper)"],
+  "success_rate": {"backend": "not in scope", "frontend": "100% of reachable checks (W4 slip dialog not reachable: no data)"},
+  "seed_data_creation": "Created in WA2606, not deleted per instruction: staff advance ADV00007/2026-27 'TEST284 advance' (₹10 cash from WK Staff Wallet, PAY00077, RZ00171) and loan payment PAY00078 on LOAN00005 'TEST284 kisht site wallet' (₹10 principal from WK Site Wallet, RZ00172). No Payment-page payments saved.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login: WA2606 / 9111102606 / PIN 4643 (login-pin). Wallet ids: Staff e564d7fc-0fb3-4c86-bcc2-7d1b76e7d019 (now ₹14,402), Site 45bdbcca-7c32-4911-999c-a1b4c81e8e55 (now ₹4,640), Factory ba922f80-84a4-4f50-a7ea-d3b5b50bc638 (UI balance ₹32,170). LOAN00005 id 250335eb-6a23-4ced-800d-3adc56ab4dbb, principal outstanding ₹6,990 after this run. Loan card selector loan-card-<id>. Salary slips page /salary/slips has no payable slips. Wallet ledger pages list the oldest rows first, so new rows are on the last page.",
+  "test_credentials": "WA2606 9111102606 PIN 4643 (from /app/memory/test_credentials.md)"
+}

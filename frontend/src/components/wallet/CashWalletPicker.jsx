@@ -6,8 +6,9 @@ import { FactoryCashHint } from './FactoryCashHint';
 // Cash salary / advance / loan kisht: Factory Cash by default, or any wallet this person may use.
 export const CashWalletPicker = ({ value, onChange, amount, testId = 'cash-wallet' }) => {
   const [wallets, setWallets] = useState([]);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
-    walletApi.get('/api/daily-kharch/options').then(r => setWallets(r.data.wallets || [])).catch(() => setWallets([]));
+    walletApi.get('/api/daily-kharch/options').then(r => setWallets(r.data.wallets || [])).catch(() => setFailed(true));
   }, []);
   const chosen = wallets.find(w => w.id === value);
   const short = chosen && chosen.balance != null && Number(amount || 0) > chosen.balance;
@@ -19,6 +20,7 @@ export const CashWalletPicker = ({ value, onChange, amount, testId = 'cash-walle
         <option value="">Factory Cash wallet</option>
         {wallets.map(w => <option key={w.id} value={w.id}>{w.name}{w.balance != null ? ` · ${formatCurrency(w.balance)}` : ''}</option>)}
       </select>
+      {failed && <p className="text-xs text-amber-700" data-testid={`${testId}-load-error`}>Baaki wallets load nahi hue; abhi sirf Factory Cash chun sakte hain.</p>}
       {!value && <FactoryCashHint amount={amount} testId={`${testId}-factory`} />}
       {chosen && (
         <p className={`text-xs ${short ? 'text-red-700' : 'text-teal-800'}`} data-testid={`${testId}-chosen`}>

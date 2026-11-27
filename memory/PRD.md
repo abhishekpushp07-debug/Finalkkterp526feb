@@ -316,3 +316,9 @@ Changes vs the discussion note above (owner's later answers):
 - Loans: "Naya lender jodo" inside Create Loan (also Parties page). Drawdown can be "Cash — Factory wallet me jama" (roznamcha CREDIT LOAN_CASH_RECEIPT, reversal DEBIT); bank drawdown unchanged. Lender ledger marks cash drawdowns; cash-flow report shows Loan drawdowns bank/cash split.
 - No Factory Cash wallet => clear error + Wallet Setup link. Live JO2026 has NO Factory Cash wallet yet (deployer RCA); prod DB has no JEELIVE company.
 - Tests: test_cash_rules_lender_iter281.py (3 pass), iteration_282 frontend+backend 100%. Not deployed to live.
+
+
+## 2026-11-27 — Cash wallet choice for salary / staff advance / loan kisht (iteration 284, PREVIEW ONLY)
+- New CashWalletPicker on Salary slip Pay, Salary Payments form, /salary/old, Staff Advance (cash) and Loan Payment (cash). Default = Factory Cash wallet (unchanged); or any wallet the person may use (GET /api/daily-kharch/options).
+- Backend: factory_cash.pick_wallet; prepare_cash/cash_precheck take wallet_id; request field pay_from_wallet_id on SalaryPaymentRequest, SalaryEntry, AdvanceCreate, PayReq. Not enough cash on that date => 409 before any write. Wallet ledger narration names Staff advance / Salary / Loan kisht.
+- Tests: test_cash_wallet_choice_iter283.py (4 pass) + iter281 (3 pass); iteration_284 frontend 100% of reachable (slip Pay dialog not clicked: no slip with balance in WA2606). Not deployed.

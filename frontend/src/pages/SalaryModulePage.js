@@ -828,7 +828,7 @@ const SalaryPaymentsPage = () => {
               <div>
                 <label className="text-xs font-medium text-slate-700 block mb-1">Payment Mode</label>
                 <Select value={formData.payment_mode} onValueChange={v => setFormData(p => ({ ...p, payment_mode: v }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger data-testid="native-salary-payment-mode"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="bank">Bank Transfer</SelectItem>
                     <SelectItem value="cash">Cash</SelectItem>
