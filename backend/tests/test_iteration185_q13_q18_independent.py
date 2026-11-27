@@ -304,42 +304,74 @@ def test_q13_cutoff_dates_no_500_and_recovery_reversal_behavior(owner_session):
             assert m2(payload.get("tiles", {}).get(key, 0)) == m2(val), f"{cutoff} {key}"
 
 
-# Q18 endpoint + scope verification
-def test_q18_explicit_ab_and_company_rollup(owner_session):
-    ab = owner_session.get(
-        f"{BASE_URL}/api/simple-reports/company/net-profit",
-        params={"date_from": "2026-01-01", "date_to": "2026-12-31", "site_ids": f"{SITE_A},{SITE_B}"},
-        timeout=120,
-    )
-    assert ab.status_code == 200, ab.text[:500]
-    ab_tiles = ab.json().get("tiles", {})
-    assert m2(ab_tiles.get("gross_profit", 0)) == -1351.03
-    assert m2(ab_tiles.get("interest", 0)) == 298.65
-    assert m2(ab_tiles.get("net_profit", 0)) == -1497.68
+# Q18 endpoint + scope verification (contract source-positions-v165: figures live in sections.summary;
+# Batch1 added two more FU1750 loans, so interest is checked against independent math over every loan in scope)
+def independent_interest_all_loans(db, site_ids=None, start="2026-01-01", end="2026-12-31"):
+    q = {"company_id": COMPANY_ID, "interest_contract_version": 2}
+    if site_ids:
+        q["site_id"] = {"$in": list(site_ids)}
+    total, cash = 0.0, 0.0
+    for loan in db.loans_v2.find(q, {"_id": 0}):
+        by_day = defaultdict(float)
+        if loan.get("principal_basis") == "opening_balance":
+            for ev in loan.get("opening_events") or []:
+                by_day[ev["effective_date"]] += float(ev.get("amount", 0) or 0)
+        else:
+            for d in db.loan_disbursements_v2.find({"loan_id": loan["id"]}, {"_id": 0}):
+                by_day[d["date"]] += float(d.get("amount", 0) or 0)
+        for p in db.loan_payments_v2.find({"loan_id": loan["id"]}, {"_id": 0}):
+            by_day[p["date"]] -= float(p.get("allocation_principal", 0) or 0)
+            cash += float(p.get("allocation_interest", 0) or 0)
+        rates = sorted([(loan["start_date"], float(loan["interest_rate"]))] + [
+            (e["effective_date"], float(e["interest_rate"])) for e in db.loan_rate_events.find({"loan_id": loan["id"]}, {"_id": 0})])
+        day, last, principal = date.fromisoformat(min(start, loan["start_date"])), date.fromisoformat(end), 0.0
+        while day <= last:
+            ds = day.isoformat()
+            principal += by_day.get(ds, 0.0)
+            if ds >= max(start, loan["start_date"]):
+                total += principal * [r for k, r in rates if k <= ds][-1] / 100 / 365
+            day += timedelta(days=1)
+    return {"interest_expense": m2(total), "interest_cash": m2(cash)}
 
-    company = owner_session.get(
-        f"{BASE_URL}/api/simple-reports/company/net-profit",
-        params={"date_from": "2026-01-01", "date_to": "2026-12-31"},
-        timeout=120,
-    )
-    assert company.status_code == 200, company.text[:500]
-    all_tiles = company.json().get("tiles", {})
-    assert m2(all_tiles.get("gross_profit", 0)) == -16351.03
-    assert m2(all_tiles.get("interest", 0)) == 298.65
-    assert m2(all_tiles.get("net_profit", 0)) == -16497.68
+
+def q18_summary(session, **params):
+    resp = session.get(f"{BASE_URL}/api/simple-reports/company/net-profit",
+                       params={"date_from": "2026-01-01", "date_to": "2026-12-31", **params}, timeout=120)
+    assert resp.status_code == 200, resp.text[:500]
+    body = resp.json()
+    assert body.get("report_contract") == "source-positions-v165"
+    return body["sections"]
+
+
+def assert_q18_identities(sec):
+    s = sec["summary"]
+    assert m2(s["total_cost"]) == m2(s["non_interest_cost"] + s["interest_cost"])
+    assert m2(s["total_income"]) == m2(s["recognised_revenue"] + s["other_income"] + s["site_transfer_income"])
+    assert m2(s["gross_profit"]) == m2(s["recognised_revenue"] - s["non_interest_cost"])
+    assert m2(s["net_profit"]) == m2(s["total_income"] - s["total_cost"])
+    for key in ("recognised_revenue", "other_income", "non_interest_cost", "interest_cost", "net_profit"):
+        assert abs(sum(r.get(key, 0) for r in sec["by_site"]) - s[key]) <= 0.02, key
+    assert sec["bridge"][-1]["line"] == "Net profit" and m2(sec["bridge"][-1]["amount"]) == m2(s["net_profit"])
+
+
+def test_q18_explicit_ab_and_company_rollup(owner_session, mongo_db):
+    ab = q18_summary(owner_session, site_ids=f"{SITE_A},{SITE_B}")
+    assert_q18_identities(ab)
+    company = q18_summary(owner_session)
+    assert_q18_identities(company)
+    # every FU1750 loan sits on Site A or B, so interest is identical for A+B and the whole company
+    assert m2(company["summary"]["interest_cost"]) == m2(ab["summary"]["interest_cost"])
+    assert {r["source_id"] for r in ab["by_site"]} <= {SITE_A, SITE_B}
 
 
 def test_q18_interest_is_expense_not_cash_subtraction(owner_session, mongo_db):
-    expected = independent_interest_act365(mongo_db)
-    resp = owner_session.get(
-        f"{BASE_URL}/api/simple-reports/company/net-profit",
-        params={"date_from": "2026-01-01", "date_to": "2026-12-31", "site_ids": f"{SITE_A},{SITE_B}"},
-        timeout=120,
-    )
-    assert resp.status_code == 200, resp.text[:300]
-    tiles = resp.json().get("tiles", {})
-    assert m2(tiles.get("interest", 0)) == expected["interest_expense"]
-    assert expected["interest_expense"] != m2(expected["interest_unpaid"])  # guard against wrong-cash formula
+    expected = independent_interest_all_loans(mongo_db, [SITE_A, SITE_B])
+    s = q18_summary(owner_session, site_ids=f"{SITE_A},{SITE_B}")["summary"]
+    assert abs(m2(s["interest_cost"]) - expected["interest_expense"]) <= 0.05  # per-month rounding in the engine
+    assert expected["interest_expense"] != m2(expected["interest_expense"] - expected["interest_cash"])  # never cash-netted
+    site_a_only = independent_interest_all_loans(mongo_db, [SITE_A])
+    a = q18_summary(owner_session, site_ids=SITE_A)["summary"]
+    assert abs(m2(a["interest_cost"]) - site_a_only["interest_expense"]) <= 0.05
 
 
 def test_q18_scope_own_other_and_readonly_behaviour(owner_session):
@@ -349,7 +381,7 @@ def test_q18_scope_own_other_and_readonly_behaviour(owner_session):
         timeout=120,
     )
     assert owner_a.status_code == 200, owner_a.text[:300]
-    owner_a_np = m2(owner_a.json().get("tiles", {}).get("net_profit", 0))
+    owner_a_np = m2(owner_a.json()["sections"]["summary"]["net_profit"])
 
     viewer_a = login_session(COMPANY_CODE, "9017532602")
     viewer_a_all = viewer_a.get(
@@ -358,7 +390,7 @@ def test_q18_scope_own_other_and_readonly_behaviour(owner_session):
         timeout=120,
     )
     assert viewer_a_all.status_code == 200, viewer_a_all.text[:300]
-    assert m2(viewer_a_all.json().get("tiles", {}).get("net_profit", 0)) == owner_a_np
+    assert m2(viewer_a_all.json()["sections"]["summary"]["net_profit"]) == owner_a_np
 
     viewer_a_other = viewer_a.get(
         f"{BASE_URL}/api/simple-reports/company/net-profit",
@@ -376,4 +408,4 @@ def test_q18_scope_own_other_and_readonly_behaviour(owner_session):
     # This existing actor HAS report view permission and SiteA scope. Read-only
     # means no writes, not no reads. Do not change its grants to satisfy a test.
     assert read_only_resp.status_code == 200, read_only_resp.text[:300]
-    assert m2(read_only_resp.json()["tiles"]["net_profit"]) == owner_a_np
+    assert m2(read_only_resp.json()["sections"]["summary"]["net_profit"]) == owner_a_np

@@ -22,7 +22,7 @@ async def run_test(page, output_dir, page_url):
 
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(1200)
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/dashboard', wait_until='domcontentloaded')
         await page.wait_for_timeout(2200)
         await page.screenshot(path='/app/test_reports/artifacts_iter111/precheck/automation_output/20261026_052419_105f406c450e/mobile_dashboard.jpeg', type="jpeg", quality=40, full_page=False)
         print("Step 4: Mobile dashboard screenshot captured")

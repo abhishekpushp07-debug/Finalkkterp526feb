@@ -197,6 +197,13 @@ export const billAPI = {
   updateBill: (id, data) => api.put(`${API}/bills/${id}`, data),
 };
 
+// One supplier invoice for many challans (any site): one bill per challan, grouped
+export const invoiceGroupAPI = {
+  openChallans: (params) => api.get(`${API}/bills/invoice-group/open-challans`, { params }),
+  create: (data) => api.post(`${API}/bills/invoice-group/create`, data),
+  get: (id) => api.get(`${API}/bills/invoice-group/${id}`),
+};
+
 // Payment API
 export const paymentAPI = {
   getPayments: (params) => api.get(`${API}/payments`, { params }),

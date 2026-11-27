@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
             await page.get_by_test_id('login-phone').fill('9017532522')
             await page.get_by_test_id('login-submit').click(force=True)
             await page.wait_for_timeout(1000)
-            await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/ledgers')
+            await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/ledgers')
         await page.get_by_test_id('ledgers-page').wait_for(state='visible',timeout=15000)
         await page.get_by_test_id('ledger-date-btn').click(force=True)
         await page.get_by_role('button',name='All Time',exact=True).click(force=True)

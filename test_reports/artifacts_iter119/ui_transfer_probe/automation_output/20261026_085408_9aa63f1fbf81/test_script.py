@@ -12,7 +12,7 @@ async def run_test(page, output_dir, page_url):
         print('Login successful')
 
         print('Step 3: Open Roznamcha transfer page (desktop)')
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/roznamcha/transfer')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/roznamcha/transfer')
         await page.wait_for_selector('[data-testid="roznamcha-transfer-page"]', timeout=15000)
 
         print('Step 4: Probe selects and overflow on desktop')
@@ -35,7 +35,7 @@ async def run_test(page, output_dir, page_url):
 
         print('Step 5: Switch to mobile viewport 390x844 and recheck')
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/roznamcha/transfer')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/roznamcha/transfer')
         await page.wait_for_selector('[data-testid="roznamcha-transfer-page"]', timeout=15000)
         await page.wait_for_timeout(800)
 

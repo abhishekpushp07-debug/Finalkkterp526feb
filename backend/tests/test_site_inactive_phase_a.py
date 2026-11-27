@@ -164,11 +164,14 @@ class TestOverview:
         assert len(d["history"]) >= 1
 
     def test_precheck_site_a_blocked_because_inactive(self, owner):
+        # Phase 2 contract: an inactive site's precheck is the reactivate direction (no 'status' blocker).
         r = _get_with_retry(owner, f"/api/site-inactive/{SITE_A_ID}/precheck")
         assert r.status_code == 200, r.text[:200]
         d = r.json()
-        codes = {b["code"] for b in d["blockers"]}
-        assert "status" in codes
+        assert d["site"]["status"] == "inactive"
+        assert d["direction"] == "reactivate"
+        assert "status" not in {b["code"] for b in d["blockers"]}
+        assert d["since"]["inactivated_at"]
 
     def test_precheck_office_shows_office_blocker(self, owner):
         r = _get_with_retry(owner, f"/api/site-inactive/{OFFICE_ID}/precheck")

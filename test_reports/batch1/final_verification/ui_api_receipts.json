@@ -1,6 +1,6 @@
 [
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?include_links=true&page=1",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?include_links=true&page=1",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -355,7 +355,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -389,7 +389,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/catalog",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/catalog",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -490,7 +490,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances?page=1",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances?page=1",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -584,7 +584,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -618,7 +618,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -691,7 +691,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -764,7 +764,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/supplier-settlements/bills/195a1f88-fcb7-4c97-9b06-b4d645204556/position",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/supplier-settlements/bills/195a1f88-fcb7-4c97-9b06-b4d645204556/position",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -845,7 +845,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/payments/f110cda6-ffcf-4085-8deb-b6324d98ff74",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/payments/f110cda6-ffcf-4085-8deb-b6324d98ff74",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -893,7 +893,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/payments/f110cda6-ffcf-4085-8deb-b6324d98ff74",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/payments/f110cda6-ffcf-4085-8deb-b6324d98ff74",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -941,7 +941,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/ledgers/421e0198-5002-4c52-a220-efdfc3705022?include_links=true&page=1",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/ledgers/421e0198-5002-4c52-a220-efdfc3705022?include_links=true&page=1",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1088,7 +1088,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/46b509fa-cd7c-4945-8455-9f72ec4c4591",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/46b509fa-cd7c-4945-8455-9f72ec4c4591",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1126,7 +1126,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances?page=1",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances?page=1",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1220,7 +1220,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/catalog",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/catalog",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1321,7 +1321,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/46b509fa-cd7c-4945-8455-9f72ec4c4591",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/46b509fa-cd7c-4945-8455-9f72ec4c4591",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1359,7 +1359,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/46b509fa-cd7c-4945-8455-9f72ec4c4591/position?as_of=2026-10-28",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/46b509fa-cd7c-4945-8455-9f72ec4c4591/position?as_of=2026-10-28",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1379,7 +1379,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?include_links=true&page=1",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?include_links=true&page=1",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1734,14 +1734,14 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
     "method": "GET",
     "status": 200,
     "transport": "SIMULATED malformed HTML; not a native response",
     "content_type": "text/html"
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/opening-balances/a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/opening-balances/a9f7fd77-e3a3-4848-a922-1fb53a5431a4",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1775,7 +1775,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1848,7 +1848,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/payments/f110cda6-ffcf-4085-8deb-b6324d98ff74",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/payments/f110cda6-ffcf-4085-8deb-b6324d98ff74",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -1896,7 +1896,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?include_links=true&page=1",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/ledgers/9d91e929-84a1-429c-928f-65b8086719d4?include_links=true&page=1",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -2218,7 +2218,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -2291,7 +2291,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/bills/195a1f88-fcb7-4c97-9b06-b4d645204556",
     "method": "GET",
     "status": 200,
     "transport": "REAL",
@@ -2364,7 +2364,7 @@
     }
   },
   {
-    "url": "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/api/supplier-settlements/bills/195a1f88-fcb7-4c97-9b06-b4d645204556/position",
+    "url": "https://labour-bill-preview--4qlzpful.preview.emergentagent.com/api/supplier-settlements/bills/195a1f88-fcb7-4c97-9b06-b4d645204556/position",
     "method": "GET",
     "status": 200,
     "transport": "REAL",

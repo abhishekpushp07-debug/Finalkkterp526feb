@@ -3,7 +3,7 @@ async def run_test(page, output_dir, page_url):
         bill_id = "e47b46be-ebb8-4d10-9e3e-4723b0473d76"
 
         async def login(company_code, phone):
-            await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/login", wait_until="domcontentloaded")
+            await page.goto("https://labour-bill-preview--4qlzpful.preview.emergentagent.com/login", wait_until="domcontentloaded")
             await page.wait_for_timeout(400)
             await page.wait_for_selector('[data-testid="login-company-code"]', timeout=15000)
             await page.fill('[data-testid="login-company-code"]', company_code)
@@ -14,7 +14,7 @@ async def run_test(page, output_dir, page_url):
         print("STEP: owner desktop flow start")
         await page.set_viewport_size({"width": 1920, "height": 1080})
         await login("XX0000", "1")
-        await page.goto(f"https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills/{bill_id}", wait_until="domcontentloaded")
+        await page.goto(f"https://labour-bill-preview--4qlzpful.preview.emergentagent.com/bills/{bill_id}", wait_until="domcontentloaded")
         await page.wait_for_selector('[data-testid="bill-detail-page"]', timeout=15000)
         print("STEP: owner bill detail loaded")
 
@@ -60,10 +60,10 @@ async def run_test(page, output_dir, page_url):
 
         print("STEP: employee restricted flow start")
         await page.context.clear_cookies()
-        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/login", wait_until="domcontentloaded")
+        await page.goto("https://labour-bill-preview--4qlzpful.preview.emergentagent.com/login", wait_until="domcontentloaded")
         await page.evaluate("""() => { localStorage.clear(); sessionStorage.clear(); }""")
         await login("XX0000", "9000000126")
-        await page.goto(f"https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/bills/{bill_id}", wait_until="domcontentloaded")
+        await page.goto(f"https://labour-bill-preview--4qlzpful.preview.emergentagent.com/bills/{bill_id}", wait_until="domcontentloaded")
         await page.wait_for_timeout(1200)
 
         denied = await page.locator('[data-testid="page-access-denied"]').count()

@@ -21,7 +21,7 @@ async def run_test(page, output_dir, page_url):
 
         page.on("response", on_response)
 
-        await page.goto("https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/login", wait_until="domcontentloaded")
+        await page.goto("https://labour-bill-preview--4qlzpful.preview.emergentagent.com/login", wait_until="domcontentloaded")
         await page.wait_for_timeout(600)
         await page.wait_for_selector('[data-testid="login-form"]', timeout=10000)
         print("Step 2: Login page loaded")

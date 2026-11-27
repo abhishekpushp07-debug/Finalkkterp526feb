@@ -1,6 +1,6 @@
 async def run_test(page, output_dir, page_url):
     try:
-        base_url = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
+        base_url = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
         owner_phone = "9396144511"
         approved_emp_phone = "9376129975"
 

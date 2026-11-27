@@ -19,7 +19,7 @@ async def run_test(page, output_dir, page_url):
             print(f"Step 2 warning: login interaction issue: {str(e)}")
 
         # Navigate directly to simple reports for deterministic selector coverage
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/simple', wait_until='domcontentloaded')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/simple', wait_until='domcontentloaded')
         await page.wait_for_timeout(1500)
         print("Step 3: Opened /reports/simple")
 
@@ -83,7 +83,7 @@ async def run_test(page, output_dir, page_url):
         # Mobile verification after fresh-mobile navigation
         await page.set_viewport_size({"width": 390, "height": 844})
         await page.wait_for_timeout(250)
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/simple', wait_until='domcontentloaded')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/simple', wait_until='domcontentloaded')
         await page.wait_for_timeout(1800)
         print("Step 12: Fresh mobile navigation to /reports/simple")
 

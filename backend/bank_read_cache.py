@@ -1,11 +1,15 @@
 """Shared write fence for bank-book caching, including across API workers.
 
-An unfinished write disables caching. Cash-only expense creation cannot affect
+An unfinished write disables caching of its company's bank book (A39: per company; platform / anonymous
+writers fence every company) until it ends or its fence lapses. Cash-only expense creation cannot affect
 bank balances and is the sole financial-write exemption. Direct maintenance
 writers must use the fence or the authenticated cache-flush API afterwards.
 """
+import asyncio
 import json
 import logging
+import uuid
+from datetime import datetime, timedelta, timezone
 
 from cache import InMemoryTTLCache, cache_key
 from deps import raw_db as db  # infra counter: no preimage/audit round trips around every write
@@ -13,22 +17,55 @@ from deps import raw_db as db  # infra counter: no preimage/audit round trips ar
 logger = logging.getLogger(__name__)
 bank_cache = InMemoryTTLCache(max_size=200)
 VERSION_ID = "bank-book"
+FENCE_TTL = 600  # no bank-changing request runs this long; a fence left by a dead worker lapses after it
 
 
-async def fence_write(begin):
-    await db.report_versions.update_one(
-        {"_id": VERSION_ID},
-        {"$inc": {"revision": 1, "pending": 1 if begin else -1}},
-        upsert=True,
-    )
+def fence_id(company_id=None):
+    # A39: a company's save fences only that company's bank book; platform / unknown writers keep the global fence.
+    return f"{VERSION_ID}:{company_id}" if company_id else VERSION_ID
+
+
+def writer_company(scope):
+    """Company of the signed-in writer, read from its token only (no DB); None = global fence."""
+    from auth import decode_access_token
+    for name, value in scope.get("headers") or []:
+        if name == b"authorization" and value[:7].lower() == b"bearer ":
+            payload = decode_access_token(value[7:].decode("latin-1").strip()) or {}
+            cid = payload.get("company_id")
+            return None if payload.get("is_ceo") or not isinstance(cid, str) or not cid else cid
+    return None
+
+
+async def ensure_indexes():
+    await db.bank_write_fences.create_index([("scope", 1), ("until", 1)], name="fence_scope_until")
+    await db.bank_write_fences.create_index("until", expireAfterSeconds=0, name="fence_ttl")
+
+
+async def fence_write(begin, company_id=None, token=None):
+    """Begin: an expiring fence row (a writer that dies cannot disable caching forever) + revision bump.
+    End: revision bump first, then the fence row goes."""
+    scope = fence_id(company_id)
+    bump = db.report_versions.update_one({"_id": scope}, {"$inc": {"revision": 1}}, upsert=True)
+    if begin:
+        token = uuid.uuid4().hex
+        until = datetime.now(timezone.utc) + timedelta(seconds=FENCE_TTL)
+        await asyncio.gather(db.bank_write_fences.insert_one({"_id": token, "scope": scope, "until": until}), bump)
+        return token
+    await bump
+    await db.bank_write_fences.delete_one({"_id": token})
+    return None
 
 
 async def cached_bank_book(company_id, bank_account_id, date_from, date_to, compute):
-    version = await db.report_versions.find_one({"_id": VERSION_ID}, {"_id": 0}) or {}
-    if version.get("pending", 0) != 0:
+    scopes = [VERSION_ID, fence_id(company_id)]
+    rows, fenced = await asyncio.gather(
+        db.report_versions.find({"_id": {"$in": scopes}}, {"revision": 1}).to_list(2),
+        db.bank_write_fences.find_one({"scope": {"$in": scopes}, "until": {"$gt": datetime.now(timezone.utc)}}, {"_id": 1}))
+    if fenced:
         return await compute()
+    found = {row["_id"]: row.get("revision", 0) for row in rows}
     key = cache_key("bank-book-v168-gross-cash-history", company_id, bank=bank_account_id,
-                    start=date_from, end=date_to, revision=version.get("revision", 0))
+                    start=date_from, end=date_to, revision=f"{found.get(scopes[0], 0)}.{found.get(scopes[1], 0)}")
     # Monotonically versioned keys prevent an overlapping old calculation from
     # being reused by any request beginning after a completed bank-changing write.
     return await bank_cache.get_or_compute(key, company_id, compute, ttl=60)
@@ -42,7 +79,8 @@ class BankWriteFenceMiddleware:
 
     async def __call__(self, scope, receive, send):
         if (scope["type"] != "http" or not scope.get("path", "").startswith("/api/")
-                or scope.get("method") not in {"POST", "PUT", "PATCH", "DELETE"}):
+                or scope.get("method") not in {"POST", "PUT", "PATCH", "DELETE"}
+                or scope["path"].startswith("/api/auth/")):  # sign-in / sign-up / PIN never touch bank data
             return await self.app(scope, receive, send)
 
         if scope["method"] == "POST" and scope["path"] == "/api/expenses":
@@ -70,7 +108,8 @@ class BankWriteFenceMiddleware:
                 if isinstance(body, dict) and body.get("is_cash") is True and body.get("bank_account_id") is None:
                     return await self.app(scope, receive, send)
 
-        await fence_write(True)
+        company_id = writer_company(scope)
+        token = await fence_write(True, company_id)
         finished = False
 
         async def finish():
@@ -78,7 +117,7 @@ class BankWriteFenceMiddleware:
             if not finished:
                 finished = True
                 try:
-                    await fence_write(False)
+                    await fence_write(False, company_id, token)
                 except Exception:
                     # The durable pending marker remains: readers fall back to
                     # uncached source calculations rather than stale balances.

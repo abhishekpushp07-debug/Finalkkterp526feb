@@ -3,7 +3,7 @@ BATCH 3: FD/BG + Roznamcha + ALL 62 Comprehensive Reports — Number verified.
 """
 import requests, json, sys
 
-API = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
+API = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
 r = requests.post(f"{API}/api/auth/login", json={"company_code": "5524", "phone": "7004186276"})
 TOKEN = r.json()["token"]
 H = {"Authorization": f"Bearer {TOKEN}"}

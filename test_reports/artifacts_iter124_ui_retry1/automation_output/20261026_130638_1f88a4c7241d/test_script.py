@@ -13,7 +13,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1200)
         print('Step 1: Logged in')
 
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/receipts/new')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/receipts/new')
         await page.wait_for_selector('[data-testid="receipt-form-page"]', timeout=20000)
         await page.fill('[data-testid="receipt-date"]', '2029-04-26')
         await page.click('[data-testid="receipt-site"]', force=True)
@@ -45,7 +45,7 @@ async def run_test(page, output_dir, page_url):
         await page.screenshot(path='/app/test_reports/artifacts_iter124_ui_retry1/automation_output/20261026_130638_1f88a4c7241d/desktop_reviewed_1920x800.jpeg', type="jpeg", quality=40, full_page=False)
 
         await page.set_viewport_size({"width": 390, "height": 844})
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/receipts')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/receipts')
         await page.wait_for_selector('[data-testid="receipts-page"]', timeout=20000)
         await page.get_by_text(receipt_ra, exact=False).first.click()
         await page.wait_for_selector('[data-testid="receipt-detail-page"]', timeout=15000)

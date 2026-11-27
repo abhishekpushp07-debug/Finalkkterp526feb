@@ -12,7 +12,7 @@ async def run_test(page, output_dir, page_url):
 
         routes = ['/fd', '/bg', '/p2', '/receipts']
         for r in routes:
-          await page.goto(f'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com{r}', wait_until='domcontentloaded', timeout=20000)
+          await page.goto(f'https://labour-bill-preview--4qlzpful.preview.emergentagent.com{r}', wait_until='domcontentloaded', timeout=20000)
           await page.wait_for_timeout(1200)
           cur = page.url
           login_present = await page.evaluate("""() => {

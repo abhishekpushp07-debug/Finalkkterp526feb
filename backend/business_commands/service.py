@@ -14,6 +14,7 @@ from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from .context import active_journal, inner_reads, is_command_path, request_context
 from .journal import Journal
+from .recovery import INSTANCE, INTERRUPTED, LOCK_FIELDS, keep_alive, new_lease, recover
 
 logger = logging.getLogger("erp.commands")
 
@@ -35,13 +36,13 @@ async def guard_company_access(raw_db, user):
         rows = await raw_db.business_read_versions.aggregate([
             {"$match": {"_id": user["company_id"]}}, {"$project": {"_id": 0, "revision": 1}},
             {"$unionWith": {"coll": "business_locks", "pipeline": [
-                {"$match": {"_id": user["company_id"]}}, {"$project": {"_id": 0, "command_id": 1, "locked": {"$literal": True}}}]}},
+                {"$match": {"_id": user["company_id"]}}, {"$project": {"_id": 0, "command_id": 1, "lease_until": 1, "acquired_at": 1, "locked": {"$literal": True}}}]}},
         ]).to_list(3)
         context["read_revision"] = next((row.get("revision", 0) for row in rows if not row.get("locked")), 0)
         lock = next((row for row in rows if row.get("locked")), None)
     else:
         lock = await raw_db.business_locks.find_one(
-            {"_id": user["company_id"]}, {"_id": 0, "command_id": 1})
+            {"_id": user["company_id"]}, LOCK_FIELDS)
     if not lock:
         return
     if context.get("inner_read") and inner_reads.get(context["inner_read"]) == lock["command_id"]:
@@ -55,6 +56,12 @@ async def guard_company_access(raw_db, user):
         # terminal command. Never steal a running/recovery-required lock.
         await raw_db.business_locks.delete_one(
             {"_id": user["company_id"], "command_id": lock["command_id"]})
+        return
+    # A11: the holder stopped renewing its lease (server died) -> undo that save from its preimages.
+    if await recover(raw_db, user["company_id"], lock):
+        if context["method"] == "GET":
+            context["read_revision"] = (await raw_db.business_read_versions.find_one(
+                {"_id": user["company_id"]}, {"_id": 0, "revision": 1}) or {}).get("revision", 0)
         return
     raise HTTPException(423, "A company save is in progress or needs recovery. No partial figures are available.",
                         headers={"Retry-After": "2", "X-Business-Command-ID": lock["command_id"]})
@@ -110,7 +117,8 @@ def command_handler(fn, raw_db):
             raise HTTPException(423, "This save is still pending or requires recovery; do not create a duplicate")
         try:
             await raw_db.business_locks.insert_one({"_id": cid, "command_id": command_id,
-                                                     "creator_id": user["id"], "acquired_at": now()})
+                                                     "creator_id": user["id"], "acquired_at": now(),
+                                                     "lease_until": new_lease(), "holder": INSTANCE})
         except DuplicateKeyError:
             holder = await raw_db.business_locks.find_one({"_id": cid}, {"_id": 0, "command_id": 1})
             if (holder or {}).get("command_id") == command_id:
@@ -130,14 +138,18 @@ def command_handler(fn, raw_db):
             await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
             raise
         token = active_journal.set(journal)
+        lease = asyncio.ensure_future(keep_alive(raw_db, cid, command_id, journal))
         try:
             await bump
             result = await fn(**kwargs)
+            journal.assert_owner()
             from global_audit.service import emit_journal_changes
             await emit_journal_changes(journal, context)
             encoded = jsonable_encoder(result, custom_encoder={ObjectId: str})
-            await journal.commands.update_one({"_id": command_id}, {"$set": {
+            done = await journal.commands.update_one({"_id": command_id, "state": "running"}, {"$set": {
                 "state": "succeeded", "result": encoded, "finished_at": now()}})
+            if done.matched_count != 1:
+                raise HTTPException(409, INTERRUPTED)
             context["command_state"] = "succeeded"
         except Exception as exc:
             context.pop("after_commit", None)
@@ -150,12 +162,17 @@ def command_handler(fn, raw_db):
                 # Never compensate blindly, release the lock or announce success.
                 logger.error("BUSINESS_DATABASE_OUTCOME_UNCERTAIN command=%s", command_id)
                 try:
-                    await journal.commands.update_one({"_id": command_id}, {"$set": {"state": "recovery_required"}})
+                    await journal.commands.update_one({"_id": command_id, "state": "running"}, {"$set": {"state": "recovery_required"}})
                 except Exception:
                     pass
                 context["command_state"] = "recovery_required"
                 raise HTTPException(503, "Database outcome is uncertain. Save is locked for operator recovery; do not duplicate it.") from None
             try:
+                # Exactly one side undoes a save: this request or the lock recovery (A11), never both.
+                owned = await journal.commands.update_one({"_id": command_id, "state": "running"}, {"$set": {"state": "rolling_back"}})
+                if owned.matched_count != 1:
+                    context["command_state"] = "rolled_back"
+                    raise HTTPException(409, INTERRUPTED)
                 await journal.rollback()
                 status = exc.status_code if isinstance(exc, HTTPException) else 503
                 detail = exc.detail if isinstance(exc, HTTPException) else "Save failed and was rolled back. No business change was completed."
@@ -163,13 +180,16 @@ def command_handler(fn, raw_db):
                     "state": "rolled_back", "error_status": status, "error_message": detail,
                     "finished_at": now()}})
                 context["command_state"] = "rolled_back"
+                lease.cancel()
                 await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
                 from cache import report_cache
                 await report_cache.invalidate_company(cid)
+            except HTTPException:
+                raise
             except Exception:
                 logger.error("BUSINESS_RECOVERY_REQUIRED command=%s", command_id)
                 try:
-                    await journal.commands.update_one({"_id": command_id}, {"$set": {"state": "recovery_required"}})
+                    await journal.commands.update_one({"_id": command_id, "state": "rolling_back"}, {"$set": {"state": "recovery_required"}})
                 except Exception:
                     pass
                 raise HTTPException(503, "Save needs operator recovery. Company changes are locked; do not enter this transaction again.") from None
@@ -178,13 +198,19 @@ def command_handler(fn, raw_db):
             raise HTTPException(503, detail) from None
         finally:
             active_journal.reset(token)
+            if context.get("command_state") != "succeeded":
+                # Failed, uncertain or cancelled mid-save: stop renewing; a lock left behind lapses and recovery undoes it.
+                lease.cancel()
         # Derived dashboard counters: applied once after commit, before the lock is released.
-        jobs = context.pop("after_commit", [])
-        if jobs:
-            await asyncio.gather(*(job() for job in jobs))
-        from cache import report_cache
-        await report_cache.invalidate_company(cid)
-        await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+        try:
+            jobs = context.pop("after_commit", [])
+            if jobs:
+                await asyncio.gather(*(job() for job in jobs))
+            from cache import report_cache
+            await report_cache.invalidate_company(cid)
+            await raw_db.business_locks.delete_one({"_id": cid, "command_id": command_id})
+        finally:
+            lease.cancel()
         return encoded
     return execute
 

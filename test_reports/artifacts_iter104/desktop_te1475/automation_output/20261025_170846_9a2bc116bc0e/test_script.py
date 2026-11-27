@@ -3,7 +3,7 @@ async def run_test(page, output_dir, page_url):
 
     CODE = "TE1475"
     PHONE = "9396144511"
-    BASE = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
+    BASE = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
 
     page.on("console", lambda msg: print(f"CONSOLE: {msg.type}: {msg.text}"))
 

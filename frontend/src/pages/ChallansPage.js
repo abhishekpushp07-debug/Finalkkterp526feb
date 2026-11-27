@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { challanAPI, formatCurrency, formatDate } from '../services/api';
-import { Plus, Filter, FileText, Edit, CheckCircle, ArrowRightCircle, ChevronLeft, ChevronRight, Download, Calendar, X } from 'lucide-react';
+import { Plus, Filter, FileText, Edit, CheckCircle, ArrowRightCircle, ChevronLeft, ChevronRight, Download, Calendar, X, Layers } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ServerSelect } from '../components/ServerSelect';
@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { ChallanConversionDialog } from '../components/ChallanConversionDialog';
+import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
 
 const CHALLAN_STATUSES = [
   { value: 'pending',      label: 'Pending' },
@@ -55,6 +56,7 @@ const ChallansPage = () => {
   const [initialLoad, setInitialLoad] = useState(true);
   const [conversionTarget, setConversionTarget] = useState(null);
   const [conversionLoadingId, setConversionLoadingId] = useState(null);
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
 
   const openConversion = async (row) => {
     setConversionLoadingId(row.id);
@@ -141,6 +143,7 @@ const ChallansPage = () => {
   return (
     <div className="-m-3 lg:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="challans-page">
       {conversionTarget && <ChallanConversionDialog challan={conversionTarget} onClose={() => setConversionTarget(null)} onConverted={loadChallans} />}
+      <SupplierInvoiceDialog open={invoiceOpen} onClose={() => setInvoiceOpen(false)} onDone={loadChallans} />
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
         {/* Header */}
@@ -163,6 +166,12 @@ const ChallansPage = () => {
                 style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0d9488', borderRadius: 10, cursor: 'pointer', background: 'rgba(13,148,136,0.08)', border: '1px solid rgba(13,148,136,0.25)', opacity: challans.length ? 1 : 0.5 }}>
                 <Download style={{ width: 13, height: 13 }} />CSV (page)
               </button>
+              {hasPermission('challan_convert') && (
+                <button onClick={() => setInvoiceOpen(true)} data-testid="supplier-invoice-btn"
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0369a1', borderRadius: 10, cursor: 'pointer', background: 'rgba(3,105,161,0.08)', border: '1px solid rgba(3,105,161,0.25)' }}>
+                  <Layers style={{ width: 13, height: 13 }} />Kai challan, ek invoice
+                </button>
+              )}
               {hasPermission('challan_create') && (
                 <button onClick={() => navigate('/challans/new')} data-testid="new-challan-btn"
                   style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#2563eb,#1d4ed8)', border: 'none', boxShadow: '0 4px 12px rgba(37,99,235,0.3)' }}>

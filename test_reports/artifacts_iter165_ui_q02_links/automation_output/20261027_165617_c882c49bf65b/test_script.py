@@ -5,7 +5,7 @@ async def run_test(page, output_dir, page_url):
         await page.fill('[data-testid="login-phone"]', '1')
         await page.click('[data-testid="login-submit"]', force=True)
         await page.wait_for_timeout(2200)
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports', wait_until='domcontentloaded')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports', wait_until='domcontentloaded')
         await page.click('[data-testid="section-suppliers"]', force=True)
         await page.locator('[data-testid^="report-"]', has_text='Supplier Transactions').first.click(force=True)
         await page.wait_for_selector('[data-testid="simple-report-detail"]', timeout=12000)

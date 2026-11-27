@@ -5,7 +5,7 @@ Every module. Every calculation. Manual vs ERP. Every report.
 import requests, json, sys
 from collections import defaultdict
 
-API = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
+API = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
 P = 0; F = 0; DETAILS = []
 
 def ok(name, expected, actual, tol=0.01):

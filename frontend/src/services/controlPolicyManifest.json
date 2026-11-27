@@ -16531,5 +16531,82 @@
     "owner": "HaazriAlert",
     "line": 37,
     "code": "onClick={dismiss}"
+  },
+  "pages/BillsPage.js:BillsPage:button:8b5f01d17517": {
+    "permission": "operations.challan.convert",
+    "file": "pages/BillsPage.js",
+    "owner": "BillsPage",
+    "line": 188,
+    "code": "onClick={() => setInvoiceOpen(true)}"
+  },
+  "pages/ChallansPage.js:ChallansPage:button:8b5f01d17517": {
+    "permission": "operations.challan.convert",
+    "file": "pages/ChallansPage.js",
+    "owner": "ChallansPage",
+    "line": 170,
+    "code": "onClick={() => setInvoiceOpen(true)}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:select:06a642b368e6": {
+    "action": "local",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 58,
+    "code": "onChange={e => set({ party_id: e.target.value })}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:input:31fc1b4e08da": {
+    "action": "local",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 62,
+    "code": "onChange={e => set({ supplier_invoice_no: e.target.value })}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:input:ec4023ab3619": {
+    "action": "local",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 63,
+    "code": "onChange={e => set({ bill_date: e.target.value })}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:input:89b818b7a07d": {
+    "action": "local",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 70,
+    "code": "onChange={e => set({ due_date: e.target.value })}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:input:f648d7d8b46c": {
+    "action": "local",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 71,
+    "code": "onChange={e => set({ remarks: e.target.value })}"
+  },
+  "components/bills/SupplierInvoiceDialog.jsx:SupplierInvoiceDialog:Button:66c8bf31338a": {
+    "permission": "operations.challan.convert",
+    "file": "components/bills/SupplierInvoiceDialog.jsx",
+    "owner": "SupplierInvoiceDialog",
+    "line": 77,
+    "code": "onClick={save}"
+  },
+  "components/bills/InvoiceChallanPicker.jsx:InvoiceChallanPicker:input:f54e1225752e": {
+    "action": "local",
+    "file": "components/bills/InvoiceChallanPicker.jsx",
+    "owner": "InvoiceChallanPicker",
+    "line": 10,
+    "code": "onChange={onAll}"
+  },
+  "components/bills/InvoiceChallanPicker.jsx:InvoiceChallanPicker:input:c89ded42a0f2": {
+    "action": "local",
+    "file": "components/bills/InvoiceChallanPicker.jsx",
+    "owner": "InvoiceChallanPicker",
+    "line": 19,
+    "code": "onChange={() => onToggle(c.id)}"
+  },
+  "components/bills/InvoiceGroupDone.jsx:InvoiceGroupDone:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/bills/InvoiceGroupDone.jsx",
+    "owner": "InvoiceGroupDone",
+    "line": 24,
+    "code": "onClick={onClose}"
   }
 }

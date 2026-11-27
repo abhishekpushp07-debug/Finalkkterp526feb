@@ -32,7 +32,7 @@ async def run_test(page, output_dir, page_url):
 
         # Navigate directly to prepared deal detail
         deal_id = 'ab1d3d2c-b97a-47b2-9c04-f739a2d82853'
-        await page.goto(f'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/p2/{deal_id}', wait_until='domcontentloaded')
+        await page.goto(f'https://labour-bill-preview--4qlzpful.preview.emergentagent.com/p2/{deal_id}', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-deal-detail"]', timeout=15000)
         print('Step 3: P2 detail opened')
 

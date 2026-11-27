@@ -10,7 +10,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_timeout(1500)
         print('Step 2: Logged in on mobile')
 
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/p2', wait_until='domcontentloaded')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/p2', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="p2-reports-home"]', timeout=15000)
         print('Step 3: Opened P2 reports mobile')
 

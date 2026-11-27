@@ -16,7 +16,7 @@ async def run_test(page, output_dir, page_url):
         print('Step 1: Logged in for as-of refresh check')
 
         # Retention
-        await page.goto(f'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/settings/opening-balances?source_id={RETENTION_ID}', wait_until='domcontentloaded')
+        await page.goto(f'https://labour-bill-preview--4qlzpful.preview.emergentagent.com/settings/opening-balances?source_id={RETENTION_ID}', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="specialised-opening-settlement"]', timeout=15000)
         await page.fill('[data-testid="opening-settlement-date"]', '2033-12-31')
         await page.wait_for_timeout(1200)
@@ -25,7 +25,7 @@ async def run_test(page, output_dir, page_url):
         print(f'Step 2: Retention as-of values held={held}, payable={payable}')
 
         # Tax
-        await page.goto(f'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/settings/opening-balances?source_id={TAX_ID}', wait_until='domcontentloaded')
+        await page.goto(f'https://labour-bill-preview--4qlzpful.preview.emergentagent.com/settings/opening-balances?source_id={TAX_ID}', wait_until='domcontentloaded')
         await page.wait_for_selector('[data-testid="specialised-opening-settlement"]', timeout=15000)
         await page.fill('[data-testid="opening-settlement-date"]', '2033-12-31')
         await page.wait_for_timeout(1200)

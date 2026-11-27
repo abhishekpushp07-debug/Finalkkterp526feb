@@ -5,7 +5,7 @@ import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
 import { billAPI, formatCurrency, formatDate } from '../services/api';
 import { useBillTypes } from '../hooks/useMasterTypes';
-import { Plus, Filter, Receipt, Edit, ChevronLeft, ChevronRight, Download, Calendar, X } from 'lucide-react';
+import { Plus, Filter, Receipt, Edit, ChevronLeft, ChevronRight, Download, Calendar, X, Layers } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { MultiSelectDropdown } from '../components/MultiSelectDropdown';
 import { ServerSelect } from '../components/ServerSelect';
@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { DirectBillSwitch } from '../components/bills/DirectBillSwitch';
+import { SupplierInvoiceDialog } from '../components/bills/SupplierInvoiceDialog';
 import { useDirectBill } from '../hooks/useDirectBill';
 
 const BILL_TYPES = [
@@ -62,6 +63,7 @@ const BillsPage = () => {
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [nextCursor, setNextCursor] = useState(null); // cursor for O(1) next-page
   const [initialLoad, setInitialLoad] = useState(true); // For page-level skeleton
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
 
   // FIX CM-C002: Dynamic bill type labels from API - MUST be called before any early return
   const { getLabel: getBillLabel, getStyle: getBillStyle } = useBillTypes();
@@ -133,7 +135,7 @@ const BillsPage = () => {
   };
 
   const columns = [
-    { key: 'bill_no', label: 'Bill No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.bill_no}</span> },
+    { key: 'bill_no', label: 'Bill No', priority: 1, render: r => <span className="font-medium text-slate-800 font-mono text-xs">{r.bill_no}{r.invoice_group_id && <span data-testid={`bill-invoice-chip-${r.id}`} title="Ek supplier invoice ke kai challan" className="ml-1.5 inline-block rounded-full bg-sky-100 px-1.5 py-0.5 font-sans text-[10px] font-bold text-sky-800">Inv {r.supplier_invoice_no} · {r.invoice_group_index}/{r.invoice_group_size}</span>}</span> },
     { key: 'total_amount', label: 'Amount', priority: 1, align: 'right', render: r => <span data-testid={`bill-amount-${r.id}`} className="font-semibold text-slate-900">{formatReportMoney(r.grand_total ?? r.total_amount ?? 0)}</span> },
     { key: 'bill_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.bill_date)}</span> },
     { key: 'bill_type', label: 'Type', priority: 2, render: r => <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${typeStyles[r.bill_type] || 'bg-slate-100 text-slate-700'}`}>{typeLabels[r.bill_type] || r.bill_type}</span> },
@@ -158,6 +160,7 @@ const BillsPage = () => {
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen" style={{ background: 'linear-gradient(160deg,#f8fafc 0%,#f1f5f9 50%,#e2e8f0 100%)' }} data-testid="bills-page">
+      <SupplierInvoiceDialog open={invoiceOpen} onClose={() => setInvoiceOpen(false)} onDone={loadBills} />
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
 
         {/* ── Header ── */}
@@ -181,6 +184,12 @@ const BillsPage = () => {
                 <Download style={{ width: 13, height: 13 }} />CSV
               </button>
               {hasPermission('bill_create') && <DirectBillSwitch state={directBill} />}
+              {hasPermission('challan_convert') && (
+                <button onClick={() => setInvoiceOpen(true)} data-testid="supplier-invoice-btn"
+                  style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#0369a1', borderRadius: 10, cursor: 'pointer', background: 'rgba(3,105,161,0.08)', border: '1px solid rgba(3,105,161,0.25)' }}>
+                  <Layers style={{ width: 13, height: 13 }} />Kai challan, ek invoice
+                </button>
+              )}
               {hasPermission('bill_create') && directBill?.direct_bill && (
                 <button onClick={() => navigate('/bills/new')} data-testid="new-bill-btn"
                   style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '7px 13px', fontSize: 11, fontWeight: 700, color: '#fff', borderRadius: 10, cursor: 'pointer', background: 'linear-gradient(135deg,#e11d48,#be123c)', border: 'none', boxShadow: '0 4px 12px rgba(225,29,72,0.3)' }}>

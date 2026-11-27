@@ -4,6 +4,7 @@ On standalone Mongo this compensates ordinary errors. A killed worker or failed
 rollback leaves a durable lock and requires an operator-led recovery. Nothing
 here asserts native ACID or high-contention throughput.
 """
+import time
 from copy import deepcopy
 
 from bson import BSON, ObjectId
@@ -19,10 +20,18 @@ class Journal:
     def __init__(self, raw_db, command_id):
         self.db, self.command_id = raw_db, command_id
         self.steps, self.seen, self.bytes = [], set(), 0
+        self.renewed_at, self.lost = time.monotonic(), False
         self.commands = raw_db.business_commands.with_options(
             write_concern=WriteConcern(w="majority", j=True))
 
+    def assert_owner(self):
+        # Stop writing well before anyone may take the company lock over (recovery.FENCE < LEASE).
+        from .recovery import FENCE
+        if self.lost or time.monotonic() - self.renewed_at > FENCE:
+            raise HTTPException(503, "Save could not confirm its company lock and was stopped safely. Please save again.")
+
     async def remember(self, collection, doc_id, before):
+        self.assert_owner()
         key = (collection, str(doc_id))
         if key in self.seen:
             return

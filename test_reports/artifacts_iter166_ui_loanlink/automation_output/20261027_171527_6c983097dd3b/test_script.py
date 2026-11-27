@@ -7,7 +7,7 @@ async def run_test(page, output_dir, page_url):
         await page.get_by_role('button', name='Sign In', exact=True).click(force=True)
         await page.wait_for_timeout(4500)
 
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports/old')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports/old')
         await page.wait_for_timeout(4500)
         if await page.get_by_text('People', exact=True).count() > 0:
             await page.get_by_text('People', exact=True).first.click(force=True)

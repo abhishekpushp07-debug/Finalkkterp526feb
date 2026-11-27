@@ -8106,5 +8106,38 @@
  "POST /api/cron/haazri-evening": {
   "kind": "public",
   "endpoint": "routers.cron_jobs.haazri_evening"
+ },
+ "GET /api/bills/invoice-group/open-challans": {
+  "kind": "business",
+  "permission": "operations.challan.convert",
+  "legacy_permissions": [
+   "challan_convert"
+  ],
+  "module": "operations",
+  "feature": "challan",
+  "action": "convert",
+  "endpoint": "routers.supplier_invoices.open_challans"
+ },
+ "POST /api/bills/invoice-group/create": {
+  "kind": "business",
+  "permission": "operations.challan.convert",
+  "legacy_permissions": [
+   "challan_convert"
+  ],
+  "module": "operations",
+  "feature": "challan",
+  "action": "convert",
+  "endpoint": "routers.supplier_invoices.create_invoice_group"
+ },
+ "GET /api/bills/invoice-group/{group_id}": {
+  "kind": "business",
+  "permission": "finance.bill.view",
+  "legacy_permissions": [
+   "bill_view"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "view",
+  "endpoint": "routers.supplier_invoices.invoice_group"
  }
 }

@@ -13,7 +13,7 @@ import os
 import uuid
 from datetime import datetime
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://labour-bill-preview--4qlzpful.preview.emergentagent.com')
 
 # Test credentials
 COMPANY_CODE = "0001"

@@ -230,7 +230,7 @@
   "step": "stock item ledger",
   "verdict": "opened",
   "selector": "[data-testid^=\"view-ledger-\"]",
-  "landed": "/inventory/ledger/327fb74a-9d6c-4774-a5ab-04180b260b3e?site_id=043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+  "landed": "/inventory/ledger/327fb74a-9d6c-4774-a5ab-04180b260b3e?site_id=labour-bill-preview--4qlzpful",
   "dialog": 0,
   "text": 744,
   "heading": "Stock Ledger",

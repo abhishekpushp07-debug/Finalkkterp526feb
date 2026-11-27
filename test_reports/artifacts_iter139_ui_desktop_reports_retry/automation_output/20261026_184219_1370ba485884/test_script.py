@@ -8,7 +8,7 @@ async def run_test(page, output_dir, page_url):
         await page.wait_for_url('**/dashboard**', timeout=20000)
         print('PASS: Owner login for reports retry')
 
-        await page.goto('https://construction-erp-43--7rkx8lyi.preview.emergentagent.com/reports')
+        await page.goto('https://labour-bill-preview--4qlzpful.preview.emergentagent.com/reports')
         await page.wait_for_timeout(1800)
         selector_found = 'none'
         for sel in ['[data-testid="reports-hub"]', '[data-testid="reports-title"]', '[data-testid="reports-center-home"]', '[data-testid="unknown-route-page"]']:

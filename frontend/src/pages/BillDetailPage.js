@@ -18,6 +18,7 @@ import { BillLiabilityPanel } from '../components/BillLiabilityPanel';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { SourceChallanDialog } from '../components/entry/SourceChallanDialog';
 import { RegisterRefsCard } from '../components/labour/RegisterRefsCard';
+import { InvoiceGroupCard } from '../components/bills/InvoiceGroupCard';
 import { PartyBankCard } from '../components/parties/PartyBankAccounts';
 import { ChargeGstNote } from '../components/entry/PricingParts';
 
@@ -119,6 +120,7 @@ const BillDetailPage = () => {
         </div>
       )}
       {bill.register_refs?.length > 0 && <RegisterRefsCard refs={bill.register_refs} />}
+      {bill.invoice_group_id && <InvoiceGroupCard groupId={bill.invoice_group_id} billId={bill.id} />}
       {bill.adjustment_of_bill_id && <button className="text-sm font-medium text-teal-700 underline" data-testid="bill-adjustment-source-link" onClick={() => navigate(`/bills/${bill.adjustment_of_bill_id}`)}>Original invoice · {bill.adjustment_of_bill_id}</button>}
       {bill.adjustment_ids?.length > 0 && <div className="space-y-2 border-y border-slate-200 py-4" data-testid="bill-adjustment-links"><h2 className="text-base font-semibold">Linked adjustments</h2>{bill.adjustment_ids.map((linkedId, index) => <button key={linkedId} data-testid={`bill-adjustment-link-${index}`} className="block text-sm text-teal-700 underline" onClick={() => navigate(`/bills/${linkedId}`)}>Adjustment {index + 1}</button>)}</div>}
 

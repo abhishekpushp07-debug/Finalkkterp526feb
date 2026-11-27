@@ -424,6 +424,8 @@ from routers.rule_v26_sheet import router as rule_v26_router
 app.include_router(rule_v26_router)
 from routers.labour_register import router as labour_register_router
 app.include_router(labour_register_router)
+from routers.supplier_invoices import router as supplier_invoices_router
+app.include_router(supplier_invoices_router)
 from routers.documents import router as documents_router
 app.include_router(documents_router)
 from routers.drive import router as drive_router
@@ -835,6 +837,11 @@ async def command_and_settlement_indexes():
     await switch_indexes()
     from haazri_summary import ensure_indexes as haazri_indexes
     await haazri_indexes()
+    from bank_read_cache import ensure_indexes as bank_fence_indexes
+    await bank_fence_indexes()
+    # A11: free companies whose save died with a server (lease lapsed); then keep checking in the background.
+    from business_commands.recovery import sweep_forever
+    asyncio.get_running_loop().create_task(sweep_forever(raw_db))
     # Old wallet spends to a party join that party's ledger once (backup first, owner report after); runs in the background.
     from wallet_payments import link_all_companies
     asyncio.get_running_loop().create_task(link_all_companies())

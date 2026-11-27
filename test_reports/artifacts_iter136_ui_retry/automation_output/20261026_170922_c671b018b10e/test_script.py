@@ -3,7 +3,7 @@ async def run_test(page, output_dir, page_url):
     OWNER_PHONE = "1"
     EMP_CODE = "XX0000"
     EMP_PHONE = "9000000126"
-    BASE_URL = "https://construction-erp-43--7rkx8lyi.preview.emergentagent.com"
+    BASE_URL = "https://labour-bill-preview--4qlzpful.preview.emergentagent.com"
 
     async def login(code, phone):
         await page.wait_for_selector('[data-testid="login-form"]', timeout=15000)

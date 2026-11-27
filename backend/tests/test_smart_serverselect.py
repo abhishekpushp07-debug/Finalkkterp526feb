@@ -6,7 +6,7 @@ import pytest
 import requests
 import os
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://construction-erp-43--7rkx8lyi.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://labour-bill-preview--4qlzpful.preview.emergentagent.com')
 
 class TestSmartPartySearch:
     """Tests for /api/masters/smart/parties endpoint"""

@@ -1,15 +1,15 @@
 """
 Authentication and Authorization utilities
 """
-from passlib.context import CryptContext
 from datetime import datetime, timedelta, timezone
+import bcrypt
 import jwt
 import os
 from typing import Optional
 from models import User, Designation
 
-# Password hashing
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# bcrypt directly (passlib is unmaintained: crypt deprecation + bcrypt 4 version warning); same $2b$ hashes, cost 12
+BCRYPT_ROUNDS = 12
 
 # JWT settings
 SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
@@ -19,10 +19,15 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 24
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return bcrypt.hashpw(password.encode("utf-8")[:72], bcrypt.gensalt(BCRYPT_ROUNDS)).decode("ascii")
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    if not plain_password or not hashed_password:
+        return False
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8")[:72], hashed_password.encode("ascii"))
+    except ValueError:
+        return False
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
