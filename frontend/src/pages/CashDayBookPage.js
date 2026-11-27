@@ -65,7 +65,7 @@ export default function CashDayBookPage() {
             )}
             {data.segments.map((seg, i) => <CashBookSegment key={seg.site_id || 'company'} seg={seg} index={i} />)}
             {data.transfers.length > 0 && <CashBookTransfers transfers={data.transfers} />}
-            {data.wallets.length > 0 && <CashBookWallets wallets={data.wallets} />}
+            {data.wallets.length > 0 && <CashBookWallets wallets={data.wallets} siteFilter={data.scope.site_filter.length > 0} />}
           </div>
         )}
       </div>

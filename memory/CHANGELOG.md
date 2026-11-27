@@ -901,3 +901,11 @@
 - New CashWalletPicker on Salary slip Pay, Salary Payments form, /salary/old, Staff Advance (cash) and Loan Payment (cash). Default = Factory Cash wallet (unchanged); or any wallet the person may use (GET /api/daily-kharch/options).
 - Backend: factory_cash.pick_wallet; prepare_cash/cash_precheck take wallet_id; request field pay_from_wallet_id on SalaryPaymentRequest, SalaryEntry, AdvanceCreate, PayReq. Not enough cash on that date => 409 before any write. Wallet ledger narration names Staff advance / Salary / Loan kisht.
 - Tests: test_cash_wallet_choice_iter283.py (4 pass) + iter281 (3 pass); iteration_284 frontend 100% of reachable (slip Pay dialog not clicked: no slip with balance in WA2606). Not deployed.
+
+
+## 2026-11-27 — Cash Day Book (iterations 285–286, PREVIEW ONLY)
+- Page /reports/cash-day-book (sidebar Roznamcha > Cash Day Book). GET /api/reports/cash-day-book?date_from&date_to&site_ids (backend/cash_day_book.py).
+- Site-wise segments: Date, Wallet/Bank, Kya, Kisko/Kisse, Kis kaam ke liye, Aaya, Gaya, Ref. IN includes loan cash, P2 (wallet cash + bank), Govt receipt NET cheque amount; transfers listed apart (never in/out); wallet-wise opening/in/out/transfer/closing; owner also sees cash outside wallets (old cash payments, Other Income cash).
+- Universal ReportFilterPanel (site + date presets, All Time = up to today) + separate one-day PDF/Excel download + on-screen range export.
+- Access: new permission reports.cash_day_book.view (Role Access section "Expenses & Daily Kharch", NOT auto-given to old roles); non-boss sees only wallets ticked with balance, cheques/P2 only with those view rights. Site filter picks rows; wallet table stays whole-wallet (labelled).
+- Tests: test_cash_day_book_iter285.py (6) + test_cash_day_book_public_iter286.py (9) pass; iteration_286 UI pass after All Time fix.

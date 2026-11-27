@@ -4,7 +4,7 @@ import { formatCurrency } from '../../services/api';
 
 const Row = ({ r, i, testId }) => (
   <tr className="border-b border-slate-100 hover:bg-teal-50/40 transition-colors" data-testid={`${testId}-row-${i}`}>
-    <td className="py-2 px-3 whitespace-nowrap text-slate-600">{r.date}</td>
+    <td className="py-2 px-3 whitespace-nowrap text-slate-600 bg-white">{r.date}</td>
     <td className="py-2 px-3 min-w-[140px]"><p className="font-medium text-slate-800">{r.wallet}</p>{r.mode !== 'Cash' && <p className="text-[11px] text-indigo-600">{r.mode}</p>}</td>
     <td className="py-2 px-3 whitespace-nowrap">
       <span className={`inline-flex items-center gap-1 text-xs font-semibold ${r.direction === 'in' ? 'text-emerald-700' : 'text-rose-700'}`}>

@@ -23,7 +23,7 @@ export const exportCashBook = (format, data) => {
     r.direction === 'in' ? r.amount : '', r.direction === 'out' ? r.amount : '', r.ref || '']));
   data.transfers.forEach(t => detail.push([t.date, t.site, `${t.from_wallet} -> ${t.to_wallet}`, 'Transfer', 'Transfer', t.to_wallet, t.narration, '', '', t.entry_no || '']));
   return exportSummaryDetail(format, {
-    filename: `Cash_Day_Book_${data.period.from}_${data.period.to}`, title: 'Cash Day Book', period: periodText(data.period),
+    filename: data.period.from === '0001-01-01' ? `Cash_Day_Book_All_Time_to_${data.period.to}` : `Cash_Day_Book_${data.period.from}_${data.period.to}`, title: 'Cash Day Book', period: periodText(data.period),
     summary: {
       totals: [['Cash aaya', s.cash_in], ['Cash gaya', s.cash_out], ['Net cash', s.net_cash], ['Cheque / bank aaya', s.cheque_in],
         ['Transfers (wallet se wallet)', s.transfers], ['Opening (wallets)', s.opening ?? '—'], ['Closing (wallets)', s.closing ?? '—']],

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="9" time="2.495" timestamp="2026-11-27T16:24:38.580725+00:00" hostname="agent-env-c499e940-b811-4a96-a0e8-3237a59d3f4f"><testcase classname="tests.test_cash_day_book_public_iter286" name="test_tiles_math" time="0.567" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_transfers_and_wallets" time="0.000" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_cheque_rows" time="0.000" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_site_filter" time="0.182" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_one_day_and_all_time" time="0.323"><failure message="AssertionError: {'from': '0001-01-01', 'to': '0001-01-01'}&#10;assert '0001-01-01' != '0001-01-01'">owner = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMjUxYjZhYmItOTU1MC00MTAyLWJiZDUtOWNmNTA...TFkZTMtNDdkMy05ODk2LTE4ODNiZjQ0OWI3OCIsInB2IjoyMSwiZXhwIjoxNzk1ODgzMDc4fQ.zCgNR2v03NMdvCmBE9lU3lVxloPEx9JEGrOzo1QM0p4'}
+
+    def test_one_day_and_all_time(owner):
+        r = requests.get(URL, params={"date_from": "2026-11-27", "date_to": "2026-11-27"}, headers=owner, timeout=60)
+        assert r.status_code == 200 and r.json()["period"] == {"from": "2026-11-27", "to": "2026-11-27"}
+        a = requests.get(URL, params={"date_from": "0001-01-01"}, headers=owner, timeout=90)
+        assert a.status_code == 200, a.text[:300]
+        assert a.json()["period"]["from"] == "0001-01-01"
+        # All Time from the UI sends only date_from=0001-01-01: period must run to today, not stop at 0001-01-01
+&gt;       assert a.json()["period"]["to"] != "0001-01-01", a.json()["period"]
+E       AssertionError: {'from': '0001-01-01', 'to': '0001-01-01'}
+E       assert '0001-01-01' != '0001-01-01'
+
+tests/test_cash_day_book_public_iter286.py:83: AssertionError</failure></testcase><testcase classname="tests.test_cash_day_book_public_iter286" name="test_bad_dates[params0]" time="0.133" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_bad_dates[params1]" time="0.386" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_bad_dates[params2]" time="0.152" /><testcase classname="tests.test_cash_day_book_public_iter286" name="test_checker_denied_and_unauth" time="0.650" /></testsuite></testsuites>

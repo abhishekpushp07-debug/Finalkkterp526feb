@@ -51,7 +51,7 @@ def wallet_row(e, look):
         whom = (look["deals"].get(e.get("p2_deal_id")) or {}).get("counterparty_name") or whom
     return {"id": e["id"], "date": e["entry_date"], "entry_no": e.get("entry_no"), "wallet_id": e["wallet_id"], "wallet": e.get("wallet_name"),
             "mode": "Cash", "direction": "in" if e["entry_type"] == "CREDIT" else "out", "kind": kind, "whom": whom or "—",
-            "purpose": purpose or "—", "amount": money(e["amount"]), "ref": e.get("source_no") or e.get("bill_ref") or "",
+            "purpose": purpose or "—", "amount": money(e["amount"]), "ref": e.get("source_no") or e.get("bill_ref") or e.get("entry_no") or "",
             "site_id": e.get("source_site_id") or e.get("site_id"), "checked_status": e.get("checked_status"),
             "created_by_name": e.get("created_by_name"), "created_at": e.get("created_at", "")}
 
@@ -138,8 +138,9 @@ async def all_visible_wallets(user, start, end):
 
 async def cash_day_book(user, date_from=None, date_to=None, site_ids=None):
     cid = user["company_id"]
-    start = date_from or date_to or today_ist()
-    end, _ = period_bounds(start, date_to or start)
+    end = date_to or today_ist()   # "All Time" / open end = up to today
+    start = date_from or end
+    end, _ = period_bounds(start, end)
     wanted = {s for s in (site_ids or "").split(",") if s}
     query = scoped(user, site_ids)
     balances = await all_visible_wallets(user, start, end)
@@ -174,12 +175,13 @@ async def cash_day_book(user, date_from=None, date_to=None, site_ids=None):
     order = sorted(groups, key=lambda s: (s is None, (sites.get(s) or {}).get("status") == "inactive", (sites.get(s) or {}).get("name", "")))
     segments = [{"site_id": s, "site": (sites.get(s) or {}).get("name") or NO_SITE, "site_status": (sites.get(s) or {}).get("status", "active"),
                  **totals(groups[s]), "rows": groups[s]} for s in order]
-    moved = {w for r in rows for w in [r["wallet_id"]] if w} | {e["wallet_id"] for t in legs.values() for e in t}
+    kept = {t["transfer_id"] for t in transfers}
+    moved = {r["wallet_id"] for r in rows if r["wallet_id"]} | {e["wallet_id"] for tid in kept for e in legs[tid]}
     wallets = []
     for b in balances:
         if wanted and b["source_id"] not in moved:
             continue
-        mine = [e for t in legs.values() for e in t if e["wallet_id"] == b["source_id"]]
+        mine = [e for t in legs.values() for e in t if e["wallet_id"] == b["source_id"]]   # the wallet table is always the whole wallet
         t_in = money(sum(e["amount"] for e in mine if e["entry_type"] == "CREDIT"))
         t_out = money(sum(e["amount"] for e in mine if e["entry_type"] == "DEBIT"))
         opening = None if b["opening_balance"] is None else money(b["opening_balance"] + b["opening_introduced"])   # opening cash recorded inside the period counts as opening
@@ -187,8 +189,8 @@ async def cash_day_book(user, date_from=None, date_to=None, site_ids=None):
                         "cash_in": money(b["credits"] - t_in), "cash_out": money(b["debits"] - t_out), "transfer_in": t_in, "transfer_out": t_out,
                         "closing": b["current_balance"]})
     summary = {**totals(rows), "transfers": money(sum(t["amount"] for t in transfers)), "transfer_count": len(transfers), "sites": len(segments),
-               "opening": None if any(w["opening"] is None for w in wallets) else money(sum(w["opening"] for w in wallets)),
-               "closing": None if any(w["closing"] is None for w in wallets) else money(sum(w["closing"] for w in wallets))}
+               "opening": None if wanted or any(w["opening"] is None for w in wallets) else money(sum(w["opening"] for w in wallets)),
+               "closing": None if wanted or any(w["closing"] is None for w in wallets) else money(sum(w["closing"] for w in wallets))}
     return {"period": {"from": start, "to": end}, "summary": summary, "segments": segments, "transfers": transfers, "wallets": wallets,
             "scope": {"all_wallets": is_boss(user), "site_filter": sorted(wanted), "outside_wallets": is_boss(user),
                       "cheques": can_view(user, "finance.receipt"), "p2_bank": can_view(user, "finance.p2")}}

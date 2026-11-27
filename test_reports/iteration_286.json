@@ -1,0 +1,53 @@
+{
+  "summary": "Cash Day Book (WA2606) tested via public URL API (new pytest, 9 tests) + Playwright UI (desktop 1920 + mobile 390). C1-C6, C8, C9 pass. C7 All Time FAILS: the page shows 'Shuru se — 0001-01-01' with all tiles 0 and 'koi cash entry nahi' because the backend ends the period at date_from when date_to is missing. Existing in-process suite test_cash_day_book_iter285.py: 6/6 pass.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/reports/cash-day-book?date_from=0001-01-01 (no date_to)", "issue": "All Time returns period {from:0001-01-01,to:0001-01-01} and 0 entries. RCA: cash_day_book.py line 142 `end, _ = period_bounds(start, date_to or start)`. When date_to is missing, end is set to start. The All Time preset in ReportFilterPanel clears both dates, so fetchCashBook sends only date_from=0001-01-01. With date_to=2026-11-27 the same call returns the right data (180 entries). Fix: when date_to is missing and date_from is given (or is 0001-01-01), end the period today (e.g. `date_to or (today_ist() if date_from else start)`), or have the frontend send to=todayIST() when it is empty.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/reports/cash-day-book?site_ids=X", "issue": "With a site filter, the Opening/Closing tiles and the Wallet-wise table still show whole-wallet figures. Example for WK Site A: opening 50,000 and closing 52,032, but net is -6,118. So closing != opening + net. The 'moved' set also counts legs of all transfers, not only the filtered ones. Label these as whole-wallet or hide them when a site filter is on; otherwise the owner may misread them."},
+      {"endpoint": "GET /api/reports/cash-day-book", "issue": "Kharch rows taken straight from the wallet have an empty Ref when bill_ref/source_no is missing. entry_no could be used as the fallback."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CashDayBookPage All Time + header export", "issue": "After All Time the period reads 'Shuru se — 0001-01-01', all tiles are 0, and the header export file is named Cash_Day_Book_0001-01-01_0001-01-01.*. Root cause is the backend bug above. Also consider naming All Time files e.g. Cash_Day_Book_All_Time_to_<today>.", "selector": "[data-testid='cash-book-period']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Cash Day Book mobile 390px", "issues": [
+        "The global mobile.css forces .grid-cols-2 to 1 column, so the 7 tiles stack one per row. That is a long scroll before any data shows. Consider a 2-column override for cash-book-tiles.",
+        "Sticky first column (mobile.css: background: inherit) is see-through. While scrolling sideways, the text of later columns shows behind the Date cell (seen as '6557016957429' over the date on a two-line row). Give the sticky td a solid bg-white."
+      ]}
+    ]
+  },
+  "passed_checks": [
+    "C1: sidebar Roznamcha > Cash Day Book goes to /reports/cash-day-book and opens on today (2026-11-27). This Month + Apply gives 2026-11-01 to 2026-11-27. Tiles: in 23,241, out 21,209, net 2,032 (= in - out), cheque 980, transfers 25,000 (2), opening 50,000, closing 52,032 (= opening + net).",
+    "C2: 2 segments, OFFICE (77) and WK Site A (103). Segment Aaya adds up to the tile. Toggle collapses and expands. All columns and kinds show (Kharch, Payment, PC, Loan cash mila, Loan kisht, Staff advance, Salary, Govt receipt (cheque)).",
+    "C3: transfers WK Factory Cash->WK Staff Wallet 20,000 and ->WK Site Wallet 5,000 on 2026-11-02 are listed apart, not in segment rows. Wallet roll (opening+in-out+t_in-t_out=closing) holds for all 3 wallets.",
+    "C4: the Govt receipt row shows mode Cheque, WK Bank, 980 net, and the cheque tile = 980.",
+    "C5: site filter WK Site A shows only that segment and only the 5,000 transfer.",
+    "C6: one-day Excel/PDF download Cash_Day_Book_2026-11-27_2026-11-27.xlsx/.pdf. Header Excel gives Cash_Day_Book_2026-11-01_2026-11-27.xlsx. No error toasts.",
+    "C8: checker has no sidebar link. The route shows 'Access not assigned · reports · cash_day_book · view' and the API returns 403. Unauthenticated call returns 401/403. sections.py lists reports.cash_day_book under 'Expenses & Daily Kharch', and route_policies has no legacy permissions. The Access Control UI step was NOT checked (the employee panel did not open); no permission was changed.",
+    "C9: on mobile there is no horizontal page overflow (doc width 390). Tables scroll sideways (table display:block, scrollWidth 1448 vs 356)."
+  ],
+  "test_report_links": ["/app/backend/tests/test_cash_day_book_public_iter286.py", "/app/backend/tests/test_cash_day_book_iter285.py", "/app/test_reports/pytest/iter286_cash_day_book.xml"],
+  "action_items": [
+    "Fix All Time: backend/cash_day_book.py line 142 must end the period today when date_to is missing (or the frontend sends to=todayIST()). Then re-run test_cash_day_book_public_iter286.py::test_one_day_and_all_time.",
+    "Under a site filter, label or scope the Opening/Closing tiles and the wallet table, since they do not match the site's net.",
+    "Mobile: give the sticky first-column td a solid background in the cash book tables; optionally use 2-column tiles.",
+    "Optional: use entry_no as the fallback Ref for wallet Kharch rows; give the All Time export a clear file name."
+  ],
+  "critical_code_review_comments": [
+    "cash_day_book.py: `end, _ = period_bounds(start, date_to or start)` causes the All Time bug.",
+    "cash_day_book.py: `moved` includes wallets from unfiltered transfer legs, so under a site filter the wallet table can list wallets that only moved money for other sites.",
+    "Bad dates (abc, 2026-13-45, from>to) correctly return 4xx through validate_period."
+  ],
+  "updated_files": ["/app/backend/tests/test_cash_day_book_public_iter286.py"],
+  "success_rate": {"backend": "89% (8/9 public tests; All Time fails) + 6/6 in-process", "frontend": "~88% (C7 fails; C8 Access Control UI step not checked)"},
+  "seed_data_creation": "None. No business data created or changed; no permissions changed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: POST /api/auth/login {company_code WA2606, phone 9111102606|9111102607, pin 4643}, then localStorage 'token'. Filter: click report-filter-date-toggle, choose a preset button by role name, then report-filter-apply. Site multi-select: report-filter-site, click the option text, then 'Done'. On mobile the tables themselves scroll (mobile.css table display:block). In Access Control, clicking text 'WK Checker' hits the alert banner first; use the employee list item instead.",
+  "rca of the issue": "The All Time preset sets from='' and to=''. cashBookApi.fetchCashBook sends date_from=0001-01-01 and no date_to. The backend then sets end = date_to or start = 0001-01-01, so the range is one day in year 1 and has no entries. Reproduce: GET /api/reports/cash-day-book?date_from=0001-01-01 gives period.to=0001-01-01 and entries=0."
+}

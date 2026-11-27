@@ -8,7 +8,7 @@ const TILES = [
 ];
 
 export const CashBookTiles = ({ summary }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" data-testid="cash-book-tiles">
+  <div className="gap-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }} data-testid="cash-book-tiles">
     {TILES.map(([key, label, color], i) => (
       <div key={key} className="rounded-xl border bg-white px-3 py-2.5 shadow-sm animate-slide-in" style={{ borderColor: `${color}33`, animationDelay: `${i * 40}ms` }}
         data-testid={`cash-book-tile-${key}`}>

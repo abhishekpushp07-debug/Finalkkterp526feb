@@ -4,9 +4,9 @@ import { formatCurrency } from '../../services/api';
 
 const money = v => (v == null ? '—' : formatCurrency(v));
 
-export const CashBookWallets = ({ wallets }) => (
+export const CashBookWallets = ({ wallets, siteFilter }) => (
   <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden" data-testid="cash-book-wallets">
-    <h3 className="px-4 py-3 font-bold text-slate-900 border-b border-slate-100">Wallet-wise hisaab</h3>
+    <h3 className="px-4 py-3 font-bold text-slate-900 border-b border-slate-100">Wallet-wise hisaab{siteFilter && <span className="ml-2 text-xs font-normal text-amber-700" data-testid="cash-book-wallets-note">(poore wallet ka balance; site filter sirf upar ki entries par)</span>}</h3>
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead><tr className="bg-slate-50/70 border-b border-slate-200">
@@ -17,7 +17,7 @@ export const CashBookWallets = ({ wallets }) => (
         <tbody>
           {wallets.map((w, i) => (
             <tr key={w.wallet_id} className="border-b border-slate-100" data-testid={`cash-book-wallet-${i}`}>
-              <td className="py-2 px-3"><p className="font-medium text-slate-800">{w.wallet}</p><p className="text-[11px] text-slate-400">{w.wallet_type}</p></td>
+              <td className="py-2 px-3 bg-white"><p className="font-medium text-slate-800">{w.wallet}</p><p className="text-[11px] text-slate-400">{w.wallet_type}</p></td>
               {['opening', 'cash_in', 'cash_out', 'transfer_in', 'transfer_out', 'closing'].map(k => (
                 <td key={k} className={`py-2 px-3 text-right tabular-nums whitespace-nowrap ${k === 'closing' ? 'font-bold text-slate-900' : 'text-slate-700'}`}
                   data-testid={`cash-book-wallet-${i}-${k}`}>{money(w[k])}</td>
@@ -38,7 +38,7 @@ export const CashBookTransfers = ({ transfers }) => (
         <tbody>
           {transfers.map((t, i) => (
             <tr key={t.transfer_id} className="border-b border-amber-100/70" data-testid={`cash-book-transfer-${i}`}>
-              <td className="py-2 px-3 whitespace-nowrap text-slate-600">{t.date}</td>
+              <td className="py-2 px-3 whitespace-nowrap text-slate-600 bg-amber-50">{t.date}</td>
               <td className="py-2 px-3 min-w-[220px]"><span className="inline-flex items-center gap-1.5 font-medium text-slate-800">{t.from_wallet}<ArrowRight size={13} className="text-amber-700" />{t.to_wallet}</span></td>
               <td className="py-2 px-3 text-slate-600">{t.site}</td>
               <td className="py-2 px-3 text-slate-500 min-w-[160px]">{t.narration}</td>
