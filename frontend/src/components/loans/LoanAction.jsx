@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import { loanAPI, bankAPI } from '../../services/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
@@ -28,13 +30,15 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
     const viaCash = kind === 'drawdown' && form.bank_account_id === CASH;
     const bank = { bank_account_id: viaCash ? null : (form.bank_account_id || null) };
     try {
-      if (kind === 'payment') await loanAPI.addPayment(loan.id, { date: form.date, ...bank, amount_total: Math.round((Number(form.principal) + Number(form.interest)) * 100) / 100, allocation_principal: Number(form.principal), allocation_interest: Number(form.interest), linked_schedule_id: form.linked_schedule_id || null, remarks: form.reason });
-      if (kind === 'drawdown') await loanAPI.addDisbursement(loan.id, { date: form.date, ...bank, is_cash: viaCash, amount: Number(form.amount), remarks: form.reason });
-      if (kind === 'refund') await loanAPI.refund(loan.id, { ...dated, ...bank, amount: Number(form.amount), linked_schedule_id: form.linked_schedule_id || null });
+      let res;
+      if (kind === 'payment') res = await loanAPI.addPayment(loan.id, { date: form.date, ...bank, amount_total: Math.round((Number(form.principal) + Number(form.interest)) * 100) / 100, allocation_principal: Number(form.principal), allocation_interest: Number(form.interest), linked_schedule_id: form.linked_schedule_id || null, remarks: form.reason });
+      if (kind === 'drawdown') res = await loanAPI.addDisbursement(loan.id, { date: form.date, ...bank, is_cash: viaCash, amount: Number(form.amount), remarks: form.reason });
+      if (kind === 'refund') res = await loanAPI.refund(loan.id, { ...dated, ...bank, amount: Number(form.amount), linked_schedule_id: form.linked_schedule_id || null });
       if (kind === 'rate') await loanAPI.changeRate(loan.id, { ...dated, interest_rate: Number(form.interest_rate) });
       if (kind === 'reverse') await loanAPI.reverse(loan.id, action.source.id, dated);
       if (kind === 'close') await loanAPI.close(loan.id, dated);
       if (kind === 'override') await loanAPI.overrideInterest(loan.id, form.linked_schedule_id, { effective_date: form.date, reason: form.reason, interest_due_override: Number(form.amount) });
+      if (res?.data?.message) toast.success(res.data.message);
       await onSaved(form.date); onClose();
     } catch (e) { setError(loanError(e)); } finally { setSaving(false); }
   };
@@ -58,7 +62,7 @@ export const LoanAction = ({ action, loan, position, onClose, onSaved }) => {
         </select></label>}
         {kind === 'reverse' && <p className="text-sm break-words" data-testid="loan-reversal-source">{action.source.date} · {loanMoney(action.source.amount_total)} · {action.source.id}</p>}
         {input('reason', cash && kind !== 'refund' ? 'Reference / remarks' : 'Reason', 'text', { required: !['payment', 'drawdown'].includes(kind), minLength: ['payment', 'drawdown'].includes(kind) ? 0 : 3, maxLength: 1000 })}
-        {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="loan-action-error">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700 break-words" data-testid="loan-action-error">{error}{error.includes('Factory Cash Wallet') && <> <Link to="/roznamcha/wallets" className="underline font-semibold" data-testid="loan-action-wallet-setup">Wallet Setup kholiye</Link></>}</p>}
         <div className="flex gap-2 justify-end"><Button type="button" variant="outline" disabled={saving} onClick={onClose} data-testid="loan-action-cancel">Cancel</Button><Button disabled={saving} type="submit" data-testid="loan-action-save" data-access-permission={loanActionPermission(kind)}>{saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Check className="w-4 h-4 mr-2" />}Save</Button></div>
       </form>
     </DialogContent>

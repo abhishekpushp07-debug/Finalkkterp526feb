@@ -1,0 +1,39 @@
+{
+  "summary": "Iter282: Verified all T1-T8 through the UI on the preview URL, plus API checks. T1: on /payments/new the is-cash-switch is gone. The payment-cash-elsewhere note shows, its Wallet button opens /roznamcha/wallets and its Daily Kharch button opens /expenses/new, and payment-bank is shown. Picking a site and party and saving with no bank shows the toast 'Company ka bank account chuniye' and nothing is saved. T2: the API refuses is_cash for supplier_payment and staff_advance (409, 'Wallet'). A PUT that turns a bank payment into cash returns 409 and the payment is unchanged (same updated_at). T3: the edit page of old cash payment PAY00038 shows 'Cash Payment (purani entry)' with the switch (not saved). T4: the inline lender form's Cancel closes it, an empty name shows the toast 'Lender ka naam likhiye', and saving 'TEST282 Ramesh Kumar' (phone 9000028282) shows a success toast, the 'selected' banner and an enabled Next. The lender appears on the Parties Lender tab. T5: LOAN00005 was made on the drawdowns basis (50000, 12%). The drawdown select has 'Cash — Factory wallet me jama'. A cash drawdown of 5000 raised principal outstanding to 5000, and the history row shows 'Cash · Factory wallet'. The WK Factory Cash ledger (page 2) shows RZ00143 +5000 'Loan cash mila: LOAN00005/2026-27 · TEST282 Ramesh Kumar'. T6: a 3000 bank drawdown took outstanding to 8000, then a 1000 cash principal kisht took it to 7000. T7: the /ledgers Lender ledger shows 'Loan principal received (cash, Factory wallet)' 5000, 'Loan principal received' 3000, 'Repayment: principal 1000.00' and an interest accrual of 2.30. Principal outstanding is 7000, closing is 7002.30 Dr, and the proof line says matched. T8: in ST7301 (no Factory wallet) the loan 'TEST282 no-wallet cash loan' was made for TEST281 Ramesh Kumar. A cash drawdown shows loan-action-error 'Cash loan ke liye pehle Wallet Setup me Factory Cash Wallet chuniye', and 0 disbursements and 0 wallet entries were saved.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/loans-v2/{id}/disbursements (loan_commands.draw_loan)", "issue": "The write is not atomic. The disbursement is inserted first, then commit_cash upserts the wallet entry and refreshes the balance. If the second step fails, a cash drawdown is saved with no wallet credit. reverse_drawdown has the same order."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Loan drawdown/payment success", "issue": "After a successful save the dialog just closes with no success toast. The backend message 'Cash loan WK Factory Cash me jama' is never shown to the user.", "affected_selectors": ["loan-action-save"]}
+    ],
+    "design_issues": [
+      {"screen": "Roznamcha wallet ledger", "issues": ["The ledger is sorted oldest first with 50 rows per page, so the newest entries (like a new loan cash credit) are on the last page. The pager buttons have no data-testid.", "Narration of a cash loan kisht is 'Cash payment PAY00060/2026-27' and does not mention the loan or lender."]},
+      {"screen": "Loan Source history > Drawdowns", "issues": ["A bank drawdown shows only 'Bank' and not the bank name."]},
+      {"screen": "Loan action error (no Factory wallet)", "issues": ["The message is correct but has no link to Wallet Setup. This matters on live: JO2026 has no Factory wallet, so every cash loan there will hit this error."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_cash_rules_api_iter282.py", "/app/backend/tests/test_cash_rules_lender_iter281.py", "/app/test_reports/pytest/iter282_api.xml"],
+  "action_items": [
+    "Optional: show the backend success message as a toast after a loan drawdown/payment.",
+    "Optional: add a 'Wallet Setup' link to the no-Factory-wallet drawdown error, and make sure live JO2026 picks a Factory Cash wallet before using cash loans.",
+    "Optional: make draw_loan/reverse_drawdown atomic (transaction, or write the wallet leg first and roll back).",
+    "Note for the owner: a loan kisht paid in cash (empty bank) is debited from the Factory wallet (RZ00144 -1000). This is the existing behaviour and was left unchanged as agreed."
+  ],
+  "critical_code_review_comments": [
+    "loan_commands.draw_loan: insert_one(disbursement) runs before commit_cash(leg). This is not atomic.",
+    "LoanAction.jsx: errors are shown, but there is no success feedback.",
+    "PaymentFormPage: wasCash only lets old cash entries keep the switch. The backend guard on PUT matches this."
+  ],
+  "updated_files": ["/app/backend/tests/test_cash_rules_api_iter282.py"],
+  "success_rate": {"backend": "100% (8/8: 5 new public-URL tests + 3 iter281 in-process tests)", "frontend": "100% (T1-T8 all pass)"},
+  "seed_data_creation": "Created through the normal app: WA2606 lender party 'TEST282 Ramesh Kumar' (26c0f33d-4df3-426a-910f-025237b2a67a); loan LOAN00005/2026-27 (250335eb-6a23-4ced-800d-3adc56ab4dbb) with a cash drawdown of 5000 (wallet entry RZ00143), a bank drawdown of 3000, and a cash principal payment of 1000 (PAY00060, wallet entry RZ00144). The WK Factory Cash balance went from 25500 to 29500. ST7301 loan 'TEST282 no-wallet cash loan' (5486805c-...) has no events. Running the iter281 test file again also added more TEST281 lenders and loans in WA2606. Nothing was deleted, as asked in the briefing.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The ledger and pager are paginated, and the newest rows are on the last page. WA2606 TEST282 loan id 250335eb-6a23-4ced-800d-3adc56ab4dbb. Login is company code + phone + PIN 4643 (fill data-testid=login-pin). The payment party selector is data-testid=payment-party (click it), with options payment-party-option-<id>.",
+  "test_credentials": "WA2606 9111102606 / ST7301 9111107301, PIN from /app/memory/test_credentials.md"
+}

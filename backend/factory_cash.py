@@ -106,6 +106,8 @@ async def prepare_cash(user, row, kind="payments"):
     elif amount > 0:
         wallet = await outflow_wallet(user, amount, when)
         entry_type, sub_type, narration = "DEBIT", "CASH_PAYMENT", f"{label} {row.get(no_key)}"
+        if row.get("source_module") == "loan":
+            narration = f"Loan kisht {row.get('reference_no')} · {row.get(no_key)}"
     else:
         return None
     now = stamp()

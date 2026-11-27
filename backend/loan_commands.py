@@ -84,6 +84,16 @@ async def pay_loan(loan, req, user):
     return await post_payment(loan, user, pay)
 
 
+async def cash_or_undo(user, leg, row):
+    """A drawdown is never left without its wallet leg: if posting the leg fails, the just-saved drawdown is taken back."""
+    from factory_cash import commit_cash
+    try:
+        await commit_cash(user, leg)
+    except Exception:
+        await db.loan_disbursements_v2.delete_one({"company_id": user["company_id"], "id": row["id"]})
+        raise
+
+
 async def draw_loan(loan, req, user):
     sources = await writable(loan, req.date, req.bank_account_id)
     if req.is_cash and req.bank_account_id:
@@ -93,10 +103,10 @@ async def draw_loan(loan, req, user):
     row = event(loan, user, req.date, **req.model_dump(exclude={"date"}), event_type="drawdown")
     sources["draws"].append(row)
     validate_timeline(loan, sources)
-    from factory_cash import loan_cash_leg, commit_cash
+    from factory_cash import loan_cash_leg
     leg = await loan_cash_leg(user, loan, row) if req.is_cash else None
     await db.loan_disbursements_v2.insert_one(dict(row))
-    await commit_cash(user, leg)
+    await cash_or_undo(user, leg, row)
     await touch(loan, user, "drawdown", row)
     return {"message": f"Cash loan {leg['wallet_name']} me jama" if leg else "Disbursement recorded", "disbursement": row}
 
@@ -172,10 +182,10 @@ async def reverse_drawdown(loan, req, user):
         remarks=req.reason, site_id=loan.get("site_id"))
     sources["draws"].append(row)
     validate_timeline(loan, sources)
-    from factory_cash import loan_cash_leg, commit_cash
+    from factory_cash import loan_cash_leg
     leg = await loan_cash_leg(user, loan, row, original.get("cash_wallet_id"), original.get("cash_wallet_entry_id")) if original.get("is_cash") else None
     await db.loan_disbursements_v2.insert_one(dict(row))
-    await commit_cash(user, leg)
+    await cash_or_undo(user, leg, row)
     await touch(loan, user, "drawdown_reversal", row)
     where = f"cash {leg['wallet_name']} se wapas" if leg else "in original bank"
     return {"message": f"Drawdown reversed {where}; principal and history retained", "disbursement": row}

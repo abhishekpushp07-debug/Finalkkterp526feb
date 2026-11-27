@@ -309,3 +309,10 @@ Changes vs the discussion note above (owner's later answers):
 - Checking pending list: up to 500 per type (oldest first) with real total + note when more are waiting (was silent cut at 100).
 - Tests: iteration_280 frontend 100% (S1–S6); backend regression 22 files pass. Do NOT run test_check_rules_api_iter278.py (mutates WA2606).
 - Still open: A50 staging restore, other Audit Book items, old-list leftovers (Budget backdate, BG/FD current status, Aggregate date range, CA Master Book controls, "Dildol" site), morning/haazri cron real-send proof, 10 lakh users load proof.
+
+
+## 2026-11-27 — Cash rules + common-person lender (iteration 282, PREVIEW ONLY)
+- Owner rule: Payment page cannot make a cash payment (new or bank->cash edit; old cash entries may stay cash). Cash goes out via Wallet (Individual, party ledger) or Daily Kharch. Salary / staff advance / loan kisht cash unchanged (owner asked to discuss only).
+- Loans: "Naya lender jodo" inside Create Loan (also Parties page). Drawdown can be "Cash — Factory wallet me jama" (roznamcha CREDIT LOAN_CASH_RECEIPT, reversal DEBIT); bank drawdown unchanged. Lender ledger marks cash drawdowns; cash-flow report shows Loan drawdowns bank/cash split.
+- No Factory Cash wallet => clear error + Wallet Setup link. Live JO2026 has NO Factory Cash wallet yet (deployer RCA); prod DB has no JEELIVE company.
+- Tests: test_cash_rules_lender_iter281.py (3 pass), iteration_282 frontend+backend 100%. Not deployed to live.
