@@ -1,0 +1,36 @@
+{
+  "summary": "Frontend-only test of Home Royal Showcase (Task 2) on preview static build. ST7301 owner: 'Signature · 4' section (royal-showcase) renders above 'Overview · 6'; hero royal-card-universal (purple, folder clip-path with top-right '— Universal' tab + bottom-left tab with 3 dots, 68px title 'Universal Report.') and royal-row with company-insights-btn (label exactly 'Company Insights', value 'Step One Test Co', cta 'Open insights'), royal-card-dues, royal-card-cash. All 4 webp images load 200 (44+23.7+22.6+26.8 KB = ~117 KB), object-fit cover, no distortion. Click, Enter and Space on all 4 cards navigate correctly (/universal-report, /dashboard?insights=1, /dues-advance-book, /reports/cash-day-book); Insights shell shows Financials/Status/Ad-Hoc and insights-close-btn returns to /dashboard. Tab order reaches the 4 cards in visual order. Hover: lift -5px, coloured drop-shadow glow, image scale 1.02->1.08, dots animate (royalDot), royal-row y unchanged (no layout jump). Exactly one company-insights-btn on page, not inside kpi-cards. KPI numbering 01-04/06, 05/06, 06/06; all six KPI cards navigate (/challans, /bills, /payments, /other-expenses, /receipts, /company-report). Analytics, Quick actions, Recent activity sections present. Light mode: section gets royal-light, cards stay dark jewel cards with softer shadow (rgba(15,23,42,.26)), heading readable; toggle restores dark. Responsive 1920/1280/1024/768/390/360: document scrollWidth == viewport everywhere; hero side-by-side >=768, stacked image-top at 390/360; row 3 cols at 1920/1280, 2+1 at 1024/768, 1 per row at 390; no title overflow; mobile hero title 40px; tab labels inside card. Rights: JO2026 accountant/auditor/cashier (non-owners who can open /dashboard) see 'Signature · 1' with only Company Insights (no Universal, no Dues/Cash - consistent with their sidebar lacking those pages); Insights opens for them. ST7301 checker and supervisor cannot open /dashboard at all (redirect to /receipts and /challans) so they were not usable for this check. Console: only PostHog bot warnings, no errors/warnings from new components. Reduced motion: lift, img zoom on hover, dot pulse and sp-rise disabled. No data was created/edited/deleted (only read-only logins).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RoyalStyles reduced-motion block", "issue": "Under prefers-reduced-motion, keyboard focus still zooms the image to scale(1.08) (rule '.royal-card:focus-within .royal-frame img' is not reset; only :hover is). Instant jump since transition is off.", "selector": ".royal-card:focus-within .royal-frame img", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home showcase row at ~1280px (cards 300px wide)", "issues": ["Top-right tab is min(170, w*0.42)=126px; label '— CASH BOOK' (~100px + 24px right) starts only ~1.6px after the tab's flat top, so it sits right on the S-ramp shoulder and looks cramped ('— DUES BOOK' ~3.6px). Suggest sizing tabW from the measured label width (+ ~40px) or a min of ~140px."]},
+      {"screen": "Home showcase focus", "issues": ["No dedicated focus ring (outline:none); focus uses the same lift+glow as hover via :focus-within. Works, but a keyboard user cannot tell focus from hover, and after mouse use a focused card keeps glowing while another is hovered (two glowing cards). Consider :has(:focus-visible) / :focus-visible for the glow plus a thin ring."]},
+      {"screen": "Home showcase hero image", "issues": ["Hero silk-universal.webp is above the fold but loading='lazy'; on first paint the hero frame is briefly an empty black box. Consider loading='eager' + fetchpriority='high' for the hero only."]},
+      {"screen": "Home showcase, non-owner with only 1 card (JO2026 accountant/auditor/cashier)", "issues": ["Row shows a single 1/3-width card with 2/3 empty space; acceptable but looks sparse. Optional: let a lone card span wider."]},
+      {"screen": "Home showcase row 1024/768", "issues": ["2+1 wrap leaves an empty slot next to Cash Day Book (allowed by brief). Titles/eyebrows across the row are bottom-aligned so eyebrows sit at different heights (Insights has extra value line) - minor."]},
+      {"screen": "Hero at 768-1024", "issues": ["Eyebrow 'UNIVERSAL REPORT · OWNER AND SUPER ADMIN' wraps to 2 lines - minor."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/royal_rights_tokens.py"],
+  "action_items": [
+    "LOW: add '.royal-card:focus-within .royal-frame img { transform: scale(1.02) }' to the prefers-reduced-motion block",
+    "LOW: widen the top-right tab (based on label width) so '— CASH BOOK' / '— DUES BOOK' don't touch the ramp at 300px card width (~1280 viewport)",
+    "LOW (optional): visible focus ring via :focus-visible; eager-load hero image"
+  ],
+  "critical_code_review_comments": [
+    "RoyalShowcase gates Universal by (is_owner||is_super_admin) && canVisitPage, Dues/Cash by canVisitPage - verified behaviour matches.",
+    "RoyalCard uses role=button on <article> with tabIndex and activate() for Enter/Space - works; aria-label '<title>: <cta>' fine.",
+    "Showcase is not controlled by the Widgets settings (isWidgetVisible) unlike KPI cards - intended? (pre-existing widgets can hide other sections).",
+    "Pre-existing: 'Overview · 6' and 'NN / 06' numbering are fixed even when a user sees fewer KPI cards (cashier sees only Payments labelled 'NO. 03 / 06')."
+  ],
+  "updated_files": ["/app/tests/royal_rights_tokens.py (new helper, read-only logins)"],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "97% (all requested checks pass; only low-priority visual polish items)"},
+  "seed_data_creation": "None. Only read-only logins for ST7301 9111107302/9111107303 and JO2026 9000000202/208/207 (all already had PIN; no PIN created).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Owner token at /root/st7301_owner_token.txt -> localStorage 'token' after opening /login. ST7301 non-owners (checker 9111107303, supervisor 9111107302) cannot open /dashboard; use JO2026 accountant/auditor/cashier for non-owner Home checks. tests/royal_rights_tokens.py takes env CODE and PHONES (comma list) and writes /tmp/royal_tokens_<CODE>.json (delete after use)."
+}

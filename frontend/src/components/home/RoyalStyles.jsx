@@ -6,20 +6,21 @@ export const RoyalStyles = () => <style>{`
   .royal-slot { min-width: 0; height: 100%; }
   .royal-card { position: relative; height: 100%; filter: drop-shadow(0 26px 30px rgba(0,0,0,0.42)); transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .5s ease; }
   .royal-light .royal-card { filter: drop-shadow(0 24px 26px rgba(15,23,42,0.26)); }
-  .royal-card:hover, .royal-card:focus-within { transform: translateY(-5px); filter: drop-shadow(0 22px 30px rgba(var(--glow),0.5)) drop-shadow(0 0 26px rgba(var(--glow),0.32)); }
+  .royal-card:hover, .royal-card:has(.royal-body:focus-visible) { transform: translateY(-5px); filter: drop-shadow(0 22px 30px rgba(var(--glow),0.5)) drop-shadow(0 0 26px rgba(var(--glow),0.32)); }
   .royal-card:active { transform: translateY(-2px) scale(.992); transition-duration: .15s; }
   .royal-body { position: relative; height: 100%; min-width: 0; cursor: pointer; overflow: hidden; outline: none; box-sizing: border-box;
     display: flex; flex-direction: column; gap: 20px; padding: 48px 24px 46px; color: #F5F3FA; font-family: ${FONT_SANS}; }
   .royal-edge { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
   .royal-edge path { transition: stroke-width .4s ease; }
-  .royal-card:hover .royal-edge path, .royal-card:focus-within .royal-edge path { stroke-width: 3.4; }
+  .royal-card:hover .royal-edge path { stroke-width: 3.4; }
+  .royal-body:focus-visible { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85); }
   .royal-tab { position: absolute; top: 8px; right: 24px; z-index: 2; font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; }
   .royal-frame { position: relative; flex-shrink: 0; aspect-ratio: 5 / 4; border-radius: 18px; overflow: hidden; background: #000;
     border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 22px 34px -22px rgba(0,0,0,0.9); }
   .royal-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(180deg, rgba(255,255,255,0.10), transparent 32%, transparent 68%, rgba(0,0,0,0.38)); }
   .royal-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
-  .royal-card:hover .royal-frame img, .royal-card:focus-within .royal-frame img { transform: scale(1.08); }
+  .royal-card:hover .royal-frame img, .royal-card:has(.royal-body:focus-visible) .royal-frame img { transform: scale(1.08); }
   .royal-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; margin-top: auto; }
   .royal-eyebrow { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: rgba(255,255,255,0.56); }
   .royal-title { margin: 0; font-family: 'Inter', ${FONT_SANS}; font-weight: 400; font-size: clamp(30px, 2.7vw, 38px); line-height: 1.04; letter-spacing: -0.035em; overflow-wrap: anywhere; }
@@ -46,7 +47,7 @@ export const RoyalStyles = () => <style>{`
   .royal-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 22px; }
   @media (prefers-reduced-motion: reduce) {
     .royal-card, .royal-frame img, .royal-edge path { transition: none !important; }
-    .royal-card:hover, .royal-card:focus-within, .royal-card:active { transform: none; }
-    .royal-card:hover .royal-frame img { transform: scale(1.02); } .royal-card:hover .royal-dots i { animation: none; }
+    .royal-card:hover, .royal-card:has(.royal-body:focus-visible), .royal-card:active { transform: none; }
+    .royal-card:hover .royal-frame img, .royal-card:has(.royal-body:focus-visible) .royal-frame img { transform: scale(1.02); } .royal-card:hover .royal-dots i { animation: none; }
   }
 `}</style>;

@@ -26,14 +26,14 @@ const Edge = ({ id, box, path, edge }) => <svg className="royal-edge" width={box
 export const RoyalCard = ({ testId, theme, tab, eyebrow, title, value, sub, cta, image, alt, onClick, hero = false, delay = 0 }) => {
   const [ref, box] = useBox();
   const t = ROYAL[theme];
-  const path = box ? folderPath(box.w, box.h, hero ? 28 : 24) : null;
+  const path = box ? folderPath(box.w, box.h, hero ? 28 : 24, tab.length + 2) : null;
   return <div className="sp-rise royal-slot" style={{ animationDelay: `${delay}ms` }}>
     <div className={`royal-card${hero ? ' royal-hero' : ''}`} style={{ '--glow': t.glow }}>
       <article ref={ref} role="button" tabIndex={0} onClick={onClick} onKeyDown={e => activate(e, onClick)} data-testid={testId} aria-label={`${title}: ${cta}`}
         className="royal-body" style={{ background: t.body, clipPath: path ? `path('${path}')` : undefined, borderRadius: path ? 0 : 26 }}>
         {path && <Edge id={`${testId}-edge`} box={box} path={path} edge={t.edge} />}
         <span className="royal-tab" style={{ color: t.tab }} data-testid={`${testId}-tab`}>— {tab}</span>
-        <div className="royal-frame"><img src={image} alt={alt} loading="lazy" decoding="async" width={hero ? 1100 : 640} height={hero ? 738 : 640} /></div>
+        <div className="royal-frame"><img src={image} alt={alt} loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} decoding="async" width={hero ? 1100 : 640} height={hero ? 738 : 640} /></div>
         <div className="royal-copy">
           <p className="royal-eyebrow">{eyebrow}</p>
           <p className="royal-title" role="heading" aria-level={hero ? 2 : 3}><span data-testid={`${testId}-label`} style={metal(t.metal)}>{title}</span><span aria-hidden="true" style={{ color: t.dot }}>.</span></p>

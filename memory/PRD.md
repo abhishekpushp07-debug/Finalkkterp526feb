@@ -352,3 +352,8 @@ Changes vs the discussion note above (owner's later answers):
 - Challan has no TDS box: TDS is entered on the bill ("Individual TDS withheld"); bills made from challans get it via Edit bill.
 - Backlog: visible Reset next to Payments kind chips; register opening balance read limited to FY start when data grows; Payment-TDS Phase 2/3 only on owner direction.
 
+## 2026-11-28 (evening) — Individual TDS regression proof + Home royal showcase — DONE IN PREVIEW, NOT LIVE
+- Task 1: rename proven words-only (code shape identical in 36/38 files; 2 by design), same-data comparison of every touched screen/file across 5 companies = 0 number differences, 109 backend tests + p10 journey 51/51, browser regression iteration_303; 3 small UI fixes (Payment detail chip wrap at 390px, TDS line no-wrap, Tax summary 'Individual TDS withheld on bills').
+- Task 2: Home 'Signature' showcase above Overview — Universal Report hero (purple + silver, owner/super admin only), then Company Insights (green + gold, moved from Overview, same testids/click), Dues & Advance Book (blue + silver), Cash Day Book (black + copper). Folder-tab silhouette (SVG path clip), silk webp art (~117 KB, lazy except hero), hover glow, keyboard focus ring, reduced motion. Overview now 6 cards. Tested iteration_304 (97%, polish fixed).
+- Observations not changed (pre-existing): Checking loads only the oldest 500 entries; Payments list Type shows raw 'supplier'; party ledger says 'Party cash payment' for bank payments; Overview numbering fixed at /06 even when a user sees fewer cards.
+
