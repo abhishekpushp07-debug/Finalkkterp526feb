@@ -1,0 +1,32 @@
+{
+  "summary": "Pocket D (D1 Steady Home, D2 report dates on India's day, D3 Checking counts) tested on the preview URL as ST7301 Step1 Owner between 01:09 and 01:18 IST on 29 Nov 2026, which is inside the 00:00-05:30 window. D1: the holder is the same height as the card (wide 59 px, 1104 px wide; phone 93 px, 358 px wide), both on a first visit with sp-low-stock-h-* cleared and on repeat visits. royal-showcase does not move when the card arrives (wide stays at 662, phone at 988). The card still opens /insights/low-stock. When the low-stock call is aborted the holder goes away and the page keeps working with no page errors. D2: every preset ends on 2026-11-29. 'Today' gives 29 Nov to 29 Nov with 140 entries from after midnight. Typed dates give exactly the same body as the preset for 10 routes over the public URL. The Reports Center UI was checked for Checking Status (FY/Today/Month/typed), Audit Trail Today, Exception Report, Tax Summary (month) and Supplier Analysis. The Control Desk shows 2026-04-01 -> 2026-11-29. The date presets are correct even in a browser set to UTC. D3: the header shows 1210, which is the sum of the type counts, with '· 1094 on screen'. The note reads 'Payment: 616 waiting, sabse purani 500 dikh rahi hain, 116 aur baaki...'. All of these match the /api/checking/pending numbers. With the Payments filter: 616, '· 500 on screen' and a note for payments. With Bills: 195, no note and no '· on screen'. Search does not change the header or the note. The server search finds payments past the oldest 500 (PAY0052 gives 12 hits). Also at 390 px there is no horizontal overflow. No pocket-D bugs found.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/api/reports/operations/audit-trail", "issue": "Lists with equal counts (by_module ties) come back in a different order each time, even for two identical calls. The numbers are the same. This was there before the change, and preset vs typed is equal once order is ignored. Add a second sort key (e.g. name) if a fixed order is wanted."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home /dashboard", "issues": ["(Not pocket D) The two red owner/tracking alert banners load after the low-stock holder is already on screen. On one repeat visit this pushed royal-showcase from 518 to 662 while the holder was showing. The low-stock card itself causes no shift.", "If the low-stock call fails, the holder only goes away after the global request retries (4 tries, about 6.7 s), then a 'Some data could not be loaded' toast shows and the content below moves up once. This matches the spec ('placeholder disappears').", "(Not pocket D, visible effect) Home 'Needs attention' shows '1029 entries pending verification' but Checking shows 1210 and Control Desk shows 1,210 waiting. The Home number comes from the KPI pack total_unchecked (routers/kpi.py, a known later pocket)."]},
+      {"screen": "/checking", "issues": ["(Was already like this) The header shows '0 Unchecked' while entries are still loading.", "(Was already like this) The header label says 'Unchecked' but 1210 also includes the 8 flagged entries; the All Pending tab shows 1086."]},
+      {"screen": "Reports Center filter panel", "issues": ["(Was already like this) When Period=Financial Year and no dates are typed, the 'All Time' preset chip is shown as selected. It uses native date inputs, not the shadcn calendar."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_d2_report_ist_public_iter317.py", "/app/test_reports/pytest/iter317_d2.xml", "/app/backend/tests/test_report_period_ist_iter316.py"],
+  "action_items": [
+    "None required for pocket D.",
+    "Optional, later pockets: (a) make the Home 'pending verification' count agree with Checking (1029 vs 1210); (b) give audit-trail grouped lists a fixed tie-break order; (c) reserve space for or stop the shift from the red alert banners above Home."
+  ],
+  "critical_code_review_comments": [
+    "LowStockAlertCard: useLayoutEffect has no dependency list, so it writes to localStorage on every render. It is cheap but could run only when rows change.",
+    "get_date_range: `now.replace(tzinfo=None)` on line 40 is redundant because now is already naive.",
+    "CheckingPage: capRows takes shown from entries of that module. That is right because the backend returns the oldest 500 per capped type, including flagged ones."
+  ],
+  "updated_files": ["/app/backend/tests/test_d2_report_ist_public_iter317.py"],
+  "success_rate": {"backend": "100% (18/18 new public-URL tests; iter316 52/52; test_p2_checking_iter299 10/10)", "frontend": "100% of pocket D checks"},
+  "seed_data_creation": "None directly. Note: I re-ran tests/test_p2_checking_iter299.py (the main agent's own regression test, about 97 s). It wrote P2 deals/collections/cancels in throwaway company ST7301 and had the Step Checker pass them; that is why ST7301 'Today' rose from 129 to 140 entries and Audit Trail shows 01:11-01:12 IST rows. No writes in WA2606/FU1750/JO2026. Nothing was approved, flagged, edited or deleted from the UI.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Owner token is in /root/st7301_owner_token.txt (set localStorage 'token' on /login). Run test_d2_report_ist_public_iter317.py with D2_TODAY=<India date>. Its list compare ignores order because of the audit-trail tie order. Reports Center is /reports/advanced: section-card-operations -> report-card-50 (Checking Status); the period select is reports-center-period; the date panel is report-filter-date-toggle/from-date/to-date/apply. The Checking module filter is a shadcn Select [data-testid=filter-module] with role=option items like 'Payment (616)'.",
+  "rca of the issue": "D2 is confirmed fixed live at 01:1x IST. get_date_range now takes 'now' from Asia/Kolkata, so period.to is 2026-11-29 and 'today' is 29 Nov. Before, the UTC clock ended every period on 28 Nov during 00:00-05:30 IST."
+}

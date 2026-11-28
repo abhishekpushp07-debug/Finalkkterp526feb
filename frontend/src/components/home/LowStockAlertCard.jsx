@@ -20,7 +20,7 @@ const Holder = ({ tk }) => <div data-testid="home-low-stock-loading" aria-hidden
 export const LowStockAlertCard = ({ tk, siteIds, navigate }) => {
   const [rows, setRows] = useState(null);
   const card = useRef(null);
-  useLayoutEffect(() => { if (card.current) keepHeight(card.current.offsetHeight); });
+  useLayoutEffect(() => { if (card.current) keepHeight(card.current.offsetHeight); }, [rows]);
   useEffect(() => {
     let live = true;
     const params = { date_to: today(), ...(siteIds.length ? { sites: siteIds.join(',') } : {}) };

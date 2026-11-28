@@ -364,3 +364,9 @@ Changes vs the discussion note above (owner's later answers):
 - Tests: iter314 3/3, iter315 4/4, iter306 23/23, p10 journey 51/51; testing agent iteration_305 (92% -> fix) + iteration_306 100%.
 - Observations (pre-existing, not changed): Operations reports (reports_comprehensive.get_date_range) end the FY on the UTC date, so between 00:00-05:30 IST today's entries are missed; Checking capped note shows the total waiting, not the leftover; Home section shifts ~97px when the low-stock card appears late; tests/test_p10_iter296.py is one-shot.
 
+## 2026-11-29 (01:00 IST) — Steady Home, report dates on India's day, Checking counts — DONE IN PREVIEW, NOT LIVE
+- Home: low-stock card's place held (shimmer at its last height) so cards below don't move.
+- Reports: all 45 /api/reports period presets (Today / This month / This FY ...) follow India's day; typed dates unchanged. Verified live at 01:00-01:18 IST (iteration_317, iter316 52/52, iter299 passes after midnight now).
+- Checking: header = real total waiting (e.g. 1210 · 1094 on screen); note = 'Payment: 616 waiting, sabse purani 500 dikh rahi hain, 116 aur baaki'.
+- Next candidates (owner to decide): 13 other places still take 'today' from UTC (Home KPI pack default etc.); Home 'pending verification' (KPI pack total_unchecked 1029) differs from Checking (1210); red owner alert banners load late and shift Home; audit-trail tie order not fixed.
+
