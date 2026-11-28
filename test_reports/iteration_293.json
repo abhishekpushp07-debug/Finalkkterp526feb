@@ -1,0 +1,51 @@
+{
+  "summary": "Pocket 7 (Aggregate All Expense — jaanch) tested end-to-end on preview, read-only across ST7301, FU1750, WA2606, JO2026, NI0901. BACKEND: (a) pytest tests/test_aggregate_heads_iter297.py → 4/4 PASS. (b) tools/aggregate_check.py across 5 companies × 5 periods (aaj, is mahine, pichhla saal, chuni tareekh 10-Jun..20-Sep, is saal) → every one of the 25 combinations has gap=0.00: heads_sum == expense_breakdown.total == 'cost_total_expense' KPI value == Company Insights Total Expense card. (c) tools/aggregate_entries_check.py: partb-drilldown field=total_expense rows grouped by source match every head bucket of the aggregate (Bills = Supplier challan + Supplier bill − 'Bill ne challan ki jagah li'; Advance to supplier = supplier_advance_in_total; BG charges; Daily Kharch; Wallet kharch (category); P2 commission; Salary earned; Payment to … = payments_non_supplier; Staff advance not yet adjusted = advance; PC (sirf total) = pc; Govt deduction TDS/GST/Other = govt_expense). entries_total equals aggregate.total − interest exactly (interest is company-level and not surfaced as entry rows in field=total_expense, by design). (d) tools/aggregate_interest_check.py: interest head == meta.total of partb-drilldown?field=interest_accrued for every FU1750 period, WA2606 periods, and JO2026 (0/non-zero) periods — EXCEPT JO2026 pichhla saal (details below). (e) /app/test_reports/gap_check.py: for FU1750 is-saal / FU1750 pichhla-saal / JO2026 pichhla-saal / WA2606 is-mahine, delta between (aggregate.total − current_status_v1.company_totals.total_expense) and (interest + fd_loss + profit_components.salary_company_level) = 0.00 on all four. FRONTEND (preview, static build): ST7301 Owner signed in via scripted typing (code + phone + click login-pin + keyboard.type PIN). /dashboard?insights=1 → insight-card-42 opens expense-aggregate-modal. Default period 2026-04-01→2026-11-28: total ₹1,09,876.35, expense-aggregate-check says 'MATCHES TOTAL', 10 head cards, expense-head-supplier_advance_in_total-value shows ₹500.00, Special Expense block is separate with Total Expense + Special = same ₹1,09,876.35 (special=0 here). From=2026-11-30 / To=2026-01-01 → expense-aggregate-range-error 'From taarikh, To taarikh se pehle honi chahiye' is shown. Quick button 'Is mahine' updates total to ₹1,09,376.35 with 9 heads, still MATCHES TOTAL. Excel download: aggregate_expense_2026-11-01_to_2026-11-27.xlsx (24614 bytes, Summary + Detail sheets); and at default period: aggregate_expense_2026-04-01_to_2026-11-28.xlsx carries '2a | Advance to Supplier (Not Yet Adjusted) | 500 | 0.5%' in BOTH Summary & Detail sheets, '1 | TOTAL EXPENSE | 109876.35 | 100%' row, and Check='Sum of heads matches total'. PDF (38931 bytes default period, 38k bytes is-mahine) contains text 'Advance to Supplier', '500', 'TOTAL EXPENSE', 'Sum of heads matches total'. Mobile 390×844: documentElement.scrollWidth==clientWidth==390 → NO horizontal overflow; heads stack vertically. REGRESSION on FU1750 owner full-company default period: total ₹1,72,035.46, MATCHES TOTAL, 9 head cards, has_2a=0 and has_2b=0 (optional heads correctly hidden when 0). WA2606 is-mahine backend: special_expense=3,300 stays in its own block; is-saal: special_expense=118800 total_with_special=158607.28 — confirmed separate from Total Expense (39,807.28). No writes to FU1750 / WA2606 / JO2026 / NI0901. Everything the review asked for passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/simple-reports/company/partb-drilldown?field=interest_accrued (JO2026 pichhla saal 2025-04-01..2026-03-31)", "issue": "Aggregate interest head is 2342.46 but the interest_accrued drilldown returns meta.total=0 (one row with amount=None, status='Interest contract/day-count history missing; no inferred legacy accrual'). Head sum still equals aggregate.total and equals the Total Expense card, so Pocket 7 acceptance is met. But the single-head claim 'Interest head == meta.total of its own entries' in AGGREGATE_MILAAN.md is not literally true for legacy pre-rules loans on JO2026. Not a number defect in the aggregate, just a gap between aggregate and drilldown for legacy data."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Aggregate All Expense modal subtitles (ExpenseAggregateModal.jsx HEADS array)", "issues": [
+        "Wording-only (number correct): '8. Salary Expense — Salary payments made · all staff · in period' — the server actually counts salary EARNED, not payments made. Owner-facing wording still says 'payments made'.",
+        "'5. Interest Accrued — Active loans · accrual basis · period_end in range' — reads like it filters on a single period_end date; it is actually day-by-day accrual within the range. Minor.",
+        "'4. P2 Commission — Active P2 deals · commission_amount' — cancellations/contra entries also count (net), the sub-text does not say so.",
+        "Already noted by main agent in AGGREGATE_MILAAN.md §4; leaving here for owner visibility."
+      ]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_aggregate_heads_iter297.py",
+    "/app/test_reports/pytest/pocket7_iter297.xml",
+    "/app/test_reports/aggregate_check_pocket7_ST7301_FU1750_WA2606_JO2026_NI0901.json",
+    "/app/test_reports/aggregate_check_pocket7_all.log",
+    "/app/test_reports/aggr_entries.log",
+    "/app/test_reports/aggr_interest.log",
+    "/app/test_reports/gap_check.py",
+    "/app/test_reports/dl2/aggregate_expense_2026-04-01_to_2026-11-28.xlsx",
+    "/app/test_reports/dl2/aggregate_expense_2026-04-01_to_2026-11-28.pdf"
+  ],
+  "action_items": [
+    "(Low / wording only, owner call) Update the sub-text of heads 4, 5 and 8 in frontend/src/components/insights/ExpenseAggregateModal.jsx HEADS array so they describe what the server actually counts (salary EARNED, day-by-day interest, P2 net of cancellations). No number changes.",
+    "(Optional, not a Pocket 7 blocker) partb-drilldown?field=interest_accrued returns meta.total=0 for JO2026 pichhla saal while the aggregate interest head is 2342.46. Decide whether to surface the legacy accrual row with its amount in the drilldown so the 'head == its own entries' story is uniform across companies."
+  ],
+  "critical_code_review_comments": [
+    "ExpenseAggregateModal.jsx HEADS: 'optional' flag correctly hides a card when its value is 0 or missing — verified on FU1750 full company (2a/2b both hidden) and shown on ST7301 (2a=500 visible). Good defensive pattern.",
+    "reports_simple.py expense_breakdown adds supplier_advance_in_total (new key) without touching the total formula — verified by sum-match on 25 period×company combinations.",
+    "exportFile() correctly puts Special Expense in its own last column (Summary + Detail) with its own total row, so 'Special Expense alag se' stays separate from 'TOTAL EXPENSE' in every exported sheet.",
+    "'Range error' uses dateFrom > dateTo (string compare on yyyy-mm-dd) which works for the same length ISO strings the date inputs produce; verified end-to-end in UI.",
+    "DateRow uses the OS default calendar picker — same as the rest of the app; not a shadcn calendar. Acceptable with current codebase convention."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% — 4/4 pytests + 25/25 period×company combinations with gap=0.00 + 100% head-to-entries reconciliation (interest head matches its own entries for every period of every company except JO2026 pichhla saal legacy row)", "frontend": "100% — modal opens, total/check/count/2a-head all render; date edit + quick buttons + bad-range error + Excel + PDF + mobile 390 no-overflow + FU1750 regression (2a/2b hidden when 0) all pass"},
+  "test_credentials": "All read via /app/memory/test_credentials.md: ST7301 owner 9111107301 / PIN 4643 (throwaway, only sign-in). FU1750 owner 9017532522, WA2606 owner 9111102606, JO2026 owner 9000000201, NI0901 owner 9111100901 — all READ-ONLY, no writes.",
+  "seed_data_creation": "None in this iteration. The one real defect of Pocket 7 (missing 2a/2b head cards in popup) was already fixed by main agent and the Rs 500 TEST supplier advance on ST7301 was seeded during iter 297 (kept for regression).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Pocket 7 complete — 'ek pocket pass ho tabhi agla'. Next pocket per /app/plan/plan.md is Pocket 8 (Govt Receipt full jaanch, section 7). The Aggregate modal HEADS list in /app/frontend/src/components/insights/ExpenseAggregateModal.jsx is the source of truth for popup head keys (tests parse it directly). To re-verify Pocket 7 later: `pytest backend/tests/test_aggregate_heads_iter297.py -v` (fast) and `python backend/tests/tools/aggregate_check.py <CODE>:<PHONE> …` (slower, logs gap per period). Downloaded exports kept at /app/test_reports/dl2/. Preview is a STATIC build — any JSX edit needs `yarn build` before UI re-test. Don't touch WA2606 check-rules test (test_check_rules_api_iter278.py) — it mutates WA2606.",
+  "rca of the issue": "Not applicable — no new defect found in this run. The one Pocket 7 defect (popup missed head cards for 2a Advance-to-supplier and 2b Site-transfer-kharcha → 'MISMATCH' on periods where either carried an amount) was fixed by main agent before this test run (two optional entries added to HEADS in ExpenseAggregateModal.jsx + new key supplier_advance_in_total in reports_simple.py expense_breakdown). Verified fix on ST7301 current FY: heads 1,09,876.35 == total 1,09,876.35 == card 1,09,876.35 (was heads 1,09,376.35 vs total 1,09,876.35 before the fix, per AGGREGATE_MILAAN.md). No money figure changed."
+}

@@ -1,0 +1,471 @@
+{
+ "tag": "235950",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "refusal: net > 0 without bank",
+   "ok": true,
+   "detail": "422 Value error, A receiving bank and transfer/cheque reference are required"
+  },
+  {
+   "step": "refusal: net > 0 without cheque / transfer reference",
+   "ok": true,
+   "detail": "422 Value error, A receiving bank and transfer/cheque reference are required"
+  },
+  {
+   "step": "refusal: net not equal to gross minus deductions",
+   "ok": true,
+   "detail": "422 Value error, Net must exactly equal gross minus all deductions"
+  },
+  {
+   "step": "refusal: deductions more than gross",
+   "ok": true,
+   "detail": "422 Value error, Use nonnegative amounts with at most two decimal places"
+  },
+  {
+   "step": "refusal: gross zero",
+   "ok": true,
+   "detail": "422 Input should be greater than 0"
+  },
+  {
+   "step": "refusal: bank that does not exist",
+   "ok": true,
+   "detail": "400 Select an active company bank account"
+  },
+  {
+   "step": "refusal: three decimal places",
+   "ok": true,
+   "detail": "422 Value error, Use nonnegative amounts with at most two decimal places; Value error, Use nonnegative amounts with at most two decimal places"
+  },
+  {
+   "step": "refusal: site-limited user, another site",
+   "ok": true,
+   "detail": "403 Permission denied: finance.receipt.create"
+  },
+  {
+   "step": "nothing was saved by the refused tries",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "R1 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt created with explicit deduction classifications\",\"receipt\":{\"receipt_date\":\"2026-11-28\",\"site_id\":\"1"
+  },
+  {
+   "step": "R1 net = gross - deductions, income = gross - retention, kharcha = TDS + GST + other, unchecked",
+   "ok": true,
+   "detail": "(9100.0, 9500.0, 400.0, 'unchecked')"
+  },
+  {
+   "step": "refusal: same bank reference twice",
+   "ok": true,
+   "detail": "409 This bank reference already has a receipt"
+  },
+  {
+   "step": "R1 everywhere: list, Bank Book, Cash Day Book, Current Status, Insights, Audit",
+   "ok": true,
+   "detail": "got {'list_gross': 10000.0, 'list_cash': 9100.0, 'list_income': 9500.0, 'list_kharcha': 400.0, 'list_retention_held': 500.0, 'list_count': 1, 'cs_gross_received': 10000.0, 'cs_cheque_received': 9100.0, 'cs_retention_money': 500.0, 'cs_effective_revenue': 9500.0, 'cs_total_expense': 400.0, 'cs_status_value': 9100.0, 'ins_govt_expense': 400.0, 'ins_tds': 200.0, 'ins_gst': 180.0, 'ins_other': 20.0, 'ins_total_expense': 400.0, 'bank_closing': 9100.0, 'bank_credit': 9100.0, 'day_cheque_in': 9100.0, 'audit_count': 1, 'audit_gross': 10000.0, 'audit_tds': 200.0, 'audit_gst': 180.0, 'audit_retention': 500.0, 'audit_other': 20.0, 'audit_net': 9100.0}"
+  },
+  {
+   "step": "R1 in the Govt Receipts list with its site name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "Bank Book carries one R1 line of the cheque amount 9,100 (not the gross)",
+   "ok": true,
+   "detail": "[{\"collection\": \"govt_receipts\", \"date\": \"2026-11-28\", \"bank_id\": \"655a7ef4-1c96-4f8e-9ea6-37d462d5d757\", \"source\": \"Govt receipt\", \"source_type\": \"receipt\", \"source_id\": \"f064d2e3-69fb-4738-843b-f4f8ed05f9ee\", \"event_id\": \"f064d2e3-69fb-4738-843b-f4f8ed05f9ee\", \"reference\": \"REC00001/2026-27\", \"det"
+  },
+  {
+   "step": "Cash Day Book carries R1 as a cheque line of 9,100 only",
+   "ok": true,
+   "detail": "[{\"id\": \"f064d2e3-69fb-4738-843b-f4f8ed05f9ee\", \"date\": \"2026-11-28\", \"entry_no\": \"REC00001/2026-27\", \"wallet_id\": null, \"wallet\": \"S4T19358 Bank\", \"mode\": \"Cheque\", \"direction\": \"in\", \"kind\": \"Govt receipt (cheque)\", \"whom\": \"S1 Project\", \"purpose\": \"RA bill TEST P8 RA 235950 \\u00b7 Cheque P8-23595"
+  },
+  {
+   "step": "Audit (CA) row of R1: gross 10,000, TDS 200, GST 180, retention 500, other 20, net 9,100",
+   "ok": true,
+   "detail": "[{\"id\": \"f064d2e3-69fb-4738-843b-f4f8ed05f9ee\", \"reason\": \"Govt receipt\", \"status\": \"unchecked\", \"kind\": \"Receipt\", \"mode\": \"Bank\", \"detail\": \"TEST pocket 8 govt receipt journey\", \"ref\": \"REC00001/2026-27\", \"date\": \"2026-11-28\", \"ra_bill\": \"TEST P8 RA 235950\", \"gross\": 10000.0, \"tds\": 200.0, \"gst\": "
+  },
+  {
+   "step": "R1 waits in Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "refusal: site-limited user opens R1 of another site",
+   "ok": true,
+   "detail": "403 Permission denied: finance.receipt.view"
+  },
+  {
+   "step": "site-limited user never gets R1 in a list",
+   "ok": true,
+   "detail": "http 403"
+  },
+  {
+   "step": "refusal: retention received before the receipt is checked",
+   "ok": true,
+   "detail": "409 Verify the original receipt before settling or correcting it"
+  },
+  {
+   "step": "refusal: reverse before the receipt is checked",
+   "ok": true,
+   "detail": "409 Verify the original receipt before settling or correcting it"
+  },
+  {
+   "step": "refusal: maker checks his own receipt",
+   "ok": true,
+   "detail": "403 Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "step": "refusal: checker passes before 30 seconds",
+   "ok": true,
+   "detail": "429 Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "step": "checker passes R1 after 30 seconds",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p8 235950 checked\"}"
+  },
+  {
+   "step": "R1 is checked and left Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "checking changed no money",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "refusal: retention received more than pending",
+   "ok": true,
+   "detail": "409 Amount exceeds what is still pending for this deduction"
+  },
+  {
+   "step": "refusal: retention received on an earlier date",
+   "ok": true,
+   "detail": "409 Use a date on or after the latest source event; settled history cannot be rewritten"
+  },
+  {
+   "step": "refusal: retention received without a bank",
+   "ok": true,
+   "detail": "400 Select an active company bank account"
+  },
+  {
+   "step": "refusal: site-limited user records a settlement",
+   "ok": true,
+   "detail": "403 Permission denied: finance.receipt.create"
+  },
+  {
+   "step": "retention received 300 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"f1b5289a-0461-48cc-a72d-8a8a388c2b2d\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "refusal: same settlement reference twice",
+   "ok": true,
+   "detail": "409 This settlement reference is already recorded"
+  },
+  {
+   "step": "retention received 300: income that day, bank + 300, nothing else",
+   "ok": false,
+   "detail": "got {'list_cash': 300.0, 'list_income': 300.0, 'list_retention_back': 300.0, 'list_count': 1, 'cs_cheque_received': 300.0, 'cs_effective_revenue': 300.0, 'cs_status_value': 300.0, 'ins_retention_refund_income': 300.0, 'bank_closing': 300.0, 'bank_credit': 300.0, 'day_cheque_in': 300.0, 'audit_count': 1, 'audit_net': 300.0} | wanted {'list_cash': 300, 'list_income': 300, 'list_retention_back': 300, 'list_count': 1, 'cs_cheque_received': 300, 'cs_effective_revenue': 300, 'cs_status_value': 300, 'cs_retention_money': -300, 'ins_retention_refund_income': 300, 'bank_closing': 300, 'bank_credit': 300, 'day_cheque_in': 300}"
+  },
+  {
+   "step": "the retention line is a new UNCHECKED entry in Checking (a change is checked again)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "R1 position: retention pending 200, cash 9,400, income 9,800, kharcha 400, open",
+   "ok": true,
+   "detail": "({'tds': 0.0, 'gst': 0.0, 'retention': 200.0, 'other': 0.0}, {'tds': 200.0, 'gst': 180.0, 'retention': 0.0, 'other': 20.0}, 9400.0, 9800.0, 400.0, 'open')"
+  },
+  {
+   "step": "TDS refund received 50 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"ee4a66eb-0acc-4a39-888a-eb5d8ae006b7\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "TDS refund 50: income that day, bank + 50",
+   "ok": false,
+   "detail": "got {'list_cash': 50.0, 'list_income': 50.0, 'list_count': 1, 'cs_cheque_received': 50.0, 'cs_effective_revenue': 50.0, 'cs_status_value': 50.0, 'ins_retention_refund_income': 50.0, 'bank_closing': 50.0, 'bank_credit': 50.0, 'day_cheque_in': 50.0, 'audit_count': 1, 'audit_net': 50.0} | wanted {'list_cash': 50, 'list_income': 50, 'list_count': 1, 'cs_cheque_received': 50, 'cs_effective_revenue': 50, 'cs_status_value': 50, 'ins_retention_refund_income': 50, 'bank_closing': 50, 'bank_credit': 50, 'day_cheque_in': 50}"
+  },
+  {
+   "step": "other deduction adjusted (no money) saved",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"67df1e58-32b8-4663-a0ef-2a7848e2bb5b\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "adjust 20: no bank, no income, no kharcha change",
+   "ok": false,
+   "detail": "got {'list_count': 1, 'audit_count': 1} | wanted {'list_count': 1}"
+  },
+  {
+   "step": "refusal: reverse the original while settlements are live",
+   "ok": true,
+   "detail": "409 Reverse active settlements before reversing the original receipt"
+  },
+  {
+   "step": "refusal: site-limited user reverses",
+   "ok": true,
+   "detail": "403 Permission denied: finance.receipt.edit"
+  },
+  {
+   "step": "TDS refund reversed",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"91a5d626-a672-4858-a1af-85717f95d844\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "refusal: same settlement reversed twice",
+   "ok": true,
+   "detail": "409 Select an original settlement that has not already been reversed"
+  },
+  {
+   "step": "TDS refund reversal: bank - 50, income - 50",
+   "ok": false,
+   "detail": "got {'list_cash': -50.0, 'list_income': -50.0, 'list_count': 1, 'cs_cheque_received': -50.0, 'cs_effective_revenue': -50.0, 'cs_status_value': -50.0, 'ins_retention_refund_income': -50.0, 'bank_closing': -50.0, 'bank_debit': 50.0, 'day_cheque_in': -50.0, 'audit_count': 1, 'audit_net': -50.0} | wanted {'list_cash': -50, 'list_income': -50, 'list_count': 1, 'cs_cheque_received': -50, 'cs_effective_revenue': -50, 'cs_status_value': -50, 'ins_retention_refund_income': -50, 'bank_closing': -50, 'bank_debit': 50, 'day_cheque_in': -50}"
+  },
+  {
+   "step": "settlement reversed (REVADJ)",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"5762f5c8-0acb-42e8-9db7-2bf428c731ed\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "settlement reversed (REVRET)",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"deb01545-adc2-4eeb-b972-ddc9068cfb03\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "original R1 reversed",
+   "ok": true,
+   "detail": "{\"message\":\"Source-linked receipt event recorded\",\"event\":{\"id\":\"1706d85a-4a5c-4838-9746-a333d87a8005\",\"receipt_id\":\"f064d2e3-69fb-4738-843b"
+  },
+  {
+   "step": "refusal: original reversed twice",
+   "ok": true,
+   "detail": "409 Original receipt already reversed"
+  },
+  {
+   "step": "after the full reversal every money figure is back where it started",
+   "ok": true,
+   "detail": "left {'list_count': 8, 'bank_credit': 9450.0, 'bank_debit': 9450.0, 'audit_count': 8}"
+  },
+  {
+   "step": "R1 position says reversed, nothing pending",
+   "ok": true,
+   "detail": "('reversed', {'tds': 0.0, 'gst': 0.0, 'retention': 0.0, 'other': 0.0}, 0.0)"
+  },
+  {
+   "step": "R2 saved on the supervisor's site",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt created with explicit deduction classifications\",\"receipt\":{\"receipt_date\":\"2026-11-28\",\"site_id\":\"4"
+  },
+  {
+   "step": "site-limited user: his own site's R2 follows his receipt right (200 with the right, 403 without)",
+   "ok": true,
+   "detail": "http 403"
+  }
+ ],
+ "refusals": [
+  {
+   "case": "net > 0 without bank",
+   "http": 422,
+   "message": "Value error, A receiving bank and transfer/cheque reference are required"
+  },
+  {
+   "case": "net > 0 without cheque / transfer reference",
+   "http": 422,
+   "message": "Value error, A receiving bank and transfer/cheque reference are required"
+  },
+  {
+   "case": "net not equal to gross minus deductions",
+   "http": 422,
+   "message": "Value error, Net must exactly equal gross minus all deductions"
+  },
+  {
+   "case": "deductions more than gross",
+   "http": 422,
+   "message": "Value error, Use nonnegative amounts with at most two decimal places"
+  },
+  {
+   "case": "gross zero",
+   "http": 422,
+   "message": "Input should be greater than 0"
+  },
+  {
+   "case": "bank that does not exist",
+   "http": 400,
+   "message": "Select an active company bank account"
+  },
+  {
+   "case": "three decimal places",
+   "http": 422,
+   "message": "Value error, Use nonnegative amounts with at most two decimal places; Value error, Use nonnegative amounts with at most two decimal places"
+  },
+  {
+   "case": "site-limited user, another site",
+   "http": 403,
+   "message": "Permission denied: finance.receipt.create"
+  },
+  {
+   "case": "same bank reference twice",
+   "http": 409,
+   "message": "This bank reference already has a receipt"
+  },
+  {
+   "case": "site-limited user opens R1 of another site",
+   "http": 403,
+   "message": "Permission denied: finance.receipt.view"
+  },
+  {
+   "case": "retention received before the receipt is checked",
+   "http": 409,
+   "message": "Verify the original receipt before settling or correcting it"
+  },
+  {
+   "case": "reverse before the receipt is checked",
+   "http": 409,
+   "message": "Verify the original receipt before settling or correcting it"
+  },
+  {
+   "case": "maker checks his own receipt",
+   "http": 403,
+   "message": "Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "case": "checker passes before 30 seconds",
+   "http": 429,
+   "message": "Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "case": "retention received more than pending",
+   "http": 409,
+   "message": "Amount exceeds what is still pending for this deduction"
+  },
+  {
+   "case": "retention received on an earlier date",
+   "http": 409,
+   "message": "Use a date on or after the latest source event; settled history cannot be rewritten"
+  },
+  {
+   "case": "retention received without a bank",
+   "http": 400,
+   "message": "Select an active company bank account"
+  },
+  {
+   "case": "site-limited user records a settlement",
+   "http": 403,
+   "message": "Permission denied: finance.receipt.create"
+  },
+  {
+   "case": "same settlement reference twice",
+   "http": 409,
+   "message": "This settlement reference is already recorded"
+  },
+  {
+   "case": "reverse the original while settlements are live",
+   "http": 409,
+   "message": "Reverse active settlements before reversing the original receipt"
+  },
+  {
+   "case": "site-limited user reverses",
+   "http": 403,
+   "message": "Permission denied: finance.receipt.edit"
+  },
+  {
+   "case": "same settlement reversed twice",
+   "http": 409,
+   "message": "Select an original settlement that has not already been reversed"
+  },
+  {
+   "case": "original reversed twice",
+   "http": 409,
+   "message": "Original receipt already reversed"
+  }
+ ],
+ "fails": [
+  "retention received 300: income that day, bank + 300, nothing else",
+  "TDS refund 50: income that day, bank + 50",
+  "adjust 20: no bank, no income, no kharcha change",
+  "TDS refund reversal: bank - 50, income - 50"
+ ],
+ "before": {
+  "list_gross": 0,
+  "list_cash": 0,
+  "list_income": 0,
+  "list_kharcha": 0,
+  "list_retention_held": 0,
+  "list_retention_back": 0,
+  "list_count": 0,
+  "cs_gross_received": 0.0,
+  "cs_cheque_received": 0.0,
+  "cs_retention_money": 0.0,
+  "cs_effective_revenue": 0.0,
+  "cs_total_expense": 109876.35,
+  "cs_status_value": -73952.35,
+  "ins_govt_expense": 0,
+  "ins_tds": 0,
+  "ins_gst": 0,
+  "ins_other": 0,
+  "ins_total_expense": 109876.35,
+  "ins_retention_refund_income": 0,
+  "bank_closing": -1209236.0,
+  "bank_credit": 5924.0,
+  "bank_debit": 1215160.0,
+  "day_cheque_in": 0.0,
+  "day_cash_in": 0.0,
+  "day_cash_out": 0.0,
+  "audit_count": 0,
+  "audit_gross": 0.0,
+  "audit_tds": 0.0,
+  "audit_gst": 0.0,
+  "audit_retention": 0.0,
+  "audit_other": 0.0,
+  "audit_net": 0.0
+ },
+ "r1": {
+  "id": "f064d2e3-69fb-4738-843b-f4f8ed05f9ee",
+  "no": "REC00001/2026-27"
+ },
+ "r2": {
+  "id": "bbd10e72-827d-4290-9886-2ef7d617dddd",
+  "no": "REC00009/2026-27"
+ },
+ "supervisor_r2_http": 403,
+ "end": {
+  "list_gross": 0.0,
+  "list_cash": 0.0,
+  "list_income": 0.0,
+  "list_kharcha": 0.0,
+  "list_retention_held": 0.0,
+  "list_retention_back": 0.0,
+  "list_count": 8,
+  "cs_gross_received": 0.0,
+  "cs_cheque_received": 0.0,
+  "cs_retention_money": 0.0,
+  "cs_effective_revenue": 0.0,
+  "cs_total_expense": 109876.35,
+  "cs_status_value": -73952.35,
+  "ins_govt_expense": 0.0,
+  "ins_tds": 0.0,
+  "ins_gst": 0.0,
+  "ins_other": 0.0,
+  "ins_total_expense": 109876.35,
+  "ins_retention_refund_income": 0.0,
+  "bank_closing": -1209236.0,
+  "bank_credit": 15374.0,
+  "bank_debit": 1224610.0,
+  "day_cheque_in": 0.0,
+  "day_cash_in": 0.0,
+  "day_cash_out": 0.0,
+  "audit_count": 8,
+  "audit_gross": 0.0,
+  "audit_tds": 0.0,
+  "audit_gst": 0.0,
+  "audit_retention": 0.0,
+  "audit_other": 0.0,
+  "audit_net": 0.0
+ }
+}

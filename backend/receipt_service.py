@@ -103,8 +103,9 @@ async def mutable_source(receipt_id, req, user):
     if source.get("checked_status") != "checked":
         raise HTTPException(409, "Verify the original receipt before settling or correcting it")
     rows = await events_for(source)
-    if req.date < max([source["receipt_date"], *[e["date"] for e in rows]]):
-        raise HTTPException(409, "Use a date on or after the latest source event; settled history cannot be rewritten")
+    latest = max([source["receipt_date"], *[e["date"] for e in rows]])
+    if req.date < latest:
+        raise HTTPException(409, f"Date cannot be before {latest}: the last entry of this receipt is dated {latest}. Earlier history is never rewritten.")
     if any(e["kind"] == "receipt_reversal" for e in rows):
         raise HTTPException(409, "Original receipt already reversed")
     return source, rows

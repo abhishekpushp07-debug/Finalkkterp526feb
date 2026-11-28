@@ -1003,7 +1003,7 @@ async def company_detailed_analysis(
         site_recs = recs_of_site.get(sid, [])
         s_gross_recv = round(sum(r.get("gross_amount", 0) for r in site_recs), 2)
         s_cheque     = round(sum(r.get("net_amount", 0)   for r in site_recs), 2)
-        s_retention  = round(s_gross_recv - s_cheque, 2)
+        s_retention  = round(sum(r.get("retention_deduction", 0) or 0 for r in site_recs), 2)   # retention held back, same as the Current Status card (was gross − cheque = every deduction)
         # Effective Revenue = Gross − Retention (+ retention / refund received in the period) — owner rule, govt deductions are in Other Cost
         s_effective_revenue = round(sum(govt_income(r) for r in site_recs), 2)
         s_govt_expense = round(govt_expense_by_site.get(sid, 0), 2)

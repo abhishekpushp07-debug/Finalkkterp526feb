@@ -39,6 +39,7 @@ Still only for the owner: new cost, irreversible steps (photo delete switch stay
 - Launch long test runs with `setsid nohup <script> > log 2>&1 < /dev/null &` (a plain `&` is killed when the tool call ends).
 
 ## Next
-- Pocket 7 Aggregate All Expense check — BUILT + own tests pass (popup was missing heads 2a Advance to Supplier / 2b Site Transfer Kharcha → MISMATCH; fixed; findings in memory/AGGREGATE_MILAAN.md; ST7301 now carries TEST P7 Advance Supplier Rs 500 payment + one empty 'TEST P7 spare (no entries)' party). Testing agent next.
+- Pocket 7 Aggregate All Expense check — DONE, iteration_293 pass (no critical; 3 sub-text wordings corrected after it; JO2026 legacy-loan interest list note written in AGGREGATE_MILAAN.md). Was: BUILT + own tests pass (popup was missing heads 2a Advance to Supplier / 2b Site Transfer Kharcha → MISMATCH; fixed; findings in memory/AGGREGATE_MILAAN.md; ST7301 now carries TEST P7 Advance Supplier Rs 500 payment + one empty 'TEST P7 spare (no entries)' party). 
 - NOTE: preview frontend is a STATIC BUILD (supervisor serves /app/frontend/build). After any frontend edit run `yarn build` in background (~35s), no restart needed. Backend caches detailed-analysis in-process (restart backend after changing its response shape).
-- Then pockets 8-11 checks (Aggregate date ranges, Govt Receipt, P2 Checking, TDS deposited, inactive-site proof), 12-14 photos (delete switch OFF until owner).
+- Pocket 8 Govt Receipt end-to-end — BUILT + own tests pass (journey 51/51, site limit 4/4, retention money 3/3; fixed: Detailed Analysis 'Retention Money' was gross − cheque; one date message; findings memory/GOVT_RECEIPT_JAANCH.md; ST7301 keeps live R2 REC00009 id bbd10e72-827d-4290-9886-2ef7d617dddd). Testing agent next.
+- Then pockets 9-11 checks (Aggregate date ranges, Govt Receipt, P2 Checking, TDS deposited, inactive-site proof), 12-14 photos (delete switch OFF until owner).

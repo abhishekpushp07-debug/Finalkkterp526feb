@@ -27,7 +27,9 @@ Badla: `ExpenseAggregateModal.jsx` (do optional head), `routers/reports_simple.p
 | Salary | Salary earned (+ purana cash-basis salary) | barabar |
 | BG Charges | BG charges | barabar |
 | Govt Expense | Government deduction (TDS / GST / other) | barabar |
-| Interest | Loan-wise interest (interest_accrued ki entries) | barabar |
+| Interest | Loan-wise interest (interest_accrued ki entries) | barabar; ek apvaad neeche |
+
+**Interest ka ek apvaad (JO2026, pichhla saal):** Aggregate me interest 2,342.46 hai (purane loan jinke paas tareekh-wala interest contract nahi, unka schedule wala interest: purana niyam). Interest ki entry-list wahan rakam nahi dikhati, sirf likhti hai "Interest contract/day-count history missing; no inferred legacy accrual". Aggregate aur Total Expense card aapas me barabar hain; farq sirf entry-list ke dikhane ka hai, aur sirf aise purane loan par. Badla nahi; owner chahe to list me bhi rakam dikhayi ja sakti hai.
 
 Heads ka jod = popup ka Total = Company Insights ka "Total Expense" card: paanchon company, paanchon period me farq 0.
 
@@ -52,5 +54,5 @@ Koi number galat nahi; dono card apne-apne niyam par sahi hain.
 ## 4. Owner ke dekhne layak baatein (badla nahi)
 
 - **Aaj ka total minus ho sakta hai.** WA2606 me aaj PC −234.56 hai: purani PC entry aaj reverse hui; reversal apni tareekh par minus line hota hai. Mahine ka PC 0 hai, yaani sahi.
-- **Popup ke kuch chhote shabd purane hain**, number sahi: "8. Salary Expense — Salary payments made" (asal me salary *earned* ginti hai), "5. Interest Accrued — period_end in range" (asal me din-ba-din bana interest), "4. P2 Commission — Active P2 deals" (cancel ki contra bhi ginti hai). Owner chahe to shabd badle ja sakte hain.
+- **Popup ke teen chhote shabd theek kiye** (number wahi): 4 "P2 deals ka commission · cancel hui deal ka minus bhi isi me", 5 "Har loan par is period me din-ba-din bana interest · chalu aur band dono loan", 8 "Is period me bani (earned) salary · salary ka payment yahan dobara nahi ginta". Pehle likha tha "Salary payments made", jo galat samjhata tha.
 - Popup ke From–To aur Excel / PDF chalte hain; PDF / Excel me bhi ab 2a / 2b line aati hai. Ulta range par "From taarikh, To taarikh se pehle honi chahiye".
