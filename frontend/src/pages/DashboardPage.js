@@ -196,7 +196,7 @@ const DashboardPage = () => {
 
         {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
 
-        <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} onInsights={() => setSearchParams({ insights: '1' })} />
+        <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} onInsights={() => setSearchParams({ insights: '1' })} ready={!loading} />
 
         {/* ── KPI CARDS ── */}
         {isWidgetVisible('kpi_cards') && (

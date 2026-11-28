@@ -459,7 +459,8 @@ const CheckingPage = () => {
       const q = searchQuery.toLowerCase();
       r = r.filter(e =>
         (e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
-        [e.company_challan_no, e.vehicle_no, e.company_challan_nos, e.system_challan_nos, e.vehicle_nos].some(v => (v||'').toLowerCase().includes(q)) ||
+        [e.company_challan_no, e.vehicle_no, e.company_challan_nos, e.system_challan_nos, e.vehicle_nos,
+         e.reference_no, e.receipt_no, e.ra_bill_no, e.cheque_no, e.supplier_invoice_no, e.advance_no].some(v => String(v||'').toLowerCase().includes(q)) ||
         (e.party_name||'').toLowerCase().includes(q) ||
         (e.site_name||'').toLowerCase().includes(q) ||
         (e.remarks||'').toLowerCase().includes(q) ||

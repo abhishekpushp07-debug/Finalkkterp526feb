@@ -1,25 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { canPermission, canVisitPage } from '../../services/pagePolicies';
 import { FIGURES, showcaseApi } from '../../services/homeShowcase';
 import { SectionHead } from './HomeKit';
 import { RoyalCard } from './RoyalCard';
 import { RoyalStyles } from './RoyalStyles';
 
-// Home showcase: Universal Report as the big card, then the gateway row. Only opens pages the user can already open.
 // Live figure of a card: 'loading' until the one small call returns, then the figure, or nothing without that page's right.
-const useFigures = (user) => {
+const useFigures = (user, ready) => {
   const [data, setData] = useState(null);
+  const asked = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   useEffect(() => {
-    let live = true;
-    const wait = setTimeout(() => showcaseApi.figures().then(d => live && setData(d)).catch(() => live && setData({})), 300);
-    return () => { live = false; clearTimeout(wait); };
-  }, [user?.id]);
+    if (!ready || asked.current) return undefined;   // after Home's own data, once per visit
+    const wait = setTimeout(() => {
+      asked.current = true;
+      showcaseApi.figures().then(d => mounted.current && setData(d)).catch(() => mounted.current && setData({}));
+    }, 300);
+    return () => clearTimeout(wait);
+  }, [user?.id, ready]);
   return id => (canPermission(user, FIGURES[id].need) ? (data ? FIGURES[id].pick(data) || undefined : 'loading') : undefined);
 };
 
-export const RoyalShowcase = ({ tk, user, navigate, companyName, onInsights }) => {
+// Home showcase: Universal Report as the big card, then the gateway row. Only opens pages the user can already open.
+export const RoyalShowcase = ({ tk, user, navigate, companyName, onInsights, ready = true }) => {
   const universal = (user?.is_owner || user?.is_super_admin) && canVisitPage(user, '/universal-report');
-  const figure = useFigures(user);
+  const figure = useFigures(user, ready);
   const row = [
     { testId: 'company-insights-btn', theme: 'emerald', tab: 'Live', eyebrow: 'Company insights', title: 'Company Insights', value: companyName || 'Company',
       sub: 'Live KPIs · 3 Tabs · Financials, Status and Ad-Hoc', cta: 'Open insights', image: '/home/silk-insights.webp', alt: 'Gold silk on emerald', open: onInsights, figure: figure('insights') },

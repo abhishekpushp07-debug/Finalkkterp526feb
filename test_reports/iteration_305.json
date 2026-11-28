@@ -1,0 +1,38 @@
+{
+  "summary": "Tested C1 ledger words, C2 Home live figures and rights, C3 Checking deep search, plus regressions, through the public URL. Backend: 7/7 new public-URL tests pass, and the main agent's 7 in-process tests (iter314 + iter315) pass again. C1: the TEST P15 TDS Supplier ledger shows 160 'Party bank payment', 156 'Payment contra / cash returned' and the TDS lines with challan words unchanged. The PDF and Excel exports show the same words. In the DB, every ST7301 payment has a bank account, and WA2606/FU1750 have cash payments, which the in-process test checks. C2: the owner's Home showed the shimmer on all 4 cards, then ₹5,000 (net ₹4,650), ₹75.92 L, ₹29.53 L (119 individuals) and ₹400 (8 entries). The API matches detailed-analysis, dues-advance-book and cash-day-book, and the UI pages show the same figures (Gross Govt Receipt ₹5,000; Total Expense (Bills + Payments + Other Cost) ₹75,91,667.35; Cash Gaya ₹400). /api/home/showcase started after /api/kpi/pack had answered (0.58s, then 1.0s request) and answered in about 0.5s. JO2026 accountant and auditor see only the Company Insights card with ₹0, which matches their own analysis. At API level the cashier gets expense only and the no-access user gets nothing. Neither UI user had a stuck shimmer or a toast. C3: the capped note shows (payments: 612). The newest waiting payment REV00612/2026-27 is missing from the normal list. Typing its number, or the party text 'P15 TDS', brings it back and shows the blue note. Clearing the search returns the normal list (the plain list also lacks REV00612 again) and hides the note. One letter sends no server call. pending-count stayed 1094 throughout. Payments module + search works. As Step Checker the review window opened (only POST /open was sent; nothing was approved or flagged). Regressions pass: flagged tab (8), site filter, date filter, Clear, Refresh, and the Home cards navigate to /universal-report, /dues-advance-book and /reports/cash-day-book. One real bug: a search by a payment's reference no. (or cheque / RA bill / receipt / supplier invoice no.) is matched by the server, but the page's own filter then hides the result.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/pending?search=", "issue": "The Step-4 entry types (checking_types.pending: fd_master, bg_master, labour_register, other_income, salary_payments, uploaded_files ...) ignore the search. Searching 'REV00612' returns 263 entries when only 1 matches, and the page has to filter the rest out. This works today, but the payload is wasted and the search is not fully covered on the server."},
+      {"endpoint": "GET /api/checking/pending?search=", "issue": "Search hits are still capped at the oldest 500 per type. A broad text (for example a party with more than 500 waiting entries) would again hide the newest ones. Not reachable with the current data (P15 TDS matches fewer than 500 payments)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CheckingPage search (deep search)", "issue": "Server PENDING_NUMBERS matches payments.reference_no, govt_receipts.receipt_no/ra_bill_no/cheque_no and bills.supplier_invoice_no. The client-side filter (CheckingPage.js lines 458-467) then re-filters searchHits using only _ref/bill_no/challan_no/payment_no/expense_no, challan/vehicle nos, party, site, remarks and flag_reason, so those hits are dropped. Reproduced: Payments + search 'P15-NEFT-185843' (reference_no of REV00610-612) shows 0 rows while the blue deep-search note is visible. Fix: when searchHits is set, skip the local text filter (the server already matched), or add reference_no/receipt_no/ra_bill_no/cheque_no/supplier_invoice_no to the local filter.", "selector": "[data-testid='filter-search']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home royal cards", "issues": ["Small layout jump when the figures arrive: the Universal card grows from 436.9px to 444.3px (+7.4px) and the row below moves down about 2-5px. The .royal-skel shimmer height does not match the height of the figure value + caption block. Give the skeleton the same height (or set a min-height on .royal-figure)."]},
+      {"screen": "Checking", "issues": ["Already there before this work: the header says '1094 Unchecked' (the loaded rows), while the server total including capped entries is 1206. The amber note says 'payments: 612 baaki', but 612 is the total waiting payments, not the count left over (112). Wording is misleading but out of scope.", "Already there before this work: the From/To date filters use the browser's native date input."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_c1_c2_c3_public_iter305.py", "/app/test_reports/pytest/iter305.xml", "/app/backend/tests/test_home_showcase_iter314.py", "/app/backend/tests/test_ledger_words_checking_search_iter315.py"],
+  "action_items": [
+    "CheckingPage.js: when searchHits is non-null, do not re-filter by text locally (or add reference_no, receipt_no, ra_bill_no, cheque_no, supplier_invoice_no to the local match) so that a reference-no search past the oldest 500 shows its result",
+    "Optional: pass the search to checking_types.pending, or filter the Step-4 types server-side, to shrink the search payload",
+    "Optional: make the .royal-skel height equal to the figure block so the cards do not jump about 7px when the figures arrive",
+    "Optional: useFigures fires 300ms after mount, not after /api/kpi/pack has answered. On a slow kpi/pack both calls run together. Chain it to the kpi pack if the 'after Home data' order must be guaranteed"
+  ],
+  "critical_code_review_comments": [
+    "trade_ledger.paid_how falls back to 'Party payment' when a payment has neither is_cash nor bank_account_id. Only the orphan 'parity-*' test company has such rows (17), so it is fine.",
+    "home_showcase.figures runs the full company_detailed_analysis, dues book and cash day book on every Home visit. They run in parallel and answered in about 0.5s on ST7301, but there is no cache, so watch the cost for large companies.",
+    "Cash card figure needs reports.cash_day_book.view, while the /api/reports/cash-day-book route itself only needs a login (it follows the wallet grants). Consistent for the tested users; just noting the asymmetry."
+  ],
+  "updated_files": ["/app/backend/tests/test_c1_c2_c3_public_iter305.py"],
+  "success_rate": {"backend": "100% (14/14 incl. main agent's in-process tests)", "frontend": "92% (1 search-by-reference-no bug)"},
+  "seed_data_creation": "None. Read-only. The only write-like call was the normal POST /api/checking/payments/<REV00612 id>/open, made when Step Checker opened the review window. It was closed with Escape, with no verify or flag.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 has 612 waiting payments (capped). The newest is REV00612/2026-27 (TEST P15 TDS Supplier, reference_no P15-NEFT-185843). Use it to test that the reference-no search fix shows the row. Tokens: owner in /root/st7301_owner_token.txt. Checker and JO2026 tokens come from tests/auth_session_helper.login_session (paced). The owner cannot open his own entries (maker-checker); use Step Checker 9111107303 to open a review window."
+}

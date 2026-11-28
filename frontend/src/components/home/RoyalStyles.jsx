@@ -24,10 +24,11 @@ export const RoyalStyles = () => <style>{`
   .royal-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; margin-top: auto; }
   .royal-eyebrow { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: rgba(255,255,255,0.56); }
   .royal-title { margin: 0; font-family: 'Inter', ${FONT_SANS}; font-weight: 400; font-size: clamp(30px, 2.7vw, 38px); line-height: 1.04; letter-spacing: -0.035em; overflow-wrap: anywhere; }
-  .royal-figure { margin: 2px 0 0; min-height: 44px; display: flex; flex-direction: column; gap: 3px; }
-  .royal-figure b { font-family: 'Inter', ${FONT_SANS}; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .royal-hero .royal-figure b { font-size: 30px; }
-  .royal-figure span { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: rgba(255,255,255,0.6); }
+  .royal-figure { margin: 2px 0 0; height: 45px; max-width: 100%; display: flex; flex-direction: column; gap: 3px; }
+  .royal-hero .royal-figure { height: 51px; }
+  .royal-figure b { font-family: 'Inter', ${FONT_SANS}; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 26px; }
+  .royal-hero .royal-figure b { font-size: 30px; line-height: 32px; }
+  .royal-figure span { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .04em; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .royal-skel { display: block; width: 132px; height: 24px; border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.18), rgba(255,255,255,0.06)); background-size: 200% 100%; animation: royalSkel 1.3s linear infinite; }
   @keyframes royalSkel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   .royal-value { margin: 0; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.86); overflow-wrap: anywhere; }
