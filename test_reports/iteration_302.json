@@ -1,0 +1,37 @@
+{
+  "summary": "Pockets 20-23 tested in ST7301 (owner token) on the Preview URL. Most of it works; 3 small UI issues need a fix. Backend: I re-ran test_tds_register_iter312.py and test_tds_register_milaan_iter313.py (10 passed). API spot checks: bad fy and bad quarter return 400; the site filter works; Excel returns 200 with filename TDS_Register_FY2026-27_Q3.xlsx and 6 sheets (Summary, All individuals, From bills, Deposits, From payments, Govt TDS); the Summary figures equal the API tiles; every sheet ends with a 'Total · N' row. The TDS Register matches the CA Master Book 'TDS with Govt' tiles (Govt TDS cut 100, Individual TDS we cut 48,518, deposited 48,157, still to deposit 361) and the Audit (CA) page ('Individual TDS deposited · 367 · ₹48,157'). The numbers are higher than the brief's expected 46,088/45,757/331 because the regression tests (including my re-run) add TEST entries; the screens agree with each other. UI checks: the sidebar Audit > TDS Register link works. The period line defaults to 'Q3 · Oct–Dec · FY 2026-27'. The tiles and the 4 tabs with counts (64/25/346/7) are correct. The Bills tab shows status chips Deposited/Part deposited/Not deposited, In Audit, and the 'Deposits in this period (challan-wise)' table. The Payments tab shows Cancelled and Cancel entry markers (135 each in the API). Bill, payment and govt receipt links open the right pages. Q2 shows ₹0 with the empty-state texts, and Whole year and back to Q3 work. Selecting one site filters the figures. The Download Excel button downloads the file. At 390 px the page has no sideways scroll on any tab. Payments kind chips: All 474 = Payment 128 + Payment + Individual TDS 226 + Only Individual TDS 120. With 'Payment' no TDS chip shows; the other two show only their own kind, REV rows included. Each chip shows '1 filter active', a kind chip plus the status filter gives '2 filters active', Reset All (inside the Date panel) clears both, and 390 px has no sideways scroll. Words: New Payment cards and form labels, payment page PAY00150, Checking 'Individual TDS ₹', Bank Book sources (233 'Individual TDS deposited' and 136 'Individual TDS cancelled' from the API, no old 'TDS deposited' left), bill edit label 'Individual TDS withheld', bill panel's 3 lines plus the Deposit Individual TDS button, and the Audit sub-line 'Govt TDS ₹100' and section 'FD placed and Individual TDS deposited' are all correct. Nothing was deposited or deleted.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/reports/tds-register", "issue": "tiles.pan_missing counts individuals whose pan_status is 'not needed' (salary staff, 18 in Q3), because the code tests pan_status != 'valid'. The '56 ka PAN nahi / galat' sub-line therefore overstates the real PAN gaps (about 38)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TDS Register > All individuals tab, Entries column", "issue": "The entry count is shown as money ('₹259.00', '₹2.00'). The column has no render function and SortableTable/reportFormat formats any number whose key is not count-like as INR. Fix: give it a render, e.g. render: r => r.entries, in INDIVIDUAL_COLS in tdsColumns.jsx.", "selector": "[data-testid=tds-panel-individuals] table", "priority": "MEDIUM"},
+      {"component": "TDS Register Pan chip (tdsColumns.jsx Pan)", "issue": "Rows with pan_status 'not needed' (salary staff) show the amber 'PAN missing' flag. They should show a neutral 'not needed' (or the PAN).", "selector": "[data-testid=tds-pan-flag]", "priority": "LOW"},
+      {"component": "Payments list / Checking amount sub-line", "issue": "A cancel (REV) row reads 'Individual TDS ₹-50' / '₹-1,000' while the main amount reads '-₹5,000.00'. The minus sign is placed differently in the two lines (cosmetic only).", "selector": "payments list amount cell", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Payments filters", "issues": ["Reset All appears only inside the expanded Date panel. A user who turns on a kind chip cannot see the reset unless they open 'Date' (this was already so before; worth a visible reset next to the chips)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_tds_register_iter312.py", "/app/backend/tests/test_tds_register_milaan_iter313.py", "/app/test_reports/pytest/pytest_iter302.xml"],
+  "action_items": [
+    "tdsColumns.jsx: add a render to the INDIVIDUAL_COLS 'entries' column so it shows a plain number, not ₹ (then rebuild the static frontend).",
+    "Decide how to treat pan_status 'not needed': Pan chip should not show 'PAN missing' for it, and tiles.pan_missing should exclude it (pan_status not in ('valid','not needed')). Ask the owner before changing the count, because it is a number on screen.",
+    "Optional cosmetic: put the minus sign the same way (-₹50) in the 'Individual TDS ₹x' sub-line of Payments/Checking."
+  ],
+  "critical_code_review_comments": [
+    "routers/tds_register.py GET has no permission check in the handler. It relies on route_policies.json (reports.financial.view), which is fine. The Excel route checks reports.financial.view in code and reports.export.export through the policy, also fine.",
+    "tds_register.register(): bills before the period are read with no lower date limit (bill_date <= end) to work out the opening balance. That is correct, but it will grow over years; consider limiting to the FY start plus the opening balance from the earlier FY.",
+    "CA Master Book tile sub 'cut on party bills and payments' under 'Individual TDS still to deposit' is fine. Payments never stay to deposit, so the figure equals bill dues (361); the numbers are unchanged."
+  ],
+  "updated_files": ["/app/test_reports/iteration_302.json"],
+  "success_rate": {"backend": "100% (10/10 re-run + API spot checks)", "frontend": "~92% (3 small UI issues, no blocking bug)"},
+  "seed_data_creation": "None by me directly. Re-running test_tds_register_iter312/313 added and cancelled TEST entries in ST7301 (by design of those tests).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 owner token in /root/st7301_owner_token.txt (localStorage 'token' after opening /login). Q3 FY2026-27 at the time of this run: cut 48,518 (bills 2,041 + payments 46,477), deposited 48,157, to deposit 361, Govt TDS 100; tabs 64/25/346/7; Payments list 474 = 128 + 226 + 120. Bill BILL00181 (d6e3b1a8...) is unchecked, so its Deposit Individual TDS button is disabled (expected). The direct /bills/new page is closed ('Seedha New Bill band hai'); check the bill TDS label on /bills/<id>/edit. Reset All on /payments is inside the Date toggle panel. Do not run test_check_rules_api_iter278.py or test_ca_book.py."
+}

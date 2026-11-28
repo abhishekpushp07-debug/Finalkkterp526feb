@@ -11,13 +11,14 @@ const open = (key, testPrefix) => r => <Link to={r.link} className="whitespace-n
 
 export const Pan = ({ row }) => (row.pan_status === 'valid'
   ? <span className="font-mono text-xs">{row.pan}</span>
+  : row.pan_status === 'not needed' ? <span className="text-[10px] font-semibold text-slate-400" data-testid="tds-pan-not-needed">not needed</span>
   : <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800" data-testid="tds-pan-flag">{row.pan_status === 'invalid' ? `PAN galat: ${row.pan}` : 'PAN missing'}</span>);
 const who = text('party', 'Individual', r => <span className="font-semibold text-slate-800">{r.party || '—'}</span>);
 const pan = text('pan', 'PAN', r => <Pan row={r} />);
 
 export const INDIVIDUAL_COLS = [
   { ...who, render: r => <span><b className="text-slate-800">{r.party || '—'}</b><span className="block text-[10px] uppercase tracking-wide text-slate-400">{(r.party_type || '').replace(/_/g, ' ')}</span></span> },
-  pan, { key: 'entries', label: 'Entries', total: false }, money('credited', 'Paid / credited'), money('bill_tds', 'From bills'), money('payment_tds', 'From payments'),
+  pan, { key: 'entries', label: 'Entries', total: false, render: r => <span className="tabular-nums">{r.entries}</span> }, money('credited', 'Paid / credited'), money('bill_tds', 'From bills'), money('payment_tds', 'From payments'),
   money('tds', 'Individual TDS cut'), money('opening', 'Before this period'), money('deposited', 'Deposited'), money('to_deposit', 'To deposit'),
 ];
 

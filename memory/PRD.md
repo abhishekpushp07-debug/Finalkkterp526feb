@@ -343,3 +343,12 @@ Changes vs the discussion note above (owner's later answers):
 - Universal ReportFilterPanel (site + date presets, All Time = up to today) + separate one-day PDF/Excel download + on-screen range export.
 - Access: new permission reports.cash_day_book.view (Role Access section "Expenses & Daily Kharch", NOT auto-given to old roles); non-boss sees only wallets ticked with balance, cheques/P2 only with those view rights. Site filter picks rows; wallet table stays whole-wallet (labelled).
 - Tests: test_cash_day_book_iter285.py (6) + test_cash_day_book_public_iter286.py (9) pass; iteration_286 UI pass after All Time fix.
+
+## 2026-11-28 — Kind filter, "Individual TDS" name, TDS Register (pockets 20-23, plan /app/plan/plan_tds_register.md) — DONE IN PREVIEW, NOT LIVE
+- Payments list: one-tap kind chips (Payment / Payment + Individual TDS / Only Individual TDS), server filter `payment_kind`.
+- Words only: TDS we cut from a party (bill or payment) = "Individual TDS"; TDS Govt cuts from our receipts = "Govt TDS" (expense, unchanged). Keys, numbers, Tally ledger names unchanged.
+- TDS Register /reports/tds-register (Audit group): FY + quarter (Q1-Q4, Whole year) + sites; tiles; tabs All individuals (PAN flag; salary staff 'not needed'), From bills (+ challan-wise deposits), From payments, Govt TDS; Excel 6 sheets. Rights reused: reports.financial.view (screen), + reports.export.export (Excel). No new rights.
+- Proof: tests iter311/312/313 + Phase-1 suites 53 passed; register = CA Master Book = Audit (CA) = Tax report; Phase-1 code vs now on same data 0 number differences; testing agent iteration_302 (3 small UI fixes done: Entries count, PAN 'not needed', minus sign '-₹50').
+- Challan has no TDS box: TDS is entered on the bill ("Individual TDS withheld"); bills made from challans get it via Edit bill.
+- Backlog: visible Reset next to Payments kind chips; register opening balance read limited to FY start when data grows; Payment-TDS Phase 2/3 only on owner direction.
+

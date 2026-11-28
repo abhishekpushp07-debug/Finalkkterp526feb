@@ -132,7 +132,7 @@ async def register(user, fy, quarter, site_ids=None):
         "period": when,
         "tiles": {"tds": total(individuals, "tds"), "bill_tds": total(individuals, "bill_tds"), "payment_tds": total(individuals, "payment_tds"),
                   "deposited": total(individuals, "deposited"), "opening": total(individuals, "opening"), "to_deposit": total(individuals, "to_deposit"),
-                  "individuals": sum(1 for r in individuals if r["tds"]), "pan_missing": sum(1 for r in individuals if r["tds"] and r["pan_status"] != "valid"),
+                  "individuals": sum(1 for r in individuals if r["tds"]), "pan_missing": sum(1 for r in individuals if r["tds"] and r["pan_status"] not in ("valid", "not needed")),
                   "govt_tds": total(govt_rows, "tds"), "govt_gross": total(govt_rows, "gross"), "govt_receipts": len(govt_rows),
                   "not_in_audit_bills": len(out), "not_in_audit_tds": total(out, "tds")},
         "individuals": individuals, "from_bills": from_bills, "deposits": deposits, "from_payments": from_payments, "govt": govt_rows,
