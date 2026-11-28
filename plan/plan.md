@@ -90,3 +90,9 @@ Home dashboard dark mode me royal black ho jaata hai: upar se neeche tak ek hi r
 8. Overview me Current Status hatne ke baad Govt Receipts apni line me poori chaudai leta hai.
 9. Blood-red silk ki nayi tasveer baaki tasveeron jaisi halki, chhoti file me banti hai.
 10. Kaam Preview me; Live par owner ke deploy karne par.
+
+## Status (2026-11-29)
+- E1 — DONE in Preview (self-checked, then iteration_318 PASS).
+- E2 — DONE in Preview (iteration_318 PASS, frontend 100%).
+- Phase 2 (Deep Audit) — waiting for owner.
+

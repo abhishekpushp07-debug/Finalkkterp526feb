@@ -1,0 +1,27 @@
+{
+  "summary": "Frontend-only test of Home pockets E1 (royal-black dark Home) and E2 (4-card royal row with blood-red Current Status card, Overview · 5). Ran on the preview URL as ST7301 Step1 Owner using the stored owner token. Nothing was written. E1 PASS: in dark mode, app-main-content gets the royal black (rgb(6,5,8) base plus violet top-right and gold bottom-left radial glows). dashboard-page is transparent and carries sp-royal-black. So the tracking-red-alert and owner-red-alert banners (still rgb(220,38,38)) and the History / Log chip sit on the same black. The chip is #F8FAFC with dark text, its hover still changes the colour, and it opens the history dialog as before. Checked at 1920, 1280, 768 and 390; main fills the viewport, and the bottom of the page is black too. Isolation PASS: the Home toggle (home-theme-toggle) switches to light without a reload: main becomes transparent, dashboard-page uses the light canvas again, and there is no sp-royal-black class. Switching back to dark works. Each mode survives a reload. ?insights=1 keeps its own look with main transparent. /payments, /bills, /checking and /reports (direct and SPA navigation) all have main transparent. E2 PASS: royal-showcase reads 'Signature · 5', the Universal hero is on top, and royal-row has data-n=4 in the order company-insights-btn, kpi-company-report, royal-card-dues, royal-card-cash. Layout: 4 equal columns at 1920 (263px) and 1280 (223px), 2x2 at 1024 (sidebar shown) and 768, stacked at 390. No horizontal overflow, all titles fit, and all cards in a row are the same height. Current Status card: /home/silk-status.webp loads at natural 640x640. It shows '— SITES', 'CURRENT STATUS', '7', 'Sites · Drilldown', 'Current Status.' and 'Open report'. Hover lifts it by 5px (translateY(-5px)). Click and the Enter key both open /company-report. It is readable in light mode. Insights (₹75.92 L), Dues (₹29.53 L) and Cash (₹1,200) figures still load. Overview PASS: heading 'Overview · 5'; challans, bills, payments and expenses show 01..04 / 05; kpi-receipts shows 05 / 05 and is as wide as the section (1104/1104 at 1920, 720/720 at 768). Only one kpi-company-report exists, and it is inside royal-row. Rights: the real limited ST7301 users (Step Checker, S1 Site Supervisor) are sent away from /dashboard (to /receipts and /challans), so they cannot reach Home. Because of that, I faked rights in the browser only: I rewrote /api/auth/me to make the owner a non-owner without reports.dashboard.view. Nothing was changed on the server. Result: no Current Status card, 'Signature · 3', data-n=3, 3 equal columns at 1920. Also dropping Dues gave data-n=2 (2x541px); leaving only Insights gave data-n=1 (full width). Speed: the Home API calls are auth/me, kpi/pack, widget-settings, home/showcase, sites, projects, low-stock, owner-alerts/summary, employee-tracking/summary, haazri-alert and direct-bill. The diff adds no axios call; the only new request is silk-status.webp. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home royal-row, laptop 4-column", "issues": ["The Current Status card has no sub line, so its copy sits at the bottom with an empty band under the image. Across the row the eyebrows do not line up (Insights y≈416, Status ≈507, Dues ≈441, Cash ≈466). Optional polish: a short sub line, or align the copy blocks to the top."]},
+      {"screen": "Home royal-row with 3 cards at tablet (768)", "issues": ["data-n=3 falls back to 2 columns, so the third card sits alone at half width with an empty slot next to it. Optional: make the 3rd card span both columns when n=3 under 880px."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "No blocking issues. Optional: the two design polish items above."
+  ],
+  "critical_code_review_comments": [
+    "RoyalBlack.jsx: the selector main:has(> div > .sp-royal-black) depends on Layout's DOM exactly (main > div.p-4 > dashboard-page, with AccessBoundary/Outlet adding no wrapper). Any wrapper added later will quietly break the black strip. A data attribute on main set from the Layout, or a more forgiving :has(.sp-royal-black), would be safer.",
+    "Browsers without :has (Firefox <121, Safari <15.4) fall back to dashboard-page painting itself; the strip above Home keeps the old colour there (as the code comment says, acceptable).",
+    "RoyalShowcase: the Current Status figure uses SiteContext sites.length right away, so it can show '0 Sites' for a moment before the sites load (no loading shimmer like the other figures). The old MetalGatewayCard did the same, so this is not a regression."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "None. I only signed in as ST7301 Step Checker and S1 Site Supervisor (existing PINs) to check rights; those tokens were kept in /tmp and then deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Owner token: /root/st7301_owner_token.txt (set localStorage token, plus sp-home-mode dark/light, on /login). The Home mode toggle is data-testid home-theme-toggle (home-theme-dark/light spans). The limited ST7301 users cannot open /dashboard. To test the rights-based row, intercept /api/auth/me in Playwright and drop is_owner, is_super_admin and the keys reports.dashboard.view, reports.dues_advance_book.view and reports.cash_day_book.view."
+}

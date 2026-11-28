@@ -6,7 +6,7 @@ export const ROYAL_BLACK = 'radial-gradient(900px 520px at 100% 0%, rgba(122,82,
 // Paints the whole content area (alert strip included) while Home is open in dark mode; without :has the page keeps its own black.
 export const RoyalBlackStyles = () => <style>{`
   .sp-royal-black { background: ${ROYAL_BLACK}; }
-  main:has(> div > .sp-royal-black) { background: ${ROYAL_BLACK}; }
-  main:has(> div > .sp-royal-black) > div > .sp-royal-black { background: transparent; }
-  main:has(> div > .sp-royal-black) [data-testid="global-record-history"]:not(:hover) { background-color: #F8FAFC; }
+  main:has(.sp-royal-black) { background: ${ROYAL_BLACK}; }
+  main:has(.sp-royal-black) .sp-royal-black { background: transparent; }
+  main:has(.sp-royal-black) [data-testid="global-record-history"]:not(:hover) { background-color: #F8FAFC; }
 `}</style>;

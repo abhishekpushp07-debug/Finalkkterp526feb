@@ -370,3 +370,9 @@ Changes vs the discussion note above (owner's later answers):
 - Checking: header = real total waiting (e.g. 1210 · 1094 on screen); note = 'Payment: 616 waiting, sabse purani 500 dikh rahi hain, 116 aur baaki'.
 - Next candidates (owner to decide): 13 other places still take 'today' from UTC (Home KPI pack default etc.); Home 'pending verification' (KPI pack total_unchecked 1029) differs from Checking (1210); red owner alert banners load late and shift Home; audit-trail tie order not fixed.
 
+## 2026-11-29 — Royal black Home + Current Status blood-red card — DONE IN PREVIEW, NOT LIVE
+- E1: dark-mode Home is one royal black from the alert strip to the bottom (components/home/RoyalBlack.jsx); light mode, Insights and all other screens unchanged; History / Log chip kept light.
+- E2: showcase row = Company Insights · Current Status (blood-red silk, /home/silk-status.webp, testId kpi-company-report, only with /company-report access) · Dues · Cash; 4 in a line on laptop, 2x2 tablet, stacked phone. Overview now 5 cards (05 / 05 Govt Receipts full width).
+- Verified: iteration_318 (frontend 100%, view only). Optional polish not done: eyebrow lines not level across the 4 cards (Current Status has no sub line); with exactly 3 cards on tablet the 3rd sits at half width (same as before).
+- Next (owner to decide): Deep Audit (/app/plan/deep_audit.md); Home pending count vs Checking; 13 UTC 'today' places.
+
