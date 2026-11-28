@@ -26,7 +26,7 @@ Bill 10,000 with TDS 200, deposits 120 + 80:
 
 14 refusals tried, each wrote nothing: before the bill is checked; checker and site supervisor (no right, 403); more than the TDS; dated before the bill; no reference; no reason; unknown bank; zero; the depositor passing his own bill; a second deposit while the bill waits in Checking; same reference twice on the same bank; above what is left; when nothing is left.
 
-Small tests: `backend/tests/test_tds_audit_switch_iter301.py` (3).
+Small tests: `backend/tests/test_tds_audit_switch_iter301.py` (3). Independent test: iteration_296, 0 defects (`backend/tests/test_p10_iter296.py`).
 
 ## What was wrong and is now fixed
 
@@ -48,7 +48,8 @@ Small tests: `backend/tests/test_tds_audit_switch_iter301.py` (3).
 
 ## Left in ST7301 (TEST P10 TDS Supplier; nothing deleted)
 
-- BILL00127: 10,000, TDS 200, deposited 150 (reference P10-UI-CHLN-1), **50 still to deposit**, checked: ready for a screen test of "Deposit TDS".
+- BILL00127: 10,000, TDS 200, deposited 180 (P10-UI-CHLN-1 150, tester P10-IT296-… 20, screen P10-SCREEN-0001 10), **20 still to deposit**, checked: ready for a screen test of "Deposit TDS".
+- BILL00137: 2,000, TDS 25 typed on the bill form on screen, In Audit, nothing deposited.
 - BILL00128–00133: three runs of the journey (10,000 / TDS 200 and 5,000 / TDS 50 each), all TDS deposited, all checked.
 - BILL00134–00136: small 1,000 bills of the switch tests, checked.
-- Bank S4T19358 is 900 lower in all (TDS deposits of the runs).
+- Bank S4T19358 is 930 lower in all (TDS deposits of the runs).

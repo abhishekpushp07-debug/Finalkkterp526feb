@@ -1,0 +1,887 @@
+{
+ "tag": "025421",
+ "site": "S1 Site",
+ "steps": [
+  {
+   "step": "start: S1 Site is active",
+   "ok": true,
+   "detail": "{'status': 'active', 'entries': 352, 'unchecked': 114, 'last_entry_date': '2026-11-28'}"
+  },
+  {
+   "step": "before: every report that answers was read twice",
+   "ok": true,
+   "detail": "{'routes tried': 330, 'reports answering': 311, 'reads (with and without the site filter)': 617}"
+  },
+  {
+   "step": "deactivate: the app's own proof says Before = After",
+   "ok": true,
+   "detail": "{'http': 200, 'kind': 'inactivated', 'numbers_checked': 5391, 'attempts': 1, 'reports': 16, 'entry_kinds': 21, 'detail': None}"
+  },
+  {
+   "step": "while inactive: every number of every report is the same as before",
+   "ok": false,
+   "detail": "{'numbers compared': 148945, 'reports with a difference': {'/api/dashboard/company-insights/insights_v1': {'same_numbers_in_another_place': False, 'where': [('.sections[].kpis[].value', [-134482.35, 0.0, 0.0, 0.0, 0.0, 0.0], [-134482.35, 0.0, 0.0, 0.0, 0.0, 0.0])]}, '/api/labour-register/haazri/today': {'same_numbers_in_another_place': False, 'where': [('.sites[].entries', [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]), ('.sites[].headcount', [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]), ('.sites[].man_days', [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0]), ('.sites[].overtime', [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0])]}, '/api/reports/operations/audit-trail': {'same_numbers_in_another_place': False, 'where': [('.sections.by_user[].edited', [0.0, 0.0, 1.0, 534.0], [0.0, 0.0, 1.0, 535.0]), ('.sections.summary.edited_count', [535.0], [536.0]), ('.sections.summary.hidden_count', [1122.0], [1123.0])]}, '/api/reports/operations/user-activity': {'same_numbers_in_another_place': False, 'where': [('.sections.by_day[].changes', [17.0, 29.0, 74.0, 88.0, 190.0, 194.0], [17.0, 29.0, 74.0, 88.0, 190.0, 194.0]), ('.sections.summary.change_count', [1737.0], [1738.0]), ('.sections.users[].edited', [0.0, 1.0, 607.0], [0.0, 1.0, 608.0])]}, '/api/dashboard/company-insights/insights_v1 ?site=S1': {'same_numbers_in_another_place': False, 'where': [('.sections[].kpis[].value', [-134482.35, 0.0, 0.0, 0.0, 0.0, 0.0], [-134482.35, 0.0, 0.0, 0.0, 0.0, 0.0])]}, '/api/labour-register/haazri/today ?site=S1': {'same_numbers_in_an"
+  },
+  {
+   "step": "inactive: a new challan on the site is refused",
+   "ok": true,
+   "detail": "409 {\"detail\":\"S1 Site site inactive hai \u2014 sirf dekhne ke liye. Nayi entry ya badlaav nahi ho sakta. Owner site ko dobara active kare to entry khulegi.\"}"
+  },
+  {
+   "step": "inactive: a TDS deposit on a bill of the site is refused",
+   "ok": true,
+   "detail": "409 {\"detail\":\"S1 Site site inactive hai \u2014 sirf dekhne ke liye. Nayi entry ya badlaav nahi ho sakta. Owner site ko dobara active kare to entry khulegi.\"}"
+  },
+  {
+   "step": "inactive: a payment on the site is refused",
+   "ok": true,
+   "detail": "409 {\"detail\":\"S1 Site site inactive hai \u2014 sirf dekhne ke liye. Nayi entry ya badlaav nahi ho sakta. Owner site ko dobara active kare to entry khulegi.\"}"
+  },
+  {
+   "step": "inactive: an old bill of the site still opens",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "step": "inactive: Inactive Sites screen shows the site inactive with its proof",
+   "ok": true,
+   "detail": "{'status': 'inactive', 'entries': 352, 'entries_after_inactive': 0, 'proof_event_id': '5587314a-c27b-4b1d-8cb6-a5a841ce17aa'}"
+  },
+  {
+   "step": "reactivate: the app's own proof says Before = After",
+   "ok": true,
+   "detail": "{'http': 200, 'kind': 'reactivated', 'numbers_checked': 5391, 'attempts': 1, 'reports': 16, 'entry_kinds': 21, 'detail': None}"
+  },
+  {
+   "step": "active again: every number of every report is the same as at the start",
+   "ok": false,
+   "detail": "{'numbers compared': 148945, 'reports with a difference': {'/api/reports/operations/audit-trail': {'same_numbers_in_another_place': False, 'where': [('.sections.by_user[].edited', [0.0, 0.0, 1.0, 534.0], [0.0, 0.0, 1.0, 536.0]), ('.sections.summary.edited_count', [535.0], [537.0]), ('.sections.summary.hidden_count', [1122.0], [1124.0])]}, '/api/reports/operations/user-activity': {'same_numbers_in_another_place': False, 'where': [('.sections.by_day[].changes', [17.0, 29.0, 74.0, 88.0, 190.0, 194.0], [17.0, 29.0, 74.0, 88.0, 190.0, 194.0]), ('.sections.summary.change_count', [1737.0], [1739.0]), ('.sections.users[].edited', [0.0, 1.0, 607.0], [0.0, 1.0, 609.0])]}, '/api/reports/operations/audit-trail ?site=S1': {'same_numbers_in_another_place': False, 'where': [('.sections.summary.hidden_count', [200.0], [202.0])]}}}"
+  },
+  {
+   "step": "end: S1 Site is active again and holds the same entries",
+   "ok": true,
+   "detail": "{'status': 'active', 'entries': 352, 'unchecked': 114, 'last_entry_date': '2026-11-28'}"
+  }
+ ],
+ "fails": [
+  "while inactive: every number of every report is the same as before",
+  "active again: every number of every report is the same as at the start"
+ ],
+ "seen": {
+  "get_routes_tried": 330,
+  "not_answering_without_more_input": [
+   "/api/audit-book -> 422",
+   "/api/budget/monthly -> 422",
+   "/api/budget/range -> 422",
+   "/api/budget/special-expenses -> 422",
+   "/api/ca-book/reports -> 422",
+   "/api/ca-book/tally -> 422",
+   "/api/labour-register/contractor-report -> 422",
+   "/api/labour-register/month -> 422",
+   "/api/masters/item-supplier-mappings -> 410",
+   "/api/masters/item-unit-mappings -> 410",
+   "/api/masters/smart/last-rates -> 422",
+   "/api/masters/smart/rate -> 422",
+   "/api/opening-balances/sources -> 422",
+   "/api/reports/parties/transaction-summary -> 422",
+   "/api/simple-reports/kpi-drilldown -> 422",
+   "/api/source-reports/bank-book -> 422",
+   "/api/source-reports/loan-interest -> 422",
+   "/api/source-reports/site-cost -> 422",
+   "/api/work-programme/site-config -> 422",
+   "/api/work-programme/stages -> 422",
+   "/api/wp-reports/R1-stage-stock-summary -> 422",
+   "/api/wp-reports/R2-stage-material-inflow -> 422",
+   "/api/wp-reports/R3-stage-consumption-vs-target -> 422",
+   "/api/wp-reports/party-purchases/documents -> 422"
+  ],
+  "reports_read": [
+   "/api/bank-accounts",
+   "/api/bg",
+   "/api/bill-types",
+   "/api/bills",
+   "/api/bills/invoice-group/open-challans",
+   "/api/budget/categories",
+   "/api/ca-book/lens",
+   "/api/ca-book/settings",
+   "/api/ca-book/shares",
+   "/api/challans",
+   "/api/checking/pending",
+   "/api/daily-kharch/report",
+   "/api/dashboard",
+   "/api/dashboard/analytics",
+   "/api/dashboard/company-insights/insights_registry_v1",
+   "/api/dashboard/company-insights/insights_v1",
+   "/api/dashboard/company-report/current_status_contract_v1",
+   "/api/dashboard/company-report/current_status_contract_v2",
+   "/api/dashboard/company-report/current_status_registry_v1",
+   "/api/dashboard/company-report/current_status_v1",
+   "/api/dashboard/company-report/current_status_v2",
+   "/api/dashboard/company-report/summary_v1",
+   "/api/dashboard/company-report/widget1_site_summary_v2",
+   "/api/dashboard/recent-activity",
+   "/api/dashboard/stats",
+   "/api/designations",
+   "/api/detailed-reports/bills",
+   "/api/detailed-reports/challans",
+   "/api/detailed-reports/fd-bg",
+   "/api/detailed-reports/inventory-transactions",
+   "/api/detailed-reports/loans",
+   "/api/detailed-reports/other-income",
+   "/api/detailed-reports/p2-deals",
+   "/api/detailed-reports/payments",
+   "/api/detailed-reports/receipts",
+   "/api/detailed-reports/roznamcha",
+   "/api/detailed-reports/salary-payments",
+   "/api/detailed-reports/site-transfers",
+   "/api/detailed-reports/total-expense",
+   "/api/dues-advance-book",
+   "/api/expense-reports/budget-vs-actual",
+   "/api/expense-reports/by-category",
+   "/api/expense-reports/by-party",
+   "/api/expense-reports/by-site",
+   "/api/expense-reports/cash-vs-accrual",
+   "/api/expense-reports/checking-status",
+   "/api/expense-reports/daily",
+   "/api/expense-reports/monthly-trend",
+   "/api/expense-reports/summary",
+   "/api/expense-reports/top-expenses",
+   "/api/expenses",
+   "/api/fd",
+   "/api/fd-bg-reports/bg-charges",
+   "/api/fd-bg-reports/bg-summary",
+   "/api/fd-bg-reports/fd-bg-linked",
+   "/api/fd-bg-reports/fd-ledger",
+   "/api/fd-bg-reports/fd-maturity",
+   "/api/fd-bg-reports/fd-summary",
+   "/api/fd-bg/bg",
+   "/api/fd-bg/card-blocks",
+   "/api/fd-bg/fd",
+   "/api/fd-bg/intent-summary",
+   "/api/govt-receipts",
+   "/api/govt-receipts-summary",
+   "/api/inventory-reports/by-item",
+   "/api/inventory-reports/by-site",
+   "/api/inventory-reports/consumption",
+   "/api/inventory-reports/dead-stock",
+   "/api/inventory-reports/low-stock",
+   "/api/inventory-reports/movement",
+   "/api/inventory-reports/rate-history",
+   "/api/inventory-reports/supplier-purchase",
+   "/api/inventory-reports/transfers",
+   "/api/inventory-reports/valuation",
+   "/api/inventory/dashboard",
+   "/api/inventory/items-company",
+   "/api/inventory/reports/movement",
+   "/api/inventory/reports/valuation",
+   "/api/inventory/stock",
+   "/api/inventory/stock-ledger-multi",
+   "/api/inventory/transactions",
+   "/api/inventory/transfers",
+   "/api/inventory/vehicle-fuel",
+   "/api/items",
+   "/api/kpi/pack",
+   "/api/labour-register/contractors",
+   "/api/labour-register/direct-bill",
+   "/api/labour-register/entries",
+   "/api/labour-register/haazri-alert",
+   "/api/labour-register/haazri/contacts",
+   "/api/labour-register/haazri/today",
+   "/api/lender-statements/months",
+   "/api/loans",
+   "/api/loans-v2",
+   "/api/loans-v2/lenders",
+   "/api/masters/cost-centers",
+   "/api/masters/departments",
+   "/api/masters/equipment",
+   "/api/masters/expense-categories",
+   "/api/masters/hsn-codes",
+   "/api/masters/item-categories",
+   "/api/masters/labour-categories",
+   "/api/masters/order-status",
+   "/api/masters/rate-contracts",
+   "/api/masters/retired-mappings",
+   "/api/masters/site-party-mappings",
+   "/api/masters/smart/expense-categories",
+   "/api/masters/smart/items",
+   "/api/masters/smart/parties",
+   "/api/masters/smart/suppliers",
+   "/api/masters/smart/vehicles",
+   "/api/masters/units",
+   "/api/masters/vehicles",
+   "/api/opening-balances",
+   "/api/opening-balances/existing",
+   "/api/other-expenses/summary",
+   "/api/other-income/entries",
+   "/api/other-income/reports/all-source",
+   "/api/other-income/reports/ledger",
+   "/api/other-income/reports/source-wise",
+   "/api/outstanding/payables",
+   "/api/outstanding/receivable-entries",
+   "/api/outstanding/receivables",
+   "/api/p2-reports/commission-cost",
+   "/api/p2-reports/deal-summary",
+   "/api/p2-reports/party-statement",
+   "/api/p2-reports/pending",
+   "/api/p2-reports/receipts",
+   "/api/p2/dashboard",
+   "/api/p2/deals",
+   "/api/p2/receipts",
+   "/api/p2/supplier-summary",
+   "/api/parties",
+   "/api/party-types",
+   "/api/payment-types",
+   "/api/payments",
+   "/api/pc/entries",
+   "/api/pc/officers",
+   "/api/projects",
+   "/api/reports/bank-book",
+   "/api/reports/bill-register",
+   "/api/reports/cash-day-book",
+   "/api/reports/challan-register",
+   "/api/reports/checking-summary",
+   "/api/reports/dues-summary",
+   "/api/reports/expense-register",
+   "/api/reports/financial/bank-reconciliation",
+   "/api/reports/financial/bills-analysis",
+   "/api/reports/financial/budget-variance",
+   "/api/reports/financial/cash-flow",
+   "/api/reports/financial/expenses-analysis",
+   "/api/reports/financial/outstanding-payables",
+   "/api/reports/financial/outstanding-receivables",
+   "/api/reports/financial/payments-analysis",
+   "/api/reports/financial/profitability",
+   "/api/reports/financial/receipts-analysis",
+   "/api/reports/financial/summary",
+   "/api/reports/financial/tax-summary",
+   "/api/reports/inventory/abc-analysis",
+   "/api/reports/inventory/consumption-analysis",
+   "/api/reports/inventory/dead-stock",
+   "/api/reports/inventory/expiry-tracking",
+   "/api/reports/inventory/grn-register",
+   "/api/reports/inventory/movement-summary",
+   "/api/reports/inventory/rate-variance",
+   "/api/reports/inventory/reorder-analysis",
+   "/api/reports/inventory/site-wise-stock",
+   "/api/reports/inventory/stock-summary",
+   "/api/reports/inventory/supplier-wise-purchase",
+   "/api/reports/inventory/transfer-register",
+   "/api/reports/operations/approval-workflow",
+   "/api/reports/operations/audit-trail",
+   "/api/reports/operations/challan-register",
+   "/api/reports/operations/checking-status",
+   "/api/reports/operations/compliance-checklist",
+   "/api/reports/operations/data-quality",
+   "/api/reports/operations/document-aging",
+   "/api/reports/operations/exception-report",
+   "/api/reports/operations/kpi-dashboard",
+   "/api/reports/operations/mismatch-report",
+   "/api/reports/operations/summary-dashboard",
+   "/api/reports/operations/user-activity",
+   "/api/reports/parties/compliance-status",
+   "/api/reports/parties/credit-analysis",
+   "/api/reports/parties/inactive-parties",
+   "/api/reports/parties/labour-contractor-analysis",
+   "/api/reports/parties/new-parties",
+   "/api/reports/parties/outstanding-summary",
+   "/api/reports/parties/payment-history",
+   "/api/reports/parties/rate-comparison",
+   "/api/reports/parties/subcontractor-analysis",
+   "/api/reports/parties/supplier-analysis",
+   "/api/reports/party-outstanding",
+   "/api/reports/payment-register",
+   "/api/reports/projects/cost-analysis",
+   "/api/reports/projects/daily-progress",
+   "/api/reports/projects/equipment-utilization",
+   "/api/reports/projects/labour-analysis",
+   "/api/reports/projects/material-consumption-vs-budget",
+   "/api/reports/projects/monthly-review",
+   "/api/reports/projects/overview",
+   "/api/reports/projects/progress-tracking",
+   "/api/reports/projects/resource-utilization",
+   "/api/reports/projects/site-performance",
+   "/api/reports/projects/subcontractor-performance",
+   "/api/reports/projects/weekly-summary",
+   "/api/reports/site-profit",
+   "/api/roznamcha-reports/pending-expenses",
+   "/api/roznamcha-reports/site-expenses",
+   "/api/roznamcha-reports/staff-expenses",
+   "/api/roznamcha-reports/transfers-summary",
+   "/api/roznamcha-reports/wallet-balances",
+   "/api/roznamcha/expense-categories",
+   "/api/roznamcha/expenses",
+   "/api/roznamcha/factory-cash",
+   "/api/roznamcha/kharch-categories",
+   "/api/roznamcha/low-limit",
+   "/api/roznamcha/wallet-links",
+   "/api/roznamcha/wallets",
+   "/api/salary",
+   "/api/salary-v2/ctc-reports/month-wise",
+   "/api/salary-v2/ctc-reports/period-wise",
+   "/api/salary-v2/ctc-reports/site-wise",
+   "/api/salary-v2/home-kpis",
+   "/api/salary-v2/payments",
+   "/api/salary-v2/reports/components-breakdown",
+   "/api/salary-v2/reports/designation-summary",
+   "/api/salary-v2/reports/payment-status",
+   "/api/salary-v2/reports/salary-register",
+   "/api/salary-v2/reports/site-cost-summary",
+   "/api/salary-v2/reports/staff-ledger-summary",
+   "/api/salary-v2/reports/total-report",
+   "/api/salary-v2/slips",
+   "/api/salary-v2/staff",
+   "/api/salary/entries",
+   "/api/simple-reports/company/cashflow",
+   "/api/simple-reports/company/concurrent-parties",
+   "/api/simple-reports/company/concurrent-suppliers",
+   "/api/simple-reports/company/detailed-analysis",
+   "/api/simple-reports/company/gross-profit",
+   "/api/simple-reports/company/money-summary",
+   "/api/simple-reports/company/net-profit",
+   "/api/simple-reports/company/partb-drilldown",
+   "/api/simple-reports/company/party-individual-aggregate",
+   "/api/simple-reports/company/rule-change",
+   "/api/simple-reports/company/rule-v26",
+   "/api/simple-reports/company/site-trace",
+   "/api/simple-reports/company/supplier-aggregate",
+   "/api/simple-reports/company/total-party-dues",
+   "/api/simple-reports/company/where-money-went",
+   "/api/simple-reports/payments/by-bank",
+   "/api/simple-reports/payments/by-party-type",
+   "/api/simple-reports/payments/due-vs-paid",
+   "/api/simple-reports/payments/recent",
+   "/api/simple-reports/payments/summary",
+   "/api/simple-reports/people/labour-subcontract",
+   "/api/simple-reports/people/lender-interest",
+   "/api/simple-reports/people/party-summary",
+   "/api/simple-reports/people/staff-advance",
+   "/api/simple-reports/people/transactions",
+   "/api/simple-reports/sites/cost-split",
+   "/api/simple-reports/sites/due-snapshot",
+   "/api/simple-reports/sites/material-summary",
+   "/api/simple-reports/sites/money-snapshot",
+   "/api/simple-reports/sites/unchecked-control",
+   "/api/simple-reports/suppliers/due-summary",
+   "/api/simple-reports/suppliers/item-spend",
+   "/api/simple-reports/suppliers/rate-compare",
+   "/api/simple-reports/suppliers/transactions",
+   "/api/simple-reports/suppliers/unchecked",
+   "/api/site-transfer-kpi/1-summary",
+   "/api/site-transfer-kpi/2-site-volume",
+   "/api/site-transfer-kpi/3-item-register",
+   "/api/site-transfer-kpi/4-income",
+   "/api/site-transfer-kpi/5-cost",
+   "/api/site-transfer-kpi/6-valuation-impact",
+   "/api/site-transfer-kpi/7-ageing",
+   "/api/site-transfer-kpi/8-stock-utilization",
+   "/api/site-transfer-reports/by-destination",
+   "/api/site-transfer-reports/by-item",
+   "/api/site-transfer-reports/by-source",
+   "/api/site-transfer-reports/delayed-receipts",
+   "/api/site-transfer-reports/exceptions",
+   "/api/site-transfer-reports/in-transit",
+   "/api/site-transfer-reports/register",
+   "/api/site-transfer-reports/summary",
+   "/api/site-transfer-reports/value-impact",
+   "/api/site-transfer-reports/warehouse-movement",
+   "/api/site-transfers",
+   "/api/sites",
+   "/api/staff-advances",
+   "/api/stock-count/sessions",
+   "/api/work-programme/approvals",
+   "/api/work-programme/site-config",
+   "/api/work-programme/stages",
+   "/api/work-programme/templates",
+   "/api/wp-reports/M1-target-vs-executed",
+   "/api/wp-reports/M2-material-by-stage",
+   "/api/wp-reports/M3-monthly-trend",
+   "/api/wp-reports/R1-stage-stock-summary",
+   "/api/wp-reports/R2-stage-material-inflow",
+   "/api/wp-reports/R3-stage-consumption-vs-target",
+   "/api/wp-reports/S1-stock-vs-planned",
+   "/api/wp-reports/S2-upcoming-need",
+   "/api/wp-reports/S3-availability-risk",
+   "/api/wp-reports/S4-movement-variance",
+   "/api/wp-reports/S5-excess-stock",
+   "/api/wp-reports/T1-planned-vs-achieved",
+   "/api/wp-reports/T2-slippage",
+   "/api/wp-reports/party-purchases",
+   "/api/wp-reports/real-stock-status"
+  ],
+  "restless_places": {
+   "/api/checking/pending": [
+    ".entries[]._amount",
+    ".entries[].bank_amount",
+    ".entries[].cash_amount",
+    ".entries[].total_amount",
+    ".total"
+   ],
+   "/api/detailed-reports/other-income": [
+    ".cards[].amount",
+    ".cards[].bank_amount",
+    ".cards[].cash_amount",
+    ".pages",
+    ".sections.by_mode[].amount"
+   ],
+   "/api/other-income/reports/all-source": [
+    ".sections.by_mode[].amount",
+    ".sections.by_mode[].count",
+    ".sections.by_site[].amount",
+    ".sections.by_site[].bank_amount",
+    ".sections.by_site[].count"
+   ],
+   "/api/other-income/reports/ledger": [
+    ".sections.by_mode[].amount",
+    ".sections.by_mode[].count",
+    ".sections.by_site[].amount",
+    ".sections.by_site[].bank_amount",
+    ".sections.by_site[].count"
+   ],
+   "/api/other-income/reports/source-wise": [
+    ".sections.by_mode[].amount",
+    ".sections.by_mode[].count",
+    ".sections.by_site[].amount",
+    ".sections.by_site[].bank_amount",
+    ".sections.by_site[].count"
+   ],
+   "/api/reports/checking-summary": [
+    ".sections.by_module[].amount",
+    ".sections.by_module[].checked_pct",
+    ".sections.by_module[].count",
+    ".sections.by_module[].pending_amount",
+    ".sections.by_module[].unchecked"
+   ],
+   "/api/reports/operations/approval-workflow": [
+    ".sections.by_stage[].amount",
+    ".sections.by_stage[].count",
+    ".sections.summary.checking_count",
+    ".sections.summary.waiting_count",
+    ".sections.waiting[].amount"
+   ],
+   "/api/reports/operations/audit-trail": [
+    ".sections.by_action[].count",
+    ".sections.by_module[].count",
+    ".sections.by_user[].actions",
+    ".sections.by_user[].created",
+    ".sections.events[].amount"
+   ],
+   "/api/reports/operations/checking-status": [
+    ".sections.by_module[].amount",
+    ".sections.by_module[].checked_pct",
+    ".sections.by_module[].count",
+    ".sections.by_module[].pending_amount",
+    ".sections.by_module[].unchecked"
+   ],
+   "/api/reports/operations/data-quality": [
+    ".sections.summary.entry_count"
+   ],
+   "/api/reports/operations/document-aging": [
+    ".sections.buckets[].amount",
+    ".sections.buckets[].count",
+    ".sections.by_module[].amount",
+    ".sections.by_module[].avg_days",
+    ".sections.by_module[].b0"
+   ],
+   "/api/reports/operations/exception-report": [
+    ".sections.summary.checked_entry_count"
+   ],
+   "/api/reports/operations/kpi-dashboard": [
+    ".sections.by_month[].checked_pct",
+    ".sections.by_month[].entries",
+    ".sections.by_site[].checked_pct",
+    ".sections.by_site[].entries",
+    ".sections.by_site[].pending"
+   ],
+   "/api/reports/operations/summary-dashboard": [
+    ".sections.approvals[].amount",
+    ".sections.approvals[].count",
+    ".sections.by_module[].amount",
+    ".sections.by_module[].checked_pct",
+    ".sections.by_module[].count"
+   ],
+   "/api/reports/projects/site-performance": [
+    ".sections.by_site[].margin",
+    ".sections.by_site[].net_profit",
+    ".sections.by_site[].other_income",
+    ".sections.by_site[].total_revenue"
+   ],
+   "/api/reports/site-profit": [
+    ".sites[].margin",
+    ".sites[].other_income",
+    ".sites[].profit",
+    ".sites[].total_revenue",
+    ".total_profit"
+   ]
+  },
+  "moved_while_inactive": {
+   "/api/dashboard/company-insights/insights_v1": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections[].kpis[].value",
+      [
+       -134482.35,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -134482.35,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    ]
+   },
+   "/api/labour-register/haazri/today": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sites[].entries",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      ".sites[].headcount",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      ".sites[].man_days",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      ".sites[].overtime",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    ]
+   },
+   "/api/reports/operations/audit-trail": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections.by_user[].edited",
+      [
+       0.0,
+       0.0,
+       1.0,
+       534.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0,
+       535.0
+      ]
+     ],
+     [
+      ".sections.summary.edited_count",
+      [
+       535.0
+      ],
+      [
+       536.0
+      ]
+     ],
+     [
+      ".sections.summary.hidden_count",
+      [
+       1122.0
+      ],
+      [
+       1123.0
+      ]
+     ]
+    ]
+   },
+   "/api/reports/operations/user-activity": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections.by_day[].changes",
+      [
+       17.0,
+       29.0,
+       74.0,
+       88.0,
+       190.0,
+       194.0
+      ],
+      [
+       17.0,
+       29.0,
+       74.0,
+       88.0,
+       190.0,
+       194.0
+      ]
+     ],
+     [
+      ".sections.summary.change_count",
+      [
+       1737.0
+      ],
+      [
+       1738.0
+      ]
+     ],
+     [
+      ".sections.users[].edited",
+      [
+       0.0,
+       1.0,
+       607.0
+      ],
+      [
+       0.0,
+       1.0,
+       608.0
+      ]
+     ]
+    ]
+   },
+   "/api/dashboard/company-insights/insights_v1 ?site=S1": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections[].kpis[].value",
+      [
+       -134482.35,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       -134482.35,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    ]
+   },
+   "/api/labour-register/haazri/today ?site=S1": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sites[].entries",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      ".sites[].headcount",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      ".sites[].man_days",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ],
+     [
+      ".sites[].overtime",
+      [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    ]
+   },
+   "/api/reports/operations/audit-trail ?site=S1": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections.summary.hidden_count",
+      [
+       200.0
+      ],
+      [
+       201.0
+      ]
+     ]
+    ]
+   }
+  },
+  "moved_after_active_again": {
+   "/api/reports/operations/audit-trail": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections.by_user[].edited",
+      [
+       0.0,
+       0.0,
+       1.0,
+       534.0
+      ],
+      [
+       0.0,
+       0.0,
+       1.0,
+       536.0
+      ]
+     ],
+     [
+      ".sections.summary.edited_count",
+      [
+       535.0
+      ],
+      [
+       537.0
+      ]
+     ],
+     [
+      ".sections.summary.hidden_count",
+      [
+       1122.0
+      ],
+      [
+       1124.0
+      ]
+     ]
+    ]
+   },
+   "/api/reports/operations/user-activity": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections.by_day[].changes",
+      [
+       17.0,
+       29.0,
+       74.0,
+       88.0,
+       190.0,
+       194.0
+      ],
+      [
+       17.0,
+       29.0,
+       74.0,
+       88.0,
+       190.0,
+       194.0
+      ]
+     ],
+     [
+      ".sections.summary.change_count",
+      [
+       1737.0
+      ],
+      [
+       1739.0
+      ]
+     ],
+     [
+      ".sections.users[].edited",
+      [
+       0.0,
+       1.0,
+       607.0
+      ],
+      [
+       0.0,
+       1.0,
+       609.0
+      ]
+     ]
+    ]
+   },
+   "/api/reports/operations/audit-trail ?site=S1": {
+    "same_numbers_in_another_place": false,
+    "where": [
+     [
+      ".sections.summary.hidden_count",
+      [
+       200.0
+      ],
+      [
+       202.0
+      ]
+     ]
+    ]
+   }
+  }
+ }
+}

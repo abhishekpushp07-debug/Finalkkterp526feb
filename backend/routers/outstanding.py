@@ -234,8 +234,9 @@ async def outstanding_receivables(
     by_site = defaultdict(lambda: {"expected": 0, "received": 0, "pending": 0, "count": 0, "oldest": ""})
     for r in receipts:
         sid = r.get("site_id", "unknown")
-        expected = r.get("expected_amount", r.get("gross_amount", 0))
-        received = r.get("net_amount", 0)
+        # A receipt saved without "expected" stores it as None (the form has no such box): expected = its gross, as for older receipts.
+        expected = r["expected_amount"] if r.get("expected_amount") is not None else (r.get("gross_amount") or 0)
+        received = r.get("net_amount") or 0
         by_site[sid]["expected"] += expected
         by_site[sid]["received"] += received
         by_site[sid]["pending"] += expected - received

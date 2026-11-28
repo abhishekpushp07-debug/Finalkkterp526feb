@@ -1,0 +1,25 @@
+{
+  "summary": "Pocket 10 (TDS deposited) sanity + same-amount-everywhere verification on ST7301. Backend pytest 11/11 pass. Deposited ₹20 on BILL00127 from UI-equivalent API (ref P10-IT296-1795833289, bank S4T19358 Bank), confirmed the same rupee amount in Bank Book, Audit (other_out), supplier ledger, bill position, and Tally balanced=true. Supervisor + Step Checker get 403 on POST .../withholding-remittances. Owner cannot self-check the resulting pending bill (403). Second deposit while waiting refused 409. Three dialog refusals (>outstanding, duplicate reference, date before bill) all refused with the exact Hinglish messages. BILL00127 passed back by the Step Checker; it is now CHECKED again with ₹30 still to deposit. UI panel on /bills/<id> shows the required wording and testids and the deposit history row for the new ₹20 deposit. Known items from TDS_JAMA_JAANCH.md (Total Party Dues card, P2 bank exclude, no deposit-reversal, deposit date can be future) are unchanged by this run.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_p10_iter296.py",
+    "/app/test_reports/pocket10/iter296_pass.log",
+    "/app/test_reports/pocket10/iter296_login.png",
+    "/app/test_reports/pocket10/iter296_bill_view.png"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "CA Master Book `/api/ca-book/tally` without date params returns only {detail: ...} (no balanced flag). Not a bug per se — only the dated form is meaningful — but a defensive 400/422 or an echoed filter block would stop confused callers from thinking balanced=null. Low priority."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_p10_iter296.py (new regression)"
+  ],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% on inspected surfaces (panel wording, testids, history, scope)"},
+  "test_credentials": "ST7301 owner 9111107301, Step Checker 9111107303, Site Supervisor 9111107302; PIN 4643",
+  "seed_data_creation": "Deposited ₹20 on BILL00127 (reference P10-IT296-1795833289, date 2026-11-28, bank S4T19358 Bank id 655a7ef4-1c96-4f8e-9ea6-37d462d5d757, reason 'iter296 part deposit'). After this run: BILL00127 TDS 200, deposited 170, STILL to deposit 30; bill CHECKED. Three refused POSTs produced no records. No other writes.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "BILL00127/2026-27 still has ₹30 TDS undeposited for future screen tests. The main-agent journey tool p10_tds_deposit_journey.py remains green. backend/tests/test_p10_iter296.py is a quick 30 s regression and leaves no entries in Checking (it depends on an external st7301_checker_pass run; iter296 ran one for BILL00127). Bank-book response shape: `sections` is a DICT, entries live at sections.entries; bill GET wraps the record under 'bill'; /api/bank-accounts returns {'accounts': [...]}.",
+  "rca of the issue": "N/A - no defects found in this pocket's scope. All previously-fixed items (bill-edit silent is_audit drop, challan→bill Audit switch loss, non-audit bill TDS missing from CA sheet, bill-made-from-challan edit save) continue to hold on the preview URL."
+}

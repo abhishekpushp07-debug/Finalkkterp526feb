@@ -22,8 +22,10 @@ async def sync_fd_interest(user: dict):
     """Auto-fetch FD interest and create entries in other_income. Idempotent."""
     cid = user["company_id"]
     fds = await db.fd_master.find({"company_id": cid}, {"_id": 0}).to_list(100)
-    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(100)
+    sites = await db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "status": 1}).to_list(100)
     site_map = {s["id"]: s["name"] for s in sites}
+    # An inactive site is view only: no entry is made on it, not even this automatic one. Its missing months are made when the site is active again.
+    closed = {s["id"] for s in sites if s.get("status") == "inactive"}
 
     created = 0
     skipped = 0
@@ -38,7 +40,7 @@ async def sync_fd_interest(user: dict):
         site_id = fd.get("site_id", "")
         fd_number = fd.get("fd_number", "")
 
-        if not principal or not rate or not start:
+        if not principal or not rate or not start or site_id in closed:
             continue
 
         # Calculate monthly interest: principal * rate / 100 / 12
