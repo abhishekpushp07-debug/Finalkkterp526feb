@@ -268,6 +268,8 @@ async def tracked_rows(company_id, start: date, end: date, user_id=None, with_sc
         screens.setdefault((row["user_id"], row["date"]), []).append({"screen": row["screen"], "seconds": round(row["seconds"])})
     checks = {}
     for action in actions:
+        if action["result"] == "blocked":   # a refused try is listed in the day's checks, never counted as a check
+            continue
         by_module = checks.setdefault((action["user_id"], ist_day(action["at"])), {})
         by_module[action["module"]] = by_module.get(action["module"], 0) + 1
     sites = {s["id"]: s.get("name") or "" for s in site_rows}

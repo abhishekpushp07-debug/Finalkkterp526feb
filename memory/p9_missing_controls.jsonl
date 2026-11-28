@@ -1,0 +1,6 @@
+{"key":"components/p2/CollectionCancel.jsx:CollectionCancel:Button:70c215adafb1","file":"components/p2/CollectionCancel.jsx","owner":"CollectionCancel","tag":"Button","line":39,"code":"onClick={openCancel}"}
+{"key":"components/p2/CollectionCancel.jsx:CollectionCancel:form:486073e2a3d2","file":"components/p2/CollectionCancel.jsx","owner":"CollectionCancel","tag":"form","line":44,"code":"onSubmit={cancelCollection}"}
+{"key":"components/p2/CollectionCancel.jsx:CollectionCancel:Input:75edc80b4b85","file":"components/p2/CollectionCancel.jsx","owner":"CollectionCancel","tag":"Input","line":50,"code":"onChange={e => setForm(f => ({ ...f, date: e.target.value }))}"}
+{"key":"components/p2/CollectionCancel.jsx:CollectionCancel:Input:137118eb2c96","file":"components/p2/CollectionCancel.jsx","owner":"CollectionCancel","tag":"Input","line":54,"code":"onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"}
+{"key":"components/p2/CollectionCancel.jsx:CollectionCancel:Button:cfeec55afc3b","file":"components/p2/CollectionCancel.jsx","owner":"CollectionCancel","tag":"Button","line":57,"code":"onClick={() => setOpen(false)}"}
+{"key":"components/p2/CollectionCancel.jsx:CollectionCancel:Button:bbf00c748144","file":"components/p2/CollectionCancel.jsx","owner":"CollectionCancel","tag":"Button","line":58,"code":"SUBMIT"}

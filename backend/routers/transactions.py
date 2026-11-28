@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import asyncio
 import uuid
 
-from deps import db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
+from deps import db, raw_db, get_current_user, require_permission, serialize_doc, get_next_number, create_audit_log, update_stock
 from feature_flags import flag_enabled
 from materialization import on_bill_create, on_challan_create, on_payment_create, on_expense_create, on_receipt_create
 from routers.site_lifecycle import guard_site_active
@@ -1168,6 +1168,8 @@ async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRe
     if collection is None and module in checking_types.TYPES:
         collection = db[module]
         entry = await checking_types.load(user, module, entry_id)
+        # load() keeps the page session out of what travels to the browser; the refresh rule below still needs it
+        entry["page_session_id"] = (await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0, "page_session_id": 1}) or {}).get("page_session_id")
     else:
         if collection is None: raise HTTPException(status_code=400, detail="Invalid module")
         entry = await collection.find_one({"id": entry_id, "company_id": user["company_id"]}, {"_id": 0})
@@ -1284,8 +1286,8 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
             elapsed = (now - opened_dt).total_seconds()
             if elapsed < MIN_REVIEW:
                 remaining = int(MIN_REVIEW - elapsed)
-                # Audit: blocked attempt
-                await db.verification_audit.insert_one({
+                # Audit: blocked attempt (kept outside the save journal: this refusal undoes every journaled write)
+                await raw_db.verification_audit.insert_one({
                     "id": str(uuid.uuid4()), "request_id": request_id,
                     "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
                     "module": module, "entity_id": entry_id, "action": request.checked_status,
@@ -1316,7 +1318,7 @@ async def verify_entry(module: str, entry_id: str, request: CheckRequest, user: 
 
     # Checkbox enforcement for checked/rejected
     if not request.checkbox_confirmed:
-        await db.verification_audit.insert_one({
+        await raw_db.verification_audit.insert_one({
             "id": str(uuid.uuid4()), "request_id": request_id,
             "company_id": user["company_id"], "operator_id": user["id"], "operator_name": user.get("name", ""),
             "module": module, "entity_id": entry_id, "action": request.checked_status,

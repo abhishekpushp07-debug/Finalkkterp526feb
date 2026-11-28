@@ -17,8 +17,8 @@ async def cancellable_posting(deal):
     scope = {"company_id": deal["company_id"], "p2_deal_id": deal["id"]}
     if deal.get("status") not in {"OPEN", "CLOSED"} or deal.get("received_total", 0):
         return None
-    if await db.p2_receipts.find_one(scope, {"_id": 0, "id": 1}):
-        return None
+    if await db.p2_receipts.find_one({**scope, "reversal_id": None, "reverses_receipt_id": None}, {"_id": 0, "id": 1}):
+        return None   # a live collection; a deal whose every collection was cancelled has none
     rows = await db.p2_expenses.find(scope, {"_id": 0}).limit(2).to_list(2)
     if len(rows) == 1 and rows[0].get("amount", 0) >= 0 and money(rows[0]["amount"]) == money(deal.get("commission_amount", 0)) and rows[0].get("site_id") == deal.get("office_site_id"):
         return rows[0]
@@ -37,7 +37,8 @@ async def cancel_recorded_posting(deal, request, user):
     original = await cancellable_posting(deal)
     if not original:
         raise HTTPException(409, "No safe uncollected original posting to cancel. Collected cash is never erased; unresolved sources need review.")
-    when = dated(request, max(deal["deal_date"], original["expense_date"]))
+    last = await db.p2_receipts.find({"company_id": deal["company_id"], "p2_deal_id": deal["id"]}, {"_id": 0, "receipt_date": 1}).sort("receipt_date", -1).limit(1).to_list(1)
+    when = dated(request, max([deal["deal_date"], original["expense_date"], *[r["receipt_date"] for r in last]]))
     contra = {**original, "id": str(uuid.uuid4()), "amount": -original["amount"], "expense_date": when,
         "reversal_of": original["id"], "source": "p2_cancellation", "reason": request.reason,
         "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
@@ -45,6 +46,7 @@ async def cancel_recorded_posting(deal, request, user):
         contra.pop(key, None)
     await db.p2_expenses.insert_one(dict(contra))
     await db.p2_deals.update_one({"company_id": deal["company_id"], "id": deal["id"]}, recheck_update({
-        "status": "CANCELLED", "pending_amount": 0, "cancellation_date": when, "cancellation_reason": request.reason}))
+        "status": "CANCELLED", "pending_amount": 0, "cancellation_date": when, "cancellation_reason": request.reason,
+        "updated_by": user["id"]}))   # the person who cancels never checks his own cancellation
     await create_audit_log(deal["company_id"], "p2_deal", deal["id"], "cancel_recorded_posting", user["id"], user["name"], before_data=deal, after_data=contra)
     return {"message": "Recorded uncollected posting cancelled with dated contra; commercial source remains unresolved", "contra": contra, "source_validation": source_evidence({**deal, "status": "CANCELLED"})}

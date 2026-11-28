@@ -1,0 +1,222 @@
+{
+ "tag": "005225",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "before: P2 waiting is the same number on all five screens",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0}"
+  },
+  {
+   "step": "D1 saved",
+   "ok": true,
+   "detail": "{\"message\":\"P2 deal created\",\"deal\":{\"id\":\"6220726f-3c82-4e4f-8140-f69f7679adff\",\"company_id\":\"c3e85"
+  },
+  {
+   "step": "D1: commission 1,000 and net 49,000 from bill 50,000 at 2%",
+   "ok": true,
+   "detail": "(1000.0, 49000.0, 'unchecked')"
+  },
+  {
+   "step": "D1 waits in Checking as 'P2 deal' with its number, supplier and bill amount",
+   "ok": true,
+   "detail": "[('P2 deal', 50000.0, 'TEST P9 P2 Supplier', 'P200005/2026-27')]"
+  },
+  {
+   "step": "the deal's Checking window shows bill, commission and net together",
+   "ok": true,
+   "detail": "{'Bill amount': 50000.0, 'Commission amount': 1000.0, 'Net receivable amount': 49000.0, 'Commission type': 'PERCENT', 'Commission rate or amount': 2.0}"
+  },
+  {
+   "step": "commission is NOT a separate line in Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "after D1: one more on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 1, 'approval_workflow': 1, 'checking_status': 1, 'checking_summary': 1, 'document_aging': 1} | wanted 1"
+  },
+  {
+   "step": "refusal: bank collection without a bank",
+   "ok": true,
+   "detail": "400 Select an active receiving bank account in this company"
+  },
+  {
+   "step": "refusal: cash collection without a cash wallet",
+   "ok": true,
+   "detail": "400 Select the cash custody that actually received this collection"
+  },
+  {
+   "step": "refusal: cash collection that also names a bank",
+   "ok": true,
+   "detail": "400 Cash collection cannot credit a bank account"
+  },
+  {
+   "step": "refusal: UPI collection that also names a cash wallet",
+   "ok": true,
+   "detail": "400 Bank or UPI collection cannot also credit a cash wallet"
+  },
+  {
+   "step": "refusal: collection above what is receivable",
+   "ok": true,
+   "detail": "400 Over-receipt blocked. Net receivable: 49000.0, already received: 0.0, trying: 49000.01"
+  },
+  {
+   "step": "bank collection 20,000 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt recorded\",\"receipt\":{\"id\":\"1752e57d-c5d3-468e-8969-35922e9de51f\",\"company_id\":\"c"
+  },
+  {
+   "step": "upi collection 9,000 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt recorded\",\"receipt\":{\"id\":\"64c2a33f-3793-4a50-ba28-aa4108b235f9\",\"company_id\":\"c"
+  },
+  {
+   "step": "cash collection 5,000 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt recorded\",\"receipt\":{\"id\":\"1b0bbad0-179c-4eaf-b9a9-331453ca9e41\",\"company_id\":\"c"
+  },
+  {
+   "step": "D1 now: received 34,000, pending 15,000, OPEN",
+   "ok": true,
+   "detail": "(34000.0, 15000.0, 'OPEN')"
+  },
+  {
+   "step": "all three collections wait in Checking as 'P2 collection' under the deal number",
+   "ok": true,
+   "detail": "['P200005/2026-27 \u00b7 P2R00011/2026-27', 'P200005/2026-27 \u00b7 P2R00012/2026-27', 'P200005/2026-27 \u00b7 P2R00013/2026-27']"
+  },
+  {
+   "step": "the wallet credit of the cash collection is not a second line in Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "after three collections: four more on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 4, 'approval_workflow': 4, 'checking_status': 4, 'checking_summary': 4, 'document_aging': 4} | wanted 4"
+  },
+  {
+   "step": "refusal: maker passes his own deal",
+   "ok": true,
+   "detail": "403 Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "step": "refusal: checker passes before 30 seconds",
+   "ok": true,
+   "detail": "429 Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "step": "refusal: flag without a reason",
+   "ok": true,
+   "detail": "400 Please add a reason"
+  },
+  {
+   "step": "UPI collection flagged at once (no 30-second wait for a flag)",
+   "ok": true,
+   "detail": "Entry flagged for review"
+  },
+  {
+   "step": "the flagged collection stays in Checking, marked flagged",
+   "ok": true,
+   "detail": "['flagged']"
+  },
+  {
+   "step": "flag keeps the count (flagged still waits)",
+   "ok": true,
+   "detail": "{'checking_screen': 4, 'approval_workflow': 4, 'checking_status': 4, 'checking_summary': 4, 'document_aging': 4} | wanted 4"
+  },
+  {
+   "step": "refusal: pass without the tick",
+   "ok": true,
+   "detail": "400 You must confirm the checkbox before verifying."
+  },
+  {
+   "step": "bank collection passed after 30 seconds",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9 005225 pass-bank\"}"
+  },
+  {
+   "step": "refusal: reject without a reason",
+   "ok": true,
+   "detail": "400 Please add a reason"
+  },
+  {
+   "step": "cash collection rejected with a reason",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as rejected\",\"request_id\":\"p9 005225 reject\"}"
+  }
+ ],
+ "refusals": [
+  {
+   "case": "bank collection without a bank",
+   "http": 400,
+   "message": "Select an active receiving bank account in this company"
+  },
+  {
+   "case": "cash collection without a cash wallet",
+   "http": 400,
+   "message": "Select the cash custody that actually received this collection"
+  },
+  {
+   "case": "cash collection that also names a bank",
+   "http": 400,
+   "message": "Cash collection cannot credit a bank account"
+  },
+  {
+   "case": "UPI collection that also names a cash wallet",
+   "http": 400,
+   "message": "Bank or UPI collection cannot also credit a cash wallet"
+  },
+  {
+   "case": "collection above what is receivable",
+   "http": 400,
+   "message": "Over-receipt blocked. Net receivable: 49000.0, already received: 0.0, trying: 49000.01"
+  },
+  {
+   "case": "maker passes his own deal",
+   "http": 403,
+   "message": "Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "case": "checker passes before 30 seconds",
+   "http": 429,
+   "message": "Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "case": "flag without a reason",
+   "http": 400,
+   "message": "Please add a reason"
+  },
+  {
+   "case": "pass without the tick",
+   "http": 400,
+   "message": "You must confirm the checkbox before verifying."
+  },
+  {
+   "case": "reject without a reason",
+   "http": 400,
+   "message": "Please add a reason"
+  }
+ ],
+ "fails": [],
+ "d1": {
+  "id": "6220726f-3c82-4e4f-8140-f69f7679adff",
+  "no": "P200005/2026-27"
+ },
+ "collections": {
+  "bank": {
+   "id": "1752e57d-c5d3-468e-8969-35922e9de51f",
+   "no": "P2R00011/2026-27"
+  },
+  "upi": {
+   "id": "64c2a33f-3793-4a50-ba28-aa4108b235f9",
+   "no": "P2R00012/2026-27"
+  },
+  "cash": {
+   "id": "1b0bbad0-179c-4eaf-b9a9-331453ca9e41",
+   "no": "P2R00013/2026-27"
+  }
+ }
+}

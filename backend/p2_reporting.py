@@ -108,7 +108,8 @@ def commission_rows(deals, start, end):
                 "party": deal.get("counterparty_name", ""), "commission_amount": money(entry.get("amount", 0)),
                 "site_id": entry.get("site_id") or deal.get("office_site_id"),
                 "basis": "Unlinked legacy declaration — unresolved" if entry.get("_fallback") else "Dated commission posting",
-                "event": "Cancellation contra" if entry.get("reversal_of") else "Commission", "cash_effect": 0})
+                "event": "Cancellation contra" if entry.get("reversal_of") else "Commission", "cash_effect": 0,
+                "checked_status": deal.get("checked_status") or "unchecked"})   # commission is checked with its deal, never apart
     return sorted(rows, key=lambda r: (r["date"], r["id"]))
 
 
@@ -152,7 +153,7 @@ def statement_events(deals):
                 "net_receivable": -money(deal.get("net_receivable_amount", 0)), "receipt": 0, "created_at": cancelled_at})
         for receipt in deal["_receipts"]:
             events.append({**common, "id": receipt["id"], "date": receipt["receipt_date"], "order": 1,
-                "event": "Actual collection", "ref": receipt.get("receipt_no", ""), "net_receivable": 0,
+                "event": "Collection cancelled" if receipt.get("reverses_receipt_id") else "Actual collection", "ref": receipt.get("receipt_no", ""), "net_receivable": 0,
                 "receipt": money(receipt.get("amount_received", 0)), "mode": receipt.get("mode", ""),
                 "created_at": receipt.get("created_at", "")})
     return sorted(events, key=lambda row: (row["date"], row["created_at"], row["order"], row["id"]))

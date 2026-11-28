@@ -156,6 +156,13 @@ async def _module_rows(user, start, end, site_ids, modules):
     return rows
 
 
+def new_type_reversal(kind, doc):
+    """Same words as reversal_of, for the Step-4 types that have a cancel of their own (P2)."""
+    if kind == "p2_receipts":
+        return "reversal" if doc.get("reverses_receipt_id") else "cancelled" if doc.get("reversal_date") else None
+    return "cancelled" if kind == "p2_deals" and doc.get("status") == "CANCELLED" else None
+
+
 async def new_type_rows(user, start, end, site_ids):
     """Step-4 entry types (P2, loans, FD, BG, stock, wallet...), same population as the Checking screen."""
     import checking_types
@@ -167,7 +174,7 @@ async def new_type_rows(user, start, end, site_ids):
              "site_id": d.get("_site_id"), "site": d.get("site_name") or "Company", "date": d.get("_date"), "entered_on": ist(d.get("created_at")),
              "entered_by": people.get(d.get("created_by")) or "", "amount": money(d["_amount"]), "checked_status": d.get("checked_status") or "unchecked",
              "checked_by": people.get(d.get("checked_by") or d.get("flagged_by")) or "", "checker_id": d.get("checked_by") or d.get("flagged_by"),
-             "checked_on": ist(d.get("checked_at") or d.get("flagged_at")), "reversal": None, "bill_type": "", "_gst": 0.0,
+             "checked_on": ist(d.get("checked_at") or d.get("flagged_at")), "reversal": new_type_reversal(kind, d), "bill_type": "", "_gst": 0.0,
              "_makers": (d.get("created_by"), d.get("updated_by"))} for kind, d in docs]
 
 

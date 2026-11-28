@@ -1,0 +1,4 @@
+[
+  {"match": ["components/p2/CollectionCancel.jsx", "onClick={openCancel}"], "decision": {"permission": "finance.p2.edit"}},
+  {"match": ["components/p2/CollectionCancel.jsx", "onSubmit={cancelCollection}"], "decision": {"permission": "finance.p2.edit"}}
+]

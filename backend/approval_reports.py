@@ -41,7 +41,7 @@ async def checking_items(user, end, site_ids, rows=None):
     import checking_types
     out, checkable = [], CHECKABLE | set(checking_types.allowed(user))
     for r in await (rows if rows is not None else control_rows(user, None, None, site_ids)):
-        if r["checked_status"] == "rejected" and (r["checked_on"] or "") <= end:
+        if r["checked_status"] == "rejected" and (r["checked_on"] or "") <= end and r["reversal"] != "cancelled":  # cancelled later = already corrected
             stage = "correction"
         elif pending_at(r, end):
             stage = "senior_review" if r["checked_status"] == "flagged" else "checking"

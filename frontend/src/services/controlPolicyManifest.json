@@ -16897,5 +16897,47 @@
     "owner": "DuesBookFilters",
     "line": 60,
     "code": "onClick={onReset}"
+  },
+  "components/p2/CollectionCancel.jsx:CollectionCancel:Button:70c215adafb1": {
+    "permission": "finance.p2.edit",
+    "file": "components/p2/CollectionCancel.jsx",
+    "owner": "CollectionCancel",
+    "line": 39,
+    "code": "onClick={openCancel}"
+  },
+  "components/p2/CollectionCancel.jsx:CollectionCancel:form:486073e2a3d2": {
+    "permission": "finance.p2.edit",
+    "file": "components/p2/CollectionCancel.jsx",
+    "owner": "CollectionCancel",
+    "line": 44,
+    "code": "onSubmit={cancelCollection}"
+  },
+  "components/p2/CollectionCancel.jsx:CollectionCancel:Input:75edc80b4b85": {
+    "action": "local",
+    "file": "components/p2/CollectionCancel.jsx",
+    "owner": "CollectionCancel",
+    "line": 50,
+    "code": "onChange={e => setForm(f => ({ ...f, date: e.target.value }))}"
+  },
+  "components/p2/CollectionCancel.jsx:CollectionCancel:Input:137118eb2c96": {
+    "action": "local",
+    "file": "components/p2/CollectionCancel.jsx",
+    "owner": "CollectionCancel",
+    "line": 54,
+    "code": "onChange={e => setForm(f => ({ ...f, reason: e.target.value }))}"
+  },
+  "components/p2/CollectionCancel.jsx:CollectionCancel:Button:cfeec55afc3b": {
+    "action": "local",
+    "file": "components/p2/CollectionCancel.jsx",
+    "owner": "CollectionCancel",
+    "line": 57,
+    "code": "onClick={() => setOpen(false)}"
+  },
+  "components/p2/CollectionCancel.jsx:CollectionCancel:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "components/p2/CollectionCancel.jsx",
+    "owner": "CollectionCancel",
+    "line": 58,
+    "code": "SUBMIT"
   }
 }

@@ -1,0 +1,354 @@
+{
+ "tag": "004609",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "before: P2 waiting is the same on the five screens",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0}"
+  },
+  {
+   "step": "two collections: bank +10,000, cash wallet +4,000, receivable down 14,000",
+   "ok": true,
+   "detail": "moved {'bank': 10000.0, 'wallet': 4000.0, 'day_book_cash_closing': 4000.0, 'day_book_cheque_in': 10000.0, 'register_total': 14000.0, 'register_cash': 4000.0, 'register_bank': 10000.0, 'statement_received': 14000.0, 'statement_pending': -14000.0} | wanted {'bank': 10000, 'wallet': 4000, 'day_book_cash_closing': 4000, 'day_book_cheque_in': 10000, 'register_total': 14000, 'register_cash': 4000, 'register_bank': 10000, 'statement_received': 14000, 'statement_pending': -14000}"
+  },
+  {
+   "step": "D3 deal passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass deal\"}"
+  },
+  {
+   "step": "D3 bank collection passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass bank collection\"}"
+  },
+  {
+   "step": "D3 cash collection passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass cash collection\"}"
+  },
+  {
+   "step": "all of D3 passed: nothing new waits",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "refusal: the checker (P2 view only) cancels a collection",
+   "ok": true,
+   "detail": "403 Permission denied: finance.p2.edit"
+  },
+  {
+   "step": "refusal: cancel dated before the collection",
+   "ok": true,
+   "detail": "409 Correction must be on or after the latest source event: 2026-11-28"
+  },
+  {
+   "step": "refusal: cancel without a real reason",
+   "ok": true,
+   "detail": "422 String should have at least 3 characters"
+  },
+  {
+   "step": "refusal: cancel with a wrong action word",
+   "ok": true,
+   "detail": "400 Collection cancel ke liye tareekh aur wajah dijiye"
+  },
+  {
+   "step": "refusal: cancel of a collection that does not exist",
+   "ok": true,
+   "detail": "404 Collection not found"
+  },
+  {
+   "step": "cash collection cancelled by the owner",
+   "ok": true,
+   "detail": "Collection cancel ho gayi; purani entry jyon-ki-tyon, minus entry Checking me gayi"
+  },
+  {
+   "step": "the cancel entry: its own number, minus 4,000, today, unchecked, pointing at the original",
+   "ok": true,
+   "detail": "('P2R00006/2026-27', -4000.0, 'unchecked', 'P2R00005/2026-27')"
+  },
+  {
+   "step": "the original stays as it was: +4,000, still checked, now marked cancelled",
+   "ok": true,
+   "detail": "(4000.0, 'checked', '2026-11-28')"
+  },
+  {
+   "step": "D3: received 10,000, pending 19,100, OPEN",
+   "ok": true,
+   "detail": "(10000.0, 19100.0, 'OPEN')"
+  },
+  {
+   "step": "cancel of the cash collection: wallet -4,000, receivable back up 4,000, bank untouched",
+   "ok": true,
+   "detail": "moved {'wallet': -4000.0, 'day_book_cash_closing': -4000.0, 'register_total': -4000.0, 'register_cash': -4000.0, 'statement_received': -4000.0, 'statement_pending': 4000.0} | wanted {'wallet': -4000, 'day_book_cash_closing': -4000, 'register_total': -4000, 'register_cash': -4000, 'statement_received': -4000, 'statement_pending': 4000}"
+  },
+  {
+   "step": "the cancel waits in Checking as 'P2 collection cancel', minus 4,000, under the deal number",
+   "ok": true,
+   "detail": "[('P2 collection cancel', -4000.0, 'P200003/2026-27 \u00b7 P2R00006/2026-27')]"
+  },
+  {
+   "step": "the wallet's minus line is not a second entry in Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "one more waits on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 1, 'approval_workflow': 1, 'checking_status': 1, 'checking_summary': 1, 'document_aging': 1} | wanted 1"
+  },
+  {
+   "step": "refusal: the same collection cancelled twice",
+   "ok": true,
+   "detail": "409 Yeh collection pehle hi cancel ho chuki hai"
+  },
+  {
+   "step": "refusal: the cancel entry itself cancelled",
+   "ok": true,
+   "detail": "409 Yeh khud cancel ki entry hai; ise dobara cancel nahi kiya ja sakta"
+  },
+  {
+   "step": "refusal: the person who cancelled passes his own cancel",
+   "ok": true,
+   "detail": "403 Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "step": "the checker's window shows the minus amount, the reason and which collection it cancels",
+   "ok": true,
+   "detail": "{'Amount received': -4000.0, 'Remarks': 'TEST p9c rakam galat thi', 'Reverses receipt no': 'P2R00005/2026-27', 'Receipt date': '2026-11-28', 'Mode': 'cash'}"
+  },
+  {
+   "step": "the checker passes the cancel",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass cash cancel\"}"
+  },
+  {
+   "step": "after the pass nothing new waits",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "checking moved no money",
+   "ok": true,
+   "detail": "moved {} | wanted {}"
+  },
+  {
+   "step": "bank collection cancelled",
+   "ok": true,
+   "detail": "Collection cancel ho gayi; purani entry jyon-ki-tyon, minus entry Checking me gayi"
+  },
+  {
+   "step": "cancel of the bank collection: bank -10,000, receivable back up 10,000, wallet untouched",
+   "ok": true,
+   "detail": "moved {'bank': -10000.0, 'day_book_cheque_in': -10000.0, 'register_total': -10000.0, 'register_bank': -10000.0, 'statement_received': -10000.0, 'statement_pending': 10000.0} | wanted {'bank': -10000, 'day_book_cheque_in': -10000, 'register_total': -10000, 'register_bank': -10000, 'statement_received': -10000, 'statement_pending': 10000}"
+  },
+  {
+   "step": "same page: the 30 seconds keep running; after a page refresh they start again",
+   "ok": true,
+   "detail": "first 30, same page after 4s 25, refreshed page 30"
+  },
+  {
+   "step": "refusal: a pass tried before 30 seconds",
+   "ok": true,
+   "detail": "429 Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "step": "refusal: a pass without the tick",
+   "ok": true,
+   "detail": "400 You must confirm the checkbox before verifying."
+  },
+  {
+   "step": "the checker passes the bank cancel",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass bank cancel\"}"
+  },
+  {
+   "step": "'Kisne kya check kiya' keeps both refused tries and the pass",
+   "ok": true,
+   "detail": "[('checked', 'blocked'), ('checked', 'blocked'), ('checked', 'success')]"
+  },
+  {
+   "step": "Checking Status counts the checker's blocked tries",
+   "ok": true,
+   "detail": "[('Step Checker', 39, 2), ('Step1 Owner', 7, 0)]"
+  },
+  {
+   "step": "D3: nothing received any more, whole 29,100 pending, four lines kept (two collections, two cancels)",
+   "ok": true,
+   "detail": "(0.0, 29100.0, 'OPEN', [-10000.0, -4000.0, 4000.0, 10000.0])"
+  },
+  {
+   "step": "the deal can now be cancelled (no live collection is left)",
+   "ok": true,
+   "detail": "{\"message\":\"Recorded uncollected posting cancelled with dated contra; commercial source remains unresolved\",\"contra\":{\"id\":\"4451f1b8-8734-4f48-85ae-0a7d16666373\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-"
+  },
+  {
+   "step": "the checker passes the deal cancel",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass deal cancel\"}"
+  },
+  {
+   "step": "deal cancel: nothing is receivable from this deal any more, no cash moved",
+   "ok": true,
+   "detail": "moved {'statement_pending': -29100.0} | wanted {'statement_pending': -29100}"
+  },
+  {
+   "step": "D4 fully collected: CLOSED, pending 0",
+   "ok": true,
+   "detail": "('CLOSED', 0)"
+  },
+  {
+   "step": "refusal: a collection above what is left on a closed deal",
+   "ok": true,
+   "detail": "400 Over-receipt blocked. Net receivable: 900.0, already received: 900.0, trying: 1.0"
+  },
+  {
+   "step": "its collection cancelled: D4 is OPEN again with 900 pending",
+   "ok": true,
+   "detail": "('OPEN', 900.0, 0.0)"
+  },
+  {
+   "step": "D4 waits as deal + collection + cancel",
+   "ok": true,
+   "detail": "{'checking_screen': 3, 'approval_workflow': 3, 'checking_status': 3, 'checking_summary': 3, 'document_aging': 3} | wanted 3"
+  },
+  {
+   "step": "D4 deal passed",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass d4 deal\"}"
+  },
+  {
+   "step": "D4 collection passed",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass d4 collection\"}"
+  },
+  {
+   "step": "D4 collection cancel passed",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass d4 collection cancel\"}"
+  },
+  {
+   "step": "end of D4: nothing new waits",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "the rejected collection is cancelled by the owner",
+   "ok": true,
+   "detail": "{\"message\":\"Collection cancel ho gayi; purani entry jyon-ki-tyon, minus entry Checking me gayi\",\"receipt\":{\"id\":\"80f8c039-1d9a-4ad8-a917-a90701f4c413\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde87740"
+  },
+  {
+   "step": "Approval Workflow: one less under 'Correct and send again', and the cancel waits for the checker",
+   "ok": true,
+   "detail": "correction 1 -> 0, waiting {'checking_screen': 1, 'approval_workflow': 1, 'checking_status': 1, 'checking_summary': 1, 'document_aging': 1}"
+  },
+  {
+   "step": "the checker passes that cancel",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9c 004609 pass fix\"}"
+  },
+  {
+   "step": "end: nothing new of P2 waits, the five screens agree",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "Bank Book: the collection is a credit and its cancel a separate minus line",
+   "ok": true,
+   "detail": "[('credit', 10000.0, 0.0, 'P2R00004/2026-27'), ('reversal', 0.0, 10000.0, 'P2R00007/2026-27')]"
+  },
+  {
+   "step": "Cash Day Book: cancels show as 'P2 wapas', money out",
+   "ok": true,
+   "detail": "[('P2 wapas', 'out', 900.0), ('P2 wapas', 'out', 4000.0), ('P2 wapas', 'out', 5000.0), ('P2 wapas', 'out', 10000.0)]"
+  },
+  {
+   "step": "P2 Party Statement of D3: entitlement, two collections, two 'Collection cancelled', entitlement cancelled; ends at zero",
+   "ok": true,
+   "detail": "[('Net entitlement', 29100.0, 0), ('Actual collection', 0, 10000.0), ('Actual collection', 0, 4000.0), ('Collection cancelled', 0, -4000.0), ('Collection cancelled', 0, -10000.0), ('Uncollected entitlement cancelled', -29100.0, 0)]"
+  },
+  {
+   "step": "the deal's own audit: collections, cash custody and cancelled cash all tie",
+   "ok": true,
+   "detail": "{'p2-source-evidence': 'unresolved', 'p2-receipts': 'matched', 'p2-commission': 'matched', 'p2-original': 'matched', 'p2-cash-custody': 'matched', 'p2-cash-cancel': 'matched'}"
+  }
+ ],
+ "refusals": [
+  {
+   "case": "the checker (P2 view only) cancels a collection",
+   "http": 403,
+   "message": "Permission denied: finance.p2.edit"
+  },
+  {
+   "case": "cancel dated before the collection",
+   "http": 409,
+   "message": "Correction must be on or after the latest source event: 2026-11-28"
+  },
+  {
+   "case": "cancel without a real reason",
+   "http": 422,
+   "message": "String should have at least 3 characters"
+  },
+  {
+   "case": "cancel with a wrong action word",
+   "http": 400,
+   "message": "Collection cancel ke liye tareekh aur wajah dijiye"
+  },
+  {
+   "case": "cancel of a collection that does not exist",
+   "http": 404,
+   "message": "Collection not found"
+  },
+  {
+   "case": "the same collection cancelled twice",
+   "http": 409,
+   "message": "Yeh collection pehle hi cancel ho chuki hai"
+  },
+  {
+   "case": "the cancel entry itself cancelled",
+   "http": 409,
+   "message": "Yeh khud cancel ki entry hai; ise dobara cancel nahi kiya ja sakta"
+  },
+  {
+   "case": "the person who cancelled passes his own cancel",
+   "http": 403,
+   "message": "Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "case": "a pass tried before 30 seconds",
+   "http": 429,
+   "message": "Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "case": "a pass without the tick",
+   "http": 400,
+   "message": "You must confirm the checkbox before verifying."
+  },
+  {
+   "case": "a collection above what is left on a closed deal",
+   "http": 400,
+   "message": "Over-receipt blocked. Net receivable: 900.0, already received: 900.0, trying: 1.0"
+  }
+ ],
+ "fails": [],
+ "d3": {
+  "id": "7444955a-6902-449d-8f8e-e59301e22f8d",
+  "no": "P200003/2026-27",
+  "collections": {
+   "bank": "P2R00004/2026-27",
+   "cash": "P2R00005/2026-27"
+  }
+ },
+ "cash_cancel": {
+  "id": "eac74a26-d03a-42b8-932c-a475d56d5ccc",
+  "no": "P2R00006/2026-27"
+ },
+ "audit_d3": {
+  "p2-source-evidence": "unresolved",
+  "p2-receipts": "matched",
+  "p2-commission": "matched",
+  "p2-original": "matched",
+  "p2-cash-custody": "matched",
+  "p2-cash-cancel": "matched"
+ }
+}

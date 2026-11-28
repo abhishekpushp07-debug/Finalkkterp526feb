@@ -95,7 +95,7 @@ const ChecksList = ({ userId, day }) => {
       {state.rows.map((row, i) => (
         <div key={`${row.entity_id}-${i}`} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] gap-3 border-b border-slate-100 px-3 py-2 text-sm last:border-0">
           <span className="tabular-nums text-slate-500">{clock(row.at)}</span>
-          <span className="min-w-0 truncate"><b className="text-slate-800">{moduleName(row.module)}</b> · {row.action || 'checked'}{row.comment ? ` · ${row.comment}` : ''}</span>
+          <span className="min-w-0 truncate"><b className="text-slate-800">{moduleName(row.module)}</b> · {row.action || 'checked'}{row.result === 'blocked' ? ' · roka gaya (30 second / tick baaki)' : ''}{row.comment ? ` · ${row.comment}` : ''}</span>
           <span className={`text-xs font-bold ${row.result === 'success' ? 'text-emerald-700' : 'text-amber-700'}`}>{row.seconds_spent ? duration(row.seconds_spent) : ''}</span>
         </div>
       ))}

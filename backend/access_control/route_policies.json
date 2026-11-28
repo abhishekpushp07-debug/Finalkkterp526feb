@@ -6019,6 +6019,17 @@
   "action": "create",
   "endpoint": "routers.p2.create_receipt"
  },
+ "POST /api/p2/receipts/{receipt_id}/cancel": {
+  "kind": "business",
+  "permission": "finance.p2.edit",
+  "legacy_permissions": [
+   "p2_manage"
+  ],
+  "module": "finance",
+  "feature": "p2",
+  "action": "edit",
+  "endpoint": "routers.p2.cancel_receipt"
+ },
  "POST /api/parties": {
   "kind": "business",
   "permission": "masters.party.create",

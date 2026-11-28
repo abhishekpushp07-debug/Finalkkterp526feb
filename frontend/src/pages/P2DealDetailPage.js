@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { UnresolvedP2Source, P2BankField } from '../components/access/SourceFields';
 import { P2CashField } from '../components/access/P2CashField';
+import { CollectionCancel } from '../components/p2/CollectionCancel';
 import { useFinancialSave, financialError } from '../hooks/useFinancialSave';
 import { ResponsiveTable } from '../components/ResponsiveTable';
 import { loadBankOptions } from '../services/bankOptions';
@@ -155,11 +156,12 @@ const P2DealDetailPage = () => {
           <ResponsiveTable data={receipts} testIdPrefix="p2-receipts" columns={[
             { key: 'receipt_no', label: 'Receipt', priority: 1 },
             { key: 'receipt_date', label: 'Date', priority: 1, render: r => formatDate(r.receipt_date) },
-            { key: 'amount_received', label: 'Amount', priority: 1, render: r => <span data-testid={`p2-receipt-amount-${r.id}`}>{formatCurrency(r.amount_received)}</span> },
+            { key: 'amount_received', label: 'Amount', priority: 1, render: r => <span data-testid={`p2-receipt-amount-${r.id}`} className={`whitespace-nowrap ${r.amount_received < 0 ? 'font-semibold text-red-700' : ''}`}>{formatCurrency(r.amount_received)}</span> },
             { key: 'mode', label: 'Mode', priority: 2 },
             { key: 'receiving_account_name', label: 'Received into', priority: 1, render: r => <span data-testid={`p2-receipt-custody-${r.id}`} className="break-words">{r.receiving_account_name || r.cash_custody_name || 'Historical custody unresolved'}{r.receiving_account_last4 ? ` · ${r.receiving_account_last4}` : ''}</span> },
             { key: 'reference_no', label: 'Reference', priority: 2, render: r => <span className="break-all">{r.reference_no || '-'}</span> },
             { key: 'photos', label: 'Photos', priority: 1, render: r => <AttachmentHeartBadge entityType="p2_receipts" entityId={r.id} count={r.attachments?.length || 0} title="P2 receipt photos" /> },
+            { key: 'cancel', label: 'Cancel', priority: 1, render: r => <CollectionCancel receipt={r} onDone={load} /> },
           ]} />
         )}
       </div>

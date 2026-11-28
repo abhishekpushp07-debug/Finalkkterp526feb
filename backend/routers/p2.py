@@ -108,8 +108,8 @@ async def _get_office_site(company_id: str):
     return site
 
 
-async def _recalc_deal(deal_id: str, company_id: str):
-    """Recalculate deal received/pending totals."""
+async def _recalc_deal(deal_id: str, company_id: str, reopen: bool = False):
+    """Recalculate deal received/pending totals. reopen: a cancelled collection makes a closed deal open again."""
     receipts = await db.p2_receipts.aggregate([
         {"$match": {"p2_deal_id": deal_id, "company_id": company_id}},
         {"$group": {"_id": None, "total": {"$sum": "$amount_received"}}},
@@ -124,6 +124,8 @@ async def _recalc_deal(deal_id: str, company_id: str):
     new_status = deal.get("status", "OPEN")
     if pending <= 0 and new_status == "OPEN":
         new_status = "CLOSED"
+    elif reopen and pending > 0 and new_status == "CLOSED":
+        new_status = "OPEN"
 
     await db.p2_deals.update_one({"id": deal_id, "company_id": company_id}, {"$set": {
         "received_total": received,
@@ -358,6 +360,28 @@ async def create_receipt(req: P2ReceiptCreate, user: dict = Depends(get_current_
                            after_data={"deal": deal.get("deal_no"), "amount": req.amount_received})
 
     return {"message": "Receipt recorded", "receipt": receipt, "deal_status": result}
+
+
+@router.post("/receipts/{receipt_id}/cancel", response_model=P2ReceiptResponse)
+async def cancel_receipt(receipt_id: str, request: SourceCorrection, user: dict = Depends(get_current_user)):
+    """A wrong collection is never edited or erased: it is cancelled by a dated minus entry, which goes to Checking."""
+    cid = user["company_id"]
+    receipt = await db.p2_receipts.find_one({"id": receipt_id, "company_id": cid}, {"_id": 0})
+    if not receipt:
+        raise HTTPException(status_code=404, detail="Collection not found")
+    deal = await db.p2_deals.find_one({"id": receipt["p2_deal_id"], "company_id": cid}, {"_id": 0})
+    if not deal:
+        raise HTTPException(status_code=404, detail="Deal not found")
+    assert_site_access(user, deal.get("office_site_id"))
+    if request.action != "cancel_collection":
+        raise HTTPException(400, "Collection cancel ke liye tareekh aur wajah dijiye")
+    from p2_collection_sources import cancel_collection
+    contra = await cancel_collection(receipt, request, user)
+    result = await _recalc_deal(deal["id"], cid, reopen=True)
+    await create_audit_log(cid, "p2_receipt", receipt["id"], "cancel_collection", user["id"], user["name"], before_data=receipt,
+                           after_data={"deal": deal.get("deal_no"), "cancel_entry": contra["receipt_no"], "amount": contra["amount_received"],
+                                       "date": contra["receipt_date"], "reason": request.reason})
+    return {"message": "Collection cancel ho gayi; purani entry jyon-ki-tyon, minus entry Checking me gayi", "receipt": contra, "deal_status": result}
 
 
 class P2CashOptions(BaseModel):

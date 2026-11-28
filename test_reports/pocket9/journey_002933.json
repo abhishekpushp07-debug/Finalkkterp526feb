@@ -1,0 +1,429 @@
+{
+ "tag": "002933",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "setup: Step Checker gets P2 view (a checker checks only what he may see)",
+   "ok": true,
+   "detail": "{\"message\":\"Access saved; effective on the next request\",\"access_revision\":3,\"status\":\"approved\"}"
+  },
+  {
+   "step": "setup: office cash wallet made",
+   "ok": true,
+   "detail": "{\"message\":\"Wallet created\",\"wallet\":{\"id\":\"6a1cab7b-4948-4cc7-8121-d01a2a8f6c70\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"wallet_type\":\"OFFICE\",\"ow"
+  },
+  {
+   "step": "before: P2 waiting is the same number on all five screens",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0}"
+  },
+  {
+   "step": "D1 saved",
+   "ok": true,
+   "detail": "{\"message\":\"P2 deal created\",\"deal\":{\"id\":\"9cca9a24-7f53-4b27-8780-04c8ecc25d6a\",\"company_id\":\"c3e85"
+  },
+  {
+   "step": "D1: commission 1,000 and net 49,000 from bill 50,000 at 2%",
+   "ok": true,
+   "detail": "(1000.0, 49000.0, 'unchecked')"
+  },
+  {
+   "step": "D1 waits in Checking as 'P2 deal' with its number, supplier and bill amount",
+   "ok": true,
+   "detail": "[('P2 deal', 50000.0, 'TEST P9 P2 Supplier', 'P200001/2026-27')]"
+  },
+  {
+   "step": "the deal's Checking window shows bill, commission and net together",
+   "ok": true,
+   "detail": "{'Bill amount': 50000.0, 'Commission amount': 1000.0, 'Net receivable amount': 49000.0, 'Commission type': 'PERCENT', 'Commission rate or amount': 2.0}"
+  },
+  {
+   "step": "commission is NOT a separate line in Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "after D1: one more on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 1, 'approval_workflow': 1, 'checking_status': 1, 'checking_summary': 1, 'document_aging': 1} | wanted 1"
+  },
+  {
+   "step": "refusal: bank collection without a bank",
+   "ok": true,
+   "detail": "400 Select an active receiving bank account in this company"
+  },
+  {
+   "step": "refusal: cash collection without a cash wallet",
+   "ok": true,
+   "detail": "400 Select the cash custody that actually received this collection"
+  },
+  {
+   "step": "refusal: cash collection that also names a bank",
+   "ok": true,
+   "detail": "400 Cash collection cannot credit a bank account"
+  },
+  {
+   "step": "refusal: UPI collection that also names a cash wallet",
+   "ok": true,
+   "detail": "400 Bank or UPI collection cannot also credit a cash wallet"
+  },
+  {
+   "step": "refusal: collection above what is receivable",
+   "ok": true,
+   "detail": "400 Over-receipt blocked. Net receivable: 49000.0, already received: 0.0, trying: 49000.01"
+  },
+  {
+   "step": "bank collection 20,000 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt recorded\",\"receipt\":{\"id\":\"95b0abcc-40c5-4f83-8579-d2031400b63b\",\"company_id\":\"c"
+  },
+  {
+   "step": "upi collection 9,000 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt recorded\",\"receipt\":{\"id\":\"8d4fb332-02f2-428b-881c-f997b5dfb2f0\",\"company_id\":\"c"
+  },
+  {
+   "step": "cash collection 5,000 saved",
+   "ok": true,
+   "detail": "{\"message\":\"Receipt recorded\",\"receipt\":{\"id\":\"a74e829b-615b-4b16-8c2e-2ccc9e1f30b0\",\"company_id\":\"c"
+  },
+  {
+   "step": "D1 now: received 34,000, pending 15,000, OPEN",
+   "ok": true,
+   "detail": "(34000.0, 15000.0, 'OPEN')"
+  },
+  {
+   "step": "all three collections wait in Checking as 'P2 collection' under the deal number",
+   "ok": true,
+   "detail": "['P200001/2026-27 \u00b7 P2R00001/2026-27', 'P200001/2026-27 \u00b7 P2R00002/2026-27', 'P200001/2026-27 \u00b7 P2R00003/2026-27']"
+  },
+  {
+   "step": "the wallet credit of the cash collection is not a second line in Checking",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "after three collections: four more on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 4, 'approval_workflow': 4, 'checking_status': 4, 'checking_summary': 4, 'document_aging': 4} | wanted 4"
+  },
+  {
+   "step": "refusal: maker passes his own deal",
+   "ok": true,
+   "detail": "403 Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "step": "refusal: checker passes before 30 seconds",
+   "ok": true,
+   "detail": "429 Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "step": "refusal: flag without a reason",
+   "ok": true,
+   "detail": "400 Please add a reason"
+  },
+  {
+   "step": "UPI collection flagged at once (no 30-second wait for a flag)",
+   "ok": true,
+   "detail": "Entry flagged for review"
+  },
+  {
+   "step": "the flagged collection stays in Checking, marked flagged",
+   "ok": true,
+   "detail": "['flagged']"
+  },
+  {
+   "step": "flag keeps the count (flagged still waits)",
+   "ok": true,
+   "detail": "{'checking_screen': 4, 'approval_workflow': 4, 'checking_status': 4, 'checking_summary': 4, 'document_aging': 4} | wanted 4"
+  },
+  {
+   "step": "refusal: pass without the tick",
+   "ok": true,
+   "detail": "400 You must confirm the checkbox before verifying."
+  },
+  {
+   "step": "bank collection passed after 30 seconds",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9 002933 pass-bank\"}"
+  },
+  {
+   "step": "refusal: reject without a reason",
+   "ok": true,
+   "detail": "400 Please add a reason"
+  },
+  {
+   "step": "cash collection rejected with a reason",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as rejected\",\"request_id\":\"p9 002933 reject\"}"
+  },
+  {
+   "step": "the flagged UPI collection passed later",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9 002933 pass-upi\"}"
+  },
+  {
+   "step": "D1 passed after 30 seconds",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9 002933 pass-deal\"}"
+  },
+  {
+   "step": "after flag / pass / reject: nothing of D1 waits (rejected is 'correct and send again', not waiting)",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "the rejected collection shows in Approval Workflow as 'correction'",
+   "ok": true,
+   "detail": "[('correction', 'P2 collection P200001/2026-27 \u00b7 P2R00003/2026-27')]"
+  },
+  {
+   "step": "checking moved no money on D1",
+   "ok": true,
+   "detail": "(34000.0, 15000.0)"
+  },
+  {
+   "step": "D1's commission row in the expense report: unchecked before the deal is passed, checked after",
+   "ok": true,
+   "detail": "before ['unchecked'] after ['checked']"
+  },
+  {
+   "step": "expense report: unchecked kharcha fell by the commission 1,000 and checked rose by 1,000",
+   "ok": true,
+   "detail": "unchecked 300.0 -> -700.0, checked 1300.0 -> 2300.0"
+  },
+  {
+   "step": "D2 saved: flat commission 500, net 9,500",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "D2 passed",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9 002933 pass-d2\"}"
+  },
+  {
+   "step": "D2 passed: nothing waits",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "refusal: cancel a deal that has collections",
+   "ok": true,
+   "detail": "409 No safe uncollected original posting to cancel. Collected cash is never erased; unresolved sources need review."
+  },
+  {
+   "step": "refusal: cancel without date and reason",
+   "ok": true,
+   "detail": "400 Cancellation needs its effective date and reason; use Cancel on the deal"
+  },
+  {
+   "step": "refusal: checker (view only) cancels a deal",
+   "ok": true,
+   "detail": "403 Permission denied: finance.p2.edit"
+  },
+  {
+   "step": "D2 cancelled by the owner",
+   "ok": true,
+   "detail": "{\"message\":\"Recorded uncollected posting cancelled with dated contra; commercial source remains unresolved\",\"contra\":{\"id\":\"a5ae640c-118b-4e90-b624-404b7a695bc6\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-"
+  },
+  {
+   "step": "a passed deal that is cancelled goes back to unchecked",
+   "ok": true,
+   "detail": "('CANCELLED', 'unchecked')"
+  },
+  {
+   "step": "the cancelled deal waits in Checking again, named 'P2 deal cancel'",
+   "ok": true,
+   "detail": "['P2 deal cancel']"
+  },
+  {
+   "step": "deal cancel: one waits on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 1, 'approval_workflow': 1, 'checking_status': 1, 'checking_summary': 1, 'document_aging': 1} | wanted 1"
+  },
+  {
+   "step": "refusal: a collection on a cancelled deal",
+   "ok": true,
+   "detail": "409 A cancelled deal cannot accept collections"
+  },
+  {
+   "step": "refusal: the person who cancelled passes his own cancellation",
+   "ok": true,
+   "detail": "403 Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "step": "D2's commission in the expense report: +500 and the dated contra -500, both unchecked until the cancel is passed",
+   "ok": true,
+   "detail": "[(-500.0, 'unchecked'), (500.0, 'unchecked')]"
+  },
+  {
+   "step": "the checker passes the cancellation",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p9 002933 pass-cancel\"}"
+  },
+  {
+   "step": "after that both D2 commission rows are checked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "end: nothing of P2 waits, same on every screen",
+   "ok": true,
+   "detail": "{'checking_screen': 0, 'approval_workflow': 0, 'checking_status': 0, 'checking_summary': 0, 'document_aging': 0} | wanted 0"
+  },
+  {
+   "step": "'Kisne kya check kiya' lists every P2 decision of the checker: 3 deal passes, 2 collection passes, 1 flag, 1 reject, 2 blocked tries",
+   "ok": false,
+   "detail": "[('p2_deals', 'checked', 'success'), ('p2_deals', 'checked', 'success'), ('p2_deals', 'checked', 'success'), ('p2_receipts', 'checked', 'success'), ('p2_receipts', 'checked', 'success'), ('p2_receipts', 'flag', 'success'), ('p2_receipts', 'rejected', 'success')]"
+  }
+ ],
+ "refusals": [
+  {
+   "case": "bank collection without a bank",
+   "http": 400,
+   "message": "Select an active receiving bank account in this company"
+  },
+  {
+   "case": "cash collection without a cash wallet",
+   "http": 400,
+   "message": "Select the cash custody that actually received this collection"
+  },
+  {
+   "case": "cash collection that also names a bank",
+   "http": 400,
+   "message": "Cash collection cannot credit a bank account"
+  },
+  {
+   "case": "UPI collection that also names a cash wallet",
+   "http": 400,
+   "message": "Bank or UPI collection cannot also credit a cash wallet"
+  },
+  {
+   "case": "collection above what is receivable",
+   "http": 400,
+   "message": "Over-receipt blocked. Net receivable: 49000.0, already received: 0.0, trying: 49000.01"
+  },
+  {
+   "case": "maker passes his own deal",
+   "http": 403,
+   "message": "Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "case": "checker passes before 30 seconds",
+   "http": 429,
+   "message": "Minimum 30 seconds review required. 29 seconds remaining."
+  },
+  {
+   "case": "flag without a reason",
+   "http": 400,
+   "message": "Please add a reason"
+  },
+  {
+   "case": "pass without the tick",
+   "http": 400,
+   "message": "You must confirm the checkbox before verifying."
+  },
+  {
+   "case": "reject without a reason",
+   "http": 400,
+   "message": "Please add a reason"
+  },
+  {
+   "case": "cancel a deal that has collections",
+   "http": 409,
+   "message": "No safe uncollected original posting to cancel. Collected cash is never erased; unresolved sources need review."
+  },
+  {
+   "case": "cancel without date and reason",
+   "http": 400,
+   "message": "Cancellation needs its effective date and reason; use Cancel on the deal"
+  },
+  {
+   "case": "checker (view only) cancels a deal",
+   "http": 403,
+   "message": "Permission denied: finance.p2.edit"
+  },
+  {
+   "case": "a collection on a cancelled deal",
+   "http": 409,
+   "message": "A cancelled deal cannot accept collections"
+  },
+  {
+   "case": "the person who cancelled passes his own cancellation",
+   "http": 403,
+   "message": "Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  }
+ ],
+ "fails": [
+  "'Kisne kya check kiya' lists every P2 decision of the checker: 3 deal passes, 2 collection passes, 1 flag, 1 reject, 2 blocked tries"
+ ],
+ "d1": {
+  "id": "9cca9a24-7f53-4b27-8780-04c8ecc25d6a",
+  "no": "P200001/2026-27"
+ },
+ "collections": {
+  "bank": {
+   "id": "95b0abcc-40c5-4f83-8579-d2031400b63b",
+   "no": "P2R00001/2026-27"
+  },
+  "upi": {
+   "id": "8d4fb332-02f2-428b-881c-f997b5dfb2f0",
+   "no": "P2R00002/2026-27"
+  },
+  "cash": {
+   "id": "a74e829b-615b-4b16-8c2e-2ccc9e1f30b0",
+   "no": "P2R00003/2026-27"
+  }
+ },
+ "commission_before_pass": {
+  "total_expense": 1600.0,
+  "supplier_bills": 0.0,
+  "supplier_advance": 500.0,
+  "site_transfer": 0.0,
+  "payments": 0.0,
+  "daily_kharch": 0.0,
+  "salary": 0.0,
+  "advance": 0.0,
+  "wallet": 0.0,
+  "commission": 1000.0,
+  "bg_charges": 0.0,
+  "government": 100.0,
+  "fd_loss": 0.0,
+  "interest": 0.0,
+  "pc": 0.0,
+  "entry_count": 9,
+  "correction_amount": -1200.0,
+  "known_source_cost": 1600.0,
+  "missing_history_count": 0,
+  "checked_amount": 1300.0,
+  "unchecked_amount": 300.0
+ },
+ "commission_after_pass": {
+  "total_expense": 1600.0,
+  "supplier_bills": 0.0,
+  "supplier_advance": 500.0,
+  "site_transfer": 0.0,
+  "payments": 0.0,
+  "daily_kharch": 0.0,
+  "salary": 0.0,
+  "advance": 0.0,
+  "wallet": 0.0,
+  "commission": 1000.0,
+  "bg_charges": 0.0,
+  "government": 100.0,
+  "fd_loss": 0.0,
+  "interest": 0.0,
+  "pc": 0.0,
+  "entry_count": 9,
+  "correction_amount": -1200.0,
+  "known_source_cost": 1600.0,
+  "missing_history_count": 0,
+  "checked_amount": 2300.0,
+  "unchecked_amount": -700.0
+ },
+ "d2": {
+  "id": "674bbfc2-e131-4460-939f-cf2fae5bbda6",
+  "no": "P200002/2026-27"
+ }
+}

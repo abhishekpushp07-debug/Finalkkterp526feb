@@ -1,0 +1,25 @@
+{
+  "summary": "Pocket 8 Govt Receipt start-to-end jaanch verified. The owner's full journey script (p8_govt_receipt_journey.py) passed 51 steps with 0 fails on a fresh R1 in ST7301 and reverted every money figure to start. Both regression pytest files (test_retention_money_iter298.py 3 tests, test_govt_receipt_site_limit_iter298.py 4 tests) pass. Independent API spot checks on live R2 (REC00009/2026-27) confirm position (cash 4650, revenue 4750, expense 100, retention 250, status open), Bank Book shows one credit of 4,650 for REC00009, Cash Day Book has a cheque row of 4,650, and Audit (CA) row shows gross 5000 / tds 100 / retention 250 / net 4650 for the receipt. Supervisor 9111107302 has NO leftover finance.receipt.* direct permission (cleanup verified). Detailed Company Analysis now shows retention_money = 250 for S1 Site 230741 and grand_totals.retention_money = 250 matching current_status_v1 (fix 1 holds). UI verified at 1920 and 390: /receipts summary + rows + 4 filters work (checked filter reduces from 25 to 5 rows); R2 detail shows REC00009/2026-27 with the three position figures and all four action buttons; Retention Received dialog with amount 999999 displays 'More than what is pending' with Save disabled and date min = 2026-11-28; /receipts/new has receipt-form-page and receipt-net testids; phone 390 width shows no horizontal overflow on /receipts, /receipts/new, R2 detail, or the retention dialog. No receipts saved in UI (dialog cancelled). No regressions found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/test_reports/pocket8_agent.log",
+    "/app/test_reports/pocket8/journey_001017.json",
+    "/app/backend/tests/tools/p8_govt_receipt_journey.py",
+    "/app/backend/tests/test_retention_money_iter298.py",
+    "/app/backend/tests/test_govt_receipt_site_limit_iter298.py",
+    "/app/test_reports/p8_spotchecks.py"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Form-page refusal messages are in English while the owner's wording table in GOVT_RECEIPT_JAANCH.md is Hinglish. Non-blocking (wording-only, low priority) per owner note."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "test_credentials": "ST7301 owner 9111107301 / checker 9111107303 / supervisor 9111107302 — PIN 4643 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Journey created and fully reversed 8 TEST govt-receipt lines in ST7301 (R1 chain), all net-zero at end. R2 (REC00009/2026-27) left live for screens as planned. No writes to FU1750/JO2026/WA2606/NI0901. No permissions left behind.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Pocket 8 pass. Journey tool at backend/tests/tools/p8_govt_receipt_journey.py is the canonical regression; it waits ~2.5min for the 30s checker rule per receipt. R2 id bbd10e72-827d-4290-9886-2ef7d617dddd lives in ST7301 S1 Site 230741 and must stay live. Supervisor 9111107302 must remain WITHOUT finance.receipt.* perms (site-limit test grants and revokes in a finally block).",
+  "rca of the issue": "Not applicable — no new defects. The two earlier fixes (detailed-analysis retention_money using sum of retention_deduction instead of gross−cheque; clearer Hinglish-leaning date message in mutable_source) are both still in effect and covered by the regression tests."
+}

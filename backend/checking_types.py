@@ -110,6 +110,10 @@ def label_of(kind, doc):
         return "FD release reversal"
     if kind == "bg_master" and doc.get("status") == "CLOSED":
         return "BG close"
+    if kind == "p2_deals" and doc.get("status") == "CANCELLED":
+        return "P2 deal cancel"
+    if kind == "p2_receipts" and doc.get("reverses_receipt_id"):
+        return "P2 collection cancel"
     return TYPES[kind]["label"]
 
 

@@ -88,7 +88,7 @@ async def expense_sources(user, start=None, end=None, sites=None, daily=False):
             cash.append(r)
     for c in commissions:
         rows.append({**c, "source_id": c.get("deal_id"), "source_type": "p2_deal", "amount": c["commission_amount"], "ref": c.get("deal_ref") or "",
-            "family": "commission", "category": "P2 commission", "checked_status": "unchecked"})
+            "family": "commission", "category": "P2 commission", "checked_status": c.get("checked_status") or "unchecked"})
     for b in bg_rows:
         if b.get("source_expense_id") not in expense_ids and b.get("expense_id") not in expense_ids:
             rows.append({**row(b, b["expense_date"], b["amount"], "bg_charges", "bg", source_id=b.get("bg_id")), "ref": b.get("purpose") or ""})
