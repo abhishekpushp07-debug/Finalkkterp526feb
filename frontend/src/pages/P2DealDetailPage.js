@@ -55,7 +55,7 @@ const P2DealDetailPage = () => {
 
   useEffect(() => {
     load();
-    loadBankOptions().then(setBanks).catch(() => toast.error('Receiving accounts could not be loaded'));
+    loadBankOptions().then(setBanks).catch(err => { if (err?.response?.status !== 403) toast.error('Receiving accounts could not be loaded'); });   // a view-only person has no bank list and needs none
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dealId]);
 

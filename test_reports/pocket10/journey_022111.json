@@ -1,0 +1,563 @@
+{
+ "tag": "022111",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "before: Audit's bank total is the Bank Book's, Tally file balances",
+   "ok": true,
+   "detail": "{'audit_bank_matches': True, 'tally_balanced': True}"
+  },
+  {
+   "step": "bill: 10,000 with TDS 200 saved, party is owed 9,800, In Audit, unchecked",
+   "ok": true,
+   "detail": "('BILL00132/2026-27', 10000.0, 200.0, 9800.0, True, 'unchecked')"
+  },
+  {
+   "step": "the bill: expense +10,000, party dues +9,800 (ledger, supplier report, Dues Book), TDS to deposit +200; no bank money moved; the old Total Party Dues card +10,000",
+   "ok": true,
+   "detail": "moved {'audit_bills': 10000.0, 'ca_tds_cut': 200.0, 'ca_tds_to_deposit': 200.0, 'ledger_closing': 9800.0, 'ledger_tds_due': 200.0, 'supplier_report_liability': 9800.0, 'supplier_report_tds_due': 200.0, 'tax_report_tds_cut': 200.0, 'tax_report_tds_due': 200.0, 'total_expense': 10000.0, 'supplier_bills': 10000.0, 'total_party_dues_card': 10000.0, 'dues_book_party_dues': 9800.0, 'tally_vouchers': 1, 'tally_debit': 10000.0, 'tally_tds_payable_uses': 1} | wanted {'audit_bills': 10000, 'ca_tds_cut': 200, 'ca_tds_to_deposit': 200, 'ledger_closing': 9800, 'ledger_tds_due': 200, 'supplier_report_liability': 9800, 'supplier_report_tds_due': 200, 'tax_report_tds_cut': 200, 'tax_report_tds_due': 200, 'total_expense': 10000, 'supplier_bills': 10000, 'total_party_dues_card': 10000, 'dues_book_party_dues': 9800, 'tally_vouchers': 1, 'tally_debit': 10000, 'tally_tds_payable_uses': 1} | {'audit_bank_matc"
+  },
+  {
+   "step": "known gap, not changed: the Total Party Dues card shows this party higher than his ledger by exactly the TDS cut (200)",
+   "ok": true,
+   "detail": "{'card_moved': 10000.0, 'ledger_moved': 9800.0}"
+  },
+  {
+   "step": "refusal: TDS deposit before the bill is checked",
+   "ok": true,
+   "detail": "409 Check the invoice before remitting its withholding"
+  },
+  {
+   "step": "challan passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass challan A\"}"
+  },
+  {
+   "step": "bill passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass bill A\"}"
+  },
+  {
+   "step": "refusal: the checker (no payment right) deposits TDS",
+   "ok": true,
+   "detail": "403 Permission denied: operations.supplier_settlements.create"
+  },
+  {
+   "step": "refusal: a site supervisor deposits TDS",
+   "ok": true,
+   "detail": "403 Permission denied: operations.supplier_settlements.create"
+  },
+  {
+   "step": "refusal: deposit more than the TDS cut on the bill",
+   "ok": true,
+   "detail": "409 Remittance exceeds this invoice's withheld amount"
+  },
+  {
+   "step": "refusal: deposit dated before the bill",
+   "ok": true,
+   "detail": "400 Invalid ledger date range"
+  },
+  {
+   "step": "refusal: deposit without a challan reference",
+   "ok": true,
+   "detail": "422 String should have at least 3 characters"
+  },
+  {
+   "step": "refusal: deposit without a reason",
+   "ok": true,
+   "detail": "422 String should have at least 5 characters"
+  },
+  {
+   "step": "refusal: deposit from a bank account that does not exist",
+   "ok": true,
+   "detail": "400 A valid company bank account is required"
+  },
+  {
+   "step": "refusal: deposit of zero",
+   "ok": true,
+   "detail": "422 Input should be greater than 0"
+  },
+  {
+   "step": "refused tries wrote nothing",
+   "ok": true,
+   "detail": "moved {} | wanted {} | {'audit_bank_matches': True, 'tally_balanced': True}"
+  },
+  {
+   "step": "TDS 120 deposited from the bank",
+   "ok": true,
+   "detail": "Withholding remitted once; invoice requires rechecking"
+  },
+  {
+   "step": "deposit 120: bank -120, 'TDS deposited' +120 everywhere, TDS to deposit -120; expense and party dues untouched",
+   "ok": true,
+   "detail": "moved {'bank_closing': -120.0, 'bank_book_tds_lines': 120.0, 'audit_tds_deposited': 120.0, 'audit_paid_from_bank': 120.0, 'audit_bank_net': -120.0, 'bank_book_net': -120.0, 'ca_tds_deposited': 120.0, 'ca_tds_to_deposit': -120.0, 'ledger_tds_due': -120.0, 'supplier_report_tds_deposited': 120.0, 'supplier_report_tds_due': -120.0, 'tax_report_tds_deposited': 120.0, 'tax_report_tds_due': -120.0, 'tally_vouchers': 1, 'tally_debit': 120.0, 'tally_tds_payable_uses': 1} | wanted {'bank_closing': -120, 'bank_book_tds_lines': 120, 'audit_tds_deposited': 120, 'audit_paid_from_bank': 120, 'audit_bank_net': -120, 'bank_book_net': -120, 'ca_tds_deposited': 120, 'ca_tds_to_deposit': -120, 'ledger_tds_due': -120, 'supplier_report_tds_deposited': 120, 'supplier_report_tds_due': -120, 'tax_report_tds_deposited': 120, 'tax_report_tds_due': -120, 'tally_vouchers': 1, 'tally_debit': 120, 'tally_tds_payable_u"
+  },
+  {
+   "step": "the bill itself: TDS 200, deposited 120, still to deposit 80, back to unchecked",
+   "ok": true,
+   "detail": "(120.0, 80.0, 'unchecked')"
+  },
+  {
+   "step": "the bill waits in Checking again after the deposit",
+   "ok": true,
+   "detail": "[('Bill', None, None)]"
+  },
+  {
+   "step": "refusal: the person who deposited passes the bill himself",
+   "ok": true,
+   "detail": "403 Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "step": "the checker's window names why the bill came back",
+   "ok": true,
+   "detail": "TEST p10 TDS challan jama"
+  },
+  {
+   "step": "refusal: another deposit while the bill waits for the checker",
+   "ok": true,
+   "detail": "409 Check the invoice before remitting its withholding"
+  },
+  {
+   "step": "the checker passes the bill again",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass bill A after deposit 1\"}"
+  },
+  {
+   "step": "refusal: the same challan reference used twice on the same bank",
+   "ok": true,
+   "detail": "409 This bank remittance reference already exists"
+  },
+  {
+   "step": "refusal: deposit above what is left (81 of 80)",
+   "ok": true,
+   "detail": "409 Remittance exceeds this invoice's withheld amount"
+  },
+  {
+   "step": "the remaining TDS 80 deposited",
+   "ok": true,
+   "detail": "{\"message\":\"Withholding remitted once; invoice requires rechecking\",\"remittance\":{\"id\":\"c796372e-bf76-4c00-8c8c-12d9017bd923\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"bill_id\":\"e2d0344f-75"
+  },
+  {
+   "step": "deposit 80: bank -80, 'TDS deposited' +80 everywhere, nothing left to deposit",
+   "ok": true,
+   "detail": "moved {'bank_closing': -80.0, 'bank_book_tds_lines': 80.0, 'audit_tds_deposited': 80.0, 'audit_paid_from_bank': 80.0, 'audit_bank_net': -80.0, 'bank_book_net': -80.0, 'ca_tds_deposited': 80.0, 'ca_tds_to_deposit': -80.0, 'ledger_tds_due': -80.0, 'supplier_report_tds_deposited': 80.0, 'supplier_report_tds_due': -80.0, 'tax_report_tds_deposited': 80.0, 'tax_report_tds_due': -80.0, 'tally_vouchers': 1, 'tally_debit': 80.0, 'tally_tds_payable_uses': 1} | wanted {'bank_closing': -80, 'bank_book_tds_lines': 80, 'audit_tds_deposited': 80, 'audit_paid_from_bank': 80, 'audit_bank_net': -80, 'bank_book_net': -80, 'ca_tds_deposited': 80, 'ca_tds_to_deposit': -80, 'ledger_tds_due': -80, 'supplier_report_tds_deposited': 80, 'supplier_report_tds_due': -80, 'tax_report_tds_deposited': 80, 'tax_report_tds_due': -80, 'tally_vouchers': 1, 'tally_debit': 80, 'tally_tds_payable_uses': 1} | {'audit_bank_matc"
+  },
+  {
+   "step": "refusal: a deposit when nothing is left",
+   "ok": true,
+   "detail": "409 Remittance exceeds this invoice's withheld amount"
+  },
+  {
+   "step": "the checker passes the bill after the second deposit",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass bill A after deposit 2\"}"
+  },
+  {
+   "step": "the bill: TDS 200 = deposited 200, 0 left; the party is still owed 9,800 (TDS is not a payment to the party)",
+   "ok": true,
+   "detail": "{'invoice_amount': 10000.0, 'withholding_amount': 200.0, 'party_liability_amount': 9800.0, 'retention_amount': 0.0, 'retention_released': 0, 'retention_held': 0.0, 'allocated_amount': 0, 'outstanding_amount': 9800.0, 'payable_now': 9800.0, 'withholding_remitted': 200.0, 'withholding_due': 0.0, 'closed': False}"
+  },
+  {
+   "step": "Bank Book: two debit lines 'TDS deposited' with the challan references, linked to the bill",
+   "ok": true,
+   "detail": "[('TDS deposited', 'P10-CHLN-022111-1', 120.0, 'TEST P10 TDS Supplier'), ('TDS deposited', 'P10-CHLN-022111-2', 80.0, 'TEST P10 TDS Supplier')]"
+  },
+  {
+   "step": "Audit (CA) 'FD placed and TDS deposited': the two deposits, same references, amounts, bank and party",
+   "ok": true,
+   "detail": "[('TDS deposited', 'P10-CHLN-022111-1', 120.0, 'Bank', 'S4T19358 Bank 9368', 'TEST P10 TDS Supplier', 'S1 Site'), ('TDS deposited', 'P10-CHLN-022111-2', 80.0, 'Bank', 'S4T19358 Bank 9368', 'TEST P10 TDS Supplier', 'S1 Site')]"
+  },
+  {
+   "step": "CA Master Book 'TDS with Govt': the two deposits are listed with bill number, party and bank",
+   "ok": true,
+   "detail": "[{'party_id': '7fd2ea6c-5663-41f6-bca9-df93fdd64c14', 'party': 'TEST P10 TDS Supplier', 'date': '2026-11-28', 'ref': 'P10-CHLN-022111-1', 'bill_no': 'BILL00132/2026-27', 'amount': 120.0, 'bank': 'S4T19358 Bank 9368'}, {'party_id': '7fd2ea6c-5663-41f6-bca9-df93fdd64c14', 'party': 'TEST P10 TDS Supplier', 'date': '2026-11-28', 'ref': 'P10-CHLN-022111-2', 'bill_no': 'BILL00132/2026-27', 'amount': 80.0, 'bank': 'S4T19358 Bank 9368'}]"
+  },
+  {
+   "step": "Supplier ledger: two 'tax remitted' lines of 120 and 80 that do not change what the party is owed",
+   "ok": true,
+   "detail": "[('tax_remittance', 'P10-CHLN-022111-1', 120.0, 0, 0, 'Tax remitted; already excluded from supplier balance'), ('tax_remittance', 'P10-CHLN-022111-2', 80.0, 0, 0, 'Tax remitted; already excluded from supplier balance')]"
+  },
+  {
+   "step": "Tax report: the two deposits of this bill, each as bank money out and no new cost",
+   "ok": true,
+   "detail": "[('withholding_remittance', 120.0, -120.0, 0), ('withholding_remittance', 80.0, -80.0, 0)]"
+  },
+  {
+   "step": "Tally file: each deposit is a Payment voucher, TDS Payable debit = bank credit",
+   "ok": true,
+   "detail": "{'P10-CHLN-022111-1': [('S4T19358 Bank - 9368', '120.00'), ('TDS Payable', '-120.00')], 'P10-CHLN-022111-2': [('S4T19358 Bank - 9368', '80.00'), ('TDS Payable', '-80.00')]}"
+  },
+  {
+   "step": "Tally file: the bill's Purchase voucher credits the party 9,800 and TDS Payable 200 (so TDS Payable ends at zero after both deposits)",
+   "ok": true,
+   "detail": "[('Purchase (No GST)', '-10000.00'), ('TDS Payable', '200.00'), ('TEST P10 TDS Supplier', '9800.00')]"
+  },
+  {
+   "step": "CA Excel: each deposit is in the file with its amount",
+   "ok": true,
+   "detail": "{'P10-CHLN-022111-1': [('TDS with Govt', True), ('Entries \u00b7 FD placed and TDS dep', True)], 'P10-CHLN-022111-2': [('TDS with Govt', True), ('Entries \u00b7 FD placed and TDS dep', True)]}"
+  },
+  {
+   "step": "a non-audit bill of 5,000 with TDS 50: expense and party dues (+4,950) move; Audit, the TDS sheet and Tally leave it out, and the TDS sheet says so; old card +5,000",
+   "ok": true,
+   "detail": "moved {'ledger_closing': 4950.0, 'ledger_tds_due': 50.0, 'supplier_report_liability': 4950.0, 'supplier_report_tds_due': 50.0, 'tax_report_tds_cut': 50.0, 'tax_report_tds_due': 50.0, 'total_expense': 5000.0, 'supplier_bills': 5000.0, 'total_party_dues_card': 5000.0, 'dues_book_party_dues': 4950.0, 'tds_sheet_left_out_bills': 1} | wanted {'ledger_closing': 4950, 'ledger_tds_due': 50, 'supplier_report_liability': 4950, 'supplier_report_tds_due': 50, 'tax_report_tds_cut': 50, 'tax_report_tds_due': 50, 'total_expense': 5000, 'supplier_bills': 5000, 'total_party_dues_card': 5000, 'dues_book_party_dues': 4950, 'tds_sheet_left_out_bills': 1} | {'audit_bank_matches': True, 'tally_balanced': True}"
+  },
+  {
+   "step": "non-audit challan passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass challan B\"}"
+  },
+  {
+   "step": "non-audit bill passed by the checker",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass bill B\"}"
+  },
+  {
+   "step": "TDS 50 of the non-audit bill deposited from the bank",
+   "ok": true,
+   "detail": "{\"message\":\"Withholding remitted once; invoice requires rechecking\",\"remittance\":{\"id\":\"d6c8903e-e687-4741-a66a-8bc6b5dbe642\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"bill_id\":\"e8d2f8c8-91"
+  },
+  {
+   "step": "its deposit of 50: Bank Book and Audit show it (it is bank money); the TDS sheet does not count it while the bill is not In Audit",
+   "ok": true,
+   "detail": "moved {'bank_closing': -50.0, 'bank_book_tds_lines': 50.0, 'audit_tds_deposited': 50.0, 'audit_paid_from_bank': 50.0, 'audit_bank_net': -50.0, 'bank_book_net': -50.0, 'ledger_tds_due': -50.0, 'supplier_report_tds_deposited': 50.0, 'supplier_report_tds_due': -50.0, 'tax_report_tds_deposited': 50.0, 'tax_report_tds_due': -50.0, 'tally_vouchers': 1, 'tally_debit': 50.0, 'tally_tds_payable_uses': 1} | wanted {'bank_closing': -50, 'bank_book_tds_lines': 50, 'audit_tds_deposited': 50, 'audit_paid_from_bank': 50, 'audit_bank_net': -50, 'bank_book_net': -50, 'ledger_tds_due': -50, 'supplier_report_tds_deposited': 50, 'supplier_report_tds_due': -50, 'tax_report_tds_deposited': 50, 'tax_report_tds_due': -50, 'tally_vouchers': 1, 'tally_debit': 50, 'tally_tds_payable_uses': 1} | {'audit_bank_matches': True, 'tally_balanced': True}"
+  },
+  {
+   "step": "the TDS sheet itself explains the gap: bills left out, their TDS and what was deposited on them",
+   "ok": true,
+   "detail": "Not counted above: 1 bill with TDS \u20b950 that is not In Audit; TDS deposited on it in this period \u20b950 (1 deposit, listed in 'FD placed and TDS deposited'). To count a bill here, turn its Audit switch ON."
+  },
+  {
+   "step": "the CA book's 'To put right' list names the bill with TDS that is not In Audit",
+   "ok": true,
+   "detail": "['1 bill with TDS is not In Audit, so the TDS sheet leaves it out. Turn the Audit switch ON on the bill.']"
+  },
+  {
+   "step": "the bill's Audit switch is turned ON by editing the bill (allowed after the deposit: no amount changed)",
+   "ok": true,
+   "detail": "{\"message\":\"Bill updated\"}"
+  },
+  {
+   "step": "switch ON: the TDS sheet now counts TDS cut 50 and TDS deposited 50, its note goes, Audit gets the bill and Tally its purchase voucher; no money moved",
+   "ok": true,
+   "detail": "moved {'audit_bills': 5000.0, 'ca_tds_cut': 50.0, 'ca_tds_deposited': 50.0, 'tally_vouchers': 1, 'tally_debit': 5000.0, 'tally_tds_payable_uses': 1, 'tds_sheet_left_out_bills': -1} | wanted {'audit_bills': 5000, 'ca_tds_cut': 50, 'ca_tds_deposited': 50, 'tally_vouchers': 1, 'tally_debit': 5000, 'tally_tds_payable_uses': 1, 'tds_sheet_left_out_bills': -1} | {'audit_bank_matches': True, 'tally_balanced': True}"
+  },
+  {
+   "step": "after everything: every book carries the same TDS deposited",
+   "ok": true,
+   "detail": "{'bank_closing': -250.0, 'bank_book_tds_lines': 250.0, 'audit_tds_deposited': 250.0, 'ca_tds_deposited': 250.0, 'supplier_report_tds_deposited': 250.0, 'tax_report_tds_deposited': 250.0}"
+  },
+  {
+   "step": "the checker passes the bill after its deposit and the switch",
+   "ok": true,
+   "detail": "{\"message\":\"Entry marked as checked\",\"request_id\":\"p10 022111 pass bill B after deposit and switch\"}"
+  },
+  {
+   "step": "end: nothing of this run waits in Checking",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "refusals": [
+  {
+   "case": "TDS deposit before the bill is checked",
+   "http": 409,
+   "message": "Check the invoice before remitting its withholding"
+  },
+  {
+   "case": "the checker (no payment right) deposits TDS",
+   "http": 403,
+   "message": "Permission denied: operations.supplier_settlements.create"
+  },
+  {
+   "case": "a site supervisor deposits TDS",
+   "http": 403,
+   "message": "Permission denied: operations.supplier_settlements.create"
+  },
+  {
+   "case": "deposit more than the TDS cut on the bill",
+   "http": 409,
+   "message": "Remittance exceeds this invoice's withheld amount"
+  },
+  {
+   "case": "deposit dated before the bill",
+   "http": 400,
+   "message": "Invalid ledger date range"
+  },
+  {
+   "case": "deposit without a challan reference",
+   "http": 422,
+   "message": "String should have at least 3 characters"
+  },
+  {
+   "case": "deposit without a reason",
+   "http": 422,
+   "message": "String should have at least 5 characters"
+  },
+  {
+   "case": "deposit from a bank account that does not exist",
+   "http": 400,
+   "message": "A valid company bank account is required"
+  },
+  {
+   "case": "deposit of zero",
+   "http": 422,
+   "message": "Input should be greater than 0"
+  },
+  {
+   "case": "the person who deposited passes the bill himself",
+   "http": 403,
+   "message": "Yeh entry aapne banayi ya badli hai. Apni entry khud check nahi hoti \u2014 koi doosra check karega."
+  },
+  {
+   "case": "another deposit while the bill waits for the checker",
+   "http": 409,
+   "message": "Check the invoice before remitting its withholding"
+  },
+  {
+   "case": "the same challan reference used twice on the same bank",
+   "http": 409,
+   "message": "This bank remittance reference already exists"
+  },
+  {
+   "case": "deposit above what is left (81 of 80)",
+   "http": 409,
+   "message": "Remittance exceeds this invoice's withheld amount"
+  },
+  {
+   "case": "a deposit when nothing is left",
+   "http": 409,
+   "message": "Remittance exceeds this invoice's withheld amount"
+  }
+ ],
+ "fails": [],
+ "seen": {
+  "tds_sheet_note": "",
+  "start": {
+   "bank_closing": -1117236.0,
+   "bank_book_tds_lines": 650.0,
+   "audit_tds_deposited": 650.0,
+   "audit_paid_from_bank": 1215810.0,
+   "audit_bank_net": -1117236.0,
+   "bank_book_net": -1117236.0,
+   "audit_bills": 136609.4,
+   "ca_tds_cut": 716.0,
+   "ca_tds_deposited": 650.0,
+   "ca_tds_to_deposit": 66.0,
+   "ledger_closing": 39300.0,
+   "ledger_tds_due": 50.0,
+   "supplier_report_liability": 39300.0,
+   "supplier_report_tds_deposited": 650.0,
+   "supplier_report_tds_due": 50.0,
+   "tax_report_tds_cut": 716.0,
+   "tax_report_tds_deposited": 650.0,
+   "tax_report_tds_due": 66.0,
+   "total_expense": 155156.35,
+   "supplier_bills": 135216.35,
+   "total_party_dues_card": 346219.4,
+   "dues_book_party_dues": 39300.0,
+   "tally_vouchers": 49,
+   "tally_debit": 1328334.0,
+   "tally_tds_payable_uses": 13,
+   "tds_sheet_left_out_bills": 0,
+   "audit_bank_matches": true,
+   "tally_balanced": true
+  },
+  "card_vs_ledger_after_bill_a": {
+   "card_moved": 10000.0,
+   "ledger_moved": 9800.0
+  },
+  "checker_window_after_deposit": {
+   "bill_no": "BILL00132/2026-27",
+   "grand_total": 10000.0,
+   "withholding_amount": 200.0,
+   "correction_reason": "TEST p10 TDS challan jama",
+   "checked_status": "unchecked",
+   "updated_at": "2026-11-28T02:22:46.868283+00:00"
+  },
+  "audit_rows": [
+   {
+    "id": "264b3f83-af66-489b-a45b-d6dcb1bfdf4f",
+    "reason": "Paid from a bank account",
+    "status": "unchecked",
+    "kind": "TDS deposited",
+    "mode": "Bank",
+    "detail": "TEST p10 TDS challan jama",
+    "ref": "P10-CHLN-022111-1",
+    "date": "2026-11-28",
+    "amount": 120.0,
+    "party": "TEST P10 TDS Supplier",
+    "gstin": "",
+    "site": "S1 Site",
+    "bank": "S4T19358 Bank 9368"
+   },
+   {
+    "id": "c796372e-bf76-4c00-8c8c-12d9017bd923",
+    "reason": "Paid from a bank account",
+    "status": "unchecked",
+    "kind": "TDS deposited",
+    "mode": "Bank",
+    "detail": "TEST p10 TDS challan jama",
+    "ref": "P10-CHLN-022111-2",
+    "date": "2026-11-28",
+    "amount": 80.0,
+    "party": "TEST P10 TDS Supplier",
+    "gstin": "",
+    "site": "S1 Site",
+    "bank": "S4T19358 Bank 9368"
+   }
+  ],
+  "ca_party_row": [
+   {
+    "party": "TEST P10 TDS Supplier",
+    "pan": "AAAPT1010T",
+    "opening": 0.0,
+    "entries": 6,
+    "bill": 50000.0,
+    "tds": 900.0,
+    "paid": 850.0,
+    "due": 50.0
+   }
+  ],
+  "ledger_rows": [
+   {
+    "row_id": "tax_remittance:264b3f83-af66-489b-a45b-d6dcb1bfdf4f",
+    "entity_id": "e2d0344f-758f-43c7-8c0e-c806ecd6e721",
+    "entity_type": "bill",
+    "type": "tax_remittance",
+    "date": "2026-11-28",
+    "ref_no": "P10-CHLN-022111-1",
+    "site_id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+    "description": "Tax remitted; already excluded from supplier balance",
+    "debit": 0,
+    "credit": 0,
+    "effect_amount": 120.0,
+    "event_id": "264b3f83-af66-489b-a45b-d6dcb1bfdf4f",
+    "recorded_at": "2026-11-28T02:22:46.868283+00:00",
+    "balance": 49100.0,
+    "site_name": "S1 Site"
+   },
+   {
+    "row_id": "tax_remittance:c796372e-bf76-4c00-8c8c-12d9017bd923",
+    "entity_id": "e2d0344f-758f-43c7-8c0e-c806ecd6e721",
+    "entity_type": "bill",
+    "type": "tax_remittance",
+    "date": "2026-11-28",
+    "ref_no": "P10-CHLN-022111-2",
+    "site_id": "19d839b6-160b-4059-a39b-fbf5d0488528",
+    "description": "Tax remitted; already excluded from supplier balance",
+    "debit": 0,
+    "credit": 0,
+    "effect_amount": 80.0,
+    "event_id": "c796372e-bf76-4c00-8c8c-12d9017bd923",
+    "recorded_at": "2026-11-28T02:23:20.144087+00:00",
+    "balance": 49100.0,
+    "site_name": "S1 Site"
+   }
+  ],
+  "tax_report_events": [
+   {
+    "source_id": "264b3f83-af66-489b-a45b-d6dcb1bfdf4f",
+    "invoice_id": "e2d0344f-758f-43c7-8c0e-c806ecd6e721",
+    "bill_no": "BILL00132/2026-27",
+    "date": "2026-11-28",
+    "type": "withholding_remittance",
+    "amount": 120.0,
+    "cash_effect": -120.0,
+    "cost_effect": 0
+   },
+   {
+    "source_id": "c796372e-bf76-4c00-8c8c-12d9017bd923",
+    "invoice_id": "e2d0344f-758f-43c7-8c0e-c806ecd6e721",
+    "bill_no": "BILL00132/2026-27",
+    "date": "2026-11-28",
+    "type": "withholding_remittance",
+    "amount": 80.0,
+    "cash_effect": -80.0,
+    "cost_effect": 0
+   }
+  ],
+  "tally_vouchers": {
+   "P10-CHLN-022111-1": [
+    [
+     "S4T19358 Bank - 9368",
+     "120.00"
+    ],
+    [
+     "TDS Payable",
+     "-120.00"
+    ]
+   ],
+   "P10-CHLN-022111-2": [
+    [
+     "S4T19358 Bank - 9368",
+     "80.00"
+    ],
+    [
+     "TDS Payable",
+     "-80.00"
+    ]
+   ]
+  },
+  "excel_hits": {
+   "P10-CHLN-022111-1": [
+    [
+     "TDS with Govt",
+     true
+    ],
+    [
+     "Entries \u00b7 FD placed and TDS dep",
+     true
+    ]
+   ],
+   "P10-CHLN-022111-2": [
+    [
+     "TDS with Govt",
+     true
+    ],
+    [
+     "Entries \u00b7 FD placed and TDS dep",
+     true
+    ]
+   ]
+  },
+  "end_of_bill_a": {
+   "bank_closing": -1117436.0,
+   "bank_book_tds_lines": 850.0,
+   "audit_tds_deposited": 850.0,
+   "audit_paid_from_bank": 1216010.0,
+   "audit_bank_net": -1117436.0,
+   "bank_book_net": -1117436.0,
+   "audit_bills": 146609.4,
+   "ca_tds_cut": 916.0,
+   "ca_tds_deposited": 850.0,
+   "ca_tds_to_deposit": 66.0,
+   "ledger_closing": 49100.0,
+   "ledger_tds_due": 50.0,
+   "supplier_report_liability": 49100.0,
+   "supplier_report_tds_deposited": 850.0,
+   "supplier_report_tds_due": 50.0,
+   "tax_report_tds_cut": 916.0,
+   "tax_report_tds_deposited": 850.0,
+   "tax_report_tds_due": 66.0,
+   "total_expense": 165156.35,
+   "supplier_bills": 145216.35,
+   "total_party_dues_card": 356219.4,
+   "dues_book_party_dues": 49100.0,
+   "tally_vouchers": 52,
+   "tally_debit": 1338534.0,
+   "tally_tds_payable_uses": 16,
+   "tds_sheet_left_out_bills": 0
+  }
+ },
+ "bill_a": {
+  "id": "e2d0344f-758f-43c7-8c0e-c806ecd6e721",
+  "no": "BILL00132/2026-27",
+  "challan": "CH00100/2026-27"
+ },
+ "bill_b": {
+  "id": "e8d2f8c8-91c1-4fe5-a948-ff4657e3493f",
+  "no": "BILL00133/2026-27",
+  "is_audit": false
+ }
+}

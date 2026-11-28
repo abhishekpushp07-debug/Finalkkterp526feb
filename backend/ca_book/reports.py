@@ -119,9 +119,16 @@ class Desk:
 
     async def load_tds(self):
         """TDS the company cut on party bills (In Audit bills only) and what it deposited, with the amount still to deposit before the period."""
-        held = await db.bills.find({"company_id": self.cid, "is_deleted": {"$ne": True}, "withholding_amount": {"$gt": 0}, "bill_date": {"$lte": self.end},
-                                    **self.book.scope, **external_bill_query()}, BILL_FIELDS).to_list(20000)
-        held = {x["id"]: x for x in held if tax.totals(x)[1] > 0 or x.get("is_audit") is True}
+        every = await db.bills.find({"company_id": self.cid, "is_deleted": {"$ne": True}, "withholding_amount": {"$gt": 0}, "bill_date": {"$lte": self.end},
+                                     **self.book.scope, **external_bill_query()}, BILL_FIELDS).to_list(20000)
+        held = {x["id"]: x for x in every if tax.totals(x)[1] > 0 or x.get("is_audit") is True}
+        # TDS bills that are not In Audit stay off this sheet; their bank deposits are still bank entries, so the sheet says so instead of staying silent.
+        out = [x for x in every if x["id"] not in held]
+        out_paid = await db.bill_withholding_remittances.find(
+            {"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$gte": self.start, "$lte": self.end}, "bill_id": {"$in": [x["id"] for x in out]}},
+            {"_id": 0, "amount": 1}).to_list(20000) if out else []
+        self.tds_left = {"bills": len(out), "tds": money(sum(x["withholding_amount"] for x in out)), "deposits": len(out_paid),
+                         "paid": money(sum(x.get("amount") or 0 for x in out_paid))}
         paid = await db.bill_withholding_remittances.find(
             {"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": self.end}, "bill_id": {"$in": list(held)}},
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "bank_account_id": 1}).to_list(20000) if held else []
@@ -167,6 +174,8 @@ def to_fix(d):
         no_gstin and f"{b.many(len(no_gstin), 'party', 'parties')} with GST bills have no valid GSTIN in Party master: {', '.join(sorted(no_gstin)[:8])}{' …' if len(no_gstin) > 8 else ''}",
         no_invoice and f"{b.many(no_invoice, 'bill')} of {len(reg)} have no supplier invoice number. It can be typed on the Bill (optional box).",
         no_pan and f"{b.many(len(no_pan), 'subcontractor / labour party', 'subcontractor / labour parties')} have no PAN in Party master: {', '.join(sorted(no_pan)[:8])}{' …' if len(no_pan) > 8 else ''}",
+        d.tds_left["bills"] and f"{b.many(d.tds_left['bills'], 'bill')} with TDS {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit, so the TDS sheet leaves "
+                                f"{'it' if d.tds_left['bills'] == 1 else 'them'} out. Turn the Audit switch ON on the bill.",
     ]
 
 
@@ -303,6 +312,11 @@ def tds_balance(d):
                 total={"party": "Total", **sums(held, ["entries", *keys])}, note="Only bills that are in Audit are counted."),
         deposits and b.table("TDS deposited in this period", [b.col("date", "Date", "date"), b.col("ref", "Reference"), b.col("bill_no", "Bill no"), b.col("party", "Party"),
                                                               b.col("bank", "Bank"), b.col("amount", "Amount", R)], deposits, total={"party": "Total", "amount": total(deposits)}),
+        d.tds_left["bills"] and b.note(
+            f"Not counted above: {b.many(d.tds_left['bills'], 'bill')} with TDS {b.fmt(d.tds_left['tds'], 'money', 'exact')} that {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit"
+            + (f"; TDS deposited on {'it' if d.tds_left['bills'] == 1 else 'them'} in this period {b.fmt(d.tds_left['paid'], 'money', 'exact')} "
+               f"({b.many(d.tds_left['deposits'], 'deposit')}, listed in 'FD placed and TDS deposited')" if d.tds_left["deposits"] else "")
+            + ". To count a bill here, turn its Audit switch ON."),
         not (govt or held) and b.note("No TDS in this period."),
     ])
 

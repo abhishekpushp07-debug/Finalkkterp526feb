@@ -1,0 +1,64 @@
+{
+ "tag": "012606",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "setup: second cash wallet 'TEST P9 Spare Cash' made on S1 Site",
+   "ok": true,
+   "detail": "{\"message\":\"Wallet created\",\"wallet\":{\"id\":\"d28a1e02-c430-4da6-9660-ae68cced1256\",\"company_id\":\"c3e85d16-fede-4ce2-ab36-468fde877400\",\"wallet_type\":\"SITE\",\"owne"
+  },
+  {
+   "step": "cash collection 500 went into the office wallet",
+   "ok": true,
+   "detail": "10000.0 -> 10500.0"
+  },
+  {
+   "step": "cash parked in the spare wallet: the office wallet holds only 100",
+   "ok": true,
+   "detail": "200 office wallet now 100.0"
+  },
+  {
+   "step": "cancel of the 500 collection is refused: the wallet does not hold 500",
+   "ok": true,
+   "detail": "409 TEST P9 Office Cash me us tareekh par itna cash nahi hai; collection cancel nahi ho sakti"
+  },
+  {
+   "step": "the refusal shows no balance figure",
+   "ok": true,
+   "detail": "TEST P9 Office Cash me us tareekh par itna cash nahi hai; collection cancel nahi ho sakti"
+  },
+  {
+   "step": "nothing was written by the refused cancel",
+   "ok": true,
+   "detail": "rows 1, office wallet 100.0"
+  },
+  {
+   "step": "cash brought back to the office wallet",
+   "ok": true,
+   "detail": "{\"message\":\"Transfer successful\",\"transfer_id\":\"a34f85b0-7cc6-4a63-b2e3-68de295b9eec\",\"source_balance\":0.0,\"destination_"
+  },
+  {
+   "step": "the same cancel now goes through and the wallet is back where it started",
+   "ok": true,
+   "detail": "200 office 10000.0 (start 10000.0)"
+  }
+ ],
+ "fails": [],
+ "left_unchecked": [
+  [
+   "p2_deals",
+   "d366625d-5692-49bd-810d-459481f930fe",
+   "P200022/2026-27"
+  ],
+  [
+   "p2_receipts",
+   "4eb363ef-c494-458a-87eb-4e6f9b845aa5",
+   "P2R00045/2026-27"
+  ],
+  [
+   "p2_receipts",
+   "1c710be4-8f8f-416e-97dc-982c0abcc81e",
+   "P2R00046/2026-27"
+  ]
+ ]
+}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
 import { useAuth } from '../context/AuthContext';
@@ -95,6 +95,7 @@ const BillFormPage = () => {
     setFormData(prev => ({ ...prev, line_items: kept.length ? kept : [blankLine()] }));
   }, [identity.itemIds]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wpStages, setWpStages] = useState([]);
+  const linkedLines = useRef(false);   // a bill made from a challan / the Labour Register: its lines (stage too) are not this form's to change
   const [queuedFiles, setQueuedFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null); // { current, total }
   const jodo = useCategoryJodo({ formKey, label: 'Bill', partyId: formData.party_id, draft: formData, photos: queuedFiles.length });
@@ -115,6 +116,7 @@ const BillFormPage = () => {
       const res = await billAPI.getBill(id || adjustmentOf);
       const b = res.data.bill;
       if (!adjustmentOf) setKeptPartyBank(b.party_bank || null);
+      linkedLines.current = !adjustmentOf && Boolean(b.source_challan_id || b.register_entry_ids?.length);
       setFormData({
         bill_date: adjustmentOf ? todayIST() : b.bill_date ?? '',
         adjustment_of_bill_id: adjustmentOf || null,
@@ -192,7 +194,7 @@ const BillFormPage = () => {
         setWpStages(stages);
         // Auto-select default (Unstaged) for all line items that don't have a stage
         const defaultStage = stages.find(s => s.is_default);
-        if (defaultStage) {
+        if (defaultStage && !linkedLines.current) {
           setFormData(prev => ({
             ...prev,
             line_items: prev.line_items.map(li => li.wp_stage_id ? li : { ...li, wp_stage_id: defaultStage.id })
@@ -561,7 +563,8 @@ const BillFormPage = () => {
             <ChargeFields form={formData} onChange={updatePricing} ids={{ transport: 'bill-transport', labour: 'bill-labour', other: 'bill-other' }} />
             {['supplier', 'labour', 'labour_contractor', 'subcontractor'].includes(formData.party_type) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t py-4" data-testid="bill-liability-fields">
               <div className="space-y-1"><Label htmlFor="bill-retention-amount">Retention held</Label><Input id="bill-retention-amount" data-testid="bill-retention-amount" type="number" min="0" step="0.01" value={formData.retention_amount} onChange={e => setFormData(p => ({ ...p, retention_amount: Number(e.target.value) || 0 }))} /></div>
-              <div className="space-y-1"><Label htmlFor="bill-withholding-amount">Tax withheld</Label><Input id="bill-withholding-amount" data-testid="bill-withholding-amount" type="number" min="0" step="0.01" value={formData.withholding_amount} onChange={e => setFormData(p => ({ ...p, withholding_amount: Number(e.target.value) || 0 }))} /></div>
+              <div className="space-y-1"><Label htmlFor="bill-withholding-amount">Tax withheld (TDS)</Label><Input id="bill-withholding-amount" data-testid="bill-withholding-amount" type="number" min="0" step="0.01" value={formData.withholding_amount} onChange={e => setFormData(p => { const tds = Number(e.target.value) || 0; return { ...p, withholding_amount: tds, is_audit: tds > 0 ? true : p.is_audit }; })} /></div>
+              {Number(formData.withholding_amount) > 0 && <p data-testid="bill-tds-audit-note" className={`sm:col-span-2 text-xs ${formData.is_audit ? 'text-slate-500' : 'font-semibold text-amber-700'}`}>{formData.is_audit ? 'TDS is cut on this bill, so it is kept In Audit: the CA sees the TDS cut and the TDS deposited.' : 'TDS is cut on this bill but the Audit switch is OFF: the CA\'s TDS sheet will leave this bill out.'}</p>}
               <p data-testid="bill-initial-payable" className="sm:col-span-2 text-sm font-semibold">Initial payable: {formatCurrency(grandTotal - Number(formData.retention_amount || 0) - Number(formData.withholding_amount || 0))}</p>
             </div>}
             <PricingSummary price={price} gstPercent={formData.gst_percent} totalTestId="bill-total" totalClass="text-pink-600" />

@@ -123,7 +123,7 @@ export const PositionDrill = ({ title, subtitle, pos, period, color, onClose }) 
         <div style={{ borderRadius: 12, border: `1px solid ${color}33`, overflow: 'hidden' }}>
           <FinalSummary pos={pos} period={period} testId="position-drill-final" />
         </div>
-        <p style={{ fontSize: 12, color: '#94a3b8', margin: '10px 2px 0' }}>Same as the party ledger closing. TDS is counted only where you entered "Tax withheld" on a bill.</p>
+        <p style={{ fontSize: 12, color: '#94a3b8', margin: '10px 2px 0' }}>Same as the party ledger closing. TDS is counted only where you entered "Tax withheld (TDS)" on a bill.</p>
       </div>
     </div>
   </div>

@@ -1,0 +1,47 @@
+{
+ "tag": "015409",
+ "date": "2026-11-28",
+ "steps": [
+  {
+   "step": "before: Audit's bank total is the Bank Book's, Tally file balances",
+   "ok": false,
+   "detail": "{'audit_bank_matches': True, 'tally_balanced': True, 'ca_bank_matches': False}"
+  }
+ ],
+ "refusals": [],
+ "fails": [
+  "before: Audit's bank total is the Bank Book's, Tally file balances"
+ ],
+ "seen": {
+  "start": {
+   "bank_closing": -1116586.0,
+   "bank_book_tds_lines": 0,
+   "audit_tds_deposited": 0,
+   "audit_paid_from_bank": 1215160.0,
+   "audit_bank_net": -1116586.0,
+   "bank_book_net": -1116586.0,
+   "audit_bills": 95009.4,
+   "ca_tds_cut": 0.0,
+   "ca_tds_deposited": 0.0,
+   "ca_tds_to_deposit": 0.0,
+   "ledger_closing": 0.0,
+   "ledger_tds_due": 0.0,
+   "supplier_report_liability": 0.0,
+   "supplier_report_tds_deposited": 0.0,
+   "supplier_report_tds_due": 0.0,
+   "tax_report_tds_cut": 0.0,
+   "tax_report_tds_deposited": 0.0,
+   "tax_report_tds_due": 0.0,
+   "total_expense": 115156.35,
+   "supplier_bills": 119,
+   "total_party_dues": 306219.4,
+   "dues_book_party_dues": 0.0,
+   "tally_vouchers": 36,
+   "tally_debit": 1286084.0,
+   "tally_tds_payable_uses": 0,
+   "audit_bank_matches": true,
+   "tally_balanced": true,
+   "ca_bank_matches": false
+  }
+ }
+}

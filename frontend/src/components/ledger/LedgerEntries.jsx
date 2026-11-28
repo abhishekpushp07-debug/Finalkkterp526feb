@@ -9,8 +9,8 @@ import { AttachmentHeartBadge } from '../AttachmentHeartBadge';
 const OPENING_LABELS = { opening_salary_arrears: 'Opening salary arrears', opening_staff_advance: 'Opening staff advance',
   opening_loan_principal: 'Opening loan principal', opening_loan_interest_due: 'Opening interest payable', opening_loan_interest_credit: 'Opening prepaid interest' };
 const TYPE_LABELS = { bill: 'Invoice', payment: 'Payment',
-  payment_reversal: 'Payment reversal', withholding: 'Tax withheld · noncash', retention_release: 'Retention release · noncash',
-  tax_remittance: 'Tax remittance', challan: 'Challan', salary_due: 'Salary entitlement', salary_payment: 'Salary payment',
+  payment_reversal: 'Payment reversal', withholding: 'Tax withheld (TDS) · noncash', retention_release: 'Retention release · noncash',
+  tax_remittance: 'TDS deposited', challan: 'Challan', salary_due: 'Salary entitlement', salary_payment: 'Salary payment',
   salary_payment_reversal: 'Salary payment reversal', advance: 'Advance paid', advance_refund: 'Advance refund',
   advance_refund_reversal: 'Advance refund reversal', advance_recovery: 'Advance recovered · noncash',
   advance_recovery_reversal: 'Advance recovery reversal · noncash', salary_recovery: 'Salary recovery · noncash',

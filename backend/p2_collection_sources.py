@@ -66,6 +66,13 @@ CHECK_FIELDS = ("_id", "checked_by", "checked_at", "opened_by", "first_opened_at
                 "flagged_at", "flag_reason", "updated_by", "attachments", "attachment", "source_wallet_entry_id", "reversal_id", "reversal_date")
 
 
+def not_ahead(when, earliest):
+    """A cancel is dated today or earlier. An entry that is itself dated ahead can still be cancelled on its own date."""
+    from zoneinfo import ZoneInfo
+    if when > max(datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat(), earliest):
+        raise HTTPException(409, "Cancel ki tareekh aaj ke baad ki nahi ho sakti")
+
+
 async def cancel_collection(receipt, request, user):
     """Full cancel: a minus collection on the chosen date takes the same money out of the same bank / cash wallet; the original stays."""
     from source_corrections import dated
@@ -76,6 +83,7 @@ async def cancel_collection(receipt, request, user):
     if receipt.get("reversal_id") or await db.p2_receipts.find_one({"company_id": cid, "reverses_receipt_id": receipt["id"]}, {"_id": 0, "id": 1}):
         raise HTTPException(409, "Yeh collection pehle hi cancel ho chuki hai")
     amount, when, now = receipt["amount_received"], dated(request, receipt["receipt_date"]), datetime.now(timezone.utc).isoformat()
+    not_ahead(when, receipt["receipt_date"])
     wallet = None
     if receipt.get("mode") == "cash":
         if not receipt.get("cash_wallet_id"):

@@ -1,0 +1,51 @@
+{
+  "summary": "Pocket 9 (P2 fully in Checking) gap verification on ST7301. Confirmed everything the main agent had already proved (10/10 pytest_test_p2_checking_iter299 pass; both journey logs are 53/0 and 54/0). Added coverage for the items E1 marked UNTESTED: UI at mobile 390x844, Checking page labels, Step Checker UI hiding of Cancel, double-click idempotency, bank-inactive cancel (409), future-dated cancel, insufficient wallet cash branch (not reachable through P2 APIs alone), 404 on unknown receipt id. One real backend issue found: FUTURE-dated collection cancel is accepted and distorts P2 Receipts Register totals.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/p2/receipts/{id}/cancel", "issue": "Future-dated cancel is accepted (no upper-date guard in source_corrections.dated). Confirmed on 2026-11-28 by posting cancel with date=2026-12-28: 200 OK. P2 Receipts Register for date_to=today still shows the original amount (register_total=97500), while date_to=future shows the minus (register_total=97000). Money reports between today and the future date are distorted. Recommend 409 if request.date > today."},
+      {"endpoint": "GET /api/bank-accounts (checker role)", "issue": "On the P2 deal detail page a Step Checker (P2 view only) sees a red toast 'Receiving accounts could not be loaded'. The page still renders correctly and Cancel/Add buttons are correctly hidden, but the toast leaks a permission failure. Suppress the load attempt for view-only roles or swallow the 403 silently."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_p2_cancel_edges_iter295.py",
+    "/app/test_reports/pocket9/edges_011947.json",
+    "/app/test_reports/pocket9/iter295_owner_desktop.png",
+    "/app/test_reports/pocket9/iter295_owner_mobile.png",
+    "/app/test_reports/pocket9/iter295_cancel_modal_mobile.png",
+    "/app/test_reports/pocket9/iter295_checker_desktop.png",
+    "/app/test_reports/pocket9/iter295_checking_desktop.png",
+    "/app/test_reports/pocket9/iter295_checking_mobile.png"
+  ],
+  "action_items": [
+    "Add a backend guard in POST /api/p2/receipts/{id}/cancel (or in source_corrections.dated) to refuse a cancel date later than today with 409 'Cancel ki tareekh aaj ke baad nahi ho sakti'. Same thinking for POST /api/p2/deals/{id}/cancel.",
+    "On the P2 deal detail page, do not call /api/bank-accounts when the user lacks finance.p2.edit (or handle the 403 silently) so Step Checker does not see 'Receiving accounts could not be loaded'."
+  ],
+  "critical_code_review_comments": [
+    "p2_collection_sources.cancel_collection: good double-guard (the pre-check `reversal_id` OR a sibling minus row) plus the unique-ish second write makes real double-click safe (observed r1=200 r2=409 and exactly one minus row). Still, two parallel requests between the pre-check and the inserts could race; consider a conditional update ($set reversal_id only where reversal_id is null) or a unique index on (company_id, reverses_receipt_id).",
+    "source_corrections.dated: only enforces a lower bound. All 'correction' flows (p2 deal cancel, p2 collection cancel, and whatever else uses dated()) therefore accept any future date. Add an upper bound (today) in one place.",
+    "P2DealDetailPage.js: fires /api/bank-accounts for a role that does not have it. Either gate the call by the same policy that hides Add Receipt / Cancel, or swallow 403 without a toast."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_p2_cancel_edges_iter295.py (new)"
+  ],
+  "success_rate": {"backend": "95%", "frontend": "100%"},
+  "test_credentials": "ST7301 owner 9111107301, Step Checker 9111107303, PIN from /app/memory/test_credentials.md (4643).",
+  "seed_data_creation": "No seed. Only app-API entries in ST7301 while running tests (see left_waiting below).",
+  "left_waiting_in_ST7301_checking": [
+    "P200018/2026-27 (deal cancel, empty)",
+    "P200019/2026-27 bank collection P2R00039 + its cancel P2R00040",
+    "P200020/2026-27 bank collection P2R00041 + its future-dated cancel P2R00042 (date 2026-12-28)",
+    "P200021/2026-27 bank collection P2R00043 + its cancel P2R00044 (double-submit test)",
+    "Each P2 deal itself (new deals created during the edge tests) also waits as 'P2 deal' unchecked."
+  ],
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Pocket 9 is essentially green. Only follow-ups: (1) verify the future-date backend fix once E1 adds it; (2) verify the checker-side bank-accounts toast is suppressed. If re-running, the Step Checker on /p2/<dealId> may still see the toast until fixed. ST7301 now holds ~10 extra P2 entries waiting from iter295 edge tests; main agent should either have the checker pass them or delete the ST7301 test deals created today.",
+  "rca of the issue": "FUTURE-DATED CANCEL: source_corrections.dated(req, minimum) only guards against a date earlier than the latest source event and returns req.date as-is. cancel_collection() passes it through untouched, so a cancel with date=today+30 is stored on that future day. The P2 Receipts Register uses the receipt_date to sum, so totals for date_to<cancel_date still include the original (register_today=97500) while totals including the cancel day drop by the amount (register_through_future=97000). Fix: add `if when > today_ist(): raise HTTPException(409, '...')` either inside dated() or in the cancel handler. The fix is one-line but needs today's IST date, not UTC."
+}

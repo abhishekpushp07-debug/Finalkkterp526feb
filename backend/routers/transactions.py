@@ -682,6 +682,8 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
     # S-KPI2: retention_amount when flag ON
     from bill_settlement_core import invoice_fields
     update_data.update(invoice_fields(request))
+    if request.is_audit is not None:   # the Audit switch of the bill form; a save that does not send it keeps what the bill has
+        update_data["is_audit"] = request.is_audit
     # Net correction only: do not undo already-consumed stock or reverse at average cost.
     update_data["correction_reason"] = reason
     if challan_refs is not None:

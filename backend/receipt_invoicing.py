@@ -81,6 +81,7 @@ async def invoice_challan(challan_id, request, user):
         "tax_amount": amounts["gst_amount"], "gst_percent": challan.get("gst_percent", 0), **charge_gst(challan),
         "discount_type": "flat", "discount_value": amounts["discount_amount"],
         "remarks": challan.get("remarks"), "attachments": list(challan.get("attachments", [])),
+        **({"is_audit": True} if challan.get("is_audit") is True else {}),   # the challan's Audit switch stays on its bill
         "checked_status": "unchecked", "created_by": user["id"], "created_at": now, "updated_at": now}
     from challan_numbers import conversion_refs
     bill["challan_refs"] = conversion_refs(challan, request)

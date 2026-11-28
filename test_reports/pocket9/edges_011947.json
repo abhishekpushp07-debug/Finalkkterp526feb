@@ -1,0 +1,30 @@
+[
+  {
+    "label": "deal cancel of empty deal (needs checker pass)",
+    "deal_no": "P200018/2026-27"
+  },
+  {
+    "label": "bank-inactive-recovery: bank collection + its cancel (both need checker)",
+    "original_no": "P2R00039/2026-27",
+    "cancel_no": "P2R00040/2026-27",
+    "deal_no": "P200019/2026-27"
+  },
+  {
+    "label": "future-cancel test",
+    "deal_no": "P200020/2026-27",
+    "original": "P2R00041/2026-27",
+    "cancel_no": "P2R00042/2026-27",
+    "cancel_date": "2026-12-28",
+    "register_today": 98000.0,
+    "register_through_future": 97000.0
+  },
+  {
+    "label": "double-submit-cancel",
+    "deal_no": "P200021/2026-27",
+    "r1": 200,
+    "r2": 409,
+    "cancel_rows": [
+      "P2R00044/2026-27"
+    ]
+  }
+]

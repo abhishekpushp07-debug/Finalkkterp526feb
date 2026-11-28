@@ -38,7 +38,10 @@ async def cancel_recorded_posting(deal, request, user):
     if not original:
         raise HTTPException(409, "No safe uncollected original posting to cancel. Collected cash is never erased; unresolved sources need review.")
     last = await db.p2_receipts.find({"company_id": deal["company_id"], "p2_deal_id": deal["id"]}, {"_id": 0, "receipt_date": 1}).sort("receipt_date", -1).limit(1).to_list(1)
-    when = dated(request, max([deal["deal_date"], original["expense_date"], *[r["receipt_date"] for r in last]]))
+    earliest = max([deal["deal_date"], original["expense_date"], *[r["receipt_date"] for r in last]])
+    when = dated(request, earliest)
+    from p2_collection_sources import not_ahead
+    not_ahead(when, earliest)
     contra = {**original, "id": str(uuid.uuid4()), "amount": -original["amount"], "expense_date": when,
         "reversal_of": original["id"], "source": "p2_cancellation", "reason": request.reason,
         "checked_status": "unchecked", "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
