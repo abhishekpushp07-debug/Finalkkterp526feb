@@ -6,7 +6,8 @@ FIX: B003 — Uses shared deps.py DB connection + cached auth
 from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import StreamingResponse
 from typing import Optional
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from collections import defaultdict
 import io
 
@@ -32,7 +33,8 @@ def parse_date(date_str: str):
 
 
 def get_date_range(period: str = None, from_date: str = None, to_date: str = None):
-    now = datetime.now(timezone.utc)
+    # Entries are dated on India's day, so 'today', 'this month' and 'this FY' follow India's clock (UTC ended them 5:30 h early).
+    now = datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
     if from_date or to_date:
         # Typed dates replace the period; a missing start means all recorded history.
         return parse_date(from_date or "2000-01-01"), parse_date(to_date) if to_date else now.replace(tzinfo=None)
@@ -488,7 +490,7 @@ async def party_ledger(party_id: str, period: str = "fy", from_date: str = None,
     from party_report_sources import party_source_report
     if from_date or to_date:
         # Typed dates replace the period; a missing start means all recorded history.
-        start, end = from_date or None, to_date or datetime.now(timezone.utc).date().isoformat()
+        start, end = from_date or None, to_date or datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
     else:
         sd, ed = get_date_range(period, from_date, to_date)
         start, end = sd.date().isoformat(), ed.date().isoformat()

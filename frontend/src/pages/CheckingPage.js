@@ -435,6 +435,13 @@ const CheckingPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadEntries(); }, [moduleFilter, showLegacy]);
 
+  // Waiting entries of a capped type that are not on screen (its total minus the oldest 500 loaded).
+  const capRows = Object.entries(capped).map(([k, total]) => {
+    const shown = entries.filter(e => e._module === k).length;
+    return { k, total, shown, left: Math.max(0, total - shown) };
+  });
+  const notShown = capRows.reduce((sum, r) => sum + r.left, 0);
+
   // A type has more than 500 waiting: the search asks the server, so an entry past the oldest 500 is found too.
   const deepText = searchQuery.trim().length >= 2 && Object.keys(capped).length > 0 && !showLegacy ? searchQuery.trim() : '';
   useEffect(() => {
@@ -509,8 +516,9 @@ const CheckingPage = () => {
             </div>
             <div style={{ display:'flex',alignItems:'center',gap:8 }}>
               <AlertCircle style={{ width:18,height:18,color:'#e11d48' }} />
-              <span style={{ fontSize:18,fontWeight:900,color:'#0f172a' }} data-testid="pending-count">{entries.length}</span>
+              <span style={{ fontSize:18,fontWeight:900,color:'#0f172a' }} data-testid="pending-count">{entries.length + notShown}</span>
               <span style={{ fontSize:11,color:'#94a3b8',fontWeight:600 }}>Unchecked</span>
+              {notShown > 0 && <span style={{ fontSize:11,color:'#94a3b8',fontWeight:600 }} data-testid="pending-count-shown">· {entries.length} on screen</span>}
             </div>
           </div>
         </FloatCard>
@@ -595,7 +603,7 @@ const CheckingPage = () => {
         )}
         {Object.keys(capped).length > 0 && (
           <p data-testid="checking-capped-note" style={{ fontSize:12,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',margin:'0 0 12px' }}>
-            Sabse purani 500 entries dikh rahi hain ({Object.entries(capped).map(([k,n]) => `${k}: ${n}`).join(', ')} baaki). Inhe check karne par aage ki entries aayengi.
+            {capRows.map(r => `${MODULE_CFG[r.k]?.label || r.k}: ${r.total} waiting, sabse purani ${r.shown} dikh rahi hain, ${r.left} aur baaki`).join(' · ')}. Inhe check karne par aage ki entries aayengi; search se koi bhi waiting entry mil jaayegi.
           </p>
         )}
 
