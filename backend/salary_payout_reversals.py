@@ -11,6 +11,7 @@ from financial_access import check
 from materialized_changes import on_source_change
 from payment_sources import salary_source
 from supplier_settlement import money
+from payment_tds import contra_fields
 
 CLEAR = ("_id", "checked_by", "checked_at", "first_opened_at", "opened_by", "status", "reversal_id", "reversal_finalized")
 
@@ -58,7 +59,7 @@ async def reverse_salary_payout(payment_id, req, user):
         amount=-main["amount"], payment_date=req.reversal_date, source_module="salary_payout_reversal",
         source_salary_payment_id=salary_id, source_payment_id=main["id"], reversal_of=main["id"],
         remarks=salary_row["remarks"], allocations=[], bill_references=[], attachments=[],
-        created_by=user["id"], created_at=now, updated_at=now)
+        created_by=user["id"], created_at=now, updated_at=now, **contra_fields(main))
     from factory_cash import prepare_cash, commit_cash
     cash_leg = await prepare_cash(user, cash_row)
     try:

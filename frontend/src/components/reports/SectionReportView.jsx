@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { TdsChip } from '../payments/TdsChip';
 import { FileSpreadsheet, FileText, Info } from 'lucide-react';
 import { toast } from 'sonner';
 import { ScopedControl } from '../access/ScopedControl';
@@ -149,7 +150,8 @@ const MobileCards = ({ name, rows: all, columns, summary, link, prefix, action, 
         <div className="min-w-0">{head && <p className="font-semibold text-sm text-slate-900 [overflow-wrap:anywhere]">{cellValue(head, valueOf(head, row))}{off && <InactiveChip status="inactive" label={seg ? 'Inactive' : 'Inactive site'} testId={`${prefix}-inactive-chip-${name}-${i}`} />}</p>}
           {sub && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue(sub, valueOf(sub, row))}</p>}</div>
         {chips.length > 0 && <div className="flex flex-col items-end gap-1 shrink-0">{chips.map((c, ci) => <StatusChip key={c.key} value={valueOf(c, row)}
-          testId={ci === 0 ? `${prefix}-mcard-${name}-${i}-status` : `${prefix}-mcard-${name}-${i}-${c.key}`} />)}</div>}
+          testId={ci === 0 ? `${prefix}-mcard-${name}-${i}-status` : `${prefix}-mcard-${name}-${i}-${c.key}`} />)}
+          {row.payment_kind && columns.some(c => c.tdsChip) && <TdsChip kind={row.payment_kind} testId={`${prefix}-mcard-tds-chip-${name}-${i}`} />}</div>}
       </div>
       {rest.some(c => valueOf(c, row)) && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{rest.filter(c => valueOf(c, row)).map(c => cellValue(c, valueOf(c, row))).join(' · ')}</p>}
       {row.earnings && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue({ components: true }, row.earnings)}</p>}
@@ -192,7 +194,7 @@ const ReportTable = ({ name, title, rows, columns, summary, link, prefix, sticky
         {seg && i === seg.split && <>{subtotal('active')}<InactiveHeadingRow colSpan={columns.length + extra} testId={`${prefix}-inactive-heading-${name}`} /></>}
         <tr {...tap} className={`border-b border-slate-100 transition-colors ${tone(row)} ${seg && off ? 'bg-slate-50/80' : ''} ${tap.className || ''}`} data-site-status={seg ? (off ? 'inactive' : 'active') : undefined} data-testid={`${prefix}-row-${name}-${i}`}>
         {columns.map((c, ci) => <td key={c.key} className={`p-2 ${c.components || c.wrap ? 'min-w-[180px]' : 'whitespace-nowrap'} ${isNum(c) ? 'text-right tabular-nums' : ''} ${valueTone(c, row[c.key])}`} data-testid={`${prefix}-cell-${name}-${i}-${c.key}`}>
-          {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}{off && chip(c, ci) && <InactiveChip status="inactive" testId={`${prefix}-inactive-chip-${name}-${i}`} />}</td>)}
+          {c.status ? <StatusChip value={valueOf(c, row)} /> : cellValue(c, valueOf(c, row))}{c.tdsChip && row.payment_kind && <TdsChip kind={row.payment_kind} className="ml-1.5" testId={`${prefix}-tds-chip-${name}-${i}`} />}{off && chip(c, ci) && <InactiveChip status="inactive" testId={`${prefix}-inactive-chip-${name}-${i}`} />}</td>)}
         {link && <td className="p-2 whitespace-nowrap"><SourceRecordLink {...linkOf(row)} testId={`${prefix}-row-${name}-${i}-source`} /></td>}
         {action && <td className="p-2 whitespace-nowrap sticky right-0 bg-white shadow-[-6px_0_8px_-6px_rgba(15,23,42,0.18)]">{action(row, data, `${prefix}-row-${name}-${i}-action`, onRefresh)}</td>}
       </tr>

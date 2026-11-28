@@ -11,6 +11,7 @@ from payroll_recoveries import period_end, recovery_total
 from opening_adapters import salary_document
 from supplier_settlement import money
 from party_ledger_rows import effect, master_opening_rows, statement
+from payment_tds import ledger_kind, marks, part_text, parts as payment_parts, share_tds, tds_of
 
 RECOVERY = ("salary_recovery", "salary_recovery_reversal")
 
@@ -109,10 +110,15 @@ def payment_rows(payments, payouts, visible, advances, selected, warnings):
                 continue
             parts = [(site, abs(value)) for site, value in shares[p["id"]]]
             reversal = amount < 0
+            tds_parts = share_tds(p, parts) if tds_of(p) else None   # Payment + TDS on a slip: the TDS line follows the site shares
             rows += shared_rows(p["id"], "payment", "salary_payment_reversal" if reversal else "salary_payment",
-                                p["payment_date"], p.get("payment_no"), parts, 1 if reversal else -1,
+                                p["payment_date"], p.get("payment_no"), [(s, v) for s, v, _ in tds_parts] if tds_parts else parts, 1 if reversal else -1,
                                 "Salary payout reversed; payable restored" if reversal else f"Salary paid ({'cash' if p.get('is_cash') else 'bank'})",
-                                selected, position="salary", reversal_of=p.get("reversal_of") if reversal else None, **common)
+                                selected, position="salary", reversal_of=p.get("reversal_of") if reversal else None, **common, **marks(p))
+            if tds_parts:
+                rows += shared_rows(p["id"], "payment", "salary_tds_reversal" if reversal else "salary_tds", p["payment_date"], p.get("payment_no"),
+                                    [(s, t) for s, _, t in tds_parts], 1 if reversal else -1, part_text(p, "tds", amount, ""), selected,
+                                    position="salary", reversal_of=p.get("reversal_of") if reversal else None, **common, **marks(p))
             continue
         advance = advances.get(p.get("source_staff_advance_id"))
         site = (advance or {}).get("site_id") or p.get("site_id")
@@ -128,10 +134,11 @@ def payment_rows(payments, payouts, visible, advances, selected, warnings):
                                position="advance", reversal_of=p.get("reverses_payment_id"), **common))
         else:
             salary = p.get("payment_type") == "staff_salary"
-            kind = ("salary_payment_reversal" if amount < 0 else "salary_payment") if salary else ("payment_reversal" if amount < 0 else "payment")
-            rows.append(effect(p["id"], "payment", kind, p["payment_date"], p.get("payment_no"), site, -amount,
-                               "Legacy salary payment" if salary else "Payment contra" if amount < 0 else "Other payment to staff",
-                               position="salary" if salary else "other", reversal_of=p.get("source_payment_id") if amount < 0 else None, **common))
+            for part, value in payment_parts(p):
+                kind = ("salary_payment_reversal" if value < 0 else "salary_payment") if salary and part == "payment" else ledger_kind(part, value)
+                rows.append(effect(p["id"], "payment", kind, p["payment_date"], p.get("payment_no"), site, -value,
+                                   part_text(p, part, value, "Legacy salary payment" if salary else "Payment contra" if value < 0 else "Other payment to staff"),
+                                   position="salary" if salary else "other", reversal_of=p.get("source_payment_id") if value < 0 else None, **common, **marks(p)))
     return rows
 
 
@@ -196,7 +203,7 @@ async def staff_ledger(user, party, date_from=None, date_to=None, site_ids=None,
              "other_balance": money(position("other") + carry),
              "salary_entitled": flow({"salary_due", "opening_salary_arrears"}),
              "salary_recovered_net": flow({"salary_recovery", "salary_recovery_reversal"}, -1),
-             "salary_paid_net": flow({"salary_payment", "salary_payment_reversal"}, -1),
+             "salary_paid_net": flow({"salary_payment", "salary_payment_reversal", "salary_tds", "salary_tds_reversal"}, -1),
              "advance_paid": flow({"advance", "opening_staff_advance"}, -1),
              "advance_refunded_net": flow({"advance_refund", "advance_refund_reversal"}),
              "advance_recovered_net": flow({"advance_recovery", "advance_recovery_reversal"})}

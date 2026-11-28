@@ -150,12 +150,13 @@ async def lender_ledger(user, party, date_from=None, date_to=None, site_ids=None
             loan_rows += legacy_interest(loan, events, as_of)
             warnings.append({"source_id": loan["id"], "reason": f"Legacy loan {loan.get('loan_no')}: interest uses recorded schedule amounts, not a verified dated contract"})
         rows += loan_rows
+    from payment_tds import ledger_kind, marks, part_text, parts as payment_parts
     for p in payments:
-        amount = money(p["amount"])
-        rows.append(effect(p["id"], "payment", "payment_reversal" if amount < 0 else "payment", p["payment_date"], p.get("payment_no"),
-                           p.get("site_id"), -amount, "Payment contra" if amount < 0 else "Other payment to lender",
-                           principal_effect=0, interest_effect=0, reversal_of=p.get("source_payment_id") if amount < 0 else None,
-                           remarks=p.get("remarks", ""), recorded_at=p.get("created_at")))
+        for part, amount in payment_parts(p):
+            rows.append(effect(p["id"], "payment", ledger_kind(part, amount), p["payment_date"], p.get("payment_no"),
+                               p.get("site_id"), -amount, part_text(p, part, amount, "Payment contra" if amount < 0 else "Other payment to lender"),
+                               principal_effect=0, interest_effect=0, reversal_of=p.get("source_payment_id") if amount < 0 else None,
+                               remarks=p.get("remarks", ""), recorded_at=p.get("created_at"), **marks(p)))
     upto = [r for r in rows if r["date"] <= as_of]
     inside = [r for r in upto if not date_from or r["date"] >= date_from]
     total = lambda items, key, kinds=None: money(sum(r.get(key, 0) for r in items if kinds is None or r["type"] in kinds))

@@ -16,6 +16,7 @@ from ledger_periods import validate_period
 from payment_mirrors import ADVANCE_MODULES, SALARY_MODULES
 from profit_rules import pc_match
 from supplier_settlement import external_bill_query, money
+from payment_tds import ONLY_TDS, PAYMENT, kind_of, tds_of
 from transaction_queries import site_scope
 
 LIMIT = 20000
@@ -194,6 +195,8 @@ class Book:
         bank, docs, ok = await asyncio.gather(self.bank(), self.find("payments", "payment_date"), self.cash_ok())
         banked, rows = bank["lines"]["payments"], []
         for p in {**{d["id"]: d for d in docs}, **banked}.values():
+            if kind_of(p) == ONLY_TDS:
+                continue   # all of it went to Govt: listed under "TDS deposited"
             head, kind = payment_head(p, ok)
             in_bank = p["id"] in banked
             mode = BANK if in_bank else WALLET if p.get("source_module") == "wallet_spend" else CASH if p.get("is_cash") else NO_BANK
@@ -201,7 +204,7 @@ class Book:
             reason = PAID_FROM_BANK if in_bank else "Subcontractor / labour: cash and wallet are allowed" if allowed else WHY_OUT[mode]
             rows.append(line(p, head, in_bank or allowed, reason, date=p["payment_date"], ref=p.get("payment_no") or "", kind=kind, mode=mode,
                              bank_id=p.get("bank_account_id") if in_bank else None, wallet=p.get("wallet_name") or "", detail=p.get("remarks") or "",
-                             amount=money(p.get("amount") or 0), principal=money(p.get("allocation_principal") or 0),
+                             amount=money((p.get("amount") or 0) - tds_of(p)), principal=money(p.get("allocation_principal") or 0),
                              interest=money(p.get("allocation_interest") or 0), loan_id=p.get("source_loan_id"), link=f"/payments/{p['id']}"))
         return rows
 
@@ -290,6 +293,11 @@ class Book:
         rows += [line(t, "other_out", True, PAID_FROM_BANK, date=t["remittance_date"], ref=t.get("reference") or t.get("reference_no") or "", kind="TDS deposited",
                       mode=BANK, bank_id=t.get("bank_account_id"), detail=t.get("remarks") or t.get("reason") or "", amount=money(t.get("amount") or 0))
                  for t in lines["bill_withholding_remittances"].values()]
+        # Payment + TDS / Only TDS: the TDS part of the payment, with its challan no.; the party part stays with the party's payments
+        rows += [line(p, "other_out", True, PAID_FROM_BANK, date=p["payment_date"], ref=p.get("tds_challan_no") or "", kind="TDS deposited", mode=BANK,
+                      bank_id=p.get("bank_account_id"), detail=" · ".join(x for x in (p.get("payment_no"), p.get("remarks")) if x), amount=tds_of(p),
+                      link=f"/payments/{p['id']}", from_payment=True, **{"id": f"{p['id']}:tds"})
+                 for p in lines["payments"].values() if kind_of(p) != PAYMENT]
         return rows
 
     async def govt(self):
@@ -380,7 +388,7 @@ class Book:
             r["site"] = sites.get(r.pop("site_id", None), "")
             r["ref"] = r["ref"] or loan.get("loan_no") or ""
             r["bank"] = " ".join(x for x in (account.get("bank_name"), (account.get("account_no") or "")[-4:]) if x) if account else r.pop("wallet", "") or ""
-            for field in ("wallet", "head", "audit"):
+            for field in ("wallet", "head", "audit", "from_payment"):
                 r.pop(field, None)
         rows.sort(key=lambda r: (r["date"], r["ref"], r["id"] or ""))
         return rows

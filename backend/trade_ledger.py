@@ -5,6 +5,7 @@ from supplier_report_math import snapshot
 from bill_settlement_core import positions as bill_positions
 from supplier_settlement import money
 from party_ledger_rows import effect, master_opening_rows, statement
+from payment_tds import ledger_kind, marks, part_text, parts as payment_parts
 
 
 def trade_rows(party, src):
@@ -21,12 +22,12 @@ def trade_rows(party, src):
             rows.append(effect(bill["id"], source_type, "withholding", bill["bill_date"], bill.get("bill_no"),
                                bill.get("site_id"), -bill["withholding_amount"], "Tax withheld; not supplier cash paid", recorded_at=bill.get("created_at")))
     for payment in src["payments"]:
-        amount = money(payment["amount"])
-        rows.append(effect(payment["id"], "payment", "payment_reversal" if amount < 0 else "payment",
-                           payment["payment_date"], payment.get("payment_no"), payment.get("site_id"), -amount,
-                           "Payment contra / cash returned" if amount < 0 else "Party cash payment",
-                           reversal_of=payment.get("reversal_of") or (payment.get("source_payment_id") if amount < 0 else None),
-                           remarks=payment.get("remarks", ""), recorded_at=payment.get("created_at")))
+        for part, amount in payment_parts(payment):   # Payment + TDS: two lines, one entry number
+            rows.append(effect(payment["id"], "payment", ledger_kind(part, amount),
+                               payment["payment_date"], payment.get("payment_no"), payment.get("site_id"), -amount,
+                               part_text(payment, part, amount, "Payment contra / cash returned" if amount < 0 else "Party cash payment"),
+                               reversal_of=payment.get("reversal_of") or (payment.get("source_payment_id") if amount < 0 else None),
+                               remarks=payment.get("remarks", ""), recorded_at=payment.get("created_at"), **marks(payment)))
     for key, kind, date_key, description in (("releases", "retention_release", "effective_date", "Retention reclassified; no cash or extra cost"),
                                             ("remittances", "tax_remittance", "remittance_date", "Tax remitted; already excluded from supplier balance")):
         for event in src[key]:

@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { todayIST } from '../utils/istDate';
+import { TdsChip, kindOf, rupees } from '../components/payments/TdsChip';
 
 const PAYMENT_TYPES = [
   { value: 'supplier_payment',      label: 'Supplier' },
@@ -105,8 +106,8 @@ const PaymentsPage = () => {
 
   const handleCSV = () => {
     if (!payments.length) return;
-    const rows = [['Payment No','Date','Type','Site','Party','Mode','Amount','Status']];
-    payments.forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.checked_status]));
+    const rows = [['Payment No','Date','Type','Kind','Site','Party','Mode','Amount','TDS','TDS challan','Status']];
+    payments.forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, { payment_tds: 'Payment + TDS', tds_only: 'Only TDS' }[kindOf(p)] || 'Payment', p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.tds_amount || '', p.tds_challan_no || '', p.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `payments_${todayIST()}.csv`; a.click();
@@ -115,11 +116,13 @@ const PaymentsPage = () => {
 
   const columns = [
     { key: 'payment_no', label: 'Payment No', priority: 1, render: r => <div className="flex flex-col gap-0.5"><span className="font-medium text-slate-800 font-mono text-xs">{r.payment_no}</span>{r.status === 'reversed' && <span className="text-[9px] font-bold text-red-600" data-testid={`payment-cancelled-chip-${r.id}`}>Cancelled</span>}</div> },
-    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <span className="font-semibold text-emerald-700">{formatReportMoney(r.amount)}</span> },
+    { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <div className="flex flex-col items-end"><span className="font-semibold text-emerald-700">{formatReportMoney(r.amount)}</span>
+      {kindOf(r) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800" data-testid={`payment-tds-line-${r.id}`}>TDS {rupees(r.tds_amount)}</span>}</div> },
     { key: 'payment_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.payment_date)}</span> },
     { key: 'payment_type', label: 'Type', priority: 2, render: r => (
       <div className="flex flex-col gap-0.5">
         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">{typeLabels[r.payment_type] || r.payment_type}</span>
+        {kindOf(r) !== 'payment' && <TdsChip kind={kindOf(r)} testId={`payment-kind-chip-${r.id}`} />}
         {r.source_module === 'loan' && <span className="text-[9px] font-bold text-blue-600">Loan Linked</span>}
         {r.source_module === 'salary' && <span className="text-[9px] font-bold text-amber-600">Salary Linked</span>}
       </div>

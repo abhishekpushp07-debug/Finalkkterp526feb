@@ -42,6 +42,7 @@ NOTES = [
     "Cash and wallet payments are credited to the Cash ledger. Cash drawn from the bank is not an Audit entry, so enter that in Tally yourself.",
     "Govt receipts are credited to a Department ledger (Sundry Debtors), one per site. Sales / RA bills are not entered in SitePe.",
     "Importing the same file twice makes the same vouchers again in Tally unless 'overwrite voucher with same GUID' is on. Import each period once.",
+    "Payment + TDS / Only TDS: the TDS part is its own voucher (party debit, bank credit, challan no. in the narration); it was cut and deposited the same day, so TDS Payable is not used.",
 ]
 BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
@@ -123,6 +124,8 @@ class Maker:
             return [(self.loan(row), principal), (self.ledger("loan_interest"), interest), (self.money_side(row, cash_ok=False), -amount)]
         if head == "bg":
             return [(self.ledger("bg_charges"), row.get("base") or 0), (self.ledger("bg_gst"), row.get("gst") or 0), (self.money_side(row, cash_ok=False), -amount)]
+        if head == "other_out" and row.get("from_payment"):   # TDS of a payment: cut and deposited the same day, so it settles the party directly
+            return [(self.party(row), amount), (self.money_side(row, cash_ok=False), -amount)]
         if head == "other_out":
             return [(self.ledger("fd" if row["kind"] == "FD placed" else "tds_payable"), amount), (self.money_side(row, cash_ok=False), -amount)]
         if head == "govt":

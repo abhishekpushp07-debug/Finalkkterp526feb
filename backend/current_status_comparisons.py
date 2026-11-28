@@ -21,7 +21,7 @@ BILL_SIDE = {"bill": "bills", "opening_supplier": "opening", "opening_salary_arr
              "interest_accrual": "interest", "opening_loan_interest_due": "interest"}
 PAID_SIDE = {"payment": "cash", "payment_reversal": "cash", "salary_payment": "cash", "salary_payment_reversal": "cash",
              "salary": "cash", "loan_payment": "cash", "loan_payment_reversal": "cash", "loan_interest_refund": "cash",
-             "withholding": "tds", "advance": "advance", "opening_staff_advance": "advance",
+             "withholding": "tds", "payment_tds": "tds", "payment_tds_reversal": "tds", "salary_tds": "tds", "salary_tds_reversal": "tds", "advance": "advance", "opening_staff_advance": "advance",
              "advance_refund": "advance", "advance_refund_reversal": "advance",
              "advance_recovery": "advance", "advance_recovery_reversal": "advance",
              "salary_recovery": "recovery", "salary_recovery_reversal": "recovery",

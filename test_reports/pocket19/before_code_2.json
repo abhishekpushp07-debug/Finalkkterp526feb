@@ -1,0 +1,8352 @@
+{
+ "numbers": {
+  "FU1750": {
+   "audit_ca": {
+    "bank_check": {
+     "audit_net": 56856.45,
+     "book_net": 56856.45,
+     "matches": true,
+     "paid": 10300.08,
+     "received": 67156.53
+    },
+    "summary": {
+     "bg_gst": 0.0,
+     "bills": 0.0,
+     "bills_count": 0,
+     "bills_gst": 0.0,
+     "govt_gross": 1000.0,
+     "govt_gst": 20.0,
+     "govt_other": 10.0,
+     "govt_retention": 100.0,
+     "govt_tds": 0.0,
+     "interest": 3550.0,
+     "paid": 42645.75,
+     "paid_bank": 10300.08,
+     "paid_cash": 0.0,
+     "paid_wallet": 0.0,
+     "received": 51120.0
+    }
+   },
+   "bank_book": {
+    "by_bank": [
+     {
+      "account_no": "175000001",
+      "bank": "Full175 Bank",
+      "bank_id": "d3d4dc3a-c1d9-45d5-93be-1b53c7346983",
+      "closing": 1000.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 1000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "175500001",
+      "bank": "Full175 Treasury Bank",
+      "bank_id": "d57f6c99-6772-4e4f-b5a9-8a0cf322d1ff",
+      "closing": 67717.52,
+      "count": 11,
+      "credit": 17196.53,
+      "debit": 140.01,
+      "opening": 50661.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "175190001",
+      "bank": "B1TradeJourney Bank",
+      "bank_id": "dcef9a74-77ef-46dc-b997-9cdf84e8f984",
+      "closing": 2000.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 2000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "175191001",
+      "bank": "B1TradeUi Bank",
+      "bank_id": "c0e2495d-fca1-41c8-a57c-1b4c98030b7f",
+      "closing": 500.0,
+      "count": 1,
+      "credit": 0,
+      "debit": 0,
+      "opening": 0.0,
+      "opening_introduced": 500.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "175199001",
+      "bank": "B1StaffLender Bank",
+      "bank_id": "a0cfd978-ab7b-4975-8c00-fbd4081c01ca",
+      "closing": 339799.93,
+      "count": 23,
+      "credit": 81620.07,
+      "debit": 41820.14,
+      "opening": 0.0,
+      "opening_introduced": 300000.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "175700001",
+      "bank": "B7 GovtBank Bank",
+      "bank_id": "40182036-0e33-42fe-8b07-0c223ddbfc45",
+      "closing": 5000.0,
+      "count": 1,
+      "credit": 0,
+      "debit": 0,
+      "opening": 0.0,
+      "opening_introduced": 5000.0,
+      "source_type": null,
+      "status": "active"
+     }
+    ],
+    "credit": 404316.6,
+    "debit": 41960.15,
+    "entries": 36
+   },
+   "ca_master_book": [
+    {
+     "key": "summary",
+     "tiles": [
+      [
+       "Bills with GST",
+       0.0
+      ],
+      [
+       "GST input credit",
+       0.0
+      ],
+      [
+       "Money paid (in Audit)",
+       42645.75
+      ],
+      [
+       "Govt receipts, gross",
+       1000.0
+      ],
+      [
+       "TDS with Govt",
+       0.0
+      ],
+      [
+       "GST with Govt",
+       20.0
+      ],
+      [
+       "Retention held by Govt",
+       100.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_register",
+     "tiles": [
+      [
+       "Bills",
+       0
+      ],
+      [
+       "Taxable value",
+       0.0
+      ],
+      [
+       "CGST",
+       0.0
+      ],
+      [
+       "SGST",
+       0.0
+      ],
+      [
+       "IGST",
+       0.0
+      ],
+      [
+       "Total GST",
+       0.0
+      ],
+      [
+       "Invoice value",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_balance",
+     "tiles": [
+      [
+       "Input credit on bills",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "GST cut by Govt",
+       20.0
+      ],
+      [
+       "Total in the company's favour",
+       20.0
+      ]
+     ]
+    },
+    {
+     "key": "tds_balance",
+     "tiles": [
+      [
+       "TDS cut by Govt",
+       0.0
+      ],
+      [
+       "TDS we cut on party bills",
+       0.0
+      ],
+      [
+       "TDS deposited",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "party_payments",
+     "tiles": [
+      [
+       "Supplier / other",
+       0.0
+      ],
+      [
+       "Subcontractor",
+       0.0
+      ],
+      [
+       "Labour",
+       0.0
+      ],
+      [
+       "P2 supplier",
+       32345.67
+      ],
+      [
+       "All party payments",
+       32345.67
+      ]
+     ]
+    },
+    {
+     "key": "expenses",
+     "tiles": [
+      [
+       "Expenses in Audit",
+       0.0
+      ],
+      [
+       "From bank",
+       0.0
+      ],
+      [
+       "In cash",
+       0.0
+      ],
+      [
+       "From wallets",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "salary",
+     "tiles": [
+      [
+       "Paid to staff",
+       1750.08
+      ],
+      [
+       "Salary",
+       1550.08
+      ],
+      [
+       "Staff advance",
+       200.0
+      ],
+      [
+       "Staff paid",
+       2
+      ]
+     ]
+    },
+    {
+     "key": "govt",
+     "tiles": [
+      [
+       "Gross",
+       1000.0
+      ],
+      [
+       "TDS cut",
+       0.0
+      ],
+      [
+       "GST cut",
+       20.0
+      ],
+      [
+       "Retention held",
+       100.0
+      ],
+      [
+       "Other deduction",
+       10.0
+      ],
+      [
+       "Net received",
+       970.0
+      ],
+      [
+       "Other money received in bank",
+       50150.0
+      ]
+     ]
+    },
+    {
+     "key": "bank",
+     "tiles": [
+      [
+       "Received in bank",
+       51120.0
+      ],
+      [
+       "Paid from bank",
+       10300.08
+      ],
+      [
+       "Net",
+       40819.92
+      ],
+      [
+       "Bank accounts used",
+       2
+      ]
+     ]
+    },
+    {
+     "key": "loans",
+     "tiles": [
+      [
+       "Loan principal repaid",
+       5000.0
+      ],
+      [
+       "Interest paid",
+       3550.0
+      ],
+      [
+       "BG charges",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "FD placed",
+       0.0
+      ],
+      [
+       "FD released",
+       0.0
+      ],
+      [
+       "Loans received",
+       50000.0
+      ]
+     ]
+    }
+   ],
+   "company_insights": {
+    "Active Bank Guarantees (1 BGs)": 60.0,
+    "Active Fixed Deposits (1 FDs)": 100.0,
+    "Active Loans (3 Loans)": 131000.0,
+    "Advances Given (Not Yet Adjusted)": 230.0,
+    "Aggregate All Expense Report": 172014.94,
+    "Bills as % of Net Receipt": 15463.9,
+    "Concurrent Party (Except Suppliers) (5 parties)": 5,
+    "Concurrent Party Report (Site-wise)": 0,
+    "Concurrent Site Report (Site-wise)": 0,
+    "Concurrent Supplier Report (6 suppliers)": 6,
+    "Daily Kharch (Total)": 150.0,
+    "Dues \u2014 Bank": 0.0,
+    "Dues \u2014 Government": 0.0,
+    "Dues \u2014 Labour_Contractor": 0.0,
+    "Dues \u2014 Lender": 0,
+    "Dues \u2014 Staff": 0,
+    "Dues \u2014 Subcontractor": 0,
+    "Dues \u2014 Supplier": 120000.0,
+    "GST Deduction": 20.0,
+    "Gross Govt Receipt": 1000.0,
+    "Gross Margin %": -15570.63,
+    "Gross Profit (Office Excluded)": -155706.3,
+    "Interest Expense (Accrued \u2014 Loan Module)": 3796.11,
+    "Loan Aggregate Report (3 active loans)": 3,
+    "Material Recent Rates (1 items)": 1,
+    "Net Govt Receipt": 970.0,
+    "Net Margin %": -14857.82,
+    "Net Profit (All Income \u2212 All Cost)": -170864.94,
+    "Other Cost to Company": 21784.94,
+    "Other Deductions": 10.0,
+    "Other Income \u2014 Service Income": 150.0,
+    "Retention / Refund Received (Income)": 100.0,
+    "Retention Held (not income yet)": 100.0,
+    "Salary Cost (Earned)": 2500.19,
+    "Salary Paid \u2014 Cash (All Staff)": 1550.08,
+    "Special Expense (Budget, alag se)": 0.0,
+    "TDS Deduction": 0.0,
+    "Total Dues (All Party Types)": 120000.0,
+    "Total Expense (Bills + Payments + Other Cost)": 172014.94,
+    "Total Expense with Special Expense": 172014.94,
+    "Total Income from Other Source": 150.0,
+    "Total P2 Commission": 15308.64,
+    "Total Payment \u2014 Staff": -1150.07,
+    "Total Payments (All Party Types)": -1150.07,
+    "Total Supplier Bills (excl. Transfer)": 150000.0,
+    "Wallet / Roznamcha Expenses": 0
+   },
+   "current_status_individuals": {
+    "balance": -77113.26,
+    "balance_remarks": "DUE",
+    "before_balance": -798.65,
+    "bill_parts": {
+     "interest": 4246.11,
+     "loan": 80000.0,
+     "opening": 300.0,
+     "salary": 2248.58
+    },
+    "bill_total": 86794.69,
+    "pay_parts": {
+     "advance": 230.0,
+     "cash": 10100.08,
+     "opening_advance": 100.0,
+     "recovery": 50.0
+    },
+    "pay_total": 10480.08,
+    "remarks": "DUE",
+    "status": -76314.61
+   },
+   "current_status_suppliers": {
+    "balance": -120555.0,
+    "balance_remarks": "DUE",
+    "before_balance": -555.0,
+    "bill_parts": {
+     "bills": 120000.0
+    },
+    "bill_total": 120000.0,
+    "pay_parts": {},
+    "pay_total": 0.0,
+    "remarks": "DUE",
+    "status": -120000.0
+   },
+   "dues_book": {
+    "parties": [],
+    "summary": {
+     "advance": 0.0,
+     "advance_count": 0,
+     "before": -1353.65,
+     "billed": 206794.69,
+     "count": 6,
+     "dues": 197668.26,
+     "dues_count": 6,
+     "paid": 10480.08,
+     "settled_count": 0
+    }
+   },
+   "ledgers": {
+    "090f1b13-6130-4a17-879a-9f1f92f03f40": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "0d02dee2-607f-4158-a327-8ec1a2c953c2": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 555.0,
+      "due_amount": 555.0,
+      "held_retention": 0.0,
+      "opening_balance": 555.0,
+      "payable_now": 555.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "0fd7a602-47d6-4e93-8db8-c330a679731d": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "1f8508c7-c67a-4d05-901f-0e7920e48956": {
+     "lines": [
+      [
+       "2026-05-31",
+       "salary_due",
+       50.01,
+       0,
+       50.01
+      ],
+      [
+       "2026-05-31",
+       "salary_due",
+       50.0,
+       0,
+       100.01
+      ],
+      [
+       "2026-05-31",
+       "salary_payment",
+       0,
+       20.0,
+       80.01
+      ],
+      [
+       "2026-05-31",
+       "salary_payment",
+       0,
+       20.0,
+       60.01
+      ],
+      [
+       "2026-06-03",
+       "salary_payment",
+       0,
+       30.01,
+       30.0
+      ],
+      [
+       "2026-06-03",
+       "salary_payment",
+       0,
+       30.0,
+       0.0
+      ],
+      [
+       "2026-06-30",
+       "advance",
+       0,
+       30.0,
+       -30.0
+      ],
+      [
+       "2026-07-31",
+       "salary_due",
+       44.21,
+       0,
+       14.21
+      ],
+      [
+       "2026-07-31",
+       "salary_due",
+       44.21,
+       0,
+       58.42
+      ],
+      [
+       "2026-07-31",
+       "advance_recovery",
+       20.0,
+       0,
+       78.42
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery",
+       0,
+       10.0,
+       68.42
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery",
+       0,
+       10.0,
+       58.42
+      ],
+      [
+       "2026-07-31",
+       "advance_recovery_reversal",
+       0,
+       20.0,
+       38.42
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery_reversal",
+       10.0,
+       0,
+       48.42
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery_reversal",
+       10.0,
+       0,
+       58.42
+      ],
+      [
+       "2026-08-31",
+       "salary_due",
+       50.01,
+       0,
+       108.43
+      ],
+      [
+       "2026-08-31",
+       "salary_due",
+       50.0,
+       0,
+       158.43
+      ],
+      [
+       "2026-08-31",
+       "advance_recovery",
+       20.0,
+       0,
+       178.43
+      ],
+      [
+       "2026-08-31",
+       "salary_recovery",
+       0,
+       10.0,
+       168.43
+      ],
+      [
+       "2026-08-31",
+       "salary_recovery",
+       0,
+       10.0,
+       158.43
+      ],
+      [
+       "2026-08-31",
+       "advance_recovery_reversal",
+       0,
+       20.0,
+       138.43
+      ],
+      [
+       "2026-08-31",
+       "salary_recovery_reversal",
+       10.0,
+       0,
+       148.43
+      ],
+      [
+       "2026-08-31",
+       "salary_recovery_reversal",
+       10.0,
+       0,
+       158.43
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "advance_outstanding": 30.0,
+      "advance_paid": 30.0,
+      "advance_recovered_net": 0.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": 158.43,
+      "due_amount": 158.43,
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "salary_entitled": 288.44,
+      "salary_paid_net": 100.01,
+      "salary_payable": 188.43,
+      "salary_recovered_net": 0.0,
+      "settlement_status": "DUE",
+      "total_credit": 210.01,
+      "total_debit": 368.44
+     }
+    },
+    "43aff4aa-83ec-4536-bb00-c627eefacea2": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "7b042d6b-931d-4ae1-9774-678befb656a4": {
+     "lines": [
+      [
+       "2026-07-01",
+       "opening_salary_arrears",
+       300.0,
+       0,
+       300.0
+      ],
+      [
+       "2026-07-01",
+       "opening_staff_advance",
+       0,
+       50.0,
+       250.0
+      ],
+      [
+       "2026-07-10",
+       "advance",
+       0,
+       200.0,
+       50.0
+      ],
+      [
+       "2026-07-31",
+       "salary_due",
+       392.03,
+       0,
+       442.03
+      ],
+      [
+       "2026-07-31",
+       "salary_due",
+       588.04,
+       0,
+       1030.07
+      ],
+      [
+       "2026-07-31",
+       "advance_recovery",
+       50.0,
+       0,
+       1080.07
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery",
+       0,
+       20.0,
+       1060.07
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery",
+       0,
+       30.0,
+       1030.07
+      ],
+      [
+       "2026-07-31",
+       "advance_recovery",
+       100.0,
+       0,
+       1130.07
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery",
+       0,
+       40.0,
+       1090.07
+      ],
+      [
+       "2026-07-31",
+       "salary_recovery",
+       0,
+       60.0,
+       1030.07
+      ],
+      [
+       "2026-08-05",
+       "salary_payment",
+       0,
+       200.0,
+       830.07
+      ],
+      [
+       "2026-08-05",
+       "salary_payment",
+       0,
+       300.0,
+       530.07
+      ],
+      [
+       "2026-08-06",
+       "salary_payment",
+       0,
+       120.0,
+       410.07
+      ],
+      [
+       "2026-08-10",
+       "advance_refund",
+       40.0,
+       0,
+       450.07
+      ],
+      [
+       "2026-08-12",
+       "advance_refund_reversal",
+       0,
+       40.0,
+       410.07
+      ],
+      [
+       "2026-08-31",
+       "salary_due",
+       392.03,
+       0,
+       802.1
+      ],
+      [
+       "2026-08-31",
+       "salary_due",
+       588.04,
+       0,
+       1390.14
+      ],
+      [
+       "2026-09-01",
+       "advance_recovery_reversal",
+       0,
+       100.0,
+       1290.14
+      ],
+      [
+       "2026-09-01",
+       "salary_recovery_reversal",
+       40.0,
+       0,
+       1330.14
+      ],
+      [
+       "2026-09-01",
+       "salary_recovery_reversal",
+       60.0,
+       0,
+       1390.14
+      ],
+      [
+       "2026-09-02",
+       "salary_payment",
+       0,
+       172.03,
+       1218.11
+      ],
+      [
+       "2026-09-02",
+       "salary_payment",
+       0,
+       258.04,
+       960.07
+      ],
+      [
+       "2026-09-03",
+       "salary_payment",
+       0,
+       392.03,
+       568.04
+      ],
+      [
+       "2026-09-03",
+       "salary_payment",
+       0,
+       588.04,
+       -20.0
+      ],
+      [
+       "2026-09-05",
+       "salary_payment_reversal",
+       392.03,
+       0,
+       372.03
+      ],
+      [
+       "2026-09-05",
+       "salary_payment_reversal",
+       588.04,
+       0,
+       960.07
+      ],
+      [
+       "2026-09-06",
+       "salary_payment",
+       0,
+       160.0,
+       800.07
+      ],
+      [
+       "2026-09-06",
+       "salary_payment",
+       0,
+       240.0,
+       560.07
+      ],
+      [
+       "2026-09-07",
+       "salary_payment_reversal",
+       160.0,
+       0,
+       720.07
+      ],
+      [
+       "2026-09-07",
+       "salary_payment_reversal",
+       240.0,
+       0,
+       960.07
+      ],
+      [
+       "2026-09-08",
+       "salary_payment",
+       0,
+       160.0,
+       800.07
+      ],
+      [
+       "2026-09-08",
+       "salary_payment",
+       0,
+       240.0,
+       560.07
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "advance_outstanding": 200.0,
+      "advance_paid": 250.0,
+      "advance_recovered_net": 50.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": 560.07,
+      "due_amount": 560.07,
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "salary_entitled": 2260.14,
+      "salary_paid_net": 1450.07,
+      "salary_payable": 760.07,
+      "salary_recovered_net": 50.0,
+      "settlement_status": "DUE",
+      "total_credit": 3370.14,
+      "total_debit": 3930.21
+     }
+    },
+    "9420efd7-d6b6-4780-8fc7-e4e8b705605a": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "ab3ad76f-af39-47e9-b954-a5b346cdc283": {
+     "lines": [
+      [
+       "2026-07-01",
+       "opening_loan_interest_credit",
+       0,
+       100.0,
+       -100.0
+      ],
+      [
+       "2026-07-01",
+       "opening_loan_interest_due",
+       450.0,
+       0,
+       350.0
+      ],
+      [
+       "2026-07-01",
+       "opening_loan_principal",
+       30000.0,
+       0,
+       30350.0
+      ],
+      [
+       "2026-07-01",
+       "loan_drawdown",
+       50000.0,
+       0,
+       80350.0
+      ],
+      [
+       "2026-07-15",
+       "loan_drawdown",
+       20000.0,
+       0,
+       100350.0
+      ],
+      [
+       "2026-07-31",
+       "interest_accrual",
+       621.37,
+       0,
+       100971.37
+      ],
+      [
+       "2026-07-31",
+       "interest_accrual",
+       229.32,
+       0,
+       101200.69
+      ],
+      [
+       "2026-08-01",
+       "loan_payment",
+       0,
+       1000.0,
+       100200.69
+      ],
+      [
+       "2026-08-01",
+       "loan_payment",
+       0,
+       450.0,
+       99750.69
+      ],
+      [
+       "2026-08-20",
+       "loan_payment",
+       0,
+       10000.0,
+       89750.69
+      ],
+      [
+       "2026-08-25",
+       "loan_payment_reversal",
+       10000.0,
+       0,
+       99750.69
+      ],
+      [
+       "2026-08-31",
+       "interest_accrual",
+       696.99,
+       0,
+       100447.68
+      ],
+      [
+       "2026-08-31",
+       "interest_accrual",
+       229.32,
+       0,
+       100677.0
+      ],
+      [
+       "2026-09-01",
+       "loan_payment",
+       0,
+       300.0,
+       100377.0
+      ],
+      [
+       "2026-09-03",
+       "loan_payment",
+       0,
+       500.0,
+       99877.0
+      ],
+      [
+       "2026-09-04",
+       "loan_interest_refund",
+       200.0,
+       0,
+       100077.0
+      ],
+      [
+       "2026-09-10",
+       "loan_drawdown_reversal",
+       0,
+       20000.0,
+       80077.0
+      ],
+      [
+       "2026-09-30",
+       "interest_accrual",
+       460.27,
+       0,
+       80537.27
+      ],
+      [
+       "2026-09-30",
+       "interest_accrual",
+       221.92,
+       0,
+       80759.19
+      ],
+      [
+       "2026-10-01",
+       "loan_payment",
+       0,
+       6500.0,
+       74259.19
+      ],
+      [
+       "2026-10-31",
+       "interest_accrual",
+       382.19,
+       0,
+       74641.38
+      ],
+      [
+       "2026-10-31",
+       "interest_accrual",
+       229.32,
+       0,
+       74870.7
+      ],
+      [
+       "2026-11-27",
+       "interest_accrual",
+       332.88,
+       0,
+       75203.58
+      ],
+      [
+       "2026-11-27",
+       "interest_accrual",
+       199.73,
+       0,
+       75403.31
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 75403.31,
+      "due_amount": 75403.31,
+      "interest_accrued": 3603.31,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 709.61,
+      "interest_paid_net": 3550.0,
+      "interest_payable_net": 403.31,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 30709.61,
+        "interest_accrued_unpaid": 709.61,
+        "ledger_balance": 30709.61,
+        "loan_id": "56717cff-92b8-4eba-ade4-dea112decbc1",
+        "loan_no": "LOAN00003/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 30000.0
+       },
+       {
+        "difference": 0.0,
+        "engine_balance": 44693.7,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 44693.7,
+        "loan_id": "4d773fbf-3886-4c7d-942b-eb093c104167",
+        "loan_no": "LOAN00002/2026-27",
+        "prepaid_interest": 306.3,
+        "principal_outstanding": 45000.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 306.3,
+      "principal_outstanding": 75000.0,
+      "principal_received": 80000.0,
+      "principal_repaid_net": 5000.0,
+      "settlement_status": "DUE",
+      "total_credit": 38850.0,
+      "total_debit": 114253.31
+     }
+    },
+    "b6d6a951-0bf5-4f65-b70a-b09c9478f7b5": {
+     "lines": [
+      [
+       "2026-11-19",
+       "bill",
+       120000.0,
+       0,
+       120000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 120000.0,
+      "due_amount": 120000.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 120000.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 120000.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "c983d7bf-c523-41c4-bae7-95cfb7541371": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "cac498ac-09f5-4e43-a297-3c630a3f5903": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "advance_outstanding": 0.0,
+      "advance_paid": 0.0,
+      "advance_recovered_net": 0.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "salary_entitled": 0.0,
+      "salary_paid_net": 0.0,
+      "salary_payable": 0.0,
+      "salary_recovered_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0
+     }
+    },
+    "d2ce362c-03f4-430d-839b-43b25bc7a792": {
+     "lines": [
+      [
+       "2026-01-01",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-01-31",
+       "interest_accrual",
+       31.0,
+       0,
+       1031.0
+      ],
+      [
+       "2026-02-01",
+       "loan_payment",
+       0,
+       100.0,
+       931.0
+      ],
+      [
+       "2026-02-02",
+       "loan_interest_refund",
+       20.0,
+       0,
+       951.0
+      ],
+      [
+       "2026-02-03",
+       "loan_payment",
+       0,
+       200.0,
+       751.0
+      ],
+      [
+       "2026-02-04",
+       "loan_drawdown",
+       50.0,
+       0,
+       801.0
+      ],
+      [
+       "2026-02-05",
+       "loan_drawdown_reversal",
+       0,
+       50.0,
+       751.0
+      ],
+      [
+       "2026-02-28",
+       "interest_accrual",
+       22.85,
+       0,
+       773.85
+      ],
+      [
+       "2026-03-31",
+       "interest_accrual",
+       24.8,
+       0,
+       798.65
+      ],
+      [
+       "2026-04-30",
+       "interest_accrual",
+       24.0,
+       0,
+       822.65
+      ],
+      [
+       "2026-05-31",
+       "interest_accrual",
+       24.8,
+       0,
+       847.45
+      ],
+      [
+       "2026-06-30",
+       "interest_accrual",
+       24.0,
+       0,
+       871.45
+      ],
+      [
+       "2026-07-31",
+       "interest_accrual",
+       24.8,
+       0,
+       896.25
+      ],
+      [
+       "2026-08-31",
+       "interest_accrual",
+       24.8,
+       0,
+       921.05
+      ],
+      [
+       "2026-09-30",
+       "interest_accrual",
+       24.0,
+       0,
+       945.05
+      ],
+      [
+       "2026-10-31",
+       "interest_accrual",
+       24.8,
+       0,
+       969.85
+      ],
+      [
+       "2026-11-27",
+       "interest_accrual",
+       21.6,
+       0,
+       991.45
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 991.45,
+      "due_amount": 991.45,
+      "interest_accrued": 271.45,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 191.45,
+      "interest_paid_net": 80.0,
+      "interest_payable_net": 191.45,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 991.45,
+        "interest_accrued_unpaid": 191.45,
+        "ledger_balance": 991.45,
+        "loan_id": "9ad3ff55-2272-4dc6-975a-203ba8e45536",
+        "loan_no": "LOAN00001/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 800.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 800.0,
+      "principal_received": 1000.0,
+      "principal_repaid_net": 200.0,
+      "settlement_status": "DUE",
+      "total_credit": 350.0,
+      "total_debit": 1341.45
+     }
+    }
+   },
+   "outstanding_payables": {
+    "missing_history_count": 0,
+    "verified_gross_payables": 198204.56
+   },
+   "tally": {
+    "balanced": true,
+    "by_type": [
+     {
+      "amount": 41920.15,
+      "count": 17,
+      "type": "Payment"
+     },
+     {
+      "amount": 82640.07,
+      "count": 9,
+      "type": "Receipt"
+     }
+    ],
+    "counts": {
+     "ledgers": 11,
+     "skipped": 5,
+     "vouchers": 26
+    },
+    "credit": 124690.22,
+    "debit": 124690.22
+   },
+   "tax_report": {
+    "missing_history_count": 0,
+    "opening_tax_due": 0.0,
+    "period_tax_remitted": 0.0,
+    "period_withholding": 0.0,
+    "purchase_document_count": 1,
+    "purchase_taxable_amount": 120000.0,
+    "recorded_purchase_tax": 0.0,
+    "tax_due": 0.0,
+    "verified_period_deduction_expense": 30.0,
+    "verified_recoverable_gst": 20.0,
+    "verified_recoverable_other": 0.0,
+    "verified_recoverable_tds": 0.0
+   }
+  },
+  "JO2026": {
+   "audit_ca": {
+    "bank_check": {
+     "audit_net": 0.0,
+     "book_net": 0.0,
+     "matches": true,
+     "paid": 0.0,
+     "received": 0.0
+    },
+    "summary": {
+     "bg_gst": 0.0,
+     "bills": 0.0,
+     "bills_count": 0,
+     "bills_gst": 0.0,
+     "govt_gross": 0.0,
+     "govt_gst": 0.0,
+     "govt_other": 0.0,
+     "govt_retention": 0.0,
+     "govt_tds": 0.0,
+     "interest": 0.0,
+     "paid": 0.0,
+     "paid_bank": 0.0,
+     "paid_cash": 0.0,
+     "paid_wallet": 0.0,
+     "received": 0.0
+    }
+   },
+   "bank_book": {
+    "by_bank": [
+     {
+      "account_no": "111122223333",
+      "bank": "Journey Bank",
+      "bank_id": "d6420cb3-25a5-4916-ac5c-e446f7666917",
+      "closing": 639100.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 639100.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     }
+    ],
+    "credit": 0,
+    "debit": 0,
+    "entries": 0
+   },
+   "ca_master_book": [
+    {
+     "key": "summary",
+     "tiles": [
+      [
+       "Bills with GST",
+       0.0
+      ],
+      [
+       "GST input credit",
+       0.0
+      ],
+      [
+       "Money paid (in Audit)",
+       0.0
+      ],
+      [
+       "Govt receipts, gross",
+       0.0
+      ],
+      [
+       "TDS with Govt",
+       0.0
+      ],
+      [
+       "GST with Govt",
+       0.0
+      ],
+      [
+       "Retention held by Govt",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_register",
+     "tiles": [
+      [
+       "Bills",
+       0
+      ],
+      [
+       "Taxable value",
+       0.0
+      ],
+      [
+       "CGST",
+       0.0
+      ],
+      [
+       "SGST",
+       0.0
+      ],
+      [
+       "IGST",
+       0.0
+      ],
+      [
+       "Total GST",
+       0.0
+      ],
+      [
+       "Invoice value",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_balance",
+     "tiles": [
+      [
+       "Input credit on bills",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "GST cut by Govt",
+       0.0
+      ],
+      [
+       "Total in the company's favour",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "tds_balance",
+     "tiles": [
+      [
+       "TDS cut by Govt",
+       0.0
+      ],
+      [
+       "TDS we cut on party bills",
+       0.0
+      ],
+      [
+       "TDS deposited",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "party_payments",
+     "tiles": [
+      [
+       "Supplier / other",
+       0.0
+      ],
+      [
+       "Subcontractor",
+       0.0
+      ],
+      [
+       "Labour",
+       0.0
+      ],
+      [
+       "All party payments",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "expenses",
+     "tiles": [
+      [
+       "Expenses in Audit",
+       0.0
+      ],
+      [
+       "From bank",
+       0.0
+      ],
+      [
+       "In cash",
+       0.0
+      ],
+      [
+       "From wallets",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "salary",
+     "tiles": [
+      [
+       "Paid to staff",
+       0.0
+      ],
+      [
+       "Salary",
+       0.0
+      ],
+      [
+       "Staff advance",
+       0.0
+      ],
+      [
+       "Staff paid",
+       0
+      ]
+     ]
+    },
+    {
+     "key": "govt",
+     "tiles": [
+      [
+       "Gross",
+       0.0
+      ],
+      [
+       "TDS cut",
+       0.0
+      ],
+      [
+       "GST cut",
+       0.0
+      ],
+      [
+       "Retention held",
+       0.0
+      ],
+      [
+       "Other deduction",
+       0.0
+      ],
+      [
+       "Net received",
+       0.0
+      ],
+      [
+       "Other money received in bank",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "bank",
+     "tiles": [
+      [
+       "Received in bank",
+       0.0
+      ],
+      [
+       "Paid from bank",
+       0.0
+      ],
+      [
+       "Net",
+       0.0
+      ],
+      [
+       "Bank accounts used",
+       0
+      ]
+     ]
+    },
+    {
+     "key": "loans",
+     "tiles": [
+      [
+       "Loan principal repaid",
+       0.0
+      ],
+      [
+       "Interest paid",
+       0.0
+      ],
+      [
+       "BG charges",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "FD placed",
+       0.0
+      ],
+      [
+       "FD released",
+       0.0
+      ],
+      [
+       "Loans received",
+       0.0
+      ]
+     ]
+    }
+   ],
+   "company_insights": {
+    "Active Bank Guarantees (1 BGs)": 20000.0,
+    "Active Fixed Deposits (1 FDs)": 50000.0,
+    "Active Loans (1 Loans)": 100000.0,
+    "Advances Given (Not Yet Adjusted)": 0.0,
+    "Aggregate All Expense Report": 0.0,
+    "Bills as % of Net Receipt": 0,
+    "Concurrent Party (Except Suppliers) (3 parties)": 3,
+    "Concurrent Party Report (Site-wise)": 0,
+    "Concurrent Site Report (Site-wise)": 0,
+    "Concurrent Supplier Report (1 suppliers)": 1,
+    "Daily Kharch (Total)": 0,
+    "Dues \u2014 Bank": 0.0,
+    "Dues \u2014 Government": 0.0,
+    "Dues \u2014 Labour_Contractor": 0.0,
+    "Dues \u2014 Lender": 1942.46,
+    "Dues \u2014 Staff": 0,
+    "Dues \u2014 Subcontractor": 0.0,
+    "Dues \u2014 Supplier": 0,
+    "GST Deduction": 0,
+    "Gross Govt Receipt": 0,
+    "Gross Margin %": 0,
+    "Gross Profit (Office Excluded)": 0.0,
+    "Interest Expense (Accrued \u2014 Loan Module)": 0.0,
+    "Loan Aggregate Report (1 active loans)": 1,
+    "Material Recent Rates (0 items)": 0,
+    "Net Govt Receipt": 0,
+    "Net Margin %": 0,
+    "Net Profit (All Income \u2212 All Cost)": 0.0,
+    "Other Cost to Company": 0.0,
+    "Other Deductions": 0,
+    "Retention / Refund Received (Income)": 0,
+    "Retention Held (not income yet)": 0,
+    "Salary Cost (Earned)": 0.0,
+    "Salary Paid \u2014 Cash (All Staff)": 0,
+    "Special Expense (Budget, alag se)": 0.0,
+    "TDS Deduction": 0,
+    "Total Dues (All Party Types)": 1942.46,
+    "Total Expense (Bills + Payments + Other Cost)": 0.0,
+    "Total Expense with Special Expense": 0.0,
+    "Total Income from Other Source": 0,
+    "Total P2 Commission": 0,
+    "Total Payments (All Party Types)": 0,
+    "Total Supplier Bills (excl. Transfer)": 0.0,
+    "Wallet / Roznamcha Expenses": 0
+   },
+   "current_status_individuals": {
+    "balance": -240142.46,
+    "balance_remarks": "DUE",
+    "before_balance": -240142.46,
+    "bill_parts": {},
+    "bill_total": 0.0,
+    "pay_parts": {},
+    "pay_total": 0.0,
+    "remarks": "SETTLED",
+    "status": 0.0
+   },
+   "current_status_suppliers": {
+    "balance": 0.0,
+    "balance_remarks": "SETTLED",
+    "before_balance": 0.0,
+    "bill_parts": {},
+    "bill_total": 0.0,
+    "pay_parts": {},
+    "pay_total": 0.0,
+    "remarks": "SETTLED",
+    "status": 0.0
+   },
+   "dues_book": {
+    "parties": [],
+    "summary": {
+     "advance": 0.0,
+     "advance_count": 0,
+     "before": -240142.46,
+     "billed": 0.0,
+     "count": 3,
+     "dues": 240142.46,
+     "dues_count": 3,
+     "paid": 0.0,
+     "settled_count": 0
+    }
+   },
+   "ledgers": {
+    "7a66bb83-3c6c-4903-88dc-a17b9ffb376e": {
+     "lines": [
+      [
+       "2026-02-03",
+       "payment",
+       0,
+       15000.0,
+       -15000.0
+      ],
+      [
+       "2026-02-03",
+       "payment_reversal",
+       15000.0,
+       0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 15000.0,
+      "total_debit": 15000.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "8e131783-fdea-488a-9107-0911e88216ae": {
+     "lines": [
+      [
+       "2026-01-01",
+       "loan_drawdown",
+       100000.0,
+       0,
+       100000.0
+      ],
+      [
+       "2026-01-16",
+       "loan_payment",
+       0,
+       25000.0,
+       75000.0
+      ],
+      [
+       "2026-01-31",
+       "interest_accrual",
+       887.67,
+       0,
+       75887.67
+      ],
+      [
+       "2026-01-31",
+       "loan_payment",
+       0,
+       400.0,
+       75487.67
+      ],
+      [
+       "2026-02-28",
+       "interest_accrual",
+       690.41,
+       0,
+       76178.08
+      ],
+      [
+       "2026-03-31",
+       "interest_accrual",
+       764.38,
+       0,
+       76942.46
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 76942.46,
+      "due_amount": 76942.46,
+      "interest_accrued": 2342.46,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 400.0,
+      "interest_payable_net": 1942.46,
+      "loan_positions": [],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 75000.0,
+      "principal_received": 100000.0,
+      "principal_repaid_net": 25000.0,
+      "settlement_status": "DUE",
+      "total_credit": 25400.0,
+      "total_debit": 102342.46
+     }
+    },
+    "d380ebce-9d98-4fe8-a825-3d584163a421": {
+     "lines": [
+      [
+       "2026-01-31",
+       "salary_due",
+       49000.0,
+       0,
+       49000.0
+      ],
+      [
+       "2026-01-31",
+       "salary_payment",
+       0,
+       20000.0,
+       29000.0
+      ],
+      [
+       "2026-02-10",
+       "salary_payment",
+       0,
+       29000.0,
+       0.0
+      ],
+      [
+       "2026-02-28",
+       "salary_due",
+       49000.0,
+       0,
+       49000.0
+      ],
+      [
+       "2026-03-31",
+       "salary_due",
+       49000.0,
+       0,
+       98000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "advance_outstanding": 0.0,
+      "advance_paid": 0.0,
+      "advance_recovered_net": 0.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": 98000.0,
+      "due_amount": 98000.0,
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "salary_entitled": 147000.0,
+      "salary_paid_net": 49000.0,
+      "salary_payable": 98000.0,
+      "salary_recovered_net": 0.0,
+      "settlement_status": "DUE",
+      "total_credit": 49000.0,
+      "total_debit": 147000.0
+     }
+    },
+    "d7c4ad70-8552-4ab8-97ef-f0aab0e06aab": {
+     "lines": [
+      [
+       "2026-01-10",
+       "advance",
+       0,
+       3000.0,
+       -3000.0
+      ],
+      [
+       "2026-01-31",
+       "salary_due",
+       29400.0,
+       0,
+       26400.0
+      ],
+      [
+       "2026-01-31",
+       "salary_payment",
+       0,
+       20000.0,
+       6400.0
+      ],
+      [
+       "2026-02-28",
+       "salary_due",
+       29400.0,
+       0,
+       35800.0
+      ],
+      [
+       "2026-03-31",
+       "salary_due",
+       29400.0,
+       0,
+       65200.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "advance_outstanding": 3000.0,
+      "advance_paid": 3000.0,
+      "advance_recovered_net": 0.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": 65200.0,
+      "due_amount": 65200.0,
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "salary_entitled": 88200.0,
+      "salary_paid_net": 20000.0,
+      "salary_payable": 68200.0,
+      "salary_recovered_net": 0.0,
+      "settlement_status": "DUE",
+      "total_credit": 23000.0,
+      "total_debit": 88200.0
+     }
+    }
+   },
+   "outstanding_payables": {
+    "missing_history_count": 8,
+    "verified_gross_payables": 0.0
+   },
+   "tally": {
+    "balanced": true,
+    "by_type": [],
+    "counts": {
+     "ledgers": 0,
+     "skipped": 0,
+     "vouchers": 0
+    },
+    "credit": 0.0,
+    "debit": 0.0
+   },
+   "tax_report": {
+    "missing_history_count": 1,
+    "opening_tax_due": 0.0,
+    "period_tax_remitted": 0.0,
+    "period_withholding": 0.0,
+    "purchase_document_count": 0,
+    "purchase_taxable_amount": 0.0,
+    "recorded_purchase_tax": 0.0,
+    "tax_due": 0.0,
+    "verified_period_deduction_expense": 0.0,
+    "verified_recoverable_gst": 0.0,
+    "verified_recoverable_other": 0.0,
+    "verified_recoverable_tds": 0.0
+   }
+  },
+  "NI0901": {
+   "audit_ca": {
+    "bank_check": {
+     "audit_net": -9515.0,
+     "book_net": -9515.0,
+     "matches": true,
+     "paid": 9515.0,
+     "received": 0.0
+    },
+    "summary": {
+     "bg_gst": 0.0,
+     "bills": 0.0,
+     "bills_count": 0,
+     "bills_gst": 0.0,
+     "govt_gross": 0.0,
+     "govt_gst": 0.0,
+     "govt_other": 0.0,
+     "govt_retention": 0.0,
+     "govt_tds": 0.0,
+     "interest": 0.0,
+     "paid": 9515.0,
+     "paid_bank": 9515.0,
+     "paid_cash": 0.0,
+     "paid_wallet": 0.0,
+     "received": 0.0
+    }
+   },
+   "bank_book": {
+    "by_bank": [
+     {
+      "account_no": "501064013234",
+      "bank": "HDFC S9T064013",
+      "bank_id": "fd6dc637-2d28-4207-b073-3b8892166fc6",
+      "closing": 999827.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 173.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064132234",
+      "bank": "HDFC S9T064132",
+      "bank_id": "dbfcd883-ce9e-4c58-9ad4-5b44d49131e5",
+      "closing": 1000000.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064217234",
+      "bank": "HDFC S9T064217",
+      "bank_id": "f0ecfed9-3945-4420-8640-21a7ec4ac293",
+      "closing": 1000000.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064248234",
+      "bank": "HDFC S9T064248",
+      "bank_id": "2e72286e-37af-4398-92d7-dc2a64f75f63",
+      "closing": 1000000.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064324234",
+      "bank": "HDFC S9T064324",
+      "bank_id": "047769dc-434a-490c-9e01-216926630224",
+      "closing": 1000000.0,
+      "count": 0,
+      "credit": 0,
+      "debit": 0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064355234",
+      "bank": "HDFC S9T064355",
+      "bank_id": "a278dc2d-ca14-4730-92a7-33e5f51279c0",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064457234",
+      "bank": "HDFC S9T064457",
+      "bank_id": "751a0f3a-7f80-49c7-bc8e-638797fc7580",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501064532234",
+      "bank": "HDFC S9T064532",
+      "bank_id": "0f1e7cb8-3e60-4b73-9123-eb75bf960c66",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501065010234",
+      "bank": "HDFC S9T065010",
+      "bank_id": "fc4d4bd8-4fca-451e-af96-7dced542f2e9",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501072249234",
+      "bank": "HDFC S9T072249",
+      "bank_id": "9fb524bb-9a53-456a-8109-8cbe56a5b2a4",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501073848234",
+      "bank": "HDFC S9T073848",
+      "bank_id": "ee2ccf8d-e1e4-4c57-8c70-6d36b74d6db7",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "900092156111",
+      "bank": "P2S12 Bank 092156",
+      "bank_id": "5cf088ea-79ad-4fb9-bf7c-415e7ca63caa",
+      "closing": -171.0,
+      "count": 6,
+      "credit": 0,
+      "debit": 171.0,
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501092329234",
+      "bank": "HDFC S9T092329",
+      "bank_id": "7a7abdc4-85bd-4eaf-a724-b43ce45a8820",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "900094922111",
+      "bank": "P2S12 Bank 094922",
+      "bank_id": "723a00eb-1469-4e6f-bf87-e13fd085475e",
+      "closing": -171.0,
+      "count": 6,
+      "credit": 0,
+      "debit": 171.0,
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501095643234",
+      "bank": "HDFC S9T095643",
+      "bank_id": "7e0fbbaf-971f-43c8-9e8b-d9e8682e729e",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     },
+     {
+      "account_no": "501132603234",
+      "bank": "HDFC S9T132603",
+      "bank_id": "3807ae76-4520-496c-81ca-ce64e90c64ea",
+      "closing": 999000.0,
+      "count": 2,
+      "credit": 0,
+      "debit": 1000.0,
+      "opening": 1000000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     }
+    ],
+    "credit": 0.0,
+    "debit": 9515.0,
+    "entries": 32
+   },
+   "ca_master_book": [
+    {
+     "key": "summary",
+     "tiles": [
+      [
+       "Bills with GST",
+       0.0
+      ],
+      [
+       "GST input credit",
+       0.0
+      ],
+      [
+       "Money paid (in Audit)",
+       9515.0
+      ],
+      [
+       "Govt receipts, gross",
+       0.0
+      ],
+      [
+       "TDS with Govt",
+       0.0
+      ],
+      [
+       "GST with Govt",
+       0.0
+      ],
+      [
+       "Retention held by Govt",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_register",
+     "tiles": [
+      [
+       "Bills",
+       0
+      ],
+      [
+       "Taxable value",
+       0.0
+      ],
+      [
+       "CGST",
+       0.0
+      ],
+      [
+       "SGST",
+       0.0
+      ],
+      [
+       "IGST",
+       0.0
+      ],
+      [
+       "Total GST",
+       0.0
+      ],
+      [
+       "Invoice value",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_balance",
+     "tiles": [
+      [
+       "Input credit on bills",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "GST cut by Govt",
+       0.0
+      ],
+      [
+       "Total in the company's favour",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "tds_balance",
+     "tiles": [
+      [
+       "TDS cut by Govt",
+       0.0
+      ],
+      [
+       "TDS we cut on party bills",
+       0.0
+      ],
+      [
+       "TDS deposited",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "party_payments",
+     "tiles": [
+      [
+       "Supplier / other",
+       9000.0
+      ],
+      [
+       "Subcontractor",
+       0.0
+      ],
+      [
+       "Labour",
+       0.0
+      ],
+      [
+       "All party payments",
+       9000.0
+      ]
+     ]
+    },
+    {
+     "key": "expenses",
+     "tiles": [
+      [
+       "Expenses in Audit",
+       515.0
+      ],
+      [
+       "From bank",
+       515.0
+      ],
+      [
+       "In cash",
+       0.0
+      ],
+      [
+       "From wallets",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "salary",
+     "tiles": [
+      [
+       "Paid to staff",
+       0.0
+      ],
+      [
+       "Salary",
+       0.0
+      ],
+      [
+       "Staff advance",
+       0.0
+      ],
+      [
+       "Staff paid",
+       0
+      ]
+     ]
+    },
+    {
+     "key": "govt",
+     "tiles": [
+      [
+       "Gross",
+       0.0
+      ],
+      [
+       "TDS cut",
+       0.0
+      ],
+      [
+       "GST cut",
+       0.0
+      ],
+      [
+       "Retention held",
+       0.0
+      ],
+      [
+       "Other deduction",
+       0.0
+      ],
+      [
+       "Net received",
+       0.0
+      ],
+      [
+       "Other money received in bank",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "bank",
+     "tiles": [
+      [
+       "Received in bank",
+       0.0
+      ],
+      [
+       "Paid from bank",
+       9515.0
+      ],
+      [
+       "Net",
+       -9515.0
+      ],
+      [
+       "Bank accounts used",
+       12
+      ]
+     ]
+    },
+    {
+     "key": "loans",
+     "tiles": [
+      [
+       "Loan principal repaid",
+       0.0
+      ],
+      [
+       "Interest paid",
+       0.0
+      ],
+      [
+       "BG charges",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "FD placed",
+       0.0
+      ],
+      [
+       "FD released",
+       0.0
+      ],
+      [
+       "Loans received",
+       0.0
+      ]
+     ]
+    }
+   ],
+   "company_insights": {
+    "Active Bank Guarantees (0 BGs)": 0,
+    "Active Fixed Deposits (0 FDs)": 0,
+    "Active Loans (1 Loans)": 100000.0,
+    "Advances Given (Not Yet Adjusted)": 0.0,
+    "Aggregate All Expense Report": 42515.0,
+    "Bills as % of Net Receipt": 0,
+    "Concurrent Party (Except Suppliers) (0 parties)": 0,
+    "Concurrent Party Report (Site-wise)": 0,
+    "Concurrent Site Report (Site-wise)": 0,
+    "Concurrent Supplier Report (29 suppliers)": 29,
+    "Daily Kharch (Total)": 515.0,
+    "Dues \u2014 Bank": 0.0,
+    "Dues \u2014 Government": 0.0,
+    "Dues \u2014 Labour_Contractor": 0.0,
+    "Dues \u2014 Lender": 0.0,
+    "Dues \u2014 Staff": 0.0,
+    "Dues \u2014 Subcontractor": 0.0,
+    "Dues \u2014 Supplier": 8100.0,
+    "GST Deduction": 0,
+    "Gross Govt Receipt": 0,
+    "Gross Margin %": 0,
+    "Gross Profit (Office Excluded)": -42342.0,
+    "Interest Expense (Accrued \u2014 Loan Module)": 0.0,
+    "Loan Aggregate Report (1 active loans)": 1,
+    "Material Recent Rates (13 items)": 13,
+    "Net Govt Receipt": 0,
+    "Net Margin %": 0,
+    "Net Profit (All Income \u2212 All Cost)": -42515.0,
+    "Other Cost to Company": 515.0,
+    "Other Deductions": 0,
+    "Retention / Refund Received (Income)": 0,
+    "Retention Held (not income yet)": 0,
+    "Salary Cost (Earned)": 0.0,
+    "Salary Paid \u2014 Cash (All Staff)": 0,
+    "Special Expense (Budget, alag se)": 0.0,
+    "TDS Deduction": 0,
+    "Total Dues (All Party Types)": 8100.0,
+    "Total Expense (Bills + Payments + Other Cost)": 42515.0,
+    "Total Expense with Special Expense": 42515.0,
+    "Total Income from Other Source": 0,
+    "Total P2 Commission": 0,
+    "Total Payment \u2014 Supplier": 9000.0,
+    "Total Payments (All Party Types)": 9000.0,
+    "Total Supplier Bills (excl. Transfer)": 42000.0,
+    "Wallet / Roznamcha Expenses": 0
+   },
+   "current_status_individuals": {
+    "balance": 0.0,
+    "balance_remarks": "SETTLED",
+    "before_balance": 0.0,
+    "bill_parts": {},
+    "bill_total": 0.0,
+    "pay_parts": {},
+    "pay_total": 0.0,
+    "remarks": "SETTLED",
+    "status": 0.0
+   },
+   "current_status_suppliers": {
+    "balance": -8100.0,
+    "balance_remarks": "DUE",
+    "before_balance": 0.0,
+    "bill_parts": {
+     "bills": 17100.0
+    },
+    "bill_total": 17100.0,
+    "pay_parts": {
+     "cash": 9000.0
+    },
+    "pay_total": 9000.0,
+    "remarks": "DUE",
+    "status": -8100.0
+   },
+   "dues_book": {
+    "parties": [],
+    "summary": {
+     "advance": 0.0,
+     "advance_count": 0,
+     "before": 0.0,
+     "billed": 17100.0,
+     "count": 13,
+     "dues": 8100.0,
+     "dues_count": 13,
+     "paid": 9000.0,
+     "settled_count": 0
+    }
+   },
+   "ledgers": {
+    "018e9f52-ecc8-4b01-9a7b-18693b5c2146": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "04b15868-821c-4ca5-96f0-74434da9a88f": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "2c497499-2946-4003-a5c9-a87af813783e": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3d13b7a8-257c-452a-9cee-719756cf31e4": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "4f9a8890-0811-4cb1-851d-b84608d1b54f": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "51424df1-2666-4b99-87d1-e357a7adc602": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       600.0,
+       0,
+       1600.0
+      ],
+      [
+       "2026-11-22",
+       "bill",
+       450.0,
+       0,
+       2050.0
+      ],
+      [
+       "2026-11-23",
+       "bill",
+       450.0,
+       0,
+       2500.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 2500.0,
+      "due_amount": 2500.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 2500.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 2500.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "524585e1-897b-4285-bc71-ea9c35a97514": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "5da5d3ce-a0dd-4293-acac-26b27a36fad2": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "66247f71-7101-4ed0-91a2-656e2b41a9bc": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "6a4b5f9a-9645-42b0-8c14-d3b65350c754": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "868fe04e-4e08-44bb-addd-529f2659f812": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "8c000cf9-9bf8-4244-a393-d059ef6fff9a": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "8c06eb7b-a07d-4a23-be5a-5f570657d989": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "9d9a9427-fd24-4884-bf0b-680f2b6486b2": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1300.0,
+      "due_amount": 1300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "9df94c9d-23d2-4dd8-a08f-1cc677091eac": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "a0514ee7-909d-4ecb-a6ca-a33e4f834549": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1300.0,
+      "due_amount": 1300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "a2e7b9cb-cd2f-4702-8d4e-4ec23d8e3c0c": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "b3fcd036-ead2-43ad-9650-522a355c42d8": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "bd11e035-9e14-4f37-866b-178026d2e706": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "c56b9052-a514-4b6f-95b4-0125ad78b0e8": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "ce98464b-65ed-4504-9364-08864ad00ebe": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "cf364c21-6b48-4733-b15a-7641bf385877": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "d6c20c71-4b6a-44cc-94b3-bb66ecc4849f": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "e05b7e3b-6f1e-44c9-895d-7420545fe534": {
+     "lines": [
+      [
+       "2026-11-22",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-22",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "e341ae7b-02c8-4520-ab0e-dccb3f95c62a": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "e53b6820-ea73-454f-96f2-266558ff9cae": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "eacfb9d9-6f9c-4e7a-959e-e335b839827d": {
+     "lines": [
+      [
+       "2026-11-21",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       1300.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       400.0,
+       900.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       600.0,
+       300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 1000.0,
+      "closing_balance": 300.0,
+      "due_amount": 300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 300.0,
+      "settlement_status": "DUE",
+      "total_credit": 1000.0,
+      "total_debit": 1300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "efeebc8e-b234-4b2c-87b7-39dc6ae08da0": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "fae25292-bb76-4061-a578-67609d00036f": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    }
+   },
+   "outstanding_payables": {
+    "missing_history_count": 0,
+    "verified_gross_payables": 8100.0
+   },
+   "tally": {
+    "balanced": true,
+    "by_type": [
+     {
+      "amount": 9515.0,
+      "count": 32,
+      "type": "Payment"
+     }
+    ],
+    "counts": {
+     "ledgers": 23,
+     "skipped": 0,
+     "vouchers": 32
+    },
+    "credit": 9515.0,
+    "debit": 9515.0
+   },
+   "tax_report": {
+    "missing_history_count": 0,
+    "opening_tax_due": 0.0,
+    "period_tax_remitted": 0.0,
+    "period_withholding": 0.0,
+    "purchase_document_count": 27,
+    "purchase_taxable_amount": 17100.0,
+    "recorded_purchase_tax": 0.0,
+    "tax_due": 0.0,
+    "verified_period_deduction_expense": 0.0,
+    "verified_recoverable_gst": 0.0,
+    "verified_recoverable_other": 0.0,
+    "verified_recoverable_tds": 0.0
+   }
+  },
+  "ST7301": {
+   "audit_ca": {
+    "bank_check": {
+     "audit_net": -1208736.0,
+     "book_net": -1208736.0,
+     "matches": true,
+     "paid": 1214660.0,
+     "received": 5924.0
+    },
+    "summary": {
+     "bg_gst": 2160.0,
+     "bills": 96609.4,
+     "bills_count": 24,
+     "bills_gst": 5462.8,
+     "govt_gross": 0.0,
+     "govt_gst": 0.0,
+     "govt_other": 0.0,
+     "govt_retention": 0.0,
+     "govt_tds": 0.0,
+     "interest": 0.0,
+     "paid": 1214660.0,
+     "paid_bank": 1214660.0,
+     "paid_cash": 0.0,
+     "paid_wallet": 0.0,
+     "received": 5924.0
+    }
+   },
+   "bank_book": {
+    "by_bank": [
+     {
+      "account_no": "9995219368",
+      "bank": "S4T19358 Bank",
+      "bank_id": "655a7ef4-1c96-4f8e-9ea6-37d462d5d757",
+      "closing": -1208736.0,
+      "count": 28,
+      "credit": 5924.0,
+      "debit": 1214660.0,
+      "opening": 0.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     }
+    ],
+    "credit": 5924.0,
+    "debit": 1214660.0,
+    "entries": 28
+   },
+   "ca_master_book": [
+    {
+     "key": "summary",
+     "tiles": [
+      [
+       "Bills with GST",
+       96609.4
+      ],
+      [
+       "GST input credit",
+       7622.8
+      ],
+      [
+       "Money paid (in Audit)",
+       1214660.0
+      ],
+      [
+       "Govt receipts, gross",
+       0.0
+      ],
+      [
+       "TDS with Govt",
+       0.0
+      ],
+      [
+       "GST with Govt",
+       0.0
+      ],
+      [
+       "Retention held by Govt",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       16.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_register",
+     "tiles": [
+      [
+       "Bills",
+       24
+      ],
+      [
+       "Taxable value",
+       91146.6
+      ],
+      [
+       "CGST",
+       0.0
+      ],
+      [
+       "SGST",
+       0.0
+      ],
+      [
+       "IGST",
+       0.0
+      ],
+      [
+       "GST not split",
+       5462.8
+      ],
+      [
+       "Total GST",
+       5462.8
+      ],
+      [
+       "Invoice value",
+       96609.4
+      ]
+     ]
+    },
+    {
+     "key": "gst_balance",
+     "tiles": [
+      [
+       "Input credit on bills",
+       5462.8
+      ],
+      [
+       "GST on BG charges",
+       2160.0
+      ],
+      [
+       "GST cut by Govt",
+       0.0
+      ],
+      [
+       "Total in the company's favour",
+       7622.8
+      ]
+     ]
+    },
+    {
+     "key": "tds_balance",
+     "tiles": [
+      [
+       "TDS cut by Govt",
+       0.0
+      ],
+      [
+       "TDS we cut on party bills",
+       16.0
+      ],
+      [
+       "TDS deposited",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       16.0
+      ]
+     ]
+    },
+    {
+     "key": "party_payments",
+     "tiles": [
+      [
+       "Supplier / other",
+       500.0
+      ],
+      [
+       "Subcontractor",
+       0.0
+      ],
+      [
+       "Labour",
+       0.0
+      ],
+      [
+       "All party payments",
+       500.0
+      ]
+     ]
+    },
+    {
+     "key": "expenses",
+     "tiles": [
+      [
+       "Expenses in Audit",
+       0.0
+      ],
+      [
+       "From bank",
+       0.0
+      ],
+      [
+       "In cash",
+       0.0
+      ],
+      [
+       "From wallets",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "salary",
+     "tiles": [
+      [
+       "Paid to staff",
+       0.0
+      ],
+      [
+       "Salary",
+       0.0
+      ],
+      [
+       "Staff advance",
+       0.0
+      ],
+      [
+       "Staff paid",
+       0
+      ]
+     ]
+    },
+    {
+     "key": "govt",
+     "tiles": [
+      [
+       "Gross",
+       0.0
+      ],
+      [
+       "TDS cut",
+       0.0
+      ],
+      [
+       "GST cut",
+       0.0
+      ],
+      [
+       "Retention held",
+       0.0
+      ],
+      [
+       "Other deduction",
+       0.0
+      ],
+      [
+       "Net received",
+       0.0
+      ],
+      [
+       "Other money received in bank",
+       5924.0
+      ]
+     ]
+    },
+    {
+     "key": "bank",
+     "tiles": [
+      [
+       "Received in bank",
+       5924.0
+      ],
+      [
+       "Paid from bank",
+       1214660.0
+      ],
+      [
+       "Net",
+       -1208736.0
+      ],
+      [
+       "Bank accounts used",
+       1
+      ]
+     ]
+    },
+    {
+     "key": "loans",
+     "tiles": [
+      [
+       "Loan principal repaid",
+       0.0
+      ],
+      [
+       "Interest paid",
+       0.0
+      ],
+      [
+       "BG charges",
+       12000.0
+      ],
+      [
+       "GST on BG charges",
+       2160.0
+      ],
+      [
+       "FD placed",
+       1200000.0
+      ],
+      [
+       "FD released",
+       0.0
+      ],
+      [
+       "Loans received",
+       0.0
+      ]
+     ]
+    }
+   ],
+   "company_insights": {
+    "Active Bank Guarantees (4 BGs)": 200000.0,
+    "Active Fixed Deposits (15 FDs)": 1350000.0,
+    "Active Loans (1 Loans)": 10000.0,
+    "Advances Given (Not Yet Adjusted)": 0.0,
+    "Aggregate All Expense Report": 112676.35,
+    "Bills as % of Net Receipt": 0,
+    "Concurrent Party (Except Suppliers) (1 parties)": 1,
+    "Concurrent Party Report (Site-wise)": 0,
+    "Concurrent Site Report (Site-wise)": 0,
+    "Concurrent Supplier Report (120 suppliers)": 120,
+    "Daily Kharch (Total)": 0,
+    "Dues \u2014 Bank": 0.0,
+    "Dues \u2014 Government": 0.0,
+    "Dues \u2014 Labour_Contractor": 233780.0,
+    "Dues \u2014 Lender": 0,
+    "Dues \u2014 Staff": 0.0,
+    "Dues \u2014 Subcontractor": 4012.0,
+    "Dues \u2014 Supplier": 63927.4,
+    "GST Deduction": 0,
+    "Gross Govt Receipt": 0,
+    "Gross Margin %": 0,
+    "Gross Profit (Office Excluded)": -112676.35,
+    "Interest Expense (Accrued \u2014 Loan Module)": 0.0,
+    "Loan Aggregate Report (1 active loans)": 1,
+    "Material Recent Rates (67 items)": 67,
+    "Net Govt Receipt": 0,
+    "Net Margin %": -213.65,
+    "Net Profit (All Income \u2212 All Cost)": -76752.35,
+    "Other Cost to Company": 14160.0,
+    "Other Deductions": 0,
+    "Other Income \u2014 Service Income": 35924.0,
+    "Retention / Refund Received (Income)": 0,
+    "Retention Held (not income yet)": 0,
+    "Salary Cost (Earned)": 0.0,
+    "Salary Paid \u2014 Cash (All Staff)": 0,
+    "Special Expense (Budget, alag se)": 0.0,
+    "TDS Deduction": 0,
+    "Total Dues (All Party Types)": 301719.4,
+    "Total Expense (Bills + Payments + Other Cost)": 112676.35,
+    "Total Expense with Special Expense": 112676.35,
+    "Total Income from Other Source": 35924.0,
+    "Total P2 Commission": 0,
+    "Total Payment \u2014 Supplier": 500.0,
+    "Total Payments (All Party Types)": 500.0,
+    "Total Supplier Bills (excl. Transfer)": 98516.35,
+    "Wallet / Roznamcha Expenses": 0
+   },
+   "current_status_individuals": {
+    "balance": 0.0,
+    "balance_remarks": "SETTLED",
+    "before_balance": 0.0,
+    "bill_parts": {},
+    "bill_total": 0.0,
+    "pay_parts": {},
+    "pay_total": 0.0,
+    "remarks": "SETTLED",
+    "status": 0.0
+   },
+   "current_status_suppliers": {
+    "balance": -306703.4,
+    "balance_remarks": "DUE",
+    "before_balance": 0.0,
+    "bill_parts": {
+     "bills": 307219.4
+    },
+    "bill_total": 307219.4,
+    "pay_parts": {
+     "cash": 500.0,
+     "tds": 16.0
+    },
+    "pay_total": 516.0,
+    "remarks": "DUE",
+    "status": -306703.4
+   },
+   "dues_book": {
+    "parties": [],
+    "summary": {
+     "advance": 0.0,
+     "advance_count": 0,
+     "before": 0.0,
+     "billed": 307219.4,
+     "count": 74,
+     "dues": 306703.4,
+     "dues_count": 74,
+     "paid": 516.0,
+     "settled_count": 0
+    }
+   },
+   "ledgers": {
+    "016ee4d9-d551-4602-855a-b9f2b2ba9669": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "5486805c-fd8c-46f2-9789-f9874e6a9669",
+        "loan_no": "LOAN00001/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0
+     }
+    },
+    "0279699f-c285-4c2f-8da0-1fdbd0cd5c86": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 600.0,
+      "due_amount": 600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "045046cf-b58a-406a-b9da-a875a9ed1a59": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1000.0,
+      "due_amount": 1000.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1000.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1000.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "0b5817f9-4532-4b77-81bc-cb386f8c0a7b": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       800.0,
+       0,
+       800.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       200.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       450.0,
+       0,
+       1450.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1450.0,
+      "due_amount": 1450.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1450.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1450.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "0cad0156-51df-45af-80e1-90b28bc55f3b": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "0dea4b7f-f2af-4316-9298-dace92aa6886": {
+     "lines": [
+      [
+       "2026-11-24",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-26",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "100aa3a7-96c1-4bb0-a984-8f692c85b47e": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "101cb9b7-5fcb-400c-b10c-8235692b0de5": {
+     "lines": [
+      [
+       "2026-11-20",
+       "bill",
+       500.0,
+       0,
+       500.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       500.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       500.0,
+       0,
+       1500.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       1000.0,
+       0,
+       2500.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       100.0,
+       0,
+       2600.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       1000.0,
+       0,
+       3600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 3600.0,
+      "due_amount": 3600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 3600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 3600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "13af8bba-f53f-40c6-8b5a-b2be0d3d1bb3": {
+     "lines": [
+      [
+       "2026-11-25",
+       "bill",
+       1600.0,
+       0,
+       1600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1600.0,
+      "due_amount": 1600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "15f6c44a-562e-40d3-a91c-bf4ae24cdce5": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "193a72cb-b10d-46d1-a6f3-681c40ec10ed": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "1b6b9cb0-009e-4023-abd3-b48019632108": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       3000.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1550.0,
+       0,
+       4550.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1220.0,
+       0,
+       5770.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       100.0,
+       0,
+       5870.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5870.0,
+      "due_amount": 5870.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5870.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5870.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "258ace5b-d3b3-4301-9dde-894a77678f25": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1600.0,
+       0,
+       1600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1600.0,
+      "due_amount": 1600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "2975d0a1-6599-4a4d-9d49-67b87d3a29de": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1000.0,
+      "due_amount": 1000.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1000.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1000.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "2b03e56f-e85e-4c23-82f2-316a9d63bc79": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3126342e-31e2-4d42-ad27-16deecbd3440": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "31d198e7-6c64-4ac8-8b97-076ccd1a9eec": {
+     "lines": [
+      [
+       "2026-11-25",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "342cdcdf-acef-4556-8916-bb99c9e46cfe": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "36661164-5a70-4a1c-a165-7dd3a74b37ba": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       3000.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1550.0,
+       0,
+       4550.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1220.0,
+       0,
+       5770.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5770.0,
+      "due_amount": 5770.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5770.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5770.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "38a4ec96-3fc9-456f-aee5-6414a98e8a6e": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "393544aa-388f-416a-889d-43af90c98fe7": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3cbfde36-8c82-4d1e-903f-a8e7baca9e46": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3d9b9f62-ad72-40c2-bdb0-c7a5320b62d3": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1000.0,
+      "due_amount": 1000.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1000.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1000.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3e943626-b709-4edb-9d71-ba8ac8ff7b0a": {
+     "lines": [
+      [
+       "2026-11-24",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-26",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3f1855e8-0c4b-40a8-b38a-3fb2999bf740": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "3f8b1e20-b829-4054-a898-c095cc8538a4": {
+     "lines": [
+      [
+       "2026-11-26",
+       "bill",
+       5400.0,
+       0,
+       5400.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5400.0,
+      "due_amount": 5400.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5400.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5400.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "42a9a8a6-c553-4b06-9573-43666ad8b1c7": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 600.0,
+      "due_amount": 600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "44d3d446-9a93-44b5-81d1-ea952982cfcc": {
+     "lines": [
+      [
+       "2026-11-24",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-26",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "45d180be-cffc-4467-8714-e66b93af9f9e": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "463cc23a-2b51-4c3b-b606-dd36f4c86ed3": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1600.0,
+       0,
+       1600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1600.0,
+      "due_amount": 1600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "464e195c-7387-47a9-9ec4-34805af4839d": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "46c4cc28-53d4-453e-b0b6-a303d23266df": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "4d21efea-02a3-4c96-93a7-c9cc182f25df": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 600.0,
+      "due_amount": 600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "4d2f2c13-738b-4cb4-ac85-81abd386f21f": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "4f33a03f-a747-4c5e-8592-c084f9a7fa70": {
+     "lines": [
+      [
+       "2026-11-26",
+       "bill",
+       4012.0,
+       0,
+       4012.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 4012.0,
+      "due_amount": 4012.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 4012.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 4012.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "4f8fb40c-a8b6-467b-bd82-45d49ce107fe": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "512acee0-8756-4169-8252-0171436e49c7": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "56f6159b-54d1-4d4c-8092-4bef0fbf5a26": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "584d8ff3-9533-481b-a583-a68407b7b6f0": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "5869da4a-dc31-4b1d-bec0-ddd8b6e25d88": {
+     "lines": [
+      [
+       "2026-11-25",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "5c6e231b-cf11-4900-83d7-85672653797b": {
+     "lines": [
+      [
+       "2026-11-24",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-26",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "5f200884-dbdf-4608-9189-81fbe60bbc0d": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       3000.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1550.0,
+       0,
+       4550.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1220.0,
+       0,
+       5770.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       100.0,
+       0,
+       5870.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5870.0,
+      "due_amount": 5870.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5870.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5870.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "5fae44a3-fa1d-4536-b531-2cbc9f5d36e0": {
+     "lines": [
+      [
+       "2026-11-25",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "600ec838-5574-44ca-b3f2-e25d88bba8aa": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "63ae3a98-e430-4554-8da5-01d1be4f300f": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "65e872b4-8e69-4190-9f77-bf1a98060016": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1600.0,
+       0,
+       1600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1600.0,
+      "due_amount": 1600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "65ea9e70-5cdc-4639-a299-a2b807afd87a": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1000.0,
+       0,
+       1000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1000.0,
+      "due_amount": 1000.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1000.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1000.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "681822f2-2384-46e2-89ca-68c08fedd03f": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       600.0,
+       0,
+       600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 600.0,
+      "due_amount": 600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "68c66252-fb1c-4ec3-9f5f-449136c92b92": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       3000.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1550.0,
+       0,
+       4550.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       1220.0,
+       0,
+       5770.0
+      ],
+      [
+       "2026-11-27",
+       "bill",
+       100.0,
+       0,
+       5870.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5870.0,
+      "due_amount": 5870.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5870.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5870.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "6d55b392-b576-47d3-a581-c2c00621b112": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "6fa11eaa-e08f-4b52-9dfd-b8745c035b0c": {
+     "lines": [
+      [
+       "2026-11-24",
+       "bill",
+       5040.0,
+       0,
+       5040.0
+      ],
+      [
+       "2026-11-26",
+       "bill",
+       600.0,
+       0,
+       5640.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 5640.0,
+      "due_amount": 5640.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 5640.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 5640.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "71366d28-cf56-4cab-bce8-1c0cfdc02555": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "72ecced2-f003-4656-b520-4961091ddf78": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "75781069-e88d-4795-a3ab-a9d3648a7933": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       7300.0,
+       0,
+       7300.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 7300.0,
+      "due_amount": 7300.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 7300.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 7300.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "7bc5c56b-12cc-4ce3-b5bd-d7c9f70e4e0e": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "7c3fc9f9-4606-4731-b6b4-d1277e1a12ea": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "7fd2ea6c-5663-41f6-bca9-df93fdd64c14": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "81acdbff-2b18-4253-ac53-e2ebc8e72209": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "84ff41c7-26a2-4ce0-937c-d6b06301445d": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1600.0,
+       0,
+       1600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1600.0,
+      "due_amount": 1600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "85a44bc2-136e-42e5-82d9-53859489cc1b": {
+     "lines": [
+      [
+       "2026-11-27",
+       "bill",
+       1600.0,
+       0,
+       1600.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 1600.0,
+      "due_amount": 1600.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 1600.0,
+      "settlement_status": "DUE",
+      "total_credit": 0.0,
+      "total_debit": 1600.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    }
+   },
+   "outstanding_payables": {
+    "missing_history_count": 0,
+    "verified_gross_payables": 307219.4
+   },
+   "tally": {
+    "balanced": true,
+    "by_type": [
+     {
+      "amount": 1214660.0,
+      "count": 25,
+      "type": "Payment"
+     },
+     {
+      "amount": 1600.0,
+      "count": 1,
+      "type": "Purchase"
+     },
+     {
+      "amount": 5924.0,
+      "count": 3,
+      "type": "Receipt"
+     }
+    ],
+    "counts": {
+     "ledgers": 9,
+     "skipped": 31,
+     "vouchers": 29
+    },
+    "credit": 1222184.0,
+    "debit": 1222184.0
+   },
+   "tax_report": {
+    "missing_history_count": 0,
+    "opening_tax_due": 0.0,
+    "period_tax_remitted": 0.0,
+    "period_withholding": 16.0,
+    "purchase_document_count": 126,
+    "purchase_taxable_amount": 301666.6,
+    "recorded_purchase_tax": 5462.8,
+    "tax_due": 16.0,
+    "verified_period_deduction_expense": 0.0,
+    "verified_recoverable_gst": 0.0,
+    "verified_recoverable_other": 0.0,
+    "verified_recoverable_tds": 0.0
+   }
+  },
+  "WA2606": {
+   "audit_ca": {
+    "bank_check": {
+     "audit_net": 11005.0,
+     "book_net": 11005.0,
+     "matches": true,
+     "paid": 4975.0,
+     "received": 15980.0
+    },
+    "summary": {
+     "bg_gst": 0.0,
+     "bills": 18054.0,
+     "bills_count": 34,
+     "bills_gst": 2754.0,
+     "govt_gross": 1000.0,
+     "govt_gst": 0.0,
+     "govt_other": 0.0,
+     "govt_retention": 0.0,
+     "govt_tds": 20.0,
+     "interest": 0.0,
+     "paid": 7513.0,
+     "paid_bank": 4975.0,
+     "paid_cash": 300.0,
+     "paid_wallet": 2238.0,
+     "received": 15980.0
+    }
+   },
+   "bank_book": {
+    "by_bank": [
+     {
+      "account_no": "5012606001",
+      "bank": "WK Bank",
+      "bank_id": "093ea29a-2af4-4c81-a631-f38c9c2f2ae9",
+      "closing": 511005.0,
+      "count": 35,
+      "credit": 15980.0,
+      "debit": 4975.0,
+      "opening": 500000.0,
+      "opening_introduced": 0.0,
+      "source_type": null,
+      "status": "active"
+     }
+    ],
+    "credit": 15980.0,
+    "debit": 4975.0,
+    "entries": 35
+   },
+   "ca_master_book": [
+    {
+     "key": "summary",
+     "tiles": [
+      [
+       "Bills with GST",
+       18054.0
+      ],
+      [
+       "GST input credit",
+       2754.0
+      ],
+      [
+       "Money paid (in Audit)",
+       7513.0
+      ],
+      [
+       "Govt receipts, gross",
+       1000.0
+      ],
+      [
+       "TDS with Govt",
+       20.0
+      ],
+      [
+       "GST with Govt",
+       0.0
+      ],
+      [
+       "Retention held by Govt",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_register",
+     "tiles": [
+      [
+       "Bills",
+       34
+      ],
+      [
+       "Taxable value",
+       15300.0
+      ],
+      [
+       "CGST",
+       297.0
+      ],
+      [
+       "SGST",
+       297.0
+      ],
+      [
+       "IGST",
+       0.0
+      ],
+      [
+       "GST not split",
+       2160.0
+      ],
+      [
+       "Total GST",
+       2754.0
+      ],
+      [
+       "Invoice value",
+       18054.0
+      ]
+     ]
+    },
+    {
+     "key": "gst_balance",
+     "tiles": [
+      [
+       "Input credit on bills",
+       2754.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "GST cut by Govt",
+       0.0
+      ],
+      [
+       "Total in the company's favour",
+       2754.0
+      ]
+     ]
+    },
+    {
+     "key": "tds_balance",
+     "tiles": [
+      [
+       "TDS cut by Govt",
+       20.0
+      ],
+      [
+       "TDS we cut on party bills",
+       0.0
+      ],
+      [
+       "TDS deposited",
+       0.0
+      ],
+      [
+       "TDS still to deposit",
+       0.0
+      ]
+     ]
+    },
+    {
+     "key": "party_payments",
+     "tiles": [
+      [
+       "Supplier / other",
+       4275.0
+      ],
+      [
+       "Subcontractor",
+       2000.0
+      ],
+      [
+       "Labour",
+       0.0
+      ],
+      [
+       "All party payments",
+       6275.0
+      ]
+     ]
+    },
+    {
+     "key": "expenses",
+     "tiles": [
+      [
+       "Expenses in Audit",
+       1238.0
+      ],
+      [
+       "From bank",
+       700.0
+      ],
+      [
+       "In cash",
+       300.0
+      ],
+      [
+       "From wallets",
+       238.0
+      ]
+     ]
+    },
+    {
+     "key": "salary",
+     "tiles": [
+      [
+       "Paid to staff",
+       0.0
+      ],
+      [
+       "Salary",
+       0.0
+      ],
+      [
+       "Staff advance",
+       0.0
+      ],
+      [
+       "Staff paid",
+       0
+      ]
+     ]
+    },
+    {
+     "key": "govt",
+     "tiles": [
+      [
+       "Gross",
+       1000.0
+      ],
+      [
+       "TDS cut",
+       20.0
+      ],
+      [
+       "GST cut",
+       0.0
+      ],
+      [
+       "Retention held",
+       0.0
+      ],
+      [
+       "Other deduction",
+       0.0
+      ],
+      [
+       "Net received",
+       980.0
+      ],
+      [
+       "Other money received in bank",
+       15000.0
+      ]
+     ]
+    },
+    {
+     "key": "bank",
+     "tiles": [
+      [
+       "Received in bank",
+       15980.0
+      ],
+      [
+       "Paid from bank",
+       4975.0
+      ],
+      [
+       "Net",
+       11005.0
+      ],
+      [
+       "Bank accounts used",
+       1
+      ]
+     ]
+    },
+    {
+     "key": "loans",
+     "tiles": [
+      [
+       "Loan principal repaid",
+       0.0
+      ],
+      [
+       "Interest paid",
+       0.0
+      ],
+      [
+       "BG charges",
+       0.0
+      ],
+      [
+       "GST on BG charges",
+       0.0
+      ],
+      [
+       "FD placed",
+       0.0
+      ],
+      [
+       "FD released",
+       0.0
+      ],
+      [
+       "Loans received",
+       15000.0
+      ]
+     ]
+    }
+   ],
+   "company_insights": {
+    "Active Bank Guarantees (0 BGs)": 0,
+    "Active Fixed Deposits (0 FDs)": 0,
+    "Active Loans (17 Loans)": 1650000.0,
+    "Advances Given (Not Yet Adjusted)": 90.0,
+    "Aggregate All Expense Report": 40034.2,
+    "Bills as % of Net Receipt": 3868.8,
+    "Concurrent Party (Except Suppliers) (19 parties)": 19,
+    "Concurrent Party Report (Site-wise)": 0,
+    "Concurrent Site Report (Site-wise)": 0,
+    "Concurrent Supplier Report (5 suppliers)": 5,
+    "Daily Kharch (Total)": 1023.0,
+    "Dues \u2014 Bank": 0.0,
+    "Dues \u2014 Government": 0.0,
+    "Dues \u2014 Labour_Contractor": 0,
+    "Dues \u2014 Lender": 0,
+    "Dues \u2014 Staff": 0,
+    "Dues \u2014 Subcontractor": 0,
+    "Dues \u2014 Supplier": 29713.0,
+    "GST Deduction": 0.0,
+    "Gross Govt Receipt": 1000.0,
+    "Gross Margin %": -3875.96,
+    "Gross Profit (Office Excluded)": -38759.64,
+    "Interest Expense (Accrued \u2014 Loan Module)": 7.64,
+    "Loan Aggregate Report (17 active loans)": 17,
+    "Material Recent Rates (1 items)": 1,
+    "Net Govt Receipt": 980.0,
+    "Net Margin %": -3903.42,
+    "Net Profit (All Income \u2212 All Cost)": -39034.2,
+    "Other Cost to Company": 1265.64,
+    "Other Deductions": 0.0,
+    "Retention / Refund Received (Income)": 0,
+    "Retention Held (not income yet)": 0.0,
+    "Salary Cost (Earned)": 0.0,
+    "Salary Paid \u2014 Cash (All Staff)": 0,
+    "Special Expense (Budget, alag se)": 118800.0,
+    "TDS Deduction": 20.0,
+    "Total Dues (All Party Types)": 29713.0,
+    "Total Expense (Bills + Payments + Other Cost)": 40034.2,
+    "Total Expense with Special Expense": 158834.2,
+    "Total Income from Other Source": 0,
+    "Total P2 Commission": 0,
+    "Total Payment \u2014 Labour_Contractor": 0.0,
+    "Total Payment \u2014 Staff": 620.0,
+    "Total Payment \u2014 Subcontractor": 2000.0,
+    "Total Payment \u2014 Supplier": 7275.0,
+    "Total Payments (All Party Types)": 9895.0,
+    "Total Supplier Bills (excl. Transfer)": 37914.0,
+    "Wallet / Roznamcha Expenses": 215.0
+   },
+   "current_status_individuals": {
+    "balance": -22577.64,
+    "balance_remarks": "DUE",
+    "before_balance": 0.0,
+    "bill_parts": {
+     "interest": 7.64,
+     "loan": 25000.0
+    },
+    "bill_total": 25007.64,
+    "pay_parts": {
+     "advance": 90.0,
+     "cash": 2340.0
+    },
+    "pay_total": 2430.0,
+    "remarks": "DUE",
+    "status": -22577.64
+   },
+   "current_status_suppliers": {
+    "balance": -27713.0,
+    "balance_remarks": "DUE",
+    "before_balance": 0.0,
+    "bill_parts": {
+     "bills": 36988.0
+    },
+    "bill_total": 36988.0,
+    "pay_parts": {
+     "cash": 9275.0
+    },
+    "pay_total": 9275.0,
+    "remarks": "DUE",
+    "status": -27713.0
+   },
+   "dues_book": {
+    "parties": [],
+    "summary": {
+     "advance": 2620.0,
+     "advance_count": 3,
+     "before": 0.0,
+     "billed": 61995.64,
+     "count": 16,
+     "dues": 52910.64,
+     "dues_count": 13,
+     "paid": 11705.0,
+     "settled_count": 0
+    }
+   },
+   "ledgers": {
+    "041622e3-281b-4a34-9a27-5acb915dd865": {
+     "lines": [
+      [
+       "2026-11-09",
+       "payment",
+       0,
+       1500.0,
+       -1500.0
+      ],
+      [
+       "2026-11-12",
+       "payment_reversal",
+       1500.0,
+       0,
+       0.0
+      ],
+      [
+       "2026-11-24",
+       "payment",
+       0,
+       113.0,
+       -113.0
+      ],
+      [
+       "2026-11-24",
+       "payment_reversal",
+       113.0,
+       0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1613.0,
+      "total_debit": 1613.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "05f7754c-6853-448a-afeb-ef474d197fb2": {
+     "lines": [
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown_reversal",
+       0,
+       1000.0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "4f6d9b04-639e-4da6-bd20-c2b43d4d4259",
+        "loan_no": "LOAN00008/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1000.0,
+      "total_debit": 1000.0
+     }
+    },
+    "099e24dc-9702-498c-a28b-2281e1a5c56b": {
+     "lines": [
+      [
+       "2026-11-05",
+       "payment",
+       0,
+       2000.0,
+       -2000.0
+      ],
+      [
+       "2026-11-24",
+       "payment",
+       0,
+       112.0,
+       -2112.0
+      ],
+      [
+       "2026-11-24",
+       "payment_reversal",
+       112.0,
+       0,
+       -2000.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 2000.0,
+      "cash_paid_net": 2000.0,
+      "closing_balance": -2000.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "ADVANCE",
+      "total_credit": 2112.0,
+      "total_debit": 112.0,
+      "unapplied_advance": 2000.0,
+      "withholding_due": 0.0
+     }
+    },
+    "26c0f33d-4df3-426a-910f-025237b2a67a": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       2.3,
+       0,
+       2.3
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       5000.0,
+       0,
+       5002.3
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       3000.0,
+       0,
+       8002.3
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       1000.0,
+       7002.3
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       10.0,
+       6992.3
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 6992.3,
+      "due_amount": 6992.3,
+      "interest_accrued": 2.3,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 2.3,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 2.3,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 6992.3,
+        "interest_accrued_unpaid": 2.3,
+        "ledger_balance": 6992.3,
+        "loan_id": "250335eb-6a23-4ced-800d-3adc56ab4dbb",
+        "loan_no": "LOAN00005/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 6990.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 6990.0,
+      "principal_received": 8000.0,
+      "principal_repaid_net": 1010.0,
+      "settlement_status": "DUE",
+      "total_credit": 1010.0,
+      "total_debit": 8002.3
+     }
+    },
+    "35af2345-c9cb-478a-b4fc-aaa4c40603fc": {
+     "lines": [
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown_reversal",
+       0,
+       1000.0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "b79d47fb-7f84-493c-9e9b-1ac6de2de03b",
+        "loan_no": "LOAN00006/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1000.0,
+      "total_debit": 1000.0
+     }
+    },
+    "47ace1be-b780-4dc1-ac7f-3550fdb4927e": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.79,
+       0,
+       0.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       2000.0,
+       0,
+       2000.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       2500.79
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       100.0,
+       2400.79
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 2400.79,
+      "due_amount": 2400.79,
+      "interest_accrued": 0.79,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.79,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.79,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 2400.79,
+        "interest_accrued_unpaid": 0.79,
+        "ledger_balance": 2400.79,
+        "loan_id": "0f3d77ae-bb36-4dac-8d39-e16079144e23",
+        "loan_no": "LOAN00017/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 2400.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 2400.0,
+      "principal_received": 2500.0,
+      "principal_repaid_net": 100.0,
+      "settlement_status": "DUE",
+      "total_credit": 100.0,
+      "total_debit": 2500.79
+     }
+    },
+    "53e4ca86-d673-45e2-b354-2ba03f902aa5": {
+     "lines": [
+      [
+       "2026-11-09",
+       "payment",
+       0,
+       500.0,
+       -500.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 500.0,
+      "advance_outstanding": 0.0,
+      "advance_paid": 0.0,
+      "advance_recovered_net": 0.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": -500.0,
+      "due_amount": 0,
+      "opening_balance": 0.0,
+      "other_balance": -500.0,
+      "salary_entitled": 0.0,
+      "salary_paid_net": 0.0,
+      "salary_payable": 0.0,
+      "salary_recovered_net": 0.0,
+      "settlement_status": "ADVANCE",
+      "total_credit": 500.0,
+      "total_debit": 0.0
+     }
+    },
+    "95db9026-23ef-468b-947a-bdc2e2978cc4": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.79,
+       0,
+       0.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       2000.0,
+       0,
+       2000.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       2500.79
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       100.0,
+       2400.79
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 2400.79,
+      "due_amount": 2400.79,
+      "interest_accrued": 0.79,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.79,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.79,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 2400.79,
+        "interest_accrued_unpaid": 0.79,
+        "ledger_balance": 2400.79,
+        "loan_id": "e44d3994-791c-472e-8115-4e819162285c",
+        "loan_no": "LOAN00004/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 2400.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 2400.0,
+      "principal_received": 2500.0,
+      "principal_repaid_net": 100.0,
+      "settlement_status": "DUE",
+      "total_credit": 100.0,
+      "total_debit": 2500.79
+     }
+    },
+    "a062275c-e8a6-42b8-a38b-e6a46b75b25a": {
+     "lines": [
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown_reversal",
+       0,
+       1000.0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "0f37a41d-0bd5-4ab2-9694-29d534081d67",
+        "loan_no": "LOAN00003/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1000.0,
+      "total_debit": 1000.0
+     }
+    },
+    "a647b882-c465-4d90-bbd5-68dcf4e82144": {
+     "lines": [],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 0.0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 0.0,
+      "total_debit": 0.0,
+      "unapplied_advance": 0.0,
+      "withholding_due": 0.0
+     }
+    },
+    "b421bdd9-fae6-4f79-b67e-61d45710b05f": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.79,
+       0,
+       0.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       2000.0,
+       0,
+       2000.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       2500.79
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       100.0,
+       2400.79
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 2400.79,
+      "due_amount": 2400.79,
+      "interest_accrued": 0.79,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.79,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.79,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 2400.79,
+        "interest_accrued_unpaid": 0.79,
+        "ledger_balance": 2400.79,
+        "loan_id": "f8a235ab-4190-474a-ad60-98e97b3f842d",
+        "loan_no": "LOAN00009/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 2400.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 2400.0,
+      "principal_received": 2500.0,
+      "principal_repaid_net": 100.0,
+      "settlement_status": "DUE",
+      "total_credit": 100.0,
+      "total_debit": 2500.79
+     }
+    },
+    "b61da501-d167-43b3-ad7c-64f6c3b39a39": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.79,
+       0,
+       0.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       2000.0,
+       0,
+       2000.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       2500.79
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       100.0,
+       2400.79
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 2400.79,
+      "due_amount": 2400.79,
+      "interest_accrued": 0.79,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.79,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.79,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 2400.79,
+        "interest_accrued_unpaid": 0.79,
+        "ledger_balance": 2400.79,
+        "loan_id": "fd14ac06-9ab9-44a0-a2ba-8bab2dfd48e8",
+        "loan_no": "LOAN00013/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 2400.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 2400.0,
+      "principal_received": 2500.0,
+      "principal_repaid_net": 100.0,
+      "settlement_status": "DUE",
+      "total_credit": 100.0,
+      "total_debit": 2500.79
+     }
+    },
+    "b7869e8e-a686-4289-8c90-690d55b45409": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.15,
+       0,
+       0.15
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       500.15
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       50.0,
+       450.15
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 450.15,
+      "due_amount": 450.15,
+      "interest_accrued": 0.15,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.15,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.15,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 450.15,
+        "interest_accrued_unpaid": 0.15,
+        "ledger_balance": 450.15,
+        "loan_id": "f3f12148-d350-4296-985d-c1cb4dd87a22",
+        "loan_no": "LOAN00015/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 450.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 450.0,
+      "principal_received": 500.0,
+      "principal_repaid_net": 50.0,
+      "settlement_status": "DUE",
+      "total_credit": 50.0,
+      "total_debit": 500.15
+     }
+    },
+    "be8279d9-9f47-43b4-ba31-99d9407bbde1": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.79,
+       0,
+       0.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       2000.0,
+       0,
+       2000.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       2500.79
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       100.0,
+       2400.79
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 2400.79,
+      "due_amount": 2400.79,
+      "interest_accrued": 0.79,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.79,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.79,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 2400.79,
+        "interest_accrued_unpaid": 0.79,
+        "ledger_balance": 2400.79,
+        "loan_id": "634e7e78-d55d-4ca9-b1fa-b87645f99e21",
+        "loan_no": "LOAN00002/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 2400.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 2400.0,
+      "principal_received": 2500.0,
+      "principal_repaid_net": 100.0,
+      "settlement_status": "DUE",
+      "total_credit": 100.0,
+      "total_debit": 2500.79
+     }
+    },
+    "c2371015-3a54-4b4d-bad5-6e783ea93654": {
+     "lines": [
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       1180.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       2360.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       3540.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       4720.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       5900.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       7080.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       8260.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       9440.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       10620.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       11800.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       12980.0
+      ],
+      [
+       "2026-11-15",
+       "bill",
+       1180.0,
+       0,
+       14160.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14149.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14138.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14148.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14158.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14147.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14136.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14146.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14156.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14145.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14134.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14144.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14154.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14143.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14132.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14142.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14152.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14141.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14130.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14140.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14150.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14139.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14128.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14138.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14148.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14137.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14126.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14136.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14146.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14135.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14124.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14113.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14102.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14112.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14122.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14111.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14100.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14110.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14120.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14109.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14098.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14108.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14118.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14107.0
+      ],
+      [
+       "2026-11-20",
+       "payment",
+       0,
+       11.0,
+       14096.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14106.0
+      ],
+      [
+       "2026-11-20",
+       "bill",
+       10.0,
+       0,
+       14116.0
+      ],
+      [
+       "2026-11-23",
+       "payment",
+       0,
+       11.0,
+       14105.0
+      ],
+      [
+       "2026-11-24",
+       "payment",
+       0,
+       111.0,
+       13994.0
+      ],
+      [
+       "2026-11-24",
+       "payment_reversal",
+       111.0,
+       0,
+       14105.0
+      ],
+      [
+       "2026-11-24",
+       "payment",
+       0,
+       111.0,
+       13994.0
+      ],
+      [
+       "2026-11-24",
+       "payment_reversal",
+       111.0,
+       0,
+       14105.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 275.0,
+      "closing_balance": 14105.0,
+      "due_amount": 14105.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 14380.0,
+      "settlement_status": "DUE",
+      "total_credit": 497.0,
+      "total_debit": 14602.0,
+      "unapplied_advance": 275.0,
+      "withholding_due": 0.0
+     }
+    },
+    "c28bc045-70df-469a-9369-b65267fd28d8": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.15,
+       0,
+       0.15
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       500.15
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       50.0,
+       450.15
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 450.15,
+      "due_amount": 450.15,
+      "interest_accrued": 0.15,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.15,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.15,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 450.15,
+        "interest_accrued_unpaid": 0.15,
+        "ledger_balance": 450.15,
+        "loan_id": "beedd3fa-abc9-4023-91c3-88ec75c3d07a",
+        "loan_no": "LOAN00011/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 450.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 450.0,
+      "principal_received": 500.0,
+      "principal_repaid_net": 50.0,
+      "settlement_status": "DUE",
+      "total_credit": 50.0,
+      "total_debit": 500.15
+     }
+    },
+    "c34ececd-fc2d-43c6-9668-386de53f08d3": {
+     "lines": [
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -10.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -20.0
+      ],
+      [
+       "2026-11-27",
+       "salary_payment",
+       0,
+       10.0,
+       -30.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -40.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -50.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -60.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -70.0
+      ],
+      [
+       "2026-11-27",
+       "salary_payment",
+       0,
+       10.0,
+       -80.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -90.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -100.0
+      ],
+      [
+       "2026-11-27",
+       "advance",
+       0,
+       10.0,
+       -110.0
+      ],
+      [
+       "2026-11-27",
+       "salary_payment",
+       0,
+       10.0,
+       -120.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 120.0,
+      "advance_outstanding": 90.0,
+      "advance_paid": 90.0,
+      "advance_recovered_net": 0.0,
+      "advance_refunded_net": 0.0,
+      "closing_balance": -120.0,
+      "due_amount": 0,
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "salary_entitled": 0.0,
+      "salary_paid_net": 30.0,
+      "salary_payable": -30.0,
+      "salary_recovered_net": 0.0,
+      "settlement_status": "ADVANCE",
+      "total_credit": 120.0,
+      "total_debit": 0.0
+     }
+    },
+    "c47c011e-da4b-4b8b-8252-6409adc277aa": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.15,
+       0,
+       0.15
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       500.15
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       50.0,
+       450.15
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 450.15,
+      "due_amount": 450.15,
+      "interest_accrued": 0.15,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.15,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.15,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 450.15,
+        "interest_accrued_unpaid": 0.15,
+        "ledger_balance": 450.15,
+        "loan_id": "858ae88e-2560-43df-834f-e1ebe120790f",
+        "loan_no": "LOAN00014/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 450.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 450.0,
+      "principal_received": 500.0,
+      "principal_repaid_net": 50.0,
+      "settlement_status": "DUE",
+      "total_credit": 50.0,
+      "total_debit": 500.15
+     }
+    },
+    "d6cc3494-3fb8-486a-8635-af95a438f9a5": {
+     "lines": [
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown_reversal",
+       0,
+       1000.0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "6d7ff636-2b34-4f65-8426-d26769fc18d6",
+        "loan_no": "LOAN00012/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1000.0,
+      "total_debit": 1000.0
+     }
+    },
+    "d8a7166c-719e-4f1d-9f15-78e5994ed578": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.15,
+       0,
+       0.15
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       500.15
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       50.0,
+       450.15
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 450.15,
+      "due_amount": 450.15,
+      "interest_accrued": 0.15,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.15,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.15,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 450.15,
+        "interest_accrued_unpaid": 0.15,
+        "ledger_balance": 450.15,
+        "loan_id": "299955f9-d51f-42d7-8a2a-39322ec627c2",
+        "loan_no": "LOAN00010/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 450.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 450.0,
+      "principal_received": 500.0,
+      "principal_repaid_net": 50.0,
+      "settlement_status": "DUE",
+      "total_credit": 50.0,
+      "total_debit": 500.15
+     }
+    },
+    "d8a86e80-0327-42d5-a205-8658bbff1087": {
+     "lines": [
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown_reversal",
+       0,
+       1000.0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "628dbfad-2ea9-458f-9836-770f2a5ba35f",
+        "loan_no": "LOAN00016/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1000.0,
+      "total_debit": 1000.0
+     }
+    },
+    "e0791bc9-6dc8-4278-a7e8-9c1b93ed1ccb": {
+     "lines": [
+      [
+       "2026-11-02",
+       "bill",
+       10000.0,
+       0,
+       10000.0
+      ],
+      [
+       "2026-11-05",
+       "payment",
+       0,
+       3000.0,
+       7000.0
+      ],
+      [
+       "2026-11-09",
+       "payment",
+       0,
+       4000.0,
+       3000.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       25.0,
+       2975.0
+      ],
+      [
+       "2026-11-21",
+       "payment_reversal",
+       25.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       11.0,
+       2989.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       11.0,
+       2978.0
+      ],
+      [
+       "2026-11-21",
+       "payment_reversal",
+       11.0,
+       0,
+       2989.0
+      ],
+      [
+       "2026-11-21",
+       "payment_reversal",
+       11.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       4.0,
+       2996.0
+      ],
+      [
+       "2026-11-21",
+       "payment_reversal",
+       4.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-21",
+       "payment",
+       0,
+       11.0,
+       2989.0
+      ],
+      [
+       "2026-11-21",
+       "payment_reversal",
+       11.0,
+       0,
+       3000.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       3011.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       3022.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       3572.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       3690.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       3926.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       3937.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       3948.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       4498.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       4616.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       4852.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       4863.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       4874.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       5424.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       5542.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       5778.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       5789.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       5800.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       6350.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       6468.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       6704.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       6715.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       6726.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       7276.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       7394.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       7630.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       7641.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       7652.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       8202.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       8320.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       8556.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       8567.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       8578.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       9128.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       9246.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       9482.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       9782.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       10082.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       10382.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       10393.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       10404.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       10954.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       11072.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       11308.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       11319.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       11330.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       11880.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       11998.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       12234.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       12534.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       12834.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       12845.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       12856.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       13406.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       13524.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       13760.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       14060.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       14071.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       11.0,
+       0,
+       14082.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       550.0,
+       0,
+       14632.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       118.0,
+       0,
+       14750.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       236.0,
+       0,
+       14986.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       15286.0
+      ],
+      [
+       "2026-11-21",
+       "bill",
+       300.0,
+       0,
+       15586.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       11.0,
+       15575.0
+      ],
+      [
+       "2026-11-22",
+       "payment_reversal",
+       11.0,
+       0,
+       15586.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       11.0,
+       15575.0
+      ],
+      [
+       "2026-11-22",
+       "payment_reversal",
+       11.0,
+       0,
+       15586.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       11.0,
+       15575.0
+      ],
+      [
+       "2026-11-22",
+       "payment_reversal",
+       11.0,
+       0,
+       15586.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       11.0,
+       15575.0
+      ],
+      [
+       "2026-11-22",
+       "payment_reversal",
+       11.0,
+       0,
+       15586.0
+      ],
+      [
+       "2026-11-22",
+       "payment",
+       0,
+       11.0,
+       15575.0
+      ],
+      [
+       "2026-11-22",
+       "payment_reversal",
+       11.0,
+       0,
+       15586.0
+      ],
+      [
+       "2026-11-23",
+       "bill",
+       11.0,
+       0,
+       15597.0
+      ],
+      [
+       "2026-11-23",
+       "bill",
+       11.0,
+       0,
+       15608.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "cash_paid_net": 7000.0,
+      "closing_balance": 15608.0,
+      "due_amount": 15608.0,
+      "held_retention": 0.0,
+      "opening_balance": 0.0,
+      "payable_now": 22608.0,
+      "settlement_status": "DUE",
+      "total_credit": 7117.0,
+      "total_debit": 22725.0,
+      "unapplied_advance": 7000.0,
+      "withholding_due": 0.0
+     }
+    },
+    "e10f22c0-1797-4132-8a7e-e8ea6702e00c": {
+     "lines": [
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       1000.0,
+       0,
+       1000.0
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown_reversal",
+       0,
+       1000.0,
+       0.0
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 0.0,
+      "due_amount": 0,
+      "interest_accrued": 0.0,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.0,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.0,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 0.0,
+        "interest_accrued_unpaid": 0.0,
+        "ledger_balance": 0.0,
+        "loan_id": "f903565e-e23b-4076-bfa8-c89f9294f69f",
+        "loan_no": "LOAN00001/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 0.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 0.0,
+      "principal_received": 0.0,
+      "principal_repaid_net": 0.0,
+      "settlement_status": "SETTLED",
+      "total_credit": 1000.0,
+      "total_debit": 1000.0
+     }
+    },
+    "fc265859-ecea-4f73-b545-d13cf920ae6e": {
+     "lines": [
+      [
+       "2026-11-27",
+       "interest_accrual",
+       0.79,
+       0,
+       0.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       2000.0,
+       0,
+       2000.79
+      ],
+      [
+       "2026-11-27",
+       "loan_drawdown",
+       500.0,
+       0,
+       2500.79
+      ],
+      [
+       "2026-11-27",
+       "loan_payment",
+       0,
+       100.0,
+       2400.79
+      ]
+     ],
+     "summary": {
+      "advance_amount": 0,
+      "closing_balance": 2400.79,
+      "due_amount": 2400.79,
+      "interest_accrued": 0.79,
+      "interest_accrued_to": "2026-11-27",
+      "interest_accrued_unpaid": 0.79,
+      "interest_paid_net": 0.0,
+      "interest_payable_net": 0.79,
+      "loan_positions": [
+       {
+        "difference": 0.0,
+        "engine_balance": 2400.79,
+        "interest_accrued_unpaid": 0.79,
+        "ledger_balance": 2400.79,
+        "loan_id": "1abb363a-b9ab-4cb3-8491-d2be120609b2",
+        "loan_no": "LOAN00007/2026-27",
+        "prepaid_interest": 0.0,
+        "principal_outstanding": 2400.0
+       }
+      ],
+      "opening_balance": 0.0,
+      "other_balance": 0.0,
+      "prepaid_interest": 0.0,
+      "principal_outstanding": 2400.0,
+      "principal_received": 2500.0,
+      "principal_repaid_net": 100.0,
+      "settlement_status": "DUE",
+      "total_credit": 100.0,
+      "total_debit": 2500.79
+     }
+    }
+   },
+   "outstanding_payables": {
+    "missing_history_count": 0,
+    "verified_gross_payables": 60185.64
+   },
+   "tally": {
+    "balanced": true,
+    "by_type": [
+     {
+      "amount": 9317.0,
+      "count": 52,
+      "type": "Payment"
+     },
+     {
+      "amount": 3894.0,
+      "count": 22,
+      "type": "Purchase"
+     },
+     {
+      "amount": 17784.0,
+      "count": 27,
+      "type": "Receipt"
+     }
+    ],
+    "counts": {
+     "ledgers": 22,
+     "skipped": 13,
+     "vouchers": 101
+    },
+    "credit": 31015.0,
+    "debit": 31015.0
+   },
+   "tax_report": {
+    "missing_history_count": 0,
+    "opening_tax_due": 0.0,
+    "period_tax_remitted": 0.0,
+    "period_withholding": 0.0,
+    "purchase_document_count": 100,
+    "purchase_taxable_amount": 33660.0,
+    "recorded_purchase_tax": 2754.0,
+    "tax_due": 0.0,
+    "verified_period_deduction_expense": 20.0,
+    "verified_recoverable_gst": 0.0,
+    "verified_recoverable_other": 0.0,
+    "verified_recoverable_tds": 0.0
+   }
+  }
+ },
+ "times_ms": {
+  "FU1750": {
+   "audit_ca": 18,
+   "bank_book": 19,
+   "ca_master_book": 22,
+   "company_insights": 43,
+   "current_status_individuals": 46,
+   "current_status_suppliers": 10,
+   "dues_book": 49,
+   "ledgers_all_parties": 125,
+   "outstanding_payables": 21,
+   "tally": 22,
+   "tax_report": 14
+  },
+  "JO2026": {
+   "audit_ca": 17,
+   "bank_book": 16,
+   "ca_master_book": 20,
+   "company_insights": 35,
+   "current_status_individuals": 30,
+   "current_status_suppliers": 10,
+   "dues_book": 33,
+   "ledgers_all_parties": 40,
+   "outstanding_payables": 19,
+   "tally": 19,
+   "tax_report": 10
+  },
+  "NI0901": {
+   "audit_ca": 21,
+   "bank_book": 21,
+   "ca_master_book": 22,
+   "company_insights": 43,
+   "current_status_individuals": 6,
+   "current_status_suppliers": 103,
+   "dues_book": 14,
+   "ledgers_all_parties": 295,
+   "outstanding_payables": 27,
+   "tally": 23,
+   "tax_report": 24
+  },
+  "ST7301": {
+   "audit_ca": 21,
+   "bank_book": 22,
+   "ca_master_book": 31,
+   "company_insights": 50,
+   "current_status_individuals": 15,
+   "current_status_suppliers": 21,
+   "dues_book": 34,
+   "ledgers_all_parties": 603,
+   "outstanding_payables": 31,
+   "tally": 28,
+   "tax_report": 29
+  },
+  "WA2606": {
+   "audit_ca": 23,
+   "bank_book": 18,
+   "ca_master_book": 27,
+   "company_insights": 76,
+   "current_status_individuals": 150,
+   "current_status_suppliers": 13,
+   "dues_book": 171,
+   "ledgers_all_parties": 232,
+   "outstanding_payables": 33,
+   "tally": 38,
+   "tax_report": 21
+  }
+ }
+}

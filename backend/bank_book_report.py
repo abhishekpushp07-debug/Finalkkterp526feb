@@ -7,6 +7,7 @@ from deps import db
 from bank_ledger import bank_book, _compute_bank_book, bank_specs
 from financial_report_common import report
 from supplier_settlement import money
+from payment_tds import PAYMENT, kind_of, marks, parts
 
 LABELS = {"payments": "Payment", "govt_receipts": "Govt receipt", "loan_disbursements_v2": "Loan drawdown", "loan_payments_v2": "Loan repayment",
           "fd_master": "FD funded", "fd_cash_movements": "FD release / closure", "bill_withholding_remittances": "TDS deposited", "bg_charges": "BG charge",
@@ -30,13 +31,26 @@ async def lines_for(spec, cid, banks, start, end):
         side = direction if value >= 0 else ("credit" if direction == "debit" else "debit")
         link = LINK.get(collection)
         kind = r.get("event_type") or ""
-        out.append({"collection": collection, "date": r[field], "bank_id": r["bank_account_id"], "source": LABELS[collection],
+        line = {"collection": collection, "date": r[field], "bank_id": r["bank_account_id"], "source": LABELS[collection],
             "source_type": link[0] if link else None, "source_id": next((r.get(k) for k in (link or ())[1:] if r.get(k)), None),
             "event_id": r.get("id"), "reference": next((str(r[k]) for k in REF if r.get(k)), ""), "detail": r.get("remarks") or r.get("reason") or r.get("description") or "",
             "party_id": r.get("party_id"), "loan_id": r.get("loan_id"), "fd_id": r.get("fd_id") or (r.get("id") if collection == "fd_master" else None),
             "credit": abs(value) if side == "credit" else 0.0, "debit": abs(value) if side == "debit" else 0.0,
             "entry": "refund" if kind == "interest_refund" else "reversal" if value < 0 else "credit" if side == "credit" else "debit",
-            "created_at": r.get("created_at") or ""})
+            "created_at": r.get("created_at") or ""}
+        out += tds_lines(line, r) if collection == "payments" and kind_of(r) != PAYMENT else [line]
+    return out
+
+
+def tds_lines(line, payment):
+    """Payment + TDS = two debit lines (party, then "TDS deposited"); Only TDS = one "TDS deposited" line. Same bank money in total."""
+    out, side = [], "credit" if line["credit"] else "debit"
+    for part, value in parts(payment):
+        if part == "payment" and not value:
+            continue
+        tds = part == "tds"
+        out.append({**line, "source": LABELS["bill_withholding_remittances"] if tds else line["source"], side: abs(value),
+                    "reference": (payment.get("tds_challan_no") or "") if tds else line["reference"], "line_part": part, **marks(payment)})
     return out
 
 

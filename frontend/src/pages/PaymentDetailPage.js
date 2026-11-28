@@ -20,6 +20,8 @@ import { CancelPaymentDialog } from '../components/wallet/CancelPaymentDialog';
 import { PaymentCancelState } from '../components/wallet/PaymentCancelState';
 import { Undo2 } from 'lucide-react';
 import { usePaymentTypes } from '../hooks/useMasterTypes';
+import { TdsPartsCard } from '../components/payments/TdsPartsCard';
+import { TdsChip, kindOf } from '../components/payments/TdsChip';
 
 const PaymentDetailPage = () => {
   const { id } = useParams();
@@ -89,6 +91,7 @@ const PaymentDetailPage = () => {
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeBadge.color}`}>
                 {typeBadge.label}
               </span>
+              {kindOf(payment) !== 'payment' && <TdsChip kind={kindOf(payment)} testId="payment-kind-chip" />}
               <span className={payment.checked_status === 'unchecked' ? 'unchecked-badge' : 'checked-badge'}>
                 {payment.checked_status}
               </span>
@@ -116,7 +119,7 @@ const PaymentDetailPage = () => {
       <div className="glass-card p-6 bg-gradient-to-r from-emerald-50 to-teal-50">
         <div className="flex items-center justify-between hero-row">
           <div>
-            <p className="text-sm text-slate-500 mb-1">Payment Amount</p>
+            <p className="text-sm text-slate-500 mb-1">{kindOf(payment) === 'payment_tds' ? 'Total credited to party' : kindOf(payment) === 'tds_only' ? 'TDS to Govt' : 'Payment Amount'}</p>
             <p className="text-4xl font-bold text-emerald-600 hero-amount" data-testid="payment-amount">
               {formatCurrency(payment.amount)}
             </p>
@@ -136,6 +139,8 @@ const PaymentDetailPage = () => {
           </div>
         </div>
       </div>
+
+      <TdsPartsCard payment={payment} />
 
       {/* Info Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -169,7 +174,7 @@ const PaymentDetailPage = () => {
             )}
           </div>
         )}
-        <PartyBankCard bank={payment.party_bank} title="Party ka account (paisa yahan gaya)" testId="payment-party-bank" />
+        {kindOf(payment) !== 'tds_only' && <PartyBankCard bank={payment.party_bank} title="Party ka account (paisa yahan gaya)" testId="payment-party-bank" />}
       </div>
 
       {/* Bill Reference */}
@@ -204,7 +209,7 @@ const PaymentDetailPage = () => {
       )}
 
       {/* Attachments */}
-      {isSettlementParty(payment.party_type) && <SupplierSettlementPanel key={payment.reversal_id || 'live'} partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
+      {isSettlementParty(payment.party_type) && kindOf(payment) !== 'tds_only' && <SupplierSettlementPanel key={payment.reversal_id || 'live'} partyId={payment.party_id} siteId={payment.site_id} payment={payment} onUpdated={loadPayment} />}
       <EntryDocuments module="payments" entityId={id} onChange={loadPayment} />
 
       {/* Meta Info */}

@@ -22,7 +22,7 @@ def record_order(row):
         recorded = stamp.isoformat()
     except (TypeError, ValueError):
         recorded = ""
-    return row["date"], 0 if row["type"].startswith("opening") else 1, recorded, 1 if row["type"] == "payment_reversal" else 0, row["row_id"]
+    return row["date"], 0 if row["type"].startswith("opening") else 1, recorded, 1 if row["type"] in ("payment_reversal", "payment_tds_reversal", "salary_tds_reversal") else 0, row["row_id"]
 
 
 def master_opening_rows(party, scope_ids):

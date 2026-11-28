@@ -60,6 +60,8 @@ async def reverse_payment(payment_id, request, user):
                 "created_by": user["id"], "updated_by": user["id"], "created_at": now, "updated_at": now}
     reversal["allocations"] = []
     reversal["bill_references"] = []
+    from payment_tds import contra_fields
+    reversal.update(contra_fields(original))   # Payment + TDS: both parts turn round
     for field in ("first_opened_at", "opened_by", "checked_by", "checked_at", "status", "reversal_id"):
         reversal.pop(field, None)
     from factory_cash import prepare_cash, commit_cash

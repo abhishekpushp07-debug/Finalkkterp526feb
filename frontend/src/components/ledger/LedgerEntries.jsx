@@ -5,6 +5,7 @@ import { LedgerSourceDetails, ledgerSourcePath } from './LedgerSourceDetails';
 import { formatDate } from '../../services/api';
 import { formatLedgerMoney as formatCurrency } from './ledgerFormat';
 import { AttachmentHeartBadge } from '../AttachmentHeartBadge';
+import { TdsChip } from '../payments/TdsChip';
 
 const OPENING_LABELS = { opening_salary_arrears: 'Opening salary arrears', opening_staff_advance: 'Opening staff advance',
   opening_loan_principal: 'Opening loan principal', opening_loan_interest_due: 'Opening interest payable', opening_loan_interest_credit: 'Opening prepaid interest' };
@@ -15,7 +16,8 @@ const TYPE_LABELS = { bill: 'Invoice', payment: 'Payment',
   advance_refund_reversal: 'Advance refund reversal', advance_recovery: 'Advance recovered · noncash',
   advance_recovery_reversal: 'Advance recovery reversal · noncash', salary_recovery: 'Salary recovery · noncash',
   salary_recovery_reversal: 'Salary recovery reversal · noncash', loan_drawdown: 'Loan received', loan_drawdown_reversal: 'Drawdown reversal',
-  interest_accrual: 'Interest accrued', loan_payment: 'Loan repayment', loan_payment_reversal: 'Repayment reversal', loan_interest_refund: 'Interest refund' };
+  interest_accrual: 'Interest accrued', loan_payment: 'Loan repayment', loan_payment_reversal: 'Repayment reversal', loan_interest_refund: 'Interest refund',
+  payment_tds: 'TDS deposited', payment_tds_reversal: 'TDS reversal', salary_tds: 'Salary TDS deposited', salary_tds_reversal: 'Salary TDS reversal' };
 const CASH_TYPES = ['payment', 'salary_payment', 'advance', 'advance_refund', 'loan_payment', 'loan_interest_refund'];
 export const typeLabel = type => OPENING_LABELS[type] || (type?.startsWith('opening') ? 'Opening position' : TYPE_LABELS[type] || type?.replace(/_/g, ' '));
 const balanceLabel = amount => `${formatCurrency(Math.abs(amount))}${amount > 0 ? ' Dr' : amount < 0 ? ' Cr' : ''}`;
@@ -50,7 +52,7 @@ export const LedgerEntries = ({ entries = [], print = false }) => {
       <tbody>{rows.map(entry => <React.Fragment key={entry.row_id}>
         <tr className="border-t align-top" data-testid={`${tid}-row-${entry.row_id}`}>
           <td className="p-3">{formatDate(entry.date)}</td><td className="p-3">{reference(entry, false)}</td>
-          <td className="p-3 break-words" data-testid={`${tid}-type-${entry.row_id}`}>{typeLabel(entry.type)}</td>
+          <td className="p-3 break-words" data-testid={`${tid}-type-${entry.row_id}`}>{typeLabel(entry.type)}{entry.payment_kind && <div className="mt-1"><TdsChip kind={entry.payment_kind} testId={`${tid}-tds-chip-${entry.row_id}`} /></div>}</td>
           <td className="p-3 break-words">{entry.site_name}</td><td className="p-3 [overflow-wrap:anywhere]">{entry.description}{entry.effect_amount != null ? ` · ${formatCurrency(entry.effect_amount)}` : ''}</td>
           <td className="p-3 text-right [overflow-wrap:anywhere]" data-testid={`${tid}-debit-${entry.row_id}`}>{entry.debit ? formatCurrency(entry.debit) : '—'}</td>
           <td className="p-3 text-right [overflow-wrap:anywhere]" data-testid={`${tid}-credit-${entry.row_id}`}>{entry.credit ? formatCurrency(entry.credit) : '—'}</td>
@@ -60,7 +62,7 @@ export const LedgerEntries = ({ entries = [], print = false }) => {
         {expanded === entry.row_id && <tr><td colSpan={8}><LedgerSourceDetails entry={entry} onClose={() => setExpanded(null)} /></td></tr>}
       </React.Fragment>)}</tbody>
     </table> : <div className="divide-y" data-testid="ledger-mobile-entries">{rows.map(entry => <section key={entry.row_id} className="p-4 text-sm" data-testid={`ledger-mobile-row-${entry.row_id}`}>
-      <div className="flex flex-wrap justify-between gap-2 mb-2"><span>{formatDate(entry.date)}</span><span data-testid={`ledger-mobile-type-${entry.row_id}`}>{typeLabel(entry.type)}</span></div>
+      <div className="flex flex-wrap justify-between gap-2 mb-2"><span>{formatDate(entry.date)}</span><span className="flex flex-wrap items-center gap-1.5" data-testid={`ledger-mobile-type-${entry.row_id}`}>{typeLabel(entry.type)}{entry.payment_kind && <TdsChip kind={entry.payment_kind} testId={`ledger-mobile-tds-chip-${entry.row_id}`} />}</span></div>
       {reference(entry, true)}<p className="text-xs text-slate-500 my-2 break-words">{entry.site_name} · {entry.description}{entry.effect_amount != null ? ` · ${formatCurrency(entry.effect_amount)}` : ''}</p>
       {entry.remarks && <p className="text-xs text-slate-500 my-2 break-words" data-testid={`ledger-mobile-remarks-${entry.row_id}`}>{entry.remarks}</p>}
       <dl className="grid grid-cols-3 gap-2 text-xs">{[['debit', entry.debit], ['credit', entry.credit], ['balance', entry.balance]].map(([key, value]) => <div key={key} className="min-w-0"><dt className="capitalize text-slate-500">{key}</dt><dd className="font-semibold [overflow-wrap:anywhere]" data-testid={`ledger-mobile-${key}-${entry.row_id}`}>{key === 'balance' ? balanceLabel(value) : formatCurrency(value)}</dd></div>)}</dl>

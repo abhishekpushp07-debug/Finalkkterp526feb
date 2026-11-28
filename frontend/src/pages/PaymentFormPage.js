@@ -23,6 +23,9 @@ import { isSettlementParty } from '../components/ledger/settlementParty';
 import { CashElsewhereNote } from '../components/payments/CashElsewhereNote';
 import { PartyBankSelect } from '../components/parties/PartyBankAccounts';
 import { todayIST } from '../utils/istDate';
+import { PaymentKindPicker } from '../components/payments/PaymentKindPicker';
+import { TdsAmountFields, kindTotal } from '../components/payments/TdsAmountFields';
+import { BillTdsNote } from '../components/payments/BillTdsNote';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -53,7 +56,8 @@ const PaymentFormPage = () => {
     payment_date: todayIST(), payment_type: '',
     site_id: '', party_id: '', party_type: 'supplier', bank_account_id: '',
     is_cash: false, amount: 0, reference_no: '', bill_references: [], remarks: '', party_bank_account_id: '',
-    source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: ''
+    source_loan_id: '', source_salary_slip_id: '', loan_allocation_principal: '', loan_allocation_interest: '',
+    payment_kind: isEdit ? 'payment' : '', party_part: '', tds_amount: '', tds_challan_no: ''
   });
   const [keptPartyBank, setKeptPartyBank] = useState(null);
   const [wasCash, setWasCash] = useState(false);   // only an old cash payment may stay cash
@@ -84,7 +88,8 @@ const PaymentFormPage = () => {
         party_name: p.party_name ?? '',
         bank_account_id: p.bank_account_id ?? '', is_cash: p.is_cash ?? false,
         amount: p.amount ?? 0, reference_no: p.reference_no ?? '',
-        bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? ''
+        bill_references: p.bill_references ?? [], remarks: p.remarks ?? '', party_bank_account_id: p.party_bank?.id ?? '',
+        payment_kind: p.payment_kind || 'payment', party_part: p.party_amount ?? '', tds_amount: p.tds_amount ?? '', tds_challan_no: p.tds_challan_no ?? ''
       });
       setKeptPartyBank(p.party_bank || null);
       setWasCash(!!p.is_cash);
@@ -154,18 +159,40 @@ const PaymentFormPage = () => {
     finally { setCrossLinkLoading(false); }
   };
 
+  const plainOnly = ['staff_advance', 'loan_repayment'].includes(formData.payment_type) || !!formData.source_loan_id || formData.is_cash;
+  const kindLocks = plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
+    : linkedBillId ? { tds_only: 'Bill se judi payment me Only TDS nahi' } : {};
+  const kind = formData.payment_kind;
+  const changeKind = (next) => setFormData(prev => {
+    if (next === prev.payment_kind) return prev;
+    if (next === 'payment') return { ...prev, payment_kind: next, amount: prev.payment_kind ? kindTotal(prev) : prev.amount, tds_amount: '', party_part: '' };
+    if (next === 'payment_tds') return { ...prev, payment_kind: next, party_part: prev.payment_kind === 'payment_tds' ? prev.party_part : (prev.amount || '') };
+    return { ...prev, payment_kind: next, bill_references: [], source_salary_slip_id: '', source_loan_id: '', party_bank_account_id: '' };
+  });
+  useEffect(() => { if (kindLocks[formData.payment_kind]) setFormData(prev => ({ ...prev, payment_kind: 'payment', amount: kindTotal(prev), tds_amount: '', party_part: '' })); },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plainOnly, linkedBillId, formData.payment_kind]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaveError('');
+    if (!kind) { toast.error('Payment kind chuniye: Payment, Payment + TDS ya Only TDS'); return; }
+    const total = kindTotal(formData);
+    const tds = Number(formData.tds_amount) || 0;
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
     if (!formData.is_cash && !formData.bank_account_id) { toast.error('Company ka bank account chuniye'); return; }
-    if (formData.amount <= 0) { toast.error('Enter valid amount'); return; }
+    if (kind === 'payment_tds' && !(Number(formData.party_part) > 0)) { toast.error('Paid to party must be greater than 0'); return; }
+    if (kind !== 'payment' && !(tds > 0)) { toast.error('TDS to Govt must be greater than 0'); return; }
+    if (kind !== 'payment' && !formData.tds_challan_no.trim()) { toast.error('TDS challan no. is required'); return; }
+    if (total <= 0) { toast.error('Enter valid amount'); return; }
     if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
     setLoading(true);
     try {
-      const submitData = { ...formData,
-        party_bank_account_id: formData.is_cash ? null : (formData.party_bank_account_id || null),
+      const { party_part, ...rest } = formData;
+      const submitData = { ...rest, amount: total,
+        tds_amount: kind === 'payment' ? null : tds, tds_challan_no: kind === 'payment' ? null : formData.tds_challan_no.trim(),
+        party_bank_account_id: formData.is_cash || kind === 'tds_only' ? null : (formData.party_bank_account_id || null),
         source_loan_id: formData.source_loan_id || null,
         source_salary_slip_id: formData.source_salary_slip_id || null,
         loan_allocation_principal: formData.source_loan_id ? Number(formData.loan_allocation_principal) : null,
@@ -177,7 +204,7 @@ const PaymentFormPage = () => {
         const res = await paymentAPI.createPayment(submitData);
         entityId = res.data?.payment?.id || res.data?.id;
         const linkMsg = formData.source_loan_id ? ' (Linked to Loan)' : formData.source_salary_slip_id ? ' (Linked to Salary Slip)' : '';
-        toast.success(`Payment created!${linkMsg}`);
+        toast.success(`${kind === 'payment' ? 'Payment' : kind === 'tds_only' ? 'Only TDS' : 'Payment + TDS'} created!${linkMsg}`);
       }
 
       if (queuedFiles.length > 0 && entityId) {
@@ -234,7 +261,10 @@ const PaymentFormPage = () => {
         <div><h1 className="text-2xl font-bold text-slate-800">{isEdit ? 'Edit Payment' : 'New Payment'}</h1><p className="text-slate-500">{isEdit ? 'Update payment voucher' : 'Create a payment voucher'}</p></div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+        <PaymentKindPicker value={kind} onChange={changeKind} locked={kindLocks} />
+        {!kind && <p className="text-sm text-slate-500 px-1" data-testid="payment-kind-hint">Kind chunte hi uska form khulega.</p>}
+        {kind && <>
         {isEdit && <div className="border-l-4 border-amber-400 bg-amber-50 p-4">
           <label htmlFor="payment-correction-reason" className="mb-2 block text-sm font-medium">Correction reason</label>
           <Input id="payment-correction-reason" data-testid="payment-correction-reason" required minLength={3} maxLength={500} value={formData.correction_reason || ''} onChange={e => setFormData({ ...formData, correction_reason: e.target.value })} />
@@ -305,16 +335,18 @@ const PaymentFormPage = () => {
           </div>
           {!formData.is_cash && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2"><Label>Company ka bank account (paisa kahan se gaya) *</Label>
+              <div className="space-y-2"><Label>{kind === 'tds_only' ? 'Company ka bank account (TDS kahan se gaya) *' : 'Company ka bank account (paisa kahan se gaya) *'}</Label>
                 <Select value={formData.bank_account_id} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}><SelectTrigger data-testid="payment-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
                   <SelectContent>{banks.map(b => <SelectItem data-testid={`payment-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}</SelectContent>
                 </Select></div>
-              <div className="space-y-2"><Label>Reference No</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder="CHQ/NEFT ref" className="input-glossy" data-testid="payment-reference" /></div>
-              <div className="md:col-span-2">
+              {kind !== 'tds_only' && <div className="space-y-2"><Label>Reference No</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder="CHQ/NEFT ref" className="input-glossy" data-testid="payment-reference" /></div>}
+              {kind === 'payment_tds' && <p className="md:col-span-2 -mt-3 text-xs text-slate-500" data-testid="payment-tds-same-bank">TDS bhi isi bank se, isi din Govt ko jaata hai. Reference party wale paise ka hai; TDS ka challan neeche.</p>}
+              {kind === 'tds_only' && <p className="space-y-2 self-end text-xs text-slate-500" data-testid="payment-tds-only-bank">Paisa Govt ko gaya, isliye party ka bank account nahi maanga jata.</p>}
+              {kind !== 'tds_only' && <div className="md:col-span-2">
                 <PartyBankSelect partyId={formData.party_id} partyName={formData.party_name} value={formData.party_bank_account_id} kept={keptPartyBank} autoMain={!isEdit}
                   label="Party ka bank account (paisa kis account me gaya)" testId="payment-party-bank"
                   onChange={(accountId) => setFormData(prev => ({ ...prev, party_bank_account_id: accountId }))} />
-              </div>
+              </div>}
             </div>
           )}
         </div>
@@ -323,7 +355,7 @@ const PaymentFormPage = () => {
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Amount</h2>
 
           {/* Cross-Module Linking: Loan */}
-          {linkedLoans.length > 0 && (
+          {kind === 'payment' && linkedLoans.length > 0 && (
             <div className="mb-6 p-4 rounded-xl border-2 border-blue-200 bg-blue-50/50" data-testid="loan-link-section">
               <div className="flex items-center gap-2 mb-3">
                 <Link2 className="w-5 h-5 text-blue-600" />
@@ -367,7 +399,7 @@ const PaymentFormPage = () => {
           )}
 
           {/* Cross-Module Linking: Salary Slip */}
-          {linkedSlips.length > 0 && (
+          {kind !== 'tds_only' && linkedSlips.length > 0 && (
             <div className="mb-6 p-4 rounded-xl border-2 border-amber-200 bg-amber-50/50" data-testid="salary-link-section">
               <div className="flex items-center gap-2 mb-3">
                 <Wallet className="w-5 h-5 text-amber-600" />
@@ -389,7 +421,8 @@ const PaymentFormPage = () => {
                             payment_type: 'staff_salary',
                             site_id: [...(slip.site_costs || [])].sort((a, b) => b.allocation_pct - a.allocation_pct)[0]?.site_id || prev.site_id,
                             bill_references: [],
-                            amount: slip.balance || prev.amount
+                            amount: slip.balance || prev.amount,
+                            ...(prev.payment_kind === 'payment_tds' ? { party_part: slip.balance || prev.party_part, tds_amount: '' } : {})
                           }));
                         }
                       }}>
@@ -420,13 +453,15 @@ const PaymentFormPage = () => {
 
           {formData.source_loan_id && <LoanPaymentSplit value={formData} onChange={setFormData} />}
           {saveError && <p role="alert" data-testid="payment-save-error" className="text-sm text-red-700 mb-4 break-words">{saveError}</p>}
-          <div className="max-w-sm">
+          {kind !== 'payment' && <TdsAmountFields form={formData} setForm={setFormData} />}
+          {kind !== 'payment' && <BillTdsNote partyId={formData.party_id} partyType={formData.party_type} />}
+          {kind === 'payment' && <div className="max-w-sm">
             <Label>Payment Amount *</Label>
             <div className="relative mt-2"><span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₹</span>
               <Input type="number" step="0.01" value={formData.amount} readOnly={!!formData.source_loan_id} onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })} className="input-glossy !pl-9 text-2xl h-14 font-bold" required data-testid="payment-amount" />
             </div>
-          </div>
-          {pendingBills.length > 0 && (
+          </div>}
+          {kind !== 'tds_only' && pendingBills.length > 0 && (
             <div className="mt-6 pt-4 border-t border-slate-200">
               <p className="text-sm font-medium text-slate-700 mb-3">Pending Bills for this Party</p>
               <div className="space-y-2 max-h-48 overflow-y-auto">
@@ -461,6 +496,7 @@ const PaymentFormPage = () => {
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Save className="w-5 h-5 mr-2" />{isEdit ? 'Update Payment' : 'Create Payment'}</>}
           </Button>
         </div>
+        </>}
       </form>
 
       {/* New Payment Type Dialog */}

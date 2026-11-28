@@ -158,6 +158,9 @@ class PaymentRequest(NonNegativeAmounts):
     source_salary_slip_id: Optional[str] = None   # Link payment to a salary slip
     loan_allocation_principal: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     loan_allocation_interest: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    payment_kind: Optional[str] = None            # payment | payment_tds | tds_only (payment_tds.py); not sent = Payment
+    tds_amount: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
+    tds_challan_no: Optional[str] = Field(default=None, max_length=60)
 
 class ExpenseRequest(NonNegativeAmounts):
     equipment_id: Optional[str] = None
@@ -760,12 +763,13 @@ async def chosen_party_bank(user, request):
     return party_banks.snapshot(party or {}, request.party_bank_account_id)
 
 
-async def keep_party_bank(user, result, party_bank):
-    """Salary, loan and advance payments are saved by their own workflow; the chosen account is added to that saved payment."""
+async def keep_party_bank(user, result, party_bank, tds=None):
+    """Salary, loan and advance payments are saved by their own workflow; the chosen account (and TDS part) is added to that saved payment."""
     payment = result.get("payment") or {}
-    if party_bank and payment.get("id"):
-        await db.payments.update_one({"id": payment["id"], "company_id": user["company_id"]}, {"$set": {"party_bank": party_bank}})
-        payment["party_bank"] = party_bank
+    fields = {**({"party_bank": party_bank} if party_bank else {}), **(tds or {})}
+    if fields and payment.get("id"):
+        await db.payments.update_one({"id": payment["id"], "company_id": user["company_id"]}, {"$set": fields})
+        payment.update(fields)
     return result
 
 
@@ -778,6 +782,8 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     assert_site_access(user, request.site_id)
     if request.is_cash:
         raise HTTPException(409, CASH_NOT_HERE)   # owner rule 2026-11-27: cash goes out only through a wallet or Daily Kharch
+    from payment_tds import tds_fields
+    tds = tds_fields(request)
     if request.payment_type == "staff_advance":
         from financial_access import check
         from staff_advance_models import AdvanceCreate
@@ -797,7 +803,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     if request.source_loan_id or request.source_salary_slip_id:
         from linked_payments import create_linked_payment
         party_bank = await chosen_party_bank(user, request)
-        return await keep_party_bank(user, await create_linked_payment(request, user), party_bank)
+        return await keep_party_bank(user, await create_linked_payment(request, user), party_bank, tds)
     if request.payment_type in ("loan_repayment", "staff_salary"):
         raise HTTPException(409, "Select the linked loan or salary slip before saving this payment")
     # FIX E012: Validate payment amount > 0
@@ -837,6 +843,7 @@ async def create_payment(request: PaymentRequest, user: dict = Depends(require_p
     payment["allocations"] = await resolve_allocations(user, payment, request.allocations, request.bill_references)
     payment["bill_references"] = [a["bill_id"] for a in payment["allocations"]]
     payment["party_bank"] = None if request.is_cash else party_banks.snapshot(party, request.party_bank_account_id)
+    payment.update(tds)
     if await settles_liability(user["company_id"], request.party_type):
         payment["cost_basis"] = "liability_settlement"
     from factory_cash import prepare_cash, commit_cash
@@ -873,6 +880,10 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
             party, request.party_bank_account_id, party_banks.same_party(before, request.party_id).get("party_bank"))
     if request.amount <= 0:
         raise HTTPException(400, "Payment amount must be positive")
+    from payment_tds import tds_fields, clear_fields
+    tds = tds_fields(request, before)
+    update_data.update(tds)
+    clear = clear_fields(before, tds)
     if not request.is_cash:
         if not request.bank_account_id or not await db.bank_accounts.find_one({"id": request.bank_account_id, "company_id": user["company_id"]}, {"_id": 1}):
             raise HTTPException(400, "A valid company bank account is required")
@@ -886,10 +897,10 @@ async def update_payment(payment_id: str, request: PaymentRequest, user: dict = 
         update_data["cost_basis"] = "liability_settlement"
     from factory_cash import resync_cash
     update_data.update(await resync_cash(user, before, {**before, **update_data}))
-    await db.payments.update_one({"id": payment_id}, {"$set": update_data})
+    await db.payments.update_one({"id": payment_id}, {"$set": update_data, **({"$unset": clear} if clear else {})})
     # Edit resets checking — operator must re-verify the corrected payment
     await db.payments.update_one({"id": payment_id}, {"$set": {"checked_status": "unchecked"}, "$unset": {"first_opened_at": "", "opened_by": "", "checked_by": "", "checked_at": ""}})
-    after = {**before, **update_data, "checked_status": "unchecked"}
+    after = {k: v for k, v in {**before, **update_data, "checked_status": "unchecked"}.items() if k not in clear}
     await on_source_change(user["company_id"], "payments", before, after)
     await create_audit_log(user["company_id"], "payment", payment_id, "update", user["id"], user["name"], before, after)
     return {"message": "Payment updated"}

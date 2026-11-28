@@ -11,6 +11,8 @@ import {
   Building2, MapPin, User, Package, ChevronDown, Loader2,
   ShieldCheck, Flag, Edit3, RotateCcw, FolderOpen
 } from 'lucide-react';
+import { TdsPartsCard } from '../components/payments/TdsPartsCard';
+import { TdsChip, hasTds, kindOf, rupees } from '../components/payments/TdsChip';
 import { Button } from '../components/ui/button';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -94,9 +96,10 @@ const BillDetail = ({ detail }) => (
 
 const PaymentDetail = ({ detail }) => (
   <div className="space-y-3">
+    <TdsPartsCard payment={detail} />
     <div style={{ display:'grid',gridTemplateColumns:'1fr 1fr',gap:12 }}>
       <div style={{ padding:'12px',background:'rgba(5,150,105,0.05)',borderRadius:10,border:'1px solid rgba(5,150,105,0.1)' }}>
-        <p style={{ fontSize:10,fontWeight:700,color:'#94a3b8',margin:'0 0 3px',textTransform:'uppercase' }}>Amount Paid</p>
+        <p style={{ fontSize:10,fontWeight:700,color:'#94a3b8',margin:'0 0 3px',textTransform:'uppercase' }}>{hasTds(detail) ? 'Total credited to party' : 'Amount Paid'}</p>
         <p style={{ fontSize:20,fontWeight:900,color:'#059669',margin:0 }}>{formatCurrency(detail.amount)}</p>
       </div>
       <div style={{ padding:'12px',background:'rgba(5,150,105,0.05)',borderRadius:10,border:'1px solid rgba(5,150,105,0.1)' }}>
@@ -656,6 +659,8 @@ const CheckingPage = () => {
                     <div style={{ display:'flex',alignItems:'center',gap:12,flexShrink:0 }}>
                       <div style={{ textAlign:'right' }}>
                         <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
+                        {entry._module === 'payments' && hasTds(entry) && <div className="flex flex-col items-end gap-0.5 mt-0.5"><TdsChip kind={kindOf(entry)} testId={`checking-tds-chip-${entry.id}`} />
+                          {kindOf(entry) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800">TDS {rupees(entry.tds_amount)}</span>}</div>}
                       </div>
                       {hasPermission('checking_verify') && isMyEntry(entry, user) && (
                         <span data-testid={`maker-note-${entry.id}`} title="Maker-checker: apni entry khud check nahi hoti"

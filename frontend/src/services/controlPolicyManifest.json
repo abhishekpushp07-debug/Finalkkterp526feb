@@ -17086,5 +17086,54 @@
     "owner": "PhotoSwitchCard",
     "line": 67,
     "code": "onClick={() => flip(true)}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:PaymentKindPicker:bce60ba0b5e3": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 265,
+    "code": "onChange={changeKind}"
+  },
+  "pages/PaymentFormPage.js:PaymentFormPage:button:a6e7ee64464a": {
+    "action": "local",
+    "file": "pages/PaymentFormPage.js",
+    "owner": "PaymentFormPage",
+    "line": 413,
+    "code": "onClick={() => {\n                        if (isSelected) {\n                          setFormData(prev => ({ ...prev, source_salary_slip_id: '', amount: 0 }));\n                        } else {\n                          setFormData(prev => ({\n                            ...prev, source_salary_slip_id: slip.id, source_loan_id: '',\n                            payment_type: 'staff_salary',\n                            site_id: [...(slip.site_costs || [])].sort((a, b) => b.allocation_pct - a.allocation_pct)[0]?.site_id || prev.site_id,\n                            bill_references: [],\n                            amount: slip.balance || prev.amount,\n                            ...(prev.payment_kind === 'payment_tds' ? { party_part: slip.balance || prev.party_part, tds_amount: '' } : {})\n                          }));\n                        }\n                      }}"
+  },
+  "components/payments/PaymentKindPicker.jsx:PaymentKindPicker:button:d5446984e6fb": {
+    "action": "local",
+    "file": "components/payments/PaymentKindPicker.jsx",
+    "owner": "PaymentKindPicker",
+    "line": 20,
+    "code": "onClick={() => onChange(key)}"
+  },
+  "components/payments/TdsAmountFields.jsx:Money:Input:95f222dd3e59": {
+    "action": "local",
+    "file": "components/payments/TdsAmountFields.jsx",
+    "owner": "Money",
+    "line": 14,
+    "code": "onChange={e => onChange(e.target.value)}"
+  },
+  "components/payments/TdsAmountFields.jsx:TdsAmountFields:Money:40f8f2d863a6": {
+    "action": "local",
+    "file": "components/payments/TdsAmountFields.jsx",
+    "owner": "TdsAmountFields",
+    "line": 28,
+    "code": "onChange={set('party_part')}"
+  },
+  "components/payments/TdsAmountFields.jsx:TdsAmountFields:Money:b99d54a69cb1": {
+    "action": "local",
+    "file": "components/payments/TdsAmountFields.jsx",
+    "owner": "TdsAmountFields",
+    "line": 29,
+    "code": "onChange={set('tds_amount')}"
+  },
+  "components/payments/TdsAmountFields.jsx:TdsAmountFields:Input:7a78261f4d7a": {
+    "action": "local",
+    "file": "components/payments/TdsAmountFields.jsx",
+    "owner": "TdsAmountFields",
+    "line": 38,
+    "code": "onChange={e => set('tds_challan_no')(e.target.value)}"
   }
 }

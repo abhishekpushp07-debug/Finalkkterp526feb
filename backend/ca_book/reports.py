@@ -132,7 +132,10 @@ class Desk:
         paid = await db.bill_withholding_remittances.find(
             {"company_id": self.cid, "is_deleted": {"$ne": True}, "remittance_date": {"$lte": self.end}, "bill_id": {"$in": list(held)}},
             {"_id": 0, "id": 1, "bill_id": 1, "bill_no": 1, "remittance_date": 1, "reference": 1, "amount": 1, "bank_account_id": 1}).to_list(20000) if held else []
-        names = await self.load_parties({x["party_id"] for x in held.values()})
+        pays = await db.payments.find({"company_id": self.cid, "is_deleted": {"$ne": True}, "payment_kind": {"$in": ["payment_tds", "tds_only"]},
+                                       "payment_date": {"$lte": self.end}, **self.book.scope},
+                                      {"_id": 0, "party_id": 1, "payment_no": 1, "payment_date": 1, "tds_amount": 1, "tds_challan_no": 1, "bank_account_id": 1}).to_list(20000)
+        names = await self.load_parties({x["party_id"] for x in held.values()} | {x["party_id"] for x in pays})
         accounts = (await self.book.bank())["accounts"]
         self.tds_held = [{"party_id": x["party_id"], "party": (names.get(x["party_id"]) or {}).get("name") or "", "pan": (names.get(x["party_id"]) or {}).get("pan") or "",
                           "date": x["bill_date"], "bill": tax.totals(x)[0], "tds": money(x["withholding_amount"])} for x in held.values()]
@@ -141,6 +144,15 @@ class Desk:
             bill, account = held[x["bill_id"]], accounts.get(x.get("bank_account_id")) or {}
             self.tds_paid.append({"party_id": bill["party_id"], "party": (names.get(bill["party_id"]) or {}).get("name") or "", "date": x["remittance_date"],
                                   "ref": x.get("reference") or "", "bill_no": x.get("bill_no") or bill.get("bill_no") or "", "amount": money(x.get("amount") or 0),
+                                  "bank": " ".join(t for t in (account.get("bank_name"), (account.get("account_no") or "")[-4:]) if t)})
+        # TDS cut on a payment (Payment + TDS / Only TDS) is deposited the same day: it is both "cut" and "deposited", never left to deposit
+        for x in pays:
+            party, account = names.get(x["party_id"]) or {}, accounts.get(x.get("bank_account_id")) or {}
+            tds = money(x.get("tds_amount") or 0)
+            self.tds_held.append({"party_id": x["party_id"], "party": party.get("name") or "", "pan": party.get("pan") or "", "date": x["payment_date"],
+                                  "bill": 0.0, "tds": tds, "payment": True})
+            self.tds_paid.append({"party_id": x["party_id"], "party": party.get("name") or "", "date": x["payment_date"], "ref": x.get("tds_challan_no") or "",
+                                  "bill_no": f"{x.get('payment_no') or ''} (payment)", "amount": tds,
                                   "bank": " ".join(t for t in (account.get("bank_name"), (account.get("account_no") or "")[-4:]) if t)})
 
     def invoice(self, r):
@@ -288,13 +300,14 @@ def tds_balance(d):
         if x["date"] < d.start:
             g["opening"] += x["tds"]
         else:
-            g["entries"], g["bill"], g["tds"] = g["entries"] + 1, g["bill"] + x["bill"], g["tds"] + x["tds"]
+            g["entries"], g["bill"], g["tds"] = g["entries"] + (0 if x.get("payment") else 1), g["bill"] + x["bill"], g["tds"] + x["tds"]
     for x in d.tds_paid:
         g = parties[x["party_id"]]
         g["opening" if x["date"] < d.start else "paid"] += -x["amount"] if x["date"] < d.start else x["amount"]
     held = sorted(({**g, **{k: money(g[k]) for k in ("opening", "bill", "tds", "paid")}, "due": money(g["opening"] + g["tds"] - g["paid"])} for g in parties.values()),
                   key=lambda g: -g["due"])
     deposits = [x for x in d.tds_paid if x["date"] >= d.start]
+    on_pay = [x for x in d.tds_held if x.get("payment") and x["date"] >= d.start]
     keys = ["opening", "bill", "tds", "paid", "due"]
     return b.section("tds_balance", "TDS with Govt", "TDS the Govt cut from our receipts, and TDS we cut on party bills", [
         b.tiles([b.tile("TDS cut by Govt", total(govt, "tds"), sub="to claim in the return"), b.tile("TDS we cut on party bills", total(held, "tds"), sub="in this period"),
@@ -317,6 +330,8 @@ def tds_balance(d):
             + (f"; TDS deposited on {'it' if d.tds_left['bills'] == 1 else 'them'} in this period {b.fmt(d.tds_left['paid'], 'money', 'exact')} "
                f"({b.many(d.tds_left['deposits'], 'deposit')}, listed in 'FD placed and TDS deposited')" if d.tds_left["deposits"] else "")
             + ". To count a bill here, turn its Audit switch ON."),
+        on_pay and b.note(f"Included above: TDS cut on payments (Payment + TDS / Only TDS), {b.many(len(on_pay), 'entry', 'entries')} "
+                          f"{b.fmt(money(sum(x['tds'] for x in on_pay)), 'money', 'exact')}. It is cut and deposited the same day, so nothing of it stays to deposit."),
         not (govt or held) and b.note("No TDS in this period."),
     ])
 

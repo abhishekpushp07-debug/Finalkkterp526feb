@@ -7,7 +7,7 @@ const human = (key, label) => ({ key, label, get: r => (r[key] ? String(r[key]).
 const balance = { key: 'balance', label: 'Balance', money: true };
 
 // ── Bank book (L07 R02) and reconciliation (F10) ──
-const bankEntries = [text('date', 'Date'), text('bank', 'Bank'), text('source', 'Entry'), text('reference', 'Ref / doc no.'), text('party', 'Party'),
+const bankEntries = [text('date', 'Date'), text('bank', 'Bank'), text('source', 'Entry', { tdsChip: true }), text('reference', 'Ref / doc no.'), text('party', 'Party'),
   text('detail', 'Details', { wrap: true }), money('credit', 'Money in'), money('debit', 'Money out'), balance, chip('entry', 'Type')];
 const bankRows = [text('bank', 'Bank'), text('account_no', 'A/c no.'), money('opening', 'Opening'), money('opening_introduced', 'Opening added'),
   money('credit', 'Money in'), money('debit', 'Money out'), money('closing', 'Closing'), count('count', 'Entries')];
