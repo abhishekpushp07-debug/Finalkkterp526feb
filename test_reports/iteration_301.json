@@ -1,0 +1,50 @@
+{
+  "summary": "Payment me TDS (pockets 15-19), tested end to end on the preview URL in ST7301. I signed in as Step1 Owner and Step Checker using tokens from POST /api/auth/login put into localStorage. FRONTEND: every flow asked for works. (1) New Payment kind picker: 3 cards; the form stays hidden until a kind is chosen; 'Payment' shows the old form (payment-amount + submit). (2) Payment + TDS: Paid to party 99,000 + TDS 1,000 gives tds-total ₹1,00,000 and 'TDS = 1.0% of total'; the same-bank line, Reference No and party-bank picker are shown. Saved PAY00150/2026-27 (200). (3) Only TDS: no party bank and no reference; tds-only-line shown; challan required. Saved PAY00151 (750). (4) Invalid saves: missing challan, TDS 0 and paid-to-party 0 each gave a clear toast and nothing was POSTed. (5) List: one line per entry, kind chip, total amount, payment-tds-line 'TDS ₹1,000'. Detail: payment-tds-parts and challan. (6) Party ledger: PAY00150 has 2 lines (99,000 'Party cash payment' and 1,000 'TDS deposited with Govt · challan TESTCH310A') with chips; Only TDS has 1 line. (7) Bank Book (UI, after choosing the bank and Apply): two debit lines (PAY no. as ref; challan as ref with 'TDS deposited'), chips visible; Only TDS is one line. (8) Checking (Step Checker): PAY00150 shows once, with checking-tds-chip and 'TDS ₹1,000'. (9) Edit: PAY00151 changed Only TDS -> Payment + TDS (250 + 750). The correction reason is required, the save works and the list updates. Cancel through cancel-payment-btn: REV00152 reverses both parts in the ledger (Payment reversal 250 + 'TDS cancelled' 750) and in the Bank Book (two Reversal lines). (10) Bill Pay (BILL00156, party TEST P10 TDS Supplier, ₹135 bill-TDS still to deposit): Only TDS is locked with a reason; the amber bill-tds-note shows on Payment + TDS; the save was not blocked (PAY00153, 90 + 10), then cancelled through the app's reverse (REV00154). (11) Audit (CA): other_out row '<id>:tds' has kind 'TDS deposited', challan as ref, the party and a link to /payments/<id>. The supplier section shows only 99,000. bank_check matches=True (also after the cancels). (12) CA Master Book 'TDS with Govt': 'PAYxxxx (payment)' rows with the challan and the 'Included above: TDS cut on payments...' note. 'TDS still to deposit' stays 151, the bill-TDS amount. Tally: Balanced (debit = credit). (13) At 390px the picker cards stack (320 px wide each) and the Payment + TDS form has scrollWidth 390, no sideways scroll. BACKEND: the 5 listed in-process suites, run one at a time: 23+6+4+5+3 = 41 passed. The brief expected 38, but every test passed. A new read-only public-URL regression file passes 6/6. Only minor UX and label issues were found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/ledgers/{party_id} (trade_ledger)", "issue": "The party part of a Payment + TDS (a bank payment) is described as 'Party cash payment'. This is the old label for all payments, but next to 'TDS deposited with Govt' it reads as if the party got cash."},
+      {"endpoint": "GET /api/reports/bank-book (reversal of TDS part)", "issue": "The reversal's TDS line keeps the source 'TDS deposited' (money in 750, type Reversal), while the ledger calls the same line 'TDS cancelled · challan ...'. The wording does not match between the two books."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "PaymentFormPage changeKind", "issue": "Switching Payment + TDS -> Only TDS -> Payment + TDS empties 'Paid to party' (party_part comes from prev.amount, which is empty in the TDS kinds). The user has to type it again.", "selector": "[data-testid='tds-party-part']", "priority": "LOW"},
+      {"component": "PaymentFormPage changeKind (edit)", "issue": "Editing an Only TDS entry (750) to Payment + TDS fills Paid to party with the old total 750, so the total silently jumps to ₹1,500 until the user fixes it.", "selector": "[data-testid='tds-total']", "priority": "LOW"},
+      {"component": "PaymentFormPage bill-linked Payment + TDS", "issue": "Paid to party is prefilled with the bill's payable_now (970). Adding any TDS then makes the total credited larger than what is payable (970 + TDS). I did not check whether the backend rejects or accepts this over-allocation.", "selector": "[data-testid='tds-party-part']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Cancel payment dialog", "issues": ["For a TDS payment the text only says 'A dated contra entry of -₹1,000.00 is added'. It does not say that both parts (party + TDS to Govt) are reversed."]},
+      {"screen": "Ledgers opened by ?party=<id> without &name=", "issues": ["The party selector shows the raw UUID instead of the party name. This is an older issue, not part of this feature."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_payment_tds_public_iter310.py",
+    "/app/backend/tests/test_payment_tds_save_iter306.py",
+    "/app/backend/tests/test_payment_tds_show_iter307.py",
+    "/app/backend/tests/test_payment_tds_ca_iter308.py",
+    "/app/backend/tests/test_payment_tds_milaan_iter309.py",
+    "/app/backend/tests/test_tds_audit_switch_iter301.py",
+    "/app/test_reports/pytest/"
+  ],
+  "action_items": [
+    "LOW: in changeKind, keep the last party_part when coming back to Payment + TDS. When moving from Only TDS to Payment + TDS, leave Paid to party empty instead of copying the old TDS total.",
+    "MEDIUM: on a bill-linked Payment + TDS, either fill Paid to party as payable_now minus TDS or show a hint that the total credited goes above the payable. Also check how the backend treats an allocation above payable_now.",
+    "LOW: change the Cancel dialog text for TDS kinds to say both parts are reversed (party ₹X + TDS ₹Y).",
+    "LOW (optional): use the same name for the reversed TDS line in the Bank Book as in the ledger ('TDS cancelled'). Consider a bank wording instead of 'Party cash payment' for the party part of a Payment + TDS."
+  ],
+  "critical_code_review_comments": [
+    "payment_tds.tds_fields: validation order and messages are sound. An edit that does not send payment_kind keeps the saved kind (_wanted), which is good.",
+    "PaymentFormPage.js changeKind line 169: party_part = prev.amount when the previous kind was not payment_tds. This is wrong when the previous kind was tds_only, because amount is the stale TDS total. It causes the two LOW bugs above.",
+    "PaymentFormPage.js is 529 lines. It is fine for now, but it grows with each pocket.",
+    "BillTdsNote reads summary.withholding_due for the whole party, not only the linked bill. That suits an info note, but the text says 'Is party ke bill par', which is acceptable."
+  ],
+  "updated_files": ["/app/backend/tests/test_payment_tds_public_iter310.py (new, read-only regression over the public URL)"],
+  "success_rate": {"backend": "100% (41/41 in-process + 6/6 public read-only)", "frontend": "100% of the requested flows; 3 LOW/MEDIUM UX issues"},
+  "test_credentials": "ST7301 Step1 Owner 9111107301 and Step Checker 9111107303 with TEST_LOGIN_PIN from /app/memory/test_credentials.md. Both work.",
+  "seed_data_creation": "All in ST7301, nothing deleted: PAY00150/2026-27 (Payment + TDS 99,000 + 1,000, challan TESTCH310A, TEST P15 TDS Supplier), kept as an example. PAY00151 (made as Only TDS 750 with TESTCH310B, edited to Payment + TDS 250 + 750, then cancelled as REV00152). PAY00153 (bill-linked Payment + TDS 90 + 10 on BILL00156 of TEST P10 TDS Supplier, challan TESTCH310C, cancelled as REV00154). All remarks have 'TEST T1 iter310'. PAY00150, 151 and 153 still wait in Checking as unchecked.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "UI login: POST /api/auth/login {company_code, phone, pin}, then localStorage.setItem('token'). Bank Book UI needs source-report-selection (pick 'S4T19358 Bank' by text), source-report-from and source-report-apply. Audit sections expand through audit-section-toggle-<key>, with search audit-search-<key>; the TDS rows are audit-row-<paymentId>:tds. CA book nav is ca-book-nav-tds_balance. The Audit and CA APIs take date_from/date_to, the Bank Book API takes from_date/to_date. Party select on the payment form: payment-party, then payment-party-search, then payment-party-option-<id>. Bill with bill-TDS due: 247ccdb9-02f5-435b-941b-d5e32ae53b11. Do not run WA2606-writing suites."
+}

@@ -17,10 +17,13 @@ const Money = ({ label, value, onChange, testId }) => (
 );
 
 // Amount part of the two TDS kinds: Payment + TDS = party share + TDS (total credited to the party); Only TDS = the TDS.
-export const TdsAmountFields = ({ form, setForm }) => {
-  const set = field => value => setForm(prev => ({ ...prev, [field]: value }));
+// billDue: what the linked bill(s) still need; the total settles the bill, so typing TDS keeps Paid to party = due - TDS.
+export const TdsAmountFields = ({ form, setForm, billDue = 0 }) => {
+  const set = field => value => setForm(prev => ({ ...prev, [field]: value,
+    ...(field === 'tds_amount' && billDue > 0 && prev.payment_kind === 'payment_tds' ? { party_part: String(Math.max(round2(billDue - (Number(value) || 0)), 0) || '') } : {}) }));
   const total = kindTotal(form);
   const withParty = form.payment_kind === 'payment_tds';
+  const over = billDue > 0 && total > billDue;
   const share = total > 0 ? round2((Number(form.tds_amount) || 0) * 100 / total).toFixed(1) : null;
   return (
     <div data-testid="tds-amount-fields">
@@ -48,6 +51,8 @@ export const TdsAmountFields = ({ form, setForm }) => {
           <p className="sm:col-span-2 self-end text-xs text-slate-500" data-testid="tds-percent-line">{share !== null ? `TDS = ${share}% of total` : 'TDS = — of total'} · TDS usi din, isi bank se Govt ko jaata hai.</p>
         </div>
       )}
+      {withParty && billDue > 0 && <p className={`mt-3 text-xs ${over ? 'font-semibold text-amber-700' : 'text-slate-500'}`} data-testid="tds-bill-due-line">
+        Bill ka baaki {rupees(billDue)}. Bill Kul rakam (party + TDS) se chukta hota hai{over ? ': Kul baaki se zyada hai, aise save nahi hoga.' : '.'}</p>}
       {!withParty && <p className="mt-3 text-xs text-slate-500" data-testid="tds-only-line">Yeh rakam bank se Govt ko gayi; party ke khate me payment ki tarah judti hai.</p>}
     </div>
   );

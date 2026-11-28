@@ -88,7 +88,7 @@ def test_bank_book_shows_what_left_the_bank(st):
     assert lines(st["plain"]["id"]) == [("Payment", 300, 0, no("plain"))]
     assert lines(st["with"]["id"]) == [("Payment", 99000, 0, no("with")), ("TDS deposited", 1000, 0, f"P17-CH {TAG}")]
     assert lines(st["only"]["id"]) == [("TDS deposited", 1000, 0, f"P17-CH {TAG}")]
-    assert lines(st["rev"]["id"]) == [("Payment", 0, 99000, no("rev")), ("TDS deposited", 0, 1000, f"P17-CH {TAG}")]
+    assert lines(st["rev"]["id"]) == [("Payment", 0, 99000, no("rev")), ("TDS cancelled", 0, 1000, f"P17-CH {TAG}")]   # same word as the ledger's "TDS cancelled" line
     for bank in book["by_bank"]:   # the lines still add up to the bank's own totals
         mine = [e for e in book["entries"] if e["bank_id"] == bank["bank_id"]]
         assert money(sum(e["debit"] for e in mine)) == bank["debit"] and money(sum(e["credit"] for e in mine)) == bank["credit"]

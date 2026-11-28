@@ -49,7 +49,7 @@ def tds_lines(line, payment):
         if part == "payment" and not value:
             continue
         tds = part == "tds"
-        out.append({**line, "source": LABELS["bill_withholding_remittances"] if tds else line["source"], side: abs(value),
+        out.append({**line, "source": ("TDS cancelled" if value < 0 else LABELS["bill_withholding_remittances"]) if tds else line["source"], side: abs(value),
                     "reference": (payment.get("tds_challan_no") or "") if tds else line["reference"], "line_part": part, **marks(payment)})
     return out
 

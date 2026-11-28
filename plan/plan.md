@@ -161,3 +161,13 @@ Form ka upar ka hissa teeno kind me aaj jaisa hai: Payment Type, tareekh, site, 
 14. Amber line sirf jaankari hai; save nahi rokti.
 15. Screens ke label English me; madad ki lines Hinglish me.
 16. Kaam Preview me hota hai; Live par owner ke deploy karne par jaata hai.
+
+## Pocket notes (2026-11-28, Preview only)
+
+- **Pocket 15 — pass.** Saving: 23/23 tests. Galat entry saaf sandesh ke saath rukti hai, kuch save nahi hota. "Payment" wali entry me koi naya field nahi judta.
+- **Pocket 16 — pass.** Teen card, do naye form, amber line. Tester ne har flow chalaya (iteration_301), phone par bhi.
+- **Pocket 17 — pass.** List, payment page, ledger (do line, ek entry number), Bank Book (do debit line), Checking chip. 6/6 tests.
+- **Pocket 18 — pass.** Audit (CA) me TDS "TDS deposited" challan ke saath; "TDS with Govt" me kata = jama; Tally balanced. 4/4 tests; purana bill-TDS journey 51/51.
+- **Pocket 19 — pass.** Bechin: "Payment hua" 2,01,000 — Dues Book, card, ledger, Current Status sab ek. Paanch test companies ke purane number pehle = baad (0 farq), speed wahi.
+- Live par abhi kuch nahi gaya; owner ke deploy karne par jaayega.
+

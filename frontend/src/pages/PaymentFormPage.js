@@ -163,10 +163,11 @@ const PaymentFormPage = () => {
   const kindLocks = plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
     : linkedBillId ? { tds_only: 'Bill se judi payment me Only TDS nahi' } : {};
   const kind = formData.payment_kind;
+  const billDue = isEdit ? 0 : pendingBills.filter(b => (formData.bill_references || []).includes(b.id)).reduce((sum, b) => sum + (Number(b.total_amount) || 0), 0);
   const changeKind = (next) => setFormData(prev => {
     if (next === prev.payment_kind) return prev;
     if (next === 'payment') return { ...prev, payment_kind: next, amount: prev.payment_kind ? kindTotal(prev) : prev.amount, tds_amount: '', party_part: '' };
-    if (next === 'payment_tds') return { ...prev, payment_kind: next, party_part: prev.payment_kind === 'payment_tds' ? prev.party_part : (prev.amount || '') };
+    if (next === 'payment_tds') return { ...prev, payment_kind: next, party_part: prev.payment_kind === 'tds_only' ? (Number(prev.party_part) > 0 ? prev.party_part : '') : (prev.amount || '') };
     return { ...prev, payment_kind: next, bill_references: [], source_salary_slip_id: '', source_loan_id: '', party_bank_account_id: '' };
   });
   useEffect(() => { if (kindLocks[formData.payment_kind]) setFormData(prev => ({ ...prev, payment_kind: 'payment', amount: kindTotal(prev), tds_amount: '', party_part: '' })); },
@@ -453,7 +454,7 @@ const PaymentFormPage = () => {
 
           {formData.source_loan_id && <LoanPaymentSplit value={formData} onChange={setFormData} />}
           {saveError && <p role="alert" data-testid="payment-save-error" className="text-sm text-red-700 mb-4 break-words">{saveError}</p>}
-          {kind !== 'payment' && <TdsAmountFields form={formData} setForm={setFormData} />}
+          {kind !== 'payment' && <TdsAmountFields form={formData} setForm={setFormData} billDue={billDue} />}
           {kind !== 'payment' && <BillTdsNote partyId={formData.party_id} partyType={formData.party_type} />}
           {kind === 'payment' && <div className="max-w-sm">
             <Label>Payment Amount *</Label>
