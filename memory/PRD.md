@@ -302,6 +302,14 @@ Changes vs the discussion note above (owner's later answers):
 - NEXT: owner preview check + redeploy decision; audit P0 remaining: A06, A12, A13, A50, A51, A21, A31, A42; WhatsApp/SMS for site phone (needs provider).
 
 
+## 2026-11-28 — 14-pocket plan (/app/plan/plan.md) COMPLETE IN PREVIEW (iterations 289–300), NOT LIVE
+- All 14 pockets passed one by one; per-pocket result, files, tests and the choices taken: `/app/memory/POCKET_PROGRESS.md`.
+- 1 Budget as-of + Month files · 2 Hand spend on automatic heads (Special Exp. only) · 3 FD/BG "Abhi ka haal" · 4 Current Status FD/BG block (information only) · 5–6 Dues & Advance Book + files (new rights, no role inherits them) · 7 Aggregate All Expense check · 8 Govt Receipt end to end · 9 P2 fully in Checking + collection cancel · 10 TDS deposited · 11 Inactive-site proof · 12 Real-delete foundation · 13 Inactive-site photos: 7 days, Restore, delete, certificate · 14 120-day archive + storage strip.
+- Standing gates kept: photo-delete switch OFF in every company (owner turns it on per company, company name typed); no data wipe / clean-up deletion; Preview only.
+- Written results: DUES_BOOK_MILAAN.md, AGGREGATE_MILAAN.md, GOVT_RECEIPT_JAANCH.md, TDS_JAMA_JAANCH.md, INACTIVE_SITE_SABOOT.md, PHOTO_DELETE_BUNIYAAD.md, PHOTO_7DIN_DELETE.md, PHOTO_120DIN_ARCHIVE.md.
+- NEXT: owner's deploy + the Live checks and owner decisions listed in ROADMAP.md "Added 2026-11-28".
+
+
 ## 2026-11-27 — Old list + Audit Book pocket (iterations 277–280, PREVIEW ONLY)
 - Done + tested: Approve From Report (Report se Checking, same rules as Checking page, reason required for reject/flag); Morning Control Email (7:00 AM IST, max 3 confirmed owner emails, counts only; real scheduled send NOT yet seen); IST default dates; busy-retry on Company Insights.
 - Audit fixes (tested): A06 company-scoped name lookups; A12 after-save summary repair (projections.py); A13 fresh inactive-site check on every write; A21 stock count asks before approving if stock moved after count (StockMovedDialog); A50 restore reads every list back and compares records + money (PARTIAL: no staging restore / interruption proof yet); A51 CI fails closed when 0 tests parsed.

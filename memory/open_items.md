@@ -12,3 +12,9 @@
 - When: Phase 2/3 speed work, `tests/speed/seq_write.py` (measures the database round trips of one save).
 - What: 2 challans with company challan no "SPD-<time>" (CH00009, CH00010 of 2026-27) + their stock rows. Made through the normal API.
 - Not deleted: hard delete needs the owner's yes.
+
+## Photo-archive test leftovers in PREVIEW (pocket 14, 2026-11-28)
+- ST7301: 1 TEST original "TEST p14 brk kK2 brk65b412.png" still in the archive bucket although its row says "deleted for ever" (the independent tester's first break suite bent the row by hand); a few made-up file rows "TEST p14 brk orphan / emg / drv …" with no stored file, marked deleted.
+- NI0901: 5 old removed files "TEST_iter240…jpg" whose bytes are not in storage.
+- Effect: none on any entry or real photo. Read by `backend/tests/tools/p14_storage_check.py` (reads only).
+- Not deleted: no clean-up deletion without the owner's yes.

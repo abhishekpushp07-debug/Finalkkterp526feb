@@ -1,0 +1,29 @@
+{
+  "summary": "Pocket 14 (120-day photo archive + storage patti) acceptance. BE1 recorded suite (12/12), BE2 own break attempts (12/12, 12 tests covering a-l), BE3 regression (81/81) all passed. FE1-FE6 verified on preview: 4 tiles with exactly 3 Archive chips on challan 39554aeb..., lightbox shows real archived image (naturalWidth=900) and the PDF opens in an iframe, Storage strip shelf-state=on, shelf-sum data-equal=yes, shelf-last-run data-ok=yes, by-site row 'TEST P14 Screen Site' shows Archive '· 3'; phone views have no sideways scroll; Checker sees archived files via API and /original returns 200; /api/storage/usage 403 for checker, 401 without token. Previously flagged tile-preview concern was a scroll-into-view timing issue - thumbnails do load (3 png tiles naturalWidth=480, pdf has placeholder). Final state verified: photo_delete_switch has 0 ON docs, 0 counting/deleting plans, 0 inactive ST7301 sites, every active supabase_archive row starts with 'TEST', 3 archived files of the screen challan still open. 0 defects.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_photo_archive_iter305.py",
+    "/app/backend/tests/test_photo_archive_break_iter300.py",
+    "/app/test_reports/pocket14/iter300_be1.log",
+    "/app/test_reports/pocket14/iter300_be2.log",
+    "/app/test_reports/pocket14/iter300_be3.log"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "photo_archive.py is tight at 267 lines, single responsibility, async throughout, no entry writes (static test enforces it). Good.",
+    "move_one has a clean copy->SHELF.info->pointer->drop_working ordering; clear_copy guard (WORK.info before SHELF.erase) correctly protects against erasing archive when working copy is already gone - verified by break test (d).",
+    "Unique index archive_file_once on (company_id, file_id) ensures no duplicate register rows under concurrent move_one (verified by break test e).",
+    "Row-level claim via archive_try + NOT_YET filter (driver=supabase) correctly refuses wrong-driver and already-archived rows (verified by break test a)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_photo_archive_break_iter300.py (new)"
+  ],
+  "success_rate": {"backend": "100% (12+12+81 = 105/105)", "frontend": "100% (FE1-FE6 all green)"},
+  "test_credentials": "Read from /app/memory/test_credentials.md; never printed.",
+  "seed_data_creation": "BE2 break suite created a few TEST challans on 'TEST P14 Archive Site' in ST7301 with files prefixed 'TEST p14 brk ...'; teardown tombstones (purged_at) every file it uploaded and deletes its own register rows. Site left active, photo-delete switch left OFF.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Pocket 14 passed cleanly. Future retests: do not run tests/test_photo_archive_iter305.py and BE3 suites concurrently (both use ST7301). The screen-check challan id 39554aeb-b38d-43d3-882c-2ff90a3ed70b on 'TEST P14 Screen Site' has 4 live files (3 archived + 1 fresh); if missing, run `python tests/tools/p14_rehearsal.py` from /app/backend.",
+  "rca_of_the_issue": "No defect found. The only early false alarm (tile previews looking like unresolved spinners in the main agent's smoke) was due to grid being below the fold at initial load; once the grid scrolls into view the <img> tags populate within ~1-2s (naturalWidth=480 for each of the 3 png tiles; pdf tile shows filename placeholder as designed)."
+}

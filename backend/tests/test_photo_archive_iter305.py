@@ -317,7 +317,7 @@ def test_05_storage_stops_answering_the_night_stops_and_nothing_is_lost(app, mon
     assert done["test_passed"] is True and done["moved"]["files"] == 0
     assert done["kept_count"] == 5 and done["not_tried"] == len(expect) - 5 and len(done["kept"]) == 5
     assert all(k["reason"] == "Supabase storage is temporarily unavailable" and k["name"].startswith("TEST p14") for k in done["kept"])
-    assert run(pa.mail_lines(held["cid"])) == [(f"{len(expect)} photo archive me nahi ja saki: jahan thi wahin hai", True)]
+    assert run(pa.mail_lines(held["cid"])) == [(f"{len(expect)} photo archive me nahi ja saki (wajah Photo Storage screen par)", True)]
     assert all(run(raw_db.uploaded_files.find_one({"id": i}))["driver"] == "supabase" for i in expect)
     assert all(same_bytes(app, k) for k in ("f1", "f2", "g0", "edge_day"))
     assert usage(app)["shelves"]["last_run"]["kept_count"] == 5
@@ -358,6 +358,43 @@ def test_06_the_nights_own_test_fails_and_no_photo_is_touched(app, monkeypatch):
     monkeypatch.undo()
     done = night()
     assert done["test_passed"] is True and done["moved"]["files"] == 1 and row_of("h")["driver"] == "supabase_archive" and same_bytes(app, "h")
+
+
+def test_06b_a_photo_that_cannot_go_is_set_aside_once_and_never_holds_up_the_others(app, monkeypatch):
+    """A file the working storage does not hold, or whose size differs from the file register, is a fault of that one file."""
+    for n in range(6):
+        upload(app, f"m{n}", held["old"], f"TEST p14 m{n} {TAG}.png")
+    upload(app, "s", held["old"], f"TEST p14 s {TAG}.png")
+    upload(app, "ok", held["old"], f"TEST p14 ok {TAG}.png")                             # an ordinary old photo, uploaded after them
+    run(raw_db.uploaded_files.update_one({"id": held["s"]}, {"$inc": {"size": 7}}))
+    assert app("DELETE", f"/api/documents/entries/challans/{held['old']}/files/{held['m5']}").status_code == 200   # taken off by a user
+    run(raw_db.uploaded_files.update_one({"id": held["m4"]}, {"$set": {"archive_try": (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()}}))
+    aside, lost, real_info = [f"m{n}" for n in range(6)] + ["s"], {row_of(f"m{n}")["storage_path"] for n in range(6)}, pa.WORK.info
+
+    async def not_there(path):                                                           # the storage says "not there" for these six only
+        return None if path in lost else await real_info(path)
+    monkeypatch.setattr(pa.WORK, "info", not_there)
+    before, was, expect = entries(), usage(app)["shelves"]["parked"], ready()
+    assert {held[k] for k in aside + ["ok"]} <= expect
+    done = night()
+    monkeypatch.undo()
+    # six in a row could not go (the night stops after five storage failures): these are not storage failures, the rest moved
+    assert done["moved"]["files"] == len(expect) - 7 and done["not_tried"] == 0 and row_of("ok")["driver"] == "supabase_archive" and same_bytes(app, "ok")
+    told = sorted((k["name"], k["reason"]) for k in done["kept"] if TAG in k["name"])
+    assert told == sorted([(f"TEST p14 m{n} {TAG}.png", pa.MISSING) for n in range(5)] + [(f"TEST p14 s {TAG}.png", pa.MISFIT)])   # the removed one: nothing to tell
+    assert run(pa.mail_lines(held["cid"])) == [(f"{done['kept_count']} photo archive me nahi ja saki (wajah Photo Storage screen par)", True)]
+    for key in aside:
+        row = row_of(key)
+        assert row["driver"] == "supabase" and row["archive_parked"]["reason"] == (pa.MISFIT if key == "s" else pa.MISSING) and not shelf_of(key), key
+        assert ("archive_try" in row) == (key == "m4") and not in_archive(row["storage_path"]) and in_work(row["storage_path"]), key
+    assert same_bytes(app, "s") and same_bytes(app, "m0") and entries() == before        # nothing was touched; the photos open as before
+    shelves = usage(app)["shelves"]
+    assert shelves["parked"] == was + 6 and {(f["name"], f["reason"]) for f in shelves["parked_files"]} >= set(told[-1:])
+    # set aside once: the next night does not try them and has nothing to tell
+    assert not {held[k] for k in aside} & ready()
+    done = night()
+    assert done["moved"]["files"] == 0 and done["kept_count"] == 0 and run(pa.mail_lines(held["cid"])) == []
+    run(raw_db.uploaded_files.update_one({"id": held["s"]}, {"$inc": {"size": -7}}))       # the TEST file's own size back
 
 
 def test_07_an_old_backup_still_finds_the_photo_in_the_archive(app):

@@ -22,6 +22,9 @@ SHARED = {"bills": "bill_date", "challans": "challan_date"}   # a challan made i
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 WORK, SHELF = DRIVERS["supabase"], DRIVERS["supabase_archive"]
 NOT_YET = {"driver": "supabase", "storage_path": {"$exists": True, "$ne": None}, "purged_at": {"$exists": False}}
+# What is wrong with one file, not with the storage: such a file is set aside once and never holds up the others.
+MISSING, MISFIT = "The working storage does not hold this file", "The stored file does not match its size in the file register"
+CHANGED = "The file's record changed meanwhile"
 register, runs = raw_db.photo_archive_register, raw_db.photo_archive_runs
 
 
@@ -76,7 +79,8 @@ async def ready_rows(company_id, at):
     upload_before, day_before = cutoffs(at)
     busy = set(await raw_db.site_photo_plans.distinct("site_id", {"company_id": company_id, "mode": {"$in": ["counting", "deleting"]}}))
     cursor = raw_db.uploaded_files.find({"company_id": company_id, **NOT_YET, "id": {"$type": "string"}, "module": {"$in": list(MODULES)},
-                                         "entity_id": {"$type": "string"}, "uploaded_at": {"$lt": upload_before}}).sort("uploaded_at", 1)
+                                         "entity_id": {"$type": "string"}, "uploaded_at": {"$lt": upload_before},
+                                         "archive_parked": {"$exists": False}}).sort("uploaded_at", 1)
     ready, chunk = [], []
     async for row in cursor:
         chunk.append(row)
@@ -129,25 +133,29 @@ async def move_one(row):
         {**mine, "$or": [{"archive_try": {"$exists": False}}, {"archive_try": {"$lt": (stamp - timedelta(hours=1)).isoformat()}}]},
         {"$set": {"archive_try": stamp.isoformat()}})
     if not claimed.modified_count:
-        return "The file's record changed meanwhile"
+        return CHANGED
     here = None
     try:
         here = await WORK.info(path)
         if not here or not here["etag"]:
-            problem = "The working storage does not hold this file"
+            problem = MISSING
         elif row.get("size") and here["size"] != int(row["size"]):
-            problem = "The stored file does not match its size in the file register"
+            problem = MISFIT
         else:
             await WORK.copy_to(path, SHELF)
             problem = None if await SHELF.info(path) == here else "The copy in the archive does not match"
     except HTTPException as error:
         problem = str(error.detail)
+    if problem in (MISSING, MISFIT):   # nothing was copied; the file is left alone from now on (an older unfinished try keeps its mark)
+        await raw_db.uploaded_files.update_one({"_id": row["_id"], "driver": "supabase"}, {
+            "$set": {"archive_parked": {"at": stamp.isoformat(), "reason": problem}}, **({} if row.get("archive_try") else {"$unset": {"archive_try": ""}})})
+        return problem
     if not problem:
         moved = await raw_db.uploaded_files.update_one(mine, {
             "$set": {"driver": "supabase_archive", "thumb_driver": "supabase", "archived_at": stamp.isoformat(),
                      "archived_from": {"driver": "supabase", "path": path, "erased": False}},
             "$unset": {"archive_try": ""}})
-        problem = None if moved.modified_count else "The file's record changed meanwhile"
+        problem = None if moved.modified_count else CHANGED
     if problem:
         await clear_copy(row)
         return problem
@@ -196,8 +204,9 @@ async def run_company(company_id, at, test):
             except Exception as error:   # one bad file must not stop the rest
                 problem = type(error).__name__
             if problem:
-                failing += 1
-                run["kept"].append({"name": row.get("original_name") or row.get("filename"), "bytes": int(row.get("size") or 0), "reason": problem})
+                failing += problem not in (MISSING, MISFIT, CHANGED)
+                if not (problem == MISSING and row.get("is_deleted")):   # a photo someone removed and that is not in storage: nothing to tell
+                    run["kept"].append({"name": row.get("original_name") or row.get("filename"), "bytes": int(row.get("size") or 0), "reason": problem})
             else:
                 failing = 0
                 run["moved"]["files"] += 1
@@ -250,8 +259,12 @@ async def restamp(company_id):
 
 
 async def shelves(company_id):
-    """For the Photo Storage screen: is the archive on, and what did the last night do."""
+    """For the Photo Storage screen: is the archive on, what did the last night do, and which photos were set aside."""
+    aside = {"company_id": company_id, "driver": "supabase", "archive_parked": {"$exists": True}, "purged_at": {"$exists": False}, "is_deleted": {"$ne": True}}
+    names = raw_db.uploaded_files.find(aside, {"_id": 0, "original_name": 1, "filename": 1, "archive_parked": 1}).sort("archive_parked.at", -1).limit(10)
     return {"on": bool(supabase_config()) and await healthy("supabase"), "days": DAYS,
+            "parked": await raw_db.uploaded_files.count_documents(aside),
+            "parked_files": [{"name": r.get("original_name") or r.get("filename"), "reason": r["archive_parked"]["reason"]} async for r in names],
             "last_run": await runs.find_one({"_id": company_id}, {"_id": 0, "company_id": 0})}
 
 
@@ -263,4 +276,4 @@ async def mail_lines(company_id):
     if not run["test_passed"]:
         return [("Photo archive ruk gaya: raat ki jaanch pass nahi hui, koi photo nahi hili", True)]
     stuck = run.get("kept_count", 0) + run.get("not_tried", 0)
-    return [(f"{stuck} photo archive me nahi ja saki: jahan thi wahin hai", True)] if stuck else []
+    return [(f"{stuck} photo archive me nahi ja saki (wajah Photo Storage screen par)", True)] if stuck else []

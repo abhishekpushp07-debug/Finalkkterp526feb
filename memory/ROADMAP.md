@@ -24,7 +24,7 @@ Live diagnosis done (2026-11-19): unit `KG` and category `IRON` WERE saved on li
 - P0: Site-inactive pre-image proof falsely passes (compares two 423 Locked replies). Do not rely on it until fixed.
 - P1: Legacy `PATCH /api/sites/{id}/status` must return 410 for any payload.
 - P1: Regression test of "Inactive sites" segments in remaining site-wise reports.
-- P1: 7-day photo deletion for inactive sites with Restore; 120-day photo archive shelf.
+- P1: 7-day photo deletion for inactive sites with Restore; 120-day photo archive shelf. — DONE in Preview 2026-11-28 (pockets 11–14 of /app/plan/plan.md; see POCKET_PROGRESS.md). Live: owner's deploy; the photo-delete switch stays OFF until the owner turns it on per company.
 - P2: Morning Control Email 7 AM IST; Approve/Check from report with 30-second timer; Inactive Parties threshold 1800 days.
 
 ## LATER: saved on owner's instruction ("memory me save kr lo", 2026-11-19). Not planned or designed yet
@@ -87,3 +87,11 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 ## 2026-11-25 (e) — after the Owner's second deploy
 - P0 (owner): run the Live checks listed in PRD checkpoint (c) "DEPLOY STATE" and report anything odd (say Preview or Live).
 - P0 (agent, when the owner agrees): second screen-test pass of the CA Master Book buttons that were only tested through the server.
+
+## Added 2026-11-28 — after the 14-pocket plan (all 14 DONE in Preview)
+- P0 (owner action): deploy to Live. After it: (1) Photo Storage screen shows "Working aur Archive shelf"; (2) next morning look at the mail and that screen for a red line; (3) the photo-delete switch is OFF everywhere until the owner turns it on for one company (company name typed).
+- P0 (owner decisions written in POCKET_PROGRESS.md "Open findings" / "Not changed, owner to decide"): Budget "Salaries" row misses old Salary Entry screen; four FD buttons vs "Total Principal"; Total Party Dues card ignores TDS; rejected P2 cancel entry stays stuck under "Correct and send again"; TDS deposit can be dated ahead and has no cancel; CA Master Book has no Bank Book check line for P2 bank / UPI money.
+- P1 (needs Live or the platform, not provable in Preview): `photo-night` really firing at 2:30 AM IST; morning mail really arriving; backup restore + restamp on real data.
+- P1 (old, still open): legacy tests/test_entry_documents.py failures; broad access regression (1 failed, 7 errors) and section-count regression (1 failed) from before this plan; Cash Day Book All Time; salary-slip wallet picker.
+- P2 (Phase 2 of the photo plan, not built): direct 2-minute private photo link; cheaper storage class for the archive; a "try again" button for a set-aside photo.
+- Preview leftovers of tests (not deleted, owner's yes needed): memory/open_items.md.

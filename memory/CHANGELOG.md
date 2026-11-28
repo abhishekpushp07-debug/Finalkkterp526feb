@@ -909,3 +909,13 @@
 - Universal ReportFilterPanel (site + date presets, All Time = up to today) + separate one-day PDF/Excel download + on-screen range export.
 - Access: new permission reports.cash_day_book.view (Role Access section "Expenses & Daily Kharch", NOT auto-given to old roles); non-boss sees only wallets ticked with balance, cheques/P2 only with those view rights. Site filter picks rows; wallet table stays whole-wallet (labelled).
 - Tests: test_cash_day_book_iter285.py (6) + test_cash_day_book_public_iter286.py (9) pass; iteration_286 UI pass after All Time fix.
+
+
+## 2026-11-28 — 14-pocket plan, pockets 11–14: inactive-site proof, real delete, 7-day photo delete, 120-day archive (iterations 297–300, PREVIEW ONLY)
+- Pocket 11 (iteration_297): Make inactive proves Before = After on every report number of the site; drift re-activates the site. memory/INACTIVE_SITE_SABOOT.md.
+- Pocket 12 (iteration_298): Supabase real delete with read-back, old built-in files moved to Supabase (8 files / 8,814,478 bytes), "Storage ki buniyaad" block. memory/PHOTO_DELETE_BUNIYAAD.md.
+- Pocket 13 (iteration_299): owner-only per-company switch (OFF everywhere), 7 days with Restore / Stop, nightly delete with certificate Excel / PDF; entries untouched. memory/PHOTO_7DIN_DELETE.md.
+- Pocket 14 (iteration_300): photo older than 120 days by entry date AND upload moves to the second private bucket `sitepe-archive` (copy -> size + fingerprint asked from storage -> pointer -> working copy deleted last); preview stays; "Archive" chip; "Working aur Archive shelf" block on Photo Storage; runs in the existing 2:30 AM job; inactive-site delete also deletes from the archive. memory/PHOTO_120DIN_ARCHIVE.md.
+- After iteration_300 (own tests only): a photo whose bytes are not in storage / whose size differs from the register is set aside once and no longer stops the night for the others; amber block with names; read-only reader tests/tools/p14_storage_check.py; the tester's break suite no longer deletes its TEST files itself.
+- Tests 2026-11-28: test_photo_archive_iter305.py 13/13, test_photo_archive_break_iter300.py 12/12, regression (p11 + p12 + p13 + morning mail) 88/88.
+- Not proven in Preview: platform scheduler really firing, mail really arriving, restore on Live data. Not deployed.

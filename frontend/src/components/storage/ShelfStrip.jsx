@@ -16,7 +16,7 @@ const LastRun = ({ run }) => {
           : run.moved.files ? `${pair(run.moved)} archive me gayi.` : 'Koi photo 120 din se purani nahi thi.'}
           {run.more ? ' Baaki agli raat.' : ''}</span>
       </p>
-      {stuck > 0 && <p className="mt-1 text-sm font-semibold text-red-800" data-testid="shelf-last-run-stuck">{stuck} photo archive me nahi ja saki: jahan thi wahin hai, khulti hai. Agli raat dobara koshish hogi.</p>}
+      {stuck > 0 && <p className="mt-1 text-sm font-semibold text-red-800" data-testid="shelf-last-run-stuck">{stuck} photo archive me nahi ja saki. Koi photo hili nahi; wajah neeche likhi hai.</p>}
       {!!run.kept?.length && <ul className="mt-1 space-y-0.5 text-xs text-slate-700" data-testid="shelf-last-run-kept">
         {run.kept.slice(0, 10).map((item, i) => <li key={`${item.name}-${i}`} className="[overflow-wrap:anywhere]"><span className="font-semibold">{item.name}</span> ({sizeText(item.bytes)}): {item.reason}</li>)}
       </ul>}
@@ -60,6 +60,12 @@ export const ShelfStrip = ({ shelves, stored }) => {
           Working {sizeText(working.bytes)} + Archive {sizeText(archive.bytes)} = Storage me kul {sizeText(stored)}
         </p>
         <LastRun run={shelves.last_run} />
+        {shelves.parked > 0 && <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900" data-testid="shelf-parked">
+          <p className="font-semibold" data-testid="shelf-parked-text">{shelves.parked} purani photo archive me nahi ja sakti: storage me uski file nahi mili, ya file ka size register se alag hai. Archive ne unhe chhua nahi aur dobara nahi chhuega.</p>
+          <ul className="mt-1 space-y-0.5" data-testid="shelf-parked-files">
+            {(shelves.parked_files || []).map((file, i) => <li key={`${file.name}-${i}`} className="[overflow-wrap:anywhere]"><span className="font-semibold">{file.name}</span>: {file.reason}</li>)}
+          </ul>
+        </div>}
         {rows.length > 0 && <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full min-w-[420px] text-sm" data-testid="shelf-by-site">
             <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">

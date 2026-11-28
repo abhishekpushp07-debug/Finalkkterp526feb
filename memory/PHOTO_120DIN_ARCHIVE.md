@@ -39,6 +39,21 @@ An archive copy is taken back only while the working storage still holds the pho
 - Supabase not connected or not answering: the archive is off, nothing moves.
 - No owner switch: moving a photo to the archive deletes nothing the app cannot open again. (The 7-day delete keeps its own switch, OFF.)
 
+## A photo that cannot go (set aside once) — added after the tester's run, 2026-11-28
+
+Two faults belong to one file, not to the storage: **the working storage does not hold the file**, or **the stored file's size differs
+from the file register**. Before this, such a file was tried again every night, named in the morning mail every day, and five of them
+in a row stopped the night for every other photo ("storage stopped answering").
+
+- Now: nothing is copied, the file's record is marked `archive_parked {at, reason}`, and the archive never tries it again.
+  They do not count towards the five-in-a-row stop, so the other photos still move.
+- The first night names it (Photo Storage screen list + one red line in the morning mail); afterwards an amber block on the Photo Storage
+  screen says how many such photos there are and names up to 10 with the reason.
+- A photo a user had removed and that is not in storage is set aside without being named (nothing to tell).
+- "The file's record changed meanwhile" (another run holds the file) is not a storage failure either; it is tried again the next night.
+- Not built: a button to try a set-aside photo again (its mark would have to be cleared by hand after the file is put right).
+- Why it came up: the storage reader below found 5 old removed TEST files of NI0901 whose bytes are not in storage.
+
 ## What people see
 
 - Old bill / challan / payment…: preview tiles at once; small indigo chip **Archive** on the tile. Tap: "Archive se la rahe hain…", then the
@@ -46,7 +61,7 @@ An archive copy is taken back only while the working storage still holds the pho
 - **Photo Storage screen** (owner + admin), block "Working aur Archive shelf": Working size, Archive size, a line
   "Working + Archive = Storage me kul" (must always be equal), what last night did (moved / nothing old enough / what could not move and why),
   and a site-wise table Working · Archive.
-- Morning mail: a red line only when last night left something stuck ("N photo archive me nahi ja saki: jahan thi wahin hai") or the night's test failed.
+- Morning mail: a red line only when last night left something stuck ("N photo archive me nahi ja saki (wajah Photo Storage screen par)") or the night's test failed.
 
 ## With the 7-day delete (pocket 13)
 
@@ -66,11 +81,33 @@ An archive copy is taken back only while the working storage still holds the pho
   `routers/storage_usage.py` (`shelves`), `site_photo_purge.places_of`, `backup_service.py`, `morning_mail.py`, `site_inactive_facts.NOT_ENTRIES`.
 - No new route, no new right, no new button. Nothing here writes an entry.
 - Screens: `components/storage/ShelfStrip.jsx` (on `pages/StorageUsagePage.js`), chip in `components/documents/DocumentTile.jsx` and `DocumentLightbox.jsx`.
-- Tests: `tests/test_photo_archive_iter305.py` (12, real Supabase, about 6 min). Helpers: `tests/tools/p14_rehearsal.py` (leaves archived TEST
-  photos on site "TEST P14 Screen Site" for a screen check).
+- Tests: `tests/test_photo_archive_iter305.py` (13, real Supabase, about 7 min), tester's `tests/test_photo_archive_break_iter300.py` (12).
+  Never run the two at the same time (both use ST7301). Helpers: `tests/tools/p14_rehearsal.py` (leaves archived TEST
+  photos on site "TEST P14 Screen Site" for a screen check), `tests/tools/p14_storage_check.py` (reads only).
 - Supabase facts measured (2026-11-28): `GET /object/info/{bucket}/{path}` gives size + etag (the file's md5) without reading bytes;
   `POST /object/copy` with `destinationBucket` copies across private buckets and keeps the etag; a taken place answers HTTP 400 with
   statusCode "409"; a missing file answers HTTP 400 with statusCode "404".
+
+## A reader separate from the app (reads only)
+
+`python tests/tools/p14_storage_check.py` (from /app/backend, about 1 minute): for every file the register points at Supabase it asks the
+storage itself about the original (working + archive bucket) and the small preview, and prints every file where the storage and the
+register disagree.
+
+## Left in Preview by tests (known, NOT deleted — no clean-up deletion without the owner's yes)
+
+Read by `p14_storage_check.py` on 2026-11-28 after the last full run: 217 files asked, 209 as the register says, 8 differ, none of them a real photo.
+
+- ST7301, 1 file "TEST p14 brk kK2 brk65b412.png": the row says "deleted for ever" but its original is still in the archive bucket.
+  The independent tester's first break suite bent that row by hand (pointer back to working + "deleted") and ended by deleting its own
+  TEST originals straight from storage, without the app's delete. The 12 other rows it left the same way (small previews still in storage,
+  no line in the delete register) were put right by the app itself: the pocket-14 suite's site rehearsal deleted that site's photos and
+  wrote their certificate lines. That ending was taken out of the suite: it now leaves its TEST photos alone and puts back every record
+  it bends.
+- ST7301, 2 made-up file rows "TEST p14 brk orphan …": written by the break suite itself, no stored file behind them, marked "deleted" at
+  its end so nothing reads them as photos (one more such row per run of that suite; the made-up built-in-storage / Drive rows likewise).
+- NI0901, 5 old removed files "TEST_iter240 / TEST_remove_iter240 / TEST_ui_iter240 .jpg": the working storage does not hold their bytes
+  (older tests). They were already "removed" on screen. When they turn 120 days old the archive sets them aside without naming them.
 
 ## Decisions taken (owner may change)
 
