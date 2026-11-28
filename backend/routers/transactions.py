@@ -1074,6 +1074,9 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
     if receipt.get("site_id"):
         site = await db.sites.find_one({"id": receipt["site_id"], "company_id": user["company_id"]}, {"_id": 0, "name": 1})
         if site: receipt["site_name"] = site.get("name")
+    if receipt.get("bank_account_id"):
+        bank = await db.bank_accounts.find_one({"id": receipt["bank_account_id"], "company_id": user["company_id"]}, {"_id": 0, "bank_name": 1, "account_no": 1})
+        if bank: receipt["bank_label"] = " · ".join(filter(None, [bank.get("bank_name"), f"A/C ••••{str(bank['account_no'])[-4:]}" if bank.get("account_no") else None]))
     return {"receipt": serialize_doc(receipt)}
 
 # ═══ CHECKING / VERIFICATION ═══
@@ -1196,6 +1199,22 @@ async def checking_entry_detail(module: str, entry_id: str, user: dict = Depends
     if module not in checking_types.TYPES:
         raise HTTPException(status_code=400, detail="Invalid module")
     return await checking_types.detail(user, module, entry_id)
+
+
+@router.get("/checking/{module}/{entry_id}/changes")
+async def checking_entry_changes(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
+    """Edits made to an entry after it was saved, newest first: who, when, each field's old and new value (opening / checking marks and ids left out)."""
+    from employee_activity import NOISE_FIELDS
+    await checking_entry_detail(module, entry_id, user)   # same company, site and type rules as the detail
+    rows = await db.audit_logs.find({"company_id": user["company_id"], "audit_version": 2, "module_name": module, "record_id": entry_id, "action": "updated"},
+        {"_id": 0, "id": 1, "user_name": 1, "created_at": 1, "changed_fields": 1}).sort([("created_at", -1), ("id", -1)]).limit(40).max_time_ms(10000).to_list(40)
+    edits = []
+    for r in rows:
+        fields = [{"field": k, "old": v.get("old"), "new": v.get("new")} for k, v in (r.get("changed_fields") or {}).items()
+                  if isinstance(v, dict) and k not in NOISE_FIELDS and not k.startswith("_") and not k.endswith(("_id", "_ids", "_by"))]
+        if fields:
+            edits.append({"id": r["id"], "at": r["created_at"], "by": r.get("user_name") or "Unknown", "fields": fields[:15]})
+    return {"edits": edits[:20]}
 
 @router.post("/checking/{module}/{entry_id}/open")
 async def open_entry_for_review(module: str, entry_id: str, request: OpenEntryRequest = None, user: dict = Depends(require_permission("checking_view"))):

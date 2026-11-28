@@ -1,17 +1,17 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Camera, CameraOff, Clock3, CloudOff, ImagePlus, Lock, Paperclip, ShieldCheck, UploadCloud } from 'lucide-react';
+import { Camera, CameraOff, Clock3, CloudOff, FileText, ImagePlus, Lock, Paperclip, ShieldCheck, UploadCloud } from 'lucide-react';
 import { useEntryDocuments } from '../../hooks/useEntryDocuments';
-import { ACCEPT } from '../../services/documentPipeline';
+import { ACCEPT, PDF_ACCEPT } from '../../services/documentPipeline';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
 import { DocumentTile } from './DocumentTile';
 import { UploadQueue } from './UploadQueue';
 import { DocumentLightbox } from './DocumentLightbox';
 
-const Picker = ({ id, capture, multiple, onFiles, children, testId, primary }) => {
+const Picker = ({ id, capture, multiple, onFiles, children, testId, primary, accept = ACCEPT }) => {
   const ref = useRef(null);
   return (
     <>
-      <input ref={ref} id={id} type="file" accept={capture ? 'image/*' : ACCEPT} capture={capture ? 'environment' : undefined} multiple={multiple}
+      <input ref={ref} id={id} type="file" accept={capture ? 'image/*' : accept} capture={capture ? 'environment' : undefined} multiple={multiple}
         className="hidden" data-testid={`${testId}-input`} onChange={e => { onFiles(e.target.files); e.target.value = ''; }} />
       <button type="button" onClick={() => ref.current?.click()} data-testid={testId}
         className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors duration-150 ${primary ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-[0_6px_16px_rgba(13,148,136,0.28)] hover:from-teal-700 hover:to-cyan-700' : 'border border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-teal-50'}`}>
@@ -52,6 +52,7 @@ export const EntryDocuments = ({ module, entityId, title = 'Photos & documents',
         {canAdd && <div className="flex flex-wrap gap-2">
           <Picker id={`${module}-${entityId}-camera`} capture onFiles={addFiles} testId="entry-docs-camera-btn" primary><Camera className="h-3.5 w-3.5" />Take photo</Picker>
           <Picker id={`${module}-${entityId}-files`} multiple onFiles={addFiles} testId="entry-docs-upload-btn"><ImagePlus className="h-3.5 w-3.5" />Add files</Picker>
+          <Picker id={`${module}-${entityId}-pdf`} accept={PDF_ACCEPT} multiple onFiles={addFiles} testId="entry-docs-pdf-btn"><FileText className="h-3.5 w-3.5" />Add PDF</Picker>
         </div>}
       </div>
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800" data-testid="entry-docs-error">{error}</p>}

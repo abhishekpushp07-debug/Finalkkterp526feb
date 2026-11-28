@@ -1,0 +1,1750 @@
+[
+ {
+  "route": "GET /api/global-audit",
+  "at": "pages/GlobalAuditPage.jsx:14",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "events",
+   "has_more",
+   "next_cursor"
+  ]
+ },
+ {
+  "route": "GET /api/work-programme/stages",
+  "at": "pages/WP_MaterialPlanningPage.js:29",
+  "kind": "keys not in response",
+  "reads": [
+   "materials"
+  ],
+  "response_keys": [
+   "stages",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/work-programme/stages/{stage_id}/materials",
+  "at": "pages/WP_MaterialPlanningPage.js:36",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "materials",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/admin/backups",
+  "at": "pages/BackupPage.js:85",
+  "kind": "keys not in response",
+  "reads": [
+   "backup"
+  ],
+  "response_keys": [
+   "automated_daily_backup",
+   "can_manage",
+   "daily_late",
+   "last_backup",
+   "last_check",
+   "last_check_backup_id",
+   "last_daily_backup",
+   "message",
+   "next_run_at",
+   "off_server_verified",
+   "retention",
+   "schedule",
+   "server_copy_ok",
+   "status",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/admin/backups/list",
+  "at": "pages/BackupPage.js:85",
+  "kind": "keys not in response",
+  "reads": [
+   "backup"
+  ],
+  "response_keys": [
+   "segments"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/party-types",
+  "at": "pages/DetailedReportsPage.js:273",
+  "kind": "keys not in response",
+  "reads": [
+   "categories",
+   "staff"
+  ],
+  "response_keys": [
+   "parties"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/party-types",
+  "at": "pages/DetailedReportsPage.js:278",
+  "kind": "keys not in response",
+  "reads": [
+   "categories",
+   "sources",
+   "staff"
+  ],
+  "response_keys": [
+   "parties"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/party-types",
+  "at": "pages/DetailedReportsPage.js:283",
+  "kind": "keys not in response",
+  "reads": [
+   "categories",
+   "items",
+   "sources",
+   "staff"
+  ],
+  "response_keys": [
+   "parties"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/expense-categories",
+  "at": "pages/DetailedReportsPage.js:287",
+  "kind": "keys not in response",
+  "reads": [
+   "items",
+   "sources",
+   "staff"
+  ],
+  "response_keys": [
+   "categories"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/roznamcha-categories",
+  "at": "pages/DetailedReportsPage.js:291",
+  "kind": "keys not in response",
+  "reads": [
+   "items",
+   "sources",
+   "staff"
+  ],
+  "response_keys": [
+   "categories"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/staff",
+  "at": "pages/DetailedReportsPage.js:295",
+  "kind": "keys not in response",
+  "reads": [
+   "items",
+   "sources"
+  ],
+  "response_keys": [
+   "staff"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/filter-options/income-sources",
+  "at": "pages/DetailedReportsPage.js:299",
+  "kind": "keys not in response",
+  "reads": [
+   "items"
+  ],
+  "response_keys": [
+   "sources"
+  ]
+ },
+ {
+  "route": "GET /api/detailed-reports/catalog",
+  "at": "pages/DetailedReportsPage.js:750",
+  "kind": "keys not in response",
+  "reads": [
+   "cards",
+   "detail",
+   "page",
+   "pages",
+   "report_contract",
+   "summary"
+  ],
+  "response_keys": [
+   "reports",
+   "section_name",
+   "total_reports"
+  ]
+ },
+ {
+  "route": "GET /api/stock-count/sessions",
+  "at": "pages/StockCountPage.js:55",
+  "kind": "keys not in response",
+  "reads": [
+   "items"
+  ],
+  "response_keys": [
+   "sessions",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/inventory/transactions/{transaction_id}",
+  "at": "pages/ConsumptionDetailPage.jsx:24",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "recent_returns",
+   "transaction"
+  ]
+ },
+ {
+  "route": "GET /api/work-programme/templates",
+  "at": "pages/WP_TemplatePage.js:27",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "message"
+  ],
+  "response_keys": [
+   "templates"
+  ]
+ },
+ {
+  "route": "GET /api/admin/company-reset/preview",
+  "at": "pages/CompanyResetPage.js:29",
+  "kind": "keys not in response",
+  "reads": [
+   "deleted_total"
+  ],
+  "response_keys": [
+   "company",
+   "confirm_word",
+   "kept",
+   "pin_ready",
+   "to_delete",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/expenses",
+  "at": "pages/RoznamchaExpenseReviewPage.js:47",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "expenses",
+   "page",
+   "pages",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/fd-bg/bg",
+  "at": "pages/BGPage.js:63",
+  "kind": "keys not in response",
+  "reads": [
+   "bg",
+   "detail"
+  ],
+  "response_keys": [
+   "bgs",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/fd-bg/fd",
+  "at": "pages/BGPage.js:67",
+  "kind": "keys not in response",
+  "reads": [
+   "bg",
+   "detail"
+  ],
+  "response_keys": [
+   "fds",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/fd-bg/bg/{bg_id}",
+  "at": "pages/BGPage.js:100",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "bg",
+   "charges",
+   "linked_fd"
+  ]
+ },
+ {
+  "route": "GET /api/wp-reports/catalog",
+  "at": "pages/WP_ReportsPage.js:43",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/site-transfers/available-stock/{site_id}",
+  "at": "pages/SiteTransferFormPage.js:144",
+  "kind": "keys not in response",
+  "reads": [
+   "stages"
+  ],
+  "response_keys": [
+   "items",
+   "site_id",
+   "site_name",
+   "total_items"
+  ]
+ },
+ {
+  "route": "GET /api/site-transfers/latest-purchase-rate/{item_id}",
+  "at": "pages/SiteTransferFormPage.js:198",
+  "kind": "keys not in response",
+  "reads": [
+   "site_name"
+  ],
+  "response_keys": [
+   "bill_date",
+   "bill_no",
+   "found",
+   "item_id",
+   "latest_rate",
+   "rate",
+   "rate_source",
+   "site_id"
+  ]
+ },
+ {
+  "route": "GET /api/work-programme/check-stage-material/{site_id}/{stage_id}/{item_id}",
+  "at": "pages/SiteTransferFormPage.js:266",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "exists",
+   "material"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/ledger/{wallet_id}",
+  "at": "pages/RoznamchaLedgerPage.js:65",
+  "kind": "keys not in response",
+  "reads": [
+   "balance_hidden",
+   "detail",
+   "wallets"
+  ],
+  "response_keys": [
+   "entries",
+   "filters_applied",
+   "page",
+   "pages",
+   "summary",
+   "total",
+   "wallet"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/wallets",
+  "at": "pages/RoznamchaLedgerPage.js:83",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "message"
+  ],
+  "response_keys": [
+   "can_manage_access",
+   "common_low_limit",
+   "low_count",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/daily-kharch/options",
+  "at": "pages/ExpensesPage.js:46",
+  "kind": "keys not in response",
+  "reads": [
+   "expenses",
+   "pages",
+   "total"
+  ],
+  "response_keys": [
+   "can_add_category",
+   "categories",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/reports/catalog",
+  "at": "pages/ReportsCenterPage.js:217",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "retired_reports",
+   "sections",
+   "total_reports"
+  ]
+ },
+ {
+  "route": "GET /api/fd-bg/fd/{fd_id}",
+  "at": "pages/FDPage.js:72",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "cash_movements",
+   "fd",
+   "has_more_cash_movements",
+   "has_more_linked_bgs",
+   "linked_bgs",
+   "position"
+  ]
+ },
+ {
+  "route": "GET /api/work-programme/sites/{site_id}/stages",
+  "at": "pages/WP_BOQPage.js:30",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "stages",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/work-programme/stages/{stage_id}/materials",
+  "at": "pages/WP_BOQPage.js:34",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "materials",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/p2-reports/catalog",
+  "at": "pages/P2ReportsPage.js:25",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "reports",
+   "section_name",
+   "total_reports"
+  ]
+ },
+ {
+  "route": "GET /api/inventory/vehicle-fuel",
+  "at": "pages/VehicleFuelPage.jsx:20",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "cost_basis",
+   "entries",
+   "has_more",
+   "next_cursor",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/staff",
+  "at": "pages/SalaryModulePage.js:135",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "staff",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/slips/{slip_id}",
+  "at": "pages/SalaryModulePage.js:348",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "new_balance",
+   "payment",
+   "slips"
+  ],
+  "response_keys": [
+   "payments",
+   "slip"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/slips",
+  "at": "pages/SalaryModulePage.js:348",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "new_balance",
+   "payment",
+   "slip"
+  ],
+  "response_keys": [
+   "page",
+   "pages",
+   "slips",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/reports/catalog",
+  "at": "pages/SalaryModulePage.js:526",
+  "kind": "keys not in response",
+  "reads": [
+   "staff"
+  ],
+  "response_keys": [
+   "reports",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/dropdown/staff",
+  "at": "pages/SalaryModulePage.js:533",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "staff"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/payments",
+  "at": "pages/SalaryModulePage.js:737",
+  "kind": "keys not in response",
+  "reads": [
+   "slips",
+   "staff"
+  ],
+  "response_keys": [
+   "page",
+   "payments",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/staff",
+  "at": "pages/SalaryModulePage.js:743",
+  "kind": "keys not in response",
+  "reads": [
+   "slips"
+  ],
+  "response_keys": [
+   "staff",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/slips",
+  "at": "pages/SalaryModulePage.js:749",
+  "kind": "keys not in response",
+  "reads": [
+   "payment"
+  ],
+  "response_keys": [
+   "page",
+   "pages",
+   "slips",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/wallets",
+  "at": "pages/RoznamchaTransferPage.js:29",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "message"
+  ],
+  "response_keys": [
+   "can_manage_access",
+   "common_low_limit",
+   "low_count",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/wallets",
+  "at": "pages/RoznamchaTransferPage.js:44",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "can_manage_access",
+   "common_low_limit",
+   "low_count",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/fd-bg-reports/catalog",
+  "at": "pages/FDBGReportsPage.js:49",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "reports",
+   "section_name",
+   "total_reports"
+  ]
+ },
+ {
+  "route": "GET /api/simple-reports/catalog",
+  "at": "pages/SimpleReportsPage.js:137",
+  "kind": "keys not in response",
+  "reads": [
+   "accounts",
+   "data",
+   "items",
+   "parties",
+   "party_types",
+   "payment_types"
+  ],
+  "response_keys": [
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/parties",
+  "at": "pages/SimpleReportsPage.js:138",
+  "kind": "keys not in response",
+  "reads": [
+   "accounts",
+   "items",
+   "parties",
+   "party_types",
+   "payment_types"
+  ],
+  "response_keys": [
+   "data",
+   "meta",
+   "page"
+  ]
+ },
+ {
+  "route": "GET /api/items",
+  "at": "pages/SimpleReportsPage.js:139",
+  "kind": "keys not in response",
+  "reads": [
+   "accounts",
+   "detail",
+   "items",
+   "party_types",
+   "payment_types"
+  ],
+  "response_keys": [
+   "data",
+   "meta",
+   "page"
+  ]
+ },
+ {
+  "route": "GET /api/bank-accounts",
+  "at": "pages/SimpleReportsPage.js:140",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "party_types",
+   "payment_types"
+  ],
+  "response_keys": [
+   "accounts",
+   "limit",
+   "page",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/payment-types",
+  "at": "pages/SimpleReportsPage.js:141",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "party_types"
+  ],
+  "response_keys": [
+   "payment_types"
+  ]
+ },
+ {
+  "route": "GET /api/staff-advances",
+  "at": "pages/StaffAdvancesPage.js:46",
+  "kind": "keys not in response",
+  "reads": [
+   "accounts",
+   "bank_accounts",
+   "slips"
+  ],
+  "response_keys": [
+   "advances",
+   "has_more",
+   "limit",
+   "next_cursor",
+   "page",
+   "pages",
+   "summary",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/bank-accounts",
+  "at": "pages/StaffAdvancesPage.js:53",
+  "kind": "keys not in response",
+  "reads": [
+   "advance",
+   "bank_accounts",
+   "message",
+   "slips"
+  ],
+  "response_keys": [
+   "accounts",
+   "limit",
+   "page",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/salary-v2/pending-slips-by-party/{party_id}",
+  "at": "pages/StaffAdvancesPage.js:64",
+  "kind": "keys not in response",
+  "reads": [
+   "advance",
+   "message"
+  ],
+  "response_keys": [
+   "slips"
+  ]
+ },
+ {
+  "route": "GET /api/staff-advances",
+  "at": "pages/StaffAdvancesPage.js:73",
+  "kind": "keys not in response",
+  "reads": [
+   "advance",
+   "message"
+  ],
+  "response_keys": [
+   "advances",
+   "has_more",
+   "limit",
+   "next_cursor",
+   "page",
+   "pages",
+   "summary",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/daily-kharch/report",
+  "at": "pages/CategoryKharchReportPage.js:93",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "basis",
+   "categories",
+   "category_options",
+   "filters",
+   "payments",
+   "totals",
+   "wallet_options"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/wallets",
+  "at": "pages/WalletSetupPage.js:48",
+  "kind": "keys not in response",
+  "reads": [
+   "data",
+   "detail",
+   "parties"
+  ],
+  "response_keys": [
+   "can_manage_access",
+   "common_low_limit",
+   "low_count",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/other-income/entries",
+  "at": "pages/OtherIncomePage.js:50",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "entry"
+  ],
+  "response_keys": [
+   "entries",
+   "page",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/other-income/reports/source-wise",
+  "at": "pages/OtherIncomePage.js:200",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/other-income/reports/all-source",
+  "at": "pages/OtherIncomePage.js:201",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/other-income/reports/ledger",
+  "at": "pages/OtherIncomePage.js:202",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "basis",
+   "period",
+   "report_contract",
+   "report_name",
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/owner-alerts",
+  "at": "pages/OwnerAlertsPage.js:18",
+  "kind": "keys not in response",
+  "reads": [
+   "message"
+  ],
+  "response_keys": [
+   "alerts",
+   "open",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/inventory-reports/catalog",
+  "at": "pages/InventoryReportsNewPage.js:92",
+  "kind": "keys not in response",
+  "reads": [
+   "data",
+   "items",
+   "parties"
+  ],
+  "response_keys": [
+   "reports",
+   "section_name",
+   "total_reports"
+  ]
+ },
+ {
+  "route": "GET /api/items",
+  "at": "pages/InventoryReportsNewPage.js:93",
+  "kind": "keys not in response",
+  "reads": [
+   "items",
+   "parties"
+  ],
+  "response_keys": [
+   "data",
+   "meta",
+   "page"
+  ]
+ },
+ {
+  "route": "GET /api/parties",
+  "at": "pages/InventoryReportsNewPage.js:94",
+  "kind": "keys not in response",
+  "reads": [
+   "parties"
+  ],
+  "response_keys": [
+   "data",
+   "meta",
+   "page"
+  ]
+ },
+ {
+  "route": "GET /api/payment-types",
+  "at": "pages/PaymentFormPage.js:72",
+  "kind": "keys not in response",
+  "reads": [
+   "payment"
+  ],
+  "response_keys": [
+   "payment_types"
+  ]
+ },
+ {
+  "route": "GET /api/payment-types",
+  "at": "pages/PaymentFormPage.js:127",
+  "kind": "keys not in response",
+  "reads": [
+   "bills",
+   "detail"
+  ],
+  "response_keys": [
+   "payment_types"
+  ]
+ },
+ {
+  "route": "GET /api/supplier-settlements/{party_id}",
+  "at": "pages/PaymentFormPage.js:140",
+  "kind": "keys not in response",
+  "reads": [
+   "loans",
+   "slips"
+  ],
+  "response_keys": [
+   "bills",
+   "has_more",
+   "inclusion_policy",
+   "missing_history",
+   "next_cursor",
+   "party",
+   "summary"
+  ]
+ },
+ {
+  "route": "GET /api/p2/deals",
+  "at": "pages/P2DealFormPage.js:52",
+  "kind": "keys not in response",
+  "reads": [
+   "deal"
+  ],
+  "response_keys": [
+   "deals",
+   "page",
+   "pages",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/access-control/roles",
+  "at": "pages/AccessControlPage.jsx:21",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "next_cursor",
+   "users"
+  ],
+  "response_keys": [
+   "roles"
+  ]
+ },
+ {
+  "route": "GET /api/access-control/catalog",
+  "at": "pages/AccessControlPage.jsx:22",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "next_cursor",
+   "users"
+  ],
+  "response_keys": [
+   "permissions",
+   "route_coverage"
+  ]
+ },
+ {
+  "route": "GET /api/access-control/users",
+  "at": "pages/AccessControlPage.jsx:23",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "next_cursor",
+   "users"
+  ]
+ },
+ {
+  "route": "GET /api/access-control/users/{user_id}",
+  "at": "pages/AccessControlPage.jsx:27",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "access_revision",
+   "direct_permission_keys",
+   "drive_view_ticked",
+   "is_admin",
+   "is_super_admin",
+   "legacy_access",
+   "legacy_designation",
+   "legacy_is_admin",
+   "permission_keys",
+   "permissions",
+   "rbac_version",
+   "role_ids",
+   "roles",
+   "user"
+  ]
+ },
+ {
+  "route": "GET /api/simple-reports/company/detailed-analysis",
+  "at": "pages/CompanyInsightsPage.js:505",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "grand_totals",
+   "kpis",
+   "material_rates",
+   "period",
+   "profit_components",
+   "report_name",
+   "site_count",
+   "site_table"
+  ]
+ },
+ {
+  "route": "GET /api/inventory/stock-ledger/{item_id}",
+  "at": "pages/StockLedgerPage.js:255",
+  "kind": "keys not in response",
+  "reads": [
+   "detail",
+   "items_summary"
+  ],
+  "response_keys": [
+   "closing_qty",
+   "has_more",
+   "inclusion_policy",
+   "item",
+   "ledger",
+   "next_cursor",
+   "opening_qty",
+   "page_opening_qty",
+   "period_rows",
+   "total_qty_in",
+   "total_qty_out",
+   "unit",
+   "units"
+  ]
+ },
+ {
+  "route": "GET /api/inventory/stock-ledger-multi",
+  "at": "pages/StockLedgerPage.js:255",
+  "kind": "keys not in response",
+  "reads": [
+   "closing_qty",
+   "detail",
+   "has_more",
+   "item",
+   "next_cursor",
+   "opening_qty"
+  ],
+  "response_keys": [
+   "items_count",
+   "items_summary",
+   "ledger",
+   "total_entries"
+  ]
+ },
+ {
+  "route": "GET /api/masters/smart/items",
+  "at": "components/SmartSelectors.js:83",
+  "kind": "keys not in response",
+  "reads": [
+   "party_categories",
+   "reason"
+  ],
+  "response_keys": [
+   "items"
+  ]
+ },
+ {
+  "route": "GET /api/inventory/stock",
+  "at": "components/SmartSelectors.js:944",
+  "kind": "keys not in response",
+  "reads": [
+   "stock"
+  ],
+  "response_keys": [
+   "stocks",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/bank-accounts",
+  "at": "components/SalaryBankField.js:10",
+  "kind": "keys not in response",
+  "reads": [
+   "bank_accounts"
+  ],
+  "response_keys": [
+   "accounts",
+   "limit",
+   "page",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/supplier-settlements/{party_id}",
+  "at": "components/SupplierSettlementPanel.jsx:27",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "bills",
+   "has_more",
+   "inclusion_policy",
+   "missing_history",
+   "next_cursor",
+   "party",
+   "summary"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/kharch-categories",
+  "at": "components/wallet/KharchCategoryPicker.jsx:15",
+  "kind": "keys not in response",
+  "reads": [
+   "category",
+   "detail"
+  ],
+  "response_keys": [
+   "can_add_category",
+   "categories"
+  ]
+ },
+ {
+  "route": "GET /api/roznamcha/factory-cash",
+  "at": "components/wallet/FactoryCashPanel.jsx:22",
+  "kind": "keys not in response",
+  "reads": [
+   "message"
+  ],
+  "response_keys": [
+   "balance",
+   "unlinked",
+   "wallet"
+  ]
+ },
+ {
+  "route": "GET /api/budget/special-expenses",
+  "at": "components/budget/SpecialExpensePanel.jsx:123",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "by_day",
+   "by_head",
+   "date_from",
+   "date_to",
+   "entries",
+   "heads",
+   "today",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/budget/range",
+  "at": "components/budget/BudgetRangePanel.jsx:33",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "date_from",
+   "date_to",
+   "months_counted",
+   "note",
+   "rows",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/global-audit/effects",
+  "at": "components/access/RecordEffects.jsx:20",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "actions",
+   "basis",
+   "coverage",
+   "empty_meaning",
+   "groups",
+   "reconciliation",
+   "source"
+  ]
+ },
+ {
+  "route": "GET /api/access-control/sections",
+  "at": "components/access/RoleEditor.jsx:16",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/global-audit/record",
+  "at": "components/access/GlobalHistory.jsx:37",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "events",
+   "has_more",
+   "next_cursor"
+  ]
+ },
+ {
+  "route": "GET /api/global-audit",
+  "at": "components/access/GlobalHistory.jsx:37",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "events",
+   "has_more",
+   "next_cursor"
+  ]
+ },
+ {
+  "route": "GET /api/access-control/sections",
+  "at": "components/access/SectionAccess.jsx:18",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/reports/cash-day-book",
+  "at": "components/cashbook/cashBookApi.js:10",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "period",
+   "scope",
+   "segments",
+   "summary",
+   "transfers",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/pc/officers",
+  "at": "components/pc/pcKit.jsx:7",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "officers",
+   "rights"
+  ]
+ },
+ {
+  "route": "GET /api/pc/entries",
+  "at": "components/pc/pcKit.jsx:9",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "entries",
+   "rights",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/activity",
+  "at": "components/tracking/ActivityList.jsx:92",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "date",
+   "edits",
+   "photos",
+   "user_id"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/summary",
+  "at": "components/tracking/TrackingAlert.jsx:22",
+  "kind": "keys not in response",
+  "reads": [
+   "employee"
+  ],
+  "response_keys": [
+   "break_minutes",
+   "date_from",
+   "date_to",
+   "employees",
+   "idle_minutes",
+   "lean",
+   "target_seconds",
+   "today",
+   "totals",
+   "tracking_started_on"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/me",
+  "at": "components/tracking/TrackingAlert.jsx:22",
+  "kind": "keys not in response",
+  "reads": [
+   "employees"
+  ],
+  "response_keys": [
+   "break_minutes",
+   "date_from",
+   "date_to",
+   "employee",
+   "idle_minutes",
+   "lean",
+   "target_seconds",
+   "today",
+   "tracked",
+   "tracking_started_on"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/daily",
+  "at": "components/tracking/DailyReport.jsx:49",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "break_minutes",
+   "date",
+   "employees",
+   "generated_at",
+   "idle_minutes",
+   "live",
+   "target_seconds",
+   "totals",
+   "version",
+   "weekday"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/summary",
+  "at": "components/tracking/DailyReport.jsx:49",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "break_minutes",
+   "date_from",
+   "date_to",
+   "employees",
+   "idle_minutes",
+   "lean",
+   "target_seconds",
+   "today",
+   "totals",
+   "tracking_started_on"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/score",
+  "at": "components/tracking/ScoreBoard.jsx:63",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "average",
+   "date_from",
+   "date_to",
+   "employees",
+   "me",
+   "month",
+   "rule",
+   "team"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/timeline",
+  "at": "components/tracking/TrackingParts.jsx:111",
+  "kind": "keys not in response",
+  "reads": [
+   "spans"
+  ],
+  "response_keys": [
+   "break_count",
+   "break_seconds",
+   "date",
+   "idle_count",
+   "idle_now_seconds",
+   "idle_seconds",
+   "longest_break_seconds",
+   "longest_session_seconds",
+   "on_break_now",
+   "seconds",
+   "timeline",
+   "user_id"
+  ]
+ },
+ {
+  "route": "GET /api/employee-tracking/weekly-report",
+  "at": "components/tracking/WeeklyReport.jsx:34",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "email",
+   "employees",
+   "mail",
+   "mail_on",
+   "running",
+   "schedule",
+   "totals",
+   "week_end",
+   "week_start",
+   "weeks"
+  ]
+ },
+ {
+  "route": "GET /api/daily-kharch/options",
+  "at": "components/expenses/DailyKharchForm.jsx:26",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "can_add_category",
+   "categories",
+   "wallets"
+  ]
+ },
+ {
+  "route": "GET /api/masters/units",
+  "at": "components/masters/ItemIdentity.jsx:11",
+  "kind": "keys not in response",
+  "reads": [
+   "categories"
+  ],
+  "response_keys": [
+   "units"
+  ]
+ },
+ {
+  "route": "GET /api/parties/{party_id}",
+  "at": "components/masters/ItemIdentity.jsx:12",
+  "kind": "keys not in response",
+  "reads": [
+   "categories"
+  ],
+  "response_keys": [
+   "party"
+  ]
+ },
+ {
+  "route": "GET /api/masters/smart/items",
+  "at": "components/masters/ItemIdentity.jsx:13",
+  "kind": "keys not in response",
+  "reads": [
+   "categories"
+  ],
+  "response_keys": [
+   "items"
+  ]
+ },
+ {
+  "route": "GET /api/owner-alerts/email",
+  "at": "components/alerts/AlertEmailCard.jsx:27",
+  "kind": "keys not in response",
+  "reads": [
+   "message"
+  ],
+  "response_keys": [
+   "backup_mail",
+   "email",
+   "monday_report",
+   "monthly_book",
+   "recent",
+   "schedule"
+  ]
+ },
+ {
+  "route": "GET /api/labour-register/contractors",
+  "at": "components/labour/lrKit.jsx:7",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "contractors",
+   "day_types",
+   "rights"
+  ]
+ },
+ {
+  "route": "GET /api/labour-register/entries",
+  "at": "components/labour/lrKit.jsx:9",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "entries",
+   "rights",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/labour-register/month",
+  "at": "components/labour/lrKit.jsx:13",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "days",
+   "month",
+   "site_id",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/labour-register/contractor-report",
+  "at": "components/labour/lrKit.jsx:15",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "days_in_month",
+   "from",
+   "month",
+   "rows",
+   "to",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/labour-register/haazri/contacts",
+  "at": "components/labour/lrKit.jsx:16",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "can_change",
+   "employees",
+   "send_time",
+   "sites",
+   "timezone"
+  ]
+ },
+ {
+  "route": "GET /api/labour-register/haazri/today",
+  "at": "components/labour/lrKit.jsx:18",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "day",
+   "sites"
+  ]
+ },
+ {
+  "route": "GET /api/audit-book",
+  "at": "components/audit/auditKit.jsx:7",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "bank_check",
+   "basis",
+   "filters",
+   "generated_at",
+   "rights",
+   "sections",
+   "summary"
+  ]
+ },
+ {
+  "route": "GET /api/audit-book/export",
+  "at": "components/audit/auditKit.jsx:9",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "bank_check",
+   "basis",
+   "filters",
+   "generated_at",
+   "rights",
+   "sections",
+   "summary"
+  ]
+ },
+ {
+  "route": "GET /api/opening-balances",
+  "at": "services/openingApi.js:3",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "entries",
+   "page",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/opening-balances/catalog",
+  "at": "services/openingApi.js:5",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "kinds"
+  ]
+ },
+ {
+  "route": "GET /api/opening-balances/existing",
+  "at": "services/openingApi.js:6",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "entries"
+  ]
+ },
+ {
+  "route": "GET /api/opening-balances/export",
+  "at": "services/openingApi.js:7",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "basis",
+   "report_name",
+   "sections"
+  ]
+ },
+ {
+  "route": "GET /api/bank-accounts",
+  "at": "services/bankOptions.js:8",
+  "kind": "keys not in response",
+  "reads": [
+   "bank_accounts"
+  ],
+  "response_keys": [
+   "accounts",
+   "limit",
+   "page",
+   "total"
+  ]
+ },
+ {
+  "route": "GET /api/drive/home",
+  "at": "services/driveApi.js:8",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "accepted",
+   "can",
+   "company",
+   "max_mb",
+   "sections",
+   "sites",
+   "storage",
+   "totals"
+  ]
+ },
+ {
+  "route": "GET /api/drive/search",
+  "at": "services/driveApi.js:10",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "can",
+   "files"
+  ]
+ },
+ {
+  "route": "GET /api/drive/activity",
+  "at": "services/driveApi.js:11",
+  "kind": "keys not in response",
+  "reads": [
+   "detail"
+  ],
+  "response_keys": [
+   "events",
+   "history_module"
+  ]
+ }
+]

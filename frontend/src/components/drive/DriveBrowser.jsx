@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronRight, FolderPlus, Home, Loader2, Lock, Upload } from 'lucide-react';
+import { ChevronRight, FileText, FolderPlus, Home, Loader2, Lock, Upload } from 'lucide-react';
 import { toast } from 'sonner';
-import { downloadDocument } from '../../services/documentPipeline';
+import { PDF_ACCEPT, downloadDocument } from '../../services/documentPipeline';
 import { DRIVE_ACCEPT, DRIVE_CTX, apiError, driveBrowse, makeFolder, removeItem, renameItem, uploadDriveFile } from '../../services/driveApi';
 import { DocumentLightbox } from '../documents/DocumentLightbox';
 import { UploadQueue } from '../documents/UploadQueue';
@@ -54,6 +54,7 @@ export const DriveBrowser = ({ root, folderId, onHome, onFolder, onChanged }) =>
   const [viewer, setViewer] = useState(null);
   const [dragging, setDragging] = useState(false);
   const input = useRef(null);
+  const pdfInput = useRef(null);
   const load = useCallback(() => driveBrowse(root, folderId).then(d => { setData(d); setError(''); })
     .catch(e => setError(apiError(e, 'Folder nahi khula'))), [root, folderId]);
   useEffect(() => { setData(null); load(); }, [load]);
@@ -93,6 +94,9 @@ export const DriveBrowser = ({ root, folderId, onHome, onFolder, onChanged }) =>
             <input ref={input} type="file" multiple accept={DRIVE_ACCEPT} className="hidden" data-testid="drive-file-input"
               onChange={e => { const files = [...(e.target.files || [])]; e.target.value = ''; if (files.length) uploads.add(files); }} />
             <Button onClick={() => input.current?.click()} data-testid="drive-upload-btn" className="bg-teal-700 text-white hover:bg-teal-800"><Upload className="mr-2 h-4 w-4" />File daaliye</Button>
+            <input ref={pdfInput} type="file" multiple accept={PDF_ACCEPT} className="hidden" data-testid="drive-pdf-input"
+              onChange={e => { const files = [...(e.target.files || [])]; e.target.value = ''; if (files.length) uploads.add(files); }} />
+            <Button variant="outline" onClick={() => pdfInput.current?.click()} data-testid="drive-pdf-btn"><FileText className="mr-2 h-4 w-4" />PDF daaliye</Button>
           </div>
         )}
       </div>

@@ -3,7 +3,7 @@ import { DriveShortcut } from '../components/drive/DriveShortcut';
 import { useSearchParams } from 'react-router-dom';
 import { SourcePositionReport } from '../components/reports/SourcePositionReport';
 import { DepositFundingField, DepositLossField } from '../components/access/SourceFields';
-import { loadBankOptions } from '../services/bankOptions';
+import { bankAccountLabel, loadBankOptions } from '../services/bankOptions';
 import { GlobalHistoryButton } from '../components/access/GlobalHistory';
 import { useSite } from '../context/SiteContext';
 import { formatCurrency, formatDate } from '../services/api';
@@ -181,7 +181,7 @@ const FDPage = () => {
               <DepositFundingField value={form.funding_basis} onFundingChange={value => setForm(f => ({ ...f, funding_basis: value }))} />
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="fd-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="fd-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name} - {b.account_name}</SelectItem>)}</SelectContent></Select></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="fd-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id} data-testid={`fd-bank-option-${b.id}`}>{bankAccountLabel(b)}</SelectItem>)}</SelectContent></Select></div>
               </div>
               <div><label className="text-xs text-slate-500 block mb-1">FD Number *</label><Input value={form.fd_number} onChange={e => setForm(f => ({ ...f, fd_number: e.target.value }))} data-testid="fd-number" /></div>
               <div className="grid grid-cols-2 gap-3">

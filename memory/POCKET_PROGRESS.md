@@ -127,3 +127,8 @@ Still only for the owner: new cost, irreversible steps (photo delete switch stay
 - E2 Current Status royal card — DONE (self-checked): new art public/home/silk-status.webp (640x640, 19.9 KB, blood-red satin loop with gold edge; source in /app/memory/e2). ROYAL.ruby theme in RoyalCard.jsx; RoyalCard `sub` optional. RoyalShowcase row = Insights, Current Status (testId kept 'kpi-company-report' for tests/regression/row_taps.py; shown only if canVisitPage('/company-report')), Dues, Cash; figure = site count + 'Sites · Drilldown'. RoyalStyles: section is a container (royal-box); >=880px container: 4 cols (title clamp(24px,2.6cqi,32px), padding 46/20/44), 3 cols for 3 cards; >=540: 2 cols; 1 card full width (21/9 art), 2 cards 16/10 art on wide. Overview: MetalGatewayCard removed (file kept, unused), 'Overview · 5', indexes 0x / 05, Govt Receipts full width.
 - Measured: 1920 -> 4 x 262px; 1280 -> 4 x 222px; 1024 (sidebar) and 768 -> 2 x 2; 390 -> stacked.
 
+## 2026-11-29 — Royal light canvas + Current Status line — PREVIEW ONLY
+- F1 DONE: RoyalBlack.jsx ROYAL_IVORY (#F8F4EA + gold glows) with class sp-royal-ivory in light (same :has painting as black); DashboardPage no inline canvas any more. Cards/words unchanged; Insights + other screens unchanged.
+- F2 DONE: Current Status sub 'Condition of all sites — in a glance.' (owner's words); RoyalStyles `.royal-row .royal-copy { margin-top:0; flex:1 }` + `> :nth-last-child(2) { margin-bottom:auto }` so eyebrow/figure/title level at top and CTA level at bottom in every multi-column line (phone unchanged).
+- iteration_319: frontend 100%, no issues.
+

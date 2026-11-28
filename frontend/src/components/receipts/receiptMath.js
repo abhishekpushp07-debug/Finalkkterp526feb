@@ -1,9 +1,12 @@
 // Owner rule for a govt receipt: income = gross − retention; TDS / GST / other = kharcha that day; retention is income only when it comes.
 export const PARTS = ['tds', 'gst', 'other'];
 export const LABEL = { tds: 'TDS', gst: 'GST', other: 'Other', retention: 'Retention' };
+// Named parts saved inside the Other deduction (its total stays in other_deduction).
+export const OTHER_PARTS = [['seigniorage_fee', 'Seigniorage Fee'], ['time_extension_charge', 'Time Extension'], ['labour_cess', 'Labour Cess']];
 export const num = v => Number(v || 0);
 const r2 = v => Math.round(v * 100) / 100;
 export const rupee = v => num(v).toLocaleString('en-IN', { style: 'currency', currency: 'INR' });
+export const otherParts = r => OTHER_PARTS.filter(([k]) => num(r[k])).map(([k, l]) => `${l} ${rupee(r[k])}`).join(', ');
 
 export const split = r => {
   const gross = num(r.gross_amount), retention = num(r.retention_deduction);

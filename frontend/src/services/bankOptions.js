@@ -14,3 +14,6 @@ export const loadBankOptions = async () => {
   } while ((page - 1) * 100 < total);
   return [...accounts.values()];
 };
+
+// Bank name + account name + last 4 digits, so two accounts of one bank can be told apart.
+export const bankAccountLabel = b => [b.bank_name, b.account_name, b.account_no ? `A/C ••••${String(b.account_no).slice(-4)}` : ''].filter(Boolean).join(' · ');

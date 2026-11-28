@@ -1,0 +1,1925 @@
+[
+ {
+  "file": "site_photo_purge.py",
+  "line": 46,
+  "function": "switch",
+  "db": "raw_db",
+  "collection": "photo_delete_switch",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "company_id"
+  ]
+ },
+ {
+  "file": "bank_read_cache.py",
+  "line": 63,
+  "function": "fence_write",
+  "db": "db",
+  "collection": "bank_write_fences",
+  "op": "delete_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "begin",
+   "company_id",
+   "token"
+  ]
+ },
+ {
+  "file": "photo_archive.py",
+  "line": 102,
+  "function": "clear_copy",
+  "db": "raw_db",
+  "collection": "uploaded_files",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "row"
+  ]
+ },
+ {
+  "file": "photo_archive.py",
+  "line": 150,
+  "function": "move_one",
+  "db": "raw_db",
+  "collection": "uploaded_files",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "row"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 91,
+  "function": "_revision",
+  "db": "raw_db",
+  "collection": "business_locks",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 92,
+  "function": "_revision",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 231,
+  "function": "verify",
+  "db": "raw_db",
+  "collection": "backup_records",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "record"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 314,
+  "function": "restore",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "actor",
+   "backup_id",
+   "cid",
+   "kind",
+   "own_command"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 326,
+  "function": "restore",
+  "db": "raw_db",
+  "collection": "backup_records",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "actor",
+   "backup_id",
+   "cid",
+   "kind",
+   "own_command"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 367,
+  "function": "run_daily",
+  "db": "raw_db",
+  "collection": "backup_runs",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "run_id"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 385,
+  "function": "run_daily",
+  "db": "raw_db",
+  "collection": "backup_runs",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "run_id"
+  ]
+ },
+ {
+  "file": "backup_service.py",
+  "line": 384,
+  "function": "run_daily",
+  "db": "raw_db",
+  "collection": "backup_runs",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "run_id"
+  ]
+ },
+ {
+  "file": "insights_drilldowns.py",
+  "line": 123,
+  "function": "interest_drilldown",
+  "db": "db",
+  "collection": "loan_payments_v2",
+  "op": "find",
+  "keys_from_args": [
+   "date"
+  ],
+  "params": [
+   "df",
+   "dt",
+   "s_filter"
+  ]
+ },
+ {
+  "file": "insights_drilldowns.py",
+  "line": 118,
+  "function": "interest_drilldown",
+  "db": "db",
+  "collection": "loan_schedule_v2",
+  "op": "find",
+  "keys_from_args": [
+   "period_end_date"
+  ],
+  "params": [
+   "df",
+   "dt",
+   "s_filter"
+  ]
+ },
+ {
+  "file": "documents/shelf.py",
+  "line": 70,
+  "function": "move_one",
+  "db": "raw_db",
+  "collection": "uploaded_files",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id",
+   "storage_path"
+  ],
+  "params": [
+   "row"
+  ]
+ },
+ {
+  "file": "documents/shelf.py",
+  "line": 78,
+  "function": "beat",
+  "db": "raw_db",
+  "collection": "storage_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "job"
+  ]
+ },
+ {
+  "file": "universal_book/store.py",
+  "line": 93,
+  "function": "revision",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "company_id"
+  ]
+ },
+ {
+  "file": "universal_book/store.py",
+  "line": 90,
+  "function": "revision",
+  "db": "raw_db",
+  "collection": "business_locks",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "company_id"
+  ]
+ },
+ {
+  "file": "business_commands/projections.py",
+  "line": 28,
+  "function": "repair",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "command_id",
+   "raw_db"
+  ]
+ },
+ {
+  "file": "business_commands/projections.py",
+  "line": 31,
+  "function": "repair",
+  "db": "raw_db",
+  "collection": "business_commands",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "command_id",
+   "raw_db"
+  ]
+ },
+ {
+  "file": "business_commands/recovery.py",
+  "line": 65,
+  "function": "keep_alive",
+  "db": "raw_db",
+  "collection": "business_locks",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id",
+   "command_id"
+  ],
+  "params": [
+   "cid",
+   "command_id",
+   "journal",
+   "raw_db"
+  ]
+ },
+ {
+  "file": "business_commands/recovery.py",
+  "line": 86,
+  "function": "recover",
+  "db": "raw_db",
+  "collection": "business_locks",
+  "op": "find_one_and_update",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "lock",
+   "raw_db"
+  ]
+ },
+ {
+  "file": "business_commands/recovery.py",
+  "line": 115,
+  "function": "recover",
+  "db": "raw_db",
+  "collection": "business_locks",
+  "op": "delete_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "lock",
+   "raw_db"
+  ]
+ },
+ {
+  "file": "business_commands/recovery.py",
+  "line": 108,
+  "function": "recover",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "lock",
+   "raw_db"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 39,
+  "function": "_run_items_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 51,
+  "function": "_run_items_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 54,
+  "function": "_run_items_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 67,
+  "function": "_run_items_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 77,
+  "function": "_run_items_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 83,
+  "function": "_run_parties_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 95,
+  "function": "_run_parties_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 98,
+  "function": "_run_parties_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 113,
+  "function": "_run_parties_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 120,
+  "function": "_run_parties_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 126,
+  "function": "_run_bills_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 138,
+  "function": "_run_bills_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 141,
+  "function": "_run_bills_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 170,
+  "function": "_run_bills_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 177,
+  "function": "_run_bills_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 183,
+  "function": "_run_payments_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 193,
+  "function": "_run_payments_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 196,
+  "function": "_run_payments_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 223,
+  "function": "_run_payments_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 230,
+  "function": "_run_payments_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 246,
+  "function": "_run_ledger_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 269,
+  "function": "_run_ledger_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 313,
+  "function": "_run_ledger_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 328,
+  "function": "_run_ledger_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/async_export.py",
+  "line": 336,
+  "function": "_run_ledger_export",
+  "db": "db",
+  "collection": "export_jobs",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "company_id",
+   "filters",
+   "fmt",
+   "job_id",
+   "user_id",
+   "user_name"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 179,
+  "function": "update_project",
+  "db": "db",
+  "collection": "projects",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "project_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 205,
+  "function": "update_project_status",
+  "db": "db",
+  "collection": "projects",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "project_id",
+   "status"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 332,
+  "function": "update_site",
+  "db": "db",
+  "collection": "sites",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "site_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 364,
+  "function": "toggle_bank_account_status",
+  "db": "db",
+  "collection": "bank_accounts",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "account_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 607,
+  "function": "update_party",
+  "db": "db",
+  "collection": "parties",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "party_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 612,
+  "function": "update_party",
+  "db": "db",
+  "collection": "parties",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "party_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 628,
+  "function": "toggle_party_status",
+  "db": "db",
+  "collection": "parties",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "party_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 776,
+  "function": "update_item",
+  "db": "db",
+  "collection": "items",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "item_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 798,
+  "function": "toggle_item_status",
+  "db": "db",
+  "collection": "items",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "item_id"
+  ]
+ },
+ {
+  "file": "routers/settings.py",
+  "line": 884,
+  "function": "update_bank_account",
+  "db": "db",
+  "collection": "bank_accounts",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "account_id"
+  ]
+ },
+ {
+  "file": "routers/ceo.py",
+  "line": 1158,
+  "function": "ceo_delete_broadcast",
+  "db": "db",
+  "collection": "ceo_broadcasts",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "broadcast_id",
+   "ceo"
+  ]
+ },
+ {
+  "file": "routers/ceo.py",
+  "line": 1160,
+  "function": "ceo_delete_broadcast",
+  "db": "db",
+  "collection": "ceo_broadcasts",
+  "op": "delete_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "broadcast_id",
+   "ceo"
+  ]
+ },
+ {
+  "file": "routers/masters.py",
+  "line": 605,
+  "function": "toggle_vehicle_status",
+  "db": "db",
+  "collection": "vehicles",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "vehicle_id"
+  ]
+ },
+ {
+  "file": "routers/masters.py",
+  "line": 664,
+  "function": "toggle_labour_category_status",
+  "db": "db",
+  "collection": "labour_categories",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "category_id"
+  ]
+ },
+ {
+  "file": "routers/masters.py",
+  "line": 774,
+  "function": "toggle_equipment_status",
+  "db": "db",
+  "collection": "equipment",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "equipment_id"
+  ]
+ },
+ {
+  "file": "routers/lender_statements.py",
+  "line": 159,
+  "function": "run_monthly",
+  "db": "raw_db",
+  "collection": "statement_runs",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "run_id"
+  ]
+ },
+ {
+  "file": "routers/lender_statements.py",
+  "line": 177,
+  "function": "run_monthly",
+  "db": "raw_db",
+  "collection": "statement_runs",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "run_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 152,
+  "function": "reply_to_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "body",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 212,
+  "function": "ceo_get_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "ceo",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 225,
+  "function": "ceo_reply_to_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "body",
+   "ceo",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 237,
+  "function": "ceo_reply_to_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "body",
+   "ceo",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 255,
+  "function": "ceo_update_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "body",
+   "ceo",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 289,
+  "function": "ceo_update_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "body",
+   "ceo",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/support.py",
+  "line": 284,
+  "function": "ceo_update_ticket",
+  "db": "db",
+  "collection": "ceo_support_tickets",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "body",
+   "ceo",
+   "ticket_id"
+  ]
+ },
+ {
+  "file": "routers/site_photos.py",
+  "line": 112,
+  "function": "delete_photos",
+  "db": "raw_db",
+  "collection": "site_photo_plans",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "body",
+   "site_id"
+  ]
+ },
+ {
+  "file": "routers/site_photos.py",
+  "line": 157,
+  "function": "retry_failed",
+  "db": "raw_db",
+  "collection": "site_photo_plans",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "site_id"
+  ]
+ },
+ {
+  "file": "routers/site_photos.py",
+  "line": 176,
+  "function": "decide_held",
+  "db": "raw_db",
+  "collection": "site_photo_plans",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "body",
+   "row_id",
+   "site_id"
+  ]
+ },
+ {
+  "file": "routers/reports_simple.py",
+  "line": 708,
+  "function": "_loan_reads",
+  "db": "db",
+  "collection": "loan_schedule_v2",
+  "op": "find_one",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "lid"
+  ]
+ },
+ {
+  "file": "routers/budget.py",
+  "line": 183,
+  "function": "reports_reread",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "company_id"
+  ]
+ },
+ {
+  "file": "routers/company_reset.py",
+  "line": 56,
+  "function": "check_pin",
+  "db": "raw_db",
+  "collection": "company_reset_attempts",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "pin"
+  ]
+ },
+ {
+  "file": "routers/company_reset.py",
+  "line": 48,
+  "function": "check_pin",
+  "db": "raw_db",
+  "collection": "company_reset_attempts",
+  "op": "find_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "pin"
+  ]
+ },
+ {
+  "file": "routers/company_reset.py",
+  "line": 52,
+  "function": "check_pin",
+  "db": "raw_db",
+  "collection": "company_reset_attempts",
+  "op": "delete_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "cid",
+   "pin"
+  ]
+ },
+ {
+  "file": "routers/roznamcha.py",
+  "line": 154,
+  "function": "update_wallet",
+  "db": "db",
+  "collection": "roznamcha_wallets",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "req",
+   "wallet_id"
+  ]
+ },
+ {
+  "file": "routers/roznamcha.py",
+  "line": 170,
+  "function": "toggle_wallet",
+  "db": "db",
+  "collection": "roznamcha_wallets",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "wallet_id"
+  ]
+ },
+ {
+  "file": "routers/work_programme.py",
+  "line": 578,
+  "function": "manual_executed_entry",
+  "db": "db",
+  "collection": "wp_stage",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "req"
+  ]
+ },
+ {
+  "file": "routers/work_programme.py",
+  "line": 662,
+  "function": "helper_latest_rate",
+  "db": "db",
+  "collection": "sites",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "item_id",
+   "site_id"
+  ]
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 515,
+  "function": "_retired_immediate_transfer_approval",
+  "db": "db",
+  "collection": "stock_transfers",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "transfer_id"
+  ]
+ },
+ {
+  "file": "routers/reports_detailed.py",
+  "line": 53,
+  "function": "_enrich",
+  "db": "db",
+  "collection": "parties",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "cid",
+   "doc",
+   "site_map"
+  ]
+ },
+ {
+  "file": "routers/reports_detailed.py",
+  "line": 58,
+  "function": "_enrich",
+  "db": "db",
+  "collection": "bank_accounts",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "cid",
+   "doc",
+   "site_map"
+  ]
+ },
+ {
+  "file": "routers/reports_detailed.py",
+  "line": 61,
+  "function": "_enrich",
+  "db": "db",
+  "collection": "users",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "cid",
+   "doc",
+   "site_map"
+  ]
+ },
+ {
+  "file": "routers/reports_detailed.py",
+  "line": 50,
+  "function": "_enrich",
+  "db": "db",
+  "collection": "sites",
+  "op": "find_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "cid",
+   "doc",
+   "site_map"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 131,
+  "function": "put_chunk",
+  "db": "raw_db",
+  "collection": "upload_sessions",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "index",
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 136,
+  "function": "assemble",
+  "db": "raw_db",
+  "collection": "upload_chunks",
+  "op": "find",
+  "keys_from_args": [
+   "upload_id"
+  ],
+  "params": [
+   "session"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 222,
+  "function": "complete_upload",
+  "db": "raw_db",
+  "collection": "upload_sessions",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 223,
+  "function": "complete_upload",
+  "db": "raw_db",
+  "collection": "upload_chunks",
+  "op": "delete_many",
+  "keys_from_args": [
+   "upload_id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 220,
+  "function": "complete_upload",
+  "db": "raw_db",
+  "collection": "upload_sessions",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 230,
+  "function": "cancel_upload",
+  "db": "raw_db",
+  "collection": "upload_sessions",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 232,
+  "function": "cancel_upload",
+  "db": "raw_db",
+  "collection": "upload_chunks",
+  "op": "delete_many",
+  "keys_from_args": [
+   "upload_id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/site_inactive.py",
+  "line": 120,
+  "function": "write_status",
+  "db": "raw_db",
+  "collection": "business_read_versions",
+  "op": "update_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "fields",
+   "site"
+  ]
+ },
+ {
+  "file": "routers/site_inactive.py",
+  "line": 127,
+  "function": "claim",
+  "db": "raw_db",
+  "collection": "site_status_claims",
+  "op": "delete_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "company_id",
+   "site_id",
+   "stamp"
+  ]
+ },
+ {
+  "file": "routers/site_inactive.py",
+  "line": 192,
+  "function": "change_status",
+  "db": "raw_db",
+  "collection": "site_status_claims",
+  "op": "delete_one",
+  "keys_from_args": [
+   "_id"
+  ],
+  "params": [
+   "body",
+   "site_id",
+   "target"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 350,
+  "function": "update_challan",
+  "db": "db",
+  "collection": "challans",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "challan_id"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 352,
+  "function": "update_challan",
+  "db": "db",
+  "collection": "challans",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "challan_id"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 364,
+  "function": "approve_challan",
+  "db": "db",
+  "collection": "challans",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "challan_id"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 697,
+  "function": "update_bill",
+  "db": "db",
+  "collection": "bills",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "bill_id"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 701,
+  "function": "update_bill",
+  "db": "db",
+  "collection": "bills",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "bill_id"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 905,
+  "function": "update_payment",
+  "db": "db",
+  "collection": "payments",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "payment_id"
+  ]
+ },
+ {
+  "file": "routers/transactions.py",
+  "line": 907,
+  "function": "update_payment",
+  "db": "db",
+  "collection": "payments",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "payment_id"
+  ]
+ },
+ {
+  "file": "routers/stock_count.py",
+  "line": 213,
+  "function": "approve_stock_count",
+  "db": "db",
+  "collection": "stock_counts",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "session_id"
+  ]
+ },
+ {
+  "file": "routers/stock_count.py",
+  "line": 171,
+  "function": "approve_stock_count",
+  "db": "db",
+  "collection": "stock_counts",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "session_id"
+  ]
+ },
+ {
+  "file": "routers/stock_count.py",
+  "line": 182,
+  "function": "approve_stock_count",
+  "db": "db",
+  "collection": "stock_counts",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "session_id"
+  ]
+ },
+ {
+  "file": "routers/stock_count.py",
+  "line": 203,
+  "function": "approve_stock_count",
+  "db": "db",
+  "collection": "stock_counts",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "session_id"
+  ]
+ },
+ {
+  "file": "routers/drive.py",
+  "line": 294,
+  "function": "complete_upload",
+  "db": "raw_db",
+  "collection": "upload_sessions",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/drive.py",
+  "line": 295,
+  "function": "complete_upload",
+  "db": "raw_db",
+  "collection": "upload_chunks",
+  "op": "delete_many",
+  "keys_from_args": [
+   "upload_id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/drive.py",
+  "line": 292,
+  "function": "complete_upload",
+  "db": "raw_db",
+  "collection": "upload_sessions",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "upload_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 114,
+  "function": "ensure_schedule",
+  "db": "db",
+  "collection": "loan_schedule_v2",
+  "op": "update_many",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 82,
+  "function": "ensure_schedule",
+  "db": "db",
+  "collection": "loan_disbursements_v2",
+  "op": "find",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 83,
+  "function": "ensure_schedule",
+  "db": "db",
+  "collection": "loan_payments_v2",
+  "op": "find",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 81,
+  "function": "ensure_schedule",
+  "db": "db",
+  "collection": "loan_schedule_v2",
+  "op": "find",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 128,
+  "function": "recompute_interest",
+  "db": "db",
+  "collection": "loan_disbursements_v2",
+  "op": "find",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 129,
+  "function": "recompute_interest",
+  "db": "db",
+  "collection": "loan_payments_v2",
+  "op": "find",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 130,
+  "function": "recompute_interest",
+  "db": "db",
+  "collection": "loan_schedule_v2",
+  "op": "find",
+  "keys_from_args": [
+   "loan_id"
+  ],
+  "params": [
+   "cid",
+   "loan_id"
+  ]
+ },
+ {
+  "file": "routers/loans.py",
+  "line": 368,
+  "function": "update_loan",
+  "db": "db",
+  "collection": "loans_v2",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "loan_id",
+   "req"
+  ]
+ },
+ {
+  "file": "ca_book/share.py",
+  "line": 183,
+  "function": "downloaded",
+  "db": "db",
+  "collection": "ca_shares",
+  "op": "update_one",
+  "keys_from_args": [
+   "id"
+  ],
+  "params": [
+   "doc",
+   "filters",
+   "what"
+  ]
+ }
+]

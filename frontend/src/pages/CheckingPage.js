@@ -5,6 +5,8 @@ import { checkingAPI, formatCurrency, formatDate } from '../services/api';
 import { useNavigate } from 'react-router-dom';
 import axios from '../services/managedAxios';
 import { EntryFields } from '../components/checking/EntryFields';
+import { EntryChanges } from '../components/checking/EntryChanges';
+import { ReceiptCheckDetail } from '../components/checking/ReceiptCheckDetail';
 import {
   CheckCircle, XCircle, AlertCircle, FileText, Receipt,
   CreditCard, Wallet, Clock, Filter, Timer, Search,
@@ -305,7 +307,9 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
               {entry._module==='payments' && detail && <PaymentDetail detail={detail} />}
               {entry._module === 'uploaded_files' && <DriveFilePeek file={entry} />}
               {entry._generic && detail && <EntryFields detail={detail} />}
-              {!entry._generic && !['bills','challans','payments'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
+              {entry._module==='govt_receipts' && detail?.id && <ReceiptCheckDetail detail={detail} />}
+              {!entry._generic && !['bills','challans','payments','govt_receipts'].includes(entry._module) && detail && <GenericDetail detail={detail} />}
+              {entry._module !== 'uploaded_files' && <EntryChanges module={entry._module} entryId={entry.id} />}
               {PHOTO_MODULES.includes(entry._module) && <div data-testid="popup-entry-photos"><EntryDocuments module={entry._module} entityId={entry.id} compact title="Photos" /></div>}
               {(entry.remarks||detail?.remarks) && (
                 <div style={{ padding:'8px 10px',background:'#f8fafc',borderRadius:9,borderLeft:'3px solid #cbd5e1' }}>

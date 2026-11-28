@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Landmark, Scissors, Hourglass } from 'lucide-react';
-import { LABEL, PARTS, num, rupee, split } from './receiptMath';
+import { LABEL, PARTS, num, otherParts, rupee, split } from './receiptMath';
 
 const TONES = { slate: 'text-slate-900', rose: 'text-rose-700', emerald: 'text-emerald-700', amber: 'text-amber-700' };
 const Figure = ({ id, label, value, tone = 'slate', hint }) => (
@@ -21,7 +21,8 @@ const Note = ({ id, icon: Icon, tone, title, body, value }) => (
 // Shows what the government paid (cheque) and what it cut (cross), and how each part hits profit.
 export const ReceiptBreakdown = ({ source }) => {
   const s = split(source);
-  const cuts = PARTS.filter(k => num(source[`${k}_deduction`])).map(k => `${LABEL[k]} ${rupee(source[`${k}_deduction`])}`).join(' · ');
+  const named = otherParts(source);
+  const cuts = PARTS.filter(k => num(source[`${k}_deduction`])).map(k => `${LABEL[k]} ${rupee(source[`${k}_deduction`])}${k === 'other' && named ? ` (${named})` : ''}`).join(' · ');
   return (
     <section className="rounded-2xl border border-emerald-200 bg-white/90 p-5 space-y-5" data-testid="receipt-breakdown">
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">

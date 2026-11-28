@@ -7077,6 +7077,17 @@
   "action": "view",
   "endpoint": "routers.transactions.checking_entry_detail"
  },
+ "GET /api/checking/{module}/{entry_id}/changes": {
+  "kind": "business",
+  "permission": "workflow.checking.view",
+  "legacy_permissions": [
+   "checking_view"
+  ],
+  "module": "workflow",
+  "feature": "checking",
+  "action": "view",
+  "endpoint": "routers.transactions.checking_entry_changes"
+ },
  "GET /api/fd-bg/intent-summary": {
   "kind": "business",
   "permission": "finance.fd_bg.view",

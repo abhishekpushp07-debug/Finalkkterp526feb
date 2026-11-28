@@ -7,6 +7,8 @@ const QUALITY = 0.82;
 const COMPRESS_OVER = 1.2 * 1024 * 1024;
 const PLAIN_IMAGES = ['image/jpeg', 'image/png', 'image/webp'];
 export const ACCEPT = 'image/*,application/pdf';
+// PDF-only picker: phone apps that read just the first accepted type (image/*) otherwise never offer PDFs.
+export const PDF_ACCEPT = 'application/pdf';
 export const RAW_LIMIT = 40 * 1024 * 1024;
 // Entry types that can carry photos (same list as the server's documents/service.py MODULES).
 export const PHOTO_MODULES = ['bills', 'challans', 'payments', 'roznamcha_expenses', 'expenses', 'govt_receipts', 'p2_deals', 'p2_receipts',

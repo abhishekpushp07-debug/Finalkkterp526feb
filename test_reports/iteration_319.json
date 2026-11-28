@@ -1,0 +1,14 @@
+{
+  "summary": "Frontend-only, view-only test of the Home (/dashboard) changes as owner ST7301. F1 Royal Light canvas: PASS. Light mode: main (app-main-content) is rgb(248,244,234) with gold radial glows (top-right rgba(212,175,55,.16), bottom-left rgba(201,162,74,.10)) at 1920/1280/1024/768/390. dashboard-page has class sp-royal-ivory and a transparent background, so the alert strip and History/Log sit on the same ivory. Both red banners stay rgb(220,38,38). History/Log is transparent in light mode as before and opens its dialog. Dark toggle gives main rgb(6,5,8) with violet/gold glows and History/Log rgb(248,250,252), same as before. Toggling back to light works without a reload and sp-home-mode is saved. ?insights=1 has a transparent main in both light and dark. /payments, /bills, /checking and /reports have a transparent main. F2: the Current Status card shows 'Condition of all sites — in a glance.'. At 1920, 1280, 1024 and 768, cards in the same line have the eyebrow, figure and title tops at exactly the same pixel, and the CTA pills line up at the same bottom (e.g. 1920: eyebrow 1405, figure 1432, title 1487, CTA 1642 on all four). At 390 the cards stack with no overlap. Clicks: Insights goes to ?insights=1, Current Status to /company-report, Dues to /dues-advance-book, Cash to /reports/cash-day-book. Figures load (₹75.92 L, 7 Sites, ₹29.53 L, ₹1,200). No horizontal overflow at any width (scrollWidth equals clientWidth). The Universal hero card is unchanged. No page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": ["RoyalBlack.jsx now also exports ROYAL_IVORY; the file and component name 'RoyalBlackStyles' is now slightly misleading (cosmetic only)."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None. View only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Owner token in /root/st7301_owner_token.txt (set localStorage token after opening /login; sp-home-mode light/dark). Check card alignment by comparing the getBoundingClientRect tops of .royal-eyebrow/.royal-figure/.royal-title/.royal-cta inside each royal-row card."
+}

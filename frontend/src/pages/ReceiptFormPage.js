@@ -13,9 +13,14 @@ import {
 import { toast } from 'sonner';
 import { ReceiptBreakdown } from '../components/receipts/ReceiptBreakdown';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
+import { OTHER_PARTS } from '../components/receipts/receiptMath';
 import { todayIST } from '../utils/istDate';
 
-const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction'];
+const AMOUNTS = ['gross_amount', 'tds_deduction', 'gst_deduction', 'retention_deduction', 'other_deduction', ...OTHER_PARTS.map(([k]) => k)];
+const r2 = v => Math.round(v * 100) / 100;
+// The Other box holds any other cut; Seigniorage / Time Extension / Labour Cess are saved by name and counted inside Other Deduction.
+const withOther = f => ({ ...f, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(f[k]) || 0])),
+  other_deduction: r2((Number(f.other_deduction) || 0) + OTHER_PARTS.reduce((s, [k]) => s + (Number(f[k]) || 0), 0)) });
 
 const ReceiptFormPage = () => {
   const navigate = useNavigate();
@@ -26,7 +31,7 @@ const ReceiptFormPage = () => {
   const [formData, setFormData] = useState({
     receipt_date: todayIST(),
     site_id: '', ra_bill_no: '', gross_amount: '',
-    tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '',
+    tds_deduction: '', gst_deduction: '', retention_deduction: '', other_deduction: '', seigniorage_fee: '', time_extension_charge: '', labour_cess: '',
     net_amount: 0, payment_mode: 'cheque', cheque_no: '', bank_account_id: '', remarks: ''
   });
 
@@ -35,13 +40,9 @@ const ReceiptFormPage = () => {
   }, []);
 
   useEffect(() => {
-    const gross = parseFloat(formData.gross_amount) || 0;
-    const tds = parseFloat(formData.tds_deduction) || 0;
-    const gst = parseFloat(formData.gst_deduction) || 0;
-    const retention = parseFloat(formData.retention_deduction) || 0;
-    const other = parseFloat(formData.other_deduction) || 0;
-    setFormData(prev => ({ ...prev, net_amount: Math.round((gross - tds - gst - retention - other) * 100) / 100 }));
-  }, [formData.gross_amount, formData.tds_deduction, formData.gst_deduction, formData.retention_deduction, formData.other_deduction]);
+    const v = withOther(formData);
+    setFormData(prev => ({ ...prev, net_amount: r2(v.gross_amount - v.tds_deduction - v.gst_deduction - v.retention_deduction - v.other_deduction) }));
+  }, [formData.gross_amount, formData.tds_deduction, formData.gst_deduction, formData.retention_deduction, formData.other_deduction, formData.seigniorage_fee, formData.time_extension_charge, formData.labour_cess]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -53,7 +54,7 @@ const ReceiptFormPage = () => {
 
     setLoading(true);
     try {
-      const response = await receiptAPI.createReceipt({ ...formData, ...Object.fromEntries(AMOUNTS.map(k => [k, Number(formData[k]) || 0])) });
+      const response = await receiptAPI.createReceipt(withOther(formData));
       toast.success('Receipt created successfully!');
       await photos.saveTo('govt_receipts', response.data.receipt.id);
       navigate(`/receipts/${response.data.receipt.id}`);
@@ -109,7 +110,7 @@ const ReceiptFormPage = () => {
         </div>
 
         <div className="glass-card p-6">
-          <h2 className="text-lg font-semibold text-slate-800 mb-1">Cut by government (cross)</h2><p className="text-xs text-slate-500 mb-4">TDS / GST / Other are kharcha on this date. Retention is held — income only when it comes back.</p>
+          <h2 className="text-lg font-semibold text-slate-800 mb-1">Cut by government (cross)</h2><p className="text-xs text-slate-500 mb-4">TDS / GST / Seigniorage / Time Extension / Labour Cess / Other are kharcha on this date. Retention is held — income only when it comes back.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>TDS Deduction</Label>
@@ -123,16 +124,23 @@ const ReceiptFormPage = () => {
               <Label>Retention (held by govt)</Label>
               <Input type="number" step="0.01" value={formData.retention_deduction} onChange={(e) => setFormData({ ...formData, retention_deduction: e.target.value })} className="input-glossy" data-testid="receipt-retention" />
             </div>
+            {OTHER_PARTS.map(([k, l]) => (
+              <div className="space-y-2" key={k}>
+                <Label>{l}</Label>
+                <Input type="number" step="0.01" min="0" value={formData[k]} onChange={(e) => setFormData({ ...formData, [k]: e.target.value })} className="input-glossy" data-testid={`receipt-${k.replaceAll('_', '-')}`} />
+              </div>
+            ))}
             <div className="space-y-2">
-              <Label>Other Deduction</Label>
+              <Label>Any Other Deduction</Label>
               <Input type="number" step="0.01" value={formData.other_deduction} onChange={(e) => setFormData({ ...formData, other_deduction: e.target.value })} className="input-glossy" data-testid="receipt-other" />
             </div>
           </div>
+          <p className="mt-3 text-xs text-slate-500" data-testid="receipt-other-note">Seigniorage Fee, Time Extension and Labour Cess are counted inside Other Deduction in every report.</p>
           {formData.net_amount < 0 && <p role="alert" className="mt-4 text-sm text-red-700" data-testid="receipt-net-negative">Cuts are more than the gross amount — please check the figures.</p>}
           <p className="sr-only" data-testid="receipt-net">{formData.net_amount}</p>
         </div>
 
-        <ReceiptBreakdown source={formData} />
+        <ReceiptBreakdown source={withOther(formData)} />
 
         <div className="glass-card p-6">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Payment Info</h2>

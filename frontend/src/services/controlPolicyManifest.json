@@ -17192,5 +17192,47 @@
     "owner": "RoyalShowcase",
     "line": 21,
     "code": "onClick={card.open}"
+  },
+  "pages/BGPage.js:BGPage:Button:6466ae480858": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 187,
+    "code": "onClick={e => { e.stopPropagation(); openCharge(b.id); }}"
+  },
+  "pages/BGPage.js:BGPage:Input:4186e63d7500": {
+    "action": "local",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 266,
+    "code": "onChange={e => setChargeForm(f => ({ ...f, remarks: e.target.value }))}"
+  },
+  "pages/BGPage.js:BGPage:ReportModalBtn:0799de268528": {
+    "action": "explicit",
+    "file": "pages/BGPage.js",
+    "owner": "BGPage",
+    "line": 282,
+    "code": "onClick={() => openCharge(showDetail)}"
+  },
+  "components/PreSubmitAttachments.js:PreSubmitAttachments:button:8fb39e2010ee": {
+    "action": "local",
+    "file": "components/PreSubmitAttachments.js",
+    "owner": "PreSubmitAttachments",
+    "line": 61,
+    "code": "onClick={() => pdfRef.current?.click()}"
+  },
+  "components/drive/DriveBrowser.jsx:DriveBrowser:Button:1a74d5b5e9ff": {
+    "action": "local",
+    "file": "components/drive/DriveBrowser.jsx",
+    "owner": "DriveBrowser",
+    "line": 99,
+    "code": "onClick={() => pdfInput.current?.click()}"
+  },
+  "pages/ReceiptFormPage.js:ReceiptFormPage:Input:ebacfab76afb": {
+    "action": "local",
+    "file": "pages/ReceiptFormPage.js",
+    "owner": "ReceiptFormPage",
+    "line": 130,
+    "code": "onChange={(e) => setFormData({ ...formData, [k]: e.target.value })}"
   }
 }

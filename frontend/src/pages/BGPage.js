@@ -18,7 +18,7 @@ import { toast } from 'sonner';
 import { IntentBar, IntentSwitch, FdBreakWarning, matchesIntent } from '../components/fdbg/BreakIntent';
 import { HaalChip, byDaysLeft, matchesHaal } from '../components/fdbg/Haal';
 import { BGLienField } from '../components/access/SourceFields';
-import { loadBankOptions } from '../services/bankOptions';
+import { bankAccountLabel, loadBankOptions } from '../services/bankOptions';
 import axios from '../services/managedAxios';
 import { FormPhotos, useFormPhotos } from '../components/documents/FormPhotos';
 import { AttachmentHeartBadge } from '../components/AttachmentHeartBadge';
@@ -30,6 +30,8 @@ const api = axios.create({ baseURL: API });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 
 const CHARGE_TYPES = ["COMMISSION", "STAMP", "SWIFT", "PROCESSING", "GST", "OTHER"];
+const CHARGE_LABELS = { COMMISSION: 'Commission', STAMP: 'Stamp duty', SWIFT: 'SWIFT / transmission', PROCESSING: 'Processing fee', GST: 'GST only', OTHER: 'Other' };
+const freshCharge = () => ({ charge_date: todayIST(), charge_type: 'COMMISSION', amount: '', gst_amount: '0', payment_reference: '', remarks: '' });
 const statusColors = { ACTIVE: 'bg-emerald-100 text-emerald-700', CLOSED: 'bg-slate-100 text-slate-600', EXPIRED: 'bg-red-100 text-red-600', CLAIMED: 'bg-red-100 text-red-700' };
 
 const BGPage = () => {
@@ -52,7 +54,7 @@ const BGPage = () => {
   const [detailData, setDetailData] = useState(null);
   const [filters, setFilters] = useState({ site_id: '', status: '' });
   const [form, setForm] = useState({ site_id: '', bg_number: '', bank_account_id: '', beneficiary_name: '', bg_amount: '', issue_date: todayIST(), expiry_date: '', linked_fd_id: '', notes: '' });
-  const [chargeForm, setChargeForm] = useState({ charge_date: todayIST(), charge_type: 'COMMISSION', amount: '', gst_amount: '0', payment_reference: '', remarks: '' });
+  const [chargeForm, setChargeForm] = useState(freshCharge);
 
   const load = async () => {
     setLoading(true);
@@ -87,7 +89,8 @@ const BGPage = () => {
 
   const addCharge = async (e) => {
     e.preventDefault();
-    if (!chargeForm.amount) { toast.error('Amount required'); return; }
+    if (!(Number(chargeForm.amount) > 0)) { toast.error('Enter the charge amount'); return; }
+    if (chargeBg && chargeForm.charge_date < chargeBg.issue_date) { toast.error(`Charge date cannot be before the BG issue date (${formatDate(chargeBg.issue_date)})`); return; }
     try {
       const res = await api.post(`/api/fd-bg/bg/${showCharge}/charges`, { ...chargeForm, amount: parseFloat(chargeForm.amount), gst_amount: parseFloat(chargeForm.gst_amount) || 0 });
       toast.success('Charge added'); await chargePhotos.saveTo('bg_charges', res.data?.charge?.id); setShowCharge(null); load();
@@ -110,6 +113,11 @@ const BGPage = () => {
 
   useEffect(() => { if (requestedSource) loadDetail(requestedSource); }, [requestedSource]);
 
+  const openCharge = bgId => { setChargeForm(freshCharge()); chargePhotos.setFiles([]); setShowCharge(bgId); };
+  const chargeBg = bgs.find(b => b.id === showCharge) || (detailData?.bg?.id === showCharge ? detailData.bg : null);
+  const chargeBankRow = banks.find(x => x.id === chargeBg?.bank_account_id);
+  const chargeBank = chargeBankRow ? bankAccountLabel(chargeBankRow) : chargeBg?.bank_name;
+  const chargeTotal = Math.round(((Number(chargeForm.amount) || 0) + (Number(chargeForm.gst_amount) || 0)) * 100) / 100;
   const activeBGs = bgs.filter(b => b.status === 'ACTIVE');
   const totalCharges = bgs.reduce((s, b) => s + (b.total_charges || 0), 0);
   const filteredFDs = fds.filter(f => f.funding_basis !== 'record_only' && (!form.bank_account_id || f.bank_account_id === form.bank_account_id));
@@ -176,7 +184,7 @@ const BGPage = () => {
                 <AttachmentHeartBadge entityType="bg_master" entityId={b.id} count={b.attachments?.length || 0} title={`BG ${b.bg_number} photos`} />
                 <GlobalHistoryButton module="bg_master" recordId={b.id} testId={`bg-history-${b.id}`} />
                 <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); loadDetail(b.id); }} data-testid={`bg-view-${b.id}`} aria-label={`View bank guarantee ${b.bg_number}`}><Eye className="w-4 h-4" /></Button>
-                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); setShowCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
+                {b.status === 'ACTIVE' && <Button size="sm" variant="ghost" onClick={e => { e.stopPropagation(); openCharge(b.id); }} data-access-permission="finance.fd_bg.create" data-testid={`add-charge-${b.id}`}><DollarSign className="w-4 h-4 text-red-500" /></Button>}
               </div>
             )},
           ]}
@@ -205,7 +213,7 @@ const BGPage = () => {
         <form id="bg-create-form" onSubmit={createBG} data-access-permission="finance.fd_bg.create" className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">Site *</label><Select value={form.site_id} onValueChange={v => setForm(f => ({ ...f, site_id: v }))}><SelectTrigger data-testid="bg-site"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{(sites || []).map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="bg-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id}>{b.bank_name}</SelectItem>)}</SelectContent></Select></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Bank *</label><Select value={form.bank_account_id} onValueChange={v => setForm(f => ({ ...f, bank_account_id: v }))}><SelectTrigger data-testid="bg-bank"><SelectValue placeholder="Select..." /></SelectTrigger><SelectContent>{banks.map(b => <SelectItem key={b.id} value={b.id} data-testid={`bg-bank-option-${b.id}`}>{bankAccountLabel(b)}</SelectItem>)}</SelectContent></Select></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="text-xs text-slate-500 block mb-1">BG Number *</label><Input value={form.bg_number} onChange={e => setForm(f => ({ ...f, bg_number: e.target.value }))} data-testid="bg-number" /></div>
@@ -232,7 +240,7 @@ const BGPage = () => {
         open={!!showCharge}
         onClose={() => setShowCharge(null)}
         title="Add BG Charge"
-        subtitle="This is a SITE EXPENSE — impacts P&L"
+        subtitle={chargeBg ? `BG ${chargeBg.bg_number} · ${chargeBg.site_name} — site expense, impacts P&L` : 'This is a SITE EXPENSE — impacts P&L'}
         palette={PALETTE[4]}
         size="sm"
         testId="charge-modal"
@@ -244,15 +252,18 @@ const BGPage = () => {
         }
       >
         <form id="charge-create-form" onSubmit={addCharge} data-access-permission="finance.fd_bg.create" className="space-y-3">
+              {chargeBank && <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600" data-testid="charge-paid-from">Debited from <b className="text-slate-800">{chargeBank}</b> — the bank of this BG</p>}
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-xs text-slate-500 block mb-1">Type *</label><Select value={chargeForm.charge_type} onValueChange={v => setChargeForm(f => ({ ...f, charge_type: v }))}><SelectTrigger data-testid="charge-type"><SelectValue /></SelectTrigger><SelectContent>{CHARGE_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></div>
-                <div><label className="text-xs text-slate-500 block mb-1">Date</label><Input type="date" value={chargeForm.charge_date} onChange={e => setChargeForm(f => ({ ...f, charge_date: e.target.value }))} /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Type *</label><Select value={chargeForm.charge_type} onValueChange={v => setChargeForm(f => ({ ...f, charge_type: v }))}><SelectTrigger data-testid="charge-type"><SelectValue /></SelectTrigger><SelectContent>{CHARGE_TYPES.map(t => <SelectItem key={t} value={t} data-testid={`charge-type-option-${t}`}>{CHARGE_LABELS[t]}</SelectItem>)}</SelectContent></Select></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Date *</label><Input type="date" min={chargeBg?.issue_date} value={chargeForm.charge_date} onChange={e => setChargeForm(f => ({ ...f, charge_date: e.target.value }))} data-testid="charge-date" /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-xs text-slate-500 block mb-1">Amount *</label><Input type="number" value={chargeForm.amount} onChange={e => setChargeForm(f => ({ ...f, amount: e.target.value }))} data-testid="charge-amount" /></div>
-                <div><label className="text-xs text-slate-500 block mb-1">GST</label><Input type="number" value={chargeForm.gst_amount} onChange={e => setChargeForm(f => ({ ...f, gst_amount: e.target.value }))} /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">Charge amount (without GST) *</label><Input type="number" step="0.01" value={chargeForm.amount} onChange={e => setChargeForm(f => ({ ...f, amount: e.target.value }))} data-testid="charge-amount" /></div>
+                <div><label className="text-xs text-slate-500 block mb-1">GST amount</label><Input type="number" step="0.01" value={chargeForm.gst_amount} onChange={e => setChargeForm(f => ({ ...f, gst_amount: e.target.value }))} data-testid="charge-gst" /></div>
               </div>
-              <div><label className="text-xs text-slate-500 block mb-1">Reference</label><Input value={chargeForm.payment_reference} onChange={e => setChargeForm(f => ({ ...f, payment_reference: e.target.value }))} /></div>
+              <p className="flex justify-between rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900" data-testid="charge-total"><span>Total site expense</span><b className="tabular-nums">{formatCurrency(chargeTotal)}</b></p>
+              <div><label className="text-xs text-slate-500 block mb-1">Bank reference</label><Input value={chargeForm.payment_reference} onChange={e => setChargeForm(f => ({ ...f, payment_reference: e.target.value }))} placeholder="Debit advice / UTR no." data-testid="charge-reference" /></div>
+              <div><label className="text-xs text-slate-500 block mb-1">Remarks</label><Input value={chargeForm.remarks} onChange={e => setChargeForm(f => ({ ...f, remarks: e.target.value }))} data-testid="charge-remarks" /></div>
           <FormPhotos photos={chargePhotos} />
         </form>
       </ReportModal>
@@ -268,7 +279,7 @@ const BGPage = () => {
         testId="bg-detail-modal"
         footer={detailData?.bg?.status === 'ACTIVE' ? (
           <>
-            <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => { setShowCharge(showDetail); }} testId="bg-add-charge-btn" />
+            <ReportModalBtn label="Add Charge" variant="secondary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.create" onClick={() => openCharge(showDetail)} testId="bg-add-charge-btn" />
             <ReportModalBtn label="Close BG" variant="primary" palette={PALETTE[4]} data-access-permission="finance.fd_bg.edit" onClick={() => closeBG(showDetail)} testId="bg-close-btn" />
           </>
         ) : null}
@@ -286,7 +297,7 @@ const BGPage = () => {
               <table className="w-full text-sm">
                 <thead><tr className="border-b"><th className="text-left py-2 px-2 text-xs text-slate-500">Date</th><th className="text-left py-2 px-2 text-xs text-slate-500">Type</th><th className="text-right py-2 px-2 text-xs text-slate-500">Amount</th><th className="text-right py-2 px-2 text-xs text-slate-500">GST</th><th className="text-right py-2 px-2 text-xs text-slate-500">Total</th><th className="py-2 px-2 text-xs text-slate-500">Photos</th></tr></thead>
                 <tbody>{detailData.charges.map((c, i) => (
-                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{c.charge_type}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
+                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{CHARGE_LABELS[c.charge_type] || c.charge_type}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
                 ))}</tbody>
               </table>
             )}

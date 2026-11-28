@@ -13,7 +13,8 @@ class ReceiptInput(BaseModel):
     def valid_date(cls, value):
         return date.fromisoformat(value).isoformat()
 
-    @field_validator("gross_amount", "net_amount", "expected_amount", "tds_deduction", "gst_deduction", "retention_deduction", "other_deduction", "amount", check_fields=False)
+    @field_validator("gross_amount", "net_amount", "expected_amount", "tds_deduction", "gst_deduction", "retention_deduction", "other_deduction", "amount",
+                     "seigniorage_fee", "time_extension_charge", "labour_cess", check_fields=False)
     @classmethod
     def paise(cls, value):
         if value is not None and (value < 0 or Decimal(str(value)).quantize(Decimal("0.01")) != Decimal(str(value))):
@@ -31,6 +32,10 @@ class GovtReceiptRequest(ReceiptInput):
     gst_deduction: float = 0
     retention_deduction: float = 0
     other_deduction: float = 0
+    # Named parts of other_deduction (owner 2026-11-29): shown on the receipt; every total keeps reading other_deduction.
+    seigniorage_fee: float = 0
+    time_extension_charge: float = 0
+    labour_cess: float = 0
     net_amount: float
     # Owner rule: deductions are kharcha on the receipt date; retention is income only when it comes.
     tds_treatment: Literal["expense"] = "expense"
@@ -47,6 +52,8 @@ class GovtReceiptRequest(ReceiptInput):
         deductions = sum(Decimal(str(getattr(self, f"{key}_deduction"))) for key in ("tds", "gst", "retention", "other"))
         if Decimal(str(self.gross_amount)) - deductions != Decimal(str(self.net_amount)):
             raise ValueError("Net must exactly equal gross minus all deductions")
+        if sum(Decimal(str(v)) for v in (self.seigniorage_fee, self.time_extension_charge, self.labour_cess)) > Decimal(str(self.other_deduction)):
+            raise ValueError("Seigniorage Fee, Time Extension and Labour Cess are part of Other Deduction and cannot be more than it")
         if self.expected_amount is not None and self.expected_amount < self.gross_amount:
             raise ValueError("Expected gross cannot be below this certified gross")
         if self.net_amount and (not self.bank_account_id or not (self.cheque_no or "").strip()):

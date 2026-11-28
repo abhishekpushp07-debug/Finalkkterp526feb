@@ -1,0 +1,48 @@
+[
+ {
+  "user": "S1 Site Supervisor",
+  "keys": 20,
+  "counts": {
+   "False:503": 1,
+   "False:200": 1,
+   "False:403": 509,
+   "True:200": 34,
+   "True:403": 13,
+   "True:401": 8,
+   "True:400": 2,
+   "True:404": 1
+  },
+  "leaks": [
+   {
+    "key": "GET /api/livez",
+    "permission": "operations.livez.view",
+    "status": 200,
+    "body": "{\"alive\":true}"
+   }
+  ]
+ },
+ {
+  "user": "Step Checker",
+  "keys": 15,
+  "counts": {
+   "False:503": 1,
+   "False:200": 1,
+   "False:403": 500,
+   "True:200": 46,
+   "True:307": 2,
+   "True:404": 4,
+   "True:409": 1,
+   "True:403": 4,
+   "True:401": 8,
+   "True:400": 2
+  },
+  "leaks": [
+   {
+    "key": "GET /api/livez",
+    "permission": "operations.livez.view",
+    "status": 200,
+    "body": "{\"alive\":true}"
+   }
+  ]
+ }
+]

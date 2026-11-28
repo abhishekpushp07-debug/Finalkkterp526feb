@@ -1,0 +1,11 @@
+[
+  {
+    "match": [
+      "pages/BGPage.js",
+      "openCharge("
+    ],
+    "decision": {
+      "action": "explicit"
+    }
+  }
+]

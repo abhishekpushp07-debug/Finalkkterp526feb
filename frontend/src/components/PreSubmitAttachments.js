@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, FileText, ImagePlus, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { ACCEPT, RAW_LIMIT, uploadDocument } from '../services/documentPipeline';
+import { ACCEPT, PDF_ACCEPT, RAW_LIMIT, uploadDocument } from '../services/documentPipeline';
 import { isInactiveSite, useSite } from '../context/SiteContext';
 
 const MAX_FILES = 10;
@@ -12,6 +12,7 @@ const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
   const siteClosed = isInactiveSite(getSiteById(siteId));
   const cameraRef = useRef(null);
   const pickRef = useRef(null);
+  const pdfRef = useRef(null);
   const [previews, setPreviews] = useState([]);
   useEffect(() => { if (siteClosed && files.length) setFiles([]); }, [siteClosed, files.length, setFiles]);
   useEffect(() => {
@@ -53,9 +54,11 @@ const PreSubmitAttachments = ({ files = [], setFiles, siteId }) => {
         </div>
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleSelect} data-testid="attachment-camera-input" />
         <input ref={pickRef} type="file" multiple accept={ACCEPT} className="hidden" onChange={handleSelect} data-testid="attachment-file-input" />
+        <input ref={pdfRef} type="file" multiple accept={PDF_ACCEPT} className="hidden" onChange={handleSelect} data-testid="attachment-pdf-input" />
         {files.length < MAX_FILES && <div className="flex gap-2">
           <button type="button" onClick={() => cameraRef.current?.click()} data-testid="add-camera-photo-btn" className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2 text-xs font-bold text-white"><Camera className="h-3.5 w-3.5" />Take photo</button>
           <button type="button" onClick={() => pickRef.current?.click()} data-testid="add-photos-btn" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-teal-50"><ImagePlus className="h-3.5 w-3.5" />Add files</button>
+          <button type="button" onClick={() => pdfRef.current?.click()} data-testid="add-pdf-btn" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-teal-50"><FileText className="h-3.5 w-3.5" />Add PDF</button>
         </div>}
       </div>
       {files.length === 0 ? (
