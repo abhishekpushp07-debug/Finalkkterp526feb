@@ -52,6 +52,8 @@ export const RoyalStyles = () => <style>{`
   }
   @media (max-width: 767px) { .royal-row .royal-frame { aspect-ratio: 16 / 10; } }
   .royal-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 22px; }
+  .royal-row .royal-copy { margin-top: 0; flex: 1 1 auto; }
+  .royal-row .royal-copy > :nth-last-child(2) { margin-bottom: auto; }
   .royal-box { container: royal / inline-size; }
   @container royal (min-width: 540px) {
     .royal-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

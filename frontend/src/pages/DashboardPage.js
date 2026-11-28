@@ -44,7 +44,7 @@ const DashboardPage = () => {
   const [mode, toggleMode] = useHomeMode();
   const tk = HOME_TOKENS[mode];
   const dark = mode === 'dark';
-  const shell = `sp-home sp-bleed min-h-screen${dark ? ' sp-royal-black' : ''}`;
+  const shell = `sp-home sp-bleed min-h-screen ${dark ? 'sp-royal-black' : 'sp-royal-ivory'}`;
   const [visibleWidgets, setVisibleWidgets] = useState(["kpi_cards", "monthly_trend", "site_spending", "party_distribution", "expense_categories", "top_parties", "quick_actions", "recent_activity"]);
   const [widgetSettingsOpen, setWidgetSettingsOpen] = useState(false);
 
@@ -130,7 +130,7 @@ const DashboardPage = () => {
 
   if (loading && !stats) {
     return (
-      <div className={shell} style={{ background: dark ? undefined : tk.canvas, colorScheme: tk.colorScheme }} data-testid="dashboard-page" data-mode={mode}>
+      <div className={shell} style={{ colorScheme: tk.colorScheme }} data-testid="dashboard-page" data-mode={mode}>
         <HomeStyles /><RoyalBlackStyles /><HomeSkeleton tk={tk} />
       </div>
     );
@@ -161,7 +161,7 @@ const DashboardPage = () => {
   const showQa = isWidgetVisible('quick_actions'), showActivity = isWidgetVisible('recent_activity');
 
   return (
-    <div className={shell} style={{ background: dark ? undefined : tk.canvas, colorScheme: tk.colorScheme, transition: 'background-color .4s ease' }} data-testid="dashboard-page" data-mode={mode}>
+    <div className={shell} style={{ colorScheme: tk.colorScheme, transition: 'background-color .4s ease' }} data-testid="dashboard-page" data-mode={mode}>
       <HomeStyles /><RoyalBlackStyles />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10" style={{ fontFamily: FONT_SANS }}>
         {/* ── HERO ── */}
