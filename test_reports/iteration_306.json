@@ -1,0 +1,20 @@
+{
+  "summary": "Short frontend retest of the iteration_305 fixes, run as the ST7301 owner through the public URL (view only; nothing approved, flagged, edited or deleted). All 3 fixes pass. (1) Checking deep search: the capped note shows (payments: 612). The plain list has 1086 rows and no REV00612. Typing 'P15-NEFT-185843' shows exactly the 18 entries with that reference_no in the DB (PAY00595-604 and REV00601-612, including REV00610/611/612) and the blue checking-deep-search-note. With module Payment (612) + search: 18 rows, REV00612 on top, note shown. Clearing the search goes back to 500 / 1086 rows, without REV00612 and without the note. The normal client search also works: in Bill (195), which is not capped, typing supplier invoice 'P10SINV-WORDS-184941' shows only BILL00211, and 'P10SINV' shows the matching bills. No /api/checking request is sent and no deep note shows. Clear gives 195 again. (2) Royal cards: I delayed /api/home/showcase by 3-4 s to measure. At 1920 the card heights are identical while loading and after the figures arrive (hero 443, row 630), and so are the hero-to-row offset (465) and the showcase top (662). At 390: 583/532/521/521, equal. Captions are 16px (one line), white-space nowrap with text-overflow ellipsis, and none overflow at 1920 or 390. (3) Order: /api/kpi/pack answered at 0.65 s, then /api/home/showcase was requested at 1.15 s. Clicking chips 1M/3M/1Y (and 5 quick clicks 120 ms apart right after opening) sent only /api/kpi/pack calls, and showcase was called once. The figures stayed visible during the reloads, there was no stuck shimmer and no toast. Regression: figures match iteration_305 (₹5,000 net ₹4,650; ₹75.92 L; ₹29.53 L for 119 individuals; ₹400 from 8 entries). Checking without typing is unchanged.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/dashboard Home (pre-existing, not the card fix)", "issues": ["The whole showcase section moves down about 97px roughly 1-3 s after the page opens: its top went from 595 to 692 in a run where showcase was not delayed. The cause is content above it appearing late, most likely home-low-stock-card (59px plus the gap) arriving after the first paint. The cards themselves do not change size. To fix, reserve space or keep a placeholder for the low-stock card or alert row."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: reserve space for home-low-stock-card / alert row above the showcase so the section does not shift down after first paint."],
+  "critical_code_review_comments": ["The deep search still depends on the server cap per type (top 500 hits per type), as noted in iteration_305 (minor, not reachable with current data)."],
+  "updated_files": ["/app/test_reports/iteration_306.json"],
+  "success_rate": {"backend": "N/A (skipped as requested)", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 owner token is in /root/st7301_owner_token.txt (set localStorage 'token'). Checking: the module dropdown filter-module is a custom button; pick options by text such as 'Payment (612)' or 'Bill (195)'. Entry rows are data-testid entry-<uuid>. Home: delay /api/home/showcase with page.route to see the shimmer reliably. Range chips are home-range-1M/3M/6M/1Y/2Y/All. 18 waiting payments share reference_no P15-NEFT-185843."
+}

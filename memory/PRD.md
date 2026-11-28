@@ -357,3 +357,10 @@ Changes vs the discussion note above (owner's later answers):
 - Task 2: Home 'Signature' showcase above Overview — Universal Report hero (purple + silver, owner/super admin only), then Company Insights (green + gold, moved from Overview, same testids/click), Dues & Advance Book (blue + silver), Cash Day Book (black + copper). Folder-tab silhouette (SVG path clip), silk webp art (~117 KB, lazy except hero), hover glow, keyboard focus ring, reduced motion. Overview now 6 cards. Tested iteration_304 (97%, polish fixed).
 - Observations not changed (pre-existing): Checking loads only the oldest 500 entries; Payments list Type shows raw 'supplier'; party ledger says 'Party cash payment' for bank payments; Overview numbering fixed at /06 even when a user sees fewer cards.
 
+## 2026-11-29 — Ledger words, Home live figures, Checking search past 500 — DONE IN PREVIEW, NOT LIVE
+- Party ledger: bank payments 'Party bank payment', cash 'Party cash payment' (words only; 0 number differences).
+- Home royal cards show one live figure each, read by GET /api/home/showcase with the same code/default view and right as the page: Universal = Govt receipts this FY (gross, net beside), Company Insights = Total expense this FY (all heads), Dues & Advance Book = total to pay (+ individuals), Cash Day Book = cash spent today. Asked once, after Home's own data; ~240 bytes; no layout jump.
+- Checking: search (2+ letters) looks through every waiting entry when a type has more than 500 waiting; page counts unchanged; also matches reference / receipt / RA bill / cheque / supplier invoice / advance numbers.
+- Tests: iter314 3/3, iter315 4/4, iter306 23/23, p10 journey 51/51; testing agent iteration_305 (92% -> fix) + iteration_306 100%.
+- Observations (pre-existing, not changed): Operations reports (reports_comprehensive.get_date_range) end the FY on the UTC date, so between 00:00-05:30 IST today's entries are missed; Checking capped note shows the total waiting, not the leftover; Home section shifts ~97px when the low-stock card appears late; tests/test_p10_iter296.py is one-shot.
+
