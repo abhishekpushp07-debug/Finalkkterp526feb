@@ -52,6 +52,19 @@ export const RoyalStyles = () => <style>{`
   }
   @media (max-width: 767px) { .royal-row .royal-frame { aspect-ratio: 16 / 10; } }
   .royal-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 22px; }
+  .royal-box { container: royal / inline-size; }
+  @container royal (min-width: 540px) {
+    .royal-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .royal-row[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+    .royal-row[data-n="1"] .royal-frame { aspect-ratio: 21 / 9; }
+  }
+  @container royal (min-width: 880px) {
+    .royal-row[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .royal-row[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .royal-row[data-n="2"] .royal-frame { aspect-ratio: 16 / 10; }
+    .royal-row[data-n="4"] .royal-body { padding: 46px 20px 44px; gap: 18px; }
+    .royal-row[data-n="4"] .royal-title { font-size: clamp(24px, 2.6cqi, 32px); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .royal-card, .royal-frame img, .royal-edge path { transition: none !important; }
     .royal-card:hover, .royal-card:has(.royal-body:focus-visible), .royal-card:active { transform: none; }
