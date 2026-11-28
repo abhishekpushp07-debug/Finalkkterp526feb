@@ -1,0 +1,40 @@
+{
+  "summary": "Tested the owner's 8-point round (G1-G6) in ST7301 only, on the backend and the UI. Backend: the new pytest file has 13/13 passing (receipt detail with named parts and bank_label, old receipt still loads, /changes endpoint: real edits, newest first, noise left out, 400/404/401, JO2026 cross-company gets 404, 422 rules for named parts). UI: every G1-G6 item works as described. G2: the Step Checker's Checking popup for REC00026 shows every receipt-check-* cell, the bank 'S4T19358 Bank · A/C ••••9368' and net ₹9,200. G3: the 'Changes after entry' section shows on PAY00602 (TDS 20->30, Party 1,980->1,970, Correction reason) and BILL00210. It is hidden on REC00026, which has no edits. G6: the form's net and breakdown hint are live and correct. The UI created REC00027 with the payload other_deduction = 40 = 20+5+5+10, and the detail page shows the named parts. G4: Add PDF / add-pdf-btn / drive-pdf-btn are all there with accept=application/pdf, and a real PDF uploaded to REC00027 shows in the grid. G1: the BG and FD bank selects show 'S4T19358 Bank · S4T19358 Account · A/C ••••9368'. G5: the subtitle, paid-from text, readable type labels, min date, the toast for a date before issue, a fresh form on reopen, and the saved STAMP charge shown as 'Stamp duty' in the detail all work. Regression: challan, bill and payment popups render as before (mobile too), and the FD, Drive and Home pages load with no console errors. I found a few minor issues, listed below. Nothing is blocking.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/checking/{module}/{entry_id}/changes", "issue": "System write-back fields show as user edits. In BILL00210 the checker sees 'Settlement Contract Version — -> 2', 'Initial Payable Amount', 'Party Liability Amount', 'Withholding Amount', 'Retention Amount — -> 0', and 'Line Items' where Was and Now read the same (only internal keys such as track_inventory, tax_percent and total_amount were added). Suggest also leaving out *_contract_version and settlement/backfill fields, and dropping a field when changeText(old) == changeText(new)."},
+      {"endpoint": "GET /api/checking/payments/{id}/changes", "issue": "A reversal shows as an edit 'Status: Was — Now reversed' (the old status was null). This is acceptable, but the old value could read 'active' instead of '—'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BGPage Add BG Charge modal", "issue": "charge-total uses formatCurrency, which rounds to 0 decimals. Amount 10 + GST 1.8 shows 'Total site expense ₹12' instead of ₹11.80. The charges table uses the same rounding (e.g. ₹1,180), so paise in charges never show.", "selector": "[data-testid='charge-total']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "EntryChanges", "issues": ["The field label 'Tds Amount' should read 'TDS Amount'. The labels are built mechanically from snake_case."]},
+      {"screen": "BG detail modal", "issues": ["The subtitle still shows only 'S1 Site · S4T19358 Bank' with no account identity. The charges table does not show the new remarks or reference."]},
+      {"screen": "Checking popup header", "issues": ["REC00026 header date reads 28 Nov 2026 (created_at in UTC) while its receipt date is 29 Nov 2026. This probably predates this round."]},
+      {"screen": "Receipt detail 'Open deductions'", "issues": ["Shows 'Other deducted ₹40' without the Seigniorage / Time Ext / Cess split (the breakdown card above does show it). Optional."]},
+      {"screen": "Receipt form bank select", "issues": ["Still 'S4T19358 Bank - 9368' (no account name), unlike the new BG/FD label. Outside G1 scope, but inconsistent."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_owner8_round_iter320.py", "/app/test_reports/pytest/iter320.xml"],
+  "action_items": [
+    "Optional: in checking_entry_changes, also leave out system/backfill fields (settlement_contract_version, initial_payable_amount, party_liability_amount, withholding_amount, retention_amount when old is null) and fields whose visible old and new text are the same (line_items with only internal keys added)",
+    "Optional: show the BG charge total with 2 decimals (charge-total)",
+    "Optional: show 'TDS' in upper case in EntryChanges labels"
+  ],
+  "critical_code_review_comments": [
+    "PDF_ACCEPT is only 'application/pdf'. Consider 'application/pdf,.pdf' so pickers on some Android or WebView builds that match by extension still offer PDFs.",
+    "receipt_models: the named-parts check runs after the net check, so a payload with a wrong net gets the net error first. That is fine. The 'Any Other Deduction' input has no min=0 (the named-part inputs do), but the backend rejects negatives anyway.",
+    "EntryChanges: a failed load shows a small error note, a load with no edits shows nothing, and loading is handled. Good. The endpoint reuses checking_entry_detail for its access rules, and cross-company returns 404 (verified)."
+  ],
+  "updated_files": ["/app/backend/tests/test_owner8_round_iter320.py"],
+  "success_rate": {"backend": "100% (13/13)", "frontend": "100% of requested flows; 1 low bug + minor polish"},
+  "seed_data_creation": "Writes in ST7301 only, all allowed by the brief: (1) TEST govt receipt REC00027/2026-27 id 034cb06c-deb9-4fb9-ae7b-825d8be72104 (gross 1000, TDS 10, seigniorage 20, time ext 5, cess 5, misc 10, net 950, remarks 'TEST G6 UI named parts iter320'), left waiting in Checking; (2) TEST BG charge id c79929d4-76e8-4915-bdd9-3dbb5080aef5 on S4T47004-BG (STAMP, ₹10, GST 0, ref TEST-G5-REF, remarks 'TEST G5 iter320'); (3) PDF TEST_G4_iter320.pdf (193 B) attached to REC00027. Nothing was deleted, and no Verify/Pass/Flag was pressed. Opening Checking popups as Step Checker stamped first_opened_at/open_count (normal popup behaviour) on REC00026, PAY00602, BILL00210 and CH00163.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_owner8_round_iter320.py -p no:xdist -o addopts='' (logs in ST7301 Step Checker, Owner and the JO2026 owner, paced). The detail endpoint for govt_receipts returns {receipt:{...}}. Waiting entries that have edits: PAY00602 (9c84c9b8-...) and BILL00210 (eb4e6d9d-...). To log in through the UI, POST /api/auth/login and set localStorage 'token' only. Items 7 and 8 (edit BG/FD, BG must need FD) are deferred and were not tested."
+}

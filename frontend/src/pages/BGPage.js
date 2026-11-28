@@ -117,6 +117,7 @@ const BGPage = () => {
   const chargeBg = bgs.find(b => b.id === showCharge) || (detailData?.bg?.id === showCharge ? detailData.bg : null);
   const chargeBankRow = banks.find(x => x.id === chargeBg?.bank_account_id);
   const chargeBank = chargeBankRow ? bankAccountLabel(chargeBankRow) : chargeBg?.bank_name;
+  const detailBankRow = banks.find(x => x.id === detailData?.bg?.bank_account_id);
   const chargeTotal = Math.round(((Number(chargeForm.amount) || 0) + (Number(chargeForm.gst_amount) || 0)) * 100) / 100;
   const activeBGs = bgs.filter(b => b.status === 'ACTIVE');
   const totalCharges = bgs.reduce((s, b) => s + (b.total_charges || 0), 0);
@@ -261,7 +262,7 @@ const BGPage = () => {
                 <div><label className="text-xs text-slate-500 block mb-1">Charge amount (without GST) *</label><Input type="number" step="0.01" value={chargeForm.amount} onChange={e => setChargeForm(f => ({ ...f, amount: e.target.value }))} data-testid="charge-amount" /></div>
                 <div><label className="text-xs text-slate-500 block mb-1">GST amount</label><Input type="number" step="0.01" value={chargeForm.gst_amount} onChange={e => setChargeForm(f => ({ ...f, gst_amount: e.target.value }))} data-testid="charge-gst" /></div>
               </div>
-              <p className="flex justify-between rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900" data-testid="charge-total"><span>Total site expense</span><b className="tabular-nums">{formatCurrency(chargeTotal)}</b></p>
+              <p className="flex justify-between rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-900" data-testid="charge-total"><span>Total site expense</span><b className="tabular-nums">{chargeTotal.toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</b></p>
               <div><label className="text-xs text-slate-500 block mb-1">Bank reference</label><Input value={chargeForm.payment_reference} onChange={e => setChargeForm(f => ({ ...f, payment_reference: e.target.value }))} placeholder="Debit advice / UTR no." data-testid="charge-reference" /></div>
               <div><label className="text-xs text-slate-500 block mb-1">Remarks</label><Input value={chargeForm.remarks} onChange={e => setChargeForm(f => ({ ...f, remarks: e.target.value }))} data-testid="charge-remarks" /></div>
           <FormPhotos photos={chargePhotos} />
@@ -273,7 +274,7 @@ const BGPage = () => {
         open={!!(showDetail && detailData)}
         onClose={() => setShowDetail(null)}
         title={detailData?.bg?.bg_number || 'BG Detail'}
-        subtitle={detailData ? `${detailData.bg.site_name} · ${detailData.bg.bank_name}` : ''}
+        subtitle={detailData ? `${detailData.bg.site_name} · ${detailBankRow ? bankAccountLabel(detailBankRow) : detailData.bg.bank_name}` : ''}
         palette={PALETTE[1]}
         size="lg"
         testId="bg-detail-modal"
@@ -297,7 +298,7 @@ const BGPage = () => {
               <table className="w-full text-sm">
                 <thead><tr className="border-b"><th className="text-left py-2 px-2 text-xs text-slate-500">Date</th><th className="text-left py-2 px-2 text-xs text-slate-500">Type</th><th className="text-right py-2 px-2 text-xs text-slate-500">Amount</th><th className="text-right py-2 px-2 text-xs text-slate-500">GST</th><th className="text-right py-2 px-2 text-xs text-slate-500">Total</th><th className="py-2 px-2 text-xs text-slate-500">Photos</th></tr></thead>
                 <tbody>{detailData.charges.map((c, i) => (
-                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{CHARGE_LABELS[c.charge_type] || c.charge_type}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
+                  <tr key={c.id} className="border-b border-slate-100"><td className="py-2 px-2">{formatDate(c.charge_date)}</td><td className="py-2 px-2">{CHARGE_LABELS[c.charge_type] || c.charge_type}{(c.payment_reference || c.remarks) && <span className="block text-[11px] text-slate-500" data-testid={`bg-charge-note-${c.id}`}>{[c.payment_reference, c.remarks].filter(Boolean).join(' · ')}</span>}</td><td className="py-2 px-2 text-right">{formatCurrency(c.amount)}</td><td className="py-2 px-2 text-right">{formatCurrency(c.gst_amount)}</td><td className="py-2 px-2 text-right font-semibold">{formatCurrency(c.total_amount)}</td><td className="py-2 px-2"><AttachmentHeartBadge entityType="bg_charges" entityId={c.id} count={c.attachments?.length || 0} title="BG charge photos" /></td></tr>
                 ))}</tbody>
               </table>
             )}

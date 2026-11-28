@@ -376,3 +376,15 @@ Changes vs the discussion note above (owner's later answers):
 - Verified: iteration_318 (frontend 100%, view only). Optional polish not done: eyebrow lines not level across the 4 cards (Current Status has no sub line); with exactly 3 cards on tablet the 3rd sits at half width (same as before).
 - Next (owner to decide): Deep Audit (/app/plan/deep_audit.md); Home pending count vs Checking; 13 UTC 'today' places.
 
+## 2026-11-29 (03:00-04:00 IST) — Royal light canvas, Status line, Owner's 8-point list (G1-G6) — DONE IN PREVIEW, NOT LIVE
+- F1/F2: light-mode Home ivory-and-gold canvas only; Current Status line 'Condition of  all sites - In a glance' (iteration_319, 100%).
+- Deep Audit started read-only, PAUSED by owner ('kal karenge'): progress + resume point in /app/memory/deep_audit/findings.md (scripts a1..a4b, a3c_rights.py not yet run). No app code was changed by the audit.
+- G6 Govt receipt: Seigniorage Fee, Time Extension, Labour Cess saved by name (seigniorage_fee, time_extension_charge, labour_cess) INSIDE other_deduction; every report/total/Tally keeps reading other_deduction (0 number change). Backend rejects named parts > other, negative, >2 decimals.
+- G2 Checking popup for Govt receipts: full receipt (type, no, date, site, RA bill, gross, each cut + named parts, mode, ref, bank 'Bank · A/C ••••1234', cheque amount) instead of Amount only.
+- G3 Checking popup 'Changes after entry': GET /api/checking/{module}/{entry_id}/changes (checking view right, same company/site rule as /detail; policy added to route_policies.json) — who, when, field Was → Now; opening/checking marks, ids, backfill settlement fields and same-text changes left out.
+- G1 BG/FD bank select: 'Bank · Account name · A/C ••••1234' (services/bankOptions.bankAccountLabel).
+- G4 PDF: separate 'Add PDF' button (accept=application/pdf) on entry photos, create-form attachments and Drive — phone apps that read only the first accepted type (image/*) never offered PDFs.
+- G5 Add BG Charge: BG no + site in title, 'Debited from <bank> — the bank of this BG', readable type names (codes unchanged), amount without GST / GST / live total with paise, remarks + bank reference, date not before BG issue date, fresh form each time; detail shows bank identity and charge notes.
+- Tests: iteration_320 backend 13/13 + frontend 100% (tests/test_owner8_round_iter320.py); minor polish fixed after (backfill fields, same-text rows, TDS caps, total paise) and self-verified.
+- DEFERRED to next phase (need care / owner rule): Item 7 edit old BG & FD (money/bank/date fields feed bank book, lien and charge copies — plan: edit only safe fields, re-check after edit); Item 8 'BG must have FD' (owner to give the rule: every BG needs FD? minimum margin %? BGs on bank limit without FD currently allowed as 'FD nahi: seedhi').
+

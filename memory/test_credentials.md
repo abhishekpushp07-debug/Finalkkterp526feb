@@ -124,3 +124,7 @@ TEST_LOGIN_PIN: `4643`
 - Parties 'TEST P19 Bechin <time>' (supplier, bill 3,00,000 each), 'TEST P19 Labour <time>' (labour contractor) and salary staff 'TEST P19 Staff <time>' (slip month 2026-10) are made by tests/test_payment_tds_milaan_iter309.py and kept.
 - Pockets 22-23: parties 'TEST P22 Register <time>' (labour contractor, PAN ABCPT####Q, one Only Individual TDS ₹777 kept from the first run) and 'TEST P23 Milaan <time>' (Payment + Individual TDS ₹5,000 incl. ₹50, cancelled in the same test).
 
+## Owner 8-point round fixtures in ST7301 (2026-11-29, all kept, under Step1 Owner)
+- Govt receipts REC00026/2026-27 (cfd37299-..., gross 10000, other 600 = seigniorage 300 + time ext 100 + cess 100 + misc 100) and REC00027/2026-27 (034cb06c-..., gross 1000, net 950, TEST PDF TEST_G4_iter320.pdf attached) — both left waiting in Checking.
+- BG charge on S4T47004-BG: STAMP ₹10, remarks 'TEST G5 iter320'. Test file: backend/tests/test_owner8_round_iter320.py (logs in Step Checker, Step1 Owner, JO2026 owner).
+

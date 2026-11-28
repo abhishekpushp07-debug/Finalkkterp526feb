@@ -1201,6 +1201,10 @@ async def checking_entry_detail(module: str, entry_id: str, user: dict = Depends
     return await checking_types.detail(user, module, entry_id)
 
 
+# Settlement figures the system fills in on an old entry's first save under the newer bill rules: not an edit by the person.
+CHANGE_BACKFILL = ("initial_payable_amount", "party_liability_amount", "withholding_amount", "retention_amount")
+
+
 @router.get("/checking/{module}/{entry_id}/changes")
 async def checking_entry_changes(module: str, entry_id: str, user: dict = Depends(require_permission("checking_view"))):
     """Edits made to an entry after it was saved, newest first: who, when, each field's old and new value (opening / checking marks and ids left out)."""
@@ -1211,7 +1215,8 @@ async def checking_entry_changes(module: str, entry_id: str, user: dict = Depend
     edits = []
     for r in rows:
         fields = [{"field": k, "old": v.get("old"), "new": v.get("new")} for k, v in (r.get("changed_fields") or {}).items()
-                  if isinstance(v, dict) and k not in NOISE_FIELDS and not k.startswith("_") and not k.endswith(("_id", "_ids", "_by"))]
+                  if isinstance(v, dict) and k not in NOISE_FIELDS and not k.startswith("_") and not k.endswith(("_id", "_ids", "_by", "_contract_version"))
+                  and not (v.get("old") is None and k in CHANGE_BACKFILL)]
         if fields:
             edits.append({"id": r["id"], "at": r["created_at"], "by": r.get("user_name") or "Unknown", "fields": fields[:15]})
     return {"edits": edits[:20]}

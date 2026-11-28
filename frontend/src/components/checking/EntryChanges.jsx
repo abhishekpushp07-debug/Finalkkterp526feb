@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { History } from 'lucide-react';
 import api from '../../services/managedAxios';
 
-const label = f => f.replace(/\./g, ' › ').replace(/_/g, ' ');
+const label = f => f.replace(/\./g, ' › ').replace(/_/g, ' ').replace(/\b(tds|gst|ra|pan|ifsc|utr|bg|fd)\b/gi, m => m.toUpperCase());
 const plain = o => Object.entries(o).filter(([k, v]) => v != null && v !== '' && typeof v !== 'object' && !/(^id|_id)$/.test(k))
   .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ');
 const line = o => (o.item_name
@@ -39,11 +39,12 @@ export const EntryChanges = ({ module, entryId }) => {
     return () => { live = false; };
   }, [module, entryId]);
   if (failed) return <p className="text-[11px] text-slate-500" data-testid="entry-changes-error">Edit history could not be loaded — close and reopen to retry.</p>;
-  if (!edits?.length) return null;
+  const shown = (edits || []).map(e => ({ ...e, fields: e.fields.filter(f => changeText(f.old) !== changeText(f.new)) })).filter(e => e.fields.length);
+  if (!shown.length) return null;
   return (
     <section className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3" data-testid="entry-changes">
-      <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800"><History className="h-3.5 w-3.5" />Changes after entry ({edits.length})</p>
-      {edits.map(e => (
+      <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800"><History className="h-3.5 w-3.5" />Changes after entry ({shown.length})</p>
+      {shown.map(e => (
         <div key={e.id} className="space-y-1.5" data-testid={`entry-change-${e.id}`}>
           <p className="text-xs font-bold text-slate-800">{e.by} <span className="font-medium text-slate-500">· {changeText(e.at)}</span></p>
           {e.fields.map(f => <Field key={f.field} editId={e.id} f={f} />)}
