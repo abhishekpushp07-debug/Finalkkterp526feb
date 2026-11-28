@@ -24,8 +24,13 @@ def s():
 
 @pytest.fixture(scope="module")
 def pays(s):
-    rows = s.get(f"{BASE_URL}/api/payments", params={"limit": 50}).json()["payments"]
-    found = {p["payment_no"]: p for p in rows if p["payment_no"] in (PT_NO, TO_NO)}
+    found, page = {}, 1   # the party's own list, page by page: newer TEST entries push them past the first page
+    while len(found) < 2:
+        d = s.get(f"{BASE_URL}/api/payments", params={"party_id": PARTY, "limit": 200, "page": page}).json()
+        found.update({p["payment_no"]: p for p in d["payments"] if p["payment_no"] in (PT_NO, TO_NO)})
+        if not d.get("has_more"):
+            break
+        page += 1
     if len(found) < 2:
         pytest.skip("iter310 TEST payments not found")
     return found
@@ -35,7 +40,8 @@ def pays(s):
 def test_list_one_line_per_entry_with_kind(pays):
     pt, to = pays[PT_NO], pays[TO_NO]
     assert (pt["payment_kind"], pt["amount"], pt["tds_amount"], pt["party_amount"], pt["tds_challan_no"]) == ("payment_tds", 100000, 1000, 99000, "TESTCH310A")
-    assert (to["payment_kind"], to["amount"], to["tds_amount"], to["party_amount"]) == ("tds_only", 750, 750, 0)
+    # PAY00151 was saved as Only TDS 750, then iteration_301's edit check made it Payment + TDS 250 + 750 (14:30 UTC) and cancelled it (14:31)
+    assert (to["payment_kind"], to["amount"], to["tds_amount"], to["party_amount"], to["status"]) == ("payment_tds", 1000, 750, 250, "reversed")
 
 
 def test_detail(s, pays):
@@ -51,11 +57,11 @@ def test_ledger_split(s, pays):
     to = [r for r in rows if r.get("ref_no") == TO_NO]
     assert sorted(r["credit"] for r in pt) == [1000, 99000]
     assert any("TESTCH310A" in (r.get("description") or "") for r in pt)
-    assert [r["credit"] for r in to] == [750]
+    assert sorted(r["credit"] for r in to) == [250, 750]
 
 
 # Company Bank Book: two debit lines / one TDS line
-def test_bank_book_split(s):
+def test_bank_book_split(s, pays):
     d = s.get(f"{BASE_URL}/api/reports/bank-book", params={"from_date": "2026-11-28", "to_date": "2026-11-28"}).json()
     entries = d["sections"]["entries"]
     party = [e for e in entries if e.get("reference") == PT_NO]
@@ -63,7 +69,11 @@ def test_bank_book_split(s):
     only = [e for e in entries if e.get("reference") == "TESTCH310B"]
     assert [(e["debit"], e["source"]) for e in party] == [(99000, "Payment")]
     assert [(e["debit"], e["source"], e["party"]) for e in tds] == [(1000, "Individual TDS deposited", "TEST P15 TDS Supplier")]
-    assert [(e["debit"], e["source"]) for e in only] == [(750, "Individual TDS deposited")]
+    assert [(e["debit"], e["source"]) for e in only if e["debit"]] == [(750, "Individual TDS deposited")]
+    # PAY00151 (edited to 250 + 750, then cancelled): party line and its contra, Individual TDS line and its contra
+    assert [(e["credit"], e["source"]) for e in only if e["credit"]] == [(750, "Individual TDS cancelled")]
+    assert [(e["debit"], e["source"]) for e in entries if e.get("reference") == TO_NO] == [(250, "Payment")]
+    assert [(e["credit"], e["source"]) for e in entries if e.get("reference") == "REV00152/2026-27"] == [(250, "Payment")]
 
 
 # Audit (CA): other_out lists TDS part; supplier section only party part
