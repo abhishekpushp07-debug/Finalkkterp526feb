@@ -43,7 +43,7 @@ export const INCOME_VIEWS = {
       supplier_tax_events: [text('date', 'Date'), text('bill_no', 'Bill no.'), human('type'), money('amount', 'Amount'), money('cash_effect', 'Cash effect')],
       receipt_tax_events: receiptMoves },
     tiles: [['recorded_purchase_tax', 'GST on purchases'], ['purchase_taxable_amount', 'Taxable purchases'], ['purchase_document_count', 'Purchase bills', 'count'],
-      ['period_withholding', 'TDS withheld from parties'], ['period_tax_remitted', 'TDS deposited'], ['tax_due', 'TDS still to deposit'], ['opening_tax_due', 'Opening TDS due'],
+      ['period_withholding', 'Individual TDS withheld from parties'], ['period_tax_remitted', 'Individual TDS deposited'], ['tax_due', 'Individual TDS still to deposit'], ['opening_tax_due', 'Opening Individual TDS due'],
       ['verified_recoverable_tds', 'Govt TDS to recover'], ['verified_recoverable_gst', 'Govt GST to recover'], ['verified_recoverable_other', 'Govt other to recover'],
       ['verified_period_deduction_expense', 'Govt deductions expensed'], ['missing_history_count', 'Needs review', 'count']], sources: ['missing_history'] },
   'Native Outstanding Receivables': { hero: true, sticky: true, tables: ['by_family', 'receivables', 'deferred_claims'], tableLinks: ['receivables', 'deferred_claims'],

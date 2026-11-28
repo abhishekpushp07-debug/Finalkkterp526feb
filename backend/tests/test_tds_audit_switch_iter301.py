@@ -94,9 +94,9 @@ def test_tds_deposit_refusals_say_it_in_plain_words_and_write_nothing(owner, mas
         return owner.post(f"{BASE_URL}/api/supplier-settlements/bills/{bill['id']}/withholding-remittances", timeout=110,
                           json={"effective_date": day, "amount": amount, "reason": "TEST p10 words", "bank_account_id": bank, "reference": f"P10W-{TAG}"})
 
-    for reply, code, said in ((deposit(10, yesterday), 400, "TDS deposit date cannot be before the bill date"),
-                              (deposit(31), 409, "TDS deposit is more than the TDS still to deposit on this bill"),
-                              (deposit(10), 409, "This bill is waiting in Checking. Get it checked, then deposit its TDS")):
+    for reply, code, said in ((deposit(10, yesterday), 400, "Individual TDS deposit date cannot be before the bill date"),
+                              (deposit(31), 409, "Individual TDS deposit is more than the Individual TDS still to deposit on this bill"),
+                              (deposit(10), 409, "This bill is waiting in Checking. Get it checked, then deposit its Individual TDS")):
         assert reply.status_code == code and reply.json()["detail"] == said, f"{reply.status_code} {reply.text[:200]}"
     position = get(owner, f"/api/supplier-settlements/bills/{bill['id']}/position")
     assert (position["position"]["withholding_remitted"], position["position"]["withholding_due"], len(position.get("remittances") or [])) == (0, 30, 0)

@@ -10,7 +10,7 @@ from supplier_settlement import money
 from payment_tds import PAYMENT, kind_of, marks, parts
 
 LABELS = {"payments": "Payment", "govt_receipts": "Govt receipt", "loan_disbursements_v2": "Loan drawdown", "loan_payments_v2": "Loan repayment",
-          "fd_master": "FD funded", "fd_cash_movements": "FD release / closure", "bill_withholding_remittances": "TDS deposited", "bg_charges": "BG charge",
+          "fd_master": "FD funded", "fd_cash_movements": "FD release / closure", "bill_withholding_remittances": "Individual TDS deposited", "bg_charges": "BG charge",
           "p2_receipts": "P2 receipt", "other_income": "Other income", "expenses": "Expense", "salary_payments": "Salary payment", "opening": "Opening balance"}
 LINK = {"payments": ("payment", "id"), "govt_receipts": ("receipt", "source_receipt_id", "id"), "loan_disbursements_v2": ("loan", "loan_id"),
         "loan_payments_v2": ("loan", "loan_id"), "fd_master": ("fd", "id"), "fd_cash_movements": ("fd", "fd_id"), "bg_charges": ("bg", "bg_id"),
@@ -49,7 +49,7 @@ def tds_lines(line, payment):
         if part == "payment" and not value:
             continue
         tds = part == "tds"
-        out.append({**line, "source": ("TDS cancelled" if value < 0 else LABELS["bill_withholding_remittances"]) if tds else line["source"], side: abs(value),
+        out.append({**line, "source": ("Individual TDS cancelled" if value < 0 else LABELS["bill_withholding_remittances"]) if tds else line["source"], side: abs(value),
                     "reference": (payment.get("tds_challan_no") or "") if tds else line["reference"], "line_part": part, **marks(payment)})
     return out
 

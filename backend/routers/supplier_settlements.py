@@ -31,7 +31,7 @@ async def change_allocations(payment_id: str, request: AllocationChange,
         raise HTTPException(409, "Only active manual supplier payments can be allocated here")
     from payment_tds import kind_of, ONLY_TDS
     if kind_of(before) == ONLY_TDS and request.allocations:
-        raise HTTPException(409, "Only TDS cannot be linked to a bill, salary slip or loan")
+        raise HTTPException(409, "Only Individual TDS cannot be linked to a bill, salary slip or loan")
     allocations = await resolve_allocations(user, before, request.allocations, exclude_id=payment_id)
     changes = {"allocations": allocations, "bill_references": [a["bill_id"] for a in allocations],
                "checked_status": "unchecked", "updated_by": user["id"],

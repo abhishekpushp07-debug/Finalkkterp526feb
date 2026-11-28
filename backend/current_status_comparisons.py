@@ -27,7 +27,7 @@ PAID_SIDE = {"payment": "cash", "payment_reversal": "cash", "salary_payment": "c
              "salary_recovery": "recovery", "salary_recovery_reversal": "recovery",
              "opening_loan_interest_prepaid": "opening_advance", "opening_loan_interest_credit": "opening_advance"}
 BASIS = ("Status = Paid - Bill (same custom formula). Bill = bills + opening due + salary earned + loan received + interest. "
-         "Paid = cash/bank paid + TDS you entered + advance + salary recovery + opening advance. Every amount is the party's own "
+         "Paid = cash/bank paid + Individual TDS you entered + advance + salary recovery + opening advance. Every amount is the party's own "
          "ledger row. Period Status covers only the selected dates; Balance till end date also carries everything before the start date "
          "and equals the party ledger closing. Positive = ADVANCE, negative = DUE (rounded to the rupee).")
 

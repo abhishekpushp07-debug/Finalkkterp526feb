@@ -18,7 +18,7 @@ LABELS = {
     "loan_disbursements_v2": "Loan drawdown", "loan_rate_events": "Loan rate change", "fd_master": "FD", "fd_income": "FD interest", "fd_cash_movements": "FD cash",
     "bg_master": "Bank guarantee", "bg_charges": "BG charge", "bg_lien_events": "BG lien", "p2_deals": "P2 deal", "p2_receipts": "P2 receipt", "p2_expenses": "P2 expense",
     "opening_balances": "Opening balance", "site_transfers_v2": "Site transfer", "stock_transactions": "Stock movement", "stock_counts": "Stock count",
-    "stock_transfers": "Stock transfer", "bill_retention_events": "Retention release", "bill_withholding_remittances": "TDS deposit", "uploaded_files": "Photo / file",
+    "stock_transfers": "Stock transfer", "bill_retention_events": "Retention release", "bill_withholding_remittances": "Individual TDS deposit", "uploaded_files": "Photo / file",
     "parties": "Party", "items": "Item", "sites": "Site", "projects": "Project", "bank_accounts": "Bank account", "users": "User", "user_has_roles": "User role",
     "user_has_direct_permissions": "User permission", "roles": "Role", "role_has_permissions": "Role permission", "designations": "Designation",
     "party_types": "Party type", "bill_types": "Bill type", "payment_types": "Payment type", "units": "Unit", "item_categories": "Item category",

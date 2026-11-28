@@ -295,7 +295,7 @@ const Layout = () => {
     { path: '/pc/reports', label: 'PC Reports', icon: BarChart3, permission: null },
   ];
 
-  const auditItems = [{ path: '/audit-book', label: 'Audit (CA)', icon: BookCheck, permission: null }];
+  const auditItems = [{ path: '/audit-book', label: 'Audit (CA)', icon: BookCheck, permission: null }, { path: '/reports/tds-register', label: 'TDS Register', icon: Landmark, permission: null }];
   const duesBookItems = [{ path: '/dues-advance-book', label: 'Dues & Advance Book', icon: HandCoins, permission: null }];
 
   const insightItems = [

@@ -3,8 +3,8 @@ import { Banknote, Landmark, Split } from 'lucide-react';
 
 const KINDS = [
   { key: 'payment', label: 'Payment', line: 'Poora paisa party ko', icon: Banknote },
-  { key: 'payment_tds', label: 'Payment + TDS', line: 'Party ko paisa, aur TDS usi din Govt ko', icon: Split },
-  { key: 'tds_only', label: 'Only TDS', line: 'Sirf TDS Govt ko, party ke khate me', icon: Landmark },
+  { key: 'payment_tds', label: 'Payment + Individual TDS', line: 'Party ko paisa, aur Individual TDS usi din Govt ko', icon: Split },
+  { key: 'tds_only', label: 'Only Individual TDS', line: 'Sirf Individual TDS Govt ko, party ke khate me', icon: Landmark },
 ];
 
 // Three big choices at the top of the payment form; `locked` = { kind: reason } for kinds this payment cannot take.

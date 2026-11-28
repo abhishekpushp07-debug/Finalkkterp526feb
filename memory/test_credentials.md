@@ -122,4 +122,5 @@ TEST_LOGIN_PIN: `4643`
 ## Payment me TDS fixtures in ST7301 (2026-11-28, pockets 15-19; nothing to log in with, all under Step1 Owner)
 - Party 'TEST P15 TDS Supplier' (supplier): used by tests/test_payment_tds_save_iter306.py, _show_iter307.py, _ca_iter308.py; each run cancels its own payments at the end. Kept examples: PAY00150 (Payment + TDS 99,000 + 1,000, challan TESTCH310A), a TEST P18 Payment + TDS 1,00,000 and Only TDS 500.
 - Parties 'TEST P19 Bechin <time>' (supplier, bill 3,00,000 each), 'TEST P19 Labour <time>' (labour contractor) and salary staff 'TEST P19 Staff <time>' (slip month 2026-10) are made by tests/test_payment_tds_milaan_iter309.py and kept.
+- Pockets 22-23: parties 'TEST P22 Register <time>' (labour contractor, PAN ABCPT####Q, one Only Individual TDS ₹777 kept from the first run) and 'TEST P23 Milaan <time>' (Payment + Individual TDS ₹5,000 incl. ₹50, cancelled in the same test).
 

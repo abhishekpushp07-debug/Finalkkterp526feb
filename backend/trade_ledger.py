@@ -20,7 +20,7 @@ def trade_rows(party, src):
                            bill.get("grand_total", bill.get("total_amount", 0)), "Opening liability" if opening else "Invoice liability", remarks=bill.get("remarks", ""), recorded_at=bill.get("created_at")))
         if bill.get("withholding_amount"):
             rows.append(effect(bill["id"], source_type, "withholding", bill["bill_date"], bill.get("bill_no"),
-                               bill.get("site_id"), -bill["withholding_amount"], "Tax withheld; not supplier cash paid", recorded_at=bill.get("created_at")))
+                               bill.get("site_id"), -bill["withholding_amount"], "Individual TDS withheld; not supplier cash paid", recorded_at=bill.get("created_at")))
     for payment in src["payments"]:
         for part, amount in payment_parts(payment):   # Payment + TDS: two lines, one entry number
             rows.append(effect(payment["id"], "payment", ledger_kind(part, amount),

@@ -38,8 +38,8 @@ def snap(call):
     tiles = {t["label"]: t["value"] for b in blocks if b.get("type") == "tiles" for t in b["items"]}
     tally = call("GET", "/ca-book/tally", params=DAY).json()
     return {"paid_bank": audit["summary"]["paid_bank"], "audit_net": audit["bank_check"]["audit_net"], "book_net": audit["bank_check"]["book_net"],
-            "audit_tds": next((k["total"] for k in other["totals"]["by_kind"] if k["kind"] == "TDS deposited"), 0),
-            "ca_cut": tiles["TDS we cut on party bills"], "ca_deposited": tiles["TDS deposited"], "ca_to_deposit": tiles["TDS still to deposit"],
+            "audit_tds": next((k["total"] for k in other["totals"]["by_kind"] if k["kind"] == "Individual TDS deposited"), 0),
+            "ca_cut": tiles["Individual TDS we cut"], "ca_deposited": tiles["Individual TDS deposited"], "ca_to_deposit": tiles["Individual TDS still to deposit"],
             "tally_vouchers": tally["counts"]["vouchers"], "tally_debit": tally["debit"], "tally_skipped": tally["counts"]["skipped"],
             "matches": audit["bank_check"]["matches"], "balanced": tally["balanced"]}
 
@@ -85,7 +85,7 @@ def test_audit_bank_money_is_complete_and_tds_has_its_challan(st):
     tds = {r["id"]: r for r in st["call"]("GET", "/audit-book/sections/other_out", params=DAY).json()["rows"]}
     for key, amount in (("with", 1000), ("only", 500)):
         row = tds[f"{st[key]['id']}:tds"]
-        assert (row["kind"], row["ref"], row["amount"], row["mode"], row["party"], row["link"]) == ("TDS deposited", CHALLAN, amount, "Bank", PARTY_NAME, f"/payments/{st[key]['id']}")
+        assert (row["kind"], row["ref"], row["amount"], row["mode"], row["party"], row["link"]) == ("Individual TDS deposited", CHALLAN, amount, "Bank", PARTY_NAME, f"/payments/{st[key]['id']}")
         assert st[key]["payment_no"] in row["detail"] and "from_payment" not in row
 
 
@@ -94,7 +94,7 @@ def test_ca_master_book_tds_cut_equals_deposited(st):
     assert (d["ca_cut"], d["ca_deposited"], d["ca_to_deposit"]) == (1500, 1500, 0), d
     blocks = [b for b in section(st["call"]("GET", "/ca-book/reports", params=DAY).json(), "tds_balance")["blocks"] if b]
     tables = {b["title"]: b for b in blocks if b.get("type") == "table"}
-    paid = [x for x in tables["TDS deposited in this period"]["rows"] if x["ref"] == CHALLAN]
+    paid = [x for x in tables["Individual TDS deposited in this period"]["rows"] if x["ref"] == CHALLAN]
     assert sorted((x["amount"], x["bill_no"], x["party"]) for x in paid) == sorted(
         [(1000, f"{st['with']['payment_no']} (payment)", PARTY_NAME), (500, f"{st['only']['payment_no']} (payment)", PARTY_NAME)])
     assert any(b.get("type") == "note" and "TDS cut on payments" in b["text"] for b in blocks)

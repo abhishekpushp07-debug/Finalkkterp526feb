@@ -11,7 +11,7 @@ from .filters import day_text, describe, period_text
 from .positions import idle_days
 
 BILL_LABELS = {"bills": "Bills", "opening": "Opening due", "salary": "Salary earned", "loan": "Loan principal", "interest": "Interest", "other": "Other"}
-PAY_LABELS = {"cash": "Cash / bank paid", "tds": "TDS (your entry)", "advance": "Advance (net)", "recovery": "Salary recovery",
+PAY_LABELS = {"cash": "Cash / bank paid", "tds": "Individual TDS (your entry)", "advance": "Advance (net)", "recovery": "Salary recovery",
               "opening_advance": "Opening advance", "other": "Other"}
 BANDS = ("0–30 days", "31–60 days", "61–90 days", "Over 90 days", "Never paid")
 HEADLINE = {"DUE": "Due to this party", "ADVANCE": "Advance with this party", "SETTLED": "Settled"}

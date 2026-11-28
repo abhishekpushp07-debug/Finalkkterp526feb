@@ -16,7 +16,8 @@ import { toast } from 'sonner';
 import { FloatCard } from '../components/Theme.jsx';
 import PageSkeleton from '../components/PageSkeleton';
 import { todayIST } from '../utils/istDate';
-import { TdsChip, kindOf, rupees } from '../components/payments/TdsChip';
+import { KIND_LABEL, TdsChip, kindOf, rupees } from '../components/payments/TdsChip';
+import { PaymentKindFilter } from '../components/payments/PaymentKindFilter';
 
 const PAYMENT_TYPES = [
   { value: 'supplier_payment',      label: 'Supplier' },
@@ -56,6 +57,7 @@ const PaymentsPage = () => {
     party_id: '',
     from_date: '',
     to_date: '',
+    kind: '',
   });
   const [pagination, setPagination] = useState({ page: 1, limit: 100, total: 0, pages: 0 });
   const [initialLoad, setInitialLoad] = useState(true);
@@ -76,6 +78,7 @@ const PaymentsPage = () => {
       if (filters.party_id)               params.party_id     = filters.party_id;
       if (filters.from_date)              params.from_date    = filters.from_date;
       if (filters.to_date)                params.to_date      = filters.to_date;
+      if (filters.kind)                   params.payment_kind = filters.kind;
       Object.keys(params).forEach(key => { if (!params[key]) delete params[key]; });
       const response = await paymentAPI.getPayments(params);
       setPayments(response.data.payments || []);
@@ -88,7 +91,7 @@ const PaymentsPage = () => {
   if (initialLoad) return <PageSkeleton type="list" title="Payments" />;
 
   const resetFilters = () => {
-    setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '' });
+    setFilters({ site_ids: [], payment_types: [], checked_status: '', party_id: '', from_date: '', to_date: '', kind: '' });
     setPagination(p => ({ ...p, page: 1 }));
   };
 
@@ -98,6 +101,7 @@ const PaymentsPage = () => {
     !!filters.checked_status,
     !!filters.party_id,
     !!(filters.from_date || filters.to_date),
+    !!filters.kind,
   ].filter(Boolean).length;
 
   // FIX CM-C002: Type label helper (hook already called above, before early return)
@@ -106,8 +110,8 @@ const PaymentsPage = () => {
 
   const handleCSV = () => {
     if (!payments.length) return;
-    const rows = [['Payment No','Date','Type','Kind','Site','Party','Mode','Amount','TDS','TDS challan','Status']];
-    payments.forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, { payment_tds: 'Payment + TDS', tds_only: 'Only TDS' }[kindOf(p)] || 'Payment', p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.tds_amount || '', p.tds_challan_no || '', p.checked_status]));
+    const rows = [['Payment No','Date','Type','Kind','Site','Party','Mode','Amount','Individual TDS','Individual TDS challan','Status']];
+    payments.forEach(p => rows.push([p.payment_no, p.payment_date, p.payment_type, KIND_LABEL[kindOf(p)], p.site_name, p.party_name, p.is_cash?'Cash':'Bank', p.amount, p.tds_amount || '', p.tds_challan_no || '', p.checked_status]));
     const csv = rows.map(r => r.map(v => `"${v || ''}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `payments_${todayIST()}.csv`; a.click();
@@ -117,7 +121,7 @@ const PaymentsPage = () => {
   const columns = [
     { key: 'payment_no', label: 'Payment No', priority: 1, render: r => <div className="flex flex-col gap-0.5"><span className="font-medium text-slate-800 font-mono text-xs">{r.payment_no}</span>{r.status === 'reversed' && <span className="text-[9px] font-bold text-red-600" data-testid={`payment-cancelled-chip-${r.id}`}>Cancelled</span>}</div> },
     { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <div className="flex flex-col items-end"><span className="font-semibold text-emerald-700">{formatReportMoney(r.amount)}</span>
-      {kindOf(r) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800" data-testid={`payment-tds-line-${r.id}`}>TDS {rupees(r.tds_amount)}</span>}</div> },
+      {kindOf(r) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800" data-testid={`payment-tds-line-${r.id}`}>Individual TDS {rupees(r.tds_amount)}</span>}</div> },
     { key: 'payment_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.payment_date)}</span> },
     { key: 'payment_type', label: 'Type', priority: 2, render: r => (
       <div className="flex flex-col gap-0.5">
@@ -245,6 +249,10 @@ const PaymentsPage = () => {
               </button>
             </div>
 
+            <div style={{ marginTop: 10 }}>
+              <PaymentKindFilter value={filters.kind || ''} onChange={kind => { setFilters(f => ({ ...f, kind })); setPagination(p => ({ ...p, page: 1 })); }} />
+            </div>
+
             {/* Advanced date filters */}
             {filtersExpanded && (
               <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
@@ -288,7 +296,7 @@ const PaymentsPage = () => {
           </div>
         </FloatCard>
 
-        <SavedFilters page="payments" currentFilters={filters} onApply={f => { setFilters(f); setPagination(p => ({...p, page: 1})); }} />
+        <SavedFilters page="payments" currentFilters={filters} onApply={f => { setFilters({ kind: '', ...f }); setPagination(p => ({...p, page: 1})); }} />
 
         {/* ── Table ── */}
         {loading ? <SkeletonTable rows={8} cols={6} /> : (

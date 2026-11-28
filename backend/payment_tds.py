@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from supplier_settlement import money
 
 PAYMENT, WITH_TDS, ONLY_TDS = "payment", "payment_tds", "tds_only"
-KINDS = {PAYMENT: "Payment", WITH_TDS: "Payment + TDS", ONLY_TDS: "Only TDS"}
+KINDS = {PAYMENT: "Payment", WITH_TDS: "Payment + Individual TDS", ONLY_TDS: "Only Individual TDS"}
 FIELDS = ("payment_kind", "tds_amount", "party_amount", "tds_challan_no")
 PLAIN_ONLY = ("loan_repayment", "staff_advance")
 
@@ -25,27 +25,27 @@ def tds_fields(request, before=None):
     """Checked before anything is saved. The plain Payment kind adds nothing to the entry."""
     kind, tds, challan = _wanted(request, before)
     if kind not in KINDS:
-        raise HTTPException(400, "Choose Payment, Payment + TDS or Only TDS")
+        raise HTTPException(400, "Choose Payment, Payment + Individual TDS or Only Individual TDS")
     tds = money(tds)
     if kind == PAYMENT:
         if tds:
-            raise HTTPException(400, "TDS can be saved only with Payment + TDS or Only TDS")
+            raise HTTPException(400, "Individual TDS can be saved only with Payment + Individual TDS or Only Individual TDS")
         return {}
     if request.is_cash:
-        raise HTTPException(400, "TDS goes to Govt only from a bank account; a cash payment stays the Payment kind")
+        raise HTTPException(400, "Individual TDS goes to Govt only from a bank account; a cash payment stays the Payment kind")
     if request.source_loan_id or request.payment_type in PLAIN_ONLY:
         raise HTTPException(409, "A loan payment or staff advance can only be the Payment kind for now")
     if tds <= 0:
-        raise HTTPException(400, "TDS to Govt must be greater than 0")
+        raise HTTPException(400, "Individual TDS to Govt must be greater than 0")
     challan = " ".join((challan or "").split())
     if not challan:
-        raise HTTPException(400, "TDS challan no. is required")
+        raise HTTPException(400, "Individual TDS challan no. is required")
     total = money(request.amount)
     if kind == ONLY_TDS:
         if request.allocations or request.bill_references or request.source_salary_slip_id:
-            raise HTTPException(409, "Only TDS cannot be linked to a bill, salary slip or loan")
+            raise HTTPException(409, "Only Individual TDS cannot be linked to a bill, salary slip or loan")
         if total != tds:
-            raise HTTPException(400, "Only TDS: the amount must be the TDS to Govt")
+            raise HTTPException(400, "Only Individual TDS: the amount must be the Individual TDS to Govt")
         party = 0.0
     else:
         party = money(total - tds)
@@ -95,7 +95,7 @@ def part_text(doc, part, amount, plain):
     if part != "tds":
         return plain
     challan = doc.get("tds_challan_no") or "-"
-    return f"TDS cancelled · challan {challan}" if amount < 0 else f"TDS deposited with Govt · challan {challan}"
+    return f"Individual TDS cancelled · challan {challan}" if amount < 0 else f"Individual TDS deposited with Govt · challan {challan}"
 
 
 def marks(doc):

@@ -37,7 +37,7 @@ ENTRY_TYPES = {
     "opening_balances": ("Opening Balances", "effective_date", "amount"),
     "pc_entries": ("PC", "pc_date", "amount"),
     "bill_retention_events": ("Retention Events", "effective_date", "amount"),
-    "bill_withholding_remittances": ("TDS Remittances", "remittance_date", "amount"),
+    "bill_withholding_remittances": ("Individual TDS deposits", "remittance_date", "amount"),
 }
 SITE_FIELDS = {"site_transfers_v2": ("source_site_id", "destination_site_id")}
 CHECKED = ("bills", "challans", "payments", "expenses", "govt_receipts", "roznamcha_expenses")

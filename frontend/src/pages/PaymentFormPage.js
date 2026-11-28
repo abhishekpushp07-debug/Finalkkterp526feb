@@ -161,7 +161,7 @@ const PaymentFormPage = () => {
 
   const plainOnly = ['staff_advance', 'loan_repayment'].includes(formData.payment_type) || !!formData.source_loan_id || formData.is_cash;
   const kindLocks = plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
-    : linkedBillId ? { tds_only: 'Bill se judi payment me Only TDS nahi' } : {};
+    : linkedBillId ? { tds_only: 'Bill se judi payment me Only Individual TDS nahi' } : {};
   const kind = formData.payment_kind;
   const billDue = isEdit ? 0 : pendingBills.filter(b => (formData.bill_references || []).includes(b.id)).reduce((sum, b) => sum + (Number(b.total_amount) || 0), 0);
   const changeKind = (next) => setFormData(prev => {
@@ -177,15 +177,15 @@ const PaymentFormPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaveError('');
-    if (!kind) { toast.error('Payment kind chuniye: Payment, Payment + TDS ya Only TDS'); return; }
+    if (!kind) { toast.error('Payment kind chuniye: Payment, Payment + Individual TDS ya Only Individual TDS'); return; }
     const total = kindTotal(formData);
     const tds = Number(formData.tds_amount) || 0;
     if (!formData.site_id) { toast.error('Select a site'); return; }
     if (!formData.party_id) { toast.error('Select a party'); return; }
     if (!formData.is_cash && !formData.bank_account_id) { toast.error('Company ka bank account chuniye'); return; }
     if (kind === 'payment_tds' && !(Number(formData.party_part) > 0)) { toast.error('Paid to party must be greater than 0'); return; }
-    if (kind !== 'payment' && !(tds > 0)) { toast.error('TDS to Govt must be greater than 0'); return; }
-    if (kind !== 'payment' && !formData.tds_challan_no.trim()) { toast.error('TDS challan no. is required'); return; }
+    if (kind !== 'payment' && !(tds > 0)) { toast.error('Individual TDS to Govt must be greater than 0'); return; }
+    if (kind !== 'payment' && !formData.tds_challan_no.trim()) { toast.error('Individual TDS challan no. is required'); return; }
     if (total <= 0) { toast.error('Enter valid amount'); return; }
     if (!paymentTypes.some(type => type.is_active !== false && type.code === formData.payment_type)) { toast.error('Choose an active payment type'); return; }
     setLoading(true);
@@ -205,7 +205,7 @@ const PaymentFormPage = () => {
         const res = await paymentAPI.createPayment(submitData);
         entityId = res.data?.payment?.id || res.data?.id;
         const linkMsg = formData.source_loan_id ? ' (Linked to Loan)' : formData.source_salary_slip_id ? ' (Linked to Salary Slip)' : '';
-        toast.success(`${kind === 'payment' ? 'Payment' : kind === 'tds_only' ? 'Only TDS' : 'Payment + TDS'} created!${linkMsg}`);
+        toast.success(`${kind === 'payment' ? 'Payment' : kind === 'tds_only' ? 'Only Individual TDS' : 'Payment + Individual TDS'} created!${linkMsg}`);
       }
 
       if (queuedFiles.length > 0 && entityId) {
@@ -336,12 +336,12 @@ const PaymentFormPage = () => {
           </div>
           {!formData.is_cash && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2"><Label>{kind === 'tds_only' ? 'Company ka bank account (TDS kahan se gaya) *' : 'Company ka bank account (paisa kahan se gaya) *'}</Label>
+              <div className="space-y-2"><Label>{kind === 'tds_only' ? 'Company ka bank account (Individual TDS kahan se gaya) *' : 'Company ka bank account (paisa kahan se gaya) *'}</Label>
                 <Select value={formData.bank_account_id} onValueChange={(v) => setFormData({ ...formData, bank_account_id: v })}><SelectTrigger data-testid="payment-bank"><SelectValue placeholder="Select bank" /></SelectTrigger>
                   <SelectContent>{banks.map(b => <SelectItem data-testid={`payment-bank-option-${b.id}`} key={b.id} value={b.id}>{b.bank_name} - {b.account_no.slice(-4)}</SelectItem>)}</SelectContent>
                 </Select></div>
               {kind !== 'tds_only' && <div className="space-y-2"><Label>Reference No</Label><Input value={formData.reference_no} onChange={(e) => setFormData({ ...formData, reference_no: e.target.value })} placeholder="CHQ/NEFT ref" className="input-glossy" data-testid="payment-reference" /></div>}
-              {kind === 'payment_tds' && <p className="md:col-span-2 -mt-3 text-xs text-slate-500" data-testid="payment-tds-same-bank">TDS bhi isi bank se, isi din Govt ko jaata hai. Reference party wale paise ka hai; TDS ka challan neeche.</p>}
+              {kind === 'payment_tds' && <p className="md:col-span-2 -mt-3 text-xs text-slate-500" data-testid="payment-tds-same-bank">Individual TDS bhi isi bank se, isi din Govt ko jaata hai. Reference party wale paise ka hai; Individual TDS ka challan neeche.</p>}
               {kind === 'tds_only' && <p className="space-y-2 self-end text-xs text-slate-500" data-testid="payment-tds-only-bank">Paisa Govt ko gaya, isliye party ka bank account nahi maanga jata.</p>}
               {kind !== 'tds_only' && <div className="md:col-span-2">
                 <PartyBankSelect partyId={formData.party_id} partyName={formData.party_name} value={formData.party_bank_account_id} kept={keptPartyBank} autoMain={!isEdit}

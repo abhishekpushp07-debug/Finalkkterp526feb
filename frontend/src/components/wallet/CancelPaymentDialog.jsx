@@ -36,7 +36,7 @@ export const CancelPaymentDialog = ({ payment, open, onClose, onDone }) => {
           <DialogTitle>Cancel payment {payment.payment_no}</DialogTitle>
           <DialogDescription>
             A dated contra entry of {formatLedgerMoney(-payment.amount)} is added; the original stays in history.
-            {payment.payment_kind && payment.payment_kind !== 'payment' && <> Dono hisse saath ulte hote hain: {payment.payment_kind === 'payment_tds' && <>party {formatLedgerMoney(payment.amount - payment.tds_amount)} + </>}TDS {formatLedgerMoney(payment.tds_amount)}.</>}
+            {payment.payment_kind && payment.payment_kind !== 'payment' && <> Dono hisse saath ulte hote hain: {payment.payment_kind === 'payment_tds' && <>party {formatLedgerMoney(payment.amount - payment.tds_amount)} + </>}Individual TDS {formatLedgerMoney(payment.tds_amount)}.</>}
             {payment.is_cash && <> The cash goes back to <span className="font-semibold">{payment.cash_wallet_name || 'its cash wallet'}</span>.</>}
           </DialogDescription>
         </DialogHeader>

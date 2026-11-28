@@ -15,7 +15,7 @@ export const errText = (e, fallback) => (typeof e?.response?.data?.detail === 's
 const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const rupees = value => inr.format(Number(value) || 0);
 export const GROUPS = [['documents', 'Bills'], ['paid', 'Money paid'], ['received', 'Money received'], ['left_only', 'Never in Audit']];
-export const EXTRA_LABELS = { taxable: 'Before GST', gst: 'GST', principal: 'Principal', interest: 'Interest', base: 'Charge', gross: 'Gross', tds: 'TDS',
+export const EXTRA_LABELS = { taxable: 'Before GST', gst: 'GST', principal: 'Principal', interest: 'Interest', base: 'Charge', gross: 'Gross', tds: 'Govt TDS',
   retention: 'Retention', other: 'Other deduction' };
 
 export const AuditShell = ({ actions, children }) => (

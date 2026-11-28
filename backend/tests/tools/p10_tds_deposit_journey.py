@@ -1,4 +1,4 @@
-"""Pocket 10: "TDS deposited" proved with a real entry, in the throwaway company ST7301, through the app's own APIs.
+"""Pocket 10: "Individual TDS deposited" proved with a real entry, in the throwaway company ST7301, through the app's own APIs.
 Route used = the one on screen: challan -> supplier invoice (bill) -> "Tax withheld" on the bill -> Checking -> "Remit tax" on the bill.
 Every place that shows the deposit is read before and after each step. About 5 minutes (the 30-second checking rule is really waited)."""
 import datetime
@@ -104,10 +104,10 @@ def snap():
     tally = get(owner, "/api/ca-book/tally", date_from=FY, date_to=TODAY)
     dues = get(owner, "/api/dues-advance-book", party_ids=PARTY)["summary"]
     return {
-        "bank_closing": bank["by_bank"][0]["closing"], "bank_book_tds_lines": round(sum(e["debit"] for e in bank["entries"] if e["source"] == "TDS deposited"), 2),
-        "audit_tds_deposited": next((k["total"] for k in other["totals"]["by_kind"] if k["kind"] == "TDS deposited"), 0), "audit_paid_from_bank": audit["summary"]["paid_bank"],
+        "bank_closing": bank["by_bank"][0]["closing"], "bank_book_tds_lines": round(sum(e["debit"] for e in bank["entries"] if e["source"] == "Individual TDS deposited"), 2),
+        "audit_tds_deposited": next((k["total"] for k in other["totals"]["by_kind"] if k["kind"] == "Individual TDS deposited"), 0), "audit_paid_from_bank": audit["summary"]["paid_bank"],
         "audit_bank_net": audit["bank_check"]["audit_net"], "bank_book_net": audit["bank_check"]["book_net"], "audit_bills": audit["summary"]["bills"],
-        "ca_tds_cut": tiles["TDS we cut on party bills"], "ca_tds_deposited": tiles["TDS deposited"], "ca_tds_to_deposit": tiles["TDS still to deposit"],
+        "ca_tds_cut": tiles["Individual TDS we cut"], "ca_tds_deposited": tiles["Individual TDS deposited"], "ca_tds_to_deposit": tiles["Individual TDS still to deposit"],
         "ledger_closing": ledger["closing_balance"], "ledger_tds_due": ledger["withholding_due"],
         "supplier_report_liability": sup["closing_supplier_liability"], "supplier_report_tds_deposited": sup["period_tax_remitted"], "supplier_report_tds_due": sup["closing_tax_due"],
         "tax_report_tds_cut": bridge["period_withholding"], "tax_report_tds_deposited": bridge["period_tax_remitted"], "tax_report_tds_due": bridge["tax_due"],
@@ -242,19 +242,19 @@ note("the bill: TDS 200 = deposited 200, 0 left; the party is still owed 9,800 (
 REFS = {d1["id"]: (f"P10-CHLN-{TAG}-1", 120), d2["id"]: (f"P10-CHLN-{TAG}-2", 80)}
 lines = [e for e in get(owner, "/api/reports/bank-book", from_date=TODAY, to_date=TODAY)["sections"]["entries"] if e.get("event_id") in REFS]
 note("Bank Book: two debit lines 'TDS deposited' with the challan references, linked to the bill",
-     sorted((e["source"], e["reference"], e["debit"], e["credit"], e["source_id"]) for e in lines) == sorted(("TDS deposited", ref, amt, 0, B1) for ref, amt in REFS.values()),
+     sorted((e["source"], e["reference"], e["debit"], e["credit"], e["source_id"]) for e in lines) == sorted(("Individual TDS deposited", ref, amt, 0, B1) for ref, amt in REFS.values()),
      [(e["source"], e["reference"], e["debit"], e.get("party")) for e in lines])
 rows = [x for x in get(owner, "/api/audit-book/sections/other_out", date_from=TODAY, date_to=TODAY)["rows"] if x["id"] in REFS]
 log["seen"]["audit_rows"] = rows
 note("Audit (CA) 'FD placed and TDS deposited': the two deposits, same references, amounts, bank and party",
      sorted((x["kind"], x["ref"], x["amount"], x["mode"], x["bank"], x["party"], x["date"]) for x in rows) ==
-     sorted(("TDS deposited", ref, amt, "Bank", BANK_NAME, "TEST P10 TDS Supplier", TODAY) for ref, amt in REFS.values()),
+     sorted(("Individual TDS deposited", ref, amt, "Bank", BANK_NAME, "TEST P10 TDS Supplier", TODAY) for ref, amt in REFS.values()),
      [(x["kind"], x["ref"], x["amount"], x["mode"], x["bank"], x["party"], x["site"]) for x in rows])
 ca = get(owner, "/api/ca-book/reports", date_from=FY, date_to=TODAY)
 tables = {b["title"]: b for b in section(ca, "tds_balance")["blocks"] if b and b.get("type") == "table"}
 mine = [x for x in tables["Party-wise"]["rows"] if x["party"] == "TEST P10 TDS Supplier"]
 log["seen"]["ca_party_row"] = mine
-paid = [x for x in tables.get("TDS deposited in this period", {}).get("rows", []) if x["ref"] in [v[0] for v in REFS.values()]]
+paid = [x for x in tables.get("Individual TDS deposited in this period", {}).get("rows", []) if x["ref"] in [v[0] for v in REFS.values()]]
 note("CA Master Book 'TDS with Govt': the two deposits are listed with bill number, party and bank",
      sorted((x["ref"], x["amount"], x["bill_no"], x["party"], x["bank"], x["date"]) for x in paid) ==
      sorted((ref, amt, bill["bill_no"], "TEST P10 TDS Supplier", BANK_NAME, TODAY) for ref, amt in REFS.values()), paid)

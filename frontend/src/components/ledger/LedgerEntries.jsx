@@ -10,14 +10,14 @@ import { TdsChip } from '../payments/TdsChip';
 const OPENING_LABELS = { opening_salary_arrears: 'Opening salary arrears', opening_staff_advance: 'Opening staff advance',
   opening_loan_principal: 'Opening loan principal', opening_loan_interest_due: 'Opening interest payable', opening_loan_interest_credit: 'Opening prepaid interest' };
 const TYPE_LABELS = { bill: 'Invoice', payment: 'Payment',
-  payment_reversal: 'Payment reversal', withholding: 'Tax withheld (TDS) · noncash', retention_release: 'Retention release · noncash',
-  tax_remittance: 'TDS deposited', challan: 'Challan', salary_due: 'Salary entitlement', salary_payment: 'Salary payment',
+  payment_reversal: 'Payment reversal', withholding: 'Individual TDS withheld · noncash', retention_release: 'Retention release · noncash',
+  tax_remittance: 'Individual TDS deposited', challan: 'Challan', salary_due: 'Salary entitlement', salary_payment: 'Salary payment',
   salary_payment_reversal: 'Salary payment reversal', advance: 'Advance paid', advance_refund: 'Advance refund',
   advance_refund_reversal: 'Advance refund reversal', advance_recovery: 'Advance recovered · noncash',
   advance_recovery_reversal: 'Advance recovery reversal · noncash', salary_recovery: 'Salary recovery · noncash',
   salary_recovery_reversal: 'Salary recovery reversal · noncash', loan_drawdown: 'Loan received', loan_drawdown_reversal: 'Drawdown reversal',
   interest_accrual: 'Interest accrued', loan_payment: 'Loan repayment', loan_payment_reversal: 'Repayment reversal', loan_interest_refund: 'Interest refund',
-  payment_tds: 'TDS deposited', payment_tds_reversal: 'TDS reversal', salary_tds: 'Salary TDS deposited', salary_tds_reversal: 'Salary TDS reversal' };
+  payment_tds: 'Individual TDS deposited', payment_tds_reversal: 'Individual TDS reversal', salary_tds: 'Salary · Individual TDS deposited', salary_tds_reversal: 'Salary · Individual TDS reversal' };
 const CASH_TYPES = ['payment', 'salary_payment', 'advance', 'advance_refund', 'loan_payment', 'loan_interest_refund'];
 export const typeLabel = type => OPENING_LABELS[type] || (type?.startsWith('opening') ? 'Opening position' : TYPE_LABELS[type] || type?.replace(/_/g, ' '));
 const balanceLabel = amount => `${formatCurrency(Math.abs(amount))}${amount > 0 ? ' Dr' : amount < 0 ? ' Cr' : ''}`;

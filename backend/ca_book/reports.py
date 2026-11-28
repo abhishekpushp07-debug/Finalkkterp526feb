@@ -186,7 +186,7 @@ def to_fix(d):
         no_gstin and f"{b.many(len(no_gstin), 'party', 'parties')} with GST bills have no valid GSTIN in Party master: {', '.join(sorted(no_gstin)[:8])}{' …' if len(no_gstin) > 8 else ''}",
         no_invoice and f"{b.many(no_invoice, 'bill')} of {len(reg)} have no supplier invoice number. It can be typed on the Bill (optional box).",
         no_pan and f"{b.many(len(no_pan), 'subcontractor / labour party', 'subcontractor / labour parties')} have no PAN in Party master: {', '.join(sorted(no_pan)[:8])}{' …' if len(no_pan) > 8 else ''}",
-        d.tds_left["bills"] and f"{b.many(d.tds_left['bills'], 'bill')} with TDS {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit, so the TDS sheet leaves "
+        d.tds_left["bills"] and f"{b.many(d.tds_left['bills'], 'bill')} with Individual TDS {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit, so the TDS sheet leaves "
                                 f"{'it' if d.tds_left['bills'] == 1 else 'them'} out. Turn the Audit switch ON on the bill.",
     ]
 
@@ -203,13 +203,13 @@ def summary(d):
               "net": pick("govt", m)} for m in months]
     cols = [b.col("month", "Month", "month"), b.col("bills", "Bills with GST", R), b.col("gst", "Input GST", R), b.col("parties", "Party payments", R),
             b.col("expenses", "Expenses", R), b.col("salary", "Salary", R), b.col("finance", "Loan + BG", R), b.col("gross", "Govt gross", R),
-            b.col("tds", "TDS cut by Govt", R), b.col("gst_cut", "GST cut by Govt", R), b.col("net", "Govt net received", R)]
+            b.col("tds", "Govt TDS cut", R), b.col("gst_cut", "GST cut by Govt", R), b.col("net", "Govt net received", R)]
     fix = [x for x in to_fix(d) if x]
     return b.section("summary", "Summary", "The whole position on one page", [
         b.tiles([b.tile("Bills with GST", total(rows["bills"]), sub=f"{len(reg)} bills"), b.tile("GST input credit", money(total(reg, "gst") + total(rows["bg"], "gst")), sub="bills + BG charges"),
                  b.tile("Money paid (in Audit)", total(paid), sub=f"{len(paid)} entries"), b.tile("Govt receipts, gross", total(govt, "gross"), sub=f"net received {b.fmt(total(govt), 'money', 'exact')}"),
-                 b.tile("TDS with Govt", total(govt, "tds"), sub="cut from our receipts"), b.tile("GST with Govt", total(govt, "gst"), sub="cut from our receipts"),
-                 b.tile("Retention held by Govt", total(govt, "retention")), b.tile("TDS still to deposit", due, sub="cut on party bills")]),
+                 b.tile("Govt TDS", total(govt, "tds"), sub="cut from our receipts"), b.tile("GST with Govt", total(govt, "gst"), sub="cut from our receipts"),
+                 b.tile("Retention held by Govt", total(govt, "retention")), b.tile("Individual TDS still to deposit", due, sub="cut on party bills and payments")]),
         b.columns("Month by month", [b.fmt(m, "month") for m in months], [("Bills with GST", [x["bills"] for x in table]), ("Party payments", [x["parties"] for x in table]),
                                                                          ("Govt net received", [x["net"] for x in table])]),
         b.table("Month-wise summary", cols, table, total={"month": "", **sums(table, [c["key"] for c in cols[1:]])}),
@@ -309,28 +309,28 @@ def tds_balance(d):
     deposits = [x for x in d.tds_paid if x["date"] >= d.start]
     on_pay = [x for x in d.tds_held if x.get("payment") and x["date"] >= d.start]
     keys = ["opening", "bill", "tds", "paid", "due"]
-    return b.section("tds_balance", "TDS with Govt", "TDS the Govt cut from our receipts, and TDS we cut on party bills", [
-        b.tiles([b.tile("TDS cut by Govt", total(govt, "tds"), sub="to claim in the return"), b.tile("TDS we cut on party bills", total(held, "tds"), sub="in this period"),
-                 b.tile("TDS deposited", total(held, "paid"), sub="in this period"), b.tile("TDS still to deposit", total(held, "due"), sub=f"as on {day_text(d.end)}")]),
-        b.heading("TDS the Govt cut from our receipts"),
-        b.table("Quarter-wise", [b.col("quarter", "Quarter"), b.col("entries", "Receipts", "count"), b.col("gross", "Gross", R), b.col("tds", "TDS cut", R)], quarters,
+    return b.section("tds_balance", "TDS with Govt", "Govt TDS: cut by Govt from our receipts · Individual TDS: we cut on party bills and payments", [
+        b.tiles([b.tile("Govt TDS cut", total(govt, "tds"), sub="to claim in the return"), b.tile("Individual TDS we cut", total(held, "tds"), sub="bills + payments, in this period"),
+                 b.tile("Individual TDS deposited", total(held, "paid"), sub="in this period"), b.tile("Individual TDS still to deposit", total(held, "due"), sub=f"as on {day_text(d.end)}")]),
+        b.heading("Govt TDS: cut by Govt from our receipts"),
+        b.table("Quarter-wise", [b.col("quarter", "Quarter"), b.col("entries", "Receipts", "count"), b.col("gross", "Gross", R), b.col("tds", "Govt TDS cut", R)], quarters,
                 total={"quarter": "Total", **sums(quarters, ["entries", "gross", "tds"])}),
-        b.table("Site-wise", [b.col("site", "Site"), b.col("entries", "Receipts", "count"), b.col("gross", "Gross", R), b.col("tds", "TDS cut", R)], sites,
+        b.table("Site-wise", [b.col("site", "Site"), b.col("entries", "Receipts", "count"), b.col("gross", "Gross", R), b.col("tds", "Govt TDS cut", R)], sites,
                 total={"site": "Total", **sums(sites, ["entries", "gross", "tds"])}),
         b.table("Receipt-wise", [b.col("date", "Date", "date"), b.col("ref", "Receipt no"), b.col("ra_bill", "RA bill"), b.col("site", "Site"), b.col("gross", "Gross", R),
-                                 b.col("tds", "TDS cut", R), b.col("amount", "Net received", R)], govt, total={"site": "Total", **sums(govt, ["gross", "tds", "amount"])}),
-        b.heading("TDS we cut on party bills"),
+                                 b.col("tds", "Govt TDS cut", R), b.col("amount", "Net received", R)], govt, total={"site": "Total", **sums(govt, ["gross", "tds", "amount"])}),
+        b.heading("Individual TDS: we cut on party bills and payments"),
         b.table("Party-wise", [b.col("party", "Party"), b.col("pan", "PAN"), b.col("opening", "To deposit before this period", R), b.col("entries", "Bills", "count"),
-                               b.col("bill", "Bill amount", R), b.col("tds", "TDS cut", R), b.col("paid", "TDS deposited", R), b.col("due", "Still to deposit", R)], held,
+                               b.col("bill", "Bill amount", R), b.col("tds", "Individual TDS cut", R), b.col("paid", "Individual TDS deposited", R), b.col("due", "Still to deposit", R)], held,
                 total={"party": "Total", **sums(held, ["entries", *keys])}, note="Only bills that are in Audit are counted."),
-        deposits and b.table("TDS deposited in this period", [b.col("date", "Date", "date"), b.col("ref", "Reference"), b.col("bill_no", "Bill no"), b.col("party", "Party"),
+        deposits and b.table("Individual TDS deposited in this period", [b.col("date", "Date", "date"), b.col("ref", "Reference"), b.col("bill_no", "Bill no"), b.col("party", "Party"),
                                                               b.col("bank", "Bank"), b.col("amount", "Amount", R)], deposits, total={"party": "Total", "amount": total(deposits)}),
         d.tds_left["bills"] and b.note(
-            f"Not counted above: {b.many(d.tds_left['bills'], 'bill')} with TDS {b.fmt(d.tds_left['tds'], 'money', 'exact')} that {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit"
-            + (f"; TDS deposited on {'it' if d.tds_left['bills'] == 1 else 'them'} in this period {b.fmt(d.tds_left['paid'], 'money', 'exact')} "
-               f"({b.many(d.tds_left['deposits'], 'deposit')}, listed in 'FD placed and TDS deposited')" if d.tds_left["deposits"] else "")
+            f"Not counted above: {b.many(d.tds_left['bills'], 'bill')} with Individual TDS {b.fmt(d.tds_left['tds'], 'money', 'exact')} that {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit"
+            + (f"; Individual TDS deposited on {'it' if d.tds_left['bills'] == 1 else 'them'} in this period {b.fmt(d.tds_left['paid'], 'money', 'exact')} "
+               f"({b.many(d.tds_left['deposits'], 'deposit')}, listed in 'FD placed and Individual TDS deposited')" if d.tds_left["deposits"] else "")
             + ". To count a bill here, turn its Audit switch ON."),
-        on_pay and b.note(f"Included above: TDS cut on payments (Payment + TDS / Only TDS), {b.many(len(on_pay), 'entry', 'entries')} "
+        on_pay and b.note(f"Included above: Individual TDS cut on payments (Payment + Individual TDS / Only Individual TDS), {b.many(len(on_pay), 'entry', 'entries')} "
                           f"{b.fmt(money(sum(x['tds'] for x in on_pay)), 'money', 'exact')}. It is cut and deposited the same day, so nothing of it stays to deposit."),
         not (govt or held) and b.note("No TDS in this period."),
     ])
@@ -400,14 +400,14 @@ def salary(d):
 def govt(d):
     rows, other = d.rows["govt"], d.rows["received"]
     fields = ("gross", "tds", "gst", "retention", "other", "amount")
-    money_cols = [b.col("gross", "Gross", R), b.col("tds", "TDS", R), b.col("gst", "GST", R), b.col("retention", "Retention", R), b.col("other", "Other deduction", R),
+    money_cols = [b.col("gross", "Gross", R), b.col("tds", "Govt TDS", R), b.col("gst", "GST", R), b.col("retention", "Retention", R), b.col("other", "Other deduction", R),
                   b.col("amount", "Net received", R)]
     sites = [{"site": site or "No site", **g} for site, g in grouped(rows, lambda r: r["site"], fields).items()]
     months = [{"month": m, **g} for m, g in sorted(grouped(rows, month, fields).items())]
     kinds = [{"kind": kind, **g} for kind, g in grouped(other, lambda r: r["kind"]).items()]
     keys = ["entries", *fields]
     return b.section("govt", "Govt receipts", "Every Govt receipt with its deductions, and other money received in bank", [
-        b.tiles([b.tile("Gross", total(rows, "gross"), sub=b.many(len(rows), "receipt")), b.tile("TDS cut", total(rows, "tds")), b.tile("GST cut", total(rows, "gst")),
+        b.tiles([b.tile("Gross", total(rows, "gross"), sub=b.many(len(rows), "receipt")), b.tile("Govt TDS cut", total(rows, "tds")), b.tile("GST cut", total(rows, "gst")),
                  b.tile("Retention held", total(rows, "retention")), b.tile("Other deduction", total(rows, "other")), b.tile("Net received", total(rows)),
                  b.tile("Other money received in bank", total(other), sub=b.many(len(other), "entry", "entries"))]),
         b.table("Site-wise", [b.col("site", "Site"), b.col("entries", "Receipts", "count"), *money_cols], sites, total={"site": "Total", **sums(sites, keys)}),
@@ -462,7 +462,7 @@ def loans(d):
                 total={"party": "Total", **sums(lenders, ["entries", "principal", "interest", "amount"])}, note="Only repayments made from a bank account."),
         b.table("BG-wise charges", [b.col("ref", "BG no"), b.col("entries", "Charges", "count"), b.col("base", "Charge", R), b.col("gst", "GST", R), b.col("amount", "Total", R)],
                 bgs, total={"ref": "Total", **sums(bgs, ["entries", "base", "gst", "amount"])}),
-        b.table("FD, TDS deposit and other bank movement", [b.col("kind", "Type"), b.col("side", "Paid / received"), b.col("entries", "Entries", "count"), b.col("amount", "Amount", R)],
+        b.table("FD, Individual TDS deposit and other bank movement", [b.col("kind", "Type"), b.col("side", "Paid / received"), b.col("entries", "Entries", "count"), b.col("amount", "Amount", R)],
                 other),
     ])
 

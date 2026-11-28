@@ -119,7 +119,7 @@ export const CONTROL_VIEWS = {
 
   // ── Party & data controls ──
   'Credit Analysis': base(['parties', 'families'], { parties: 'Per party on the date — biggest exposure first', families: 'By position type' },
-    { parties: [text('party', 'Party'), text('type', 'Type'), money('we_owe', 'We owe'), money('retention_held', 'of which retention'), money('tds_held', 'of which TDS'),
+    { parties: [text('party', 'Party'), text('type', 'Type'), money('we_owe', 'We owe'), money('retention_held', 'of which retention'), money('tds_held', 'of which Individual TDS'),
       money('they_owe', 'They owe us'), money('advance', 'of which advance'), money('net', 'Net'), text('last_activity', 'Last entry'), days('idle_days', 'Idle (days)', 90), chip('risk', 'Risk')],
       families: [text('family', 'Position'), text('side', 'Side'), count('count', 'Rows', null), money('amount', 'Amount', loose)] },
     [['they_owe_amount', 'They owe us'], ['we_owe_amount', 'We owe'], ['net_amount', 'Net (they owe − we owe)'], ['advance_amount', 'Advances not adjusted'],
@@ -156,6 +156,6 @@ export const CONTROL_VIEWS = {
     { checklist: [text('check', 'Check', { wrap: true }), count('count', 'Items', null), money('amount', 'Amount', loose), text('detail', 'What to do', { wrap: true }), chip('result', 'Result')],
       details: [text('what', 'Where'), text('check', 'Check', { wrap: true }), text('detail', 'Detail', { wrap: true }), money('amount', 'Amount', loose)] },
     [['attention_count', 'Need action', 'count'], ['ok_count', 'In order', 'count'], ['info_count', 'For your filing', 'count'], ['check_count', 'Checks', 'count'],
-      ['gst_at_risk_amount', 'GST credit at risk'], ['tds_to_deposit_amount', 'TDS to deposit'], ['govt_tds_amount', 'TDS by govt (26AS)'], ['govt_gst_tds_amount', 'GST TDS by govt']],
+      ['gst_at_risk_amount', 'GST credit at risk'], ['tds_to_deposit_amount', 'Individual TDS to deposit'], ['govt_tds_amount', 'Govt TDS (26AS)'], ['govt_gst_tds_amount', 'GST TDS by govt']],
     { tableLinks: ['details'] }),
 };

@@ -708,9 +708,14 @@ async def update_bill(bill_id: str, request: BillRequest, user: dict = Depends(r
 @router.get("/payments")
 async def get_payments(site_id: Optional[str] = None, party_id: Optional[str] = None, payment_type: Optional[str] = None, bank_account_id: Optional[str] = None, checked_status: Optional[str] = None, from_date: Optional[str] = None, to_date: Optional[str] = None, page: int = 1, limit: int = 50,
                        cursor_date: Optional[str] = None, cursor_id: Optional[str] = None,
-                       include_total: bool = True,
+                       include_total: bool = True, payment_kind: Optional[str] = None,
                        user: dict = Depends(require_permission("payment_view"))):
+    from payment_tds import KINDS, PAYMENT
+    if payment_kind and payment_kind not in KINDS:
+        raise HTTPException(400, "payment_kind must be one of: " + ", ".join(KINDS))
     query = {"company_id": user["company_id"], **site_scope(user, site_id)}
+    if payment_kind:   # a plain Payment carries no kind field (old entries never got one)
+        query["payment_kind"] = {"$nin": [k for k in KINDS if k != PAYMENT]} if payment_kind == PAYMENT else payment_kind
     if party_id: query["party_id"] = party_id
     if payment_type: query["payment_type"] = payment_type
     if bank_account_id: query["bank_account_id"] = bank_account_id

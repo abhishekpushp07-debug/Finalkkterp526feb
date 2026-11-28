@@ -29,7 +29,7 @@ export const TdsAmountFields = ({ form, setForm, billDue = 0 }) => {
     <div data-testid="tds-amount-fields">
       <div className={`grid grid-cols-1 gap-4 ${withParty ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
         {withParty && <Money label="Paid to party *" value={form.party_part} onChange={set('party_part')} testId="tds-party-part" />}
-        <Money label="TDS to Govt *" value={form.tds_amount} onChange={set('tds_amount')} testId="tds-amount" />
+        <Money label="Individual TDS to Govt *" value={form.tds_amount} onChange={set('tds_amount')} testId="tds-amount" />
         {withParty ? (
           <div className="space-y-2 min-w-0">
             <Label>Total credited to party</Label>
@@ -37,7 +37,7 @@ export const TdsAmountFields = ({ form, setForm, billDue = 0 }) => {
           </div>
         ) : (
           <div className="space-y-2 min-w-0">
-            <Label>TDS challan no. *</Label>
+            <Label>Individual TDS challan no. *</Label>
             <Input value={form.tds_challan_no} maxLength={60} onChange={e => set('tds_challan_no')(e.target.value)} placeholder="e.g. 0510308 / 28112026 / 00042" className="input-glossy h-12" data-testid="tds-challan-no" />
           </div>
         )}
@@ -45,14 +45,14 @@ export const TdsAmountFields = ({ form, setForm, billDue = 0 }) => {
       {withParty && (
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-2 sm:col-span-1 min-w-0">
-            <Label>TDS challan no. *</Label>
+            <Label>Individual TDS challan no. *</Label>
             <Input value={form.tds_challan_no} maxLength={60} onChange={e => set('tds_challan_no')(e.target.value)} placeholder="e.g. 0510308 / 28112026 / 00042" className="input-glossy" data-testid="tds-challan-no" />
           </div>
-          <p className="sm:col-span-2 self-end text-xs text-slate-500" data-testid="tds-percent-line">{share !== null ? `TDS = ${share}% of total` : 'TDS = — of total'} · TDS usi din, isi bank se Govt ko jaata hai.</p>
+          <p className="sm:col-span-2 self-end text-xs text-slate-500" data-testid="tds-percent-line">{share !== null ? `Individual TDS = ${share}% of total` : 'Individual TDS = — of total'} · Individual TDS usi din, isi bank se Govt ko jaata hai.</p>
         </div>
       )}
       {withParty && billDue > 0 && <p className={`mt-3 text-xs ${over ? 'font-semibold text-amber-700' : 'text-slate-500'}`} data-testid="tds-bill-due-line">
-        Bill ka baaki {rupees(billDue)}. Bill Kul rakam (party + TDS) se chukta hota hai{over ? ': Kul baaki se zyada hai, aise save nahi hoga.' : '.'}</p>}
+        Bill ka baaki {rupees(billDue)}. Bill Kul rakam (party + Individual TDS) se chukta hota hai{over ? ': Kul baaki se zyada hai, aise save nahi hoga.' : '.'}</p>}
       {!withParty && <p className="mt-3 text-xs text-slate-500" data-testid="tds-only-line">Yeh rakam bank se Govt ko gayi; party ke khate me payment ki tarah judti hai.</p>}
     </div>
   );

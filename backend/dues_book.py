@@ -18,7 +18,7 @@ WORD = {"DUE": "DUES", "ADVANCE": "ADVANCE", "SETTLED": "SETTLED"}
 ORDER = {"DUES": 0, "ADVANCE": 1, "SETTLED": 2}
 SHOW = {"all": None, "dues": "DUES", "advance": "ADVANCE"}
 BASIS = {"billed": ["Bills", "Opening baaki (dues)", "Staff ki salary jo bani", "Lender ka mool (loan liya)", "Lender ka byaaj"],
-         "paid": ["Bank / cash / wallet se diya paisa", "TDS ki entry", "Advance", "Salary se recovery", "Opening advance"]}
+         "paid": ["Bank / cash / wallet se diya paisa", "Individual TDS ki entry", "Advance", "Salary se recovery", "Opening advance"]}
 
 
 def ids(value):

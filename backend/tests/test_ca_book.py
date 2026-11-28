@@ -95,7 +95,7 @@ class TestReports:
         assert near(tile(sec["gst_register"], "Total GST"), total["bills"]["gst"])
         assert near(tile(sec["govt"], "Gross"), total["govt"]["gross"])
         assert near(tile(sec["govt"], "Net received"), total["govt"]["total"])
-        assert near(tile(sec["tds_balance"], "TDS cut by Govt"), total["govt"]["tds"])
+        assert near(tile(sec["tds_balance"], "Govt TDS cut"), total["govt"]["tds"])
         assert near(tile(sec["gst_balance"], "GST cut by Govt"), total["govt"]["gst"])
         assert near(tile(sec["expenses"], "Expenses in Audit"), total["expenses"]["total"])
         assert near(tile(sec["salary"], "Paid to staff"), total["salary"]["total"])

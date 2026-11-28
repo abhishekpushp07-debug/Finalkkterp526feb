@@ -139,6 +139,7 @@ const DrivePage              = lazyRetry(() => import('./pages/DrivePage'));
 const OwnerAlertsPage        = lazyRetry(() => import('./pages/OwnerAlertsPage'));
 const UniversalReportPage   = lazyRetry(() => import('./pages/UniversalReportPage'));
 const DuesBookPage          = lazyRetry(() => import('./pages/DuesBookPage'));
+const TdsRegisterPage       = lazyRetry(() => import('./pages/TdsRegisterPage'));
 const StorageUsagePage       = lazyRetry(() => import('./pages/StorageUsagePage'));
 const PcPage                 = lazyRetry(() => import('./pages/PcPage'));
 const LabourRegisterPage     = lazyRetry(() => import('./pages/LabourRegisterPage'));
@@ -440,6 +441,7 @@ function AppRoutes() {
         <Route path="pc/:id/edit" element={<PcFormPage />} />
         {/* Audit (CA): gated by finance.audit_book.* in pagePolicies */}
         <Route path="audit-book" element={<AuditBookPage />} />
+        <Route path="reports/tds-register" element={<TdsRegisterPage />} />
         <Route path="category-kharch-report" element={<CategoryKharchReportPage />} />
         
         {/* Inventory */}

@@ -68,7 +68,7 @@ def test_ledger_plain_payment_line_is_as_before(st):
 def test_ledger_payment_plus_tds_is_two_lines_one_entry_number(st):
     rows = ledger_rows(st, st["with"]["id"])
     assert [(r["type"], r["credit"], r["ref_no"]) for r in rows] == [("payment", 99000, st["with"]["payment_no"]), ("payment_tds", 1000, st["with"]["payment_no"])]
-    assert rows[1]["description"] == f"TDS deposited with Govt · challan P17-CH {TAG}"
+    assert rows[1]["description"] == f"Individual TDS deposited with Govt · challan P17-CH {TAG}"
     assert {r["payment_kind"] for r in rows} == {"payment_tds"} and {r["tds_challan_no"] for r in rows} == {f"P17-CH {TAG}"}
     assert money(rows[0]["balance"] - rows[1]["balance"]) == 1000   # running balance moves by each part
 
@@ -78,7 +78,7 @@ def test_ledger_only_tds_is_one_line_and_cancel_turns_both(st):
     assert (row["type"], row["credit"], row["payment_kind"]) == ("payment_tds", 1000, "tds_only")
     rev = ledger_rows(st, st["rev"]["id"])
     assert [(r["type"], r["debit"]) for r in rev] == [("payment_reversal", 99000), ("payment_tds_reversal", 1000)]
-    assert rev[1]["description"] == f"TDS cancelled · challan P17-CH {TAG}"
+    assert rev[1]["description"] == f"Individual TDS cancelled · challan P17-CH {TAG}"
 
 
 def test_bank_book_shows_what_left_the_bank(st):
@@ -86,9 +86,9 @@ def test_bank_book_shows_what_left_the_bank(st):
     lines = lambda pid: [(e["source"], e["debit"], e["credit"], e["reference"]) for e in book["entries"] if e["event_id"] == pid]  # noqa: E731
     no = lambda key: st[key]["payment_no"]  # noqa: E731   the party line keeps the entry number as its reference, as before
     assert lines(st["plain"]["id"]) == [("Payment", 300, 0, no("plain"))]
-    assert lines(st["with"]["id"]) == [("Payment", 99000, 0, no("with")), ("TDS deposited", 1000, 0, f"P17-CH {TAG}")]
-    assert lines(st["only"]["id"]) == [("TDS deposited", 1000, 0, f"P17-CH {TAG}")]
-    assert lines(st["rev"]["id"]) == [("Payment", 0, 99000, no("rev")), ("TDS cancelled", 0, 1000, f"P17-CH {TAG}")]   # same word as the ledger's "TDS cancelled" line
+    assert lines(st["with"]["id"]) == [("Payment", 99000, 0, no("with")), ("Individual TDS deposited", 1000, 0, f"P17-CH {TAG}")]
+    assert lines(st["only"]["id"]) == [("Individual TDS deposited", 1000, 0, f"P17-CH {TAG}")]
+    assert lines(st["rev"]["id"]) == [("Payment", 0, 99000, no("rev")), ("Individual TDS cancelled", 0, 1000, f"P17-CH {TAG}")]   # same word as the ledger's "Individual TDS cancelled" line
     for bank in book["by_bank"]:   # the lines still add up to the bank's own totals
         mine = [e for e in book["entries"] if e["bank_id"] == bank["bank_id"]]
         assert money(sum(e["debit"] for e in mine)) == bank["debit"] and money(sum(e["credit"] for e in mine)) == bank["credit"]

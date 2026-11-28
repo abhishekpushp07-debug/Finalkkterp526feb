@@ -97,11 +97,11 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
         basis="Gross native families at cutoff. Deferred claims are not earned receivables; principal is not cost; no cross-party/site netting or purchase-minus-receipt gap.", **sections)
 
 
-FAMILY_LABELS = {"supplier_current": "Supplier payable now", "supplier_retention": "Supplier retention held", "supplier_withholding": "TDS withheld (to deposit)",
+FAMILY_LABELS = {"supplier_current": "Supplier payable now", "supplier_retention": "Supplier retention held", "supplier_withholding": "Individual TDS withheld (to deposit)",
     "supplier_unapplied_advance": "Advance paid to party (not yet adjusted)", "salary_payable": "Salary payable", "salary_overpayment": "Salary overpaid (to recover)",
     "staff_advance": "Staff advance outstanding", "loan_principal": "Loan principal", "loan_interest_due": "Loan interest due",
     "loan_interest_accrued_not_due": "Loan interest accrued (not due)", "prepaid_loan_interest": "Prepaid loan interest",
-    "earned_receipt_recoverables": "Govt receipt recoverable (TDS / GST / other / earned retention)", "deferred_retention_claim": "Retention claim (deferred)",
+    "earned_receipt_recoverables": "Govt receipt recoverable (Govt TDS / GST / other / earned retention)", "deferred_retention_claim": "Retention claim (deferred)",
     "p2_net_receivable": "P2 deal receivable", "p2_excess_refundable": "P2 excess to refund"}
 RECEIVABLE_FAMILIES = ("supplier_unapplied_advance", "salary_overpayment", "staff_advance", "prepaid_loan_interest", "earned_receipt_recoverables", "p2_net_receivable")
 

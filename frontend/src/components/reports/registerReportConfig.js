@@ -47,7 +47,7 @@ const billColumns = {
   monthly_trend: [text('month', 'Month'), count('count', 'Bills'), money('amount', 'Invoice')],
 };
 const billTiles = [['invoice_amount', 'Invoice value'], ['paid_amount', 'Paid'], ['outstanding_amount', 'Outstanding'], ['payable_now_amount', 'Payable now'],
-  ['retention_held_amount', 'Retention held'], ['withholding_amount', 'TDS'], ['tax_amount', 'GST'], ['bill_count', 'Bills', 'count'],
+  ['retention_held_amount', 'Retention held'], ['withholding_amount', 'Individual TDS'], ['tax_amount', 'GST'], ['bill_count', 'Bills', 'count'],
   ['unpaid_count', 'Unpaid', 'count'], ['partial_count', 'Part paid', 'count'], ['unchecked_count', 'Unchecked', 'count'], ['challan_bill_count', 'From challans', 'count']];
 const billView = tables => ({ hero: true, sticky: true, tables, tiles: billTiles, tableColumns: billColumns, tableLinks: ['bills', 'top_bills'] });
 

@@ -71,7 +71,7 @@ def test_bank_book_tds_lines(owner):
     assert r.status_code == 200, r.text
     bb = r.json()
     entries = bb.get("sections", {}).get("entries", [])
-    tds_entries = [e for e in entries if e.get("source") == "TDS deposited"]
+    tds_entries = [e for e in entries if e.get("source") == "Individual TDS deposited"]
     print(f"BANK BOOK TDS deposited entries ({len(tds_entries)}):")
     for e in tds_entries[-5:]:
         print("  ", {k: e.get(k) for k in ["date", "debit", "reference", "source_id"]})
@@ -85,7 +85,7 @@ def test_bank_book_tds_lines(owner):
 def test_audit_book_other_out(owner):
     r = owner.get(f"{BASE_URL}/api/audit-book/sections/other_out?date_from=2026-04-01&date_to=2027-03-31")
     assert r.status_code == 200, r.text
-    rows = [row for row in r.json().get("rows", []) if row.get("kind") == "TDS deposited"]
+    rows = [row for row in r.json().get("rows", []) if row.get("kind") == "Individual TDS deposited"]
     print(f"AUDIT other_out TDS rows: {len(rows)}; last 3:")
     for row in rows[-3:]:
         print("  ", {k: row.get(k) for k in ["date", "amount", "reference", "bank_name", "party_name"] if k in row})

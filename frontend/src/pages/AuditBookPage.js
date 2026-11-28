@@ -97,7 +97,7 @@ export default function AuditBookPage() {
           {shown === 'in' ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="audit-summary">
               <SumTile label="Money paid (in Audit)" value={rupees(s.paid)} tone="teal" sub={`Bank ${rupees(s.paid_bank)} · Cash ${rupees(s.paid_cash)} · Wallet ${rupees(s.paid_wallet)}`} testId="audit-paid" />
-              <SumTile label="Money received (in Audit)" value={rupees(s.received)} tone="green" sub={`Govt gross ${rupees(s.govt_gross)} · TDS ${rupees(s.govt_tds)} · GST ${rupees(s.govt_gst)} · Retention ${rupees(s.govt_retention)}`} testId="audit-received" />
+              <SumTile label="Money received (in Audit)" value={rupees(s.received)} tone="green" sub={`Govt gross ${rupees(s.govt_gross)} · Govt TDS ${rupees(s.govt_tds)} · GST ${rupees(s.govt_gst)} · Retention ${rupees(s.govt_retention)}`} testId="audit-received" />
               <SumTile label="Bills with GST" value={rupees(s.bills)} sub={`${s.bills_count} bills · GST ${rupees(s.bills_gst)}`} testId="audit-bills" />
               <SumTile label="Interest paid from account" value={rupees(s.interest)} testId="audit-interest" />
               <BankSeal check={data.bank_check} leftOut={leftOut} />

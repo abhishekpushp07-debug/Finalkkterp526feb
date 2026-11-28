@@ -84,16 +84,16 @@ async def record_remittance(user, bill_id, request):
     bill = await get_invoice(user, bill_id)
     validate_period(None, request.effective_date)
     if request.effective_date < bill["bill_date"]:
-        raise HTTPException(400, "TDS deposit date cannot be before the bill date")
+        raise HTTPException(400, "Individual TDS deposit date cannot be before the bill date")
     bank_id = await payment_bank(user, False, request.bank_account_id)
     position = (await positions(user["company_id"], [bill]))[bill_id]
     if request.amount > position["withholding_due"]:
-        raise HTTPException(409, "TDS deposit is more than the TDS still to deposit on this bill")
+        raise HTTPException(409, "Individual TDS deposit is more than the Individual TDS still to deposit on this bill")
     if bill.get("checked_status") != "checked":
-        raise HTTPException(409, "This bill is waiting in Checking. Get it checked, then deposit its TDS")
+        raise HTTPException(409, "This bill is waiting in Checking. Get it checked, then deposit its Individual TDS")
     if await db.bill_withholding_remittances.find_one({"company_id": user["company_id"],
         "bank_account_id": bank_id, "reference": request.reference.strip()}, {"_id": 0, "id": 1}):
-        raise HTTPException(409, "This reference is already used for a TDS deposit from this bank account")
+        raise HTTPException(409, "This reference is already used for an Individual TDS deposit from this bank account")
     row = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "bill_id": bill_id,
         "bill_no": bill["bill_no"], "site_id": bill["site_id"], "party_id": bill["party_id"],
         "remittance_date": request.effective_date, "amount": request.amount, "bank_account_id": bank_id,
@@ -101,4 +101,4 @@ async def record_remittance(user, bill_id, request):
         "created_by": user["id"], "created_at": datetime.now(timezone.utc).isoformat()}
     await db.bill_withholding_remittances.insert_one(dict(row))
     await reset_check(user, bill, row, "withholding_remittance")
-    return {"message": "TDS deposit saved; the bill goes back to Checking", "remittance": row}
+    return {"message": "Individual TDS deposit saved; the bill goes back to Checking", "remittance": row}

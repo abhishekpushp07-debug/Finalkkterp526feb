@@ -20,7 +20,7 @@ export const BillTdsNote = ({ partyId, partyType }) => {
   return (
     <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" data-testid="bill-tds-note">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-      <span>Is party ke bill par {rupees(due)} TDS pehle se kata hai, Govt me jama karna baaki. Woh bill page ke 'Deposit TDS' se jama hota hai; yahan TDS kaatne se do baar katega.</span>
+      <span>Is party ke bill par {rupees(due)} Individual TDS pehle se kata hai, Govt me jama karna baaki. Woh bill page ke 'Deposit Individual TDS' se jama hota hai; yahan Individual TDS kaatne se do baar katega.</span>
     </div>
   );
 };

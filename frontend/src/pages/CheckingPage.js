@@ -660,7 +660,7 @@ const CheckingPage = () => {
                       <div style={{ textAlign:'right' }}>
                         <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
                         {entry._module === 'payments' && hasTds(entry) && <div className="flex flex-col items-end gap-0.5 mt-0.5"><TdsChip kind={kindOf(entry)} testId={`checking-tds-chip-${entry.id}`} />
-                          {kindOf(entry) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800">TDS {rupees(entry.tds_amount)}</span>}</div>}
+                          {kindOf(entry) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800">Individual TDS {rupees(entry.tds_amount)}</span>}</div>}
                       </div>
                       {hasPermission('checking_verify') && isMyEntry(entry, user) && (
                         <span data-testid={`maker-note-${entry.id}`} title="Maker-checker: apni entry khud check nahi hoti"

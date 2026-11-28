@@ -42,7 +42,7 @@ NOTES = [
     "Cash and wallet payments are credited to the Cash ledger. Cash drawn from the bank is not an Audit entry, so enter that in Tally yourself.",
     "Govt receipts are credited to a Department ledger (Sundry Debtors), one per site. Sales / RA bills are not entered in SitePe.",
     "Importing the same file twice makes the same vouchers again in Tally unless 'overwrite voucher with same GUID' is on. Import each period once.",
-    "Payment + TDS / Only TDS: the TDS part is its own voucher (party debit, bank credit, challan no. in the narration); it was cut and deposited the same day, so TDS Payable is not used.",
+    "Payment + Individual TDS / Only Individual TDS: the Individual TDS part is its own voucher (party debit, bank credit, challan no. in the narration); it was cut and deposited the same day, so TDS Payable is not used.",
 ]
 BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 

@@ -34,6 +34,7 @@ const ALIASES = {
   '/pc/officers': 'pc govt officers list naam adhikari',
   '/pc/reports': 'pc report register site officer summary',
   '/audit-book': 'audit ca chartered accountant gst tds government sarkar tax bank book',
+  '/reports/tds-register': 'tds register 26q 26as individual tds govt tds challan pan quarter jama kata',
   '/dues-advance-book': 'dues advance book baaki dena lena udhaar party supplier lender staff outstanding hisaab kisko kitna',
   '/category-kharch-report': 'kharch category report daily kharch wallet spend diesel food',
   '/inventory': 'stock maal inventory godown',

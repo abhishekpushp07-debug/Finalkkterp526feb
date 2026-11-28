@@ -3,7 +3,7 @@ import { loadPdf, loadXlsx } from '../../utils/exportLibs';
 import { EXTRA_LABELS } from './auditKit';
 
 const SHEETS = { bills: 'Bills GST', challans: 'Challans GST', supplier: 'Supplier payments', subcontractor: 'Subcontractor', labour: 'Labour', salary: 'Salary',
-  expenses: 'Daily Kharch', loan: 'Loan', bg: 'BG', p2: 'P2 sent', other_out: 'FD and TDS', govt: 'Govt receipts', received: 'Other received' };
+  expenses: 'Daily Kharch', loan: 'Loan', bg: 'BG', p2: 'P2 sent', other_out: 'FD and Individual TDS', govt: 'Govt receipts', received: 'Other received' };
 const STATUS = { checked: 'Checked', rejected: 'Rejected', flagged: 'Flagged', unchecked: 'Unchecked' };
 const value = (row, [field, , type]) => (type === 'money' ? Number(row[field]) || 0 : field === 'status' ? STATUS[row[field]] || '' : row[field] ?? '');
 const clean = v => String(v ?? '').replace(/₹/g, 'Rs ').replace(/[−–]/g, '-').trim();
@@ -14,7 +14,7 @@ const summaryRows = data => {
   const s = data.summary;
   return [['Money paid (in Audit)', s.paid], ['  from bank', s.paid_bank], ['  in cash', s.paid_cash], ['  from wallet', s.paid_wallet],
     ['Money received (in Audit)', s.received], ['Bills with GST', s.bills], ['  GST on these bills', s.bills_gst], ['Interest paid from account', s.interest],
-    ['Govt receipts: gross', s.govt_gross], ['  TDS deducted', s.govt_tds], ['  GST deducted', s.govt_gst], ['  Retention held', s.govt_retention],
+    ['Govt receipts: gross', s.govt_gross], ['  Govt TDS deducted', s.govt_tds], ['  GST deducted', s.govt_gst], ['  Retention held', s.govt_retention],
     ['  Other deduction', s.govt_other]];
 };
 const sectionTable = data => ({

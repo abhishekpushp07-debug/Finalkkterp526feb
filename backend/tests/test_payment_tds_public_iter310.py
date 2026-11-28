@@ -62,8 +62,8 @@ def test_bank_book_split(s):
     tds = [e for e in entries if e.get("reference") == "TESTCH310A"]
     only = [e for e in entries if e.get("reference") == "TESTCH310B"]
     assert [(e["debit"], e["source"]) for e in party] == [(99000, "Payment")]
-    assert [(e["debit"], e["source"], e["party"]) for e in tds] == [(1000, "TDS deposited", "TEST P15 TDS Supplier")]
-    assert [(e["debit"], e["source"]) for e in only] == [(750, "TDS deposited")]
+    assert [(e["debit"], e["source"], e["party"]) for e in tds] == [(1000, "Individual TDS deposited", "TEST P15 TDS Supplier")]
+    assert [(e["debit"], e["source"]) for e in only] == [(750, "Individual TDS deposited")]
 
 
 # Audit (CA): other_out lists TDS part; supplier section only party part

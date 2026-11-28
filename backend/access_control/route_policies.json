@@ -8384,5 +8384,29 @@
   "endpoint": "routers.dues_book.dues_book_file",
   "owner_grant_only": true,
   "note": "Owner rule 2026-11-28 (plan assumption 18): Dues & Advance Book is a new right, given by name only."
+ },
+ "GET /api/reports/tds-register": {
+  "kind": "business",
+  "permission": "reports.financial.view",
+  "legacy_permissions": [
+   "report_view"
+  ],
+  "module": "reports",
+  "feature": "financial",
+  "action": "view",
+  "endpoint": "routers.tds_register.tds_register",
+  "note": "Owner plan 2026-11-28 (plan_tds_register.md): same right as the Tax report; no new right."
+ },
+ "GET /api/reports/tds-register/excel": {
+  "kind": "business",
+  "permission": "reports.export.export",
+  "legacy_permissions": [
+   "report_export"
+  ],
+  "module": "reports",
+  "feature": "export",
+  "action": "export",
+  "endpoint": "routers.tds_register.tds_register_excel",
+  "note": "Owner plan 2026-11-28: the existing report export right; the handler also needs reports.financial.view (same as the screen)."
  }
 }

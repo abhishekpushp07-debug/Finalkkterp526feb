@@ -17135,5 +17135,40 @@
     "owner": "TdsAmountFields",
     "line": 38,
     "code": "onChange={e => set('tds_challan_no')(e.target.value)}"
+  },
+  "pages/PaymentsPage.js:PaymentsPage:PaymentKindFilter:082c8ce43ed3": {
+    "action": "local",
+    "file": "pages/PaymentsPage.js",
+    "owner": "PaymentsPage",
+    "line": 253,
+    "code": "onChange={kind => { setFilters(f => ({ ...f, kind })); setPagination(p => ({ ...p, page: 1 })); }}"
+  },
+  "components/payments/PaymentKindFilter.jsx:PaymentKindFilter:button:d5446984e6fb": {
+    "action": "local",
+    "file": "components/payments/PaymentKindFilter.jsx",
+    "owner": "PaymentKindFilter",
+    "line": 12,
+    "code": "onClick={() => onChange(key)}"
+  },
+  "components/tds/TdsRegisterFilters.jsx:TdsRegisterFilters:select:ee23bac58a91": {
+    "action": "local",
+    "file": "components/tds/TdsRegisterFilters.jsx",
+    "owner": "TdsRegisterFilters",
+    "line": 13,
+    "code": "onChange={e => onPatch({ fy: e.target.value })}"
+  },
+  "components/tds/TdsRegisterFilters.jsx:TdsRegisterFilters:button:c638b4d78cc9": {
+    "action": "local",
+    "file": "components/tds/TdsRegisterFilters.jsx",
+    "owner": "TdsRegisterFilters",
+    "line": 22,
+    "code": "onClick={() => onPatch({ quarter: key })}"
+  },
+  "components/tds/TdsRegisterFilters.jsx:TdsRegisterFilters:MultiSelectDropdown:f1cd673f7f48": {
+    "action": "local",
+    "file": "components/tds/TdsRegisterFilters.jsx",
+    "owner": "TdsRegisterFilters",
+    "line": 30,
+    "code": "onChange={site_ids => onPatch({ site_ids })}"
   }
 }

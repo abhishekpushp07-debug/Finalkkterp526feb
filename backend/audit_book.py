@@ -42,8 +42,8 @@ SECTIONS = [
     ("loan", "Loan repayment and interest", "paid", "Only repayments made from a bank account, split into principal and interest."),
     ("bg", "BG commission and charges", "paid", "Every BG charge."),
     ("p2", "P2 amount sent to supplier", "paid", "The bill amount of each P2 deal, on the deal date. Commission and money received stay out."),
-    ("other_out", "FD placed and TDS deposited", "paid", "Other money that left a bank account."),
-    ("govt", "Govt receipts with deductions", "received", "Every govt receipt with TDS, GST, retention and other deductions."),
+    ("other_out", "FD placed and Individual TDS deposited", "paid", "Other money that left a bank account."),
+    ("govt", "Govt receipts with deductions", "received", "Every govt receipt with Govt TDS, GST, retention and other deductions."),
     ("received", "Other money received in bank", "received", "Loans received, FD released and other income that came into a bank account."),
     ("pc", "PC", "left_only", "PC is never in Audit."),
 ]
@@ -65,7 +65,7 @@ COLUMNS = {
            ["detail", "Remarks", T], ["status", "Checking", T]],
     "other_out": [["date", "Date", D], ["ref", "No", T], ["kind", "Type", T], ["party", "Party", T], ["bank", "Bank", T], ["amount", "Amount", M], ["detail", "Remarks", T]],
     "govt": [["date", "Date", D], ["ref", "Receipt no", T], ["ra_bill", "RA bill", T], ["kind", "Type", T], ["site", "Site", T], ["gross", "Gross", M],
-             ["tds", "TDS", M], ["gst", "GST", M], ["retention", "Retention", M], ["other", "Other", M], ["amount", "Net received", M], ["bank", "Bank", T],
+             ["tds", "Govt TDS", M], ["gst", "GST", M], ["retention", "Retention", M], ["other", "Other", M], ["amount", "Net received", M], ["bank", "Bank", T],
              ["status", "Checking", T]],
     "received": [["date", "Date", D], ["ref", "No", T], ["kind", "Type", T], ["party", "From", T], ["site", "Site", T], ["mode", "Mode", T],
                  ["bank", "Bank", T], ["amount", "Amount", M], ["detail", "Remarks", T]],
@@ -290,11 +290,11 @@ class Book:
         rows = [line(f, "other_out", True, PAID_FROM_BANK, date=f["start_date"], ref=f.get("fd_number") or "", kind="FD placed", mode=BANK,
                      bank_id=f.get("bank_account_id"), name=f.get("bank_name") or "", detail=f.get("remarks") or "", amount=money(f.get("principal_amount") or 0),
                      link="/fd") for f in lines["fd_master"].values()]
-        rows += [line(t, "other_out", True, PAID_FROM_BANK, date=t["remittance_date"], ref=t.get("reference") or t.get("reference_no") or "", kind="TDS deposited",
+        rows += [line(t, "other_out", True, PAID_FROM_BANK, date=t["remittance_date"], ref=t.get("reference") or t.get("reference_no") or "", kind="Individual TDS deposited",
                       mode=BANK, bank_id=t.get("bank_account_id"), detail=t.get("remarks") or t.get("reason") or "", amount=money(t.get("amount") or 0))
                  for t in lines["bill_withholding_remittances"].values()]
         # Payment + TDS / Only TDS: the TDS part of the payment, with its challan no.; the party part stays with the party's payments
-        rows += [line(p, "other_out", True, PAID_FROM_BANK, date=p["payment_date"], ref=p.get("tds_challan_no") or "", kind="TDS deposited", mode=BANK,
+        rows += [line(p, "other_out", True, PAID_FROM_BANK, date=p["payment_date"], ref=p.get("tds_challan_no") or "", kind="Individual TDS deposited", mode=BANK,
                       bank_id=p.get("bank_account_id"), detail=" · ".join(x for x in (p.get("payment_no"), p.get("remarks")) if x), amount=tds_of(p),
                       link=f"/payments/{p['id']}", from_payment=True, **{"id": f"{p['id']}:tds"})
                  for p in lines["payments"].values() if kind_of(p) != PAYMENT]

@@ -76,7 +76,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
   const eb = badRange ? null : (same ? kpi : fetched.kpi)?.expense_breakdown;
   const total = eb?.total || 0;
   const pct = v => (total > 0 ? (v / total * 100).toFixed(1) : '0.0');
-  const govtSub = `TDS: ${fmt(eb?.govt_expense_tds || 0)} · GST: ${fmt(eb?.govt_expense_gst || 0)} · Other: ${fmt(eb?.govt_expense_other || 0)} · Retention excluded`;
+  const govtSub = `Govt TDS: ${fmt(eb?.govt_expense_tds || 0)} · GST: ${fmt(eb?.govt_expense_gst || 0)} · Other: ${fmt(eb?.govt_expense_other || 0)} · Retention excluded`;
   const heads = HEADS.map(h => ({ ...h, sub: h.sub || govtSub, value: eb?.[h.key] || 0 })).filter(h => !h.optional || h.value);
   const sum = heads.reduce((s, h) => s + h.value, 0);
   const matches = Math.abs(sum - total) < 1;
@@ -86,7 +86,7 @@ export const ExpenseAggregateModal = ({ kpi, onClose }) => {
   const exportFile = format => {
     const rows = [
       ...heads.flatMap(h => [[h.no, h.label, h.sub, h.value, `${pct(h.value)}%`],
-        ...(h.key === 'govt_expense' ? [['TDS deduction', eb.govt_expense_tds], ['GST deduction', eb.govt_expense_gst], ['Other deductions', eb.govt_expense_other]].map(([label, value]) => ['', `   ${label}`, 'Part of Govt Expense', value || 0, '']) : [])]),
+        ...(h.key === 'govt_expense' ? [['Govt TDS deduction', eb.govt_expense_tds], ['GST deduction', eb.govt_expense_gst], ['Other deductions', eb.govt_expense_other]].map(([label, value]) => ['', `   ${label}`, 'Part of Govt Expense', value || 0, '']) : [])]),
       ['1', 'TOTAL EXPENSE', 'Sum of all heads above', total, '100%'],
       ...(eb.supplier_payments_excl > 0 ? [['', 'Supplier Payments (info only)', 'Not in total: already counted in Bills', eb.supplier_payments_excl, '']] : []),
     ].map(r => [...r, '']);
