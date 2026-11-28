@@ -79,15 +79,15 @@ const PaymentDetailPage = () => {
       <div className="max-w-5xl mx-auto px-4 py-6">
       {/* Header */}
       <div className="flex items-center justify-between page-header">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <Button variant="ghost" onClick={() => navigate('/payments')} data-testid="back-btn">
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <div>
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold text-slate-800" data-testid="payment-no">
               {payment.payment_no}
             </h1>
-            <div className="flex items-center gap-3 mt-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${typeBadge.color}`}>
                 {typeBadge.label}
               </span>

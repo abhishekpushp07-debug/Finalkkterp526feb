@@ -1,192 +1,297 @@
 {
-  "theme": {
-    "type": "light",
-    "background": "linear-gradient(160deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%)",
-    "primary": "#0d9488",
-    "primary_dark": "#0f766e",
-    "accent_cyan": "#0891b2",
-    "accent_indigo": "#4f46e5",
-    "accent_amber": "#d97706",
-    "accent_emerald": "#059669",
-    "accent_rose": "#e11d48",
-    "neutral_card": "#ffffff",
-    "neutral_subtle": "#f8fafc",
-    "border_subtle": "rgba(13, 148, 136, 0.14)",
-    "text_primary": "#0f172a",
-    "text_secondary": "#475569",
-    "text_muted": "#94a3b8"
+  "project_title": "Royal Silk Folder Cards Showcase Specification",
+  "design_vision": {
+    "theme_summary": "Fusion of haute horlogerie / luxury folder craft, Japanese and Indian royal silk textiles, and high-precision financial command center. 4 gateway cards with bespoke folder-tab silhouette, rich silk ribbon art, micro-engraved typography, and jewel-tone aura lighting.",
+    "emotional_archetype": "LUXURY & THE PERFORMANCE PRO (Cinematic Royal Wealth & Construction Power)",
+    "context": "Dashboard Home Showcase (/dashboard). Showcase block sits elegantly between header/filter chips and KPI modules without breaking existing KPI architecture, zero data/API payload, lightweight WebP assets (~22-44KB), responsive from 360px mobile up to 1920px+ monitors."
   },
   "typography": {
-    "font_family_headings": "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
-    "font_family_body": "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-    "font_family_mono": "'JetBrains Mono', monospace",
-    "h1_scale": "text-2xl sm:text-3xl font-black tracking-tight",
-    "h2_scale": "text-xl sm:text-2xl font-bold tracking-tight",
-    "h3_scale": "text-lg sm:text-xl font-bold",
-    "h4_scale": "text-base sm:text-lg font-semibold",
-    "body_scale": "text-sm text-slate-700 leading-relaxed",
-    "caption_scale": "text-xs text-slate-500 font-medium",
-    "currency_format": "tabular-nums font-semibold font-mono tracking-tight"
-  },
-  "surfaces_and_cards": {
-    "float_card_protocol": "FloatCard with layered box-shadow (0 2px 4px + 0 8px 20px + 0 20px 48px), 16px-18px radius, borderTop 1.5px white/95%, borderBottom 3px solid tinted shadow, top gloss streak.",
-    "kpi_strip_protocol": "Grid of rounded-xl tiles with 1px border, tinted background, uppercase 9px tracking-wider label, bold 16px-20px value.",
-    "table_protocol": "Sticky header with linear-gradient(90deg, rgba(13,148,136,0.06), rgba(13,148,136,0.03)), uppercase 9px 800-weight teal headers, 12px tabular numbers with right alignment for currency, zebra hover row highlights.",
-    "modal_protocol": "Fixed backdrop blur (rgba(15,23,42,0.6)), sliding sheet or centered rounded-24px dialog with top teal gradient header band and X close affordance."
-  },
-  "modules_blueprint": {
-    "module_1_backup_and_restore": {
-      "route": "/settings/backups",
-      "owner_only": true,
-      "layout": {
-        "header": {
-          "title": "Backups & Data Protection",
-          "subtitle": "Super Admin Section · Automated nightly archives & instant company recovery",
-          "actions": [
-            { "id": "back-up-now-btn", "label": "Back Up Now", "variant": "teal_gradient", "test_id": "backup-run-now-button" },
-            { "id": "download-excel-btn", "label": "Download All Data (Excel)", "variant": "outline", "test_id": "backup-download-excel-button" }
-          ]
-        },
-        "health_strip": {
-          "test_id": "backup-health-strip",
-          "metrics": [
-            { "label": "Automatic Daily Backup", "value": "2:00 AM IST · Active", "badge": "On", "badge_color": "emerald" },
-            { "label": "Last Backup Completed", "value": "Today, 02:00 AM IST", "sub": "42.8 MB · 2,418 records" },
-            { "label": "Server & Off-Server Copy", "value": "Dual Synced ✓", "badge": "Verified", "badge_color": "teal" },
-            { "label": "Last Recovery Test", "value": "Passed (Yesterday)", "badge": "Healthy", "badge_color": "sky" }
-          ]
-        },
-        "segmented_timeline": {
-          "segments": ["Today", "Yesterday", "This Week", "Older Months"],
-          "row_fields": [
-            "Time & Date", "Kind Badge (Daily / Manual / Safety before Restore / Safety before Reset)",
-            "Size (MB)", "Storage Badges (Server ✓, Off-server ✓)",
-            "Integrity Status ('Verified' green seal)",
-            "Module Breakdown Chips (Bills, Payments, Stock, Salary, Loans, Masters)",
-            "Selectable row triggering Detail Panel"
-          ]
-        },
-        "detail_panel": {
-          "title": "Backup Inspection & Verification",
-          "test_id": "backup-detail-panel",
-          "comparison_table": "Module-by-module 'In Backup vs Current Live' with + / - change badges",
-          "actions": [
-            { "id": "restore-btn", "label": "Restore Backup", "variant": "destructive", "test_id": "backup-restore-action-btn" },
-            { "id": "check-btn", "label": "Check Backup (Dry-run)", "variant": "outline", "test_id": "backup-verify-dryrun-btn" },
-            { "id": "download-btn", "label": "Download as Excel", "variant": "outline", "test_id": "backup-download-single-excel-btn" }
-          ]
-        },
-        "restore_flow_dialog": {
-          "test_id": "backup-restore-confirmation-modal",
-          "safety_notice": "A fresh safety snapshot of today's live state is automatically taken prior to restore, allowing 1-click Undo.",
-          "typing_confirmation": "User must type 'RESTORE' in input field `data-testid='restore-confirmation-input'`",
-          "progress_stepper": [
-            "1. Capturing pre-restore safety snapshot...",
-            "2. Restoring collections (bills, payments, ledgers, masters)...",
-            "3. Validating cryptographic checksums and balances..."
-          ],
-          "completion_state": "Success banner with 'Undo Restore' link and timestamp."
-        },
-        "non_owner_view": "Read-only status card explaining Super Admin privileges required to trigger backup or restore."
-      }
+    "font_families": {
+      "display_heading": "Plus Jakarta Sans, Manrope, sans-serif",
+      "editorial_accent": "Cormorant Garamond, Noto Serif, Georgia, serif",
+      "kicker_mono": "JetBrains Mono, ui-monospace, monospace",
+      "body_text": "Plus Jakarta Sans, Inter, sans-serif"
     },
-    "module_2_monthly_lender_statements": {
-      "route": "/loans/statements",
-      "navigation_hook": "Linked from Loans page header (/loans) via 'Monthly Lender Statements' button",
-      "layout": {
-        "header": {
-          "title": "Monthly Lender Statements",
-          "subtitle": "Consolidated borrower debt & interest working statements · Auto-generated on the 1st of every month",
-          "month_selector": {
-            "chips": ["Current Month", "Last Month", "Oct 2026", "Sep 2026"],
-            "picker_test_id": "lender-month-select"
-          },
-          "actions": [
-            { "id": "all-loans-pdf-btn", "label": "All Loans PDF", "test_id": "lender-all-loans-pdf-button" },
-            { "id": "all-loans-excel-btn", "label": "All Loans Excel", "test_id": "lender-all-loans-excel-button" }
-          ]
-        },
-        "status_banner": {
-          "test_id": "lender-statement-status-banner",
-          "states": {
-            "up_to_date": "Made automatically on 1st of month, 2:30 AM IST · Up to date ✓",
-            "stale_entries": "Entries changed since 1st · Regenerate button displayed"
-          }
-        },
-        "kpi_strip": {
-          "test_id": "lender-statement-kpi-strip",
-          "cards": [
-            { "label": "Total Active Loans", "key": "active_loans_count" },
-            { "label": "Opening Owed", "key": "opening_owed_total", "color": "#0f172a" },
-            { "label": "Interest This Month", "key": "interest_accrued_month", "color": "#b45309" },
-            { "label": "Interest Paid", "key": "interest_paid_month", "color": "#059669" },
-            { "label": "Closing Owed", "key": "closing_owed_total", "color": "#dc2626" }
-          ]
-        },
-        "loans_statement_table": {
-          "test_id": "lender-statement-table",
-          "columns": [
-            "Lender Name", "Loan No", "Rate (% p.a.)", "Opening Principal (₹)",
-            "Drawn (₹)", "Repaid (₹)", "Interest This Month (₹)", "Interest Paid (₹)",
-            "Closing Owed (₹)", "Status Chip", "Actions (View Preview, PDF, Excel)"
-          ]
-        },
-        "statement_preview_modal": {
-          "test_id": "lender-statement-preview-modal",
-          "header_band": "Branded teal-indigo gradient with lender name, loan code, and statement date window",
-          "facts_grid": "4 summary metric boxes: Principal Base, Current Rate, Accrued Interest, Settled Cash",
-          "movements_table": "Dated chronological disbursements and repayments table",
-          "daywise_interest_working": "Day-by-day table showing: From Date → To Date × Days Elapsed × Principal × Annual Rate / 365 = Interest Accrued",
-          "verification_seal": "Checks ✓ Principal ties, Interest ties exact to paise"
-        }
-      }
-    },
-    "module_3_site_card_trace_view": {
-      "container": "Inside Current Status modal ('Part B · Site Summary' modal on /company-report)",
-      "trigger": "'Trace' button on each site card (and Grand Total card) with `data-testid='site-trace-btn-${siteId}'`",
-      "trace_panel": {
-        "test_id": "site-card-trace-panel",
-        "title": "Site Financial Trace & Water-tight Waterfall",
-        "bridge_lines": [
-          { "key": "total_bill_value", "label": "Bill Value", "sign": "+ Cost" },
-          { "key": "non_supplier_cost", "label": "Non-Supplier Payments", "sign": "+ Cost" },
-          { "key": "other_cost", "label": "Other Expenses", "sign": "+ Cost" },
-          { "key": "transfer_net_effect", "label": "Transfer Net Effect", "sign": "± Balance" },
-          { "key": "total_cost", "label": "Total Cost Bridge", "sign": "= Sum" },
-          { "key": "total_expense", "label": "Total Expense", "sign": "+ Outflow" },
-          { "key": "gross_received", "label": "Gross Received", "sign": "- Inflow" },
-          { "key": "income_from_source", "label": "Income from Other Sources", "sign": "- Inflow" },
-          { "key": "cheque_received", "label": "Cheque Received", "sign": "Cash Info" },
-          { "key": "retention_money", "label": "Retention Held / Outstanding", "sign": "Contract Info" },
-          { "key": "status_value", "label": "Net Site Status", "sign": "= Final Net" }
-        ],
-        "line_details": [
-          "Card Value (₹)", "Sum of Source Entries (₹)", "Entry Count", "Tie Seal ('✓ Matches' in green or '✗ Differs by ₹x' in red badge)",
-          "Tap line to trigger direct existing drilldown modal (`PartBDrillModal`)"
-        ],
-        "download_action": {
-          "label": "Download Trace Pack (Excel)",
-          "test_id": "site-trace-download-excel-btn",
-          "spec": "Multi-sheet Excel workbook with one dedicated sheet per waterfall line and a master reconciliation bridge sheet"
-        }
+    "hierarchy": {
+      "section_kicker": {
+        "tag": "span",
+        "font": "Plus Jakarta Sans",
+        "size": "text-xs (11px / 0.6875rem)",
+        "weight": "800",
+        "tracking": "tracking-[0.28em]",
+        "case": "uppercase",
+        "mobile_size": "10px"
+      },
+      "hero_card_title": {
+        "tag": "h2",
+        "font": "Plus Jakarta Sans",
+        "size": "clamp(26px, 3.4vw, 40px)",
+        "weight": "800",
+        "tracking": "tracking-tight (-0.035em)",
+        "line_height": "1.08",
+        "style": "Trailing full stop '.' styled in accent color or glowing silk silver",
+        "mobile_size": "24px"
+      },
+      "hero_card_kicker": {
+        "tag": "span",
+        "font": "JetBrains Mono",
+        "size": "11px",
+        "weight": "700",
+        "tracking": "0.22em",
+        "case": "uppercase"
+      },
+      "small_card_title": {
+        "tag": "h3",
+        "font": "Plus Jakarta Sans",
+        "size": "clamp(20px, 2.2vw, 24px)",
+        "weight": "800",
+        "tracking": "tracking-tight (-0.03em)",
+        "line_height": "1.12",
+        "style": "With distinct colored full stop '.'",
+        "mobile_size": "19px"
+      },
+      "tag_pill": {
+        "font": "Plus Jakarta Sans",
+        "size": "10px",
+        "weight": "700",
+        "tracking": "0.18em",
+        "case": "uppercase"
+      },
+      "tab_folder_label": {
+        "font": "Plus Jakarta Sans",
+        "size": "10.5px",
+        "weight": "700",
+        "tracking": "0.2em",
+        "case": "uppercase"
+      },
+      "meta_subtitle": {
+        "font": "Plus Jakarta Sans",
+        "size": "13px",
+        "weight": "500",
+        "color_dark": "#94A3B8",
+        "color_light": "#64748B",
+        "line_height": "1.4"
       }
     }
   },
-  "component_paths": {
-    "backup_page": "/app/frontend/src/pages/BackupPage.js",
-    "monthly_lender_statements_page": "/app/frontend/src/pages/MonthlyLenderStatementsPage.js",
-    "site_card_trace_panel": "/app/frontend/src/components/reports/SiteCardTracePanel.js",
-    "company_report_page": "/app/frontend/src/pages/CompanyReportPage.js",
-    "loans_page": "/app/frontend/src/pages/LoansPage.js"
+  "layout_architecture": {
+    "grid_structure": {
+      "mode": "MODE A: TETRIS ASYMMETRIC GATEWAY GRID",
+      "wrapper": "w-full max-w-6xl mx-auto space-y-4 mb-8",
+      "top_hero": "col-span-full w-full (Universal Report hero card)",
+      "bottom_row": "grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 w-full (3 gateway cards: Company Insights, Dues & Advance Book, Cash Day Book)"
+    },
+    "hero_card_internal_layout": {
+      "desktop": "flex flex-row items-center justify-between gap-8 p-6 lg:p-8 min-h-[220px]",
+      "mobile": "flex flex-col-reverse items-stretch gap-5 p-5 min-h-[auto]",
+      "left_column": "flex-1 min-w-0 space-y-4 z-10",
+      "right_column_image": "w-full sm:w-[320px] lg:w-[420px] h-[160px] sm:h-[180px] lg:h-[200px] shrink-0 relative overflow-hidden rounded-2xl"
+    },
+    "small_card_internal_layout": {
+      "all_viewports": "flex flex-col justify-between p-5 lg:p-6 min-h-[340px] relative overflow-hidden",
+      "image_container": "w-full h-[140px] sm:h-[150px] relative rounded-xl overflow-hidden mt-3 mb-4 shrink-0",
+      "bottom_actions": "flex items-center justify-between pt-2 border-t border-white/5"
+    }
   },
-  "instructions_to_main_agent": [
-    "Retain the existing light teal/cyan Theme and FloatCard design language without breaking existing routes or test suites.",
-    "Do NOT use pure transparent headers, dropdowns, or modals. Use opaque or heavy backdrop-blur crystal cards (bg-white or bg-white/95).",
-    "Use formatCurrency / formatReportMoney for all monetary figures; support negative signs and paise formatting (e.g. ₹1,24,500.00).",
-    "Ensure every interactive element has a distinct `data-testid` matching the conventions listed in the blueprint.",
-    "For /settings/backups, provide both the health overview, segmented chronological timeline, detail comparison panel, and a realistic safe restore simulation modal.",
-    "For /loans/statements, provide the top month selector chips, KPI summary strip, table of loan statements with action buttons, and full preview dialog showing day-wise interest formula math.",
-    "For Part B Site Card Trace, add the 'Trace' button alongside each card header, opening the waterfall trace drawer/modal with tie seals and export pack.",
-    "Always run `yarn build` inside `/app/frontend` to ensure zero compilation or syntax errors before finishing."
-  ]
+  "silhouette_folder_spec": {
+    "geometry_concept": "Dual tab silhouette (Raised top-right folder tab + anchored bottom-left tab/indicator, identical to inspiration artifacts 1-5)",
+    "implementation_mechanism": "Two-tier visual construction for 100% cross-browser reliability and smooth glow bleed: Container with outer drop-shadow wrapper, inner card shell featuring asymmetric radii (e.g. rounded-tr-3xl rounded-bl-3xl rounded-tl-xl rounded-br-xl) paired with a real physical SVG/div folder bookmark tab docked at top-right (width: 130px, height: 26px, angled left chamfer 12px, tab pill label inside: '— FINANCIALS' / '— AUDIT & OPS' / '— LIVE LEDGER'). This prevents clip-path overflow clipping on glows while faithfully reproducing the screenshot folder aesthetic.",
+    "alternative_svg_clip_formula": "M 0 20 Q 0 0 20 0 L calc(100% - 150px) 0 Q calc(100% - 136px) 0 calc(100% - 130px) 14 L calc(100% - 124px) 24 Q calc(100% - 118px) 30 calc(100% - 104px) 30 L calc(100% - 20px) 30 Q 100% 30 100% 50 L 100% calc(100% - 20px) Q 100% 100% calc(100% - 20px) 100% L 20 100% Q 0 100% 0 calc(100% - 20px) Z",
+    "raised_corner_radii": {
+      "hero_card": "Top-left 22px, Top-right 28px (tab extension), Bottom-right 22px, Bottom-left 28px",
+      "small_cards": "Top-left 20px, Top-right 26px, Bottom-right 20px, Bottom-left 26px"
+    }
+  },
+  "color_palette_by_card": {
+    "card_1_universal": {
+      "id": "universal-report",
+      "theme_name": "Royal Amethyst & Liquid Silver",
+      "route": "/universal-report",
+      "test_id": "royal-card-universal",
+      "access_role": "Owner / Super Admin Only (Gated check via user role)",
+      "colors": {
+        "primary_accent": "#A855F7",
+        "secondary_accent": "#E2E8F0",
+        "glow": "rgba(168, 85, 247, 0.38)",
+        "tab_tag_bg": "rgba(168, 85, 247, 0.16)",
+        "tab_tag_text": "#E9D5FF",
+        "tab_tag_border": "rgba(168, 85, 247, 0.32)",
+        "dark_surface": "linear-gradient(135deg, #13091F 0%, #0C0614 48%, #07030A 100%)",
+        "light_surface": "linear-gradient(135deg, #FAF5FF 0%, #F3E8FF 55%, #EDE9FE 100%)",
+        "border_dark": "rgba(168, 85, 247, 0.24)",
+        "border_light": "rgba(168, 85, 247, 0.35)",
+        "stroke_gradient": "linear-gradient(135deg, rgba(233,213,255,0.4) 0%, rgba(168,85,247,0.3) 50%, rgba(255,255,255,0.06) 100%)",
+        "dots_triad": ["#A855F7", "#C084FC", "#E9D5FF"]
+      },
+      "eyebrow": "MASTER CONSOLIDATION",
+      "tab_kicker": "— REPORT SUITE",
+      "title": "Universal Report.",
+      "sub": "Complete all-company audit, real-time GST reconciliation & executive book",
+      "cta": "Access Master Suite",
+      "image": "/home/silk-universal.webp",
+      "image_alt": "Purple and silver royal silk flowing textile art"
+    },
+    "card_2_insights": {
+      "id": "company-insights",
+      "theme_name": "Imperial Emerald & Champagne Gold",
+      "action": "Open insights drawer (?insights=1)",
+      "test_id": "company-insights-btn",
+      "colors": {
+        "primary_accent": "#10B981",
+        "secondary_accent": "#F59E0B",
+        "glow": "rgba(16, 185, 129, 0.36)",
+        "tab_tag_bg": "rgba(16, 185, 129, 0.16)",
+        "tab_tag_text": "#A7F3D0",
+        "tab_tag_border": "rgba(16, 185, 129, 0.32)",
+        "dark_surface": "linear-gradient(145deg, #061B14 0%, #03100B 55%, #020805 100%)",
+        "light_surface": "linear-gradient(145deg, #F0FDF4 0%, #DCFCE7 60%, #D1FAE5 100%)",
+        "border_dark": "rgba(16, 185, 129, 0.22)",
+        "border_light": "rgba(16, 185, 129, 0.35)",
+        "stroke_gradient": "linear-gradient(135deg, rgba(245,158,11,0.4) 0%, rgba(16,185,129,0.3) 60%, rgba(255,255,255,0.05) 100%)",
+        "dots_triad": ["#10B981", "#34D399", "#F59E0B"]
+      },
+      "eyebrow": "LIVE INTELLIGENCE",
+      "tab_kicker": "— 3 TABS LIVE",
+      "title": "Company Insights.",
+      "sub": "Real-time KPIs · Financials, Status & Ad-Hoc operations drilldown",
+      "cta": "Open insights",
+      "image": "/home/silk-insights.webp",
+      "image_alt": "Champagne gold silk ribbon on deep emerald obsidian background"
+    },
+    "card_3_dues": {
+      "id": "dues-advance-book",
+      "theme_name": "Royal Sapphire & Celestial Silver",
+      "route": "/dues-advance-book",
+      "test_id": "royal-card-dues",
+      "colors": {
+        "primary_accent": "#3B82F6",
+        "secondary_accent": "#93C5FD",
+        "glow": "rgba(59, 130, 246, 0.36)",
+        "tab_tag_bg": "rgba(59, 130, 246, 0.16)",
+        "tab_tag_text": "#BFDBFE",
+        "tab_tag_border": "rgba(59, 130, 246, 0.32)",
+        "dark_surface": "linear-gradient(145deg, #08152D 0%, #050D1D 55%, #02060E 100%)",
+        "light_surface": "linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 60%, #BFDBFE 100%)",
+        "border_dark": "rgba(59, 130, 246, 0.22)",
+        "border_light": "rgba(59, 130, 246, 0.35)",
+        "stroke_gradient": "linear-gradient(135deg, rgba(147,197,253,0.45) 0%, rgba(59,130,246,0.3) 60%, rgba(255,255,255,0.05) 100%)",
+        "dots_triad": ["#3B82F6", "#60A5FA", "#E2E8F0"]
+      },
+      "eyebrow": "LEDGER OUTSTANDING",
+      "tab_kicker": "— SETTLEMENTS",
+      "title": "Dues & Advance.",
+      "sub": "Party-wise dues tracking, security deposits, balances & advance recoveries",
+      "cta": "Inspect Dues Book",
+      "image": "/home/silk-dues.webp",
+      "image_alt": "Sapphire blue and silver-white silk swirls on deep midnight navy"
+    },
+    "card_4_cash": {
+      "id": "cash-day-book",
+      "theme_name": "Burnished Copper & Matte Noir",
+      "route": "/reports/cash-day-book",
+      "test_id": "royal-card-cash",
+      "colors": {
+        "primary_accent": "#F97316",
+        "secondary_accent": "#FDBA74",
+        "glow": "rgba(249, 115, 22, 0.36)",
+        "tab_tag_bg": "rgba(249, 115, 22, 0.16)",
+        "tab_tag_text": "#FED7AA",
+        "tab_tag_border": "rgba(249, 115, 22, 0.32)",
+        "dark_surface": "linear-gradient(145deg, #1C1109 0%, #120B05 55%, #080402 100%)",
+        "light_surface": "linear-gradient(145deg, #FFF7ED 0%, #FFEDD5 60%, #FED7AA 100%)",
+        "border_dark": "rgba(249, 115, 22, 0.22)",
+        "border_light": "rgba(249, 115, 22, 0.35)",
+        "stroke_gradient": "linear-gradient(135deg, rgba(253,186,116,0.45) 0%, rgba(249,115,22,0.3) 60%, rgba(255,255,255,0.05) 100%)",
+        "dots_triad": ["#F97316", "#FB923C", "#FED7AA"]
+      },
+      "eyebrow": "PETTY CASH RUNTIME",
+      "tab_kicker": "— DAILY LOG",
+      "title": "Cash Day Book.",
+      "sub": "Inflow, outflow, site cash-in-hand logs, daily reconciliation vouchers",
+      "cta": "Open Day Book",
+      "image": "/home/silk-cash.webp",
+      "image_alt": "Burnished copper and molten gold silk ribbon on matte black"
+    }
+  },
+  "micro_interactions_and_states": {
+    "hover_effect": {
+      "transform": "translateY(-4px) scale(1.006)",
+      "transition": "transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease",
+      "glow_shadow": "0 20px 48px -12px var(--card-glow), 0 0 0 1px var(--card-border-hi), inset 0 1px 1px rgba(255,255,255,0.18)",
+      "image_zoom": "scale(1.04) rotate(0.4deg)",
+      "image_transition": "transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)"
+    },
+    "press_effect": {
+      "transform": "scale(0.985)",
+      "transition": "transform 0.12s ease"
+    },
+    "focus_ring": {
+      "outline": "none",
+      "ring": "2px solid var(--card-primary)",
+      "ring_offset": "3px",
+      "ring_offset_dark": "#07090E",
+      "ring_offset_light": "#F3F5F9"
+    },
+    "dots_interaction": {
+      "description": "Cluster of 3 tiny illuminated dots (4px each) at bottom-left representing status & visual tension. On hover, they sequence-pulse (scale 1.25 with 8px colored blur)."
+    },
+    "light_dark_cohesion": {
+      "dark_mode": {
+        "card_bg": "Deep jewel-tinted obsidian gradient",
+        "text_title": "#F8FAFC",
+        "text_sub": "#94A3B8",
+        "border": "1px solid rgba(255,255,255,0.08)",
+        "image_blend": "mix-blend-mode: normal; opacity: 0.94; mask-image: linear-gradient(to bottom, black 85%, transparent 100%)"
+      },
+      "light_mode": {
+        "card_bg": "Silky crystalline pastel wash with saturated jewel undertone and white highlight reflection",
+        "text_title": "#0F172A",
+        "text_sub": "#475569",
+        "border": "1px solid rgba(15,23,42,0.09)",
+        "image_blend": "mix-blend-mode: multiply; opacity: 0.92;"
+      }
+    }
+  },
+  "section_heading_spec": {
+    "title": "ROYAL COMMAND GATEWAYS",
+    "kicker": "EXECUTIVE SHOWCASE · 04 CHANNELS",
+    "description": "High-priority direct pathways to master consolidated reports, live intelligence, party balances, and cash transactions.",
+    "wrapper_class": "flex items-baseline justify-between gap-4 mb-4 px-1"
+  },
+  "asset_paths": {
+    "universal_hero": "/home/silk-universal.webp",
+    "insights_card": "/home/silk-insights.webp",
+    "dues_card": "/home/silk-dues.webp",
+    "cash_card": "/home/silk-cash.webp"
+  },
+  "component_implementation_contract": {
+    "component_file": "/app/frontend/src/components/home/RoyalShowcaseGateway.jsx",
+    "export_name": "RoyalShowcaseGateway",
+    "integration_file": "/app/frontend/src/pages/DashboardPage.js",
+    "placement": "Rendered directly above the KPI Cards section (<section data-testid='kpi-cards'>) and below the date range filter buttons.",
+    "props": {
+      "mode": "dark | light",
+      "tk": "HOME_TOKENS[mode] object containing canvas, surface, border, text tokens",
+      "navigate": "useNavigate hook instance",
+      "setSearchParams": "useSearchParams setter for opening ?insights=1",
+      "companyName": "company?.name string",
+      "user": "user object to verify admin/owner rights for Universal Report"
+    },
+    "invariants": {
+      "rule_1": "Company Insights card must retain data-testid='company-insights-btn' and trigger setSearchParams({ insights: '1' }).",
+      "rule_2": "Universal Report card must only be visible/clickable for super_admin or owner roles (or fallback gracefully to disabled/discreet notice).",
+      "rule_3": "Do not alter the existing KPI module calculations or APIs.",
+      "rule_4": "Images must use native <img> tags with loading='lazy' and decoding='async'.",
+      "rule_5": "All interactive elements must feature distinct kebab-case data-testid attributes."
+    }
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": {
+    "code_rules": [
+      "Files must use JavaScript (.js / .jsx), never TypeScript (.tsx) in this project structure.",
+      "Never use complete transparent backgrounds for headers, popups, or dropdown panels.",
+      "Never center-align the main app layout. Maintain strong left-weighted editorial balance.",
+      "Ensure all buttons have active and hover state styling with micro-lift and shadow glow.",
+      "Include data-testid on all interactive buttons, cards, images, and full stop accents."
+    ]
+  }
 }

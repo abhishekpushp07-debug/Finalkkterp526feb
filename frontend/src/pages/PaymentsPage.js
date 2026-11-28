@@ -121,7 +121,7 @@ const PaymentsPage = () => {
   const columns = [
     { key: 'payment_no', label: 'Payment No', priority: 1, render: r => <div className="flex flex-col gap-0.5"><span className="font-medium text-slate-800 font-mono text-xs">{r.payment_no}</span>{r.status === 'reversed' && <span className="text-[9px] font-bold text-red-600" data-testid={`payment-cancelled-chip-${r.id}`}>Cancelled</span>}</div> },
     { key: 'amount', label: 'Amount', priority: 1, align: 'right', render: r => <div className="flex flex-col items-end"><span className="font-semibold text-emerald-700">{formatReportMoney(r.amount)}</span>
-      {kindOf(r) === 'payment_tds' && <span className="text-[10px] font-semibold text-cyan-800" data-testid={`payment-tds-line-${r.id}`}>Individual TDS {rupees(r.tds_amount)}</span>}</div> },
+      {kindOf(r) === 'payment_tds' && <span className="whitespace-nowrap text-[10px] font-semibold text-cyan-800" data-testid={`payment-tds-line-${r.id}`}>Individual TDS {rupees(r.tds_amount)}</span>}</div> },
     { key: 'payment_date', label: 'Date', priority: 2, render: r => <span className="text-slate-600 text-xs">{formatDate(r.payment_date)}</span> },
     { key: 'payment_type', label: 'Type', priority: 2, render: r => (
       <div className="flex flex-col gap-0.5">

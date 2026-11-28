@@ -11,6 +11,7 @@ import { ACCENT, FONT_SANS, HOME_TOKENS, useHomeMode } from '../components/home/
 import { Eyebrow, GhostButton, HomeStyles, ModeToggle, SectionHead } from '../components/home/HomeKit';
 import { HomeKpiCard } from '../components/home/HomeKpiCard';
 import { MetalGatewayCard } from '../components/home/MetalGatewayCard';
+import { RoyalShowcase } from '../components/home/RoyalShowcase';
 import { AlertBar, FiltersDrawer, HomeSkeleton, QuickActions, RANGES, RecentActivity, rangeFrom, WidgetSettings } from '../components/home/HomePanels';
 import { LowStockAlertCard } from '../components/home/LowStockAlertCard';
 import { canVisitPage } from '../services/pagePolicies';
@@ -195,24 +196,24 @@ const DashboardPage = () => {
 
         {canVisitPage(user, '/insights/low-stock') && <LowStockAlertCard tk={tk} siteIds={filters.site_ids} navigate={navigate} />}
 
+        <RoyalShowcase tk={tk} user={user} navigate={navigate} companyName={company?.name} onInsights={() => setSearchParams({ insights: '1' })} />
+
         {/* ── KPI CARDS ── */}
         {isWidgetVisible('kpi_cards') && (
           <section data-testid="kpi-cards">
-            <SectionHead tk={tk} right={footnote}>Overview · {modules.length + 3}</SectionHead>
+            <SectionHead tk={tk} right={footnote}>Overview · {modules.length + 2}</SectionHead>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 400px), 1fr))', gap: 18 }}>
               {modules.map((m, i) => { const [eyebrow, color] = status(m.k); return <HomeKpiCard key={m.testId} tk={tk} accent={m.accent} testId={m.testId} name={m.name}
-                index={`0${i + 1} / 07`} eyebrow={eyebrow} eyebrowColor={color} value={m.value} label={m.label} ring={{ pct: checkedPct(m.k) }}
+                index={`0${i + 1} / 06`} eyebrow={eyebrow} eyebrowColor={color} value={m.value} label={m.label} ring={{ pct: checkedPct(m.k) }}
                 cells={cells(m.k, m.word)} footnote={footnote} chip={chip(m.k, `${m.testId}-chip`)} cta={m.cta} onClick={() => navigate(m.path)} flip={i % 2 === 1} delay={i * 70} />; })}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 18, marginTop: 18 }}>
-              <HomeKpiCard tk={tk} accent={ACCENT.royal} testId="kpi-receipts" name="Govt Receipts" index="05 / 07" eyebrow="Received in period"
+              <HomeKpiCard tk={tk} accent={ACCENT.royal} testId="kpi-receipts" name="Govt Receipts" index="05 / 06" eyebrow="Received in period"
                 value={formatCurrency(stats?.receipts?.total_amount || 0)} label="Govt Receipts" icon={Landmark}
                 cells={[[formatCurrency(stats?.receipts?.total_amount || 0), 'received'], [`${days} days`, 'period'], [scope, 'scope']]}
                 footnote="Government receipts" chip={null} cta="Open receipts" onClick={() => navigate('/receipts')} delay={280} />
               <MetalGatewayCard testId="kpi-company-report" accent={ACCENT.violet} pill="Current status" kicker="SITES" value={(sites || []).length} label="Current Status"
-                sub={`${(sites || []).length === 1 ? 'Site' : 'Sites'} · Drilldown`} cta="Open report" no="06" total="07" onClick={() => navigate('/company-report')} delay={350} />
-              <MetalGatewayCard testId="company-insights-btn" accent={ACCENT.royal} pill="Company insights" kicker="LIVE" value={company?.name || 'Company'} label="Company Insights"
-                sub="Live KPIs · 3 Tabs" cta="Open insights" no="07" total="07" onClick={() => setSearchParams({ insights: '1' })} delay={420} />
+                sub={`${(sites || []).length === 1 ? 'Site' : 'Sites'} · Drilldown`} cta="Open report" no="06" total="06" onClick={() => navigate('/company-report')} delay={350} />
             </div>
           </section>
         )}

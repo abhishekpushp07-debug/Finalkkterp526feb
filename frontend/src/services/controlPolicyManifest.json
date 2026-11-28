@@ -17170,5 +17170,27 @@
     "owner": "TdsRegisterFilters",
     "line": 30,
     "code": "onChange={site_ids => onPatch({ site_ids })}"
+  },
+  "components/home/RoyalCard.jsx:RoyalCard:article:814b97783d35": {
+    "action": "local",
+    "file": "components/home/RoyalCard.jsx",
+    "owner": "RoyalCard",
+    "line": 32,
+    "code": "onClick={onClick}|onKeyDown={e => activate(e, onClick)}"
+  },
+  "components/home/RoyalShowcase.jsx:RoyalShowcase:RoyalCard:dbaedc2d1be3": {
+    "action": "navigate",
+    "destination": "/universal-report",
+    "file": "components/home/RoyalShowcase.jsx",
+    "owner": "RoyalShowcase",
+    "line": 14,
+    "code": "onClick={() => navigate('/universal-report')}"
+  },
+  "components/home/RoyalShowcase.jsx:RoyalShowcase:RoyalCard:2794164c379a": {
+    "action": "local",
+    "file": "components/home/RoyalShowcase.jsx",
+    "owner": "RoyalShowcase",
+    "line": 21,
+    "code": "onClick={card.open}"
   }
 }
