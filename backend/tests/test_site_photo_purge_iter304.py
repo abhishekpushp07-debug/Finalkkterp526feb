@@ -452,7 +452,7 @@ def test_10_certificate_has_a_line_for_every_photo(app):
     assert app("GET", f"/api/site-photos/{sid}/certificate", params={"fmt": "doc"}).status_code == 400
 
 
-def test_11_a_held_photo_waits_for_the_owner(app):
+def test_11_a_held_photo_waits_for_the_owner(app, monkeypatch):
     sid, rows = held["site"], reg()
     keep = app("POST", f"/api/site-photos/{sid}/held/{rows[held['tag1']]['id']}", json={"delete": False})
     assert keep.status_code == 200 and keep.json()["status"] == "kept"
@@ -460,7 +460,19 @@ def test_11_a_held_photo_waits_for_the_owner(app):
     go = app("POST", f"/api/site-photos/{sid}/held/{rows[held['tag2']]['id']}", json={"delete": True})
     assert go.status_code == 200 and go.json()["status"] == "pending" and plan()["mode"] == "deleting"
     assert all(in_storage(held["tag2"]))                     # only the night run deletes
+
+    async def elsewhere(cfg, company_id, entry):             # the entry went to another site after the owner's tap
+        return OTHER_SITE
+    monkeypatch.setattr(purge, "owner_site", elsewhere)
     night(days(1))
+    monkeypatch.undo()
+    moved = reg()[held["tag2"]]
+    assert moved["status"] == "held" and moved["soft"] is False and "not found on this site" in moved["hold_reason"]
+    assert all(in_storage(held["tag2"])) and opens(app, held["tag2"]) == 200 and plan()["mode"] == "done"
+    assert app("POST", f"/api/site-photos/{sid}/held/{moved['id']}", json={"delete": True}).status_code == 409
+    # the entry is on this site after all: the next Delete photos looks at it afresh
+    assert app("POST", f"/api/site-photos/{sid}/delete", json={"confirm_name": NAME}).status_code == 200
+    night(datetime.fromisoformat(plan()["due_at"]) + timedelta(minutes=1))
     rows = reg()
     assert rows[held["tag2"]]["status"] == "deleted" and not any(in_storage(held["tag2"])) and plan()["mode"] == "done"
     assert rows[held["tag1"]]["status"] == "kept" and all(in_storage(held["tag1"])) and opens(app, held["tag1"]) == 200

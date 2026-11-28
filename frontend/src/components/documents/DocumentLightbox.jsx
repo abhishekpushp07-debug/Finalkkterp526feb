@@ -64,7 +64,8 @@ export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
     <div className="fixed inset-0 z-[10050] flex flex-col bg-slate-950" data-testid="document-lightbox" role="dialog" aria-modal="true">
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold" data-testid="lightbox-file-name">{file.original_name || file.filename}</p>
+          <p className="flex min-w-0 items-center gap-2 text-sm font-bold"><span className="truncate" data-testid="lightbox-file-name">{file.original_name || file.filename}</span>
+            {file.archived && !file.gone && <span className="shrink-0 rounded-full bg-indigo-500 px-2 py-0.5 text-[10px] font-bold text-white" data-testid="lightbox-archive-chip">Archive</span>}</p>
           <p className="truncate text-[11px] text-slate-300">{index + 1} / {files.length}{file.uploaded_by_name ? ` · ${file.uploaded_by_name}` : ''}{file.uploaded_at ? ` · ${when(file.uploaded_at)}` : ''}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -77,7 +78,8 @@ export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
       <div className="relative flex min-h-0 flex-1">
       <div className={`min-h-0 flex-1 px-2 pb-4 ${zoom ? 'overflow-auto' : 'flex items-center justify-center overflow-hidden'}`} data-testid="lightbox-stage">
         {file.gone && <div className="h-56 w-72 max-w-full rounded-2xl border border-white/15 bg-white/5"><GoneNote file={file} testId="lightbox-gone" dark /></div>}
-        {!src && !file.gone && <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-white/70" /></div>}
+        {!src && !file.gone && <div className="flex h-full flex-col items-center justify-center gap-3"><Loader2 className="h-8 w-8 animate-spin text-white/70" />
+          {file.archived && <p className="text-sm font-semibold text-white/80" data-testid="lightbox-archive-loading">Archive se la rahe hain…</p>}</div>}
         {view && photo && <img src={view} alt={file.original_name || 'Photo'} onClick={() => setZoom(z => !z)} data-testid="lightbox-image"
           className={`select-none ${zoom ? 'block max-w-none cursor-zoom-out' : 'max-h-full max-w-full cursor-zoom-in object-contain'}`}
           style={zoom ? { width: '200%' } : undefined} />}

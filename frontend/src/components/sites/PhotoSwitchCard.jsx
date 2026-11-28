@@ -35,7 +35,7 @@ export const PhotoSwitchCard = ({ onChanged }) => {
   return (
     <section className={`rounded-2xl border p-4 ${state.on ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200 bg-white'}`} data-testid="photo-switch-card" data-on={state.on ? 'yes' : 'no'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${state.on ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}`}><Trash2 className="h-4 w-4" /></span>
           <div className="min-w-0 space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold text-slate-900">Photo delete · {state.company_name}

@@ -55,7 +55,7 @@ const Files = ({ rows }) => (
       <tbody>{rows.slice(0, 300).map(row => { const [word, tone] = WORDS[row.status] || [row.status, 'text-slate-700']; return (
         <tr key={row.key} className="border-t border-slate-100" data-testid={`site-photos-row-${row.key}`} data-status={row.status}>
           <td className="px-3 py-1.5 font-semibold text-slate-800 [overflow-wrap:anywhere]">{row.name}{row.removed_earlier ? ' (taken off earlier)' : ''}</td>
-          <td className="whitespace-nowrap px-3 py-1.5 text-slate-600">{row.entry_type} {row.entry_no}</td>
+          <td className="px-3 py-1.5 text-slate-600 [overflow-wrap:anywhere]">{row.entry_type} {row.entry_no}</td>
           <td className="whitespace-nowrap px-3 py-1.5 text-right font-mono tabular-nums">{fmtBytes(row.size)}</td>
           <td className={`px-3 py-1.5 font-bold ${tone}`}>{word}{row.last_error ? `: ${row.last_error}` : ''}</td></tr>); })}</tbody>
     </table>
@@ -91,19 +91,20 @@ export const SitePhotosDialog = ({ site, onClose, onChanged }) => {
   const heldRows = (data?.rows || []).filter(row => row.status === 'held');
   const running = ['counting', 'deleting'].includes(plan?.mode);
   const canStart = data && data.switch_on && data.site.status === 'inactive' && !running;
+  const waiting = sum(totals, ['pending']).files;
   const nameMatches = typed.trim().toLowerCase() === site.name.trim().toLowerCase();
   const run = plan?.last_run;
 
   return (
     <Dialog open onOpenChange={open => { if (!open && !busy) onClose(); }}>
-      <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto rounded-3xl" data-testid="site-photos-dialog">
+      <DialogContent className="max-h-[92vh] max-w-2xl grid-cols-[minmax(0,1fr)] overflow-y-auto rounded-3xl" data-testid="site-photos-dialog">
         <DialogHeader className="text-left">
           <DialogTitle className="text-lg font-black tracking-tight text-slate-900" data-testid="site-photos-dialog-title">Photos · {site.name}</DialogTitle>
           <DialogDescription className="text-xs text-slate-500">Photos and documents on the entries of this site. Entries themselves are never changed.</DialogDescription>
         </DialogHeader>
         {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" data-testid="site-photos-error">{error}</p>}
         {!data && !error && <Loader2 className="mx-auto my-8 h-7 w-7 animate-spin text-teal-600" />}
-        {data && <div className="space-y-4">
+        {data && <div className="min-w-0 space-y-4">
           <p className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800" data-testid="site-photos-state">{stateText(plan, data.switch_on, data.site)}</p>
           <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(4,minmax(0,1fr))]">
             <Tile label={running ? 'Will be deleted' : 'Would be deleted'} value={sum(totals, ['pending'])} tone="text-amber-800" testId="site-photos-pending" />
@@ -119,7 +120,8 @@ export const SitePhotosDialog = ({ site, onClose, onChanged }) => {
               : `An entry changed while photos were being deleted (${(plan.moved || []).join(', ')}). Cleaning stopped.`}</p>}
           {heldRows.length > 0 && <Held rows={heldRows} busy={Boolean(busy)} onDecide={decide} />}
           {data.rows.length > 0 ? <Files rows={data.rows} /> : <p className="rounded-xl border border-dashed border-slate-300 px-3 py-6 text-center text-sm text-slate-500" data-testid="site-photos-empty">No photos on the entries of this site.</p>}
-          {canStart && <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50/60 p-3" data-testid="site-photos-start">
+          {canStart && waiting === 0 && data.rows.length > 0 && <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600" data-testid="site-photos-nothing">Nothing is waiting to be deleted on this site.</p>}
+          {canStart && waiting > 0 && <div className="space-y-2 rounded-xl border border-rose-200 bg-rose-50/60 p-3" data-testid="site-photos-start">
             <p className="text-sm font-bold text-rose-900">Delete photos: a fresh 7-day count starts now. After that the photos are deleted for ever from every place.</p>
             <p className="text-xs text-rose-900/80">You can press Restore photos any time in the 7 days. Tax: bill records must be kept 6–8 years, so keep the paper originals safe.</p>
             <label className="block text-xs font-semibold text-slate-800">Type the site name to confirm

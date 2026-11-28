@@ -24,7 +24,9 @@ KEPT_ON_RESTORE = {"companies", "users", "user_pins", "roles", "role_has_permiss
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
                    "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log",
                    # photos deleted for ever stay deleted: their register, the site counts and the switch are never rolled back
-                   "photo_purge_register", "site_photo_plans", "photo_delete_switch", "storage_jobs"}
+                   "photo_purge_register", "site_photo_plans", "photo_delete_switch", "storage_jobs",
+                   # photos moved to the archive stay there: where each one lives is never rolled back
+                   "photo_archive_register", "photo_archive_runs"}
 MODULES = [
     ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances", "labour_register")),
     ("Payments & advances", ("payments", "staff_advances", "staff_advance_settlements")),
@@ -314,6 +316,8 @@ async def restore(cid, backup_id, actor, own_command, *, kind="pre_restore"):
     check = proof(docs, await read_company(cid), names)   # every record read back: content + money, not only the count
     from site_photo_purge import restamp
     await restamp(cid)   # photos deleted for ever stay deleted: the restored file register is marked again
+    from photo_archive import restamp as reshelve
+    await reshelve(cid)   # photos moved to the archive are pointed at the archive again
     mismatch = check["mismatch"]
     event = {"_id": str(uuid.uuid4()), "company_id": cid, "type": "restore", "backup_id": backup_id, "safety_backup_id": safety["id"],
              "restored_at": now_utc().isoformat(), "by": actor.get("name"), "by_id": actor.get("id"), "opened_from": source,

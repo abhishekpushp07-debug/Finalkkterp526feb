@@ -1,0 +1,35 @@
+{
+  "summary": "Pocket 13 acceptance: ran BE1 recorded suite (18/18 passed, 138s), BE3 regression (53/53 passed, 64s: proof_iter302 + break_iter297 + shelf_iter303 + shelf_break_iter298). Wrote and ran own BE2 break-file tests/test_site_photo_purge_break_iter299.py (10/10 passed): switch-off night run deletes nothing; Step Checker 403 and other-company owner 404 on all /api/site-photos routes; WA2606 owner (no delete test) refused 409; wrong company name 400 (no write); concurrent asyncio.gather of two night runs no crash and unique index purge_file_once present; old /api/uploads/files route cannot serve a gone file; verdict/hard-held unit cases; certificate unknown fmt + cross-company 404. Frontend smoke on ST7301 owner (desktop 1920x900): photo-switch-card data-on='no', state 'Off', supabase chip data-ok='yes', 'Delete test passed · 28 Nov 2026', photo-switch-on-btn visible, site-make-inactive confirm dialog shows site-check-photos-kept 'Photos stay as they are: photo delete is switched off for this company.' (NOT site-check-photos-fate) with the switch off; cancelled. Step Checker on mobile (390x844): no photo-switch-card and API GET /api/site-photos/switch returns 403. FINAL DB STATE verified clean: photo_delete_switch has 0 docs with on=true; site_photo_plans has 0 counting/deleting; ST7301 has 0 inactive sites; TEST P13 Photo Site = ACTIVE; Lock Test Site = ACTIVE. 30 previously-deleted photos in register, every one is a TEST p13 * file of 'TEST P13 Photo Site' (names like 'TEST p13 a *.png', 'TEST p13 paper *.pdf', 'TEST p13 taken off *.png', 'TEST p13 tag two *.png', 'TEST p13 e *.png').",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/settings/inactive-sites as Step Checker (mobile)", "issues": ["Page is gated by a generic 'Access not assigned (masters·site·edit)' banner before the inactive-sites page renders, so the specific data-testid='inactive-sites-owner-only' banner the plan expects is not reachable. Behaviour is still correct (no photo switch card, API 403), but if the plan requires that exact testid, main agent should relax the page-level route gate for non-owner (show the owner-only banner inside) or add an alternate route that the gate does allow."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_site_photo_purge_break_iter299.py",
+    "/app/test_reports/pocket13/iter299_be1.log",
+    "/app/test_reports/pocket13/iter299_be2.log",
+    "/app/test_reports/pocket13/iter299_be3.log",
+    "/app/test_reports/pocket13/iter299_inactive_sites.jpeg",
+    "/app/test_reports/pocket13/iter299_checker_mobile.jpeg"
+  ],
+  "action_items": [
+    "(optional/minor) Make data-testid='inactive-sites-owner-only' reachable for a non-owner authenticated user on /settings/inactive-sites instead of the generic 'Access not assigned' route gate."
+  ],
+  "critical_code_review_comments": [
+    "routers/site_photos.py: owner_only() is applied on every endpoint, including GET /switch - good; delete_photos() rechecks switch AND requires inactive (site_of inactive=True) - correct; decide_held() rechecks switch+inactive before moving back into 'deleting' - correct; retry_failed() rechecks switch - correct.",
+    "site_photo_purge.py: 'deleted' is only written after storage read-back (purge_row uses erase_at + places + verdict); failed delete increments tries and never writes GONE; night() pulls the plans by (switch_on, mode in counting/deleting) so switch-off means no work - verified by break-test (a); begin() is the single place that writes site_photo_plans counting with 7-day due_at - correct; unique index purge_file_once prevents double-registration - confirmed from index_information().",
+    "site_photo_purge.py: no writes to challans/bills/other entry collections anywhere in the module (only to raw_db.photo_purge_register, site_photo_plans, uploaded_files purged_at marker, site_status_events) - the 'entries byte-for-byte' promise is backed by code.",
+    "routers/site_photos.py: /switch POST handles the three preconditions (company name typed, Supabase healthy, delete test passed) with distinct error codes 400/409/409 - the error strings 'company name', 'Supabase', 'delete test' are present and matched by break-test."
+  ],
+  "updated_files": ["/app/backend/tests/test_site_photo_purge_break_iter299.py"],
+  "success_rate": {"backend": "100% (18+53+10 = 81 tests passed)", "frontend": "100% on checks performed"},
+  "seed_data_creation": "None. BE1 recorded suite uploaded and deleted its own TEST p13 * photos on 'TEST P13 Photo Site' as part of its tests and cleaned up (switch OFF, site ACTIVE). Break-test file is read-/refusal-biased and writes nothing.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Pocket 13 fully green. BE1 suite in /app/backend/tests/test_site_photo_purge_iter304.py is the authoritative end-to-end (18 tests, real Supabase, ~140s). BE2 own break-file: /app/backend/tests/test_site_photo_purge_break_iter299.py (fast, ~3s, no state writes). ST7301 photo-delete switch MUST stay OFF in any run; only TEST photos on 'TEST P13 Photo Site' may ever be touched. Checker's /settings/inactive-sites is blocked by a generic access gate (masters·site·edit) so the specific 'inactive-sites-owner-only' testid cannot be screenshotted; API 403 and the absence of photo-switch-card are the evidence.",
+  "rca of the issue": "No defects found in the code paths for pocket 13. Only a frontend ergonomics observation about the Step Checker not seeing the owner-only banner because a stronger permission gate (masters·site·edit) blocks the page first; behaviour is otherwise correct."
+}

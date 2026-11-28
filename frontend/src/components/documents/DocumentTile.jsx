@@ -56,6 +56,7 @@ export const DocumentTile = ({ ctx, file, index, canRemove, locked, onOpen, onRe
       </span>
       {canRemove && !file.legacy && <button type="button" onClick={() => onRemove(file)} data-testid={`entry-doc-remove-${index}`} aria-label="Remove photo"
         className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-rose-600 opacity-100 shadow transition-opacity duration-150 hover:bg-white sm:opacity-0 sm:group-hover:opacity-100"><Trash2 className="h-3.5 w-3.5" /></button>}
+      {file.archived && <span className={`pointer-events-none absolute top-1.5 ${locked ? 'left-9' : 'left-1.5'} rounded-full bg-indigo-600/90 px-2 py-0.5 text-[10px] font-bold text-white shadow`} data-testid={`entry-doc-archive-${index}`}>Archive</span>}
       {locked && <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow" title="Checked entry — locked"><Lock className="h-3 w-3" /></span>}
     </div>
   );

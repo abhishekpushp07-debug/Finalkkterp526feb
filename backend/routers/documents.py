@@ -63,7 +63,10 @@ async def list_documents(module: str, entity_id: str, user: dict = Depends(get_c
     from site_photo_purge import due_of, gone_notes
     key = lambda f: f.get("id") or f"name:{f.get('filename')}"
     notes = await gone_notes(user["company_id"], [key(f) for f in files + legacy])
-    files, legacy = ([{**f, "gone": notes[key(f)]} if key(f) in notes else f for f in group] for group in (files, legacy))
+    from photo_archive import on_shelf
+    shelved = await on_shelf(user["company_id"], [f["id"] for f in files], [f.get("filename") for f in legacy])
+    files, legacy = ([{**f, "gone": notes[key(f)]} if key(f) in notes else {**f, "archived": True} if key(f) in shelved else f
+                      for f in group] for group in (files, legacy))
     return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy) - len(notes),
             "gone_count": len(notes), "purge_due": await due_of(user["company_id"], site_of(module, entity)),
             "checked": entity.get("checked_status") == "checked", "locked": locked, "site_note": site_note,
@@ -258,7 +261,7 @@ async def file_content(file_id: str, variant: str, module: str, entity_id: str, 
         return Response(status_code=304, headers=headers)
     data = thumbs.get(path) if thumb else None
     if data is None:
-        data = await driver(meta["driver"]).get(path)
+        data = await driver((meta.get("thumb_driver") if thumb else None) or meta["driver"]).get(path)
         if thumb:
             thumbs.put(path, data)
     headers["Content-Disposition"] = disposition("attachment" if download else "inline", meta["original_name"])

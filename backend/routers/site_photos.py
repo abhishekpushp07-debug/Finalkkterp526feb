@@ -85,7 +85,8 @@ async def site_photos(site_id: str, user: dict = Depends(get_current_user)):
         rows = await purge.register.find({"company_id": cid, "site_id": site_id}, {"_id": 0}).to_list(None)
     else:   # no count is running: a live look, nothing is saved
         rows = await purge.look(cid, site_id)
-    rows.sort(key=lambda r: (r["status"], str(r.get("entry_date") or "")))
+    order = ("pending", "failed", "held", "kept", "kept_shared", "deleted", "blanked", "missing")   # what still needs the owner's eye comes first
+    rows.sort(key=lambda r: (order.index(r["status"]), str(r.get("entry_date") or "")))
     from employee_activity import ENTRY_LABELS
     for row in rows:
         row["entry_type"] = ENTRY_LABELS.get(row["module"]) or row["module"].replace("_", " ").title()

@@ -11,7 +11,7 @@ const Stat = ({ icon: Icon, children, testId }) => (
 const Shell = ({ site, inactive, children, actions, delay }) => (
   <li data-testid={`site-row-${site.id}`} data-status={site.status} style={{ animationDelay: `${delay}ms` }}
     className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 animate-in fade-in slide-in-from-bottom-1 fill-mode-both ${inactive ? 'border-slate-200 bg-slate-50' : 'border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.04)]'}`}>
-    <div className="flex min-w-0 flex-1 items-start gap-3">
+    <div className="flex min-w-0 flex-1 basis-64 items-start gap-3">
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${inactive ? 'bg-slate-200' : site.is_office ? 'bg-pink-50' : 'bg-teal-50'}`}>
         {site.is_office ? <Building2 className="h-5 w-5 text-pink-600" /> : <MapPin className={`h-5 w-5 ${inactive ? 'text-slate-500' : 'text-teal-700'}`} />}</span>
       <div className="min-w-0 space-y-1">
@@ -63,7 +63,7 @@ export const HistoryList = ({ events, onProof }) => (
     {events.map(event => { const [word, tone] = EVENT_WORDS[event.kind] || [event.kind, 'text-slate-700 bg-slate-50 border-slate-200']; const photo = event.kind.startsWith('photo'); return (
       <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3" data-testid={`site-history-${event.id}`}>
         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${tone}`}>{word}</span>
-        <span className="min-w-0 flex-1 text-sm">
+        <span className="min-w-0 flex-1 basis-48 text-sm">
           <span className="font-bold text-slate-900">{event.site_name}</span>
           <span className="text-slate-500"> · {fmtWhen(event.at)} · {event.by_name}</span>
           {event.reason && <span className="block text-xs italic text-slate-500 [overflow-wrap:anywhere]">“{event.reason}”</span>}

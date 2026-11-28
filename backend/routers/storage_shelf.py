@@ -18,6 +18,8 @@ async def shelf_indexes():
     await raw_db.storage_jobs.create_index([("company_id", 1), ("kind", 1), ("started_at", -1)], name="storage_jobs_recent")
     await raw_db.storage_jobs.create_index([("company_id", 1), ("kind", 1)], unique=True, name="storage_jobs_one_running",
                                            partialFilterExpression={"status": "running"})
+    from photo_archive import ensure_indexes
+    await ensure_indexes()
 
 
 async def supabase_ready():

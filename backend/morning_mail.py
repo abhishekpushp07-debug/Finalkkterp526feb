@@ -133,9 +133,10 @@ async def figures(cid, day):
         return None
     data = await operations_summary(owner, fy_start(day), day)
     inactive = await raw_db.sites.count_documents({"company_id": cid, "status": "inactive"})
+    from photo_archive import mail_lines as archive_lines
     from site_photo_purge import mail_lines
     return {"summary": data["sections"]["summary"], "alerts": data["sections"]["alerts"], "inactive_sites": inactive,
-            "photo_lines": await mail_lines(cid)}
+            "photo_lines": await mail_lines(cid) + await archive_lines(cid)}
 
 
 def body_of(company, day, f, base):

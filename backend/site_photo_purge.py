@@ -269,10 +269,16 @@ def places_of(row, fresh):
     if not fresh:   # first generation: a file on the server's own disk
         return [("Server disk: file", "disk", str(UPLOAD_DIR / row["company_id"] / (row.get("filename") or "")))]
     name = fresh.get("driver") or "emergent"
-    place = "Built-in storage" if name == "emergent" else "Supabase"
-    out = [(f"{place}: file", name, fresh["storage_path"])]
-    if fresh.get("thumb_path"):
-        out.append((f"{place}: preview", name, fresh["thumb_path"]))
+    words = {"emergent": "Built-in storage", "supabase_archive": "Archive"}
+    out = [(f"{words.get(name, 'Supabase')}: file", name, fresh["storage_path"])]
+    if fresh.get("thumb_path"):   # an archived photo's preview stays on the working shelf
+        small = fresh.get("thumb_driver") or name
+        out.append((f"{words.get(small, 'Supabase')}: preview", small, fresh["thumb_path"]))
+    shelved = fresh.get("archived_from") or {}
+    if name == "supabase_archive" and shelved.get("path") and not shelved.get("erased"):
+        out.append(("Supabase: working copy", "supabase", shelved["path"]))
+    if name == "supabase" and fresh.get("archive_try"):   # an archive move that did not finish may have left its copy
+        out.append(("Archive: unfinished copy", "supabase_archive", fresh["storage_path"]))
     old = fresh.get("moved_from") or {}
     if old.get("path"):
         out.append(("Built-in storage: old copy", "emergent", old["path"]))

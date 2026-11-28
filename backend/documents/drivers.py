@@ -183,18 +183,41 @@ class SupabaseDriver:
             raise HTTPException(503, "Supabase could not read the file")
         return response.content
 
+    @staticmethod
+    def not_there(response):
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        return response.status_code in (400, 404) and isinstance(body, dict) and (str(body.get("statusCode")) == "404" or body.get("error") == "not_found")
+
     async def gone(self, path):
         """Reads the file again. True only when Supabase itself says "not found"; any other answer is an error, never "gone"."""
         response = await self._call("GET", f"/object/authenticated/{self.bucket}/{path}", headers={"Range": "bytes=0-0"})
         if response.status_code in (200, 206):
             return False
-        try:
-            body = response.json()
-        except ValueError:
-            body = {}
-        if response.status_code in (400, 404) and isinstance(body, dict) and (str(body.get("statusCode")) == "404" or body.get("error") == "not_found"):
+        if self.not_there(response):
             return True
         raise HTTPException(503, "Supabase could not say whether the file is still there")
+
+    async def info(self, path):
+        """What the storage itself holds for this file: size and fingerprint (no bytes are read). None = it says "not there"."""
+        response = await self._call("GET", f"/object/info/{self.bucket}/{path}")
+        if response.status_code == 200:
+            body = response.json()
+            return {"size": int(body.get("size") or 0), "etag": str(body.get("etag") or "").strip('"')}
+        if self.not_there(response):
+            return None
+        raise HTTPException(503, "Supabase could not say what it holds for this file")
+
+    async def copy_to(self, path, shelf):
+        """Copy inside Supabase to another private bucket: the bytes never come through this server."""
+        await shelf.health()
+        response = await self._call("POST", "/object/copy", json={
+            "bucketId": self.bucket, "sourceKey": path, "destinationBucket": shelf.bucket, "destinationKey": path})
+        # "already exists" (409, or 400 with statusCode "409") = an earlier try left its copy there; the caller checks what it holds
+        if response.status_code not in (200, 409) and not (response.status_code == 400 and '"409"' in response.text):
+            raise HTTPException(503, "Supabase could not copy the file")
 
     async def erase(self, path):
         """Real delete. "deleted" is answered only after the file was read again and Supabase said it is not there."""
@@ -217,6 +240,13 @@ class SupabaseDriveDriver(SupabaseDriver):
     bucket_ready = False
 
 
+class SupabaseArchiveDriver(SupabaseDriver):
+    """The archive shelf: originals older than 120 days, in their own private bucket of the same account."""
+    name, label = "supabase_archive", "Supabase archive"
+    bucket = "sitepe-archive"
+    bucket_ready = False
+
+
 async def choose_drive():
     """Same owner rule as photos: Supabase first, otherwise Emergent storage."""
     if supabase_config() and await healthy("supabase_drive"):
@@ -226,7 +256,8 @@ async def choose_drive():
     return None
 
 
-DRIVERS = {"emergent": EmergentDriver(), "supabase": SupabaseDriver(), "supabase_drive": SupabaseDriveDriver()}
+DRIVERS = {"emergent": EmergentDriver(), "supabase": SupabaseDriver(), "supabase_drive": SupabaseDriveDriver(),
+           "supabase_archive": SupabaseArchiveDriver()}
 
 
 def driver(name):
