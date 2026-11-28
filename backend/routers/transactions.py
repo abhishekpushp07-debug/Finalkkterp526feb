@@ -1079,10 +1079,28 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
 # ═══ CHECKING / VERIFICATION ═══
 
 PENDING_CAP = 500
+# Own number fields of each waiting type, for the search that looks past the oldest 500 (party / site names and remarks too)
+PENDING_NUMBERS = {"challans": (), "bills": ("supplier_invoice_no",), "payments": ("payment_no", "reference_no"), "expenses": ("expense_no",),
+                   "govt_receipts": ("receipt_no", "ra_bill_no", "cheque_no"), "staff_advances": ("advance_no",), "salary_slips": ()}
+
+
+async def _pending_search(company_id, text):
+    """Per type: the $or that finds a waiting entry by its number, party, site, remarks or flag reason (challans/bills: the list search)."""
+    import re as _re
+    pattern = {"$regex": _re.escape(text), "$options": "i"}
+    parties, sites = await asyncio.gather(db.parties.find({"company_id": company_id, "name": pattern}, {"_id": 0, "id": 1}).to_list(5000),
+                                          db.sites.find({"company_id": company_id, "name": pattern}, {"_id": 0, "id": 1}).to_list(500))
+    common = [{"remarks": pattern}, {"flag_reason": pattern}, {"party_id": {"$in": [p["id"] for p in parties]}}, {"site_id": {"$in": [s["id"] for s in sites]}}]
+    out = {}
+    for mod, fields in PENDING_NUMBERS.items():
+        own = (await search_filter(mod, company_id, text))["$or"] if mod in ("challans", "bills") else []
+        out[mod] = {"$or": own + [{f: pattern} for f in fields] + common}
+    return out
 
 
 @router.get("/checking/pending")
-async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, user: dict = Depends(require_permission("checking_view"))):
+async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, search: Optional[str] = None,
+                              user: dict = Depends(require_permission("checking_view"))):
     import checking_types
     company_id = user["company_id"]
     # stock_transactions excluded — derived from bills/challans, operators should NOT see separate stock check
@@ -1093,7 +1111,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
     import asyncio as _asyncio
     # The Step-4 entry types are read while the older modules below are read; both are joined exactly as before.
     (entries, labels, capped), (extra, legacy_total) = await _asyncio.gather(
-        _pending_module_entries(user, company_id, modules_to_check),
+        _pending_module_entries(user, company_id, modules_to_check, (search or "").strip()),
         checking_types.pending(user, [module] if module else None, include_legacy))
     entries.extend(extra)
     entries.sort(key=lambda x: x.get("created_at") or "", reverse=True)
@@ -1107,10 +1125,11 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
             "legacy_total": legacy_total, "capped": capped, "cap": PENDING_CAP}
 
 
-async def _pending_module_entries(user, company_id, modules_to_check):
+async def _pending_module_entries(user, company_id, modules_to_check, search=""):
     import asyncio as _asyncio
     entries = []
     capped = {}
+    found = await _pending_search(company_id, search) if len(search) >= 2 else {}
 
     # STEP 8 FIX: Pre-fetch ALL pending docs in parallel, then do ONE batch lookup
     # instead of N lookup queries per module
@@ -1119,6 +1138,8 @@ async def _pending_module_entries(user, company_id, modules_to_check):
         query = {"company_id": company_id, "checked_status": {"$in": ["unchecked", "flagged"]}, **site_scope(user)}
         if mod == "challans":
             query["status"] = {"$ne": "converted"}
+        if mod in found:
+            query["$and"] = [found[mod]]
         # Oldest first, up to 500 per type; past that the real total is counted so the page can say more are waiting
         docs = await collection.find(query, {"_id": 0, "line_items": 0}).sort("created_at", 1).to_list(PENDING_CAP + 1)
         if len(docs) > PENDING_CAP:

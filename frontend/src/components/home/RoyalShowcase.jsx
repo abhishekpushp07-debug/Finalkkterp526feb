@@ -1,28 +1,41 @@
-import React from 'react';
-import { canVisitPage } from '../../services/pagePolicies';
+import React, { useEffect, useState } from 'react';
+import { canPermission, canVisitPage } from '../../services/pagePolicies';
+import { FIGURES, showcaseApi } from '../../services/homeShowcase';
 import { SectionHead } from './HomeKit';
 import { RoyalCard } from './RoyalCard';
 import { RoyalStyles } from './RoyalStyles';
 
 // Home showcase: Universal Report as the big card, then the gateway row. Only opens pages the user can already open.
+// Live figure of a card: 'loading' until the one small call returns, then the figure, or nothing without that page's right.
+const useFigures = (user) => {
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    let live = true;
+    const wait = setTimeout(() => showcaseApi.figures().then(d => live && setData(d)).catch(() => live && setData({})), 300);
+    return () => { live = false; clearTimeout(wait); };
+  }, [user?.id]);
+  return id => (canPermission(user, FIGURES[id].need) ? (data ? FIGURES[id].pick(data) || undefined : 'loading') : undefined);
+};
+
 export const RoyalShowcase = ({ tk, user, navigate, companyName, onInsights }) => {
   const universal = (user?.is_owner || user?.is_super_admin) && canVisitPage(user, '/universal-report');
+  const figure = useFigures(user);
   const row = [
     { testId: 'company-insights-btn', theme: 'emerald', tab: 'Live', eyebrow: 'Company insights', title: 'Company Insights', value: companyName || 'Company',
-      sub: 'Live KPIs · 3 Tabs · Financials, Status and Ad-Hoc', cta: 'Open insights', image: '/home/silk-insights.webp', alt: 'Gold silk on emerald', open: onInsights },
+      sub: 'Live KPIs · 3 Tabs · Financials, Status and Ad-Hoc', cta: 'Open insights', image: '/home/silk-insights.webp', alt: 'Gold silk on emerald', open: onInsights, figure: figure('insights') },
     canVisitPage(user, '/dues-advance-book') && { testId: 'royal-card-dues', theme: 'sapphire', tab: 'Dues Book', eyebrow: 'Dues & Advance Book', title: 'Dues & Advance Book',
       sub: 'Kisko dena hai, kisse lena hai. Har individual ka hisaab, site-wise.', cta: 'Open book', image: '/home/silk-dues.webp', alt: 'Blue and silver silk',
-      open: () => navigate('/dues-advance-book') },
+      open: () => navigate('/dues-advance-book'), figure: figure('dues') },
     canVisitPage(user, '/reports/cash-day-book') && { testId: 'royal-card-cash', theme: 'copper', tab: 'Cash Book', eyebrow: 'Cash Day Book', title: 'Cash Day Book',
       sub: 'Din bhar ka saara cash: kis wallet se, kisko, kis kaam ke liye — site-wise.', cta: 'Open day book', image: '/home/silk-cash.webp', alt: 'Copper silk on black',
-      open: () => navigate('/reports/cash-day-book') },
+      open: () => navigate('/reports/cash-day-book'), figure: figure('cash') },
   ].filter(Boolean);
   return <section data-testid="royal-showcase" className={tk.mode === 'light' ? 'royal-light' : ''}>
     <RoyalStyles />
     <SectionHead tk={tk} right="Showcase">Signature · {row.length + (universal ? 1 : 0)}</SectionHead>
     {universal && <RoyalCard hero testId="royal-card-universal" theme="amethyst" tab="Universal" eyebrow="Universal Report · Owner and Super Admin" title="Universal Report"
       sub="The whole business, one book. Current Status, Company Insights, stock, Work Programme, dues and every party's position."
-      cta="Open report" image="/home/silk-universal.webp" alt="Purple and silver silk" onClick={() => navigate('/universal-report')} />}
+      cta="Open report" image="/home/silk-universal.webp" alt="Purple and silver silk" figure={figure('universal')} onClick={() => navigate('/universal-report')} />}
     <div className="royal-row" data-testid="royal-row">
       {row.map((card, i) => <RoyalCard key={card.testId} {...card} onClick={card.open} delay={120 + i * 90} />)}
     </div>

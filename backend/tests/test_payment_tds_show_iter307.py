@@ -62,7 +62,7 @@ def ledger_rows(st, payment_id):
 def test_ledger_plain_payment_line_is_as_before(st):
     [row] = ledger_rows(st, st["plain"]["id"])
     assert set(row) == PLAIN_KEYS, set(row) ^ PLAIN_KEYS
-    assert (row["type"], row["credit"], row["description"]) == ("payment", 300, "Party cash payment")
+    assert (row["type"], row["credit"], row["description"]) == ("payment", 300, "Party bank payment")   # a bank payment: words only (2026-11-28)
 
 
 def test_ledger_payment_plus_tds_is_two_lines_one_entry_number(st):

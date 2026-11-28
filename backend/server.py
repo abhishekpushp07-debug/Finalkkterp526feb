@@ -396,6 +396,8 @@ from routers.dues_book import router as dues_book_router
 app.include_router(dues_book_router)
 from routers.tds_register import router as tds_register_router
 app.include_router(tds_register_router)
+from routers.home_showcase import router as home_showcase_router
+app.include_router(home_showcase_router)
 
 from routers.other_income import router as other_income_router
 app.include_router(other_income_router)

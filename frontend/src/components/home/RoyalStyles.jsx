@@ -24,6 +24,12 @@ export const RoyalStyles = () => <style>{`
   .royal-copy { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; margin-top: auto; }
   .royal-eyebrow { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: rgba(255,255,255,0.56); }
   .royal-title { margin: 0; font-family: 'Inter', ${FONT_SANS}; font-weight: 400; font-size: clamp(30px, 2.7vw, 38px); line-height: 1.04; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+  .royal-figure { margin: 2px 0 0; min-height: 44px; display: flex; flex-direction: column; gap: 3px; }
+  .royal-figure b { font-family: 'Inter', ${FONT_SANS}; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .royal-hero .royal-figure b { font-size: 30px; }
+  .royal-figure span { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: rgba(255,255,255,0.6); }
+  .royal-skel { display: block; width: 132px; height: 24px; border-radius: 8px; background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.18), rgba(255,255,255,0.06)); background-size: 200% 100%; animation: royalSkel 1.3s linear infinite; }
+  @keyframes royalSkel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
   .royal-value { margin: 0; font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.86); overflow-wrap: anywhere; }
   .royal-sub { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(236,233,245,0.66); max-width: 46ch; }
   .royal-cta { margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
@@ -48,6 +54,6 @@ export const RoyalStyles = () => <style>{`
   @media (prefers-reduced-motion: reduce) {
     .royal-card, .royal-frame img, .royal-edge path { transition: none !important; }
     .royal-card:hover, .royal-card:has(.royal-body:focus-visible), .royal-card:active { transform: none; }
-    .royal-card:hover .royal-frame img, .royal-card:has(.royal-body:focus-visible) .royal-frame img { transform: scale(1.02); } .royal-card:hover .royal-dots i { animation: none; }
+    .royal-card:hover .royal-frame img, .royal-card:has(.royal-body:focus-visible) .royal-frame img { transform: scale(1.02); } .royal-card:hover .royal-dots i, .royal-skel { animation: none; }
   }
 `}</style>;

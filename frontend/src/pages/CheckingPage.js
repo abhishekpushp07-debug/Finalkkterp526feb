@@ -422,6 +422,8 @@ const CheckingPage = () => {
   const [capped,          setCapped]           = useState({});
   const [siteFilter,      setSiteFilter]       = useState([]);
   const [searchQuery,     setSearchQuery]      = useState('');
+  const [searchHits,      setSearchHits]       = useState(null); // server search past the oldest 500 of a type
+  const [loadTick,        setLoadTick]         = useState(0);
   const [dateFrom,        setDateFrom]         = useState('');
   const [dateTo,          setDateTo]           = useState('');
   const [showAdvanced,    setShowAdvanced]     = useState(false);
@@ -433,8 +435,21 @@ const CheckingPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadEntries(); }, [moduleFilter, showLegacy]);
 
+  // A type has more than 500 waiting: the search asks the server, so an entry past the oldest 500 is found too.
+  const deepText = searchQuery.trim().length >= 2 && Object.keys(capped).length > 0 && !showLegacy ? searchQuery.trim() : '';
   useEffect(() => {
-    let r = [...entries];
+    if (!deepText) { setSearchHits(null); return undefined; }
+    let live = true;
+    const wait = setTimeout(() => {
+      checkingAPI.getPendingEntries(moduleFilter || undefined, false, deepText)
+        .then(r => live && setSearchHits(r.data.entries || []))
+        .catch(() => live && toast.error('Search failed'));
+    }, 400);
+    return () => { live = false; clearTimeout(wait); };
+  }, [deepText, moduleFilter, loadTick]);
+
+  useEffect(() => {
+    let r = [...(searchHits || entries)];
     // View mode filter — strict separation
     if (viewMode === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
     else r = r.filter(e => e.checked_status === 'unchecked'); // All Pending = strictly unchecked only
@@ -454,7 +469,7 @@ const CheckingPage = () => {
     if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') >= dateFrom);
     if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') <= dateTo);
     setFilteredEntries(r);
-  }, [entries, siteFilter, searchQuery, dateFrom, dateTo, viewMode]);
+  }, [entries, searchHits, siteFilter, searchQuery, dateFrom, dateTo, viewMode]);
 
   const loadEntries = async () => {
     setLoading(true);
@@ -464,6 +479,7 @@ const CheckingPage = () => {
       if (!moduleFilter) setTypes(r.data.types||[]);
       setLegacyTotal(r.data.legacy_total||0);
       setCapped(r.data.capped||{});
+      setLoadTick(t => t + 1);
     } catch { toast.error('Failed to load pending entries'); }
     finally { setLoading(false); }
   };
@@ -571,6 +587,11 @@ const CheckingPage = () => {
           )}
         </div>
 
+        {searchHits && (
+          <p data-testid="checking-deep-search-note" style={{ fontSize:12,color:'#1e40af',background:'#eff6ff',border:'1px solid #bfdbfe',borderRadius:10,padding:'8px 12px',margin:'0 0 12px' }}>
+            Search covers every waiting entry, not only the oldest 500.
+          </p>
+        )}
         {Object.keys(capped).length > 0 && (
           <p data-testid="checking-capped-note" style={{ fontSize:12,color:'#92400e',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:10,padding:'8px 12px',margin:'0 0 12px' }}>
             Sabse purani 500 entries dikh rahi hain ({Object.entries(capped).map(([k,n]) => `${k}: ${n}`).join(', ')} baaki). Inhe check karne par aage ki entries aayengi.

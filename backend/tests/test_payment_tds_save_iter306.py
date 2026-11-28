@@ -154,7 +154,8 @@ def test_cancel_turns_both_parts_round(st):
 
 def test_checked_once_and_an_edit_sends_it_back(st):
     p = save(st, amount=2000, payment_kind="payment_tds", tds_amount=20, tds_challan_no=f"P15-C {TAG}")
-    waiting = [e for e in st["call"]("GET", "/checking/pending", headers=st["checker"], params={"module": "payments"}).json()["entries"] if e["id"] == p["id"]]
+    # ST7301 now has more than 500 payments waiting: the Checking search (2026-11-29) finds the new one past the oldest 500
+    waiting = [e for e in st["call"]("GET", "/checking/pending", headers=st["checker"], params={"module": "payments", "search": p["payment_no"]}).json()["entries"] if e["id"] == p["id"]]
     assert len(waiting) == 1 and (waiting[0]["amount"], waiting[0]["tds_amount"], waiting[0]["payment_kind"]) == (2000, 20, "payment_tds")
     opened = st["call"]("POST", f"/checking/payments/{p['id']}/open", headers=st["checker"], json={"page_session_id": f"p15 {TAG}"}).json()
     time.sleep((opened.get("remaining_seconds") or 0) + 1)

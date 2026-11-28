@@ -1,0 +1,115 @@
+rows/keys different: 0
+numbers different: 0
+word changes (old -> new, how many places): 56
+    260  'Party cash payment'
+         -> 'Party bank payment'   e.g. /WA2606/ledgers/c2371015-3a54-4b4d-bad5-6e783ea93654/entries[12]/description
+      2  'Expense category'
+         -> 'Party type'   e.g. /ST7301/audit_trail/sections/by_module[26]/module
+      2  'User'
+         -> 'Bill type'   e.g. /ST7301/audit_trail/sections/by_module[30]/module
+      2  'Bill type'
+         -> 'User'   e.g. /ST7301/audit_trail/sections/by_module[31]/module
+      1  'Wallet'
+         -> 'Unit'   e.g. /WA2606/audit_trail/sections/by_module[19]/module
+      1  'Unit'
+         -> 'Wallet'   e.g. /WA2606/audit_trail/sections/by_module[21]/module
+      1  'Item category'
+         -> 'Site'   e.g. /WA2606/audit_trail/sections/by_module[23]/module
+      1  'Site'
+         -> 'Project'   e.g. /WA2606/audit_trail/sections/by_module[24]/module
+      1  'Project'
+         -> 'Item category'   e.g. /WA2606/audit_trail/sections/by_module[25]/module
+      1  'Item'
+         -> 'User role'   e.g. /WA2606/audit_trail/sections/by_module[26]/module
+      1  'User role'
+         -> 'Bank account'   e.g. /WA2606/audit_trail/sections/by_module[27]/module
+      1  'Photo / file'
+         -> 'Item'   e.g. /WA2606/audit_trail/sections/by_module[28]/module
+      1  'Bank account'
+         -> 'Photo / file'   e.g. /WA2606/audit_trail/sections/by_module[29]/module
+      1  'A97CA0BBF6'
+         -> '89588A6F4C'   e.g. /WA2606/ca_master_book/meta/ref
+      1  '29 Nov 2026, 12:09 AM by Step1 Owner'
+         -> '29 Nov 2026, 12:10 AM by Step1 Owner'   e.g. /ST7301/file_ca_excel/Book[4][1]
+      1  'ADFCA65771'
+         -> '04830D3982'   e.g. /ST7301/file_ca_excel/Book[5][1]
+      1  'Party type'
+         -> 'Designation'   e.g. /ST7301/audit_trail/sections/by_module[27]/module
+      1  'Designation'
+         -> 'Expense category'   e.g. /ST7301/audit_trail/sections/by_module[28]/module
+      1  'Project'
+         -> 'Bank account'   e.g. /ST7301/audit_trail/sections/by_module[33]/module
+      1  'Bank account'
+         -> 'Project'   e.g. /ST7301/audit_trail/sections/by_module[34]/module
+      1  'User role'
+         -> 'Wallet'   e.g. /ST7301/audit_trail/sections/by_module[35]/module
+      1  'Wallet'
+         -> 'User role'   e.g. /ST7301/audit_trail/sections/by_module[36]/module
+      1  'Loan'
+         -> 'Role permission'   e.g. /ST7301/audit_trail/sections/by_module[37]/module
+      1  'Role permission'
+         -> 'Role'   e.g. /ST7301/audit_trail/sections/by_module[38]/module
+      1  'Role'
+         -> 'Loan'   e.g. /ST7301/audit_trail/sections/by_module[39]/module
+      1  'B5B9168761'
+         -> 'EA887BBE98'   e.g. /ST7301/ca_master_book/meta/ref
+      1  '47B9ADE172'
+         -> '4A659111F7'   e.g. /NI0901/ca_master_book/meta/ref
+      1  'Site'
+         -> 'User'   e.g. /JO2026/audit_trail/sections/by_module[3]/module
+      1  'User'
+         -> 'Site'   e.g. /JO2026/audit_trail/sections/by_module[4]/module
+      1  '42B70E1216'
+         -> 'EFDA727A0D'   e.g. /JO2026/ca_master_book/meta/ref
+      1  'Salary slip'
+         -> 'Challan'   e.g. /FU1750/audit_trail/sections/by_module[11]/module
+      1  'Challan'
+         -> 'Salary slip'   e.g. /FU1750/audit_trail/sections/by_module[12]/module
+      1  'Staff advance'
+         -> 'Work programme'   e.g. /FU1750/audit_trail/sections/by_module[15]/module
+      1  'Work programme'
+         -> 'Staff advance'   e.g. /FU1750/audit_trail/sections/by_module[16]/module
+      1  'Bank account'
+         -> 'Loan repayment'   e.g. /FU1750/audit_trail/sections/by_module[18]/module
+      1  'Loan repayment'
+         -> 'Bank account'   e.g. /FU1750/audit_trail/sections/by_module[19]/module
+      1  'Retention release'
+         -> 'Wallet'   e.g. /FU1750/audit_trail/sections/by_module[20]/module
+      1  'Wallet'
+         -> 'Retention release'   e.g. /FU1750/audit_trail/sections/by_module[22]/module
+      1  'Party type'
+         -> 'Expense category'   e.g. /FU1750/audit_trail/sections/by_module[27]/module
+      1  'Work programme'
+         -> 'Payment type'   e.g. /FU1750/audit_trail/sections/by_module[31]/module
+      1  'Individual TDS deposit'
+         -> 'Work programme'   e.g. /FU1750/audit_trail/sections/by_module[32]/module
+      1  'Payment type'
+         -> 'Individual TDS deposit'   e.g. /FU1750/audit_trail/sections/by_module[33]/module
+      1  'P2 receipt'
+         -> 'FD'   e.g. /FU1750/audit_trail/sections/by_module[35]/module
+      1  'FD'
+         -> 'P2 receipt'   e.g. /FU1750/audit_trail/sections/by_module[36]/module
+      1  'Role'
+         -> 'Role permission'   e.g. /FU1750/audit_trail/sections/by_module[41]/module
+      1  'FD interest'
+         -> 'Other income'   e.g. /FU1750/audit_trail/sections/by_module[42]/module
+      1  'Work programme'
+         -> 'Role'   e.g. /FU1750/audit_trail/sections/by_module[43]/module
+      1  'Other income'
+         -> 'Work programme'   e.g. /FU1750/audit_trail/sections/by_module[44]/module
+      1  'Role permission'
+         -> 'FD interest'   e.g. /FU1750/audit_trail/sections/by_module[45]/module
+      1  'Govt receipt event'
+         -> 'User role'   e.g. /FU1750/audit_trail/sections/by_module[46]/module
+      1  'User role'
+         -> 'Govt receipt event'   e.g. /FU1750/audit_trail/sections/by_module[49]/module
+      1  'Other expense'
+         -> 'Bank guarantee'   e.g. /FU1750/audit_trail/sections/by_module[52]/module
+      1  'Bank guarantee'
+         -> 'Other expense'   e.g. /FU1750/audit_trail/sections/by_module[54]/module
+      1  'BG lien'
+         -> 'Loan rate change'   e.g. /FU1750/audit_trail/sections/by_module[55]/module
+      1  'Loan rate change'
+         -> 'BG lien'   e.g. /FU1750/audit_trail/sections/by_module[56]/module
+      1  '1184867A4C'
+         -> 'B5771FD930'   e.g. /FU1750/ca_master_book/meta/ref

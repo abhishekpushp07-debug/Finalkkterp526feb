@@ -55,7 +55,7 @@ async def supplier_sources(user, date_from=None, date_to=None, site_ids=None,
             "party_id": 1, "site_id": 1, "payment_no": 1, "payment_date": 1, "amount": 1,
             "allocations": 1, "reversal_id": 1, "reversal_of": 1, "source_payment_id": 1,
             "source_module": 1, "cost_basis": 1, "checked_status": 1, "remarks": 1, "created_at": 1,
-            "payment_kind": 1, "tds_amount": 1, "tds_challan_no": 1}).to_list(None),
+            "payment_kind": 1, "tds_amount": 1, "tds_challan_no": 1, "is_cash": 1, "bank_account_id": 1}).to_list(None),
         reader.sites.find({"company_id": user["company_id"]}, {"_id": 0, "id": 1, "name": 1}).to_list(None),
     )
     if not item_ids and parties:

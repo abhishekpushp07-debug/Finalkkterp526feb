@@ -8408,5 +8408,10 @@
   "action": "export",
   "endpoint": "routers.tds_register.tds_register_excel",
   "note": "Owner plan 2026-11-28: the existing report export right; the handler also needs reports.financial.view (same as the screen)."
+ },
+ "GET /api/home/showcase": {
+  "kind": "self",
+  "endpoint": "routers.home_showcase.home_showcase",
+  "note": "Owner 2026-11-28: one figure per Home royal card; the handler gives each figure only with the right of its own page (reports.simple_reports.view, reports.dues_advance_book.view, reports.cash_day_book.view). No new right."
  }
 }

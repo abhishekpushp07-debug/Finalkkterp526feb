@@ -23,7 +23,12 @@ const Edge = ({ id, box, path, edge }) => <svg className="royal-edge" width={box
   <path d={path} fill="none" stroke={`url(#${id})`} strokeWidth="2.4" /></svg>;
 
 // One showcase card: folder silhouette, silk art in an inner frame, a big metal title with its full stop.
-export const RoyalCard = ({ testId, theme, tab, eyebrow, title, value, sub, cta, image, alt, onClick, hero = false, delay = 0 }) => {
+// Live figure line: a shimmer while it loads, then the number and what it is.
+const Figure = ({ testId, figure }) => <p className="royal-figure" data-testid={`${testId}-figure`}>
+  {figure === 'loading' ? <span className="royal-skel" data-testid={`${testId}-figure-loading`} />
+    : <><b data-testid={`${testId}-figure-value`}>{figure.value}</b><span data-testid={`${testId}-figure-caption`}>{figure.caption}</span></>}</p>;
+
+export const RoyalCard = ({ testId, theme, tab, eyebrow, title, value, sub, cta, image, alt, onClick, figure, hero = false, delay = 0 }) => {
   const [ref, box] = useBox();
   const t = ROYAL[theme];
   const path = box ? folderPath(box.w, box.h, hero ? 28 : 24, tab.length + 2) : null;
@@ -36,6 +41,7 @@ export const RoyalCard = ({ testId, theme, tab, eyebrow, title, value, sub, cta,
         <div className="royal-frame"><img src={image} alt={alt} loading={hero ? 'eager' : 'lazy'} fetchpriority={hero ? 'high' : undefined} decoding="async" width={hero ? 1100 : 640} height={hero ? 738 : 640} /></div>
         <div className="royal-copy">
           <p className="royal-eyebrow">{eyebrow}</p>
+          {figure && <Figure testId={testId} figure={figure} />}
           <p className="royal-title" role="heading" aria-level={hero ? 2 : 3}><span data-testid={`${testId}-label`} style={metal(t.metal)}>{title}</span><span aria-hidden="true" style={{ color: t.dot }}>.</span></p>
           {value && <p className="royal-value" data-testid={`${testId}-value`}>{value}</p>}
           <p className="royal-sub">{sub}</p>

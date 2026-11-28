@@ -1,0 +1,53 @@
+"""Home showcase figures: one number per royal card, read with the same code and the same default view as the page the card opens
+(Company Insights, Dues & Advance Book, Cash Day Book). Each figure needs that page's own right; without it the figure is left out."""
+import asyncio
+import logging
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+log = logging.getLogger(__name__)
+
+
+def can(user, key):
+    return bool(user.get("is_super_admin")) or key in user.get("permission_keys", [])
+
+
+async def insights(user):
+    from routers.reports_simple import company_detailed_analysis
+    d = await company_detailed_analysis(date_from=None, date_to=None, site_ids=None, party_types=None, include_office="true", view=None, user=user)
+    k = {x.get("drilldown_type"): x.get("value") for x in d["kpis"]}
+    return d["period"], k
+
+
+async def dues(user):
+    import dues_book
+    s = (await dues_book.book(user, date_from=None, date_to=None, site_ids=None, party_types=None, party_ids=None,
+                              show="all", hide_settled=False, sort="amount"))["summary"]
+    return {"value": s["dues"], "count": s["dues_count"]}
+
+
+async def cash(user):
+    from cash_day_book import cash_day_book
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
+    s = (await cash_day_book(user, today, today, None))["summary"]
+    return {"value": s["cash_out"], "entries": s["entries"], "date": today}
+
+
+async def figures(user):
+    boss = bool(user.get("is_owner") or user.get("is_super_admin"))
+    jobs = {"insights": insights(user) if can(user, "reports.simple_reports.view") else None,
+            "dues": dues(user) if can(user, "reports.dues_advance_book.view") else None,
+            "cash": cash(user) if can(user, "reports.cash_day_book.view") else None}
+    names = [n for n, job in jobs.items() if job]
+    done = dict(zip(names, await asyncio.gather(*(jobs[n] for n in names), return_exceptions=True)))
+    for name, value in done.items():
+        if isinstance(value, Exception):
+            log.warning("home showcase: %s figure skipped (%s)", name, value)
+            done[name] = None
+    out = {"receipts": None, "expense": None, "dues": done.get("dues"), "cash": done.get("cash")}
+    if done.get("insights"):
+        period, k = done["insights"]
+        out["expense"] = {"value": k.get("cost_total_expense"), **period}
+        if boss:   # the Universal card is the owner's and Super Admin's only
+            out["receipts"] = {"value": k.get("revenue_gross"), "net": k.get("revenue_net"), **period}
+    return out

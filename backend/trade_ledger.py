@@ -8,6 +8,11 @@ from party_ledger_rows import effect, master_opening_rows, statement
 from payment_tds import ledger_kind, marks, part_text, parts as payment_parts
 
 
+def paid_how(payment):
+    """Words only: how the party was paid, read from the entry itself."""
+    return "Party cash payment" if payment.get("is_cash") else "Party bank payment" if payment.get("bank_account_id") else "Party payment"
+
+
 def trade_rows(party, src):
     """Dated ledger rows for one party from already-loaded sources (shared with Current Status comparisons)."""
     rows, carry, warnings = master_opening_rows(party, src["scope_ids"])
@@ -25,7 +30,7 @@ def trade_rows(party, src):
         for part, amount in payment_parts(payment):   # Payment + TDS: two lines, one entry number
             rows.append(effect(payment["id"], "payment", ledger_kind(part, amount),
                                payment["payment_date"], payment.get("payment_no"), payment.get("site_id"), -amount,
-                               part_text(payment, part, amount, "Payment contra / cash returned" if amount < 0 else "Party cash payment"),
+                               part_text(payment, part, amount, "Payment contra / cash returned" if amount < 0 else paid_how(payment)),
                                reversal_of=payment.get("reversal_of") or (payment.get("source_payment_id") if amount < 0 else None),
                                remarks=payment.get("remarks", ""), recorded_at=payment.get("created_at"), **marks(payment)))
     for key, kind, date_key, description in (("releases", "retention_release", "effective_date", "Retention reclassified; no cash or extra cost"),
