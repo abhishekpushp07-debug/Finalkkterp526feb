@@ -1,0 +1,38 @@
+{
+  "summary": "Pocket 11 review: ran the 9 recorded proof tests (test_site_inactive_proof_iter302.py) — all 9 PASS in 11.5s. Wrote and ran 7 additional break-the-proof attempts (test_site_inactive_break_iter297.py) — all 7 PASS: two reports unreadable → 503 + site untouched; permanent 423 → 503 (not a silent pass); 0.01 rupee tiny move → 409 PROOF_FAILED (tolerance 0.005 catches it); move inside a site_table list row → 409; ledger losing one entry kind → 409; tamper during REACTIVATE → 409 and site stays inactive with original inactivated_at; the two shut doors (PATCH /status, PUT /lifecycle) answer 410, and PUT /api/sites/{id} with extra status/inactivated_at fields saves name/address but ignores status. Quick UI smoke on /settings/inactive-sites (owner 9111107301): page loads, dialog opens with every expected data-testid, expected name 'Lock Test Site' shown, submit button is disabled on wrong confirm name, OFFICE shows an 'Office always stays active' pill (no Make-inactive button). End state verified via DB: Lock Test Site = active, S1 Site = active, OFFICE = active, 0 open rows in site_status_claims. No live writes except the status flips that the test file itself leaves equal (site ends active).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_site_inactive_proof_iter302.py",
+    "/app/backend/tests/test_site_inactive_break_iter297.py",
+    "/app/test_reports/pocket11/inactive_sites_ui.png",
+    "/app/test_reports/pocket11/dialog_check.png"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "site_inactive_proof._moved tolerance = 0.005 catches a 0.01 move, confirmed by the new iter297 tiny-move test.",
+    "unread() flags any non-200 (including 423 after 5 retries) → one locked report cannot be silently skipped.",
+    "numbers() keys list rows by the first non-empty ID key; if a report ever emits a list of money rows without any id, they pool under '[]' and only the sorted multiset is compared. That is enough to catch a count/total move but could hide an intra-row swap between two id-less rows. All 16 proof reports today carry ids, so no present defect — worth noting if new reports are added.",
+    "change_status rolls back fields = previous (all 8 STATUS_FIELDS) when build_proof raises OR when proof is unequal; the new reactivate-tamper test confirms inactivated_at is preserved.",
+    "site_status_claims uses _id = site_id with 15-min staleness sweep; DuplicateKey → 409. A finally clause removes the claim with the exact timestamp. Verified 0 stale rows after all tests.",
+    "Only two files hit db.sites.update_one: routers/site_inactive.py and routers/settings.py. The settings master-edit source text no longer mentions 'status' or 'inactivated' — asserted by test_in_the_code_only_the_one_door_writes_a_site_status.",
+    "Known/accepted (memo /app/memory/INACTIVE_SITE_SABOOT.md section E): Outstanding Receivables Govt line computes pending = gross − net (overstates still-to-come by TDS/GST/retention); Site Profit adds auto FD interest to Other Income; refused status change still bumps business_read_versions.revision once (harmless). Not re-raised as new defects."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_site_inactive_break_iter297.py (new, 7 break-attempt tests)"
+  ],
+  "success_rate": {"backend": "100% (9/9 proof tests + 7/7 iter297 break tests)", "frontend": "100% (smoke)"},
+  "test_credentials": "ST7301 owner 9111107301 PIN 4643 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None. Tests only flip Lock Test Site's status and leave it active.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "End state: Lock Test Site = active, S1 Site = active, OFFICE = active, site_status_claims empty. The 9 proof tests + 7 iter297 break tests together form the regression. Heavy tool (tests/tools/p11_inactive_heavy_site.py) was NOT rerun (optional, 10-20 min). Known accepted behaviours listed in INACTIVE_SITE_SABOOT.md section E are not defects per owner. The 16 proof REPORTS list in site_inactive_proof.py is the one place to extend if new money reports appear. No frontend source changes (static build).",
+  "rca of the issue": "N/A — no new defects found in pocket 11 scope."
+}

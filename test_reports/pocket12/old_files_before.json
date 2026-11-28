@@ -1,0 +1,190 @@
+{
+ "files": [
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "514c30ba-4ec0-4874-8596-06054b8348ac",
+   "name": "proof.jpg",
+   "module": "bills",
+   "entity_id": "4c9b92df-d1cb-4d2a-ad62-0451792af135",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/4784f552-7518-428b-9b16-f7ef423f3cf7/bills/2026/11/514c30ba-4ec0-4874-8596-06054b8348ac.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/4784f552-7518-428b-9b16-f7ef423f3cf7/bills/2026/11/514c30ba-4ec0-4874-8596-06054b8348ac_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "4ef6d93d-553e-46cf-83d4-4607e056b810",
+   "name": "proof.jpg",
+   "module": "challans",
+   "entity_id": "2258f81f-99dd-4d4b-97a8-8f1f6c4106cc",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/4784f552-7518-428b-9b16-f7ef423f3cf7/challans/2026/11/4ef6d93d-553e-46cf-83d4-4607e056b810.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/4784f552-7518-428b-9b16-f7ef423f3cf7/challans/2026/11/4ef6d93d-553e-46cf-83d4-4607e056b810_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "ddbec148-1df3-4367-b461-e0adc3c16629",
+   "name": "proof.jpg",
+   "module": "fd_master",
+   "entity_id": "753b344f-3fb4-414c-92d9-f00c06696fe0",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/fd_master/2026/11/ddbec148-1df3-4367-b461-e0adc3c16629.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/fd_master/2026/11/ddbec148-1df3-4367-b461-e0adc3c16629_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "9cb2b2be-c390-4b81-ae2e-0f85c985fd6a",
+   "name": "proof.jpg",
+   "module": "bg_master",
+   "entity_id": "28a42f64-04dd-4028-add3-32b91e092221",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/bg_master/2026/11/9cb2b2be-c390-4b81-ae2e-0f85c985fd6a.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/bg_master/2026/11/9cb2b2be-c390-4b81-ae2e-0f85c985fd6a_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "66b3031b-b685-4497-a4ea-5ab5780c56cc",
+   "name": "proof.jpg",
+   "module": "bg_charges",
+   "entity_id": "707160ea-1ba6-4c3a-8b58-450c73949911",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/bg_charges/2026/11/66b3031b-b685-4497-a4ea-5ab5780c56cc.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/bg_charges/2026/11/66b3031b-b685-4497-a4ea-5ab5780c56cc_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "7b48fbbf-4062-4225-a304-03bb0bdaf782",
+   "name": "proof.jpg",
+   "module": "other_income",
+   "entity_id": "a77407b7-39e3-4f85-ac68-0479071f243b",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/other_income/2026/11/7b48fbbf-4062-4225-a304-03bb0bdaf782.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/19d839b6-160b-4059-a39b-fbf5d0488528/other_income/2026/11/7b48fbbf-4062-4225-a304-03bb0bdaf782_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "ST7301",
+   "company_id": "c3e85d16-fede-4ce2-ab36-468fde877400",
+   "id": "cc24f706-2e11-44b7-8043-52eecad6a1db",
+   "name": "proof.jpg",
+   "module": "stock_transactions",
+   "entity_id": "dbe98102-bfb2-44a5-b75e-e351c927741e",
+   "removed": true,
+   "path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/4784f552-7518-428b-9b16-f7ef423f3cf7/stock_transactions/2026/11/cc24f706-2e11-44b7-8043-52eecad6a1db.jpg",
+   "thumb_path": "sitepe/c3e85d16-fede-4ce2-ab36-468fde877400/4784f552-7518-428b-9b16-f7ef423f3cf7/stock_transactions/2026/11/cc24f706-2e11-44b7-8043-52eecad6a1db_t.webp",
+   "size": 1259189,
+   "row_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "read_bytes": 1259189,
+   "read_sha": "9e3c61ebd4dd6f644efbad45df1b5556ff4009a4de65a71c886ef7f6376836b8",
+   "thumb_sha": "28e059d45710a6310c93bca3756eca2ef7ebeae8c49eedf5c2e305849e02414b"
+  },
+  {
+   "company": "NI0901",
+   "company_id": "87c3619e-2b02-46d3-a2fa-edaabb87ed1a",
+   "id": "5b198b57-0fe3-453d-9eff-898916c6ada1",
+   "name": "TEST_photo.png",
+   "module": "expenses",
+   "entity_id": "0138011a-51bf-475a-aa71-eef3f9a1af83",
+   "removed": false,
+   "path": "sitepe/87c3619e-2b02-46d3-a2fa-edaabb87ed1a/671c1018-bf11-4316-93f3-7100dc47cc72/expenses/2026/11/5b198b57-0fe3-453d-9eff-898916c6ada1.png",
+   "thumb_path": "sitepe/87c3619e-2b02-46d3-a2fa-edaabb87ed1a/671c1018-bf11-4316-93f3-7100dc47cc72/expenses/2026/11/5b198b57-0fe3-453d-9eff-898916c6ada1_t.webp",
+   "size": 155,
+   "row_sha": "b4fb98390ce0c3a0b5573132caf5dc3afb24dff8a09207f099125f1e2a988797",
+   "read_bytes": 155,
+   "read_sha": "b4fb98390ce0c3a0b5573132caf5dc3afb24dff8a09207f099125f1e2a988797",
+   "thumb_sha": "b4cfc119cfeca592ba2be91a6d687682db860dd3a6f419f455bec64a23ece38e"
+  }
+ ],
+ "registers": {
+  "JO2026": {
+   "files": 0,
+   "bytes": 0,
+   "builtin_files": 0,
+   "builtin_bytes": 0,
+   "builtin_in_use": 0,
+   "builtin_removed": 0
+  },
+  "FU1750": {
+   "files": 0,
+   "bytes": 0,
+   "builtin_files": 0,
+   "builtin_bytes": 0,
+   "builtin_in_use": 0,
+   "builtin_removed": 0
+  },
+  "ST7301": {
+   "files": 11,
+   "bytes": 8818235,
+   "builtin_files": 7,
+   "builtin_bytes": 8814323,
+   "builtin_in_use": 0,
+   "builtin_removed": 7
+  },
+  "NI0901": {
+   "files": 33,
+   "bytes": 45528,
+   "builtin_files": 1,
+   "builtin_bytes": 155,
+   "builtin_in_use": 1,
+   "builtin_removed": 0
+  },
+  "WA2606": {
+   "files": 1,
+   "bytes": 155,
+   "builtin_files": 0,
+   "builtin_bytes": 0,
+   "builtin_in_use": 0,
+   "builtin_removed": 0
+  },
+  "TE2520": {
+   "files": 0,
+   "bytes": 0,
+   "builtin_files": 0,
+   "builtin_bytes": 0,
+   "builtin_in_use": 0,
+   "builtin_removed": 0
+  },
+  "TE2571": {
+   "files": 0,
+   "bytes": 0,
+   "builtin_files": 0,
+   "builtin_bytes": 0,
+   "builtin_in_use": 0,
+   "builtin_removed": 0
+  }
+ }
+}

@@ -4,6 +4,8 @@ import api from '../services/managedAxios';
 import { apiError } from '../services/driveApi';
 import { sizeText, whenText } from '../components/drive/driveFormat';
 import { Tile } from '../components/tracking/TrackingParts';
+import { StorageFoundation } from '../components/storage/StorageFoundation';
+import { useAuth } from '../context/AuthContext';
 
 const monthName = key => (/^\d{4}-\d{2}$/.test(key) ? new Date(`${key}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : 'Taarikh nahi');
 
@@ -42,6 +44,7 @@ export default function StorageUsagePage() {
       .catch(e => setError(apiError(e, 'Storage ka hisaab load nahi hua'))).finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
+  const { user } = useAuth();
   const t = data?.totals;
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 pb-10" data-testid="storage-usage-page">
@@ -69,6 +72,7 @@ export default function StorageUsagePage() {
             <Tile label="Hatayi gayi (abhi rakhi hain)" value={t.removed_files} sub={sizeText(t.removed_bytes)} testId="storage-removed-files" />
             <Tile label="Abhi yahan save hoti hain" value={data.storage?.label || 'Taiyar nahi'} sub={data.storage?.message || `Hisaab bana: ${whenText(data.generated_at)}`} testId="storage-driver" />
           </div>
+          {user?.is_owner && <StorageFoundation onChanged={load} />}
           <div className="grid gap-5 xl:grid-cols-2">
             <Breakdown title="Mahine ke hisaab se" rows={data.by_month} testId="storage-by-month" name={r => monthName(r.key)} />
             <Breakdown title="Entry type ke hisaab se" rows={data.by_module} testId="storage-by-module" />

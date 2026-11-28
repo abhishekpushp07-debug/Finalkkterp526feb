@@ -101,6 +101,9 @@ async def choose():
     return None
 
 
+MARKER = b"SitePe: this file was removed"
+
+
 class EmergentDriver:
     name, label = "emergent", "Emergent secure storage"
 
@@ -112,6 +115,21 @@ class EmergentDriver:
 
     async def health(self):
         await object_storage.session_key()
+
+    async def erase(self, path):
+        """The platform never deletes a file, so the file is written over with a small note and read back."""
+        await object_storage.put_object(path, MARKER, "text/plain")
+        if not await self.gone(path):
+            raise HTTPException(503, "Emergent storage still holds the file")
+        return "blanked"
+
+    async def gone(self, path):
+        try:
+            return await self.get(path) == MARKER
+        except HTTPException as error:
+            if error.status_code == 404:
+                return True
+            raise
 
 
 class SupabaseDriver:
@@ -151,8 +169,9 @@ class SupabaseDriver:
         await self.health()
         response = await self._call("POST", f"/object/{self.bucket}/{path}", content=data, headers={
             "Content-Type": content_type, "x-upsert": "false", "cache-control": "max-age=31536000"})
-        # Paths are unique per file id, so a 409 only means an earlier retry already stored it.
-        if response.status_code not in (200, 201, 409):
+        # Paths are unique per file id, so "already exists" only means an earlier try already stored it.
+        # Supabase says so with 409, or with 400 and statusCode "409" in the answer.
+        if response.status_code not in (200, 201, 409) and not (response.status_code == 400 and '"409"' in response.text):
             raise HTTPException(503, "Supabase could not save the file")
         return path
 
@@ -163,6 +182,26 @@ class SupabaseDriver:
         if response.status_code != 200:
             raise HTTPException(503, "Supabase could not read the file")
         return response.content
+
+    async def gone(self, path):
+        """Reads the file again. True only when Supabase itself says "not found"; any other answer is an error, never "gone"."""
+        response = await self._call("GET", f"/object/authenticated/{self.bucket}/{path}", headers={"Range": "bytes=0-0"})
+        if response.status_code in (200, 206):
+            return False
+        try:
+            body = response.json()
+        except ValueError:
+            body = {}
+        if response.status_code in (400, 404) and isinstance(body, dict) and (str(body.get("statusCode")) == "404" or body.get("error") == "not_found"):
+            return True
+        raise HTTPException(503, "Supabase could not say whether the file is still there")
+
+    async def erase(self, path):
+        """Real delete. "deleted" is answered only after the file was read again and Supabase said it is not there."""
+        response = await self._call("DELETE", f"/object/{self.bucket}", json={"prefixes": [path]})
+        if response.status_code != 200 or not await self.gone(path):
+            raise HTTPException(503, "Supabase did not delete the file")
+        return "deleted"
 
 
 DRIVE_BUCKET = "sitepe-drive"

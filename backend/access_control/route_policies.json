@@ -7528,6 +7528,24 @@
   "action": "view",
   "endpoint": "routers.storage_usage.storage_usage"
  },
+ "GET /api/storage/foundation": {
+  "kind": "business",
+  "permission": "operations.admin.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "admin",
+  "action": "view",
+  "endpoint": "routers.storage_shelf.foundation"
+ },
+ "POST /api/storage/jobs/{kind}": {
+  "kind": "business",
+  "permission": "operations.admin.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "admin",
+  "action": "create",
+  "endpoint": "routers.storage_shelf.start_job"
+ },
  "POST /api/cron/monday-owner-mail": {
   "kind": "public",
   "endpoint": "routers.cron_jobs.monday_owner_mail"

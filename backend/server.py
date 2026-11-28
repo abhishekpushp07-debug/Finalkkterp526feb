@@ -439,6 +439,8 @@ from routers.drive import router as drive_router
 app.include_router(drive_router)
 from routers.storage_usage import router as storage_usage_router
 app.include_router(storage_usage_router)
+from routers.storage_shelf import router as storage_shelf_router
+app.include_router(storage_shelf_router)
 from routers.owner_alerts import router as owner_alerts_router
 app.include_router(owner_alerts_router)
 from routers.employee_score import router as employee_score_router

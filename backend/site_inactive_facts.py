@@ -46,7 +46,7 @@ PHOTO_MODULES = ("bills", "challans", "payments", "expenses", "roznamcha_expense
 NOT_ENTRIES = {
     "sites", "site_status_events", "site_status_claims", "companies", "users", "user_settings", "saved_filters",
     "audit_logs", "master_audit_trails", "budget_audit", "loan_interest_audit", "verification_audit", "backup_logs", "backup_records",
-    "business_commands", "business_locks", "business_read_versions", "upload_sessions", "upload_chunks", "uploaded_files",
+    "business_commands", "business_locks", "business_read_versions", "upload_sessions", "upload_chunks", "uploaded_files", "storage_jobs",
     "daily_summary", "report_jobs_v1", "report_snapshots_daily_v1", "report_snapshots_monthly_v1", "report_versions", "export_jobs", "ci_runs",
 }
 NOT_ENTRY_PREFIXES = ("system.", "ceo_", "it1", "perf_guard")

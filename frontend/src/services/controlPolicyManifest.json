@@ -16946,5 +16946,19 @@
     "owner": "BillFormPage",
     "line": 564,
     "code": "onChange={e => setFormData(p => { const tds = Number(e.target.value) || 0; return { ...p, withholding_amount: tds, is_audit: tds > 0 ? true : p.is_audit }; })}"
+  },
+  "components/storage/StorageFoundation.jsx:StorageFoundation:button:2f8d17975977": {
+    "action": "local",
+    "file": "components/storage/StorageFoundation.jsx",
+    "owner": "StorageFoundation",
+    "line": 105,
+    "code": "onClick={() => start('move')}"
+  },
+  "components/storage/StorageFoundation.jsx:StorageFoundation:button:c9502a9ffad8": {
+    "action": "local",
+    "file": "components/storage/StorageFoundation.jsx",
+    "owner": "StorageFoundation",
+    "line": 114,
+    "code": "onClick={() => start('delete_test')}"
   }
 }
