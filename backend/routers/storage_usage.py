@@ -32,7 +32,7 @@ async def storage_usage(user: dict = Depends(get_current_user)):
     cid = user["company_id"]
     shape = {"size": {"$ifNull": ["$size", 0]}, "month": MONTH, "module": {"$ifNull": ["$module", "other"]}, "site": "$tags.site_id",
              "driver": {"$ifNull": ["$driver", "emergent"]}, "kind": {"$ifNull": ["$kind", "other"]}, "gone": {"$eq": ["$is_deleted", True]}}
-    (found,) = await raw_db.uploaded_files.aggregate([{"$match": {"company_id": cid}}, {"$project": shape}, {"$facet": {
+    (found,) = await raw_db.uploaded_files.aggregate([{"$match": {"company_id": cid, "purged_at": {"$exists": False}}}, {"$project": shape}, {"$facet": {
         "month": group("month"), "module": group("module"), "site": group("site"), "driver": group("driver"), "kind": group("kind"),
         "total": [{"$group": {"_id": None, **SUMS}}]}}], maxTimeMS=30000).to_list(1)
     sites = {s["id"]: s.get("name") for s in await raw_db.sites.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(5000)}

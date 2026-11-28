@@ -7537,6 +7537,99 @@
   "action": "view",
   "endpoint": "routers.storage_shelf.foundation"
  },
+ "GET /api/site-photos/switch": {
+  "kind": "business",
+  "permission": "masters.site.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "site",
+  "action": "view",
+  "endpoint": "routers.site_photos.get_switch"
+ },
+ "POST /api/site-photos/switch": {
+  "kind": "business",
+  "permission": "masters.site.edit",
+  "legacy_permissions": [
+   "master_site"
+  ],
+  "module": "masters",
+  "feature": "site",
+  "action": "edit",
+  "endpoint": "routers.site_photos.set_switch"
+ },
+ "GET /api/site-photos/{site_id}/photos": {
+  "kind": "business",
+  "permission": "masters.site.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "site",
+  "action": "view",
+  "endpoint": "routers.site_photos.site_photos"
+ },
+ "POST /api/site-photos/{site_id}/delete": {
+  "kind": "business",
+  "permission": "masters.site.edit",
+  "legacy_permissions": [
+   "master_site"
+  ],
+  "module": "masters",
+  "feature": "site",
+  "action": "edit",
+  "endpoint": "routers.site_photos.delete_photos"
+ },
+ "POST /api/site-photos/{site_id}/restore": {
+  "kind": "business",
+  "permission": "masters.site.edit",
+  "legacy_permissions": [
+   "master_site"
+  ],
+  "module": "masters",
+  "feature": "site",
+  "action": "edit",
+  "endpoint": "routers.site_photos.restore_photos"
+ },
+ "POST /api/site-photos/{site_id}/stop": {
+  "kind": "business",
+  "permission": "masters.site.edit",
+  "legacy_permissions": [
+   "master_site"
+  ],
+  "module": "masters",
+  "feature": "site",
+  "action": "edit",
+  "endpoint": "routers.site_photos.stop_delete"
+ },
+ "POST /api/site-photos/{site_id}/retry": {
+  "kind": "business",
+  "permission": "masters.site.edit",
+  "legacy_permissions": [
+   "master_site"
+  ],
+  "module": "masters",
+  "feature": "site",
+  "action": "edit",
+  "endpoint": "routers.site_photos.retry_failed"
+ },
+ "POST /api/site-photos/{site_id}/held/{row_id}": {
+  "kind": "business",
+  "permission": "masters.site.edit",
+  "legacy_permissions": [
+   "master_site"
+  ],
+  "module": "masters",
+  "feature": "site",
+  "action": "edit",
+  "endpoint": "routers.site_photos.decide_held"
+ },
+ "GET /api/site-photos/{site_id}/certificate": {
+  "kind": "business",
+  "permission": "masters.site.view",
+  "legacy_permissions": [],
+  "module": "masters",
+  "feature": "site",
+  "action": "view",
+  "endpoint": "routers.site_photos.delete_certificate"
+ },
  "POST /api/storage/jobs/{kind}": {
   "kind": "business",
   "permission": "operations.admin.create",

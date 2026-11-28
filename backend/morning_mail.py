@@ -133,7 +133,9 @@ async def figures(cid, day):
         return None
     data = await operations_summary(owner, fy_start(day), day)
     inactive = await raw_db.sites.count_documents({"company_id": cid, "status": "inactive"})
-    return {"summary": data["sections"]["summary"], "alerts": data["sections"]["alerts"], "inactive_sites": inactive}
+    from site_photo_purge import mail_lines
+    return {"summary": data["sections"]["summary"], "alerts": data["sections"]["alerts"], "inactive_sites": inactive,
+            "photo_lines": await mail_lines(cid)}
 
 
 def body_of(company, day, f, base):
@@ -156,6 +158,8 @@ def body_of(company, day, f, base):
     html += f'<p style="margin:12px 0 0;font-size:13px;color:#92400e">Amber alert: <b>{sum(a["count"] for a in ambers):,}</b></p>'
     if f["inactive_sites"]:
         html += f'<p style="margin:8px 0 0;font-size:13px;color:#475569">Inactive sites: <b>{f["inactive_sites"]:,}</b></p>'
+    for text, red in f.get("photo_lines") or []:
+        html += f'<p style="margin:4px 0 0;font-size:13px;color:{"#b91c1c" if red else "#475569"}">{escape(text)}</p>'
     lead = (f"{owner_mail.nice(day)} subah tak ki sthiti (financial year {owner_mail.nice(fy_start(day))} se). "
             + (owner_mail.red(f"{len(reds)} laal alert") + " par aaj dhyan dijiye." if reds else "Koi laal alert nahi."))
     return owner_mail.shell(company, "Subah ka Control email", lead, html + "{{STOP}}", f"{base}/reports", "Open Control Desk")

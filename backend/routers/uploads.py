@@ -90,6 +90,10 @@ async def serve_file(company_id: str, filename: str, user: dict = Depends(get_cu
     if not re.fullmatch(r"[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+", filename):
         raise HTTPException(400, "Invalid filename")
     record = await db.uploaded_files.find_one({"company_id": company_id, "filename": filename}, {"_id": 0})
+    from site_photo_purge import gone_notes
+    gone = await gone_notes(company_id, [(record or {}).get("id"), f"name:{filename}"])
+    if gone:
+        raise HTTPException(410, next(iter(gone.values()))["text"])
     if record:
         if record.get("is_deleted"):
             raise HTTPException(404, "File not found")

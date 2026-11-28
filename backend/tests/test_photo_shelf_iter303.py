@@ -255,7 +255,8 @@ def test_the_delete_test_of_the_screen(app):
     assert run(DRIVERS["supabase"].gone(f"sitepe/{held['cid']}/_selftest/{job['id']}.png")) is True
 
 
-def test_in_the_code_erase_is_used_on_the_test_file_only():
+def test_in_the_code_erase_is_used_in_two_places_only():
+    """The delete test (pocket 12) and the inactive-site photo delete (pocket 13, behind the company switch). Nothing else may delete."""
     calls = {}
     for path in pathlib.Path("/app/backend").rglob("*.py"):
         if "tests" in path.parts or "__pycache__" in path.parts:
@@ -263,9 +264,13 @@ def test_in_the_code_erase_is_used_on_the_test_file_only():
         found = path.read_text().count(".erase(")
         if found:
             calls[str(path.relative_to("/app/backend"))] = found
-    assert calls == {"documents/shelf.py": 1}
+    assert calls == {"documents/shelf.py": 1, "site_photo_purge.py": 1}
     source = pathlib.Path("/app/backend/documents/shelf.py").read_text()
     assert source.index("async def prove_delete") < source.index(".erase(") < source.index("async def run_delete_test")
+    purge = pathlib.Path("/app/backend/site_photo_purge.py").read_text()
+    assert purge.index("async def erase_at") < purge.index(".erase(") < purge.index("def places_of")
+    assert purge.count("erase_at(") == 2 and purge.index("async def purge_row") < purge.rindex("erase_at(") < purge.index("async def run_site")
+    assert purge.count("os.remove(") == 1 and purge.count("purge_row(") == 2      # one caller: the night run of one site
 
 
 def test_the_test_photo_is_taken_off_again(app):

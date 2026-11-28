@@ -16,7 +16,7 @@ from deps import db, get_current_user, raw_db
 from documents.drivers import ALLOWED_TYPES, MAX_BYTES, choose, driver, mark_down
 from documents.images import preview, sniff
 from documents.service import (CHUNK_BYTES, MODULES, PER_ENTRY, can, files_of, load_entity, locked_for,
-                               photo_block, storage_status, tags_for, thumbs)
+                               photo_block, site_of, storage_status, tags_for, thumbs)
 
 router = APIRouter(prefix="/api/documents", tags=["Documents"])
 
@@ -60,7 +60,12 @@ async def list_documents(module: str, entity_id: str, user: dict = Depends(get_c
     storage = await storage_status()
     locked = locked_for(entity, user)
     site_note = await photo_block(module, entity, user["company_id"])
-    return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy),
+    from site_photo_purge import due_of, gone_notes
+    key = lambda f: f.get("id") or f"name:{f.get('filename')}"
+    notes = await gone_notes(user["company_id"], [key(f) for f in files + legacy])
+    files, legacy = ([{**f, "gone": notes[key(f)]} if key(f) in notes else f for f in group] for group in (files, legacy))
+    return {"module": module, "entity_id": entity_id, "files": files + legacy, "count": len(files) + len(legacy) - len(notes),
+            "gone_count": len(notes), "purge_due": await due_of(user["company_id"], site_of(module, entity)),
             "checked": entity.get("checked_status") == "checked", "locked": locked, "site_note": site_note,
             "can_add": storage["ready"] and can(user, module, "add") and len(files) < PER_ENTRY and not site_note,
             "can_remove": can(user, module, "remove") and not locked,
@@ -238,6 +243,10 @@ async def file_content(file_id: str, variant: str, module: str, entity_id: str, 
     entity = await load_entity(module, entity_id, user, "view")
     if not any(f["id"] == file_id for f in files_of(entity)):
         raise HTTPException(404, "File not found on this entry")
+    from site_photo_purge import gone_notes
+    gone = await gone_notes(user["company_id"], [file_id])
+    if gone:
+        raise HTTPException(410, gone[file_id]["text"])
     meta = await raw_db.uploaded_files.find_one({"id": file_id, "company_id": user["company_id"], "is_deleted": {"$ne": True}}, {"_id": 0})
     if not meta:
         raise HTTPException(404, "File not found")

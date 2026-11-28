@@ -41,12 +41,12 @@ ENTRY_TYPES = {
 }
 SITE_FIELDS = {"site_transfers_v2": ("source_site_id", "destination_site_id")}
 CHECKED = ("bills", "challans", "payments", "expenses", "govt_receipts", "roznamcha_expenses")
-PHOTO_MODULES = ("bills", "challans", "payments", "expenses", "roznamcha_expenses")
 # Logs, caches and derived tables are not entries: they may be rebuilt at any time.
 NOT_ENTRIES = {
     "sites", "site_status_events", "site_status_claims", "companies", "users", "user_settings", "saved_filters",
     "audit_logs", "master_audit_trails", "budget_audit", "loan_interest_audit", "verification_audit", "backup_logs", "backup_records",
     "business_commands", "business_locks", "business_read_versions", "upload_sessions", "upload_chunks", "uploaded_files", "storage_jobs",
+    "site_photo_plans", "photo_purge_register", "photo_delete_switch", "owner_alerts",
     "daily_summary", "report_jobs_v1", "report_snapshots_daily_v1", "report_snapshots_monthly_v1", "report_versions", "export_jobs", "ci_runs",
 }
 NOT_ENTRY_PREFIXES = ("system.", "ceo_", "it1", "perf_guard")
@@ -104,19 +104,28 @@ async def site_photos(company_id):
     """Photos per site, counted from the entries that carry them (the entry decides the site, not the tag)."""
     totals = {}
 
-    async def read(name):
+    async def read(name, field):
         async with _gate:
             rows = await raw_db[name].aggregate([
                 {"$match": {"company_id": company_id, "attachments.0": {"$exists": True}}},
                 {"$unwind": "$attachments"},
-                {"$group": {"_id": "$site_id", "count": {"$sum": 1}, "bytes": {"$sum": {"$ifNull": ["$attachments.size", 0]}}}},
+                {"$group": {"_id": f"${field}", "count": {"$sum": 1}, "bytes": {"$sum": {"$ifNull": ["$attachments.size", 0]}}}},
             ]).to_list(None)
         for row in rows:
             bucket = totals.setdefault(row["_id"], {"count": 0, "bytes": 0})
             bucket["count"] += row["count"]
             bucket["bytes"] += int(row["bytes"] or 0)
 
-    await asyncio.gather(*(read(name) for name in PHOTO_MODULES))
+    from documents.service import MODULES
+    await asyncio.gather(*(read(cfg["collection"], cfg["site"]) for cfg in MODULES.values() if cfg["site"]))
+    # Photos deleted for ever are still named on their entries (entries are never written): they are not counted as held.
+    gone = await raw_db.photo_purge_register.aggregate([
+        {"$match": {"company_id": company_id, "status": {"$in": ["deleted", "blanked", "missing"]}, "removed_earlier": {"$ne": True}}},
+        {"$group": {"_id": "$site_id", "count": {"$sum": 1}, "bytes": {"$sum": "$size"}}}]).to_list(None)
+    for row in gone:
+        bucket = totals.setdefault(row["_id"], {"count": 0, "bytes": 0})
+        bucket["count"] = max(0, bucket["count"] - row["count"])
+        bucket["bytes"] = max(0, bucket["bytes"] - int(row["bytes"] or 0))
     return totals
 
 

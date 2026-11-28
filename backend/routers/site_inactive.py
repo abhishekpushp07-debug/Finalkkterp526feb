@@ -17,6 +17,7 @@ from deps import create_audit_log, db, get_current_user, raw_db
 from hot_cache import cache_invalidate_company
 from site_inactive_facts import entries_since, pending_entries, site_ledger, site_photos, sites_summary
 from site_inactive_proof import build_proof, snapshot, unread
+import site_photo_purge as photo_purge
 
 router = APIRouter(prefix="/api/site-inactive", tags=["Site status"])
 OFFICE_NOTE = "The Office site can never be made inactive."
@@ -64,17 +65,20 @@ async def overview(user: dict = Depends(get_current_user)):
     inactive = [s for s in sites if s["status"] == "inactive"]
     after = dict(zip((s["id"] for s in inactive),
                      await asyncio.gather(*(entries_since(cid, s["id"], s.get("inactivated_at")) for s in inactive))))
-    proof_of = {}
-    for event in history:
-        if event["kind"] == "inactivated":
-            proof_of.setdefault(event["site_id"], event["id"])
+    # The proof of each inactive site is looked up by itself: photo lines must not push it out of the short history list.
+    proof_of = {row["_id"]: row["id"] for row in await raw_db.site_status_events.aggregate([
+        {"$match": {"company_id": cid, "kind": "inactivated", "site_id": {"$in": [s["id"] for s in inactive]}}},
+        {"$sort": {"at": -1}}, {"$group": {"_id": "$site_id", "id": {"$first": "$id"}}}]).to_list(None)}
+    switch_on = bool((await photo_purge.switch(cid)).get("on"))
+    photo_plans = {p["site_id"]: await photo_purge.public(p, switch_on) async for p in raw_db.site_photo_plans.find({"company_id": cid})}
     rows = [{**{k: site.get(k) for k in ("id", "name", "code", "is_office", "status", "inactivated_at", "inactivated_by_name", "status_reason")},
+             "photo_plan": photo_plans.get(site["id"]) if site["status"] == "inactive" else None,
              "project_name": project_names.get(site.get("project_id")),
              **summary.get(site["id"], {"entries": 0, "last_entry_date": None, "unchecked": 0}),
              "photos": photos.get(site["id"], NO_PHOTOS),
              "entries_after_inactive": after.get(site["id"], 0),
              "proof_event_id": proof_of.get(site["id"]) if site["status"] == "inactive" else None} for site in sites]
-    return {"sites": rows, "history": history,
+    return {"sites": rows, "history": history, "photo_switch_on": switch_on,
             "counts": {"active": len(sites) - len(inactive), "inactive": len(inactive)}}
 
 
@@ -103,6 +107,7 @@ async def precheck(site_id: str, user: dict = Depends(get_current_user)):
                  "reason": site.get("status_reason"), "entries_after_inactive": after}
     return {"site": {k: site.get(k) for k in ("id", "name", "code", "is_office", "status")}, "blockers": blockers,
             "direction": "reactivate" if resuming else "inactivate", "since": since, "pending": pending,
+            "photo_switch_on": bool((await photo_purge.switch(cid)).get("on")), "photo_days": photo_purge.DAYS,
             "facts": {"entries": ledger, "total_entries": sum(r["count"] for r in ledger),
                       "unchecked": sum(r["unchecked"] for r in ledger), "last_entry_date": max(dates) if dates else None,
                       "photos": photos.get(site_id, NO_PHOTOS)}}
@@ -172,6 +177,8 @@ async def change_status(request, site_id, body, user, target):
                 event = await record(site, user, f"{verb}d", reason, stamp, proof, before["ledger"])
                 await create_audit_log(cid, "site", site_id, "status_change", user["id"], user.get("name"),
                                        {"status": source}, {"status": target, "reason": reason, "numbers_checked": proof["numbers_checked"]})
+                # Photos: with the company's switch on, the 7-day count starts here; a reactivation cancels it.
+                await photo_purge.site_status_changed(site, target, user)
                 return {"event": {k: v for k, v in event.items() if k != "statement"}}
             await write_status(site, user, previous)
             again = await snapshot(request.app, auth, cid, site_id)

@@ -22,7 +22,9 @@ NEVER_COPIED = {"business_locks", "backup_records", "backup_runs", "backup_logs"
                 "upload_sessions", "upload_chunks", "user_pins"}
 KEPT_ON_RESTORE = {"companies", "users", "user_pins", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "permissions",
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
-                   "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log"}
+                   "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log",
+                   # photos deleted for ever stay deleted: their register, the site counts and the switch are never rolled back
+                   "photo_purge_register", "site_photo_plans", "photo_delete_switch", "storage_jobs"}
 MODULES = [
     ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances", "labour_register")),
     ("Payments & advances", ("payments", "staff_advances", "staff_advance_settlements")),
@@ -310,6 +312,8 @@ async def restore(cid, backup_id, actor, own_command, *, kind="pre_restore"):
     await raw_db.business_read_versions.update_one({"_id": cid}, {"$inc": {"revision": 1}}, upsert=True)
     await raw_db.report_versions.update_one({"_id": "bank-book"}, {"$inc": {"revision": 1}}, upsert=True)
     check = proof(docs, await read_company(cid), names)   # every record read back: content + money, not only the count
+    from site_photo_purge import restamp
+    await restamp(cid)   # photos deleted for ever stay deleted: the restored file register is marked again
     mismatch = check["mismatch"]
     event = {"_id": str(uuid.uuid4()), "company_id": cid, "type": "restore", "backup_id": backup_id, "safety_backup_id": safety["id"],
              "restored_at": now_utc().isoformat(), "by": actor.get("name"), "by_id": actor.get("id"), "opened_from": source,

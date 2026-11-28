@@ -163,5 +163,10 @@ class ThumbCache:
             _, old = self.items.popitem(last=False)
             self.size -= len(old)
 
+    def drop(self, key):
+        old = self.items.pop(key, None)
+        if old is not None:
+            self.size -= len(old)
+
 
 thumbs = ThumbCache()

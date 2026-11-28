@@ -16960,5 +16960,131 @@
     "owner": "StorageFoundation",
     "line": 114,
     "code": "onClick={() => start('delete_test')}"
+  },
+  "components/sites/SitePhotoBar.jsx:SitePhotoBar:Button:b6aa33b2a821": {
+    "action": "local",
+    "file": "components/sites/SitePhotoBar.jsx",
+    "owner": "SitePhotoBar",
+    "line": 30,
+    "code": "onClick={() => onRestore(site)}"
+  },
+  "components/sites/SitePhotoBar.jsx:SitePhotoBar:Button:40e515112fae": {
+    "action": "local",
+    "file": "components/sites/SitePhotoBar.jsx",
+    "owner": "SitePhotoBar",
+    "line": 32,
+    "code": "onClick={() => onStop(site)}"
+  },
+  "components/sites/SitePhotoBar.jsx:SitePhotoBar:Button:37ded7ed5ccb": {
+    "action": "local",
+    "file": "components/sites/SitePhotoBar.jsx",
+    "owner": "SitePhotoBar",
+    "line": 34,
+    "code": "onClick={() => onOpen(site)}"
+  },
+  "components/sites/SitePhotosDialog.jsx:Held:Button:b2f6b9c61b28": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "Held",
+    "line": 43,
+    "code": "onClick={() => onDecide(row, false)}"
+  },
+  "components/sites/SitePhotosDialog.jsx:Held:Button:2ca522d6f202": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "Held",
+    "line": 44,
+    "code": "onClick={() => onDecide(row, true)}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Input:778af757dc90": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 126,
+    "code": "onChange={e => setTyped(e.target.value)}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:3d8c871782b2": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 127,
+    "code": "onClick={() => act('delete', 'delete', { confirm_name: typed.trim() }, 'The 7-day count has started')}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:8da05216dc97": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 131,
+    "code": "onClick={() => act('restore', 'restore', undefined, 'Photos are kept. Nothing will be deleted.')}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:41087d59d7da": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 132,
+    "code": "onClick={() => act('stop', 'stop', undefined, 'Stopped. The photos still there are kept.')}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:83007ac62d63": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 133,
+    "code": "onClick={() => act('retry', 'retry', undefined, 'They will be tried again in the night run')}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:7a2bd9dc776c": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 135,
+    "code": "onClick={() => certificate('xlsx')}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:f1003cab7dea": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 136,
+    "code": "onClick={() => certificate('pdf')}"
+  },
+  "components/sites/SitePhotosDialog.jsx:SitePhotosDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/sites/SitePhotosDialog.jsx",
+    "owner": "SitePhotosDialog",
+    "line": 137,
+    "code": "onClick={onClose}"
+  },
+  "components/sites/PhotoSwitchCard.jsx:PhotoSwitchCard:Button:3c604aadfbeb": {
+    "action": "local",
+    "file": "components/sites/PhotoSwitchCard.jsx",
+    "owner": "PhotoSwitchCard",
+    "line": 53,
+    "code": "onClick={() => flip(false)}"
+  },
+  "components/sites/PhotoSwitchCard.jsx:PhotoSwitchCard:Button:1bb39acb2e4e": {
+    "action": "local",
+    "file": "components/sites/PhotoSwitchCard.jsx",
+    "owner": "PhotoSwitchCard",
+    "line": 54,
+    "code": "onClick={() => setAsking(true)}"
+  },
+  "components/sites/PhotoSwitchCard.jsx:PhotoSwitchCard:Input:778af757dc90": {
+    "action": "local",
+    "file": "components/sites/PhotoSwitchCard.jsx",
+    "owner": "PhotoSwitchCard",
+    "line": 63,
+    "code": "onChange={e => setTyped(e.target.value)}"
+  },
+  "components/sites/PhotoSwitchCard.jsx:PhotoSwitchCard:Button:78422318cb10": {
+    "action": "local",
+    "file": "components/sites/PhotoSwitchCard.jsx",
+    "owner": "PhotoSwitchCard",
+    "line": 66,
+    "code": "onClick={() => { setAsking(false); setTyped(''); }}"
+  },
+  "components/sites/PhotoSwitchCard.jsx:PhotoSwitchCard:Button:a1a6a7b6f034": {
+    "action": "local",
+    "file": "components/sites/PhotoSwitchCard.jsx",
+    "owner": "PhotoSwitchCard",
+    "line": 67,
+    "code": "onClick={() => flip(true)}"
   }
 }

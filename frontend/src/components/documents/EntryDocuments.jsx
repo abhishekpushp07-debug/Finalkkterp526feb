@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Camera, CameraOff, CloudOff, ImagePlus, Lock, Paperclip, ShieldCheck, UploadCloud } from 'lucide-react';
+import { Camera, CameraOff, Clock3, CloudOff, ImagePlus, Lock, Paperclip, ShieldCheck, UploadCloud } from 'lucide-react';
 import { useEntryDocuments } from '../../hooks/useEntryDocuments';
 import { ACCEPT } from '../../services/documentPipeline';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
@@ -57,6 +57,8 @@ export const EntryDocuments = ({ module, entityId, title = 'Photos & documents',
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800" data-testid="entry-docs-error">{error}</p>}
       {data?.lock_note && <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500" data-testid="entry-docs-lock-note"><Lock className="h-3 w-3" />{data.lock_note}</p>}
       {data?.site_note && <p className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600" data-testid="entry-docs-site-note"><CameraOff className="h-3.5 w-3.5 shrink-0" />{data.site_note}</p>}
+      {data?.purge_due && files.some(f => !f.gone) && <p className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900" data-testid="entry-docs-purge-due">
+        <Clock3 className="h-3.5 w-3.5" />Hatengi: {new Date(data.purge_due).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} · site inactive</p>}
       <UploadQueue queue={queue} onRetry={retry} onDismiss={dismiss} />
       {data && !files.length && !queue.length && (
         <label htmlFor={canAdd ? `${module}-${entityId}-files` : undefined} data-testid="entry-docs-empty"

@@ -91,6 +91,9 @@ async def lender_statements(request: Request, authorization: str | None = Header
     # The employee report had its own 12:20 AM cron; that slot went to the 7 AM morning email (max 5 crons),
     # so this 2:30 AM call makes it too. Same "yesterday", same claim name, so the CEO alert still sees it.
     await start(employee_job, f"{run_id}:employee" if run_id else "employee-daily", "EMPLOYEE_DAILY")
+    # Inactive sites' photos (7 days, then deleted): no cron slot is free (max 5), so the night's photo work starts here as well.
+    from site_photo_purge import run_night
+    await start(run_night, f"{run_id}:photos" if run_id else "photo-night", "photo-night")
     return {"accepted": True}
 
 

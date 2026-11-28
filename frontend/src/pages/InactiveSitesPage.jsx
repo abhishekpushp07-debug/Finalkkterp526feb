@@ -11,12 +11,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ActiveSiteRow, HistoryList, InactiveSiteRow } from '../components/sites/SiteRows';
 import { StatusChangeDialog } from '../components/sites/StatusChangeDialog';
 import { ProofCard } from '../components/sites/ProofCard';
+import { PhotoSwitchCard } from '../components/sites/PhotoSwitchCard';
+import { SitePhotosDialog } from '../components/sites/SitePhotosDialog';
 import { EVENT_WORDS, apiError, fmtCount, fmtWhen } from '../components/sites/siteFormat';
 
 const PROMISES = [
   [PiggyBank, 'Accounts never move', 'An inactive site stays in every report, ledger and company total.', 'text-emerald-700 bg-emerald-50'],
   [PenLine, 'View only', 'No new entry and no change on an inactive site. Its ledger stays open to read and download as proof.', 'text-sky-700 bg-sky-50'],
-  [CameraOff, 'No new photos', 'Photos cannot be added to an inactive site until it is reactivated.', 'text-amber-700 bg-amber-50'],
+  [CameraOff, 'No new photos', 'Photos cannot be added to an inactive site until it is reactivated. Old photos are deleted only if you turn the switch below on.', 'text-amber-700 bg-amber-50'],
 ];
 
 const OwnerOnly = () => (
@@ -99,6 +101,16 @@ export default function InactiveSitesPage() {
   const reactivate = useCallback(site => setChange({ site, toInactive: false }), []);
   const closeChange = useCallback(() => setChange(null), []);
   const closeProof = useCallback(() => setProofId(null), []);
+  const [photoSite, setPhotoSite] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const closePhotos = useCallback(() => setPhotoSite(null), []);
+  const photoAct = useCallback(async (site, path, done) => {
+    setPhotoBusy(true);
+    try { await api.post(`/api/site-photos/${site.id}/${path}`); toast.success(done); await load(); }
+    catch (e) { toast.error(apiError(e, 'This could not be done.')); } finally { setPhotoBusy(false); }
+  }, [load]);
+  const restorePhotos = useCallback(site => photoAct(site, 'restore', 'Photos are kept. Nothing will be deleted.'), [photoAct]);
+  const stopPhotos = useCallback(site => photoAct(site, 'stop', 'Stopped. The photos still there are kept.'), [photoAct]);
 
   if (!owner) return <OwnerOnly />;
   const sites = data?.sites || [];
@@ -123,8 +135,7 @@ export default function InactiveSitesPage() {
             <span className="min-w-0"><span className="block text-sm font-extrabold text-slate-900">{title}</span><span className="block text-xs text-slate-500">{text}</span></span>
           </div>))}
       </div>
-      <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600" data-testid="inactive-sites-photo-note">
-        Photos already saved on an inactive site are kept for now. Automatic photo clean-up (7 days, then permanent delete) is the next phase and is not switched on yet.</p>
+      <PhotoSwitchCard onChanged={load} />
 
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" data-testid="inactive-sites-error">{error}</p>}
       {loading && !data && <div className="space-y-3" data-testid="inactive-sites-loading">{[0, 1, 2].map(i => <div key={i} className="h-20 animate-pulse rounded-2xl bg-slate-100" />)}</div>}
@@ -135,7 +146,8 @@ export default function InactiveSitesPage() {
         </Section>
         <Section title="Inactive sites" count={inactive.length} note="Still counted in every report and total" testId="inactive-sites-section">
           {inactive.length
-            ? <ul className="space-y-3">{inactive.map((site, i) => <InactiveSiteRow key={site.id} site={site} index={i} onReactivate={reactivate} onProof={setProofId} />)}</ul>
+            ? <ul className="space-y-3">{inactive.map((site, i) => <InactiveSiteRow key={site.id} site={site} index={i} onReactivate={reactivate} onProof={setProofId}
+              photoBar={{ switchOn: data.photo_switch_on, busy: photoBusy, onOpen: setPhotoSite, onRestore: restorePhotos, onStop: stopPhotos }} />)}</ul>
             : <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-500" data-testid="inactive-sites-empty">No inactive sites. When a site's work is finished, make it inactive from the list above.</p>}
         </Section>
         {data.history.length > 0 && <Section title="History" count={data.history.length} testId="site-history-section">
@@ -145,6 +157,7 @@ export default function InactiveSitesPage() {
 
       {change && <StatusChangeDialog key={`${change.site.id}-${change.toInactive}`} site={change.site} toInactive={change.toInactive} onClose={closeChange} onChanged={changed} />}
       {proofId && <ProofViewer eventId={proofId} onClose={closeProof} />}
+      {photoSite && <SitePhotosDialog key={photoSite.id} site={photoSite} onClose={closePhotos} onChanged={load} />}
     </div>
   );
 }

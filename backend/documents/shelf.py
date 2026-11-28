@@ -20,7 +20,7 @@ from pymongo.errors import DuplicateKeyError
 from deps import raw_db
 from .drivers import DRIVERS, MARKER, supabase_config
 
-OLD = {"storage_path": {"$exists": True, "$ne": None}, "driver": {"$in": [None, "emergent"]}}
+OLD = {"storage_path": {"$exists": True, "$ne": None}, "driver": {"$in": [None, "emergent"]}, "purged_at": {"$exists": False}}
 KINDS = ("move", "delete_test")
 STOP_AFTER = 5
 _tasks = set()
@@ -33,7 +33,7 @@ def now():
 async def register(company_id):
     """The company's file register in numbers: everything stored, and what the built-in storage still holds."""
     rows = await raw_db.uploaded_files.aggregate([
-        {"$match": {"company_id": company_id, "storage_path": {"$exists": True, "$ne": None}}},
+        {"$match": {"company_id": company_id, "storage_path": {"$exists": True, "$ne": None}, "purged_at": {"$exists": False}}},
         {"$group": {"_id": {"old": {"$eq": [{"$ifNull": ["$driver", "emergent"]}, "emergent"]}, "gone": {"$eq": ["$is_deleted", True]}},
                     "files": {"$sum": 1}, "bytes": {"$sum": {"$ifNull": ["$size", 0]}}}}]).to_list(None)
     out = dict.fromkeys(("files", "bytes", "builtin_files", "builtin_bytes", "builtin_in_use", "builtin_removed"), 0)

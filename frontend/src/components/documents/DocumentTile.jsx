@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileText, Loader2, Lock, Trash2 } from 'lucide-react';
+import { FileText, ImageOff, Loader2, Lock, Trash2 } from 'lucide-react';
 import { documentUrl } from '../../services/documentPipeline';
 
 const useVisible = () => {
@@ -15,6 +15,19 @@ const useVisible = () => {
 };
 
 const when = iso => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+const sizeOf = bytes => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`);
+
+// A photo deleted with its inactive site: a quiet note, never a broken picture.
+export const GoneNote = ({ file, testId, dark = false }) => (
+  <div className={`flex h-full w-full flex-col justify-between gap-2 p-2.5 text-left ${dark ? 'text-slate-200' : 'text-slate-600'}`} data-testid={testId}>
+    <ImageOff className={`h-5 w-5 ${dark ? 'text-slate-400' : 'text-slate-400'}`} />
+    <span className="min-w-0">
+      <span className="block text-[11px] font-bold leading-snug" data-testid={`${testId}-text`}>{file.gone.text}</span>
+      <span className={`mt-1 block truncate text-[10px] ${dark ? 'text-slate-400' : 'text-slate-500'}`}>{file.original_name || file.filename}</span>
+      <span className={`block text-[10px] ${dark ? 'text-slate-400' : 'text-slate-400'}`}>{[file.uploaded_at && `Uploaded ${when(file.uploaded_at)}`, file.size && sizeOf(file.size)].filter(Boolean).join(' · ')}</span>
+    </span>
+  </div>
+);
 
 export const DocumentTile = ({ ctx, file, index, canRemove, locked, onOpen, onRemove }) => {
   const [ref, visible] = useVisible();
@@ -22,11 +35,12 @@ export const DocumentTile = ({ ctx, file, index, canRemove, locked, onOpen, onRe
   const [failed, setFailed] = useState(false);
   const photo = file.kind ? file.kind === 'photo' : /\.(jpe?g|png|webp|gif)$/i.test(file.filename || '');
   useEffect(() => {
-    if (!visible || !photo) return undefined;
+    if (!visible || !photo || file.gone) return undefined;
     let live = true;
     documentUrl(ctx, file, file.has_thumb ? 'thumb' : 'original').then(u => live && setSrc(u)).catch(() => live && setFailed(true));
     return () => { live = false; };
   }, [visible, photo, ctx, file]);
+  if (file.gone) return <div ref={ref} className="aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100" data-testid={`entry-doc-tile-${index}`}><GoneNote file={file} testId={`entry-doc-gone-${index}`} /></div>;
   return (
     <div ref={ref} className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100" data-testid={`entry-doc-tile-${index}`}>
       <button type="button" onClick={() => onOpen(index)} className="absolute inset-0 h-full w-full" data-testid={`entry-doc-open-${index}`} aria-label={`Open ${file.original_name || 'file'}`}>

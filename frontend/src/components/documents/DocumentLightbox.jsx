@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Download, Loader2, RotateCw, X, ZoomIn, Zoom
 import { toast } from 'sonner';
 import { documentUrl, downloadDocument } from '../../services/documentPipeline';
 import { downloadPrivateFile } from '../../services/privateFiles';
+import { GoneNote } from './DocumentTile';
 
 const isPhoto = f => (f.kind ? f.kind === 'photo' : /\.(jpe?g|png|webp|gif)$/i.test(f.filename || ''));
 const when = iso => (iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '');
@@ -40,6 +41,7 @@ export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
   const move = useCallback(step => onIndex((index + step + files.length) % files.length), [index, files.length, onIndex]);
   useEffect(() => {
     setSrc(null); setZoom(false); setTurn(0);
+    if (file.gone) return undefined;
     let live = true;
     documentUrl(ctx, file, 'original').then(u => live && setSrc(u)).catch(() => live && toast.error('File could not be opened'));
     return () => { live = false; };
@@ -57,7 +59,7 @@ export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
     return () => window.removeEventListener('keydown', key);
   }, [move, onClose]);
   const save = () => (file.legacy ? downloadPrivateFile(file) : downloadDocument(ctx, file).catch(() => toast.error('Download failed')));
-  const photo = isPhoto(file);
+  const photo = isPhoto(file) && !file.gone;
   return createPortal(
     <div className="fixed inset-0 z-[10050] flex flex-col bg-slate-950" data-testid="document-lightbox" role="dialog" aria-modal="true">
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
@@ -68,17 +70,18 @@ export const DocumentLightbox = ({ ctx, files, index, onIndex, onClose }) => {
         <div className="flex shrink-0 items-center gap-1.5">
           {photo && <Tool label={zoom ? 'Fit to screen' : 'Zoom in'} onClick={() => setZoom(z => !z)} testId="lightbox-zoom-btn">{zoom ? <ZoomOut className="h-5 w-5" /> : <ZoomIn className="h-5 w-5" />}</Tool>}
           {photo && <Tool label="Rotate" onClick={() => setTurn(t => (t + 90) % 360)} testId="lightbox-rotate-btn"><RotateCw className="h-5 w-5" /></Tool>}
-          <Tool label="Download original" onClick={save} testId="lightbox-download-btn"><Download className="h-5 w-5" /></Tool>
+          {!file.gone && <Tool label="Download original" onClick={save} testId="lightbox-download-btn"><Download className="h-5 w-5" /></Tool>}
           <Tool label="Close" onClick={onClose} testId="lightbox-close-btn"><X className="h-5 w-5" /></Tool>
         </div>
       </div>
       <div className="relative flex min-h-0 flex-1">
       <div className={`min-h-0 flex-1 px-2 pb-4 ${zoom ? 'overflow-auto' : 'flex items-center justify-center overflow-hidden'}`} data-testid="lightbox-stage">
-        {!src && <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-white/70" /></div>}
+        {file.gone && <div className="h-56 w-72 max-w-full rounded-2xl border border-white/15 bg-white/5"><GoneNote file={file} testId="lightbox-gone" dark /></div>}
+        {!src && !file.gone && <div className="flex h-full items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-white/70" /></div>}
         {view && photo && <img src={view} alt={file.original_name || 'Photo'} onClick={() => setZoom(z => !z)} data-testid="lightbox-image"
           className={`select-none ${zoom ? 'block max-w-none cursor-zoom-out' : 'max-h-full max-w-full cursor-zoom-in object-contain'}`}
           style={zoom ? { width: '200%' } : undefined} />}
-        {src && !photo && <iframe src={src} title={file.original_name || 'Document'} className="h-full w-full max-w-4xl rounded-lg bg-white" data-testid="lightbox-pdf" />}
+        {src && !photo && !file.gone && <iframe src={src} title={file.original_name || 'Document'} className="h-full w-full max-w-4xl rounded-lg bg-white" data-testid="lightbox-pdf" />}
       </div>
         {files.length > 1 && <>
           <button type="button" onClick={() => move(-1)} aria-label="Previous" data-testid="lightbox-prev-btn" className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30"><ChevronLeft className="h-6 w-6" /></button>

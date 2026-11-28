@@ -21,6 +21,20 @@ const Fact = ({ label, value, testId }) => (
   </div>
 );
 
+const PhotoFate = ({ check }) => {
+  const { count, bytes } = check.facts.photos;
+  if (!check.photo_switch_on) return <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600" data-testid="site-check-photos-kept">Photos stay as they are: photo delete is switched off for this company.</p>;
+  const day = new Date(Date.now() + check.photo_days * 86400000);
+  return (
+    <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900" data-testid="site-check-photos-fate">
+      <p className="text-sm font-bold">{fmtCount(count)} photos · {fmtBytes(bytes)} will be deleted for ever on {fmtDay(day)}.</p>
+      <p className="text-xs">Restore photos stops this any time in these {check.photo_days} days. A deleted photo cannot come back, not even from a backup.</p>
+      {check.facts.unchecked > 0 && <p className="text-xs font-semibold" data-testid="site-check-photos-unchecked">{fmtCount(check.facts.unchecked)} entries are not yet checked: their photos go too. Check them first.</p>}
+      <p className="text-xs">Tax: bill records must be kept 6–8 years, so keep the paper originals safe.</p>
+    </div>
+  );
+};
+
 const CheckStep = ({ check }) => (
   <div className="space-y-3" data-testid="site-check-step">
     <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(4,minmax(0,1fr))]">
@@ -33,6 +47,7 @@ const CheckStep = ({ check }) => (
       <p key={blocker.code} role="alert" data-testid={`site-check-blocker-${blocker.code}`}
         className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{blocker.text}</p>))}
+    <PhotoFate check={check} />
     <ul className="space-y-2">{RULES.map(([Icon, title, text]) => (
       <li key={title} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50"><Icon className="h-4 w-4 text-teal-700" /></span>
