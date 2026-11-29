@@ -43,7 +43,7 @@ const Tile = ({ label, value, sub, tone = 'slate', testId }) => (
 
 export const TdsTiles = ({ t }) => (
   <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="tds-register-tiles">
-    <Tile label="Individual TDS cut" value={inr(t.tds)} sub={`Bills ${inr(t.bill_tds)} · Payments ${inr(t.payment_tds)}`} tone="cyan" testId="tds-tile-cut" />
+    <Tile label="Individual TDS cut" value={inr(t.tds)} sub={`Bills ${inr(t.bill_tds)} · Payments ${inr(t.payment_tds)} · Salary ${inr(t.salary_tds)}`} tone="cyan" testId="tds-tile-cut" />
     <Tile label="Individual TDS deposited" value={inr(t.deposited)} sub="Govt me jama, is period me" tone="green" testId="tds-tile-deposited" />
     <Tile label="Individual TDS to deposit" value={inr(t.to_deposit)} sub={t.opening ? `Pehle ka ${inr(t.opening)} bhi shamil` : 'Period ke ant tak'} tone={t.to_deposit > 0 ? 'amber' : 'slate'} testId="tds-tile-to-deposit" />
     <Tile label="Individuals" value={t.individuals} sub={t.pan_missing ? `${t.pan_missing} ka PAN nahi / galat` : 'Sab ka PAN theek'} tone={t.pan_missing ? 'amber' : 'slate'} testId="tds-tile-individuals" />

@@ -1,0 +1,6 @@
+[
+  {"match": ["components/tds/DepositSalaryTdsDialog.jsx", "onClick={save}"], "decision": {"action": "explicit"}},
+  {"match": ["components/tds/CancelSalaryTdsDialog.jsx", "onClick={save}"], "decision": {"action": "explicit"}},
+  {"match": ["components/tds/DepositSalaryTdsButton.jsx", "setOpen(true)"], "decision": {"action": "explicit"}},
+  {"match": ["components/tds/SalaryTdsPanel.jsx", "setCancelling(r)"], "decision": {"action": "explicit"}}
+]

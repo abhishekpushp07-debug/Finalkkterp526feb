@@ -68,6 +68,16 @@ def transaction_index_specs():
     specs["salary_payments"] = [IndexModel([("company_id", 1), ("slip_id", 1), ("payment_date", 1)], name="salary_payment_source_balance"),
         IndexModel([("company_id", 1), ("reverses_salary_payment_id", 1)], unique=True, name="salary_one_payout_reversal",
             partialFilterExpression={"reverses_salary_payment_id": {"$type": "string"}})]
+    specs["salary_tds_deposits"] = [
+        IndexModel([("company_id", 1), ("deposit_date", 1)], name="salary_tds_deposit_date"),
+        IndexModel([("company_id", 1), ("bank_account_id", 1), ("deposit_date", 1), ("amount", 1)], name="salary_tds_bank_cash"),
+        # one live deposit per slip line, one live reference per bank; a cancelled deposit (active False) frees both
+        IndexModel([("company_id", 1), ("lines.slip_id", 1)], name="salary_tds_one_live_deposit_per_slip", unique=True, partialFilterExpression={"active": True}),
+        IndexModel([("company_id", 1), ("bank_account_id", 1), ("reference", 1)], name="salary_tds_bank_reference", unique=True,
+                   partialFilterExpression={"active": True}),
+        IndexModel([("company_id", 1), ("reverses_deposit_id", 1)], name="salary_tds_one_cancel", unique=True,
+                   partialFilterExpression={"reverses_deposit_id": {"$type": "string"}}),
+    ]
     specs["fd_cash_movements"] = [
         IndexModel([("company_id", 1), ("id", 1)], name="fd_cash_event_identity", unique=True),
         IndexModel([("company_id", 1), ("reverses_movement_id", 1)], name="fd_one_movement_reversal", unique=True,

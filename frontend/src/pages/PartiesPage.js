@@ -16,6 +16,7 @@ import PageSkeleton from '../components/PageSkeleton';
 import { useItemCategories, CategoryChips, CategoryNames, identityAPI, pendingEntryReturn, partyKind } from '../components/masters/ItemIdentity';
 import { MastersOrderBar } from '../components/masters/MastersOrderBar';
 import { PartyBankEditor, partyBanksOf, partyBanksToSend, partyBankLabel } from '../components/parties/PartyBankAccounts';
+import { cleanPan, panError } from '../components/parties/panRule';
 
 const ICON_MAP = { Truck, Building2, UserCog, Users, Landmark, Zap, HardHat };
 const getIconComponent = (iconName) => ICON_MAP[iconName] || Users;
@@ -171,6 +172,8 @@ const PartiesPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Only a PAN typed now is checked here; an old PAN left untouched goes to the server as before.
+    if (formData.pan !== (editParty?.pan || '') && panError(formData.pan)) { toast.error(panError(formData.pan)); return; }
     try {
       // Bank accounts go only when they were touched here: an untouched party keeps what it has.
       const { bank_accounts: bankRows, ...fields } = formData;
@@ -450,7 +453,10 @@ const PartiesPage = () => {
                 <Label>PAN</Label>
                 <Input
                   value={formData.pan}
-                  onChange={(e) => setFormData({ ...formData, pan: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, pan: cleanPan(e.target.value) })}
+                  placeholder="Optional · ABCDE1234F"
+                  maxLength={12}
+                  data-testid="party-pan"
                 />
               </div>
               <div className="col-span-2 border-t pt-4">

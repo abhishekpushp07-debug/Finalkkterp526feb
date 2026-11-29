@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { billAPI, formatDate } from '../services/api';
 import { formatLedgerMoney as formatCurrency } from '../components/ledger/ledgerFormat';
@@ -73,7 +73,7 @@ const BillDetailPage = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && !bill.register_entry_ids?.length && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
+          {hasPermission('bill_create') && bill.document_type !== 'site_to_site' && bill.bill_type !== 'site_transfer_bill' && !bill.register_entry_ids?.length && !bill.deal_part_id && <Button variant="outline" onClick={() => navigate(`/bills/new?adjustment_of=${id}`)} data-testid="bill-linked-adjustment-button">Linked adjustment</Button>}
           <AttachmentHeartBadge entityType="bill" entityId={id} count={(bill.attachments || []).length} size="md" />
           {hasPermission('bill_edit') && (
             <Button variant="outline" onClick={() => navigate(`/bills/${id}/edit`)} data-testid="edit-bill-btn"><Edit className="w-4 h-4 mr-2" />Edit</Button>
@@ -120,6 +120,12 @@ const BillDetailPage = () => {
         </div>
       )}
       {bill.register_refs?.length > 0 && <RegisterRefsCard refs={bill.register_refs} />}
+      {bill.deal_part_id && (
+        <div className="glass-card border-l-4 border-indigo-400 bg-indigo-50/40 p-4" data-testid="bill-kist-card">
+          <h2 className="text-base font-semibold text-slate-800">Fixed deal ki kist · Hissa: {bill.deal_part_name}</h2>
+          <p className="mt-1 text-xs text-slate-600">Yeh bill Labour Register ke deal ke Fixed hisse ki kist hai. Iski line aur rakam deal se aati hai; yahan badalti nahi. <Link to="/labour-register?tab=deals" className="font-semibold text-indigo-800 hover:underline" data-testid="bill-kist-deals-link">Deals dekho</Link></p>
+        </div>
+      )}
       {bill.invoice_group_id && <InvoiceGroupCard groupId={bill.invoice_group_id} billId={bill.id} />}
       {bill.adjustment_of_bill_id && <button className="text-sm font-medium text-teal-700 underline" data-testid="bill-adjustment-source-link" onClick={() => navigate(`/bills/${bill.adjustment_of_bill_id}`)}>Original invoice · {bill.adjustment_of_bill_id}</button>}
       {bill.adjustment_ids?.length > 0 && <div className="space-y-2 border-y border-slate-200 py-4" data-testid="bill-adjustment-links"><h2 className="text-base font-semibold">Linked adjustments</h2>{bill.adjustment_ids.map((linkedId, index) => <button key={linkedId} data-testid={`bill-adjustment-link-${index}`} className="block text-sm text-teal-700 underline" onClick={() => navigate(`/bills/${linkedId}`)}>Adjustment {index + 1}</button>)}</div>}

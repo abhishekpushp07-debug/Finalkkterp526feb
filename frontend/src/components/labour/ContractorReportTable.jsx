@@ -17,6 +17,47 @@ export const reportSheet = data => [
     data?.totals?.man_days || 0, data?.totals?.overtime || 0, data?.totals?.entries || 0, data?.totals?.unbilled_entries || 0],
 ];
 
+const PART_HEAD = ['Hissa', 'Tareeka', 'Entries', 'Haazri (log-din)', 'Kaam hua', 'Entries ki rakam', 'Fixed rakam', 'Bill bana', 'Baaki'];
+const fixedMoney = p => p.method === 'fixed' && p.fixed_amount != null;     // only for the Owner / Super Admin / bill makers
+const partCells = p => [p.fixed_amount, p.billed, fixedMoney(p) ? p.balance : p.unbilled].map((v, i) => (p.method === 'fixed' ? (fixedMoney(p) ? v : null) : i === 0 ? null : v));
+
+export const partsSheet = data => [
+  [`Contractor report hissa-wise · ${data?.month || ''}`],
+  ['Contractor', 'Site', ...PART_HEAD, 'Is mahine kist', 'Tulna: haazri ke hisaab se', 'Tulna: kaam ke hisaab se'],
+  ...(data?.rows || []).flatMap(r => (r.parts || []).map(p => [r.party_name, r.site_name, `${p.name}${p.status === 'closed' ? ' (band)' : ''}`, p.method_label, p.entries, p.headcount,
+    workDoneText(p.work), money(p.amount), ...partCells(p).map(v => (v == null ? '' : money(v))),
+    fixedMoney(p) ? money(p.month_kist) : '', fixedMoney(p) ? money(p.compare_attendance) : '', fixedMoney(p) ? money(p.compare_work) : ''])),
+];
+
+// The deal's parts under a contractor × site line: the month's record of each part; a Fixed part also shows its whole-deal money.
+const PartLines = ({ r }) => (
+  <tr className="border-b border-slate-100 bg-slate-50/60" data-testid={`lr-report-parts-${r.party_id}-${r.site_id}`}>
+    <td colSpan={9} className="px-4 pb-3 pt-1">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table className="w-full min-w-[900px] text-xs">
+          <thead className="bg-slate-50 text-left font-bold uppercase tracking-wider text-slate-500">
+            <tr>{PART_HEAD.map((h, i) => <th key={h} className={`px-3 py-2 ${[2, 3, 5, 6, 7, 8].includes(i) ? 'text-right' : ''}`}>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {r.parts.map(p => (
+              <tr key={p.part_id || 'none'} className="border-t border-slate-100 align-top" data-testid={`lr-report-part-${r.party_id}-${r.site_id}-${p.part_id || 'none'}`}>
+                <td className="px-3 py-2 font-bold text-slate-900">{p.name}{p.status === 'closed' && <span className="ml-1 rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] text-slate-600">Band</span>}
+                  {fixedMoney(p) && <p className="text-[11px] font-normal text-slate-500">Tulna (sirf jaankari): haazri ke hisaab se {formatCurrency(p.compare_attendance)} · kaam ke hisaab se {formatCurrency(p.compare_work)} · Fixed {formatCurrency(p.fixed_amount)}{p.month_kist ? ` · is mahine kist ${formatCurrency(p.month_kist)}` : ''}</p>}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-slate-700">{p.method_label}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{p.entries}</td>
+                <td className="px-3 py-2 text-right tabular-nums">{qty(p.headcount)}</td>
+                <td className="px-3 py-2 text-slate-700">{workDoneText(p.work)}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-right font-bold tabular-nums">{formatCurrency(p.amount)}</td>
+                {partCells(p).map((v, i) => <td key={i} className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{v == null ? '—' : formatCurrency(v)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </td>
+  </tr>
+);
+
 const ReportRow = ({ r }) => (
   <tr className="border-b border-slate-100 align-top last:border-0" data-testid={`lr-report-row-${r.party_id}-${r.site_id}`}>
     <td className="px-4 py-3 font-bold text-slate-900">{r.party_name}<p className="text-[11px] font-medium text-slate-500">Aakhri entry {formatDate(r.last_date)}</p></td>
@@ -45,7 +86,7 @@ export const ContractorReportTable = ({ data }) => {
         <tr>{HEAD.map((h, i) => <th key={h} className={`px-4 py-3 ${RIGHT.has(i) ? 'text-right' : ''}`}>{h}</th>)}</tr>
       </thead>
       <tbody>
-        {rows.map(r => <ReportRow key={`${r.party_id}-${r.site_id}`} r={r} />)}
+        {rows.map(r => <React.Fragment key={`${r.party_id}-${r.site_id}`}><ReportRow r={r} />{r.parts?.length > 0 && <PartLines r={r} />}</React.Fragment>)}
         {!rows.length && <tr><td colSpan={9} className="px-4 py-12 text-center text-slate-500" data-testid="lr-report-empty">Is mahine koi register entry nahi.</td></tr>}
       </tbody>
       {rows.length > 0 && (

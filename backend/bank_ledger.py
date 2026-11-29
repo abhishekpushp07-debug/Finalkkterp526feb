@@ -52,6 +52,7 @@ def bank_specs(company_id, site_ids=None):
         ("fd_master", "start_date", "principal_amount", "debit", {"funding_basis": {"$nin": ["record_only", "opening_balance"]}}, []),
         ("fd_cash_movements", "movement_date", "amount", "credit", {}, []),
         ("bill_withholding_remittances", "remittance_date", "amount", "debit", {}, []),
+        ("salary_tds_deposits", "deposit_date", "amount", "debit", {}, []),  # a cancel is its own minus entry: money back in the bank
         ("bg_charges", "charge_date", "total_amount", "debit", {}, bg_bank),
         ("p2_receipts", "receipt_date", "amount_received", "credit", {"mode": {"$ne": "cash"}}, []),
         ("other_income", "income_date", "bank_amount", "credit", {"auto_source": {"$ne": "fd_interest"}}, []),

@@ -67,6 +67,7 @@ async def first_activity(cid, kind, source_id, site_id=None, stage_id=None):
         "bank": [("payments", "bank_account_id", "payment_date"), ("govt_receipts", "bank_account_id", "receipt_date"),
             ("fd_master", "bank_account_id", "start_date"), ("loan_disbursements_v2", "bank_account_id", "date"),
             ("fd_cash_movements", "bank_account_id", "movement_date"), ("bill_withholding_remittances", "bank_account_id", "remittance_date"),
+            ("salary_tds_deposits", "bank_account_id", "deposit_date"),
             ("bg_charges", "bank_account_id", "charge_date"), ("p2_receipts", "bank_account_id", "receipt_date"),
             ("other_income", "bank_account_id", "income_date"), ("expenses", "bank_account_id", "expense_date"),
             ("salary_payments", "bank_account_id", "payment_date"), ("loan_payments_v2", "bank_account_id", "date")],

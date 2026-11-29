@@ -17,6 +17,7 @@ import uuid
 import re
 
 from deps import db, get_current_user, serialize_doc, get_next_number, create_audit_log
+import salary_tds
 from financial_access import salary_access
 from materialized_changes import on_source_change
 from payment_sources import salary_source, payment_bank, allocate_salary_cost
@@ -30,6 +31,7 @@ from access_control.salary_scope import (salary_scope, assert_salary_record,
     validate_staff_allocations, salary_payment_pipeline, bounded_salary_rows)
 from salary_options import (SalaryOptions, FIELDS as OPTION_FIELDS, checked_options, option_rows, slip_option_amounts,
     SlipOptionCorrection, corrected_lines)
+from staff_pan import clean_pan, set_party_pan, with_pans
 
 router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"], dependencies=[Depends(salary_access)])
 
@@ -54,6 +56,7 @@ class StaffCreate(SalaryOptions):
     esi_enabled: bool = False
     status: str = "active"
     masters_party_id: Optional[str] = None  # Link to db.parties (party_type=staff)
+    pan: Optional[str] = Field(default=None, max_length=12)  # saved on the linked Individual, not on the staff record
 
 class StaffUpdate(SalaryOptions):
     name: Optional[str] = None
@@ -66,6 +69,7 @@ class StaffUpdate(SalaryOptions):
     pf_enabled: Optional[bool] = None
     esi_enabled: Optional[bool] = None
     status: Optional[str] = None
+    pan: Optional[str] = Field(default=None, max_length=12)
 
 class TemplateCreate(BaseModel):
     name: str
@@ -119,7 +123,7 @@ async def list_staff(status: Optional[str] = "active", site_id: Optional[str] = 
     if search:
         q["name"] = {"$regex": re.escape(search), "$options": "i"}
     staff = await db.salary_staff.find(q, {"_id": 0}).sort("name", 1).to_list(1000)
-    return {"staff": staff, "total": len(staff)}
+    return {"staff": await with_pans(cid, staff), "total": len(staff)}
 
 
 @router.post("/staff")
@@ -133,6 +137,7 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         if abs(total_pct - 100) > 0.5:
             raise HTTPException(400, f"Site allocations must total 100%. Got {total_pct}%")
     options = checked_options(req.model_dump())
+    pan = clean_pan(req.pan)
 
     # ── MASTERS LINK: Ensure staff exists in db.parties (Single Source of Truth) ──
     masters_party_id = req.masters_party_id
@@ -162,6 +167,7 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
                 "name": req.name, "name_lower": req.name.lower(),
                 "phone": req.phone or "",
                 "party_type": "staff", "status": "active",
+                **({"pan": pan} if pan else {}),
                 "created_by": user["id"],
                 "created_at": _now(), "updated_at": _now(),
             }
@@ -181,8 +187,10 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
     }
     await db.salary_staff.insert_one(staff)
     staff.pop("_id", None)
+    if existing:
+        await set_party_pan(cid, masters_party_id, pan, user)
     await create_audit_log(cid, "salary_staff", staff["id"], "create", user["id"], user["name"], after_data={"name": req.name, "masters_party_id": masters_party_id})
-    return {"message": "Staff created", "staff": staff}
+    return {"message": "Staff created", "staff": {**staff, "pan": pan or ""}}
 
 
 @router.get("/staff/{staff_id}")
@@ -191,7 +199,7 @@ async def get_staff(staff_id: str, user: dict = Depends(get_current_user)):
     if not s:
         raise HTTPException(404, "Staff not found")
     assert_salary_record(user, s, "site_allocations")
-    return {"staff": s}
+    return {"staff": (await with_pans(user["company_id"], [s]))[0]}
 
 
 @router.put("/staff/{staff_id}")
@@ -204,6 +212,7 @@ async def update_staff(staff_id: str, req: StaffUpdate, user: dict = Depends(get
     if req.site_allocations is not None:
         await validate_staff_allocations(user, req.site_allocations)
     update = {k: v for k, v in req.model_dump().items() if v is not None}
+    pan = clean_pan(update.pop("pan", None))
     if "site_allocations" in update:
         total_pct = sum(a.get("allocation_pct", 0) for a in update["site_allocations"])
         if update["site_allocations"] and abs(total_pct - 100) > 0.5:
@@ -214,6 +223,7 @@ async def update_staff(staff_id: str, req: StaffUpdate, user: dict = Depends(get
     r = await db.salary_staff.update_one({"id": staff_id, "company_id": cid}, {"$set": update})
     if r.matched_count == 0:
         raise HTTPException(404, "Staff not found")
+    await set_party_pan(cid, current.get("masters_party_id"), pan, user, clear=True)
     await create_audit_log(cid, "salary_staff", staff_id, "update", user["id"], user["name"], after_data=update)
     return {"message": "Staff updated"}
 
@@ -361,6 +371,7 @@ async def list_slips(month: Optional[str] = None, staff_id: Optional[str] = None
         q["designation"] = designation
     total = await db.salary_slips.count_documents(q)
     slips = await db.salary_slips.find(q, {"_id": 0}).sort([("month", -1), ("staff_name", 1)]).skip((page - 1) * limit).limit(limit).to_list(limit)
+    await salary_tds.mark_slips(user["company_id"], slips)
     return {"slips": slips, "total": total, "page": page, "pages": (total + limit - 1) // limit}
 
 
@@ -372,7 +383,15 @@ async def get_slip(slip_id: str, user: dict = Depends(get_current_user)):
     assert_salary_record(user, s)
     # Get payments
     payments = await db.salary_payments.find({"company_id": user["company_id"], "slip_id": slip_id}, {"_id": 0}).sort("payment_date", -1).to_list(100)
+    await salary_tds.mark_slips(user["company_id"], [s])
     return {"slip": s, "payments": payments}
+
+
+@router.get("/slips/{slip_id}/pdf")
+async def slip_pdf(slip_id: str, payments: bool = False, user: dict = Depends(get_current_user)):
+    """Salary Slip PDF (made fresh, never stored). payments=true adds each payment, Paid so far and Balance."""
+    from salary_slip_pdf import slip_response
+    return await slip_response(user, slip_id, payments)
 
 
 @router.put("/slips/{slip_id}")
@@ -397,6 +416,11 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
         total_ded = component_total(req.deductions)
         if recovery_total(req.deductions) != recovery_total(slip.get("deductions", [])):
             raise HTTPException(409, "Change advance recovery through the source-linked advance settlement")
+        if slip_option_amounts({"deductions": req.deductions})["salary_tds"] != slip_option_amounts(slip)["salary_tds"]:
+            from salary_tds_deposits import live_deposit
+            held = await live_deposit(cid, slip_id)
+            if held:  # deposited with the Govt: that line is closed until the deposit is cancelled
+                raise HTTPException(409, f"Salary TDS of this slip is deposited ({held.get('deposit_no')}), so that line is not changed. Cancel the deposit first.")
         update["total_deductions"] = total_ded
     else:
         total_ded = slip.get("total_deductions", 0)
@@ -622,8 +646,10 @@ async def get_pending_slips_by_party(party_id: str, user: dict = Depends(get_cur
         return {"slips": []}
     slips = await db.salary_slips.find(
         {"company_id": cid, "staff_id": staff["id"], **salary_scope(user), "payment_status": {"$in": ["unpaid", "partial"]}},
-        {"_id": 0, "id": 1, "month": 1, "net_salary": 1, "paid_amount": 1, "balance": 1, "staff_name": 1, "site_costs": 1}
+        {"_id": 0, "id": 1, "month": 1, "net_salary": 1, "paid_amount": 1, "balance": 1, "staff_name": 1, "site_costs": 1, "earnings": 1, "deductions": 1}
     ).sort("month", -1).to_list(50)
+    for s in slips:  # the Payment form only needs to know that Salary TDS is already cut on the slip
+        s["salary_tds"] = slip_option_amounts({"earnings": s.pop("earnings", None), "deductions": s.pop("deductions", None)})["salary_tds"]
     return {"slips": slips, "staff_id": staff["id"], "staff_name": staff.get("name", "")}
 
 
@@ -707,7 +733,9 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(["Month", "Staff Name", "Designation", "Base Salary", "HRA", "Others (added)", "Gross", "Salary TDS", "Others (cut)",
-                     "Deductions", "Net Salary", "Paid", "Balance", "Status"])
+                     "Deductions", "Net Salary", "Paid", "Balance", "Status", "Salary TDS deposit"])
+    await salary_tds.mark_slips(cid, slips)
+    tds_deposited = 0
     total_gross = 0
     total_net = 0
     total_paid = 0
@@ -726,11 +754,18 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
             s["month"], s["staff_name"], s.get("designation", ""),
             s.get("base_salary", 0), parts["hra"], parts["other_add"], gross, parts["salary_tds"], parts["other_cut"],
             s.get("total_deductions", 0), net, paid, s.get("balance", 0), s.get("payment_status", "unpaid"),
+            (s.get("salary_tds_deposit") or {}).get("text", ""),
         ])
+        tds_deposited += parts["salary_tds"] if (s.get("salary_tds_deposit") or {}).get("status") == "Deposited" else 0
     writer.writerow([])
     writer.writerow(["TOTALS", "", "", "", money(option_totals["hra"]), money(option_totals["other_add"]), round(total_gross, 2),
                      money(option_totals["salary_tds"]), money(option_totals["other_cut"]), "", round(total_net, 2), round(total_paid, 2),
                      round(total_net - total_paid, 2), ""])
+    if option_totals["salary_tds"]:
+        writer.writerow([])
+        writer.writerow(["Salary TDS cut", money(option_totals["salary_tds"])])
+        writer.writerow(["Salary TDS deposited", money(tds_deposited)])
+        writer.writerow(["Salary TDS to deposit", money(option_totals["salary_tds"] - tds_deposited)])
 
     output.seek(0)
     filename = f"salary_register_{month or 'all'}.csv"

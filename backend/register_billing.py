@@ -60,12 +60,12 @@ async def make_bill(user, body):
         raise HTTPException(400, "GST 0 se 28% tak")
     bill_id, now = str(uuid4()), stamp()
     claim = await db.labour_register.update_many(
-        {"company_id": cid, "id": {"$in": ids}, "status": "active", "bill_id": {"$in": [None, ""]},
+        {"company_id": cid, "id": {"$in": ids}, "status": "active", "bill_id": {"$in": [None, ""]}, "fixed_deal": {"$ne": True},
          "site_id": site["id"], "party_id": party["id"], "entry_date": {"$lte": bill_date}},
         {"$set": {"bill_id": bill_id, "billed_at": now, "bill_date": bill_date}})
     if claim.modified_count != len(ids):
         await release(cid, bill_id)
-        raise HTTPException(409, "Kuch entries ka bill ban chuka hai, cancel hain, is site/contractor ki nahi hain ya bill ki tareekh ke baad ki hain. List dobara kholiye.")
+        raise HTTPException(409, "Kuch entries ka bill ban chuka hai, cancel hain, Fixed deal ki hain, is site/contractor ki nahi hain ya bill ki tareekh ke baad ki hain. List dobara kholiye.")
     try:
         entries = await db.labour_register.find({"company_id": cid, "bill_id": bill_id}, PUBLIC).sort([("entry_date", 1), ("created_at", 1)]).to_list(MAX_ENTRIES)
         lines = bill_lines(entries)

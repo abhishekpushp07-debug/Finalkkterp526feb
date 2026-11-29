@@ -1,0 +1,11 @@
+[
+  {"match": ["components/labour/DealsTab.jsx", "StatusBox|", "onClick={run}"], "decision": {"action": "explicit"}},
+  {"match": ["components/labour/DealsTab.jsx", "onKist("], "decision": {"permission": "finance.bill.create"}},
+  {"match": ["components/labour/DealsTab.jsx", "onEdit(p)"], "decision": {"action": "explicit"}},
+  {"match": ["components/labour/DealsTab.jsx", "onStatus(p)"], "decision": {"action": "explicit"}},
+  {"match": ["components/labour/DealsTab.jsx", "onAdd(deal)"], "decision": {"action": "explicit"}},
+  {"match": ["components/labour/DealsTab.jsx", "setDialog({ mode: 'new' })"], "decision": {"action": "explicit"}},
+  {"match": ["components/labour/DealDialog.jsx", "onClick={save}"], "decision": {"action": "explicit"}},
+  {"match": ["components/labour/KistBillDialog.jsx", "onClick={save}"], "decision": {"permission": "finance.bill.create"}},
+  {"match": ["pages/LabourRegisterPage.js", "setKist({})"], "decision": {"permission": "finance.bill.create"}}
+]

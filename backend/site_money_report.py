@@ -21,7 +21,7 @@ OUT = ("trade_paid", "salary_paid", "staff_advance_paid", "loan_repaid", "tax_re
        "site_expenses_paid", "fd_invested", "bg_charges_paid", "other_paid")
 IN = ("client_received", "other_income_received", "p2_collected", "loan_drawn", "fd_returned")
 PAYABLE = {"supplier_current": "trade_payable", "supplier_retention": "trade_payable",
-           "supplier_withholding": "tax_withheld_payable", "salary_payable": "salary_payable",
+           "supplier_withholding": "tax_withheld_payable", "salary_tds_payable": "tax_withheld_payable", "salary_payable": "salary_payable",
            "loan_principal": "loan_payable", "loan_interest_due": "loan_payable",
            "loan_interest_accrued_not_due": "loan_payable", "p2_excess_refundable": "p2_refundable"}
 RECEIVABLE = {"earned_receipt_recoverables": "client_receivable", "staff_advance": "staff_advance_receivable",
@@ -55,13 +55,14 @@ async def money_sources(user, site_ids, start, end, salary_cash):
         return rows
 
     wallet_day = {"$ifNull": ["$entry_date", "$expense_date"]}
-    (payments, expenses, loan_cash, remittances, fds, bg_charges, wallet, receipts, income,
+    (payments, expenses, loan_cash, remittances, salary_tds, fds, bg_charges, wallet, receipts, income,
      p2, drawdowns, fd_cash, loans, fd_master, bgs, deals, payable) = await asyncio.gather(
         fetch("payments", "payment_date"),
         fetch("expenses", "expense_date", {"expense_type": {"$ne": "salary"}, "salary_payment_id": {"$exists": False}},
               exclude_mirrored("source_expense_id")),
         fetch("loan_payments_v2", "date", None, exclude_mirrored("source_loan_payment_id")),
         fetch("bill_withholding_remittances", "remittance_date"),
+        fetch("salary_tds_deposits", "deposit_date"),
         fetch("fd_master", "start_date", {"funding_basis": {"$nin": ["record_only", "opening_balance"]}}),
         fetch("bg_charges", "charge_date"),
         fetch("roznamcha_expenses", None, {"$expr": {"$and": [{"$lte": [wallet_day, end]},
@@ -101,6 +102,9 @@ async def money_sources(user, site_ids, start, end, salary_cash):
         add("out", "loan_repaid", lp, lp["date"], lp.get("amount_total"), "loan", lp.get("loan_id"), loan_site.get(lp.get("loan_id")))
     for t in remittances:
         add("out", "tax_remitted", t, t["remittance_date"], t.get("amount"), "bill", t.get("bill_id"), t.get("site_id"))
+    for t in salary_tds:  # one line per staff slip, at the slip's site; a cancelled deposit comes back as its own minus
+        for x in t.get("lines") or []:
+            add("out", "tax_remitted", t, t["deposit_date"], x.get("amount"), "salary_tds", t["id"], x.get("site_id"), ref=t.get("reference"))
     for f in fds:
         add("out", "fd_invested", f, f["start_date"], f.get("principal_amount"), "fd", f["id"], f.get("site_id"), ref=f.get("fd_number"))
     for b in bg_charges:

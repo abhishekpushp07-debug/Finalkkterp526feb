@@ -25,7 +25,11 @@ import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { StaffLedgerView } from '../components/salary/StaffLedgerView';
 import { SlipLines } from '../components/salary/SlipLines';
 import { CorrectSlipDialog } from '../components/salary/CorrectSlipDialog';
+import { DepositSalaryTdsButton } from '../components/tds/DepositSalaryTdsButton';
+import { SlipPdfButtons } from '../components/salary/SlipPdfButtons';
+import { CompanyLogoButton } from '../components/salary/CompanyLogoButton';
 import { SalaryOptionsFields, BLANK_OPTIONS, optionsOf, optionsPayload, optionsError, optionTags } from '../components/salary/SalaryOptionsFields';
+import { cleanPan, panError } from '../components/parties/panRule';
 import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
 import { todayIST } from '../utils/istDate';
 
@@ -130,7 +134,7 @@ const StaffMasterPage = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [form, setForm] = useState({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [], ...BLANK_OPTIONS });
+  const [form, setForm] = useState({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, pan: '', site_allocations: [], ...BLANK_OPTIONS });
   const [saving, setSaving] = useState(false);
 
   const loadStaff = useCallback(() => {
@@ -139,14 +143,14 @@ const StaffMasterPage = () => {
   }, []);
   useEffect(() => { loadStaff(); }, [loadStaff]);
 
-  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], ...BLANK_OPTIONS }); setShowForm(true); };
-  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], ...optionsOf(s) }); setShowForm(true); };
+  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, pan: '', site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], ...BLANK_OPTIONS }); setShowForm(true); };
+  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, pan: s.pan || '', site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], ...optionsOf(s) }); setShowForm(true); };
 
   const handleSave = async () => {
     if (!form.name) { toast.error('Name required'); return; }
     const validAllocs = form.site_allocations.filter(a => a.site_id);
     if (!validAllocs.length) { toast.error('At least one site allocation required'); return; }
-    const optionProblem = optionsError(form);
+    const optionProblem = optionsError(form) || panError(form.pan);
     if (optionProblem) { toast.error(optionProblem); return; }
     setSaving(true);
     try {
@@ -236,6 +240,7 @@ const StaffMasterPage = () => {
                   <SelectContent><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="daily">Daily</SelectItem><SelectItem value="contract">Contract</SelectItem></SelectContent>
                 </Select></div>
               <div><label className="text-xs text-slate-500">Base Salary *</label><Input type="number" value={form.base_salary || ''} onChange={e => setForm(f => ({ ...f, base_salary: parseFloat(e.target.value) || 0 }))} data-testid="base-salary" /></div>
+              <div><label className="text-xs text-slate-500">PAN</label><Input value={form.pan} onChange={e => setForm(f => ({ ...f, pan: cleanPan(e.target.value) }))} placeholder="Optional · ABCDE1234F" maxLength={12} autoCapitalize="characters" data-testid="staff-pan" /></div>
             </div>
             <SalaryOptionsFields form={form} setForm={setForm} />
             <div className="border-t pt-3">
@@ -384,6 +389,8 @@ const SalarySlipsPage = () => {
         </div>
         <div className="flex gap-2 items-end">
           <div><label className="text-xs text-slate-500 block mb-1">Month</label><Input type="month" disabled={!!sourceId} value={month} onChange={e => setMonth(e.target.value)} className="w-40 h-9" data-testid="filter-month" /></div>
+          {!sourceId && <DepositSalaryTdsButton month={month} onDone={loadSlips} className="h-9" />}
+          {!sourceId && <CompanyLogoButton className="h-9" />}
         </div>
       </div>
 
@@ -397,6 +404,7 @@ const SalarySlipsPage = () => {
               {linesOf === s.id && <SlipLines slip={s} prefix="mobile-" />}
               {canCorrect(s) && <button type="button" onClick={() => setCorrecting(s)} data-access-permission="finance.salary.edit" className="block text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-correct-slip-${s.id}`}>Correct slip</button>}
               <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{formatCurrency(s.balance)} due</strong>{s.balance > 0 && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
+              <SlipPdfButtons slip={s} prefix="mobile-" />
               <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`mobile-salary-history-${s.id}`} />
             </article>)}
           </div>
@@ -409,7 +417,8 @@ const SalarySlipsPage = () => {
                 <React.Fragment key={s.id}>
                 <tr className="border-b border-slate-100 hover:bg-slate-50">
                   <td className="p-3 font-medium">{s.staff_name}<br/><span className="text-[10px] text-slate-400">{s.designation}</span>
-                    <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="block text-[11px] font-semibold text-amber-700 underline underline-offset-2" data-testid={`slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button></td>
+                    <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="block text-[11px] font-semibold text-amber-700 underline underline-offset-2" data-testid={`slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
+                    <span className="mt-1.5 block"><SlipPdfButtons slip={s} /></span></td>
                   <td className="p-3 text-center font-mono text-xs">{s.month}</td>
                   <td className="p-3 text-right">{formatCurrency(s.gross)}</td>
                   <td className="p-3 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>

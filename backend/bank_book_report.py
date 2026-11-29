@@ -11,10 +11,11 @@ from payment_tds import PAYMENT, kind_of, marks, parts
 
 LABELS = {"payments": "Payment", "govt_receipts": "Govt receipt", "loan_disbursements_v2": "Loan drawdown", "loan_payments_v2": "Loan repayment",
           "fd_master": "FD funded", "fd_cash_movements": "FD release / closure", "bill_withholding_remittances": "Individual TDS deposited", "bg_charges": "BG charge",
+          "salary_tds_deposits": "Salary TDS deposited",
           "p2_receipts": "P2 receipt", "other_income": "Other income", "expenses": "Expense", "salary_payments": "Salary payment", "opening": "Opening balance"}
 LINK = {"payments": ("payment", "id"), "govt_receipts": ("receipt", "source_receipt_id", "id"), "loan_disbursements_v2": ("loan", "loan_id"),
         "loan_payments_v2": ("loan", "loan_id"), "fd_master": ("fd", "id"), "fd_cash_movements": ("fd", "fd_id"), "bg_charges": ("bg", "bg_id"),
-        "bill_withholding_remittances": ("bill", "bill_id"), "p2_receipts": ("p2_deal", "p2_deal_id"), "expenses": ("expense", "id")}
+        "bill_withholding_remittances": ("bill", "bill_id"), "salary_tds_deposits": ("salary_tds", "id"), "p2_receipts": ("p2_deal", "p2_deal_id"), "expenses": ("expense", "id")}
 REF = ("payment_no", "receipt_no", "fd_number", "bg_number", "entry_no", "expense_no", "reference", "reference_no", "cheque_no", "payment_reference")
 BASIS = ("Every posted bank-cash entry for the bank(s): payments, receipts, loans, FD/BG, TDS, P2, other income, expenses, salary. "
          "Opening = dated openings + all earlier entries; reversals/refunds are separate minus lines; cash entries are not in the bank book.")
@@ -31,7 +32,8 @@ async def lines_for(spec, cid, banks, start, end):
         side = direction if value >= 0 else ("credit" if direction == "debit" else "debit")
         link = LINK.get(collection)
         kind = r.get("event_type") or ""
-        line = {"collection": collection, "date": r[field], "bank_id": r["bank_account_id"], "source": LABELS[collection],
+        cancelled = collection == "salary_tds_deposits" and value < 0
+        line = {"collection": collection, "date": r[field], "bank_id": r["bank_account_id"], "source": "Salary TDS deposit cancelled" if cancelled else LABELS[collection],
             "source_type": link[0] if link else None, "source_id": next((r.get(k) for k in (link or ())[1:] if r.get(k)), None),
             "event_id": r.get("id"), "reference": next((str(r[k]) for k in REF if r.get(k)), ""), "detail": r.get("remarks") or r.get("reason") or r.get("description") or "",
             "party_id": r.get("party_id"), "loan_id": r.get("loan_id"), "fd_id": r.get("fd_id") or (r.get("id") if collection == "fd_master" else None),

@@ -44,6 +44,8 @@ export const INCOME_VIEWS = {
       receipt_tax_events: receiptMoves },
     tiles: [['recorded_purchase_tax', 'GST on purchases'], ['purchase_taxable_amount', 'Taxable purchases'], ['purchase_document_count', 'Purchase bills', 'count'],
       ['period_withholding', 'Individual TDS withheld on bills'], ['period_tax_remitted', 'Individual TDS deposited'], ['tax_due', 'Individual TDS still to deposit'], ['opening_tax_due', 'Opening Individual TDS due'],
+      ['salary_tds_period_cut', 'Salary TDS cut on slips'], ['salary_tds_period_deposited', 'Salary TDS deposited'], ['salary_tds_due', 'Salary TDS still to deposit'],
+      ['salary_tds_opening_due', 'Opening Salary TDS due'],
       ['verified_recoverable_tds', 'Govt TDS to recover'], ['verified_recoverable_gst', 'Govt GST to recover'], ['verified_recoverable_other', 'Govt other to recover'],
       ['verified_period_deduction_expense', 'Govt deductions expensed'], ['missing_history_count', 'Needs review', 'count']], sources: ['missing_history'] },
   'Native Outstanding Receivables': { hero: true, sticky: true, tables: ['by_family', 'receivables', 'deferred_claims'], tableLinks: ['receivables', 'deferred_claims'],

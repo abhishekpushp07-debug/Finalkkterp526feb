@@ -28,7 +28,7 @@ KEPT_ON_RESTORE = {"companies", "users", "user_pins", "roles", "role_has_permiss
                    # photos moved to the archive stay there: where each one lives is never rolled back
                    "photo_archive_register", "photo_archive_runs"}
 MODULES = [
-    ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances", "labour_register")),
+    ("Bills & challans", ("bills", "challans", "bill_retention_events", "bill_withholding_remittances", "labour_register", "labour_deals")),
     ("Payments & advances", ("payments", "staff_advances", "staff_advance_settlements")),
     ("Govt receipts & income", ("govt_receipts", "govt_receipt_events", "other_income", "receivable_entries")),
     ("Expenses & cash wallets", ("expenses", "roznamcha_", "verification_audit")),

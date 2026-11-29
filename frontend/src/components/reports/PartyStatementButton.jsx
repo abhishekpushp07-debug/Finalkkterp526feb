@@ -6,7 +6,7 @@ import { ScopedControl } from '../access/ScopedControl';
 
 // One tap: the party's opening → closing statement as a PDF; phones open the share sheet (WhatsApp), computers download it.
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const fileName = header => /filename="([^"]+)"/.exec(header || '')?.[1] || 'Statement.pdf';
+export const fileName = header => /filename="([^"]+)"/.exec(header || '')?.[1] || 'Statement.pdf';
 const phone = () => window.matchMedia('(pointer: coarse)').matches;
 
 const download = file => {
@@ -16,7 +16,7 @@ const download = file => {
   URL.revokeObjectURL(url);
 };
 
-const deliver = async file => {
+export const deliver = async file => {
   if (!phone() || !navigator.canShare?.({ files: [file] })) { download(file); return 'downloaded'; }
   try { await navigator.share({ files: [file], title: file.name }); return 'shared'; }
   catch (error) {

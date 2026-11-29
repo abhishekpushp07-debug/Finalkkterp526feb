@@ -8,13 +8,14 @@ from receipt_reports import receipt_report
 from loan_reports import loan_report
 from staff_report_positions import staff_positions
 from p2_reporting import position as p2_position
+import salary_tds
 
 
 async def balance_report(user, start=None, end=None, site_ids=None, direction="both", party_type=None, party_ids=None):
     end, _ = period_bounds(start, end)
-    suppliers, receipts, loans, staff = await asyncio.gather(
+    suppliers, receipts, loans, staff, staff_tds = await asyncio.gather(
         supplier_report(user, start, end, site_ids), receipt_report(user, start, end, site_ids),
-        loan_report(user, start, end, site_ids), staff_positions(user, end, site_ids))
+        loan_report(user, start, end, site_ids), staff_positions(user, end, site_ids), salary_tds.payable(user, end, site_ids))
     payable, receivable, deferred = [], [], []
     def add(target, family, amount, row, **extra):
         if amount is None or amount:
@@ -31,6 +32,8 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
         add(receivable, "salary_overpayment", row["salary_overpayment"], row, staff=row["staff"])
     for row in staff["advances"]:
         add(receivable, "staff_advance", row["advance_outstanding"], row)
+    for row in staff_tds:  # cut on salary slips, not yet deposited: owed to the Govt (the staff member's own due stays the slip's Net)
+        add(payable, "salary_tds_payable", row["amount"], row, party=f"Govt · Salary TDS ({row['slips']} {'slip' if row['slips'] == 1 else 'slips'})")
     for row in loans["sections"]["positions"]:
         add(payable, "loan_principal", row["principal_outstanding"], row, loan_no=row.get("loan_no"))
         add(payable, "loan_interest_due", row["interest_due_unpaid"], row, loan_no=row.get("loan_no"))
@@ -98,7 +101,7 @@ async def balance_report(user, start=None, end=None, site_ids=None, direction="b
 
 
 FAMILY_LABELS = {"supplier_current": "Supplier payable now", "supplier_retention": "Supplier retention held", "supplier_withholding": "Individual TDS withheld (to deposit)",
-    "supplier_unapplied_advance": "Advance paid to party (not yet adjusted)", "salary_payable": "Salary payable", "salary_overpayment": "Salary overpaid (to recover)",
+    "supplier_unapplied_advance": "Advance paid to party (not yet adjusted)", "salary_payable": "Salary payable", "salary_tds_payable": "Salary TDS (to deposit)", "salary_overpayment": "Salary overpaid (to recover)",
     "staff_advance": "Staff advance outstanding", "loan_principal": "Loan principal", "loan_interest_due": "Loan interest due",
     "loan_interest_accrued_not_due": "Loan interest accrued (not due)", "prepaid_loan_interest": "Prepaid loan interest",
     "earned_receipt_recoverables": "Govt receipt recoverable (Govt TDS / GST / other / earned retention)", "deferred_retention_claim": "Retention claim (deferred)",
@@ -131,6 +134,7 @@ async def tax_report(user, start=None, end=None, site_ids=None):
         if conflict:
             conflicts.append({"source_id": bill["id"], "status": "Conflicting tax aliases; no sum inferred"})
     totals = suppliers["tiles"]
+    staff_tds = await salary_tds.period_figures(user, start, end, site_ids)
     summary = {"recorded_purchase_tax": known_sum(documents, "document_tax"),
         **{key: totals.get(key, 0) for key in ("opening_tax_due", "period_withholding", "period_tax_remitted", "tax_due")},
         **{key: value for key, value in receipts["sections"]["summary"].items() if key in
@@ -138,6 +142,7 @@ async def tax_report(user, start=None, end=None, site_ids=None):
     summary["missing_history_count"] = summary.get("missing_history_count", 0) + len(conflicts)
     summary["purchase_document_count"] = len(documents)
     summary["purchase_taxable_amount"] = known_sum(documents, "document_subtotal")
+    summary.update(staff_tds)   # Salary TDS (staff slips) stands apart from the Individual TDS of party bills
     return report("Tax Source Bridge", start, end, summary,
         basis="Purchase documentary tax, supplier withholding liability and government recoverable assets/permanent deductions are separate; not statutory eligibility or filing certification.",
         purchase_documents=documents, supplier_tax_events=suppliers["settlement_events"], receipt_tax_events=receipts["sections"]["period_movements"],

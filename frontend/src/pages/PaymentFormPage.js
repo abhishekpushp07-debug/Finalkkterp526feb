@@ -159,9 +159,11 @@ const PaymentFormPage = () => {
     finally { setCrossLinkLoading(false); }
   };
 
+  const slipHasTds = linkedSlips.some(s => s.id === formData.source_salary_slip_id && s.salary_tds > 0);  // TDS is never cut twice on one slip
   const plainOnly = ['staff_advance', 'loan_repayment'].includes(formData.payment_type) || !!formData.source_loan_id || formData.is_cash;
   const kindLocks = plainOnly ? { payment_tds: 'Loan, staff advance aur cash: sirf Payment', tds_only: 'Loan, staff advance aur cash: sirf Payment' }
-    : linkedBillId ? { tds_only: 'Bill se judi payment me Only Individual TDS nahi' } : {};
+    : linkedBillId ? { tds_only: 'Bill se judi payment me Only Individual TDS nahi' }
+      : slipHasTds ? { payment_tds: "Is slip par Salary TDS kata hai; woh 'Deposit Salary TDS' se jama hota hai" } : {};
   const kind = formData.payment_kind;
   const billDue = isEdit ? 0 : pendingBills.filter(b => (formData.bill_references || []).includes(b.id)).reduce((sum, b) => sum + (Number(b.total_amount) || 0), 0);
   const changeKind = (next) => setFormData(prev => {
@@ -172,7 +174,7 @@ const PaymentFormPage = () => {
   });
   useEffect(() => { if (kindLocks[formData.payment_kind]) setFormData(prev => ({ ...prev, payment_kind: 'payment', amount: kindTotal(prev), tds_amount: '', party_part: '' })); },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [plainOnly, linkedBillId, formData.payment_kind]);
+    [plainOnly, linkedBillId, slipHasTds, formData.payment_kind]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -442,6 +444,8 @@ const PaymentFormPage = () => {
                   );
                 })}
               </div>
+              {linkedSlips.some(s => s.salary_tds > 0) && <p className="mt-3 text-xs font-semibold text-amber-800" data-testid="salary-tds-slip-note">
+                Is staff ki slip par Salary TDS kata hai; woh 'Deposit Salary TDS' se jama hota hai.</p>}
             </div>
           )}
 

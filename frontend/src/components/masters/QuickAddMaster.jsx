@@ -10,6 +10,7 @@ import { Label } from '../ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { ScopedControl } from '../access/ScopedControl';
 import { CategoryChips, MASTERS_CHANGED, identityAPI, useItemCategories, partyKind } from './ItemIdentity';
+import { cleanPan, panError } from '../parties/panRule';
 
 // "Naya jodo" from any picker: the record goes into the one master list and comes back already chosen.
 const announce = (kind, record) => window.dispatchEvent(new CustomEvent(MASTERS_CHANGED, { detail: { kind, record } }));
@@ -110,7 +111,7 @@ export const QuickAddItemDialog = ({ initialName = '', kind, categories, onlyCat
 const typeLabel = code => (code || '').replace(/_/g, ' ');
 
 export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = false, needCategories = false, initialCategoryIds = [], onClose, onCreated, testId = 'quick-add-party' }) => {
-  const [form, setForm] = useState({ name: initialName, party_type: partyType || 'supplier', phone: '', item_category_ids: initialCategoryIds });
+  const [form, setForm] = useState({ name: initialName, party_type: partyType || 'supplier', phone: '', pan: '', item_category_ids: initialCategoryIds });
   const [types, setTypes] = useState([]);
   const [saving, setSaving] = useState(false);
   const { categories, loading: catsLoading } = useItemCategories();
@@ -119,9 +120,10 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
   const save = async () => {
     if (!form.name.trim()) { toast.error('Party ka naam likhiye'); return; }
     if (needCategories && !form.item_category_ids.length) { toast.error('Kam se kam ek item category chuniye: tabhi is party ke items dikhenge'); return; }
+    if (panError(form.pan)) { toast.error(panError(form.pan)); return; }
     setSaving(true);
     try {
-      const res = await axios.post('/api/parties', { name: form.name.trim(), party_type: form.party_type, phone: form.phone.trim() || null,
+      const res = await axios.post('/api/parties', { name: form.name.trim(), party_type: form.party_type, phone: form.phone.trim() || null, pan: form.pan || null,
         item_category_ids: form.item_category_ids, opening_balance: 0, opening_balance_type: 'cr' });
       announce('party', res.data.party);
       await onCreated(res.data.party);
@@ -144,6 +146,7 @@ export const QuickAddPartyDialog = ({ initialName = '', partyType, lockType = fa
         </Field>
         <TextField label="Phone" testId={`${testId}-phone`} value={form.phone} onChange={v => set('phone', v.replace(/[^\d+]/g, ''))} placeholder="Optional" inputMode="tel" maxLength={15} />
       </div>
+      <TextField label="PAN" testId={`${testId}-pan`} value={form.pan} onChange={v => set('pan', cleanPan(v))} placeholder="Optional · ABCDE1234F" autoCapitalize="characters" maxLength={12} />
       <Field label={`${partyKind(form.party_type) === 'service' ? 'Service' : 'Item'} categories${needCategories ? ' *' : ''}`}>
         {catsLoading ? <Loader2 className="h-4 w-4 animate-spin text-slate-400" data-testid={`${testId}-categories-loading`} />
           : <ScopedControl as={CategoryChips} policy={LOCAL} categories={categories} kind={partyKind(form.party_type)} value={form.item_category_ids} onChange={v => set('item_category_ids', v)} testId={`${testId}-categories`} />}

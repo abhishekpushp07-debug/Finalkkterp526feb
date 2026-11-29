@@ -298,6 +298,12 @@ class Book:
                       bank_id=p.get("bank_account_id"), detail=" · ".join(x for x in (p.get("payment_no"), p.get("remarks")) if x), amount=tds_of(p),
                       link=f"/payments/{p['id']}", from_payment=True, **{"id": f"{p['id']}:tds"})
                  for p in lines["payments"].values() if kind_of(p) != PAYMENT]
+        # Salary TDS (staff slips) deposited with the Govt; a cancelled deposit stays with its own minus line
+        rows += [line(t, "other_out", True, PAID_FROM_BANK, date=t["deposit_date"], ref=t.get("reference") or "", mode=BANK, bank_id=t.get("bank_account_id"),
+                      kind="Salary TDS deposit cancelled" if (t.get("amount") or 0) < 0 else "Salary TDS deposited", name=t.get("staff_summary") or "",
+                      detail=" · ".join(x for x in (t.get("deposit_no"), t.get("months"), t.get("remarks") or t.get("reason")) if x),
+                      amount=money(t.get("amount") or 0), link="/reports/tds-register")
+                 for t in lines.get("salary_tds_deposits", {}).values()]
         return rows
 
     async def govt(self):

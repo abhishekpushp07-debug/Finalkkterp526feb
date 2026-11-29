@@ -14,7 +14,7 @@ from supplier_settlement import money
 LIMIT = 20000
 RECENT_DAYS = 7
 FIELDS = {"_id": 0, "id": 1, "entry_no": 1, "entry_date": 1, "site_id": 1, "site_name": 1, "party_id": 1, "party_name": 1,
-          "attendance": 1, "work": 1, "total_amount": 1, "bill_id": 1, "checked_status": 1}
+          "attendance": 1, "work": 1, "total_amount": 1, "bill_id": 1, "checked_status": 1, "deal_part_id": 1, "fixed_deal": 1}
 
 
 def month_bounds(month):
@@ -81,8 +81,15 @@ async def contractor_month(user, month, site_ids=None, party_id=None):
         g["amount"] += amount
         g["billed" if e.get("bill_id") else "unbilled"] += amount
         g["entries"] += 1
-        g["unbilled_entries"] += 0 if e.get("bill_id") else 1
+        g["unbilled_entries"] += 0 if e.get("bill_id") or e.get("fixed_deal") else 1
         g["last_date"] = max(g["last_date"], e["entry_date"])
+    from labour_deals import month_parts
+    deals = await month_parts(user, rows, start, end, site_ids, party_id)
+    for key, deal in deals.items():     # a deal whose installment was billed this month shows even without an entry this month
+        if key not in groups and any(p.get("month_kist") for p in deal["parts"]):
+            groups[key] = {"party_id": key[0], "party_name": deal["party_name"], "site_id": key[1], "site_name": deal["site_name"], "days": set(),
+                           "attendance_days": set(), "headcount": 0.0, "man_days": 0.0, "overtime": 0.0, "by_service": {}, "work": {}, "amount": 0.0,
+                           "billed": 0.0, "unbilled": 0.0, "entries": 0, "unbilled_entries": 0, "last_date": ""}
     out = []
     for g in groups.values():
         days = len(g["days"])
@@ -91,7 +98,8 @@ async def contractor_month(user, month, site_ids=None, party_id=None):
                     "avg_headcount": qty(g["headcount"] / len(g["attendance_days"])) if g["attendance_days"] else 0.0,
                     "by_service": [{"service": k, "headcount": qty(v)} for k, v in sorted(g["by_service"].items())],
                     "work": [{"service": k[0], "unit": k[1], "quantity": qty(v)} for k, v in sorted(g["work"].items())],
-                    "amount": money(g["amount"]), "billed": money(g["billed"]), "unbilled": money(g["unbilled"])})
+                    "amount": money(g["amount"]), "billed": money(g["billed"]), "unbilled": money(g["unbilled"]),
+                    "parts": (deals.get((g["party_id"], g["site_id"])) or {}).get("parts", [])})
     out.sort(key=lambda r: (r["party_name"].lower(), r["site_name"].lower()))
     totals = {k: money(sum(r[k] for r in out)) for k in ("amount", "billed", "unbilled")}
     totals.update({k: qty(sum(r[k] for r in out)) for k in ("headcount", "man_days", "overtime")})

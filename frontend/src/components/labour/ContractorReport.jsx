@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 import { SumTile } from '../budget/budgetKit';
 import { exportScreenExcel } from '../../utils/screenExcel';
 import { errText, fieldClass, lrApi } from './lrKit';
-import { ContractorReportTable, reportSheet } from './ContractorReportTable';
+import { ContractorReportTable, partsSheet, reportSheet } from './ContractorReportTable';
 import { todayIST } from '../../utils/istDate';
 
 const thisMonth = () => todayIST().slice(0, 7);
@@ -27,7 +27,7 @@ export const ContractorReport = ({ sites, contractors }) => {
   }, [month, f]);
   useEffect(() => { load(); }, [load]);
   const t = data?.totals || {};
-  const download = () => exportScreenExcel(`Contractor_haazri_${month}`, [{ name: month, rows: reportSheet(data) }])
+  const download = () => exportScreenExcel(`Contractor_haazri_${month}`, [{ name: month, rows: reportSheet(data) }, ...(data?.rows?.some(r => r.parts?.length) ? [{ name: 'Hisse', rows: partsSheet(data) }] : [])])
     .catch(() => toast.error('Excel nahi bani'));
   return (
     <div className="space-y-4" data-testid="lr-report">

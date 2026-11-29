@@ -17,7 +17,15 @@ export const lrApi = {
   saveHaazriContact: body => data(axios.put('/api/labour-register/haazri/contacts', body)),
   haazriToday: () => data(axios.get('/api/labour-register/haazri/today')),
   haazriSendNow: body => data(axios.post('/api/labour-register/haazri/send-now', body)),
+  deals: params => data(axios.get('/api/labour-register/deals', { params })),
+  createDeal: body => data(axios.post('/api/labour-register/deals', body)),
+  addPart: (dealId, body) => data(axios.post(`/api/labour-register/deals/${dealId}/parts`, body)),
+  editPart: (dealId, partId, body) => data(axios.put(`/api/labour-register/deals/${dealId}/parts/${partId}`, body)),
+  partStatus: (dealId, partId, body) => data(axios.post(`/api/labour-register/deals/${dealId}/parts/${partId}/status`, body)),
+  kistBill: body => data(axios.post('/api/labour-register/kist-bill', body)),
 };
+
+export const METHOD_LABEL = { fixed: 'Fixed amount', attendance: 'Haazri par', work: 'Kaam par' };
 
 export const LR = { create: 'operations.labour_register.create', edit: 'operations.labour_register.edit' };
 export const errText = (e, fallback) => (typeof e?.response?.data?.detail === 'string' && e.response.data.detail) || fallback;
@@ -32,6 +40,7 @@ export const StateChips = ({ entry, testId }) => {
   const chips = [];
   if (entry.status === 'cancelled') chips.push(['Cancel', 'bg-rose-100 text-rose-700']);
   else if (entry.bill_id) chips.push([`Bill ${entry.bill_no || 'bana'}`, 'bg-emerald-100 text-emerald-800']);
+  else if (entry.fixed_deal) chips.push(['Fixed deal', 'bg-indigo-100 text-indigo-800']);
   else chips.push(['Bill baaki', 'bg-amber-100 text-amber-800']);
   const check = { checked: ['Checked', 'bg-emerald-50 text-emerald-700'], rejected: ['Rejected', 'bg-rose-50 text-rose-700'], flagged: ['Flagged', 'bg-amber-50 text-amber-800'] }[entry.checked_status]
     || ['Unchecked', 'bg-slate-100 text-slate-600'];

@@ -1,4 +1,4 @@
-// TDS Register: quarter-wise, individual-wise. Individual TDS (we cut, on bills and payments) and Govt TDS (Govt cut from our receipts) in tabs.
+// TDS Register: quarter-wise, individual-wise. Individual TDS (we cut, on bills, payments and salary slips) and Govt TDS (Govt cut from our receipts) in tabs.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { FileSpreadsheet, Landmark, Loader2, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { SortableTable } from '../components/reports/SortableTable';
 import { TdsRegisterFilters, TdsTiles } from '../components/tds/TdsRegisterFilters';
 import { BILL_COLS, DEPOSIT_COLS, GOVT_COLS, INDIVIDUAL_COLS, PAYMENT_COLS } from '../components/tds/tdsColumns';
+import { SalaryTdsPanel } from '../components/tds/SalaryTdsPanel';
 
 const NoRight = () => (
   <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 rounded-3xl border border-slate-200 bg-white px-6 py-10 text-center" data-testid="tds-register-denied">
@@ -28,12 +29,13 @@ const Tab = ({ value, label, count }) => (
   </TabsTrigger>
 );
 
-const Body = ({ data }) => (
+const Body = ({ data, onChanged }) => (
   <Tabs defaultValue="individuals" className="space-y-4" data-testid="tds-register-tabs">
     <TabsList className="flex h-auto flex-wrap justify-start gap-1 rounded-2xl bg-slate-100 p-1">
       <Tab value="individuals" label="All individuals" count={data.individuals.length} />
       <Tab value="bills" label="From bills" count={data.from_bills.length} />
       <Tab value="payments" label="From payments" count={data.from_payments.length} />
+      <Tab value="salary" label="Salary TDS" count={data.from_salary.length} />
       <Tab value="govt" label="Govt TDS" count={data.govt.length} />
     </TabsList>
     <TabsContent value="individuals" data-testid="tds-panel-individuals">
@@ -48,6 +50,9 @@ const Body = ({ data }) => (
     </TabsContent>
     <TabsContent value="payments" data-testid="tds-panel-payments">
       <SortableTable id="tds-payments" rows={data.from_payments} columns={PAYMENT_COLS} emptyText="Is period me Payment + Individual TDS ya Only Individual TDS nahi." />
+    </TabsContent>
+    <TabsContent value="salary" data-testid="tds-panel-salary">
+      <SalaryTdsPanel data={data} onChanged={onChanged} />
     </TabsContent>
     <TabsContent value="govt" data-testid="tds-panel-govt">
       <p className="mb-3 text-xs text-slate-500">Govt ne hamari receipts se kaata: apni 26AS se milaane ke liye.</p>
@@ -66,6 +71,7 @@ export default function TdsRegisterPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [denied, setDenied] = useState(false);
+  const [tick, setTick] = useState(0);  // a deposit or a cancel reads the register again
   const years = useMemo(() => fyChoices(today), [today]);
   const siteOptions = useMemo(() => (sites || []).map(s => ({ value: s.id, label: siteLabel(s) })), [sites]);
   const patch = useCallback(change => setFilters(now => ({ ...now, ...change })), []);
@@ -78,7 +84,7 @@ export default function TdsRegisterPage() {
       .catch(e => live && (e.response?.status === 403 ? setDenied(true) : setError(apiError(e, 'Register nahi khula. Dobara koshish karein.'))))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
-  }, [filters]);
+  }, [filters, tick]);
 
   const takeExcel = async () => {
     setBusy(true);
@@ -91,7 +97,7 @@ export default function TdsRegisterPage() {
         <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-cyan-200"><Landmark className="h-4 w-4" />TDS Register</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl" data-testid="tds-register-title">Kiska kitna TDS kata, kitna jama hua.</h1>
         <div className="mt-3 h-[2px] w-40 rounded-full bg-cyan-300/70" />
-        <p className="mt-3 max-w-3xl text-sm text-cyan-50/80">{company?.name ? `${company.name} · ` : ''}Individual TDS: jo hum party ke paise se kaatte hain (bill ya payment par), 26Q ke liye. Govt TDS: jo Govt hamari receipts se kaatta hai, apni 26AS ke liye.</p>
+        <p className="mt-3 max-w-3xl text-sm text-cyan-50/80">{company?.name ? `${company.name} · ` : ''}Individual TDS: jo hum party ke paise se kaatte hain (bill ya payment par), 26Q ke liye. Salary TDS: jo staff ki slip par katta hai. Govt TDS: jo Govt hamari receipts se kaatta hai, apni 26AS ke liye.</p>
         {data && <p className="mt-2 flex items-center gap-2 text-xs text-cyan-100" data-testid="tds-register-period">{data.period.label}
           {loading && <span className="flex items-center gap-1 font-bold text-cyan-200"><Loader2 className="h-3.5 w-3.5 animate-spin" />naya hisaab aa raha hai</span>}</p>}
       </header>
@@ -108,7 +114,7 @@ export default function TdsRegisterPage() {
       {data && (
         <section className={`space-y-6 rounded-3xl border border-cyan-200 bg-white p-4 shadow-[0_12px_40px_rgba(11,59,74,0.08)] transition-opacity duration-150 sm:p-7 ${loading ? 'opacity-60' : ''}`} data-testid="tds-register">
           <TdsTiles t={data.tiles} />
-          <Body data={data} />
+          <Body data={data} onChanged={() => setTick(t => t + 1)} />
           <ul className="list-disc space-y-1 pl-5 text-[11px] leading-relaxed text-slate-500" data-testid="tds-register-basis">{data.basis.map(line => <li key={line}>{line}</li>)}</ul>
         </section>
       )}

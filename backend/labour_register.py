@@ -169,7 +169,10 @@ def lines_of(rows, services, kind):
     return out
 
 
-async def entry_fields(user, body):
+DEAL_KEYS = ("deal_id", "deal_part_id", "deal_part_name", "deal_method", "fixed_deal")   # only on an entry put under a deal's part
+
+
+async def entry_fields(user, body, kept_part=None):
     from material_movements import valid_site
     cid = user["company_id"]
     if not body.site_id:
@@ -180,15 +183,26 @@ async def entry_fields(user, body):
     attendance, work = lines_of(body.attendance, services, "attendance"), lines_of(body.work, services, "work")
     if not any(l["count"] for l in attendance) and not any(l["quantity"] for l in work):
         raise HTTPException(400, "Kam se kam ek line me haazri ki ginti ya kaam ki matra bhariye")
-    charge_on = body.charge_on or ("attendance" if attendance else "work")
-    if charge_on not in ("attendance", "work") or not (attendance if charge_on == "attendance" else work):
-        raise HTTPException(400, "Rakam haazri ya kaam, jisme line ho usi par lagegi")
+    deal = part = None
+    if body.deal_part_id:       # no part chosen = "Bina deal": exactly as before deals existed
+        from labour_deals import part_for_entry
+        deal, part = await part_for_entry(cid, site["id"], party["id"], body.deal_part_id, kept_part)
+    if part and part["method"] == "fixed":      # Fixed part: haazri and kaam are both a record only; the money comes from the installment bills
+        charge_on, total = "fixed", 0.0
+    else:
+        charge_on = (part["method"] if part else body.charge_on) or ("attendance" if attendance else "work")
+        if charge_on not in ("attendance", "work") or not (attendance if charge_on == "attendance" else work):
+            raise HTTPException(400, f"Hissa '{part['name']}' {'haazri' if charge_on == 'attendance' else 'kaam'} par hai; uski line bhariye" if part
+                                else "Rakam haazri ya kaam, jisme line ho usi par lagegi")
+        total = money(sum(l["amount"] for l in (attendance if charge_on == "attendance" else work)))
     workers = [clean(w, 80, "Mazdoor ka naam") for w in (body.workers or []) if clean(w, 80, "Mazdoor ka naam")][:100]
-    total = money(sum(l["amount"] for l in (attendance if charge_on == "attendance" else work)))
-    return {"entry_date": valid_date(body.entry_date), "site_id": site["id"], "site_name": site["name"], "project_id": site.get("project_id"),
-            "party_id": party["id"], "party_name": party["name"], "party_type": party["party_type"],
-            "attendance": attendance, "work": work, "charge_on": charge_on, "workers": workers,
-            "remarks": clean(body.remarks, 500, "Remarks"), "total_amount": total}
+    fields = {"entry_date": valid_date(body.entry_date), "site_id": site["id"], "site_name": site["name"], "project_id": site.get("project_id"),
+              "party_id": party["id"], "party_name": party["name"], "party_type": party["party_type"],
+              "attendance": attendance, "work": work, "charge_on": charge_on, "workers": workers,
+              "remarks": clean(body.remarks, 500, "Remarks"), "total_amount": total}
+    if part:
+        fields.update(deal_id=deal["id"], deal_part_id=part["id"], deal_part_name=part["name"], deal_method=part["method"], fixed_deal=part["method"] == "fixed")
+    return fields
 
 
 async def create_entry(user, body):
@@ -222,17 +236,18 @@ def editable(doc):
 async def edit_entry(user, entry_id, body):
     before = await load_entry(user, entry_id)
     editable(before)
-    fields = await entry_fields(user, body)
-    keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount")
-    changed = {k: {"from": before.get(k), "to": fields[k]} for k in keys if before.get(k) != fields[k]}
+    fields = await entry_fields(user, body, before.get("deal_part_id"))
+    keys = ("entry_date", "site_id", "party_id", "attendance", "work", "charge_on", "workers", "remarks", "total_amount", "deal_part_id", "deal_part_name")
+    changed = {k: {"from": before.get(k), "to": fields.get(k)} for k in keys if before.get(k) != fields.get(k)}
     if not changed:
         raise HTTPException(409, "Kuch badla nahi hai")
     now = stamp()
     edit = {"at": now, "by": user["id"], "by_name": user.get("name", ""), "reason": clean(body.reason, 300, "Wajah"),
             "changes": sorted(changed), "was_status": before.get("checked_status") or "unchecked"}
+    left_deal = {k: "" for k in DEAL_KEYS if k in before and k not in fields}     # moved to "Bina deal"
     result = await db.labour_register.update_one(
         {"company_id": user["company_id"], "id": entry_id, "status": "active", "bill_id": {"$in": [None, ""]}},
-        {"$set": {**fields, "checked_status": "unchecked", "updated_at": now, "updated_by": user["id"]}, "$unset": UNCHECK, "$push": {"edits": edit}})
+        {"$set": {**fields, "checked_status": "unchecked", "updated_at": now, "updated_by": user["id"]}, "$unset": {**UNCHECK, **left_deal}, "$push": {"edits": edit}})
     if not result.modified_count:
         raise HTTPException(409, "Entry abhi badal nahi sakti (bill ban gaya ya cancel ho gayi)")
     after = await load_entry(user, entry_id)
@@ -271,6 +286,8 @@ def query_of(user, date_from=None, date_to=None, site_ids=None, party_id=None, s
         q["status"] = status
     if billed is not None:
         q["bill_id"] = {"$nin": [None, ""]} if billed else {"$in": [None, ""]}
+        if not billed:
+            q["fixed_deal"] = {"$ne": True}     # a Fixed part's entry is a Rs 0 record: never "Bill baaki", never in a bill made from entries
     if checked_status:
         q["checked_status"] = checked_status
     return q

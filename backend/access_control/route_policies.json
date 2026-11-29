@@ -8180,6 +8180,68 @@
   "action": "create",
   "endpoint": "routers.labour_register.make_bill"
  },
+ "GET /api/labour-register/deals": {
+  "kind": "business",
+  "permission": "operations.labour_register.view",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "view",
+  "endpoint": "routers.labour_register.list_deals",
+  "note": "Owner plan 2026-11-29 (Labour Register deals): parts and methods for whoever sees the register; Fixed amounts only for the Owner / Super Admin / bill makers. No new right."
+ },
+ "POST /api/labour-register/deals": {
+  "kind": "business",
+  "permission": "operations.labour_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "create",
+  "endpoint": "routers.labour_register.create_deal",
+  "note": "Owner plan 2026-11-29 (Labour Register deals): the handler lets only the Owner / Super Admin make or change a deal. No new right."
+ },
+ "POST /api/labour-register/deals/{deal_id}/parts": {
+  "kind": "business",
+  "permission": "operations.labour_register.create",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "create",
+  "endpoint": "routers.labour_register.add_deal_part",
+  "note": "Owner plan 2026-11-29 (Labour Register deals): the handler lets only the Owner / Super Admin make or change a deal. No new right."
+ },
+ "PUT /api/labour-register/deals/{deal_id}/parts/{part_id}": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.labour_register.edit_deal_part",
+  "note": "Owner plan 2026-11-29 (Labour Register deals): the handler lets only the Owner / Super Admin make or change a deal. No new right."
+ },
+ "POST /api/labour-register/deals/{deal_id}/parts/{part_id}/status": {
+  "kind": "business",
+  "permission": "operations.labour_register.edit",
+  "legacy_permissions": [],
+  "module": "operations",
+  "feature": "labour_register",
+  "action": "edit",
+  "endpoint": "routers.labour_register.set_deal_part_status",
+  "note": "Owner plan 2026-11-29 (Labour Register deals): the handler lets only the Owner / Super Admin make or change a deal. No new right."
+ },
+ "POST /api/labour-register/kist-bill": {
+  "kind": "business",
+  "permission": "finance.bill.create",
+  "legacy_permissions": [
+   "bill_create"
+  ],
+  "module": "finance",
+  "feature": "bill",
+  "action": "create",
+  "endpoint": "routers.labour_register.make_kist_bill",
+  "note": "Owner plan 2026-11-29 (Fixed deal ki kist): an installment bill of a Fixed part; same right as a bill made from the register. No new right."
+ },
  "GET /api/labour-register/direct-bill": {
   "kind": "business",
   "permission": "finance.bill.view",
@@ -8436,5 +8498,73 @@
   "action": "edit",
   "endpoint": "routers.salary_v2.correct_slip_options",
   "note": "Owner 2026-11-29: correct the HRA / Salary TDS / Others lines of a slip that is not fully paid. Same right as editing a slip. No new right."
+ },
+ "GET /api/salary-tds/pending": {
+  "kind": "business",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "view",
+  "endpoint": "routers.salary_tds.pending_salary_tds",
+  "note": "Owner plan 2026-11-29 (Salary TDS): the list of Salary TDS still to deposit; same right as seeing Salary. No new right."
+ },
+ "POST /api/salary-tds/deposits": {
+  "kind": "business",
+  "permission": "operations.supplier_settlements.create",
+  "legacy_permissions": [
+   "payment_create"
+  ],
+  "module": "operations",
+  "feature": "supplier_settlements",
+  "action": "create",
+  "endpoint": "routers.salary_tds.deposit_salary_tds",
+  "note": "Owner plan 2026-11-29 (Salary TDS): same right as depositing Individual TDS on a bill; the handler also needs finance.salary.view. No new right."
+ },
+ "POST /api/salary-tds/deposits/{deposit_id}/cancel": {
+  "kind": "business",
+  "permission": "operations.supplier_settlements.create",
+  "legacy_permissions": [
+   "payment_create"
+  ],
+  "module": "operations",
+  "feature": "supplier_settlements",
+  "action": "create",
+  "endpoint": "routers.salary_tds.cancel_salary_tds_deposit",
+  "note": "Owner plan 2026-11-29 (Salary TDS): the handler lets only the Owner / Super Admin cancel a deposit. No new right."
+ },
+ "GET /api/salary-v2/slips/{slip_id}/pdf": {
+  "kind": "business",
+  "permission": "finance.salary.view",
+  "legacy_permissions": [
+   "salary_view"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "view",
+  "endpoint": "routers.salary_v2.slip_pdf",
+  "note": "Owner plan 2026-11-29 (Salary Slip PDF): one slip as a PDF, made fresh, never stored; same right as seeing the slip. No new right."
+ },
+ "GET /api/company/logo": {
+  "kind": "self",
+  "endpoint": "routers.company_logo.logo_info",
+  "note": "Owner 2026-11-29 (Salary Slip PDF with company name and logo): whether the company has a logo; anyone signed in to the company. No new right."
+ },
+ "GET /api/company/logo/image": {
+  "kind": "self",
+  "endpoint": "routers.company_logo.logo_image",
+  "note": "Owner 2026-11-29 (Salary Slip PDF with company name and logo): the company's own logo picture; anyone signed in to the company. No new right."
+ },
+ "PUT /api/company/logo": {
+  "kind": "self",
+  "endpoint": "routers.company_logo.save_logo",
+  "note": "Owner 2026-11-29 (Salary Slip PDF with company name and logo): the handler lets only the Owner / Super Admin set the logo. No new right."
+ },
+ "DELETE /api/company/logo": {
+  "kind": "self",
+  "endpoint": "routers.company_logo.remove_logo",
+  "note": "Owner 2026-11-29 (Salary Slip PDF with company name and logo): the handler lets only the Owner / Super Admin remove the logo. No new right."
  }
 }

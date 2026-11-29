@@ -1,0 +1,5 @@
+[
+  {"match": ["components/salary/CompanyLogoButton.jsx", "onClick={save}"], "decision": {"action": "explicit"}},
+  {"match": ["components/salary/CompanyLogoButton.jsx", "onClick={remove}"], "decision": {"action": "explicit"}},
+  {"match": ["components/salary/CompanyLogoButton.jsx", "setOpen(true)"], "decision": {"action": "explicit"}}
+]

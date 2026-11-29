@@ -116,7 +116,7 @@ const BillFormPage = () => {
       const res = await billAPI.getBill(id || adjustmentOf);
       const b = res.data.bill;
       if (!adjustmentOf) setKeptPartyBank(b.party_bank || null);
-      linkedLines.current = !adjustmentOf && Boolean(b.source_challan_id || b.register_entry_ids?.length);
+      linkedLines.current = !adjustmentOf && Boolean(b.source_challan_id || b.register_entry_ids?.length || b.deal_part_id);
       setFormData({
         bill_date: adjustmentOf ? todayIST() : b.bill_date ?? '',
         adjustment_of_bill_id: adjustmentOf || null,

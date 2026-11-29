@@ -1,0 +1,1 @@
+{"key":"pages/PartiesPage.js:PartiesPage:Input:4bdbbd78afaa","file":"pages/PartiesPage.js","owner":"PartiesPage","tag":"Input","line":454,"code":"onChange={(e) => setFormData({ ...formData, pan: cleanPan(e.target.value) })}"}

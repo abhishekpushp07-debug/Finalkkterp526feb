@@ -18,6 +18,7 @@ TYPES = {
     "p2_receipts": dict(label="P2 collection", date="receipt_date", ref="receipt_no", amount="amount_received", site="site_id", view="finance.p2.view",
                         parent=("p2_deals", "p2_deal_id", "deal_no", "counterparty_name")),
     "salary_payments": dict(label="Salary payment", date="payment_date", ref="pay_no", amount="amount", party="staff_name", view="finance.salary.view"),
+    "salary_tds_deposits": dict(label="Salary TDS deposit", date="deposit_date", ref="deposit_no", amount="amount", party="staff_summary", view="finance.salary.view"),
     "loan_disbursements_v2": dict(label="Loan drawdown", date="date", ref="reference", amount="amount", view="finance.loan.view",
                                   parent=("loans_v2", "loan_id", "loan_no", "lender_name")),
     "loan_payments_v2": dict(label="Loan repayment", date="date", ref=None, amount="amount_total", view="finance.loan.view",
@@ -114,6 +115,8 @@ def label_of(kind, doc):
         return "P2 deal cancel"
     if kind == "p2_receipts" and doc.get("reverses_receipt_id"):
         return "P2 collection cancel"
+    if kind == "salary_tds_deposits" and doc.get("reverses_deposit_id"):
+        return "Salary TDS deposit cancel"
     return TYPES[kind]["label"]
 
 
@@ -209,11 +212,20 @@ def words(key):
 def register_lines(doc):
     """Labour Register: haazri and kaam lines in the checker's columns; the side that makes the amount is marked."""
     def mark(side):
+        if doc.get("fixed_deal"):
+            return " · sirf record (Fixed deal: rakam kist ke bill se)"
         return " · rakam isi par" if doc.get("charge_on") == side else " · sirf record"
     return ([{"item_name": f"Haazri: {li.get('item_name')} ({li.get('day_label')}){mark('attendance')}", "quantity": li.get("count"),
               "unit": "din", "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("attendance") or []]
             + [{"item_name": f"Kaam: {li.get('item_name')}{mark('work')}", "quantity": li.get("quantity"), "unit": li.get("unit"),
                 "rate": li.get("rate"), "amount": li.get("amount")} for li in doc.get("work") or []])
+
+
+def salary_tds_lines(doc):
+    """Salary TDS deposit: one line per staff slip, in the checker's columns."""
+    from salary_tds import month_label
+    return [{"item_name": f"{li.get('staff_name')} · {month_label(li['month'])}", "quantity": 1, "unit": "slip", "rate": li.get("amount"), "amount": li.get("amount")}
+            for li in doc.get("lines") or []]
 
 
 async def detail(user, kind, entry_id):
@@ -225,9 +237,9 @@ async def detail(user, kind, entry_id):
     if TYPES[kind].get("strict"):
         fields = [{"label": label, "value": doc[key]} for key, label in DRIVE_FIELDS if doc.get(key) not in ("", None)]
         doc = slim(kind, doc)
-    lines = doc.get("line_items") or doc.get("items") or register_lines(doc)
+    lines = doc.get("line_items") or doc.get("items") or (salary_tds_lines(doc) if kind == "salary_tds_deposits" else register_lines(doc))
     files = doc.get("attachments") or ([doc["attachment"]] if doc.get("attachment") else [])
-    return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns")}, "fields": fields,
+    return {"entry": {k: v for k, v in doc.items() if k not in ("line_items", "items", "receipts", "returns", "lines")}, "fields": fields,
             "lines": [li for li in lines if isinstance(li, dict)][:200], "attachments": files}
 
 

@@ -5,6 +5,7 @@ import hashlib
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import salary_tds
 from audit_book import BANK, CASH, COLUMNS, KEYS, SECTIONS, WALLET, Book, need
 from deps import db
 from supplier_settlement import external_bill_query, money
@@ -154,6 +155,19 @@ class Desk:
             self.tds_paid.append({"party_id": x["party_id"], "party": party.get("name") or "", "date": x["payment_date"], "ref": x.get("tds_challan_no") or "",
                                   "bill_no": f"{x.get('payment_no') or ''} (payment)", "amount": tds,
                                   "bank": " ".join(t for t in (account.get("bank_name"), (account.get("account_no") or "")[-4:]) if t)})
+        # Salary TDS: the slip's own line, cut on the last day of the salary month; its deposits and cancels (the TDS Register reads the same lines)
+        lines, moves = await salary_tds.positions(self.user, self.end, self.book.sites)
+        staff = await self.load_parties({x["party_id"] for x in lines})
+        self.salary_tds = [{**x, "party": (staff.get(x["party_id"]) or {}).get("name") or x["staff_name"], "pan": (staff.get(x["party_id"]) or {}).get("pan") or "",
+                            "linked": x["party_id"] in staff} for x in lines]
+        self.salary_tds_moves = []
+        for m in moves:
+            account = accounts.get(m.get("bank_account_id")) or {}
+            if m["deposit_date"] >= self.start and m["lines"]:
+                self.salary_tds_moves.append({
+                    "date": m["deposit_date"], "no": m.get("deposit_no") or "", "ref": m.get("reference") or "", "kind": "Cancel" if m["cancel"] else "Deposit",
+                    "party": ", ".join(f"{x.get('staff_name') or ''} ({salary_tds.month_label(x['month'])})" for x in m["lines"]), "amount": m["amount"],
+                    "bank": " ".join(t for t in (account.get("bank_name"), (account.get("account_no") or "")[-4:]) if t), "whole": m["whole"]})
 
     def invoice(self, r):
         doc, party = self.bills.get(r["id"]) or {}, self.parties.get(r["pid"]) or {}
@@ -188,13 +202,44 @@ def to_fix(d):
         no_pan and f"{b.many(len(no_pan), 'subcontractor / labour party', 'subcontractor / labour parties')} have no PAN in Party master: {', '.join(sorted(no_pan)[:8])}{' …' if len(no_pan) > 8 else ''}",
         d.tds_left["bills"] and f"{b.many(d.tds_left['bills'], 'bill')} with Individual TDS {'is' if d.tds_left['bills'] == 1 else 'are'} not In Audit, so the TDS sheet leaves "
                                 f"{'it' if d.tds_left['bills'] == 1 else 'them'} out. Turn the Audit switch ON on the bill.",
+        *salary_tds_to_fix(d),
     ]
+
+
+def salary_tds_to_fix(d):
+    cut = [x for x in d.salary_tds if x["date"] >= d.start]
+    names = lambda rows: (lambda found: f"{', '.join(found[:8])}{' …' if len(found) > 8 else ''}")(sorted({x["party"] for x in rows}))  # noqa: E731
+    no_pan, loose = [x for x in cut if x["linked"] and not x["pan"]], [x for x in cut if not x["linked"]]
+    waiting = [x for x in d.salary_tds if x["due"] > 0 and not x["checked"]]
+    return [
+        no_pan and f"{b.many(len({x['party_id'] for x in no_pan}), 'staff member')} with Salary TDS {'has' if len({x['party_id'] for x in no_pan}) == 1 else 'have'} no PAN: "
+                   f"{names(no_pan)}. It can be typed in the Staff form (optional box).",
+        loose and f"{b.many(len({x['party_id'] for x in loose}), 'staff record')} with Salary TDS {'is' if len({x['party_id'] for x in loose}) == 1 else 'are'} not linked to an "
+                  f"Individual, so no PAN can be shown: {names(loose)}.",
+        waiting and f"{b.many(len(waiting), 'salary slip')} with Salary TDS {b.fmt(money(sum(x['due'] for x in waiting)), 'money', 'exact')} "
+                    f"{'is' if len(waiting) == 1 else 'are'} waiting in Checking; Salary TDS can be deposited only after the slip is checked.",
+    ]
+
+
+def salary_tds_staff(d):
+    """Staff-wise Salary TDS of the period: to deposit before it, cut in it, deposited in it (a cancel is a minus) and still to deposit."""
+    people = {}
+    for x in d.salary_tds:
+        g = people.setdefault(x["party_id"], {"party": x["party"], "pan": x["pan"] or "Not given", "opening": 0.0, "entries": 0, "gross": 0.0, "tds": 0.0, "paid": 0.0})
+        g["paid"] += sum(e["amount"] for e in x["events"] if e["date"] >= d.start)
+        if x["date"] < d.start:
+            g["opening"] += x["tds"] - sum(e["amount"] for e in x["events"] if e["date"] < d.start)
+        else:
+            g["entries"], g["gross"], g["tds"] = g["entries"] + 1, g["gross"] + x["gross"], g["tds"] + x["tds"]
+    rows = [{**g, **{k: money(g[k]) for k in ("opening", "gross", "tds", "paid")}, "due": money(g["opening"] + g["tds"] - g["paid"])} for g in people.values()]
+    return sorted((g for g in rows if g["entries"] or g["opening"] or g["paid"]), key=lambda g: (-g["due"], -g["tds"], g["party"].lower()))
 
 
 def summary(d):
     rows, reg = d.rows, d.register
     govt, paid = rows["govt"], [r for key in PAID for r in rows[key]]
     due = money(sum(x["tds"] for x in d.tds_held) - sum(x["amount"] for x in d.tds_paid))
+    salary_due = money(sum(x["due"] for x in d.salary_tds))
     months = sorted({month(r) for key in USED for r in rows[key]})
     pick = lambda key, m, field="amount": money(sum(r.get(field) or 0 for r in rows[key] if month(r) == m))  # noqa: E731
     table = [{"month": m, "bills": pick("bills", m), "gst": pick("bills", m, "gst"),
@@ -209,7 +254,8 @@ def summary(d):
         b.tiles([b.tile("Bills with GST", total(rows["bills"]), sub=f"{len(reg)} bills"), b.tile("GST input credit", money(total(reg, "gst") + total(rows["bg"], "gst")), sub="bills + BG charges"),
                  b.tile("Money paid (in Audit)", total(paid), sub=f"{len(paid)} entries"), b.tile("Govt receipts, gross", total(govt, "gross"), sub=f"net received {b.fmt(total(govt), 'money', 'exact')}"),
                  b.tile("Govt TDS", total(govt, "tds"), sub="cut from our receipts"), b.tile("GST with Govt", total(govt, "gst"), sub="cut from our receipts"),
-                 b.tile("Retention held by Govt", total(govt, "retention")), b.tile("Individual TDS still to deposit", due, sub="cut on party bills and payments")]),
+                 b.tile("Retention held by Govt", total(govt, "retention")), b.tile("Individual TDS still to deposit", due, sub="cut on party bills and payments"),
+                 *([b.tile("Salary TDS still to deposit", salary_due, sub="cut on staff salary slips")] if d.salary_tds else [])]),
         b.columns("Month by month", [b.fmt(m, "month") for m in months], [("Bills with GST", [x["bills"] for x in table]), ("Party payments", [x["parties"] for x in table]),
                                                                          ("Govt net received", [x["net"] for x in table])]),
         b.table("Month-wise summary", cols, table, total={"month": "", **sums(table, [c["key"] for c in cols[1:]])}),
@@ -309,9 +355,15 @@ def tds_balance(d):
     deposits = [x for x in d.tds_paid if x["date"] >= d.start]
     on_pay = [x for x in d.tds_held if x.get("payment") and x["date"] >= d.start]
     keys = ["opening", "bill", "tds", "paid", "due"]
-    return b.section("tds_balance", "TDS with Govt", "Govt TDS: cut by Govt from our receipts · Individual TDS: we cut on party bills and payments", [
+    staff, moves = salary_tds_staff(d), d.salary_tds_moves
+    staff_keys = ["opening", "gross", "tds", "paid", "due"]
+    split = [m for m in moves if not m["whole"]]
+    return b.section("tds_balance", "TDS with Govt", "Govt TDS: cut by Govt from our receipts · Individual TDS: we cut on party bills and payments"
+                     + (" · Salary TDS: we cut on staff salary slips" if staff else ""), [
         b.tiles([b.tile("Govt TDS cut", total(govt, "tds"), sub="to claim in the return"), b.tile("Individual TDS we cut", total(held, "tds"), sub="bills + payments, in this period"),
-                 b.tile("Individual TDS deposited", total(held, "paid"), sub="in this period"), b.tile("Individual TDS still to deposit", total(held, "due"), sub=f"as on {day_text(d.end)}")]),
+                 b.tile("Individual TDS deposited", total(held, "paid"), sub="in this period"), b.tile("Individual TDS still to deposit", total(held, "due"), sub=f"as on {day_text(d.end)}"),
+                 *([b.tile("Salary TDS we cut", total(staff, "tds"), sub="salary slips, in this period"), b.tile("Salary TDS deposited", total(staff, "paid"), sub="in this period"),
+                    b.tile("Salary TDS still to deposit", total(staff, "due"), sub=f"as on {day_text(d.end)}")] if staff else [])]),
         b.heading("Govt TDS: cut by Govt from our receipts"),
         b.table("Quarter-wise", [b.col("quarter", "Quarter"), b.col("entries", "Receipts", "count"), b.col("gross", "Gross", R), b.col("tds", "Govt TDS cut", R)], quarters,
                 total={"quarter": "Total", **sums(quarters, ["entries", "gross", "tds"])}),
@@ -332,7 +384,17 @@ def tds_balance(d):
             + ". To count a bill here, turn its Audit switch ON."),
         on_pay and b.note(f"Included above: Individual TDS cut on payments (Payment + Individual TDS / Only Individual TDS), {b.many(len(on_pay), 'entry', 'entries')} "
                           f"{b.fmt(money(sum(x['tds'] for x in on_pay)), 'money', 'exact')}. It is cut and deposited the same day, so nothing of it stays to deposit."),
-        not (govt or held) and b.note("No TDS in this period."),
+        staff and b.heading("Salary TDS: we cut on staff salary slips"),
+        staff and b.table("Staff-wise", [b.col("party", "Staff"), b.col("pan", "PAN"), b.col("opening", "To deposit before this period", R), b.col("entries", "Slips", "count"),
+                                         b.col("gross", "Gross salary", R), b.col("tds", "Salary TDS cut", R), b.col("paid", "Salary TDS deposited", R),
+                                         b.col("due", "Still to deposit", R)], staff, total={"party": "Total", **sums(staff, ["entries", *staff_keys])},
+                          note="Cut on the last day of the salary month, whether or not the salary is paid yet. Not counted in the Individual TDS figures above."),
+        moves and b.table("Salary TDS deposited in this period", [b.col("date", "Date", "date"), b.col("no", "Deposit no"), b.col("ref", "Challan reference"), b.col("kind", "Type"),
+                                                                  b.col("party", "Staff (salary month)"), b.col("bank", "Bank"), b.col("amount", "Amount", R)], moves,
+                          total={"party": "Total", "amount": total(moves)}, note="A cancelled deposit stays, with its own minus line. Bank lines are in 'FD placed and Individual TDS deposited'."),
+        split and b.note(f"{b.many(len(split), 'Salary TDS deposit')} above also {'carries' if len(split) == 1 else 'carry'} staff of sites outside this view; "
+                         "only the staff of the chosen sites are counted here, and such a deposit's bank line is not in this site view."),
+        not (govt or held or staff) and b.note("No TDS in this period."),
     ])
 
 

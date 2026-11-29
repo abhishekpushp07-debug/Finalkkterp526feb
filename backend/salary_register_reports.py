@@ -110,6 +110,22 @@ def slip_facts(slip, site_rows, unknown, selected=None):
         "employer_pf": pf, "employer_esi": esi, "ctc": money(gross + pf + esi) if contributions and gross is not None else None}
 
 
+async def with_tds_deposits(user, rows, end):
+    """Each line with Salary TDS says whether it is deposited on the cutoff (challan, date) or still to deposit. A line is deposited whole."""
+    import salary_tds
+    marks = await salary_tds.deposit_marks(user["company_id"], [r["source_id"] for r in rows if r["salary_tds"] > 0], end)
+    for r in rows:
+        mark = marks.get(r["source_id"])
+        r["salary_tds_deposited"] = r["salary_tds"] if mark else 0.0
+        r["salary_tds_to_deposit"] = money(r["salary_tds"] - r["salary_tds_deposited"])
+        r["salary_tds_status"] = salary_tds.mark_text(r["salary_tds"], mark)
+    return rows
+
+
+def tds_totals(rows):
+    return {key: money(sum(r[key] for r in rows)) for key in ("salary_tds", "salary_tds_deposited", "salary_tds_to_deposit")}
+
+
 def totals(rows, keys):
     return {key: None if any(r[key] is None for r in rows) else money(sum(r[key] for r in rows)) for key in keys}
 
@@ -129,11 +145,10 @@ async def register_report(user, month=None, site_id=None, designation=None, paym
     slips = await period_slips(user, site_id, start, earned_to, designation, search, staff_id)
     positions, unknown = await dated_positions(user, end, site_id)
     selected = selected_sites(user, site_id)
-    rows = [slip_facts(s, positions[s["id"]], unknown, selected) for s in slips]
+    rows = await with_tds_deposits(user, [slip_facts(s, positions[s["id"]], unknown, selected) for s in slips], end)
     if payment_status:
         rows = [r for r in rows if r["status"] == payment_status]
-    summary = {"total_slips": len(rows), "staff_count": len({r["staff_id"] for r in rows}), **totals(rows, MONEY),
-        "salary_tds": money(sum(r["salary_tds"] for r in rows)),
+    summary = {"total_slips": len(rows), "staff_count": len({r["staff_id"] for r in rows}), **totals(rows, MONEY), **tds_totals(rows),
         **{f"{k}_count": sum(r["status"] == k for r in rows) for k in ("paid", "partial", "unpaid")}}
     return report("Salary Register", start, end, summary, basis=BASIS + SITE_BASIS,
                   salary_slips=[{k: v for k, v in r.items() if k != "staff_id"} for r in rows])
@@ -188,7 +203,7 @@ async def components_report(user, month=None, site_id=None, designation=None, da
     slips = await period_slips(user, site_id, start, earned_to, designation, staff_id=staff_id)
     positions, unknown = await dated_positions(user, end, site_id)
     selected = selected_sites(user, site_id)
-    facts = [slip_facts(s, positions[s["id"]], unknown, selected) for s in slips]
+    facts = await with_tds_deposits(user, [slip_facts(s, positions[s["id"]], unknown, selected) for s in slips], end)
     earnings, deductions = defaultdict(float), defaultdict(float)
     for fact in facts:
         for name, amount in fact["earnings"].items():
@@ -196,8 +211,7 @@ async def components_report(user, month=None, site_id=None, designation=None, da
         for name, amount in fact["employee_deduction_components"].items():
             deductions[name] = money(deductions[name] + amount)
     summary = {"total_slips": len(slips), "total_earnings": money(sum(earnings.values())), **totals(facts, MONEY[:2]),
-        "employee_deductions_by_component": money(sum(deductions.values())), **totals(facts, MONEY[2:5]),
-        "salary_tds": money(sum(f["salary_tds"] for f in facts)),
+        "employee_deductions_by_component": money(sum(deductions.values())), **totals(facts, MONEY[2:5]), **tds_totals(facts),
         **totals(facts, ("employer_pf", "employer_esi", "ctc"))}
     return report("Salary Components Breakdown", start, end, summary,
         basis="Earning components add up to gross. Gross − employee deductions (PF, ESI, Salary TDS, penalty) = entitlement; entitlement − "

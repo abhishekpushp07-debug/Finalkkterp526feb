@@ -396,6 +396,10 @@ from routers.dues_book import router as dues_book_router
 app.include_router(dues_book_router)
 from routers.tds_register import router as tds_register_router
 app.include_router(tds_register_router)
+from routers.salary_tds import router as salary_tds_router
+app.include_router(salary_tds_router)
+from routers.company_logo import router as company_logo_router
+app.include_router(company_logo_router)
 from routers.home_showcase import router as home_showcase_router
 app.include_router(home_showcase_router)
 
@@ -848,6 +852,8 @@ async def command_and_settlement_indexes():
     await ca_indexes()
     from labour_register import ensure_indexes as lr_indexes
     await lr_indexes()
+    from labour_deals import ensure_indexes as deal_indexes
+    await deal_indexes()
     from bill_switch import ensure_indexes as switch_indexes
     await switch_indexes()
     from haazri_summary import ensure_indexes as haazri_indexes

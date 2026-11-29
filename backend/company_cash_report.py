@@ -19,6 +19,7 @@ ADVANCE = {"staff_advance", "staff_advance_refund", "staff_advance_refund_revers
 FIXED = {"govt_receipts": ("operating", "Government receipts", "in", None), "other_income": ("operating", "Other income", "in", None),
          "p2_receipts": ("operating", "P2 collections", "in", None), "loan_disbursements_v2": ("financing", "Loan drawdowns", "in", None),
          "fd_master": ("investing", "FD funded", "out", None), "bill_withholding_remittances": ("operating", "Individual TDS deposited", "out", "supplier_bills"),
+         "salary_tds_deposits": ("operating", "Salary TDS deposited", "out", "salary"),
          "bg_charges": ("operating", "BG charges", "out", "bg_charges"), "expenses": ("operating", "Expenses (daily kharch)", "out", "daily_kharch"),
          "salary_payments": ("operating", "Salary paid", "out", "salary")}
 

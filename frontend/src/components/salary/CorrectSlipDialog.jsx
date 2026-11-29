@@ -39,6 +39,7 @@ export const CorrectSlipDialog = ({ api, slip, onClose, onDone }) => {
   const cut = num(slip.total_deductions - num(was.salary_tds) + num(form.salary_tds) - sign(was, 'cut') + sign(form, 'cut'));
   const net = num(gross - cut), paid = num(slip.paid_amount), balance = num(net - paid);
   const otherChanged = num(form.other_amount) !== num(was.other_amount) || form.other_name.trim() !== was.other_name || form.other_effect !== was.other_effect;
+  const tdsDeposited = slip.salary_tds_deposit?.status === 'Deposited';   // that line is closed until the deposit is cancelled
   const changed = num(form.hra) !== num(was.hra) || num(form.salary_tds) !== num(was.salary_tds) || otherChanged;
   const problem = !changed ? 'Change at least one line' : net < paid ? `Net cannot go below what is already paid (${formatLedgerMoney(paid)})`
     : num(form.other_amount) > 0 && !form.other_name.trim() ? 'Others: give it a name' : form.reason.trim().length < 3 ? 'Write the reason' : null;
@@ -73,8 +74,10 @@ export const CorrectSlipDialog = ({ api, slip, onClose, onDone }) => {
           <Line label="HRA" note="Added to salary">
             <Input type="number" min="0" step="0.01" className="h-8 w-32 text-xs" placeholder="₹" value={form.hra} onChange={e => set({ hra: e.target.value })} data-testid="correct-slip-hra" />
           </Line>
-          <Line label="Salary TDS" note="Cut from salary">
-            <Input type="number" min="0" step="0.01" className="h-8 w-32 text-xs" placeholder="₹" value={form.salary_tds} onChange={e => set({ salary_tds: e.target.value })} data-testid="correct-slip-tds" />
+          <Line label="Salary TDS" note={tdsDeposited ? 'Deposited with Govt: closed' : 'Cut from salary'}>
+            <Input type="number" min="0" step="0.01" className="h-8 w-32 text-xs" placeholder="₹" value={form.salary_tds} disabled={tdsDeposited}
+              onChange={e => set({ salary_tds: e.target.value })} data-testid="correct-slip-tds" />
+            {tdsDeposited && <p className="w-full text-[11px] font-semibold text-amber-700" data-testid="correct-slip-tds-locked">{slip.salary_tds_deposit.text}. Is line ko badalne ke liye pehle jama cancel hoga.</p>}
           </Line>
           <Line label="Others" note={form.other_effect === 'cut' ? 'Cut from salary' : 'Added to salary'}>
             <Input className="h-8 w-full text-xs sm:w-40" placeholder="Name" maxLength={40} value={form.other_name} onChange={e => set({ other_name: e.target.value })} data-testid="correct-slip-other-name" />

@@ -17437,5 +17437,467 @@
     "owner": "DisabledWalletsSection",
     "line": 68,
     "code": "onClick={() => onEnable(w)}"
+  },
+  "components/loans/NewLenderInline.jsx:NewLenderInline:Input:0479ff563833": {
+    "action": "local",
+    "file": "components/loans/NewLenderInline.jsx",
+    "owner": "NewLenderInline",
+    "line": 40,
+    "code": "onChange={e => setPan(cleanPan(e.target.value))}"
+  },
+  "pages/SalaryModulePage.js:StaffMasterPage:Input:eef1233815c6": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "StaffMasterPage",
+    "line": 240,
+    "code": "onChange={e => setForm(f => ({ ...f, pan: cleanPan(e.target.value) }))}"
+  },
+  "components/masters/QuickAddMaster.jsx:QuickAddPartyDialog:TextField:4e8592e46802": {
+    "action": "local",
+    "file": "components/masters/QuickAddMaster.jsx",
+    "owner": "QuickAddPartyDialog",
+    "line": 149,
+    "code": "onChange={v => set('pan', cleanPan(v))}"
+  },
+  "pages/PartiesPage.js:PartiesPage:Input:4bdbbd78afaa": {
+    "action": "local",
+    "file": "pages/PartiesPage.js",
+    "owner": "PartiesPage",
+    "line": 454,
+    "code": "onChange={(e) => setFormData({ ...formData, pan: cleanPan(e.target.value) })}"
+  },
+  "components/tds/CancelSalaryTdsDialog.jsx:CancelSalaryTdsDialog:Input:00c44421ef89": {
+    "action": "local",
+    "file": "components/tds/CancelSalaryTdsDialog.jsx",
+    "owner": "CancelSalaryTdsDialog",
+    "line": 48,
+    "code": "onChange={e => set({ cancel_date: e.target.value })}"
+  },
+  "components/tds/CancelSalaryTdsDialog.jsx:CancelSalaryTdsDialog:Input:2104c4df0d87": {
+    "action": "local",
+    "file": "components/tds/CancelSalaryTdsDialog.jsx",
+    "owner": "CancelSalaryTdsDialog",
+    "line": 50,
+    "code": "onChange={e => set({ reason: e.target.value })}"
+  },
+  "components/tds/CancelSalaryTdsDialog.jsx:CancelSalaryTdsDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/tds/CancelSalaryTdsDialog.jsx",
+    "owner": "CancelSalaryTdsDialog",
+    "line": 54,
+    "code": "onClick={onClose}"
+  },
+  "components/tds/CancelSalaryTdsDialog.jsx:CancelSalaryTdsDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/tds/CancelSalaryTdsDialog.jsx",
+    "owner": "CancelSalaryTdsDialog",
+    "line": 55,
+    "code": "onClick={save}"
+  },
+  "components/tds/DepositSalaryTdsButton.jsx:DepositSalaryTdsButton:Button:6be369a8b915": {
+    "action": "explicit",
+    "file": "components/tds/DepositSalaryTdsButton.jsx",
+    "owner": "DepositSalaryTdsButton",
+    "line": 18,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:select:effbd68d4fd5": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 74,
+    "code": "onChange={e => setMonth(e.target.value)}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:Input:7fc454098e09": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 83,
+    "code": "onChange={e => set({ deposit_date: e.target.value })}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:select:603e5136e897": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 85,
+    "code": "onChange={e => set({ bank_account_id: e.target.value })}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:Input:dcc082f73622": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 89,
+    "code": "onChange={e => set({ reference: e.target.value })}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:Input:f648d7d8b46c": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 91,
+    "code": "onChange={e => set({ remarks: e.target.value })}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:Button:b0a51c006e6e": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 98,
+    "code": "onClick={() => (confirming ? setConfirming(false) : onClose())}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 100,
+    "code": "onClick={save}"
+  },
+  "components/tds/DepositSalaryTdsDialog.jsx:DepositSalaryTdsDialog:Button:6179400227ec": {
+    "action": "local",
+    "file": "components/tds/DepositSalaryTdsDialog.jsx",
+    "owner": "DepositSalaryTdsDialog",
+    "line": 102,
+    "code": "onClick={() => (problem ? setError(problem) : setConfirming(true))}"
+  },
+  "components/tds/SalaryTdsPanel.jsx:SalaryTdsPanel:button:49ebce62ddfa": {
+    "action": "explicit",
+    "file": "components/tds/SalaryTdsPanel.jsx",
+    "owner": "SalaryTdsPanel",
+    "line": 17,
+    "code": "onClick={() => setCancelling(r)}"
+  },
+  "components/tds/SalaryTdsPendingList.jsx:SalaryTdsPendingList:input:865f5cb6f8e2": {
+    "action": "local",
+    "file": "components/tds/SalaryTdsPendingList.jsx",
+    "owner": "SalaryTdsPendingList",
+    "line": 12,
+    "code": "onChange={() => onAll(!all)}"
+  },
+  "components/tds/SalaryTdsPendingList.jsx:SalaryTdsPendingList:input:434cf12f4b6f": {
+    "action": "local",
+    "file": "components/tds/SalaryTdsPendingList.jsx",
+    "owner": "SalaryTdsPendingList",
+    "line": 19,
+    "code": "onChange={() => onToggle(l.slip_id)}"
+  },
+  "components/salary/CompanyLogoButton.jsx:LogoDialog:input:c22a5b7db6b2": {
+    "action": "local",
+    "file": "components/salary/CompanyLogoButton.jsx",
+    "owner": "LogoDialog",
+    "line": 63,
+    "code": "onChange={choose}"
+  },
+  "components/salary/CompanyLogoButton.jsx:LogoDialog:Button:f1da48a716ae": {
+    "action": "explicit",
+    "file": "components/salary/CompanyLogoButton.jsx",
+    "owner": "LogoDialog",
+    "line": 66,
+    "code": "onClick={remove}"
+  },
+  "components/salary/CompanyLogoButton.jsx:LogoDialog:Button:696b98d2bb24": {
+    "action": "local",
+    "file": "components/salary/CompanyLogoButton.jsx",
+    "owner": "LogoDialog",
+    "line": 67,
+    "code": "onClick={() => picker.current?.click()}"
+  },
+  "components/salary/CompanyLogoButton.jsx:LogoDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/salary/CompanyLogoButton.jsx",
+    "owner": "LogoDialog",
+    "line": 68,
+    "code": "onClick={save}"
+  },
+  "components/salary/CompanyLogoButton.jsx:CompanyLogoButton:Button:6be369a8b915": {
+    "action": "explicit",
+    "file": "components/salary/CompanyLogoButton.jsx",
+    "owner": "CompanyLogoButton",
+    "line": 81,
+    "code": "onClick={() => setOpen(true)}"
+  },
+  "components/labour/DealsTab.jsx:StatusBox:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "StatusBox",
+    "line": 28,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/DealsTab.jsx:StatusBox:Button:362da41b7b9f": {
+    "action": "explicit",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "StatusBox",
+    "line": 29,
+    "code": "onClick={run}"
+  },
+  "components/labour/DealsTab.jsx:StatusBox:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "StatusBox",
+    "line": 30,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/DealsTab.jsx:PartRow:Button:1356bee148f9": {
+    "permission": "finance.bill.create",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "PartRow",
+    "line": 49,
+    "code": "onClick={() => onKist({ site_id: deal.site_id, party_id: deal.party_id, part_id: p.id })}"
+  },
+  "components/labour/DealsTab.jsx:PartRow:Button:671f16c151f0": {
+    "action": "explicit",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "PartRow",
+    "line": 50,
+    "code": "onClick={() => onEdit(p)}"
+  },
+  "components/labour/DealsTab.jsx:PartRow:Button:b09df7c20b99": {
+    "action": "explicit",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "PartRow",
+    "line": 51,
+    "code": "onClick={() => onStatus(p)}"
+  },
+  "components/labour/DealsTab.jsx:DealCard:Button:1f832262f4a1": {
+    "action": "local",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "DealCard",
+    "line": 65,
+    "code": "onClick={() => setHistory(h => !h)}"
+  },
+  "components/labour/DealsTab.jsx:DealCard:Button:f0d3534397ac": {
+    "action": "explicit",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "DealCard",
+    "line": 66,
+    "code": "onClick={() => onAdd(deal)}"
+  },
+  "components/labour/DealsTab.jsx:DealsTab:select:8f9d485e5662": {
+    "action": "local",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "DealsTab",
+    "line": 105,
+    "code": "onChange={e => setF({ ...f, site: e.target.value })}"
+  },
+  "components/labour/DealsTab.jsx:DealsTab:select:7c6a089a6096": {
+    "action": "local",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "DealsTab",
+    "line": 106,
+    "code": "onChange={e => setF({ ...f, party: e.target.value })}"
+  },
+  "components/labour/DealsTab.jsx:DealsTab:Button:6f774e4e8bc8": {
+    "action": "explicit",
+    "file": "components/labour/DealsTab.jsx",
+    "owner": "DealsTab",
+    "line": 107,
+    "code": "onClick={() => setDialog({ mode: 'new' })}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:select:b1790c249f86": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 41,
+    "code": "onChange={e => setHead({ ...head, site_id: e.target.value })}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:select:303457a25dec": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 43,
+    "code": "onChange={e => setHead({ ...head, party_id: e.target.value })}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:PartFields:83b031e7365f": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 49,
+    "code": "onChange={v => setPart(i, v)}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:button:a26cd664f68a": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 50,
+    "code": "onClick={() => setParts(list => list.filter((_, j) => j !== i))}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:Button:3ecd4a2f7c20": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 53,
+    "code": "onClick={() => setParts(list => [...list, blankPart()])}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:input:b825cc38ddbe": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 55,
+    "code": "onChange={e => setReason(e.target.value)}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 59,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/DealDialog.jsx:DealDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/labour/DealDialog.jsx",
+    "owner": "DealDialog",
+    "line": 60,
+    "code": "onClick={save}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 56,
+    "code": "onClick={onClose}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:select:cc9824223239": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 62,
+    "code": "onChange={e => set({ site_id: e.target.value, part_id: '' })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:select:70a92d772e8f": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 63,
+    "code": "onChange={e => set({ party_id: e.target.value, part_id: '' })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:select:8198d85a4efb": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 64,
+    "code": "onChange={e => set({ part_id: e.target.value })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:input:8480afb73a9c": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 77,
+    "code": "onChange={e => set({ amount: e.target.value })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:input:ec4023ab3619": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 78,
+    "code": "onChange={e => set({ bill_date: e.target.value })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:select:ddb9ebfe2935": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 79,
+    "code": "onChange={e => set({ gst_percent: e.target.value })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:input:3dc59b73d59a": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 80,
+    "code": "onChange={e => set({ contractor_bill_no: e.target.value })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:input:f648d7d8b46c": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 81,
+    "code": "onChange={e => set({ remarks: e.target.value })}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:66c8bf31338a": {
+    "permission": "finance.bill.create",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 89,
+    "code": "onClick={save}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:f91656297950": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 90,
+    "code": "onClick={() => setAsking(false)}"
+  },
+  "components/labour/KistBillDialog.jsx:KistBillDialog:Button:1bb39acb2e4e": {
+    "action": "local",
+    "file": "components/labour/KistBillDialog.jsx",
+    "owner": "KistBillDialog",
+    "line": 97,
+    "code": "onClick={() => setAsking(true)}"
+  },
+  "components/labour/PartFields.jsx:PartFields:input:ce9929fafd44": {
+    "action": "local",
+    "file": "components/labour/PartFields.jsx",
+    "owner": "PartFields",
+    "line": 20,
+    "code": "onChange={e => set({ name: e.target.value })}"
+  },
+  "components/labour/PartFields.jsx:PartFields:select:df3055b34cbe": {
+    "action": "local",
+    "file": "components/labour/PartFields.jsx",
+    "owner": "PartFields",
+    "line": 21,
+    "code": "onChange={e => set({ method: e.target.value })}"
+  },
+  "components/labour/PartFields.jsx:PartFields:input:9e3f7f02fb44": {
+    "action": "local",
+    "file": "components/labour/PartFields.jsx",
+    "owner": "PartFields",
+    "line": 23,
+    "code": "onChange={e => set({ fixed_amount: e.target.value })}"
+  },
+  "components/labour/PartFields.jsx:PartFields:input:b31b86079c7c": {
+    "action": "local",
+    "file": "components/labour/PartFields.jsx",
+    "owner": "PartFields",
+    "line": 34,
+    "code": "onChange={e => setRate(s.item_id, { rate: e.target.value })}"
+  },
+  "components/labour/PartFields.jsx:PartFields:select:69aa19bc07f6": {
+    "action": "local",
+    "file": "components/labour/PartFields.jsx",
+    "owner": "PartFields",
+    "line": 37,
+    "code": "onChange={e => setRate(s.item_id, { unit: e.target.value })}"
+  },
+  "components/labour/LabourEntryForm.jsx:Lines:Button:c6c91c85723f": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "Lines",
+    "line": 50,
+    "code": "onClick={() => onChange([...lines, kind === 'attendance'\n        ? { item_id: services[0].item_id, day_type: 'full', count: '', rate: services[0].rate || 0 }\n        : { item_id: services[0].item_id, unit: services[0].unit || services[0].rate_unit || services[0].units?.[0] || '', quantity: '', rate: services[0].rate || 0 }])}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:2803efeda014": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 116,
+    "code": "onChange={e => set({ site_id: e.target.value, deal_part_id: '' })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:3ef238c3a677": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 118,
+    "code": "onChange={e => set({ party_id: e.target.value, attendance: [], work: [], deal_part_id: '' })}"
+  },
+  "components/labour/LabourEntryForm.jsx:LabourEntryForm:select:937b2d026015": {
+    "action": "local",
+    "file": "components/labour/LabourEntryForm.jsx",
+    "owner": "LabourEntryForm",
+    "line": 123,
+    "code": "onChange={e => set({ deal_part_id: e.target.value })}"
+  },
+  "pages/LabourRegisterPage.js:LabourRegisterPage:Button:27e43696d474": {
+    "permission": "finance.bill.create",
+    "file": "pages/LabourRegisterPage.js",
+    "owner": "LabourRegisterPage",
+    "line": 112,
+    "code": "onClick={() => setKist({})}"
   }
 }

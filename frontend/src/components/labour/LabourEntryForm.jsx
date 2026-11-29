@@ -6,22 +6,26 @@ import { DialogHeader, DialogTitle } from '../ui/dialog';
 import { ReportModal } from '../ReportModal.jsx';
 import { PALETTE } from '../Theme.jsx';
 import { formatCurrency } from '../../services/api';
-import { DAY_LABEL, errText, fieldClass, lrApi } from './lrKit';
+import { DAY_LABEL, errText, fieldClass, lrApi, METHOD_LABEL } from './lrKit';
 import { todayIST } from '../../utils/istDate';
 
 const today = todayIST;
 const amountOf = (line, kind) => (kind === 'attendance' ? (+line.count || 0) * (+line.rate || 0) * (line.day_type === 'half' ? 0.5 : 1) : (+line.quantity || 0) * (+line.rate || 0));
 const blank = preset => ({ entry_date: preset?.entry_date || today(), site_id: preset?.site_id || '', party_id: preset?.party_id || '', attendance: [], work: [],
-  charge_on: '', workers: '', remarks: '', reason: '' });
+  charge_on: '', deal_part_id: '', workers: '', remarks: '', reason: '' });
 const fromEntry = e => ({ entry_date: e.entry_date, site_id: e.site_id, party_id: e.party_id, charge_on: e.charge_on, remarks: e.remarks || '', reason: '',
+  deal_part_id: e.deal_part_id || 'none',
   workers: (e.workers || []).join(', '),
   attendance: (e.attendance || []).map(l => ({ item_id: l.item_id, day_type: l.day_type, count: l.count, rate: l.rate })),
   work: (e.work || []).map(l => ({ item_id: l.item_id, unit: l.unit, quantity: l.quantity, rate: l.rate })) });
 
+// The part's own rate for a service when it has one; else the contractor's rate list (as before).
+const priced = (service, part) => ({ ...service, ...(part?.rates?.find(r => r.item_id === service.item_id) || {}) });
+
 const Lines = ({ kind, lines, services, onChange, testId }) => {
   const byId = Object.fromEntries(services.map(s => [s.item_id, s]));
   const set = (i, patch) => onChange(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
-  const pick = (i, itemId) => set(i, { item_id: itemId, rate: byId[itemId]?.rate || 0, ...(kind === 'work' ? { unit: byId[itemId]?.rate_unit || byId[itemId]?.units?.[0] || '' } : {}) });
+  const pick = (i, itemId) => set(i, { item_id: itemId, rate: byId[itemId]?.rate || 0, ...(kind === 'work' ? { unit: byId[itemId]?.unit || byId[itemId]?.rate_unit || byId[itemId]?.units?.[0] || '' } : {}) });
   return (
     <div className="space-y-2" data-testid={testId}>
       {lines.map((line, i) => (
@@ -45,7 +49,7 @@ const Lines = ({ kind, lines, services, onChange, testId }) => {
       ))}
       <Button type="button" variant="outline" size="sm" disabled={!services.length} onClick={() => onChange([...lines, kind === 'attendance'
         ? { item_id: services[0].item_id, day_type: 'full', count: '', rate: services[0].rate || 0 }
-        : { item_id: services[0].item_id, unit: services[0].rate_unit || services[0].units?.[0] || '', quantity: '', rate: services[0].rate || 0 }])} data-testid={`${testId}-add`}>
+        : { item_id: services[0].item_id, unit: services[0].unit || services[0].rate_unit || services[0].units?.[0] || '', quantity: '', rate: services[0].rate || 0 }])} data-testid={`${testId}-add`}>
         <Plus className="mr-1 h-3.5 w-3.5" />{kind === 'attendance' ? 'Haazri line' : 'Kaam line'}
       </Button>
     </div>
@@ -73,16 +77,29 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
   const [form, setForm] = useState(blank(preset));
   const [saving, setSaving] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [deal, setDeal] = useState(null);
   useEffect(() => { setCancelling(false); if (open) setForm(entry ? fromEntry(entry) : blank(preset)); }, [open, entry, preset]);
+  useEffect(() => {
+    if (!open || !form.site_id || !form.party_id) { setDeal(null); return undefined; }
+    let live = true;
+    lrApi.deals({ site_id: form.site_id, party_id: form.party_id }).then(d => live && setDeal(d.deals?.[0] || null)).catch(() => live && setDeal(null));
+    return () => { live = false; };
+  }, [open, form.site_id, form.party_id]);
   const set = patch => setForm(f => ({ ...f, ...patch }));
+  const parts = useMemo(() => (deal?.parts || []).filter(p => p.status === 'open' || p.id === entry?.deal_part_id), [deal, entry]);
+  const part = parts.find(p => p.id === form.deal_part_id);
   const services = useMemo(() => contractors.find(c => c.id === form.party_id)?.services || [], [contractors, form.party_id]);
-  const charge = form.charge_on || (form.attendance.length ? 'attendance' : 'work');
-  const total = (charge === 'attendance' ? form.attendance : form.work).reduce((s, l) => s + amountOf(l, charge), 0);
+  const partServices = useMemo(() => services.map(s => priced(s, part)), [services, part]);
+  const servicesFor = kind => (part?.method === kind ? partServices : services);     // only the side the part charges on takes the part's rates
+  const free = ['attendance', 'work'].includes(form.charge_on) ? form.charge_on : (form.attendance.length ? 'attendance' : 'work');
+  const charge = part ? part.method : free;     // a deal's part decides how the amount is made; "Bina deal" is as before
+  const total = charge === 'fixed' ? 0 : (charge === 'attendance' ? form.attendance : form.work).reduce((s, l) => s + amountOf(l, charge), 0);
   const locked = entry && (entry.status === 'cancelled' || entry.bill_id);
   const save = async () => {
+    if (parts.length && !form.deal_part_id) { toast.error('Hissa chuniye (ya "Bina deal")'); return; }
     setSaving(true);
     try {
-      const body = { ...form, charge_on: charge, workers: form.workers.split(',').map(w => w.trim()).filter(Boolean),
+      const body = { ...form, charge_on: charge === 'fixed' ? null : charge, deal_part_id: part ? part.id : null, workers: form.workers.split(',').map(w => w.trim()).filter(Boolean),
         attendance: form.attendance.map(l => ({ ...l, count: +l.count || 0, rate: +l.rate || 0 })), work: form.work.map(l => ({ ...l, quantity: +l.quantity || 0, rate: +l.rate || 0 })) };
       const res = await lrApi.save(body, entry?.id);
       toast.success(res.message);
@@ -96,17 +113,29 @@ export const LabourEntryForm = ({ open, entry, preset, contractors, sites, right
       <fieldset disabled={Boolean(locked)} className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="text-xs font-bold text-slate-600">Date<input type="date" max={today()} className={fieldClass} value={form.entry_date} onChange={e => set({ entry_date: e.target.value })} data-testid="lr-date" /></label>
-          <label className="text-xs font-bold text-slate-600">Site<select className={fieldClass} value={form.site_id} onChange={e => set({ site_id: e.target.value })} data-testid="lr-site">
+          <label className="text-xs font-bold text-slate-600">Site<select className={fieldClass} value={form.site_id} onChange={e => set({ site_id: e.target.value, deal_part_id: '' })} data-testid="lr-site">
             <option value="">Site chuniye</option>{sites.filter(s => s.status !== 'inactive' || s.id === form.site_id).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-          <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={form.party_id} onChange={e => set({ party_id: e.target.value, attendance: [], work: [] })} data-testid="lr-party">
+          <label className="text-xs font-bold text-slate-600">Contractor<select className={fieldClass} value={form.party_id} onChange={e => set({ party_id: e.target.value, attendance: [], work: [], deal_part_id: '' })} data-testid="lr-party">
             <option value="">Contractor chuniye</option>{contractors.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         </div>
+        {parts.length > 0 && (
+          <label className="block text-xs font-bold text-slate-600" data-testid="lr-part-field">Hissa (is site aur contractor ka deal)
+            <select className={fieldClass} value={form.deal_part_id} onChange={e => set({ deal_part_id: e.target.value })} data-testid="lr-part">
+              <option value="">Hissa chuniye</option>
+              {parts.map(p => <option key={p.id} value={p.id}>{p.name} · {METHOD_LABEL[p.method]}{p.status === 'closed' ? ' (band)' : ''}</option>)}
+              <option value="none">Bina deal</option>
+            </select>
+          </label>
+        )}
         {form.party_id && !services.length && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" data-testid="lr-no-services">Is contractor par koi service category nahi judi. Parties me service category jodiye (Masters → Services).</p>}
         <section className="space-y-2"><p className="text-sm font-bold text-slate-800">Haazri <span className="font-normal text-slate-500">· service × ginti × rate</span></p>
-          <Lines kind="attendance" lines={form.attendance} services={services} onChange={v => set({ attendance: v })} testId="lr-att" /></section>
+          <Lines kind="attendance" lines={form.attendance} services={servicesFor('attendance')} onChange={v => set({ attendance: v })} testId="lr-att" /></section>
         <section className="space-y-2"><p className="text-sm font-bold text-slate-800">Kaam hua <span className="font-normal text-slate-500">· service × matra × unit × rate</span></p>
-          <Lines kind="work" lines={form.work} services={services} onChange={v => set({ work: v })} testId="lr-work" /></section>
-        <div className="flex flex-wrap items-center gap-2" data-testid="lr-charge">
+          <Lines kind="work" lines={form.work} services={servicesFor('work')} onChange={v => set({ work: v })} testId="lr-work" /></section>
+        {part && <p className={`rounded-lg px-3 py-2 text-sm ${part.method === 'fixed' ? 'bg-indigo-50 text-indigo-900' : 'bg-amber-50 text-amber-900'}`} data-testid="lr-part-note">
+          {part.method === 'fixed' ? `Fixed deal: hissa "${part.name}" ki entry ki rakam ₹0 hai. Haazri aur kaam dono sirf record; bill "Fixed deal ki kist" se banta hai.`
+            : `Hissa "${part.name}": rakam ${part.method === 'attendance' ? 'haazri par' : 'kaam par'} lagegi (deal ka tareeka; yahan badla nahi ja sakta).`}</p>}
+        <div className={`flex flex-wrap items-center gap-2 ${part ? 'hidden' : ''}`} data-testid="lr-charge">
           <span className="text-xs font-bold text-slate-600">Rakam kis par:</span>
           {[['attendance', 'Haazri par'], ['work', 'Kaam par']].map(([k, label]) => (
             <button type="button" key={k} aria-pressed={charge === k} onClick={() => set({ charge_on: k })} data-testid={`lr-charge-${k}`}

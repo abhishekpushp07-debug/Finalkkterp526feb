@@ -1,0 +1,3 @@
+{"key":"components/loans/NewLenderInline.jsx:NewLenderInline:Input:0479ff563833","file":"components/loans/NewLenderInline.jsx","owner":"NewLenderInline","tag":"Input","line":40,"code":"onChange={e => setPan(cleanPan(e.target.value))}"}
+{"key":"pages/SalaryModulePage.js:StaffMasterPage:Input:eef1233815c6","file":"pages/SalaryModulePage.js","owner":"StaffMasterPage","tag":"Input","line":240,"code":"onChange={e => setForm(f => ({ ...f, pan: cleanPan(e.target.value) }))}"}
+{"key":"components/masters/QuickAddMaster.jsx:QuickAddPartyDialog:TextField:4e8592e46802","file":"components/masters/QuickAddMaster.jsx","owner":"QuickAddPartyDialog","tag":"TextField","line":149,"code":"onChange={v => set('pan', cleanPan(v))}"}

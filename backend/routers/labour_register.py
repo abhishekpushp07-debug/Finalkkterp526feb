@@ -31,9 +31,46 @@ class EntryBody(BaseModel):
     attendance: List[AttendanceLine] = Field(default=[], max_length=50)
     work: List[WorkLine] = Field(default=[], max_length=50)
     charge_on: Optional[str] = None
+    deal_part_id: Optional[str] = None
     workers: List[str] = Field(default=[], max_length=100)
     remarks: Optional[str] = ""
     reason: Optional[str] = ""
+
+
+class PartRate(BaseModel):
+    item_id: str
+    rate: float = Field(ge=0, allow_inf_nan=False)
+    unit: Optional[str] = ""
+
+
+class PartBody(BaseModel):
+    name: str
+    method: str
+    fixed_amount: float = Field(default=0, ge=0, allow_inf_nan=False)
+    rates: List[PartRate] = Field(default=[], max_length=200)
+    reason: Optional[str] = ""
+
+
+class DealBody(BaseModel):
+    site_id: str
+    party_id: str
+    parts: List[PartBody] = Field(min_length=1, max_length=40)
+
+
+class PartStatusBody(BaseModel):
+    status: str
+    reason: str
+
+
+class KistBody(BaseModel):
+    deal_id: str
+    part_id: str
+    amount: float = Field(gt=0, allow_inf_nan=False)
+    bill_date: str
+    due_date: Optional[str] = None
+    gst_percent: float = Field(default=0, ge=0, le=28, allow_inf_nan=False)
+    contractor_bill_no: Optional[str] = ""
+    remarks: Optional[str] = ""
 
 
 class CancelBody(BaseModel):
@@ -113,6 +150,44 @@ async def make_bill(body: BillBody, user: dict = Depends(get_current_user)):
     from register_billing import make_bill as build
     bill = await build(user, body)
     return {"message": f"{bill['bill_no']} ban gaya ({len(bill['register_entry_ids'])} entries)", "bill": bill}
+
+
+@router.get("/deals")
+async def list_deals(site_id: Optional[str] = None, party_id: Optional[str] = None, user: dict = Depends(get_current_user)):
+    import labour_deals
+    return await labour_deals.list_deals(user, site_id, party_id)
+
+
+@router.post("/deals")
+async def create_deal(body: DealBody, user: dict = Depends(get_current_user)):
+    import labour_deals
+    return {"message": "Deal ban gaya", "deal": await labour_deals.create_deal(user, body)}
+
+
+@router.post("/deals/{deal_id}/parts")
+async def add_deal_part(deal_id: str, body: PartBody, user: dict = Depends(get_current_user)):
+    import labour_deals
+    return {"message": "Hissa jud gaya", "deal": await labour_deals.add_part(user, deal_id, body)}
+
+
+@router.put("/deals/{deal_id}/parts/{part_id}")
+async def edit_deal_part(deal_id: str, part_id: str, body: PartBody, user: dict = Depends(get_current_user)):
+    import labour_deals
+    return {"message": "Hissa badal gaya; history me likha hai", "deal": await labour_deals.edit_part(user, deal_id, part_id, body)}
+
+
+@router.post("/deals/{deal_id}/parts/{part_id}/status")
+async def set_deal_part_status(deal_id: str, part_id: str, body: PartStatusBody, user: dict = Depends(get_current_user)):
+    import labour_deals
+    deal = await labour_deals.set_status(user, deal_id, part_id, body.status, body.reason)
+    return {"message": "Hissa chalu ho gaya" if body.status == "open" else "Hissa band ho gaya", "deal": deal}
+
+
+@router.post("/kist-bill")
+async def make_kist_bill(body: KistBody, user: dict = Depends(get_current_user)):
+    from labour_kist import make_kist_bill as build
+    bill = await build(user, body)
+    return {"message": f"{bill['bill_no']} ban gaya (Fixed deal ki kist); Checking me hai", "bill": bill}
 
 
 @router.get("/direct-bill")

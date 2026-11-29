@@ -19,7 +19,7 @@ NOISE_FIELDS = ["revision", "pending", "updated_at", "updated_by", "updated_by_n
                 "current_balance", "avg_rate", "status_change_at"]
 # When one save touched several records, the first of these is the entry shown.
 PRIMARY = ("bills", "challans", "payments", "expenses", "other_expenses", "roznamcha_expenses", "pc_entries", "govt_receipts", "p2_deals", "p2_receipts",
-           "salary_payments", "salary_slips", "staff_advances", "loan_payments_v2", "loan_disbursements_v2", "loans_v2", "fd_cash_movements",
+           "salary_payments", "salary_tds_deposits", "salary_slips", "staff_advances", "loan_payments_v2", "loan_disbursements_v2", "loans_v2", "fd_cash_movements",
            "fd_master", "bg_charges", "bg_master", "other_income", "site_transfers_v2", "stock_counts", "opening_balances", "special_expenses",
            "monthly_budgets", "roznamcha_entries", "parties", "items", "item_categories", "units", "sites", "projects", "bank_accounts",
            "users", "roles", "designations", "roznamcha_wallets", "stock_transactions")
@@ -88,7 +88,7 @@ def _rank(module):
 # Business entries (a save on anything else is a master / setting change). The label is all the daily report shows: counts, never details.
 ENTRY_LABELS = {"bills": "Bill", "challans": "Challan", "payments": "Payment", "expenses": "Daily Kharch", "other_expenses": "Other expense",
                 "roznamcha_expenses": "Wallet kharch", "pc_entries": "PC", "govt_receipts": "Govt receipt", "p2_deals": "P2 deal", "p2_receipts": "P2 collection",
-                "salary_payments": "Salary payment", "salary_slips": "Salary slip", "staff_advances": "Staff advance", "loan_payments_v2": "Loan repayment",
+                "salary_payments": "Salary payment", "salary_tds_deposits": "Salary TDS deposit", "salary_slips": "Salary slip", "staff_advances": "Staff advance", "loan_payments_v2": "Loan repayment",
                 "loan_disbursements_v2": "Loan drawdown", "loans_v2": "Loan", "fd_cash_movements": "FD movement", "fd_master": "FD", "bg_charges": "BG charge",
                 "bg_master": "BG", "other_income": "Other income", "site_transfers_v2": "Site transfer", "stock_counts": "Stock count",
                 "opening_balances": "Opening balance", "special_expenses": "Special expense", "monthly_budgets": "Budget",

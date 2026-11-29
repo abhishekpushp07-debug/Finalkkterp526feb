@@ -119,6 +119,9 @@ class ReportCollection:
             return [{"$match": {**tenant, **salary_scope(user, self.reader.requested, "site_allocations")}}]
         if self.name == "salary_payments":
             return salary_payment_pipeline(user, tenant, self.reader.requested)
+        if self.name == "salary_tds_deposits":
+            # One deposit may carry staff of several sites: it shows only when every one of its lines is inside the selected sites.
+            return [{"$match": {**tenant, "site_ids.0": {"$exists": True}, "site_ids": {"$not": {"$elemMatch": {"$nin": ids}}}}}]
         if self.name in LOOKUPS:
             parent, link = LOOKUPS[self.name]
             parent_scope = {"$expr": {"$and": [{"$eq": ["$id", "$$parent"]},

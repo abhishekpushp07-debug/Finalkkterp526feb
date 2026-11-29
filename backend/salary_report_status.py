@@ -26,7 +26,7 @@ async def salary_status_report(user, month=None, site_id=None, payment_status=No
         return {"source_id": source_id, "source_type": source_type, "month": salary_month, "staff_name": name,
             "net_salary": entitlement, "paid": paid, "balance": balance, "status": status}
 
-    data = [item(s["id"], grouped[s["id"]], s.get("staff_name", ""), s["month"], "salary_slip") for s in slips]
+    data = [item(s["id"], grouped.get(s["id"], []), s.get("staff_name", ""), s["month"], "salary_slip") for s in slips]
     arrears = [item(key, values, values[0]["staff"], values[0]["date"][:7], "opening")
                for key, values in grouped.items() if values[0]["source_type"] == "opening"
                and (not staff_id or values[0]["staff_id"] in staff_id.split(","))]
