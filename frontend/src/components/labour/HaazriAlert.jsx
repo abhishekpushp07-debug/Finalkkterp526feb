@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ClipboardList, X } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { useAuth } from '../../context/AuthContext';
+import { useAlertAnswered } from '../alerts/AlertSlot';
 
 const qty = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const names = list => list.slice(0, 3).map(m => m.party_name).join(', ') + (list.length > 3 ? ` aur ${list.length - 3}` : '');
@@ -15,12 +16,14 @@ export const HaazriAlert = () => {
   const [alert, setAlert] = useState(null);
   const key = alert ? `sitepe.haazri-alert.${user?.id}.${alert.day}` : '';
   const [hiddenKey, setHiddenKey] = useState('');
+  const [asked, setAsked] = useState(false);
+  useAlertAnswered('haazri', asked || !allowed);
 
   useEffect(() => {
     if (!allowed) return undefined;
     let live = true;
     const load = () => axios.get('/api/labour-register/haazri-alert', { _cancelGroup: 'haazri-alert' })
-      .then(res => { if (live) setAlert(res.data.alert || null); }).catch(() => {});
+      .then(res => { if (live) { setAlert(res.data.alert || null); setAsked(true); } }).catch(() => { if (live) setAsked(true); });
     load();
     window.addEventListener('focus', load);
     window.addEventListener('sitepe:haazri-alert-refresh', load);

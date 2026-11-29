@@ -11,6 +11,7 @@ import { useActivityTracker } from '../hooks/useActivityTracker';
 import { TrackingAlert } from './tracking/TrackingAlert';
 import { HaazriAlert } from './labour/HaazriAlert';
 import { OwnerAlertBanner } from './alerts/OwnerAlertBanner';
+import { AlertSlot } from './alerts/AlertSlot';
 import { NavSearch } from './nav/NavSearch';
 import {
   LayoutDashboard, FileText, Receipt, CreditCard, Wallet, 
@@ -673,9 +674,11 @@ const Layout = () => {
         data-testid="app-main-content" data-scroll-owner="true">
         <div className="p-4 lg:p-6 min-w-0 max-w-full">
           <CommandStatusBanner />
-          <TrackingAlert />
-          <HaazriAlert />
-          <OwnerAlertBanner />
+          <AlertSlot names={['tracking', 'haazri', 'owner']} userId={user?.id}>
+            <TrackingAlert />
+            <HaazriAlert />
+            <OwnerAlertBanner />
+          </AlertSlot>
           <AccessBoundary><Outlet /></AccessBoundary>
         </div>
       </main>

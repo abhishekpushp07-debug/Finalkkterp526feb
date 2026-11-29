@@ -4,6 +4,7 @@ import { AlertTriangle, X } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { useAuth } from '../../context/AuthContext';
 import { dayLabel, duration, lastWorkingDay } from './trackingFormat';
+import { useAlertAnswered } from '../alerts/AlertSlot';
 
 // Red alert at the top of every screen: the last working day (never a Sunday) was under 7 hours.
 export const TrackingAlert = () => {
@@ -15,6 +16,8 @@ export const TrackingAlert = () => {
   const key = `sitepe.tracking-alert.${user?.id}.${day}`;
   const [hidden, setHidden] = useState(() => sessionStorage.getItem(key) === '1');
   const [alert, setAlert] = useState(null);
+  const [asked, setAsked] = useState(false);
+  useAlertAnswered('tracking', asked || !user || hidden || (!canTeam && !tracked));
 
   useEffect(() => {
     if (!user || hidden || (!canTeam && !tracked)) return undefined;
@@ -22,6 +25,7 @@ export const TrackingAlert = () => {
     const url = canTeam ? '/api/employee-tracking/summary' : '/api/employee-tracking/me';
     axios.get(url, { params: { date_from: day, date_to: day }, _cancelGroup: 'tracking-alert' }).then(res => {
       if (!live) return;
+      setAsked(true);
       if (canTeam) {
         // Who worked but stayed short comes first, then who did not work at all.
         const secondsOn = e => e.days.find(d => d.date === day)?.seconds || 0;
@@ -32,7 +36,7 @@ export const TrackingAlert = () => {
         const mine = res.data.employee?.days?.find(d => d.date === day);
         setAlert(mine?.alert ? { me: mine } : null);
       }
-    }).catch(() => {});
+    }).catch(() => { if (live) setAsked(true); });
     return () => { live = false; };
   }, [user?.id, canTeam, tracked, day, hidden]); // eslint-disable-line react-hooks/exhaustive-deps
 

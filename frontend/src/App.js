@@ -5,7 +5,9 @@ import { SiteProvider } from './context/SiteContext';
 import { Toaster } from './components/ui/sonner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SessionRecovery } from './components/SessionRecovery';
-import ScrollDebugBanner from './components/ScrollDebugBanner';
+// Scroll debugging is fetched only when the address asks for it (?debugScroll); everyone else never downloads it.
+const DEBUG_SCROLL = new URLSearchParams(window.location.search).has('debugScroll');
+const ScrollDebugBanner = React.lazy(() => import('./components/ScrollDebugBanner'));
 
 // A screen's code that fails to arrive (busy gateway, flaky phone network) is fetched again before giving up.
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -524,7 +526,7 @@ function App() {
             },
           }}
         />
-        <ScrollDebugBanner />
+        {DEBUG_SCROLL && <Suspense fallback={null}><ScrollDebugBanner /></Suspense>}
       </AuthProvider>
     </BrowserRouter>
     </ErrorBoundary>

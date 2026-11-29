@@ -60,6 +60,78 @@ async def staff_sources(user, pid, end, site_ids):
     return slips, arrears, payments, payouts, advances, settlements, sites
 
 
+def _owners(value, wanted):
+    return [v for v in value if v in wanted] if isinstance(value, list) else [value] if value in wanted else []
+
+
+def _by(rows, field, wanted, limit, failed):
+    """rows of one batch read, per party, in read order; a party over the per-party limit gets the same refusal as its own read."""
+    out = {pid: [] for pid in wanted}
+    for row in rows:
+        for pid in _owners(row.get(field), wanted):
+            out[pid].append(row)
+    for pid, mine in out.items():
+        if len(mine) > limit:
+            failed.setdefault(pid, HTTPException(409, "Source report exceeds the complete review batch; narrow the site/date filters. No partial total returned."))
+    return out
+
+
+async def staff_sources_many(user, pids, end, site_ids):
+    """staff_sources for many staff parties: one read per source instead of one per party. Each party gets exactly the rows its
+    own staff_sources read would give (same filters, same per-party limits); a party whose own read would be refused gets that refusal."""
+    cid, wanted, failed = user["company_id"], set(pids), {}
+    staff_rows = await db.salary_staff.find({"company_id": cid, "masters_party_id": {"$in": list(wanted)}}, {"_id": 0, "id": 1, "masters_party_id": 1}).to_list(None)
+    staff = _by(staff_rows, "masters_party_id", wanted, 50, failed)
+    owner_of = {}
+    for pid, rows in staff.items():
+        for row in rows:
+            owner_of.setdefault(row["id"], []).append(pid)
+    slip_rows_all = await db.salary_slips.find({"company_id": cid, "staff_id": {"$in": list(owner_of)}, **salary_scope(user, site_ids)}, {"_id": 0}).to_list(None)
+    slips = {pid: [] for pid in wanted}
+    for slip in slip_rows_all:
+        mine = slip.get("staff_id") if isinstance(slip.get("staff_id"), list) else [slip.get("staff_id")]
+        for pid in dict.fromkeys(pid for staff_id in mine for pid in owner_of.get(staff_id, [])):
+            slips[pid].append(slip)
+    for pid, mine in slips.items():
+        if len(mine) > 10000:
+            failed.setdefault(pid, HTTPException(409, "Source report exceeds the complete review batch; narrow the site/date filters. No partial total returned."))
+    arrears = _by(await db.opening_balances.find({"company_id": cid, "kind": "salary_arrears", "status": "posted", "staff_party_id": {"$in": list(wanted)},
+                                                  "effective_date": {"$lte": end}, **site_scope(user, site_ids)}, {"_id": 0}).to_list(None),
+                  "staff_party_id", wanted, 10000, failed)
+    payments = _by(await db.payments.find({"company_id": cid, "party_id": {"$in": list(wanted)}, "payment_date": {"$lte": end}}, {"_id": 0}).to_list(None),
+                   "party_id", wanted, 10000, failed)
+    salary_ids = {pid: [p["source_salary_payment_id"] for p in rows if p.get("source_salary_payment_id")] for pid, rows in payments.items()}
+    every_id = list({i for ids in salary_ids.values() for i in ids})
+    payout_rows = await db.salary_payments.find({"company_id": cid, "id": {"$in": every_id}}, {"_id": 0}).to_list(None) if every_id else []
+    advances = _by(await db.staff_advances.find({"company_id": cid, "staff_party_id": {"$in": list(wanted)}}, {"_id": 0}).to_list(None),
+                   "staff_party_id", wanted, 10000, failed)
+    settlements = _by(await db.staff_advance_settlements.find({"company_id": cid, "staff_party_id": {"$in": list(wanted)}, "settlement_type": {"$in": list(RECOVERY)},
+                                                               "settlement_date": {"$lte": end}}, {"_id": 0}).to_list(None),
+                      "staff_party_id", wanted, 10000, failed)
+    sites = {s["id"]: s["name"] for s in await complete("sites", {"company_id": cid}, 10000, {"_id": 0, "id": 1, "name": 1})}
+    payout_by_id = {}
+    for row in payout_rows:
+        payout_by_id.setdefault(row.get("id"), []).append(row)
+    out = {}
+    for pid in pids:
+        own = [row for i in dict.fromkeys(salary_ids[pid]) for row in payout_by_id.get(i, [])]
+        if len(own) > 10000:
+            failed.setdefault(pid, HTTPException(409, "Source report exceeds the complete review batch; narrow the site/date filters. No partial total returned."))
+        if pid in failed:
+            out[pid] = failed[pid]
+            continue
+        out[pid] = (slips[pid], [{**salary_document(e), "reference": e.get("reference"), "created_at": e.get("created_at")} for e in arrears[pid]],
+                    payments[pid], {r["id"]: r for r in own}, {a["id"]: a for a in advances[pid]}, settlements[pid], sites)
+    return out
+
+
+def sources_until(sources, day):
+    """The same party's sources as read for an earlier end day (the dated reads are cut to that day)."""
+    slips, arrears, payments, payouts, advances, settlements, sites = sources
+    return (slips, [a for a in arrears if a["salary_date"] <= day], [p for p in payments if p["payment_date"] <= day], payouts, advances,
+            [s for s in settlements if s["settlement_date"] <= day], sites)
+
+
 def slip_rows(slips, selected, end, warnings):
     rows = []
     for slip in slips:
@@ -184,10 +256,17 @@ def advance_rows(advances, settlements, visible, selected, end, warnings):
 
 async def staff_ledger(user, party, date_from=None, date_to=None, site_ids=None, *, limit=500, page=1):
     validate_period(date_from, date_to)
+    sources = await staff_sources(user, party["id"], date_to or "9999-12-31", site_ids)
+    return staff_statement(user, party, date_from, date_to, site_ids, sources, limit=limit, page=page)
+
+
+def staff_statement(user, party, date_from, date_to, site_ids, sources, *, limit=500, page=1):
+    """The staff statement from already read sources (staff_sources / staff_sources_many for the same end day)."""
+    validate_period(date_from, date_to)
     end = date_to or "9999-12-31"
     scope = site_scope(user, site_ids)
     selected = scope.get("site_id", {}).get("$in", [])
-    slips, arrears, payments, payouts, advances, settlements, sites = await staff_sources(user, party["id"], end, site_ids)
+    slips, arrears, payments, payouts, advances, settlements, sites = sources
     rows, carry, warnings = master_opening_rows(party, selected)
     for row in rows:
         row["position"] = "other"

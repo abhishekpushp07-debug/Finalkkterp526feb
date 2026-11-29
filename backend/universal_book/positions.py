@@ -78,16 +78,38 @@ async def collect(user, start, end, site_ids=None, party_types=None, party_ids=N
 
     gate, previous = asyncio.Semaphore(8), (date.fromisoformat(start) - timedelta(days=1)).isoformat()
 
-    async def fetch(party, first, last):
-        ledger = await get_party_ledger(party["id"], first, last, requested, False, user, 1, 10000)
+    def whole(party, ledger):
         if not ledger.get("entries_complete", True):
             raise HTTPException(409, f"{party['name']} has more than 10000 ledger rows; narrow the site filter")
         return ledger
 
+    async def fetch(party, first, last):
+        return whole(party, await get_party_ledger(party["id"], first, last, requested, False, user, 1, 10000))
+
+    # Staff: every staff party's sources in one read per source; each statement is the Ledgers screen's own (staff_statement).
+    staff = [p for p in parties if p.get("party_type") == "staff"]
+    staff_src = {}
+    if staff:
+        from staff_ledger import sources_until, staff_sources_many, staff_statement
+        try:
+            staff_src = await staff_sources_many(user, [p["id"] for p in staff], end, requested)
+        except HTTPException as error:
+            if error.status_code == 403:
+                raise
+            staff_src = {p["id"]: error for p in staff}
+
+    async def staff_pair(party):
+        src = staff_src[party["id"]]
+        if isinstance(src, HTTPException):
+            raise src
+        return (whole(party, staff_statement(user, party, start, end, requested, src, limit=10000)),
+                whole(party, staff_statement(user, party, None, previous, requested, sources_until(src, previous), limit=10000)))
+
     async def one(party):
         async with gate:
             try:
-                period, prior = await asyncio.gather(fetch(party, start, end), fetch(party, None, previous))
+                period, prior = (await staff_pair(party) if party.get("party_type") == "staff"
+                                 else await asyncio.gather(fetch(party, start, end), fetch(party, None, previous)))
             except HTTPException as error:
                 if error.status_code == 403:
                     raise

@@ -23,9 +23,16 @@ async def stock_movement(query=Depends(filters), user=Depends(get_current_user))
     return await inventory_view("movement", user, query)
 
 
+CARD_FIELDS = ("item", "item_id", "site", "site_id", "unit", "quantity", "deficit")
+
+
 @router.get("/low-stock")
-async def low_stock_alert(query=Depends(filters), user=Depends(get_current_user)):
-    return await inventory_view("low-stock", user, query)
+async def low_stock_alert(query=Depends(filters), card: bool = False, user=Depends(get_current_user)):
+    """card=true: the Home line's own copy of the same rows, cut to what the line shows (no sources / proofs)."""
+    result = await inventory_view("low-stock", user, query)
+    if card:
+        return {"sections": {"breakdown": [{k: r.get(k) for k in CARD_FIELDS} for r in result["sections"]["breakdown"]]}}
+    return result
 
 
 @router.get("/by-item")

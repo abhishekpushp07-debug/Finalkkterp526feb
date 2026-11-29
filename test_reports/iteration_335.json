@@ -1,0 +1,30 @@
+{
+  "summary": "Phase 2 (Checking screen tez) tested end to end on the preview build. Backend: test_checking_light_iter335.py 7/7 pass (light list = same ids/order/total/types/legacy_total/capped/cap as full list, each light entry = the full entry cut to PENDING_LIGHT_KEYS, Drive files whole, 403 for ST7301 site supervisor both ways). Live payload: 720,493 B light vs 1,879,310 B full. UI (Step Checker 9111107303 + Step1 Owner 9111107301): 50 cards first, 'Showing 50 of 1,332' = All Pending badge 1332; Show 50 more -> 100 -> 150, first 50 unchanged; oldest-first order matches API sorted by created_at asc (CH00003, CH00004, BILL00001..., card 51 = OI00024 as predicted); 'Show 2 more' when 52 match, bar disappears once all drawn. Search: every letter shows at once (key->paint 37-55 ms at 4x CPU), filters the whole list (BILL00221 = last waiting entry found; LR00149 found), clear brings back 50, More->Clear empties the box. Deep search: note appears, PAY00600 (beyond the oldest 500 payments) found. Tabs: 2nd Opinion = 8 flagged only, no Show-more bar; empty-state text right per tab ('No Flagged Entries' vs 'All Caught Up!'). Module Payment: '676 Unchecked · 500 on screen', 'Showing 50 of 500', only payments, TDS chips ('Payment + Individual TDS' + 'Individual TDS ₹1,000', 'Only Individual TDS'). Site filter (Owner, Lock Test Site) -> 'Showing 50 of 184', all cards that site. Date From/To filter works (917 / 622). Verify popup opened+closed only (never verified/rejected/tagged) for: card #51 after Show more (Other income), Payment with TDS parts, Bill items, Labour Register lines, Drive file peek (File kholiye/Download); 30 s timer counts down (28s -> 26s). Maker-checker: Owner sees 42 maker notes in first 50 + no Verify on own cards; Checker sees the note on Drive file TEST_p3_renamed_after_check.png (By: Step Checker). Phone 390 px: scrollWidth 390, no overflow, card text readable, Show more bar fits, popup fits. One spec deviation found: drawn count is not always reset to 50 (see frontend issue).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CheckingPage drawn count (moreKey)", "issue": "Drawn count is remembered per filter combination instead of reset. Repro: All Pending -> Show 50 more (100) -> 2nd Opinion tab -> back to All Pending => still 100 cards, 'Showing 100 of 1,332' (spec: switching tabs resets to 50). Same after Module Payment -> back to All Modules (100), and after date From/To -> Clear (100). Cause: shownCount = more.key === moreKey ? more.count : 50, and `more` is never cleared, so returning to the identical key string restores the old count. Fix: reset `more` when moreKey changes (e.g. useEffect(() => setMore({key: moreKey, count: PAGE_SIZE}), [moreKey]) or setMore on tab/filter change).", "selector": "[data-testid=checking-showing-count]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Checking (pre-existing, not changed by this pocket)", "issues": ["More -> From/To use the browser's native date input (mm/dd/yyyy) instead of the shadcn calendar", "Step Checker's 'All Sites' dropdown lists no sites ('Kuch nahi mila') although his cards span several sites, so he cannot use the site filter (useSite sites list is empty for him; Owner sees 7 sites). Code for this was not changed in Phase 2."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_checking_light_iter335.py", "/app/backend/tests/tools/iter335_probe.py"],
+  "action_items": [
+    "LOW: reset the drawn count to 50 whenever tab/module/site/search/date changes, also when the user returns to an earlier combination (clear `more` on moreKey change).",
+    "Optional/pre-existing: Step Checker site filter dropdown is empty; date filters use native date input."
+  ],
+  "critical_code_review_comments": [
+    "CheckingPage.js is 798 lines (>700) - consider splitting VerifyPopup / EntryCardView into components/checking/.",
+    "Light keys cover every field the card, search, filters, maker-checker (created_by/updated_by), TDS chip (payment_kind/tds_amount) and popup header read; popup body comes from /detail, Drive peek gets the whole row - verified no missing field in UI.",
+    "Deep search (search=...) only narrows the 7 older modules on the server; Step-4 types come back unfiltered and are narrowed by the client filter - correct result, just extra payload (unchanged behaviour)."
+  ],
+  "updated_files": ["/app/backend/tests/tools/iter335_probe.py (new read-only probe script)"],
+  "success_rate": {"backend": "100% (7/7)", "frontend": "~95% (all listed flows pass; 1 low-priority reset deviation)"},
+  "seed_data_creation": "None. No entry was verified, rejected, tagged or deleted; popups only opened and closed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "ST7301 checker view today: total 1516, 1340 on screen, 1332 unchecked + 8 flagged, payments capped 676/500; Owner: 1525/1349, All Pending 1341. Oldest card CH00003/2026-27, card #51 OI00024/2026-27. Login via fetch /api/auth/login then localStorage token, open BASE/checking (absolute URL). Site options testid filter-site-option-<id>; the More toggle button has an auto testid, select it with button:has-text('More'):not([data-testid=checking-show-more]).",
+  "rca of the issue": "moreKey design keeps one {key,count} pair; when the key changes the count falls back to 50 only while the key differs - coming back to the same key string revives the stale count. Mitigation: setMore({key: moreKey, count: PAGE_SIZE}) in an effect on moreKey, or reset in the tab/filter handlers."
+}

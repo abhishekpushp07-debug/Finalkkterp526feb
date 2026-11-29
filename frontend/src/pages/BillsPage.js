@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useDeferredValue } from 'react';
+import { StableBlock } from '../components/StableBlock';
 import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -98,6 +99,10 @@ const BillsPage = () => {
     } catch { toast.error('Failed to load bills'); }
     finally { setLoading(false); setInitialLoad(false); }
   };
+
+  // The list follows filter taps a moment later, so chips and boxes answer at once.
+  const listLoading = useDeferredValue(loading);
+  const listRows = useDeferredValue(bills);
 
   // ── INSTANT UI: Show skeleton immediately (0.2s), data loads in background ──
   if (initialLoad) return <PageSkeleton type="list" title="Bills" />;
@@ -326,9 +331,10 @@ const BillsPage = () => {
         <SavedFilters page="bills" currentFilters={filters} onApply={f => { setFilters(f); setSearchText(f.search || ''); setPagination(p => ({...p, page: 1})); }} />
 
         {/* ── Table ── */}
-        {loading ? <SkeletonTable rows={8} cols={6} /> : (
+        <StableBlock deps={[listLoading, listRows, pagination.page, pagination.pages, pagination.total, pagination.limit, nextCursor, getBillLabel, getBillStyle]}>
+        {listLoading ? <SkeletonTable rows={8} cols={6} /> : (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#e11d48" shadow="225,29,72">
-            <ResponsiveTable columns={columns} data={bills} testIdPrefix="bills" emptyMessage="No bills found"
+            <ResponsiveTable columns={columns} data={listRows} testIdPrefix="bills" emptyMessage="No bills found"
               remarkKey="remarks"
               onRowClick={r => navigate(`/bills/${r.id}`)}
               footer={pagination.total > 0 && (
@@ -344,6 +350,7 @@ const BillsPage = () => {
             />
           </FloatCard>
         )}
+        </StableBlock>
       </div>
     </div>
   );

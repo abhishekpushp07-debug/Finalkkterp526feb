@@ -617,10 +617,18 @@ const CheckingPage = () => {
 
   // The first 50 of the filtered list; any change of tab, module or filter starts again at 50.
   const moreKey = [viewMode, moduleFilter, showLegacy, siteFilter.join(','), searchQuery, dateFrom, dateTo].join('|');
+  if (more.key !== moreKey) setMore({ key: moreKey, count: PAGE_SIZE });
   const shownCount = more.key === moreKey ? more.count : PAGE_SIZE;
   const listCount = useDeferredValue(shownCount);
   const shownEntries = useMemo(() => filteredEntries.slice(0, listCount), [filteredEntries, listCount]);
   const canCheck = hasPermission('checking_verify');
+  // Site filter: the person's sites, plus any site of a waiting entry he can already see (a checker may have no site list).
+  const siteOptions = useMemo(() => {
+    const known = new Map((sites || []).map(s => [s.id, s.name]));
+    const extra = new Map();
+    entries.forEach(e => { const id = e._site_id || e.site_id; if (id && e.site_name && !known.has(id)) extra.set(id, e.site_name); });
+    return [...known, ...[...extra].sort((a, b) => a[1].localeCompare(b[1]))].map(([value, label]) => ({ value, label }));
+  }, [sites, entries]);
 
   const loadEntries = async () => {
     setLoading(true);
@@ -710,7 +718,7 @@ const CheckingPage = () => {
               </SelectContent>
             </Select>
             <div style={{ flex:'0 0 160px' }}>
-              <MultiSelectDropdown options={(sites||[]).map(s=>({value:s.id,label:s.name}))} selected={siteFilter} onChange={setSiteFilter} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
+              <MultiSelectDropdown options={siteOptions} selected={siteFilter} onChange={setSiteFilter} placeholder="All Sites" allLabel="All Sites" data-testid="filter-site" />
             </div>
             <div style={{ position:'relative',flex:'1 1 200px',minWidth:180 }}>
               <Search style={{ position:'absolute',left:10,top:'50%',transform:'translateY(-50%)',width:14,height:14,color:'#94a3b8' }} />

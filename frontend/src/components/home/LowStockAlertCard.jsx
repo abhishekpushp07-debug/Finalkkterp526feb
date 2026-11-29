@@ -23,7 +23,7 @@ export const LowStockAlertCard = ({ tk, siteIds, navigate }) => {
   useLayoutEffect(() => { if (card.current) keepHeight(card.current.offsetHeight); }, [rows]);
   useEffect(() => {
     let live = true;
-    const params = { date_to: today(), ...(siteIds.length ? { sites: siteIds.join(',') } : {}) };
+    const params = { date_to: today(), card: true, ...(siteIds.length ? { sites: siteIds.join(',') } : {}) };
     insightApi.get('/api/inventory-reports/low-stock', { params }).then(r => live && setRows(r.data.sections.breakdown)).catch(() => live && setRows(false));
     return () => { live = false; };
   }, [siteIds]);

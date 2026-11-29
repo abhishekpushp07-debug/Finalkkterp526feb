@@ -4,6 +4,7 @@ import { DatabaseBackup, KeyRound, ShieldAlert, X } from 'lucide-react';
 import axios from '../../services/managedAxios';
 import { useAuth } from '../../context/AuthContext';
 import { dayLabel } from '../tracking/trackingFormat';
+import { useAlertAnswered } from './AlertSlot';
 
 export const ALERTS_CHANGED = 'sitepe:owner-alerts-changed';
 const BACKUP_TEXT = { failed: 'fail ho gaya', partial: 'adhura bana (sirf ek jagah save hua)', missing: 'bana hi nahi' };
@@ -25,11 +26,13 @@ export const OwnerAlertBanner = () => {
   const boss = Boolean(user) && !user.is_ceo && Boolean(user.is_owner || user.is_super_admin);
   const [data, setData] = useState(null);
   const [hidden, setHidden] = useState(() => sessionStorage.getItem('sitepe.owner-alert.hidden') || '');
+  const [asked, setAsked] = useState(false);
+  useAlertAnswered('owner', asked || !boss);
 
   useEffect(() => {
     if (!boss) return undefined;
     let live = true;
-    const load = () => axios.get('/api/owner-alerts/summary', { _cancelGroup: 'owner-alert' }).then(res => live && setData(res.data)).catch(() => {});
+    const load = () => axios.get('/api/owner-alerts/summary', { _cancelGroup: 'owner-alert' }).then(res => { if (live) { setData(res.data); setAsked(true); } }).catch(() => { if (live) setAsked(true); });
     load();
     const timer = setInterval(load, 120000);
     window.addEventListener(ALERTS_CHANGED, load);

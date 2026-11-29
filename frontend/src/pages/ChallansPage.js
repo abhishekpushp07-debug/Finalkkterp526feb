@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useDeferredValue } from 'react';
+import { StableBlock } from '../components/StableBlock';
 import { formatReportMoney } from '../services/reportMoney';
 import { useNavigate } from 'react-router-dom';
 import { useSite, siteLabel } from '../context/SiteContext';
@@ -89,6 +90,10 @@ const ChallansPage = () => {
     } catch { toast.error('Failed to load challans'); }
     finally { setLoading(false); setInitialLoad(false); }
   };
+
+  // The list follows filter taps a moment later, so chips and boxes answer at once.
+  const listLoading = useDeferredValue(loading);
+  const listRows = useDeferredValue(challans);
 
   // ── INSTANT UI: Show skeleton immediately ──
   if (initialLoad) return <PageSkeleton type="list" title="Challans" />;
@@ -291,9 +296,10 @@ const ChallansPage = () => {
 
         <SavedFilters page="challans" currentFilters={filters} onApply={f => { setFilters(f); setSearchText(f.search || ''); setPagination(p => ({...p, page: 1})); }} />
 
-        {loading ? <SkeletonTable rows={8} cols={6} /> : (
+        <StableBlock deps={[listLoading, listRows, pagination.page, pagination.pages, pagination.total, pagination.limit, conversionLoadingId]}>
+        {listLoading ? <SkeletonTable rows={8} cols={6} /> : (
           <FloatCard bg="linear-gradient(145deg,#ffffff,#f8fafc)" accent="#2563eb" shadow="37,99,235">
-            <ResponsiveTable columns={columns} data={challans} testIdPrefix="challans" emptyMessage="No challans found"
+            <ResponsiveTable columns={columns} data={listRows} testIdPrefix="challans" emptyMessage="No challans found"
               remarkKey="remarks"
               onRowClick={r => navigate(`/challans/${r.id}`)}
               footer={pagination.total > 0 && (
@@ -309,6 +315,7 @@ const ChallansPage = () => {
             />
           </FloatCard>
         )}
+        </StableBlock>
       </div>
     </div>
   );

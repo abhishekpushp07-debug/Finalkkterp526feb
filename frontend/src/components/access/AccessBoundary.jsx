@@ -15,6 +15,8 @@ export const AccessBoundary = ({ children }) => {
   const allowed = canVisitPage(user, pathname);
   // Server re-checks access on every request; the menu re-syncs on navigation at most every 30s (403 → at once).
   useEffect(() => { refreshAccess({ maxAgeMs: 30000 }).catch(() => {}); }, [pathname, refreshAccess]);
+  // The plain address opens the Dashboard, or the first screen this person may open.
+  if (pathname === '/') return <Navigate to={canVisitPage(user, '/dashboard') ? '/dashboard' : (HOME_PAGES.find(path => canVisitPage(user, path)) || '/dashboard')} replace />;
   const home = !allowed && pathname === '/dashboard' && HOME_PAGES.find(path => canVisitPage(user, path));
   if (home) return <Navigate to={home} replace />;
   if (!allowed) return <div className="py-12 text-center" role="alert" data-testid="page-access-denied"><h1 className="text-lg font-semibold" data-testid="page-access-denied-title">Access not assigned</h1><p className="text-sm text-slate-500" data-testid="page-access-denied-permission">{resourceForPage(pathname).replaceAll('.', ' · ')} · {required}</p></div>;
