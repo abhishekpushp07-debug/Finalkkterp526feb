@@ -387,4 +387,13 @@ Changes vs the discussion note above (owner's later answers):
 - G5 Add BG Charge: BG no + site in title, 'Debited from <bank> — the bank of this BG', readable type names (codes unchanged), amount without GST / GST / live total with paise, remarks + bank reference, date not before BG issue date, fresh form each time; detail shows bank identity and charge notes.
 - Tests: iteration_320 backend 13/13 + frontend 100% (tests/test_owner8_round_iter320.py); minor polish fixed after (backfill fields, same-text rows, TDS caps, total paise) and self-verified.
 - DEFERRED to next phase (need care / owner rule): Item 7 edit old BG & FD (money/bank/date fields feed bank book, lien and charge copies — plan: edit only safe fields, re-check after edit); Item 8 'BG must have FD' (owner to give the rule: every BG needs FD? minimum margin %? BGs on bank limit without FD currently allowed as 'FD nahi: seedhi').
+- Owner confirmed (2026-11-29 after deploy): Item 7 = old BG/FD edit WITH restrictions (data safety) and the entry goes back to Checking after edit; Item 8 = BG without FD blocked by an owner rule with a MINIMUM FD PERCENTAGE (owner to give the %). Both still next phase, not built.
+
+## 2026-11-29 (05:20-05:45 IST) — Performance audit (READ-ONLY, no code changed)
+- Report: /app/memory/perf_audit/PERFORMANCE_AUDIT.md (scripts + raw m_*.json beside it). Ranked Ultra -> Low.
+- Ultra: U1 Checking draws all ~1,097 cards (47k DOM nodes, 1.5 MB list); phone 4x CPU key press 2.6-4.1 s, tab switch 3.8 s.
+- High: H1 Home showcase recomputes full Dues book (392 DB cmds) + Insights (99) per Home open (20 users at once 5.8 s on Preview); H2 late alert banners shift pages (phone CLS 0.26); H3 opening '/' while signed in stays on 'Access not assigned' (AccessBoundary).
+- Risky: platform analytics in Production (~572 KB raw JS), unknown production worker count, missing (company_id, checked_status, created_at) index for Checking.
+- Medium/Low: low-stock 275 KB for one line, list skeleton CLS, static server (no brotli/ETag, 300 s cache, blocking env-config.js), 5 font families, login code in main bundle, 28 KB logo.
+- Plan order: H3 -> U1 -> H2 -> H1 -> M1 -> R3 -> M2 -> M3/M4/M5/L1 -> R1/R2 (owner to pick pockets).
 

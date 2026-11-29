@@ -1,0 +1,433 @@
+{
+ "prod_login_mobile_slow4g_cold": {
+  "ttfb": 257,
+  "dcl": 2394,
+  "load": 3174,
+  "fcp": 2484,
+  "lcp": 2484,
+  "lcpEl": "P#login-pin-hint",
+  "lcpUrl": "",
+  "cls": 0.0013,
+  "shifts": [
+   {
+    "v": 0.0013,
+    "t": 2486,
+    "src": [
+     "?"
+    ]
+   }
+  ],
+  "longTasks": 0,
+  "longTotal": 0,
+  "longMax": 0,
+  "tbtApprox": 0,
+  "events": [
+   {
+    "n": "pointerdown",
+    "d": 32,
+    "t": 9281,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "pointerup",
+    "d": 32,
+    "t": 9281,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "click",
+    "d": 32,
+    "t": 9281,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "keyup",
+    "d": 32,
+    "t": 9471,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "keydown",
+    "d": 24,
+    "t": 9321,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   }
+  ],
+  "byKind": {
+   "js": {
+    "n": 8,
+    "xfer": 232121,
+    "body": 753374
+   },
+   "css": {
+    "n": 2,
+    "xfer": 32545,
+    "body": 219363
+   },
+   "other": {
+    "n": 3,
+    "xfer": 300,
+    "body": 0
+   },
+   "img": {
+    "n": 1,
+    "xfer": 29045,
+    "body": 28745
+   }
+  },
+  "apiCount": 0,
+  "dupApi": [],
+  "big": [
+   {
+    "u": "/static/js/main.dfd7e10e.js",
+    "xferKB": 203,
+    "bodyKB": 659,
+    "s": 291,
+    "d": 2066
+   },
+   {
+    "u": "/static/css/main.a19c9f10.css",
+    "xferKB": 30,
+    "bodyKB": 174,
+    "s": 291,
+    "d": 542
+   },
+   {
+    "u": "/sitepe-logo.png",
+    "xferKB": 28,
+    "bodyKB": 28,
+    "s": 2439,
+    "d": 591
+   },
+   {
+    "u": "/static/js/dashboard.4ca78dae.chunk.js",
+    "xferKB": 20,
+    "bodyKB": 64,
+    "s": 2389,
+    "d": 412
+   },
+   {
+    "u": "/static/js/5530.aad397cd.chunk.js",
+    "xferKB": 3,
+    "bodyKB": 12,
+    "s": 2388,
+    "d": 185
+   },
+   {
+    "u": ";800&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+    "xferKB": 2,
+    "bodyKB": 40,
+    "s": 291,
+    "d": 178
+   },
+   {
+    "u": "/env-config.js",
+    "xferKB": 0,
+    "bodyKB": 0,
+    "s": 290,
+    "d": 172
+   },
+   {
+    "u": "/cdn-cgi/rum?",
+    "xferKB": 0,
+    "bodyKB": 0,
+    "s": 3180,
+    "d": 157
+   }
+  ],
+  "domNodes": 133,
+  "jsHeapMB": 10
+ },
+ "prod_login_mobile_slow4g_warm": {
+  "ttfb": 266,
+  "dcl": 379,
+  "load": 630,
+  "fcp": 488,
+  "lcp": 488,
+  "lcpEl": "P#login-pin-hint",
+  "lcpUrl": "",
+  "cls": 0.0013,
+  "shifts": [
+   {
+    "v": 0.0013,
+    "t": 489,
+    "src": [
+     "?"
+    ]
+   }
+  ],
+  "longTasks": 2,
+  "longTotal": 113,
+  "longMax": 63,
+  "tbtApprox": 13,
+  "events": [
+   {
+    "n": "keyup",
+    "d": 32,
+    "t": 6894,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "pointerdown",
+    "d": 24,
+    "t": 6716,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "pointerup",
+    "d": 24,
+    "t": 6716,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "click",
+    "d": 24,
+    "t": 6716,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "keydown",
+    "d": 24,
+    "t": 6749,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   }
+  ],
+  "byKind": {
+   "js": {
+    "n": 8,
+    "xfer": 0,
+    "body": 753374
+   },
+   "css": {
+    "n": 2,
+    "xfer": 0,
+    "body": 219363
+   },
+   "other": {
+    "n": 3,
+    "xfer": 300,
+    "body": 0
+   },
+   "font": {
+    "n": 1,
+    "xfer": 0,
+    "body": 24532
+   },
+   "img": {
+    "n": 1,
+    "xfer": 0,
+    "body": 28745
+   }
+  },
+  "apiCount": 0,
+  "dupApi": [],
+  "big": [
+   {
+    "u": "/static/js/main.dfd7e10e.js",
+    "xferKB": 0,
+    "bodyKB": 659,
+    "s": 300,
+    "d": 0
+   },
+   {
+    "u": "/static/css/main.a19c9f10.css",
+    "xferKB": 0,
+    "bodyKB": 174,
+    "s": 300,
+    "d": 0
+   },
+   {
+    "u": "/static/js/dashboard.4ca78dae.chunk.js",
+    "xferKB": 0,
+    "bodyKB": 64,
+    "s": 345,
+    "d": 0
+   },
+   {
+    "u": ";800&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+    "xferKB": 0,
+    "bodyKB": 40,
+    "s": 299,
+    "d": 0
+   },
+   {
+    "u": "/sitepe-logo.png",
+    "xferKB": 0,
+    "bodyKB": 28,
+    "s": 422,
+    "d": 0
+   },
+   {
+    "u": "fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2",
+    "xferKB": 0,
+    "bodyKB": 24,
+    "s": 384,
+    "d": 0
+   },
+   {
+    "u": "/static/js/5530.aad397cd.chunk.js",
+    "xferKB": 0,
+    "bodyKB": 12,
+    "s": 343,
+    "d": 0
+   },
+   {
+    "u": "/cdn-cgi/rum?",
+    "xferKB": 0,
+    "bodyKB": 0,
+    "s": 634,
+    "d": 161
+   }
+  ],
+  "domNodes": 133,
+  "jsHeapMB": 10
+ },
+ "prod_login_desktop_fast_cold": {
+  "ttfb": 424,
+  "dcl": 721,
+  "load": 912,
+  "fcp": 776,
+  "lcp": 776,
+  "lcpEl": "H1",
+  "lcpUrl": "",
+  "cls": 0.0004,
+  "shifts": [
+   {
+    "v": 0.0001,
+    "t": 741,
+    "src": [
+     "?"
+    ]
+   },
+   {
+    "v": 0.0003,
+    "t": 774,
+    "src": [
+     "#text",
+     "#text",
+     "#text"
+    ]
+   }
+  ],
+  "longTasks": 0,
+  "longTotal": 0,
+  "longMax": 0,
+  "tbtApprox": 0,
+  "events": [
+   {
+    "n": "keyup",
+    "d": 48,
+    "t": 4031,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "keydown",
+    "d": 48,
+    "t": 4032,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "keypress",
+    "d": 48,
+    "t": 4032,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "pointerdown",
+    "d": 40,
+    "t": 3960,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   },
+   {
+    "n": "pointerup",
+    "d": 40,
+    "t": 3960,
+    "tgt": "INPUT#login-phone.flex.h-9.w-full"
+   }
+  ],
+  "byKind": {
+   "js": {
+    "n": 8,
+    "xfer": 232250,
+    "body": 753374
+   },
+   "css": {
+    "n": 2,
+    "xfer": 32545,
+    "body": 219363
+   },
+   "other": {
+    "n": 3,
+    "xfer": 300,
+    "body": 0
+   },
+   "img": {
+    "n": 1,
+    "xfer": 29045,
+    "body": 28745
+   }
+  },
+  "apiCount": 0,
+  "dupApi": [],
+  "big": [
+   {
+    "u": "/static/js/main.dfd7e10e.js",
+    "xferKB": 203,
+    "bodyKB": 659,
+    "s": 431,
+    "d": 276
+   },
+   {
+    "u": "/static/css/main.a19c9f10.css",
+    "xferKB": 30,
+    "bodyKB": 174,
+    "s": 431,
+    "d": 123
+   },
+   {
+    "u": "/sitepe-logo.png",
+    "xferKB": 28,
+    "bodyKB": 28,
+    "s": 730,
+    "d": 114
+   },
+   {
+    "u": "/static/js/dashboard.4ca78dae.chunk.js",
+    "xferKB": 20,
+    "bodyKB": 64,
+    "s": 719,
+    "d": 131
+   },
+   {
+    "u": "/static/js/5530.aad397cd.chunk.js",
+    "xferKB": 3,
+    "bodyKB": 12,
+    "s": 719,
+    "d": 125
+   },
+   {
+    "u": ";800&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+    "xferKB": 2,
+    "bodyKB": 40,
+    "s": 430,
+    "d": 16
+   },
+   {
+    "u": "/env-config.js",
+    "xferKB": 0,
+    "bodyKB": 0,
+    "s": 430,
+    "d": 163
+   },
+   {
+    "u": "/cdn-cgi/rum?",
+    "xferKB": 0,
+    "bodyKB": 0,
+    "s": 913,
+    "d": 18
+   }
+  ],
+  "domNodes": 198,
+  "jsHeapMB": 10
+ }
+}

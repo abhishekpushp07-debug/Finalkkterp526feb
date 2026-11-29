@@ -1,0 +1,277 @@
+{
+ "Payments": {
+  "ready_s": 0.24,
+  "requests": [
+   [
+    "/api/payment-types",
+    80,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/payments",
+    103,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/masters/smart/parties",
+    69,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/saved-filters",
+    69,
+    "xmlhttprequest"
+   ]
+  ],
+  "long": [
+   [
+    11135,
+    130
+   ],
+   [
+    11403,
+    429
+   ],
+   [
+    11833,
+    72
+   ],
+   [
+    12110,
+    55
+   ]
+  ]
+ },
+ "Bills": {
+  "ready_s": 1.24,
+  "requests": [
+   [
+    "/sitepe-logo.png",
+    66,
+    "img"
+   ],
+   [
+    "/api/bill-types",
+    69,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/bills",
+    89,
+    "xmlhttprequest"
+   ],
+   [
+    "/cdn-cgi/rum",
+    16,
+    "beacon"
+   ],
+   [
+    "/cdn-cgi/rum",
+    15,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/saved-filters",
+    74,
+    "xmlhttprequest"
+   ]
+  ],
+  "long": [
+   [
+    13882,
+    134
+   ],
+   [
+    14142,
+    186
+   ],
+   [
+    14328,
+    219
+   ],
+   [
+    14710,
+    50
+   ]
+  ]
+ },
+ "Challans": {
+  "ready_s": 0.27,
+  "requests": [
+   [
+    "/api/challans",
+    96,
+    "xmlhttprequest"
+   ],
+   [
+    "/cdn-cgi/rum",
+    17,
+    "beacon"
+   ],
+   [
+    "/cdn-cgi/rum",
+    18,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/masters/smart/parties",
+    125,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/saved-filters",
+    122,
+    "xmlhttprequest"
+   ]
+  ],
+  "long": [
+   [
+    17565,
+    137
+   ],
+   [
+    17828,
+    172
+   ],
+   [
+    18001,
+    266
+   ],
+   [
+    18311,
+    57
+   ],
+   [
+    18426,
+    51
+   ]
+  ]
+ },
+ "Checking": {
+  "ready_s": 0.29,
+  "requests": [
+   [
+    "/api/checking/pending",
+    255,
+    "xmlhttprequest"
+   ],
+   [
+    "/cdn-cgi/rum",
+    18,
+    "beacon"
+   ],
+   [
+    "/cdn-cgi/rum",
+    15,
+    "xmlhttprequest"
+   ]
+  ],
+  "long": [
+   [
+    20375,
+    180
+   ],
+   [
+    20721,
+    64
+   ],
+   [
+    20880,
+    2126
+   ],
+   [
+    23006,
+    2345
+   ],
+   [
+    25367,
+    259
+   ]
+  ]
+ },
+ "Dashboard": {
+  "ready_s": 0.99,
+  "requests": [
+   [
+    "/api/kpi/pack",
+    72,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/user/widget-settings",
+    88,
+    "xmlhttprequest"
+   ],
+   [
+    "/cdn-cgi/rum",
+    17,
+    "beacon"
+   ],
+   [
+    "/cdn-cgi/rum",
+    15,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/inventory-reports/low-stock",
+    111,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/home/showcase",
+    477,
+    "xmlhttprequest"
+   ]
+  ],
+  "long": [
+   [
+    26298,
+    301
+   ],
+   [
+    26737,
+    113
+   ],
+   [
+    27415,
+    53
+   ]
+  ]
+ },
+ "Govt Receipts": {
+  "ready_s": 0.64,
+  "requests": [
+   [
+    "/sitepe-logo.png",
+    70,
+    "img"
+   ],
+   [
+    "/api/govt-receipts",
+    78,
+    "xmlhttprequest"
+   ],
+   [
+    "/api/govt-receipts-summary",
+    68,
+    "xmlhttprequest"
+   ],
+   [
+    "/cdn-cgi/rum",
+    17,
+    "beacon"
+   ],
+   [
+    "/cdn-cgi/rum",
+    16,
+    "xmlhttprequest"
+   ]
+  ],
+  "long": [
+   [
+    29441,
+    117
+   ]
+  ]
+ }
+}

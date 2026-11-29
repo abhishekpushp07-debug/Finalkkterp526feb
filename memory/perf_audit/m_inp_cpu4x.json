@@ -1,0 +1,122 @@
+{
+ "home period chips": [
+  {
+   "n": "pointerdown",
+   "d": 72,
+   "t": 4196,
+   "tgt": "BUTTON#home-range-3M.sp-press"
+  },
+  {
+   "n": "pointerup",
+   "d": 64,
+   "t": 4197,
+   "tgt": "BUTTON#home-range-3M.sp-press"
+  },
+  {
+   "n": "click",
+   "d": 64,
+   "t": 4197,
+   "tgt": "BUTTON#home-range-3M.sp-press"
+  }
+ ],
+ "payments kind chips": [
+  {
+   "n": "pointerdown",
+   "d": 216,
+   "t": 3985,
+   "tgt": "BUTTON#filter-kind-payment.rounded-full.px-3.py-1"
+  },
+  {
+   "n": "pointerup",
+   "d": 216,
+   "t": 3985,
+   "tgt": "BUTTON#filter-kind-payment.rounded-full.px-3.py-1"
+  },
+  {
+   "n": "click",
+   "d": 216,
+   "t": 3985,
+   "tgt": "BUTTON#filter-kind-payment.rounded-full.px-3.py-1"
+  }
+ ],
+ "checking tab switch": [
+  {
+   "n": "pointerdown",
+   "d": 3848,
+   "t": 10788,
+   "tgt": "SPAN"
+  },
+  {
+   "n": "pointerup",
+   "d": 3848,
+   "t": 10788,
+   "tgt": "SPAN"
+  },
+  {
+   "n": "click",
+   "d": 3848,
+   "t": 10788,
+   "tgt": "SPAN"
+  }
+ ],
+ "checking search 1 key": [
+  {
+   "n": "keydown",
+   "d": 2600,
+   "t": 4494,
+   "tgt": "INPUT#filter-search.flex.h-9.w-full"
+  },
+  {
+   "n": "keypress",
+   "d": 2600,
+   "t": 4494,
+   "tgt": "INPUT#filter-search.flex.h-9.w-full"
+  },
+  {
+   "n": "keyup",
+   "d": 160,
+   "t": 6936,
+   "tgt": "INPUT#filter-search.flex.h-9.w-full"
+  }
+ ],
+ "checking module filter": [
+  {
+   "n": "pointerdown",
+   "d": 2128,
+   "t": 4790,
+   "tgt": "BUTTON#filter-module.flex.h-9.w-full"
+  },
+  {
+   "n": "pointerup",
+   "d": 2128,
+   "t": 4790,
+   "tgt": "HTML"
+  },
+  {
+   "n": "click",
+   "d": 2128,
+   "t": 4790,
+   "tgt": "HTML"
+  }
+ ],
+ "sidebar page search": [
+  {
+   "n": "keydown",
+   "d": 88,
+   "t": 3915,
+   "tgt": "INPUT#nav-search-input.h-10.w-full.rounded-xl"
+  },
+  {
+   "n": "keypress",
+   "d": 88,
+   "t": 3915,
+   "tgt": "INPUT#nav-search-input.h-10.w-full.rounded-xl"
+  },
+  {
+   "n": "keydown",
+   "d": 64,
+   "t": 4079,
+   "tgt": "INPUT#nav-search-input.h-10.w-full.rounded-xl"
+  }
+ ]
+}

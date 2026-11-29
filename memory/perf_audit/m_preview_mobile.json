@@ -1,0 +1,596 @@
+{
+ "/": {
+  "ttfb": 204,
+  "dcl": 1951,
+  "load": 2512,
+  "fcp": 1980,
+  "lcp": 2528,
+  "lcpEl": "P#owner-red-alert-text.min-w-0.flex-1.text-sm",
+  "lcpUrl": "",
+  "cls": 0.0847,
+  "shifts": [
+   {
+    "v": 0.0423,
+    "t": 2372,
+    "src": [
+     "DIV#page-access-denied.py-12.text-center"
+    ]
+   },
+   {
+    "v": 0.0423,
+    "t": 2405,
+    "src": [
+     "DIV#page-access-denied.py-12.text-center"
+    ]
+   }
+  ],
+  "longTasks": 2,
+  "longTotal": 159,
+  "longMax": 94,
+  "tbtApprox": 59,
+  "events": [],
+  "byKind": {
+   "js": {
+    "n": 17,
+    "xfer": 278938,
+    "body": 887765
+   },
+   "css": {
+    "n": 2,
+    "xfer": 31149,
+    "body": 219363
+   },
+   "other": {
+    "n": 4,
+    "xfer": 300,
+    "body": 0
+   },
+   "api": {
+    "n": 6,
+    "xfer": 6052,
+    "body": 17208
+   },
+   "font": {
+    "n": 2,
+    "xfer": 0,
+    "body": 55964
+   }
+  },
+  "apiCount": 6,
+  "dupApi": [],
+  "apiList": [
+   {
+    "u": "/api/auth/me",
+    "s": 501,
+    "d": 187,
+    "srv": 3,
+    "kb": 8
+   },
+   {
+    "u": "/api/employee-tracking/summary?date_from=2026-11-28&date_to=2026-11-28",
+    "s": 2189,
+    "d": 160,
+    "srv": 45,
+    "kb": 4
+   },
+   {
+    "u": "/api/labour-register/haazri-alert",
+    "s": 2191,
+    "d": 172,
+    "srv": 9,
+    "kb": 0
+   },
+   {
+    "u": "/api/owner-alerts/summary",
+    "s": 2191,
+    "d": 178,
+    "srv": 12,
+    "kb": 0
+   },
+   {
+    "u": "/api/sites",
+    "s": 2192,
+    "d": 185,
+    "srv": 4,
+    "kb": 4
+   },
+   {
+    "u": "/api/projects",
+    "s": 2193,
+    "d": 191,
+    "srv": 6,
+    "kb": 1
+   }
+  ],
+  "big": [
+   {
+    "u": "/static/js/main.140dfbf9.js",
+    "xferKB": 204,
+    "bodyKB": 659,
+    "s": 342,
+    "d": 1570
+   },
+   {
+    "u": ";800&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+    "xferKB": 0,
+    "bodyKB": 40,
+    "s": 342,
+    "d": 0
+   },
+   {
+    "u": "y0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+    "xferKB": 0,
+    "bodyKB": 31,
+    "s": 818,
+    "d": 0
+   },
+   {
+    "u": "/static/css/main.a19c9f10.css",
+    "xferKB": 30,
+    "bodyKB": 174,
+    "s": 343,
+    "d": 461
+   },
+   {
+    "u": "fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2",
+    "xferKB": 0,
+    "bodyKB": 24,
+    "s": 819,
+    "d": 0
+   },
+   {
+    "u": "/static/js/dashboard.fc6d05a5.chunk.js",
+    "xferKB": 20,
+    "bodyKB": 64,
+    "s": 1942,
+    "d": 363
+   },
+   {
+    "u": "/static/js/5337.2aa4db8f.chunk.js",
+    "xferKB": 9,
+    "bodyKB": 29,
+    "s": 4630,
+    "d": 372
+   },
+   {
+    "u": "/static/js/5481.b6e07aed.chunk.js",
+    "xferKB": 7,
+    "bodyKB": 19,
+    "s": 4627,
+    "d": 338
+   }
+  ],
+  "domNodes": 607,
+  "jsHeapMB": 11,
+  "wall_s": 5.2
+ },
+ "/checking": {
+  "ttfb": 82,
+  "dcl": 1556,
+  "load": 2135,
+  "fcp": 1580,
+  "lcp": 2656,
+  "lcpEl": "P#owner-red-alert-text.min-w-0.flex-1.text-sm",
+  "lcpUrl": "",
+  "cls": 0.2658,
+  "shifts": [
+   {
+    "v": 0.263,
+    "t": 2502,
+    "src": [
+     "DIV#checking-page.-m-4.sm:-m-6.min-h-screen",
+     "DIV.flex.justify-end.mb-3"
+    ]
+   },
+   {
+    "v": 0.0005,
+    "t": 7848,
+    "src": [
+     "SPAN",
+     "SPAN",
+     "SPAN"
+    ]
+   },
+   {
+    "v": 0.0023,
+    "t": 18068,
+    "src": [
+     "P#checking-capped-note"
+    ]
+   }
+  ],
+  "longTasks": 13,
+  "longTotal": 14498,
+  "longMax": 3806,
+  "tbtApprox": 13848,
+  "events": [
+   {
+    "n": "keydown",
+    "d": 4088,
+    "t": 18370,
+    "tgt": "INPUT#filter-search.flex.h-9.w-full"
+   },
+   {
+    "n": "keydown",
+    "d": 2624,
+    "t": 9993,
+    "tgt": "INPUT#filter-search.flex.h-9.w-full"
+   },
+   {
+    "n": "keypress",
+    "d": 2624,
+    "t": 9993,
+    "tgt": "INPUT#filter-search.flex.h-9.w-full"
+   },
+   {
+    "n": "keydown",
+    "d": 1768,
+    "t": 12618,
+    "tgt": "INPUT#filter-search.flex.h-9.w-full"
+   },
+   {
+    "n": "keypress",
+    "d": 1768,
+    "t": 12618,
+    "tgt": "INPUT#filter-search.flex.h-9.w-full"
+   }
+  ],
+  "byKind": {
+   "js": {
+    "n": 41,
+    "xfer": 557779,
+    "body": 1853665
+   },
+   "css": {
+    "n": 2,
+    "xfer": 31149,
+    "body": 219363
+   },
+   "other": {
+    "n": 4,
+    "xfer": 300,
+    "body": 0
+   },
+   "api": {
+    "n": 8,
+    "xfer": 202466,
+    "body": 2494799
+   },
+   "font": {
+    "n": 3,
+    "xfer": 0,
+    "body": 104220
+   },
+   "img": {
+    "n": 1,
+    "xfer": 29045,
+    "body": 28745
+   }
+  },
+  "apiCount": 8,
+  "dupApi": [
+   [
+    "/api/checking/pending",
+    2
+   ]
+  ],
+  "apiList": [
+   {
+    "u": "/api/auth/me",
+    "s": 343,
+    "d": 188,
+    "srv": 4,
+    "kb": 8
+   },
+   {
+    "u": "/api/employee-tracking/summary?date_from=2026-11-28&date_to=2026-11-28",
+    "s": 2308,
+    "d": 161,
+    "srv": 62,
+    "kb": 4
+   },
+   {
+    "u": "/api/labour-register/haazri-alert",
+    "s": 2309,
+    "d": 153,
+    "srv": 23,
+    "kb": 0
+   },
+   {
+    "u": "/api/owner-alerts/summary",
+    "s": 2310,
+    "d": 166,
+    "srv": 33,
+    "kb": 0
+   },
+   {
+    "u": "/api/checking/pending",
+    "s": 2311,
+    "d": 808,
+    "srv": 120,
+    "kb": 1497
+   },
+   {
+    "u": "/api/sites",
+    "s": 2312,
+    "d": 172,
+    "srv": 31,
+    "kb": 4
+   },
+   {
+    "u": "/api/projects",
+    "s": 2313,
+    "d": 177,
+    "srv": 29,
+    "kb": 1
+   },
+   {
+    "u": "/api/checking/pending?search=pay",
+    "s": 16077,
+    "d": 581,
+    "srv": 97,
+    "kb": 922
+   }
+  ],
+  "big": [
+   {
+    "u": "/static/js/main.140dfbf9.js",
+    "xferKB": 204,
+    "bodyKB": 659,
+    "s": 183,
+    "d": 1327
+   },
+   {
+    "u": "c.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+    "xferKB": 0,
+    "bodyKB": 47,
+    "s": 659,
+    "d": 0
+   },
+   {
+    "u": "/static/js/1202.afbeff8c.chunk.js",
+    "xferKB": 43,
+    "bodyKB": 200,
+    "s": 23362,
+    "d": 398
+   },
+   {
+    "u": ";800&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+    "xferKB": 0,
+    "bodyKB": 40,
+    "s": 183,
+    "d": 0
+   },
+   {
+    "u": "y0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+    "xferKB": 0,
+    "bodyKB": 31,
+    "s": 660,
+    "d": 0
+   },
+   {
+    "u": "/static/css/main.a19c9f10.css",
+    "xferKB": 30,
+    "bodyKB": 174,
+    "s": 184,
+    "d": 461
+   },
+   {
+    "u": "/sitepe-logo.png",
+    "xferKB": 28,
+    "bodyKB": 28,
+    "s": 1672,
+    "d": 454
+   },
+   {
+    "u": "/static/js/2811.a7410777.chunk.js",
+    "xferKB": 25,
+    "bodyKB": 82,
+    "s": 23815,
+    "d": 447
+   }
+  ],
+  "domNodes": 47000,
+  "jsHeapMB": 11,
+  "wall_s": 25.0
+ },
+ "/payments": {
+  "ttfb": 70,
+  "dcl": 2598,
+  "load": 3173,
+  "fcp": 2628,
+  "lcp": 3936,
+  "lcpEl": "P#owner-red-alert-text.min-w-0.flex-1.text-sm",
+  "lcpUrl": "",
+  "cls": 0.1465,
+  "shifts": [
+   {
+    "v": 0.1315,
+    "t": 3543,
+    "src": [
+     "DIV#page-skeleton.-m-4.sm:-m-6.min-h-screen",
+     "DIV.flex.justify-end.mb-3"
+    ]
+   },
+   {
+    "v": 0.015,
+    "t": 3869,
+    "src": [
+     "DIV.flex.justify-end.mb-3"
+    ]
+   }
+  ],
+  "longTasks": 2,
+  "longTotal": 265,
+  "longMax": 179,
+  "tbtApprox": 165,
+  "events": [],
+  "byKind": {
+   "js": {
+    "n": 24,
+    "xfer": 323358,
+    "body": 1016926
+   },
+   "css": {
+    "n": 2,
+    "xfer": 31149,
+    "body": 219363
+   },
+   "other": {
+    "n": 4,
+    "xfer": 300,
+    "body": 0
+   },
+   "api": {
+    "n": 10,
+    "xfer": 18272,
+    "body": 156797
+   },
+   "font": {
+    "n": 4,
+    "xfer": 0,
+    "body": 189288
+   },
+   "img": {
+    "n": 1,
+    "xfer": 29045,
+    "body": 28745
+   }
+  },
+  "apiCount": 10,
+  "dupApi": [],
+  "apiList": [
+   {
+    "u": "/api/auth/me",
+    "s": 1385,
+    "d": 188,
+    "srv": 4,
+    "kb": 8
+   },
+   {
+    "u": "/api/employee-tracking/summary?date_from=2026-11-28&date_to=2026-11-28",
+    "s": 3151,
+    "d": 266,
+    "srv": 182,
+    "kb": 4
+   },
+   {
+    "u": "/api/labour-register/haazri-alert",
+    "s": 3153,
+    "d": 243,
+    "srv": 21,
+    "kb": 0
+   },
+   {
+    "u": "/api/owner-alerts/summary",
+    "s": 3153,
+    "d": 236,
+    "srv": 68,
+    "kb": 0
+   },
+   {
+    "u": "/api/payment-types",
+    "s": 3154,
+    "d": 256,
+    "srv": 69,
+    "kb": 1
+   },
+   {
+    "u": "/api/payments?page=1&limit=100",
+    "s": 3156,
+    "d": 305,
+    "srv": 159,
+    "kb": 116
+   },
+   {
+    "u": "/api/sites",
+    "s": 3157,
+    "d": 225,
+    "srv": 158,
+    "kb": 4
+   },
+   {
+    "u": "/api/projects",
+    "s": 3158,
+    "d": 246,
+    "srv": 72,
+    "kb": 1
+   },
+   {
+    "u": "/api/masters/smart/parties?limit=30",
+    "s": 3900,
+    "d": 168,
+    "srv": 4,
+    "kb": 19
+   },
+   {
+    "u": "/api/saved-filters?page=payments",
+    "s": 3902,
+    "d": 160,
+    "srv": 3,
+    "kb": 0
+   }
+  ],
+  "big": [
+   {
+    "u": "/static/js/main.140dfbf9.js",
+    "xferKB": 204,
+    "bodyKB": 659,
+    "s": 1224,
+    "d": 1329
+   },
+   {
+    "u": "om/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+    "xferKB": 0,
+    "bodyKB": 83,
+    "s": 1699,
+    "d": 0
+   },
+   {
+    "u": "c.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+    "xferKB": 0,
+    "bodyKB": 47,
+    "s": 1700,
+    "d": 0
+   },
+   {
+    "u": ";800&family=Cormorant+Garamond:wght@500;600;700&display=swap",
+    "xferKB": 0,
+    "bodyKB": 40,
+    "s": 1223,
+    "d": 0
+   },
+   {
+    "u": "y0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2",
+    "xferKB": 0,
+    "bodyKB": 31,
+    "s": 1702,
+    "d": 0
+   },
+   {
+    "u": "/static/css/main.a19c9f10.css",
+    "xferKB": 30,
+    "bodyKB": 174,
+    "s": 1225,
+    "d": 462
+   },
+   {
+    "u": "/sitepe-logo.png",
+    "xferKB": 28,
+    "bodyKB": 28,
+    "s": 2712,
+    "d": 412
+   },
+   {
+    "u": "fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSg.woff2",
+    "xferKB": 0,
+    "bodyKB": 24,
+    "s": 1703,
+    "d": 0
+   }
+  ],
+  "domNodes": 3684,
+  "jsHeapMB": 11,
+  "wall_s": 6.6
+ }
+}
