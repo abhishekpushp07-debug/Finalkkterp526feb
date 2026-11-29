@@ -15,6 +15,8 @@ export const CashBookTiles = ({ summary }) => (
         <p className="text-[10px] font-extrabold uppercase tracking-wider" style={{ color }}>{label}</p>
         <p className="text-base font-black tabular-nums text-slate-900 mt-0.5">{summary[key] == null ? '—' : formatCurrency(summary[key])}</p>
         {key === 'transfers' && <p className="text-[10px] text-slate-500">{summary.transfer_count} transfer · kharch nahi</p>}
+        {(key === 'opening' || key === 'closing') && summary[`disabled_${key}`] != null && <p className="text-[10px] text-slate-500" data-testid={`cash-book-disabled-${key}`}>
+          Disabled wallets: {formatCurrency(summary[`disabled_${key}`])} (not in total)</p>}
       </div>
     ))}
   </div>

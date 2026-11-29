@@ -198,6 +198,8 @@ async def resync_cash(user, before, after, kind="payments"):
         await db.roznamcha_entries.update_one({"company_id": cid, "id": leg["id"]}, {"$set": change})
         action, links = "source_edit", {"cash_wallet_id": wallet["id"], "cash_wallet_entry_id": leg["id"]}
     else:
+        from wallet_sources import assert_enabled
+        assert_enabled(await db.roznamcha_wallets.find_one({"company_id": cid, "id": leg["wallet_id"]}, {"_id": 0}))
         await db.roznamcha_entries.delete_one({"company_id": cid, "id": leg["id"]})
         action, links, change = "source_no_longer_cash", {key: None for key in LINKS}, None
     await refresh_balance(cid, leg["wallet_id"])

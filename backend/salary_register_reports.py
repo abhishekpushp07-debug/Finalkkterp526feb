@@ -92,6 +92,7 @@ def slip_facts(slip, site_rows, unknown, selected=None):
         esi = money(sum(r["employer_esi"] for r in shares)) if contributions else None
     earnings = split_components(slip.get("earnings", []), allocations, part, gross)
     deductions = split_components(employee, allocations, part, money(gross - entitlement) if entitlement is not None else None)
+    salary_tds = money(sum(split_components([d for d in employee if d.get("code") == "salary_tds"], allocations, part).values()))
     recovered = money(sum(r["salary_recovered"] for r in site_rows)) if known else None
     paid = money(sum(r["salary_cash_paid"] for r in site_rows)) if known else None
     net = money(entitlement - recovered) if known else None
@@ -102,7 +103,7 @@ def slip_facts(slip, site_rows, unknown, selected=None):
         "slip_part": "Whole slip" if part is None else "Site share",
         "sites": ", ".join(f"{s.get('site_name') or s['site_id']} {float(s.get('allocation_pct') or 0):g}%" for s in shown),
         "earnings": earnings, "employee_deduction_components": deductions,
-        "gross": gross, "employee_deductions": money(sum(deductions.values())),
+        "gross": gross, "employee_deductions": money(sum(deductions.values())), "salary_tds": salary_tds,
         "entitlement_before_recovery": entitlement, "advance_recovered": recovered, "net_payable": net,
         "paid_through_cutoff": paid, "residual_due": residual,
         "status": "history unavailable" if not known else "paid" if residual <= 0 else "partial" if paid > 0 else "unpaid",
@@ -132,9 +133,10 @@ async def register_report(user, month=None, site_id=None, designation=None, paym
     if payment_status:
         rows = [r for r in rows if r["status"] == payment_status]
     summary = {"total_slips": len(rows), "staff_count": len({r["staff_id"] for r in rows}), **totals(rows, MONEY),
+        "salary_tds": money(sum(r["salary_tds"] for r in rows)),
         **{f"{k}_count": sum(r["status"] == k for r in rows) for k in ("paid", "partial", "unpaid")}}
     return report("Salary Register", start, end, summary, basis=BASIS + SITE_BASIS,
-                  salary_slips=[{k: v for k, v in r.items() if k not in ("staff_id", "employee_deduction_components")} for r in rows])
+                  salary_slips=[{k: v for k, v in r.items() if k != "staff_id"} for r in rows])
 
 
 async def site_cost_report(user, month=None, site_id=None, date_from=None, date_to=None, staff_id=None):
@@ -195,9 +197,10 @@ async def components_report(user, month=None, site_id=None, designation=None, da
             deductions[name] = money(deductions[name] + amount)
     summary = {"total_slips": len(slips), "total_earnings": money(sum(earnings.values())), **totals(facts, MONEY[:2]),
         "employee_deductions_by_component": money(sum(deductions.values())), **totals(facts, MONEY[2:5]),
+        "salary_tds": money(sum(f["salary_tds"] for f in facts)),
         **totals(facts, ("employer_pf", "employer_esi", "ctc"))}
     return report("Salary Components Breakdown", start, end, summary,
-        basis="Earning components add up to gross. Gross − employee deductions (PF, ESI, penalty) = entitlement; entitlement − "
+        basis="Earning components add up to gross. Gross − employee deductions (PF, ESI, Salary TDS, penalty) = entitlement; entitlement − "
               "dated advance recovery = net payable. Recovery is settlement of an advance, not income. " + BASIS.split(". ")[-1] + SITE_BASIS,
         earnings=[{"component": k, "type": "Earning", "amount": v} for k, v in sorted(earnings.items(), key=lambda x: -x[1])],
         employee_deductions=[{"component": k, "type": "Deduction", "amount": v} for k, v in sorted(deductions.items(), key=lambda x: -x[1])],

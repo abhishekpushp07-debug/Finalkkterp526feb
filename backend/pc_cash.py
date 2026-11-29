@@ -48,6 +48,9 @@ async def guard(user, after):
             raise HTTPException(409, "Factory Cash Wallet band hai; pehle use chalu kariye")
     elif not want and leg and leg["entry_type"] == "CREDIT":   # the restored cash goes back out
         await check_wallet_cash(user, await wallet_of(cid, after, leg), leg["amount"], leg["entry_date"])
+    elif not want and leg:   # the cash comes back into the wallet it left
+        from wallet_sources import assert_enabled
+        assert_enabled(await wallet_of(cid, after, leg))
 
 
 def new_leg(user, doc, wallet, entry_type, entry_no, **fields):

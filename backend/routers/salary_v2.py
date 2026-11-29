@@ -28,6 +28,8 @@ from corrections import correction_reason
 from transaction_queries import assert_site_access
 from access_control.salary_scope import (salary_scope, assert_salary_record,
     validate_staff_allocations, salary_payment_pipeline, bounded_salary_rows)
+from salary_options import (SalaryOptions, FIELDS as OPTION_FIELDS, checked_options, option_rows, slip_option_amounts,
+    SlipOptionCorrection, corrected_lines)
 
 router = APIRouter(prefix="/api/salary-v2", tags=["Salary V2"], dependencies=[Depends(salary_access)])
 
@@ -39,7 +41,7 @@ def _now():
 # PYDANTIC MODELS
 # ═══════════════════════════════════════════
 
-class StaffCreate(BaseModel):
+class StaffCreate(SalaryOptions):
     name: str
     phone: Optional[str] = ""
     designation: str = ""
@@ -53,7 +55,7 @@ class StaffCreate(BaseModel):
     status: str = "active"
     masters_party_id: Optional[str] = None  # Link to db.parties (party_type=staff)
 
-class StaffUpdate(BaseModel):
+class StaffUpdate(SalaryOptions):
     name: Optional[str] = None
     phone: Optional[str] = None
     designation: Optional[str] = None
@@ -130,6 +132,7 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         total_pct = sum(a.get("allocation_pct", 0) for a in allocs)
         if abs(total_pct - 100) > 0.5:
             raise HTTPException(400, f"Site allocations must total 100%. Got {total_pct}%")
+    options = checked_options(req.model_dump())
 
     # ── MASTERS LINK: Ensure staff exists in db.parties (Single Source of Truth) ──
     masters_party_id = req.masters_party_id
@@ -172,7 +175,7 @@ async def create_staff(req: StaffCreate, user: dict = Depends(get_current_user))
         "base_salary": req.base_salary,
         "site_allocations": allocs,
         "bank_details": req.bank_details,
-        "pf_enabled": req.pf_enabled, "esi_enabled": req.esi_enabled,
+        "pf_enabled": req.pf_enabled, "esi_enabled": req.esi_enabled, **options,
         "status": req.status,
         "created_by": user["id"], "created_at": _now(), "updated_at": _now(),
     }
@@ -205,6 +208,8 @@ async def update_staff(staff_id: str, req: StaffUpdate, user: dict = Depends(get
         total_pct = sum(a.get("allocation_pct", 0) for a in update["site_allocations"])
         if update["site_allocations"] and abs(total_pct - 100) > 0.5:
             raise HTTPException(400, f"Allocations must total 100%. Got {total_pct}%")
+    if any(key in update for key in OPTION_FIELDS):
+        update.update(checked_options({**current, **update}))
     update["updated_at"] = _now()
     r = await db.salary_staff.update_one({"id": staff_id, "company_id": cid}, {"$set": update})
     if r.matched_count == 0:
@@ -269,9 +274,8 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
         base = s.get("base_salary", 0)
         # Build earnings
         earnings = [{"name": "Basic", "type": "fixed", "value": base, "amount": base}]
-        # Default HRA 10%
-        hra = round(base * 0.1, 2)
-        earnings.append({"name": "HRA", "type": "pct_of_basic", "value": 10, "amount": hra})
+        option_earnings, option_deductions = option_rows(s, base)
+        earnings += option_earnings
 
         # Check overrides
         overrides = (req.override_components or {}).get(s["id"], {})
@@ -288,6 +292,7 @@ async def run_payroll(req: PayrollRunRequest, user: dict = Depends(get_current_u
         if s.get("esi_enabled"):
             esi = round(base * 0.0075, 2)
             deductions.append({"name": "ESI", "type": "pct_of_basic", "value": 0.75, "amount": esi})
+        deductions += option_deductions
         if overrides.get("penalty"):
             deductions.append({"name": "Penalty", "type": "fixed", "value": overrides["penalty"], "amount": overrides["penalty"]})
         if overrides.get("advance_recovery"):
@@ -418,6 +423,24 @@ async def update_slip(slip_id: str, req: SlipUpdate, user: dict = Depends(get_cu
         "$unset": {"checked_by": "", "checked_at": "", "first_opened_at": "", "opened_by": ""}})
     await create_audit_log(cid, "salary_slip", slip_id, "update", user["id"], user["name"], before_data=slip, after_data={**slip, **update})
     return {"message": "Slip updated"}
+
+
+@router.post("/slips/{slip_id}/correct-options")
+async def correct_slip_options(slip_id: str, req: SlipOptionCorrection, user: dict = Depends(get_current_user)):
+    """Hand correction of the HRA / Salary TDS / Others lines of a slip that is not fully paid; it goes to Checking again."""
+    cid = user["company_id"]
+    slip = await db.salary_slips.find_one({"id": slip_id, "company_id": cid}, {"_id": 0})
+    if not slip:
+        raise HTTPException(404, "Slip not found")
+    assert_salary_record(user, slip)
+    if slip.get("is_locked"):
+        raise HTTPException(409, "Slip is locked. Unlock before correcting.")
+    if slip.get("payment_status") == "paid":
+        raise HTTPException(409, "This slip is fully paid, so its lines are not changed. Settle any extra amount through a staff advance or recovery.")
+    earnings, deductions = corrected_lines(slip, req)
+    await update_slip(slip_id, SlipUpdate(earnings=earnings, deductions=deductions, correction_reason=req.reason.strip()), user)
+    saved = await db.salary_slips.find_one({"id": slip_id, "company_id": cid}, {"_id": 0})
+    return {"message": "Slip corrected. It is in Checking again.", "slip": saved}
 
 
 @router.post("/slips/{slip_id}/lock")
@@ -683,10 +706,12 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Month", "Staff Name", "Designation", "Base Salary", "Gross", "Deductions", "Net Salary", "Paid", "Balance", "Status"])
+    writer.writerow(["Month", "Staff Name", "Designation", "Base Salary", "HRA", "Others (added)", "Gross", "Salary TDS", "Others (cut)",
+                     "Deductions", "Net Salary", "Paid", "Balance", "Status"])
     total_gross = 0
     total_net = 0
     total_paid = 0
+    option_totals = {"hra": 0, "other_add": 0, "salary_tds": 0, "other_cut": 0}
     for s in slips:
         gross = s.get("gross", 0)
         net = s.get("net_salary", 0)
@@ -694,13 +719,18 @@ async def export_salary_register(month: Optional[str] = None, site_id: Optional[
         total_gross += gross
         total_net += net
         total_paid += paid
+        parts = slip_option_amounts(s)
+        for key in option_totals:
+            option_totals[key] += parts[key]
         writer.writerow([
             s["month"], s["staff_name"], s.get("designation", ""),
-            s.get("base_salary", 0), gross, s.get("total_deductions", 0),
-            net, paid, s.get("balance", 0), s.get("payment_status", "unpaid"),
+            s.get("base_salary", 0), parts["hra"], parts["other_add"], gross, parts["salary_tds"], parts["other_cut"],
+            s.get("total_deductions", 0), net, paid, s.get("balance", 0), s.get("payment_status", "unpaid"),
         ])
     writer.writerow([])
-    writer.writerow(["TOTALS", "", "", "", round(total_gross, 2), "", round(total_net, 2), round(total_paid, 2), round(total_net - total_paid, 2), ""])
+    writer.writerow(["TOTALS", "", "", "", money(option_totals["hra"]), money(option_totals["other_add"]), round(total_gross, 2),
+                     money(option_totals["salary_tds"]), money(option_totals["other_cut"]), "", round(total_net, 2), round(total_paid, 2),
+                     round(total_net - total_paid, 2), ""])
 
     output.seek(0)
     filename = f"salary_register_{month or 'all'}.csv"

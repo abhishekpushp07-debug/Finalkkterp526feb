@@ -123,14 +123,15 @@ const RoznamchaLedgerPage = () => {
             <p className="text-sm text-slate-500">{wallet?.wallet_type} Roznamcha</p>
           </div>
         </div>
-        <div className="flex gap-2">
+        {wallet?.active === false ? <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900" data-testid="ledger-disabled-note">
+          Disabled wallet: not in total, no new entries. Enable it in Wallet Setup first.</p> : <div className="flex gap-2">
           <Button onClick={() => setShowTransfer(true)} variant="outline" className="border-indigo-300 text-indigo-700 hover:bg-indigo-50" data-testid="transfer-btn">
             <Send className="w-4 h-4 mr-1.5" />Transfer
           </Button>
           <Button onClick={() => setShowExpense(true)} className="bg-red-600 hover:bg-red-700" data-testid="expense-btn">
             <DollarSign className="w-4 h-4 mr-1.5" />Wallet Spend
           </Button>
-        </div>
+        </div>}
       </div>
 
       {/* Summary Tiles */}

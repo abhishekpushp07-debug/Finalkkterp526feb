@@ -8424,5 +8424,17 @@
   "kind": "self",
   "endpoint": "routers.home_showcase.home_showcase",
   "note": "Owner 2026-11-28: one figure per Home royal card; the handler gives each figure only with the right of its own page (reports.simple_reports.view, reports.dues_advance_book.view, reports.cash_day_book.view). No new right."
+ },
+ "POST /api/salary-v2/slips/{slip_id}/correct-options": {
+  "kind": "business",
+  "permission": "finance.salary.edit",
+  "legacy_permissions": [
+   "salary_create"
+  ],
+  "module": "finance",
+  "feature": "salary",
+  "action": "edit",
+  "endpoint": "routers.salary_v2.correct_slip_options",
+  "note": "Owner 2026-11-29: correct the HRA / Salary TDS / Others lines of a slip that is not fully paid. Same right as editing a slip. No new right."
  }
 }

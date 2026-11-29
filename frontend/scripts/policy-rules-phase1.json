@@ -1,0 +1,20 @@
+[
+  {
+    "match": [
+      "pages/SalaryModulePage.js",
+      "setCorrecting(s)"
+    ],
+    "decision": {
+      "action": "explicit"
+    }
+  },
+  {
+    "match": [
+      "components/salary/CorrectSlipDialog.jsx|CorrectSlipDialog|Button|",
+      "onClick={save}"
+    ],
+    "decision": {
+      "action": "explicit"
+    }
+  }
+]

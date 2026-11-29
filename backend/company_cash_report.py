@@ -150,7 +150,7 @@ async def custody(user, start=None, end=None, sites=None):
     accounts = [{"account_id": b["bank_id"], "account": b["bank"], "account_type": "Bank", "opening": b["opening"],
                  "opening_introduced": b["opening_introduced"], "closing": b["closing"]} for b in book["sections"]["by_bank"]]
     accounts += [{"account_id": w["source_id"], "account": w["wallet_name"], "account_type": "Cash wallet", "opening": w["opening_balance"],
-                  "opening_introduced": w["opening_introduced"], "closing": w["current_balance"]} for w in wallets]
+                  "opening_introduced": w["opening_introduced"], "closing": w["current_balance"], **({} if w["active"] else {"disabled": True})} for w in wallets]
     for a in accounts:
         mine = [r for r in lines if r["account_id"] == a["account_id"]]
         ext, internal = [r for r in mine if not r.get("internal")], [r for r in mine if r.get("internal")]
@@ -162,7 +162,8 @@ async def custody(user, start=None, end=None, sites=None):
     site_view = bool(selected)
     return {"lines": lines, "accounts": accounts, "start": start, "end": end, "site_view": site_view,
             "scope": ("Site view: bank entries allocated to your sites (no company bank opening) + your site/staff wallets. "
-                      if site_view else "Company: every bank account + every cash wallet. ")}
+                      if site_view else "Company: every bank account + every cash wallet. "),
+            "apart_note": "Disabled wallets are listed apart and are not in the opening / closing totals. " if any(a.get("disabled") for a in accounts) else ""}
 
 
 def total(rows, key):
@@ -182,14 +183,27 @@ def by_purpose(lines, direction):
     return sorted(({"group": GROUPS[k[0]], "purpose": k[1], **v} for k, v in groups.items()), key=lambda r: -abs(r["amount"]))
 
 
+def split_accounts(c):
+    """(accounts in the totals, disabled wallets). Owner rule: a disabled wallet's cash is shown apart, never inside a total."""
+    return [a for a in c["accounts"] if not a.get("disabled")], [a for a in c["accounts"] if a.get("disabled")]
+
+
+def apart(off):
+    return {"disabled_wallets": off} if off else {}
+
+
 def consolidated(c):
-    acc = c["accounts"]
-    s = {k: total(acc, k) for k in ("opening", "opening_introduced", "money_in", "money_out", "transfers_in", "transfers_out", "closing")}
+    acc, off = split_accounts(c)
+    s = {k: total(acc if k in ("opening", "closing") else c["accounts"], k)
+         for k in ("opening", "opening_introduced", "money_in", "money_out", "transfers_in", "transfers_out", "closing")}
     s["net_external"] = money(s["money_in"] - s["money_out"])
     s["net_transfers"] = money(s["transfers_in"] - s["transfers_out"])
-    s["account_count"] = len(acc)
+    s["account_count"] = len(c["accounts"])
     if any(a["opening"] is None or a["closing"] is None for a in acc):
         s["closing"] = None
+    held = {"disabled_wallets_opening": total(off, "opening"), "disabled_wallets_closing": total(off, "closing")}
+    if any(held.values()):
+        s.update(held)   # (opening + this) + opening added + in − out ± transfers = (closing + this)
     return s
 
 
@@ -212,8 +226,8 @@ async def where_money_went(user, start=None, end=None, sites=None):
 async def cashflow_simple(user, start=None, end=None, sites=None):
     c = await custody(user, start, end, sites)
     summary = consolidated(c)
-    return report("Cashflow Simple", start, c["end"], summary, basis=c["scope"] + "Opening + opening added + money in − money out ± wallet transfers = closing, per account. " + BASIS,
-                  by_account=c["accounts"], money_in=by_purpose(c["lines"], "in"), money_out=by_purpose(c["lines"], "out"),
+    return report("Cashflow Simple", start, c["end"], summary, basis=c["scope"] + c["apart_note"] + "Opening + opening added + money in − money out ± wallet transfers = closing, per account. " + BASIS,
+                  by_account=split_accounts(c)[0], **apart(split_accounts(c)[1]), money_in=by_purpose(c["lines"], "in"), money_out=by_purpose(c["lines"], "out"),
                   lines=[r for r in c["lines"] if not r.get("internal")], transfers=[r for r in c["lines"] if r.get("internal")])
 
 
@@ -239,10 +253,11 @@ async def cash_flow_statement(user, start=None, end=None, sites=None):
             m[key] = money(m[key] + r["amount"])
     summary = {"opening_liquid": s["opening"], "opening_introduced": s["opening_introduced"], "net_operating": nets["operating"],
                "net_investing": nets["investing"], "net_financing": nets["financing"], "net_other": nets["other"],
-               "net_transfers": s["net_transfers"], "closing_liquid": s["closing"], "money_in": s["money_in"], "money_out": s["money_out"]}
+               "net_transfers": s["net_transfers"], "closing_liquid": s["closing"], "money_in": s["money_in"], "money_out": s["money_out"],
+               **{k: s[k] for k in ("disabled_wallets_opening", "disabled_wallets_closing") if k in s}}
     return report("Cash Flow Statement", start, c["end"], summary,
-                  basis=c["scope"] + "Opening liquid money + opening added + operating + investing + financing + other ± transfers = closing. "
+                  basis=c["scope"] + c["apart_note"] + "Opening liquid money + opening added + operating + investing + financing + other ± transfers = closing. "
                   "FD release = principal back + interest (FD loss is not cash). Loan drawdown is financing money, not income. " + BASIS,
-                  statement=statement, by_account=c["accounts"],
+                  statement=statement, by_account=split_accounts(c)[0], **apart(split_accounts(c)[1]),
                   monthly=[{"month": k, **v, "net": money(v["money_in"] - v["money_out"])} for k, v in sorted(monthly.items())],
                   lines=[r for r in c["lines"] if not r.get("internal")])

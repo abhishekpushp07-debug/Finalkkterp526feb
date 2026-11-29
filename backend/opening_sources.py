@@ -21,6 +21,9 @@ async def resolve(user, entry, writing=False):
     source = await db[config["collection"]].find_one({"company_id": user["company_id"], "id": entry["entity_id"]}, {"_id": 0})
     if not source:
         raise HTTPException(404, "Opening source not found")
+    if writing and entry["kind"] == "wallet":
+        from wallet_sources import assert_enabled
+        assert_enabled(source)
     if config["scope"] == "company":
         if site_scope(user).get("site_id"):
             raise HTTPException(403, "Company-wide bank opening requires company-wide access")

@@ -17234,5 +17234,208 @@
     "owner": "ReceiptFormPage",
     "line": 130,
     "code": "onChange={(e) => setFormData({ ...formData, [k]: e.target.value })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:Chip:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "Chip",
+    "line": 38,
+    "code": "onClick={onClick}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:Tick:input:f8ed27d6c0c0": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "Tick",
+    "line": 44,
+    "code": "onChange={onChange}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:AmountRow:Tick:642600fc198a": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "AmountRow",
+    "line": 53,
+    "code": "onChange={e => set({ [`${name}_enabled`]: e.target.checked })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:AmountRow:Chip:b1585da6e2c3": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "AmountRow",
+    "line": 58,
+    "code": "onClick={() => set({ [`${name}_type`]: 'fixed' })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:AmountRow:Chip:8781fa3618f7": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "AmountRow",
+    "line": 59,
+    "code": "onClick={() => set({ [`${name}_type`]: 'pct_of_basic' })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:AmountRow:Input:3ef1c6fa6ccc": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "AmountRow",
+    "line": 60,
+    "code": "onChange={e => set({ [`${name}_value`]: e.target.value })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:SalaryOptionsFields:Tick:8a5542afe3c1": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "SalaryOptionsFields",
+    "line": 73,
+    "code": "onChange={e => set({ pf_enabled: e.target.checked })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:SalaryOptionsFields:Tick:b78bc42b88b2": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "SalaryOptionsFields",
+    "line": 74,
+    "code": "onChange={e => set({ esi_enabled: e.target.checked })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:SalaryOptionsFields:Input:4ed081797335": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "SalaryOptionsFields",
+    "line": 80,
+    "code": "onChange={e => set({ other_name: e.target.value })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:SalaryOptionsFields:Chip:953fa9053fd9": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "SalaryOptionsFields",
+    "line": 82,
+    "code": "onClick={() => set({ other_effect: 'add' })}"
+  },
+  "components/salary/SalaryOptionsFields.jsx:SalaryOptionsFields:Chip:20d1f3cdcf03": {
+    "action": "local",
+    "file": "components/salary/SalaryOptionsFields.jsx",
+    "owner": "SalaryOptionsFields",
+    "line": 83,
+    "code": "onClick={() => set({ other_effect: 'cut' })}"
+  },
+  "pages/SalaryModulePage.js:SalarySlipsPage:button:233e886c53d9": {
+    "action": "local",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalarySlipsPage",
+    "line": 393,
+    "code": "onClick={() => setLinesOf(linesOf === s.id ? null : s.id)}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:Chip:button:84ae9fbe9dae": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "Chip",
+    "line": 20,
+    "code": "onClick={onClick}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:641ca3fe4856": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 74,
+    "code": "onChange={e => set({ hra: e.target.value })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:c0dfa0c5393f": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 77,
+    "code": "onChange={e => set({ salary_tds: e.target.value })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:4ed081797335": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 80,
+    "code": "onChange={e => set({ other_name: e.target.value })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Chip:953fa9053fd9": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 82,
+    "code": "onClick={() => set({ other_effect: 'add' })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Chip:20d1f3cdcf03": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 83,
+    "code": "onClick={() => set({ other_effect: 'cut' })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:dbf7d7884518": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 85,
+    "code": "onChange={e => set({ other_amount: e.target.value })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Input:2104c4df0d87": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 94,
+    "code": "onChange={e => set({ reason: e.target.value })}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 98,
+    "code": "onClick={onClose}"
+  },
+  "components/salary/CorrectSlipDialog.jsx:CorrectSlipDialog:Button:66c8bf31338a": {
+    "action": "explicit",
+    "file": "components/salary/CorrectSlipDialog.jsx",
+    "owner": "CorrectSlipDialog",
+    "line": 99,
+    "code": "onClick={save}"
+  },
+  "pages/SalaryModulePage.js:SalarySlipsPage:button:97d2863d195b": {
+    "action": "explicit",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalarySlipsPage",
+    "line": 398,
+    "code": "onClick={() => setCorrecting(s)}"
+  },
+  "pages/SalaryModulePage.js:SalarySlipsPage:Button:97d2863d195b": {
+    "action": "explicit",
+    "file": "pages/SalaryModulePage.js",
+    "owner": "SalarySlipsPage",
+    "line": 423,
+    "code": "onClick={() => setCorrecting(s)}"
+  },
+  "components/wallet/DisabledWallets.jsx:DisableWalletDialog:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/wallet/DisabledWallets.jsx",
+    "owner": "DisableWalletDialog",
+    "line": 35,
+    "code": "onClick={onClose}"
+  },
+  "components/wallet/DisabledWallets.jsx:DisableWalletDialog:Button:d6828704660d": {
+    "action": "explicit",
+    "file": "components/wallet/DisabledWallets.jsx",
+    "owner": "DisableWalletDialog",
+    "line": 36,
+    "code": "onClick={onConfirm}"
+  },
+  "components/wallet/DisabledWallets.jsx:DisabledWalletsSection:button:788771695aa8": {
+    "action": "local",
+    "file": "components/wallet/DisabledWallets.jsx",
+    "owner": "DisabledWalletsSection",
+    "line": 49,
+    "code": "onClick={() => setOpen(o => !o)}"
+  },
+  "components/wallet/DisabledWallets.jsx:DisabledWalletsSection:Button:6e772b700806": {
+    "action": "navigate",
+    "file": "components/wallet/DisabledWallets.jsx",
+    "owner": "DisabledWalletsSection",
+    "line": 65,
+    "code": "onClick={() => navigate(`/roznamcha/ledger/${w.id}`)}"
+  },
+  "components/wallet/DisabledWallets.jsx:DisabledWalletsSection:Button:50509bec10d9": {
+    "action": "explicit",
+    "file": "components/wallet/DisabledWallets.jsx",
+    "owner": "DisabledWalletsSection",
+    "line": 68,
+    "code": "onClick={() => onEnable(w)}"
   }
 }

@@ -1,7 +1,7 @@
 """Q16 Company Money Summary: separate dated blocks (liquid money, payables, receivables, deposits, guarantee exposure, period flows); never one grand total."""
 import asyncio
 
-from company_cash_report import consolidated, custody
+from company_cash_report import consolidated, custody, split_accounts, total
 from financial_report_common import period_bounds, report
 from instrument_reports import instrument_report
 from liability_reports import balance_report
@@ -17,7 +17,7 @@ async def positions_data(user, start, end, sites):
     c, balances, fd, bg = await asyncio.gather(custody(user, start, end, sites), balance_report(user, start, end, sites),
                                                instrument_report(user, "fd_summary", start, end, sites), instrument_report(user, "bg_summary", start, end, sites))
     s = balances["sections"]["summary"]
-    accounts = c["accounts"]
+    accounts, off = split_accounts(c)
     bank = [a for a in accounts if a["account_type"] == "Bank"]
     cash = [a for a in accounts if a["account_type"] != "Bank"]
     known = lambda rows: None if any(a["closing"] is None for a in rows) else money(sum(a["closing"] for a in rows))  # noqa: E731
@@ -28,6 +28,8 @@ async def positions_data(user, start, end, sites):
             block("cash_balance", "Liquid money", "Cash in wallets", known(cash), end, "Cash wallet ledgers"),
             block("liquid_money", "Liquid money", "Bank + cash", None if None in (known(bank), known(cash)) else money(known(bank) + known(cash)), end,
                   "Money you can use today (bank books + cash wallets)"),
+            *([block("disabled_wallet_cash", "Liquid money", "Disabled wallets (not in total)", total(off, "closing"), end,
+                     "Cash lying in disabled wallets; not counted in Cash in wallets or Bank + cash")] if total(off, "closing") else []),
             block("total_payables", "You owe", "Payables (suppliers, salary, loans, TDS, P2 refunds)", s["verified_gross_payables"], end,
                   "Every native obligation at the end date, gross"),
             block("total_receivables", "Owed to you", "Receivables (advances, govt recoverables, P2, prepaid)", s["verified_gross_receivables"], end,
@@ -41,8 +43,8 @@ async def positions_data(user, start, end, sites):
             block("period_money_in", "Period flows", "Money in (period)", flows["money_in"], f"{start or 'start'} → {end}", "External money in, bank + cash"),
             block("period_money_out", "Period flows", "Money out (period)", flows["money_out"], f"{start or 'start'} → {end}", "External money out, bank + cash")]
     missing = [*balances["sections"]["missing_history"], *fd["sections"]["missing_history"], *bg["sections"]["missing_history"]]
-    return {"rows": rows, "accounts": accounts, "balances": balances["sections"], "fd": fd["sections"]["positions"], "bg": bg["sections"]["positions"],
-            "missing": missing, "scope": c["scope"], "end": end}
+    return {"rows": rows, "accounts": accounts, "disabled_wallets": off, "balances": balances["sections"], "fd": fd["sections"]["positions"], "bg": bg["sections"]["positions"],
+            "missing": missing, "scope": c["scope"] + c["apart_note"], "end": end}
 
 
 async def money_positions(user, start, end, sites):
@@ -59,5 +61,5 @@ async def company_money_report(user, site_ids=None, date_from=None, date_to=None
     return report("Company Money Summary", date_from, d["end"], summary,
                   basis=d["scope"] + "Each block has its own date and source and they are never added together: an FD under lien is part of the FD, "
                   "a bank guarantee is exposure (not money), and revenue/cost are for the period only (profit is in the profit reports).",
-                  blocks=d["rows"], accounts=d["accounts"], payables=b["payables"], receivables=b["receivables"], deferred_claims=b["deferred_claims"],
+                  blocks=d["rows"], accounts=d["accounts"], **({"disabled_wallets": d["disabled_wallets"]} if d["disabled_wallets"] else {}), payables=b["payables"], receivables=b["receivables"], deferred_claims=b["deferred_claims"],
                   fd_positions=d["fd"], bg_positions=d["bg"], missing_history=[*d["missing"], *profit["missing"]])

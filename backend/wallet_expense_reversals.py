@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from uuid import uuid5, NAMESPACE_URL
 from fastapi import HTTPException
 from deps import db, get_next_number, create_audit_log
-from wallet_sources import get_wallet_source, balance_of
+from wallet_sources import get_wallet_source, balance_of, assert_enabled
 from source_corrections import dated
 from supplier_settlement import money
 
@@ -13,6 +13,7 @@ async def reverse_cash_expense(source, request, user):
     if source.get("reverses_expense_id") or source.get("amount", 0) <= 0:
         raise HTTPException(409, "Only an original positive cash expense can be reversed")
     wallet = await get_wallet_source(user, source["wallet_id"], active=False)
+    assert_enabled(wallet)
     original = await db.roznamcha_entries.find_one({"company_id": cid,
         "id": source.get("roznamcha_entry_id"), "expense_id": source["id"], "wallet_id": wallet["id"]}, {"_id": 0})
     amount = money(source["amount"])

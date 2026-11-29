@@ -159,16 +159,24 @@ async def update_wallet(wallet_id: str, req: WalletCreate, user: dict = Depends(
 
 
 @router.put("/wallets/{wallet_id}/toggle")
-async def toggle_wallet(wallet_id: str, user: dict = Depends(get_current_user)):
+async def toggle_wallet(wallet_id: str, with_balance: bool = False, user: dict = Depends(get_current_user)):
+    """Disable / enable a wallet. Owner / Super Admin may disable one that still holds cash (with_balance=true); everyone else only an empty one."""
+    from wallet_access import is_boss
+    cid = user["company_id"]
     w = await get_wallet_source(user, wallet_id, active=False)
-    if w.get("active", True) and await balance_of(w, user["company_id"]) != 0:
-        raise HTTPException(409, "Return or transfer the remaining cash before deactivating this wallet")
-    w = await db.roznamcha_wallets.find_one({"id": wallet_id, "company_id": user["company_id"]}, {"_id": 0})
-    if not w:
-        raise HTTPException(status_code=404, detail="Wallet not found")
-    new_active = not w.get("active", True)
-    await db.roznamcha_wallets.update_one({"id": wallet_id}, {"$set": {"active": new_active, "updated_at": datetime.now(timezone.utc).isoformat()}})
-    return {"message": f"Wallet {'activated' if new_active else 'deactivated'}"}
+    active, balance = w.get("active", True), await balance_of(w, cid)
+    if active and w.get("is_factory_cash"):
+        raise HTTPException(409, "Factory Cash Wallet cannot be disabled. Make another office wallet the Factory Cash Wallet first.")
+    if balance != 0 and not is_boss(user):
+        raise HTTPException(409, "Return or transfer the remaining cash before deactivating this wallet" if active
+                            else "This wallet holds cash; only the Owner or Super Admin can enable it")
+    if active and balance != 0 and not with_balance:
+        raise HTTPException(409, f"This wallet holds ₹{balance:,.2f}. Return or transfer the remaining cash, or confirm to disable it with this balance (it will not count in total cash).")
+    new_active = not active
+    await db.roznamcha_wallets.update_one({"id": wallet_id, "company_id": cid}, {"$set": {"active": new_active, "updated_at": datetime.now(timezone.utc).isoformat()}})
+    await create_audit_log(cid, "roznamcha_wallet", wallet_id, "enable" if new_active else "disable", user["id"], user["name"],
+                           before_data={"active": active}, after_data={"active": new_active, "name": w["name"], "balance_at_that_time": balance})
+    return {"message": f"Wallet {'activated' if new_active else 'deactivated'}", "active": new_active}
 
 
 @router.put("/wallets/{wallet_id}/factory-cash")

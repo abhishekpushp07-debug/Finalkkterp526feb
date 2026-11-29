@@ -28,8 +28,9 @@ export const SALARY_REPORT_VIEWS = {
   S01: {
     tables: ['salary_slips'], link: true,
     columns: [text('month', 'Month'), text('staff_name', 'Staff'), text('designation', 'Designation'), text('sites', 'Sites'),
-      { key: 'earnings', label: 'Earnings', components: true }, ...slipMoney, status, ...employer],
-    tiles: [['total_slips', 'Payslips', 'count'], ['staff_count', 'Staff', 'count'], ['gross', 'Gross'], ['employee_deductions', 'Employee deductions'],
+      { key: 'earnings', label: 'Earnings', components: true }, { key: 'employee_deduction_components', label: 'Deductions', components: true },
+      ...slipMoney.slice(0, 2), money('salary_tds', 'Salary TDS'), ...slipMoney.slice(2), status, ...employer],
+    tiles: [['total_slips', 'Payslips', 'count'], ['staff_count', 'Staff', 'count'], ['gross', 'Gross'], ['employee_deductions', 'Employee deductions'], ['salary_tds', 'Salary TDS'],
       ['advance_recovered', 'Advance recovered'], ['net_payable', 'Net payable'], ['paid_through_cutoff', 'Paid'], ['residual_due', 'Due'],
       ['ctc', 'CTC'], ['paid_count', 'Paid slips', 'count'], ['partial_count', 'Partial slips', 'count'], ['unpaid_count', 'Unpaid slips', 'count']],
   },
@@ -53,7 +54,7 @@ export const SALARY_REPORT_VIEWS = {
   S05: {
     tables: ['earnings', 'employee_deductions', 'employer_contributions'], bridge: true,
     columns: [text('component', 'Component'), money('amount', 'Amount', 'sum')],
-    tiles: [['total_slips', 'Payslips', 'count'], ['gross', 'Gross'], ['employee_deductions', 'Employee deductions'], ['net_payable', 'Net payable'], ['ctc', 'CTC']],
+    tiles: [['total_slips', 'Payslips', 'count'], ['gross', 'Gross'], ['employee_deductions', 'Employee deductions'], ['salary_tds', 'Salary TDS'], ['net_payable', 'Net payable'], ['ctc', 'CTC']],
   },
   S06: {
     tables: ['designations'],

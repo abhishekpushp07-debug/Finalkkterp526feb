@@ -1,0 +1,4 @@
+[
+  {"match": ["components/wallet/DisabledWallets.jsx|DisabledWalletsSection|Button|", "onEnable(w)"], "decision": {"action": "explicit"}},
+  {"match": ["components/wallet/DisabledWallets.jsx|DisableWalletDialog|Button|", "onClick={onConfirm}"], "decision": {"action": "explicit"}}
+]

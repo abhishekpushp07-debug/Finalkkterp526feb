@@ -23,6 +23,9 @@ import { ReportShell, ReportHomeGrid, ReportDetailHeader, ReportLoadingState, Re
 import { ReportFilterPanel } from '../components/ReportFilterPanel.jsx';
 import { FloatCard, PALETTE } from '../components/Theme.jsx';
 import { StaffLedgerView } from '../components/salary/StaffLedgerView';
+import { SlipLines } from '../components/salary/SlipLines';
+import { CorrectSlipDialog } from '../components/salary/CorrectSlipDialog';
+import { SalaryOptionsFields, BLANK_OPTIONS, optionsOf, optionsPayload, optionsError, optionTags } from '../components/salary/SalaryOptionsFields';
 import { formatLedgerMoney } from '../components/ledger/ledgerFormat';
 import { todayIST } from '../utils/istDate';
 
@@ -127,7 +130,7 @@ const StaffMasterPage = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
-  const [form, setForm] = useState({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [], pf_enabled: false, esi_enabled: false });
+  const [form, setForm] = useState({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [], ...BLANK_OPTIONS });
   const [saving, setSaving] = useState(false);
 
   const loadStaff = useCallback(() => {
@@ -136,16 +139,18 @@ const StaffMasterPage = () => {
   }, []);
   useEffect(() => { loadStaff(); }, [loadStaff]);
 
-  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], pf_enabled: false, esi_enabled: false }); setShowForm(true); };
-  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], pf_enabled: s.pf_enabled || false, esi_enabled: s.esi_enabled || false }); setShowForm(true); };
+  const openCreate = () => { setEditId(null); setForm({ name: '', phone: '', designation: '', salary_type: 'monthly', base_salary: 0, site_allocations: [{ site_id: '', allocation_pct: 100, effective_from: todayIST() }], ...BLANK_OPTIONS }); setShowForm(true); };
+  const openEdit = (s) => { setEditId(s.id); setForm({ name: s.name, phone: s.phone || '', designation: s.designation || '', salary_type: s.salary_type || 'monthly', base_salary: s.base_salary || 0, site_allocations: s.site_allocations?.length ? s.site_allocations : [{ site_id: '', allocation_pct: 100 }], ...optionsOf(s) }); setShowForm(true); };
 
   const handleSave = async () => {
     if (!form.name) { toast.error('Name required'); return; }
     const validAllocs = form.site_allocations.filter(a => a.site_id);
     if (!validAllocs.length) { toast.error('At least one site allocation required'); return; }
+    const optionProblem = optionsError(form);
+    if (optionProblem) { toast.error(optionProblem); return; }
     setSaving(true);
     try {
-      const payload = { ...form, site_allocations: validAllocs };
+      const payload = { ...form, ...optionsPayload(form), site_allocations: validAllocs };
       if (editId) {
         await api.put(`/api/salary-v2/staff/${editId}`, payload);
         toast.success('Staff updated');
@@ -190,7 +195,7 @@ const StaffMasterPage = () => {
             <thead className="bg-slate-800 text-white text-xs">
               <tr>
                 <th className="p-3 text-left">Name</th><th className="p-3">Designation</th><th className="p-3">Type</th>
-                <th className="p-3 text-right">Base Salary</th><th className="p-3">Site(s)</th><th className="p-3">PF/ESI</th><th className="p-3"></th>
+                <th className="p-3 text-right">Base Salary</th><th className="p-3">Site(s)</th><th className="p-3">Salary options</th><th className="p-3"></th>
               </tr>
             </thead>
             <tbody>
@@ -201,7 +206,7 @@ const StaffMasterPage = () => {
                   <td className="p-3 text-center"><span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100">{s.salary_type}</span></td>
                   <td className="p-3 text-right font-mono font-semibold">{formatCurrency(s.base_salary)}</td>
                   <td className="p-3 text-xs">{(s.site_allocations || []).map((a, i) => <div key={i}>{siteName(a.site_id)} ({a.allocation_pct}%)</div>)}</td>
-                  <td className="p-3 text-center text-xs">{s.pf_enabled ? 'PF' : ''} {s.esi_enabled ? 'ESI' : ''}</td>
+                  <td className="p-3 text-center text-xs" data-testid={`staff-options-${s.id}`}>{optionTags(s).map(tag => <div key={tag}>{tag}</div>)}</td>
                   <td className="p-3">
                     <div className="flex gap-1">
                       <Button variant="ghost" size="icon" data-testid={`edit-staff-${s.id}`} data-access-permission="finance.salary.edit" aria-label="Edit staff" onClick={() => openEdit(s)}><Edit2 className="w-3.5 h-3.5" /></Button>
@@ -231,11 +236,8 @@ const StaffMasterPage = () => {
                   <SelectContent><SelectItem value="monthly">Monthly</SelectItem><SelectItem value="daily">Daily</SelectItem><SelectItem value="contract">Contract</SelectItem></SelectContent>
                 </Select></div>
               <div><label className="text-xs text-slate-500">Base Salary *</label><Input type="number" value={form.base_salary || ''} onChange={e => setForm(f => ({ ...f, base_salary: parseFloat(e.target.value) || 0 }))} data-testid="base-salary" /></div>
-              <div className="flex items-center gap-4 pt-5">
-                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={form.pf_enabled} onChange={e => setForm(f => ({ ...f, pf_enabled: e.target.checked }))} />PF (12%)</label>
-                <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={form.esi_enabled} onChange={e => setForm(f => ({ ...f, esi_enabled: e.target.checked }))} />ESI (0.75%)</label>
-              </div>
             </div>
+            <SalaryOptionsFields form={form} setForm={setForm} />
             <div className="border-t pt-3">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-xs font-semibold text-violet-700">Site Allocation {allocTotal !== 100 && <span className="text-red-500 ml-1">({allocTotal}% - must be 100%)</span>}</p>
@@ -339,6 +341,9 @@ const SalarySlipsPage = () => {
   const [payDialog, setPayDialog] = useState({ open: false, slip: null });
   const [payForm, setPayForm] = useState({ amount: 0, payment_date: todayIST(), payment_mode: 'bank', bank_account_id: '', remarks: '' });
   const [paying, setPaying] = useState(false);
+  const [linesOf, setLinesOf] = useState(null);
+  const [correcting, setCorrecting] = useState(null);
+  const canCorrect = s => s.payment_status !== 'paid' && !s.is_locked && !sourceId;
   const photos = useFormPhotos();
 
   const loadSlips = useCallback(() => {
@@ -388,6 +393,9 @@ const SalarySlipsPage = () => {
             {slips.map(s => <article className="p-4 space-y-3 min-w-0" key={s.id} data-testid={`mobile-salary-slip-${s.id}`}>
               <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="font-semibold break-words" data-testid={`mobile-salary-staff-${s.id}`}>{s.staff_name}</h2><p className="text-xs text-slate-500" data-testid={`mobile-salary-month-${s.id}`}>{s.month}</p></div><span className="text-xs" data-testid={`mobile-salary-status-${s.id}`}>{s.payment_status}</span></div>
               <dl className="grid grid-cols-2 gap-3 text-sm">{[['Gross', s.gross], ['Deductions', s.total_deductions], ...(s.salary_entitlement != null && s.salary_entitlement !== s.net_salary ? [['Entitlement', s.salary_entitlement]] : []), ['Net', s.net_salary], ['Paid', s.paid_amount]].map(([label, value]) => <div key={label}><dt className="text-xs text-slate-500">{label}</dt><dd data-testid={`mobile-salary-${label.toLowerCase()}-${s.id}`}>{formatCurrency(value)}</dd></div>)}</dl>
+              <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button>
+              {linesOf === s.id && <SlipLines slip={s} prefix="mobile-" />}
+              {canCorrect(s) && <button type="button" onClick={() => setCorrecting(s)} data-access-permission="finance.salary.edit" className="block text-xs font-semibold text-amber-700 underline underline-offset-2" data-testid={`mobile-correct-slip-${s.id}`}>Correct slip</button>}
               <div className="flex items-center justify-between gap-3"><strong data-testid={`mobile-salary-balance-${s.id}`}>{formatCurrency(s.balance)} due</strong>{s.balance > 0 && <Button data-testid={`mobile-pay-btn-${s.id}`} size="sm" onClick={() => openPay(s)}><CreditCard className="w-4 h-4 mr-1" />Pay</Button>}</div>
               <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`mobile-salary-history-${s.id}`} />
             </article>)}
@@ -398,8 +406,10 @@ const SalarySlipsPage = () => {
             </thead>
             <tbody>
               {slips.map(s => (
-                <tr key={s.id} className="border-b border-slate-100 hover:bg-slate-50">
-                  <td className="p-3 font-medium">{s.staff_name}<br/><span className="text-[10px] text-slate-400">{s.designation}</span></td>
+                <React.Fragment key={s.id}>
+                <tr className="border-b border-slate-100 hover:bg-slate-50">
+                  <td className="p-3 font-medium">{s.staff_name}<br/><span className="text-[10px] text-slate-400">{s.designation}</span>
+                    <button type="button" onClick={() => setLinesOf(linesOf === s.id ? null : s.id)} aria-expanded={linesOf === s.id} className="block text-[11px] font-semibold text-amber-700 underline underline-offset-2" data-testid={`slip-lines-btn-${s.id}`}>{linesOf === s.id ? 'Hide slip lines' : 'Show slip lines'}</button></td>
                   <td className="p-3 text-center font-mono text-xs">{s.month}</td>
                   <td className="p-3 text-right">{formatCurrency(s.gross)}</td>
                   <td className="p-3 text-right text-red-600">{formatCurrency(s.total_deductions)}</td>
@@ -410,8 +420,11 @@ const SalarySlipsPage = () => {
                   <td className="p-3">
                     <GlobalHistoryButton module="salary_slips" recordId={s.id} testId={`salary-history-${s.id}`} />
                     {s.balance > 0 && <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => openPay(s)} data-testid={`pay-btn-${s.id}`}><CreditCard className="w-3 h-3 mr-1" />Pay</Button>}
+                    {canCorrect(s) && <Button size="sm" variant="ghost" className="h-7 text-xs text-amber-700" onClick={() => setCorrecting(s)} data-access-permission="finance.salary.edit" data-testid={`correct-slip-${s.id}`}><Edit2 className="w-3 h-3 mr-1" />Correct slip</Button>}
                   </td>
                 </tr>
+                {linesOf === s.id && <tr className="border-b border-slate-100 bg-amber-50/40"><td colSpan={9} className="px-6 py-4"><SlipLines slip={s} /></td></tr>}
+                </React.Fragment>
               ))}
               {slips.length === 0 && <tr><td colSpan={9} className="p-8 text-center text-slate-400">No slips. Run payroll first.</td></tr>}
             </tbody>
@@ -419,6 +432,7 @@ const SalarySlipsPage = () => {
         </div>
       )}
 
+      {correcting && <CorrectSlipDialog api={api} slip={correcting} onClose={() => setCorrecting(null)} onDone={() => { setCorrecting(null); loadSlips(); }} />}
       {/* Payment Dialog */}
       <Dialog open={payDialog.open} onOpenChange={(v) => setPayDialog({ open: v, slip: payDialog.slip })}>
         <DialogContent data-testid="salary-slip-payment-dialog" className="sm:max-w-md" style={{ width: 'min(28rem, calc(100vw - 2rem))' }}>

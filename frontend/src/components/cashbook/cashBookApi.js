@@ -26,7 +26,8 @@ export const exportCashBook = (format, data) => {
     filename: data.period.from === '0001-01-01' ? `Cash_Day_Book_All_Time_to_${data.period.to}` : `Cash_Day_Book_${data.period.from}_${data.period.to}`, title: 'Cash Day Book', period: periodText(data.period),
     summary: {
       totals: [['Cash aaya', s.cash_in], ['Cash gaya', s.cash_out], ['Net cash', s.net_cash], ['Cheque / bank aaya', s.cheque_in],
-        ['Transfers (wallet se wallet)', s.transfers], ['Opening (wallets)', s.opening ?? '—'], ['Closing (wallets)', s.closing ?? '—']],
+        ['Transfers (wallet se wallet)', s.transfers], ['Opening (wallets)', s.opening ?? '—'], ['Closing (wallets)', s.closing ?? '—'],
+        ...(s.disabled_closing != null ? [['Disabled wallets at opening (not in total)', s.disabled_opening], ['Disabled wallets (not in total)', s.disabled_closing]] : [])],
       head: ['Site', 'Cash aaya', 'Cash gaya', 'Net cash', 'Cheque / bank aaya', 'Entries'],
       rows: data.segments.map(seg => [seg.site, seg.cash_in, seg.cash_out, seg.net_cash, seg.cheque_in, seg.entries]),
     },

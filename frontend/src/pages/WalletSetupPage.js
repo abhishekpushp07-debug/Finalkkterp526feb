@@ -19,6 +19,7 @@ import { errorText } from '../components/wallet/factoryCashApi';
 import { FullscreenToggle } from '../components/ui/fullscreen-toggle';
 import { CommonLimitPanel, LowBanner, LowNote, WalletLimitDialog } from '../components/wallet/WalletLowAlert';
 import { WalletAccessDialog } from '../components/wallet/WalletAccessDialog';
+import { DisabledWalletsSection, DisabledCashLine, DisableWalletDialog, holdsCash } from '../components/wallet/DisabledWallets';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 const api = axios.create({ baseURL: API });
@@ -41,6 +42,8 @@ const WalletSetupPage = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [boss, setBoss] = useState(false);
   const [showAccess, setShowAccess] = useState(false);
+  const [disabling, setDisabling] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -70,12 +73,25 @@ const WalletSetupPage = () => {
     } catch (err) { toast.error(err.response?.data?.detail || 'Failed to create wallet'); }
   };
 
-  const toggleWallet = async (id) => {
+  const sendToggle = async (w, withBalance = false) => {
+    setBusy(true);
     try {
-      await api.put(`/api/roznamcha/wallets/${id}/toggle`);
-      toast.success('Wallet toggled');
+      const res = await api.put(`/api/roznamcha/wallets/${w.id}/toggle`, null, { params: withBalance ? { with_balance: true } : {} });
+      toast.success(`${w.name} ${res.data.active ? 'enabled' : 'disabled'}`);
+      setDisabling(null);
       load();
-    } catch (err) { toast.error(errorText(err, 'Failed to toggle wallet')); }
+    } catch (err) {
+      const text = errorText(err, 'Failed to toggle wallet');
+      if (boss && !withBalance && err.response?.status === 409 && text.startsWith('This wallet holds')) setDisabling({ wallet: w, note: text });
+      else toast.error(text);
+    } finally { setBusy(false); }
+  };
+
+  // Owner / Super Admin see the balance first when the wallet still holds cash; everyone else follows the empty-wallet rule.
+  const toggleWallet = (id) => {
+    const w = wallets.find(x => x.id === id);
+    if (w.active && boss && !w.is_factory_cash && holdsCash(w)) setDisabling({ wallet: w });
+    else sendToggle(w);
   };
 
   const chooseForCash = async (id) => {
@@ -138,6 +154,7 @@ const WalletSetupPage = () => {
           );
         })}
       </div>
+      <DisabledCashLine wallets={wallets} />
 
       {/* Wallets List */}
       {loading ? (
@@ -158,7 +175,7 @@ const WalletSetupPage = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
-          {wallets.map(w => {
+          {wallets.filter(w => w.active).map(w => {
             const Icon = typeIcons[w.wallet_type] || Wallet;
             return (
               <div key={w.id} data-low={w.is_low ? 'true' : 'false'} className={`border rounded-xl p-5 hover:shadow-md transition-shadow ${w.is_low ? 'bg-red-50 border-red-400 ring-2 ring-red-300' : 'bg-white'} ${!w.active ? 'opacity-50' : ''} ${w.is_factory_cash && !w.is_low ? 'ring-2 ring-amber-400' : ''}`} data-testid={`wallet-card-${w.id}`}>
@@ -175,7 +192,7 @@ const WalletSetupPage = () => {
                     <button onClick={(e) => { e.stopPropagation(); setRenaming(w); }} data-access-permission="finance.roznamcha.edit" className="p-1 text-slate-400 hover:text-slate-600" aria-label="Rename wallet" data-testid={`rename-wallet-${w.id}`}>
                       <Edit className="w-4 h-4" />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="text-slate-400 hover:text-slate-600" data-testid={`toggle-wallet-${w.id}`}>
+                    <button onClick={(e) => { e.stopPropagation(); toggleWallet(w.id); }} data-access-permission="finance.roznamcha.edit" className="text-slate-400 hover:text-slate-600" aria-label="Disable" title="Disable" data-testid={`toggle-wallet-${w.id}`}>
                       {w.active ? <ToggleRight className="w-6 h-6 text-emerald-500" /> : <ToggleLeft className="w-6 h-6" />}
                     </button>
                   </div>
@@ -221,6 +238,8 @@ const WalletSetupPage = () => {
           })}
         </div>
       )}
+
+      {!loading && <DisabledWalletsSection wallets={wallets} busy={busy} onEnable={sendToggle} />}
 
       {/* Create Form Modal */}
       {showForm && (
@@ -270,6 +289,7 @@ const WalletSetupPage = () => {
       <RenameWalletDialog wallet={renaming} onClose={() => setRenaming(null)} onSaved={() => { setRenaming(null); load(); }} />
       <WalletLimitDialog wallet={limitOf} common={commonLimit} onClose={() => setLimitOf(null)} onSaved={() => { setLimitOf(null); load(); }} />
       <WalletAccessDialog open={showAccess} onClose={() => setShowAccess(false)} />
+      <DisableWalletDialog ask={disabling} busy={busy} onClose={() => setDisabling(null)} onConfirm={() => sendToggle(disabling.wallet, true)} />
       </div>
     </div>
   );

@@ -155,6 +155,7 @@ const MobileCards = ({ name, rows: all, columns, summary, link, prefix, action, 
       </div>
       {rest.some(c => valueOf(c, row)) && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{rest.filter(c => valueOf(c, row)).map(c => cellValue(c, valueOf(c, row))).join(' · ')}</p>}
       {row.earnings && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">{cellValue({ components: true }, row.earnings)}</p>}
+      {row.employee_deduction_components && Object.keys(row.employee_deduction_components).length > 0 && <p className="text-xs text-slate-500 [overflow-wrap:anywhere]">Deductions: {cellValue({ components: true }, row.employee_deduction_components)}</p>}
       <dl className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-2">{numbers.map(c => <div key={c.key} className="min-w-0">
         <dt className="text-[10px] uppercase tracking-wide text-slate-400">{c.label}</dt>
         <dd className={`text-sm font-medium tabular-nums ${valueTone(c, row[c.key]) ? `${valueTone(c, row[c.key])} rounded px-1 -mx-1 w-fit` : 'text-slate-800'}`} data-testid={`${prefix}-mcard-${name}-${i}-${c.key}`}>{cellValue(c, row[c.key])}</dd></div>)}</dl>

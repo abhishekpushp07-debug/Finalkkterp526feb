@@ -187,10 +187,14 @@ async def cash_day_book(user, date_from=None, date_to=None, site_ids=None):
         opening = None if b["opening_balance"] is None else money(b["opening_balance"] + b["opening_introduced"])   # opening cash recorded inside the period counts as opening
         wallets.append({"wallet_id": b["source_id"], "wallet": b["wallet_name"], "wallet_type": b["wallet_type"], "opening": opening,
                         "cash_in": money(b["credits"] - t_in), "cash_out": money(b["debits"] - t_out), "transfer_in": t_in, "transfer_out": t_out,
-                        "closing": b["current_balance"]})
+                        "closing": b["current_balance"], **({} if b["active"] else {"disabled": True})})
+    live, off = [w for w in wallets if not w.get("disabled")], [w for w in wallets if w.get("disabled")]   # a disabled wallet is listed, never in a total
     summary = {**totals(rows), "transfers": money(sum(t["amount"] for t in transfers)), "transfer_count": len(transfers), "sites": len(segments),
-               "opening": None if wanted or any(w["opening"] is None for w in wallets) else money(sum(w["opening"] for w in wallets)),
-               "closing": None if wanted or any(w["closing"] is None for w in wallets) else money(sum(w["closing"] for w in wallets))}
+               "opening": None if wanted or any(w["opening"] is None for w in live) else money(sum(w["opening"] for w in live)),
+               "closing": None if wanted or any(w["closing"] is None for w in live) else money(sum(w["closing"] for w in live))}
+    held = {"disabled_opening": money(sum(w["opening"] or 0 for w in off)), "disabled_closing": money(sum(w["closing"] or 0 for w in off))}
+    if not wanted and any(held.values()):
+        summary.update(held)
     return {"period": {"from": start, "to": end}, "summary": summary, "segments": segments, "transfers": transfers, "wallets": wallets,
             "scope": {"all_wallets": is_boss(user), "site_filter": sorted(wanted), "outside_wallets": is_boss(user),
                       "cheques": can_view(user, "finance.receipt"), "p2_bank": can_view(user, "finance.p2")}}

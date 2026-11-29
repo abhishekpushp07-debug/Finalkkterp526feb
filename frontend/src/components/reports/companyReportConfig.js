@@ -88,8 +88,13 @@ const moneyTitles = { accounts: 'Every bank and cash wallet (opening + in − ou
   transfers: 'Wallet transfers (custody moves, not spend)', statement: 'Cash flow by group and purpose', monthly: 'By month',
   blocks: 'Money blocks at the end date (each its own block, never added together)', payables: 'You owe', receivables: 'Owed to you',
   deferred_claims: 'Retention claims not yet earned', fd_positions: 'Fixed deposits', bg_positions: 'Bank guarantees' };
-const cash = (tables, tiles, links = ['lines', 'transfers', 'fd_positions', 'bg_positions']) => ({ hero: true, sticky: true, tables, tiles, tableColumns: moneyColumns,
-  titles: moneyTitles, tableLinks: links, sources: ['missing_history'] });
+moneyColumns.disabled_wallets = account;
+moneyTitles.disabled_wallets = 'Disabled wallets (not in total): listed here, never inside opening / closing';
+// The disabled-wallets table follows the accounts table, and only when the company has a disabled wallet.
+const withDisabled = (tables, data) => (data?.sections?.disabled_wallets?.length
+  ? tables.flatMap(name => (name === 'accounts' || name === 'by_account' ? [name, 'disabled_wallets'] : [name])) : tables);
+const cash = (tables, tiles, links = ['lines', 'transfers', 'fd_positions', 'bg_positions']) => data => ({ hero: true, sticky: true, tables: withDisabled(tables, data), tiles,
+  tableColumns: moneyColumns, titles: moneyTitles, tableLinks: links, sources: ['missing_history'] });
 
 // ── Q21: Insights figures + itemised difference to source profit ──
 const cardValue = r => (r.type === 'currency' ? formatLedgerMoney(r.value) : r.type === 'percent' ? `${Number(r.value || 0).toFixed(2)}%` : r.value == null ? '—' : String(r.value));
@@ -109,17 +114,19 @@ const analysis = { hero: true, sticky: true, tables: ['bridge', 'cards', 'sites'
 
 export const PROFIT_VIEWS = {
   'Company Money Summary': cash(['blocks', 'accounts', 'payables', 'receivables', 'deferred_claims', 'fd_positions', 'bg_positions'],
-    [['liquid_money', 'Bank + cash'], ['bank_balance', 'Bank'], ['cash_balance', 'Cash in wallets'], ['total_payables', 'You owe'], ['total_receivables', 'Owed to you'],
+    [['liquid_money', 'Bank + cash'], ['bank_balance', 'Bank'], ['cash_balance', 'Cash in wallets'], ['disabled_wallet_cash', 'Disabled wallets (not in total)'], ['total_payables', 'You owe'], ['total_receivables', 'Owed to you'],
       ['deferred_claims', 'Retention not yet earned'], ['fd_funded_principal', 'FD principal'], ['fd_under_lien', 'FD under lien'], ['fd_free_principal', 'FD free'],
       ['bg_active_exposure', 'BG exposure'], ['period_money_in', 'Money in (period)'], ['period_money_out', 'Money out (period)'],
       ['recognised_revenue', 'Income (period)'], ['source_cost', 'Cost (period)'], ['missing_history_count', 'Needs review', 'count']],
     ['payables', 'receivables', 'deferred_claims', 'fd_positions', 'bg_positions']),
   'Where Money Went': cash(['by_purpose', 'lines', 'by_account'], [['total_out', 'Money out'], ['bank_out', 'From bank'], ['cash_out', 'From cash'],
     ['internal_transfers', 'Wallet transfers (not spend)'], ['purpose_count', 'Purposes', 'count'], ['reversal_count', 'Reversals / refunds', 'count']]),
-  'Cashflow Simple': cash(['by_account', 'money_in', 'money_out', 'lines', 'transfers'], [['closing', 'Closing (bank + cash)'], ['opening', 'Opening'],
+  'Cashflow Simple': cash(['by_account', 'money_in', 'money_out', 'lines', 'transfers'], [['closing', 'Closing (bank + cash)'], ['disabled_wallets_closing', 'Disabled wallets (not in total)'],
+    ['opening', 'Opening'], ['disabled_wallets_opening', 'Disabled wallets at opening (not in total)'],
     ['opening_introduced', 'Opening added'], ['money_in', 'Money in'], ['money_out', 'Money out'], ['net_external', 'Net (in − out)'],
     ['transfers_in', 'Wallet transfers (custody)'], ['account_count', 'Banks + wallets', 'count']]),
-  'Cash Flow Statement': cash(['statement', 'monthly', 'by_account', 'lines'], [['closing_liquid', 'Closing (bank + cash)'], ['opening_liquid', 'Opening'],
+  'Cash Flow Statement': cash(['statement', 'monthly', 'by_account', 'lines'], [['closing_liquid', 'Closing (bank + cash)'], ['disabled_wallets_closing', 'Disabled wallets (not in total)'],
+    ['opening_liquid', 'Opening'], ['disabled_wallets_opening', 'Disabled wallets at opening (not in total)'],
     ['opening_introduced', 'Opening added'], ['net_operating', 'Operating'], ['net_investing', 'Investing (FD)'], ['net_financing', 'Financing (loans)'],
     ['net_other', 'Other / adjustments'], ['money_in', 'Money in'], ['money_out', 'Money out']]),
   'Gross Profit': grossProfit,
@@ -127,7 +134,7 @@ export const PROFIT_VIEWS = {
   'Profitability Analysis': profit(['by_site', 'monthly', 'cost_families'], netTiles),
   'Financial Summary': profit(['profit_bridge', 'cash_statement', 'positions', 'by_site'], [['net_profit', 'Net profit'], ['recognised_revenue', 'Recognised revenue'],
     ['other_income', 'Other income + FD interest'], ['total_cost', 'Total cost'], ['net_margin', 'Net margin', 'text'], ['money_in', 'Money in'], ['money_out', 'Money out'],
-    ['net_cash', 'Net money (in − out)'], ['closing_liquid', 'Bank + cash at end'], ['total_payables', 'You owe'], ['total_receivables', 'Owed to you'],
+    ['net_cash', 'Net money (in − out)'], ['closing_liquid', 'Bank + cash at end'], ['disabled_wallet_cash', 'Disabled wallets (not in total)'], ['total_payables', 'You owe'], ['total_receivables', 'Owed to you'],
     ['fd_funded_principal', 'FD principal'], ['bg_active_exposure', 'BG exposure'], ['missing_history_count', 'Needs review', 'count']]),
   'Detailed Company Analysis': analysis,
   'Total Expense Summary': expense(['by_family', 'by_site', 'sources']),

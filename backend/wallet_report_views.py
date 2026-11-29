@@ -28,6 +28,7 @@ async def wallet_view(view, user, filters):
     staff = set(ids(filters.get("staff_ids")))
     selected = [w for w in wallets if (not filters.get("wallet_type") or w["wallet_type"] == filters["wallet_type"])
         and (not staff or (w["wallet_type"] == "STAFF" and w.get("owner_id") in staff))]
+    selected.sort(key=lambda w: not w.get("active", True))   # disabled wallets last: listed, never in a total
     chosen = {w["id"]: w for w in selected}
     entries = await complete("roznamcha_entries", {"company_id": user["company_id"],
         "wallet_id": {"$in": list(chosen)}, "entry_date": {"$lte": end}}) if chosen else []
@@ -77,12 +78,23 @@ async def wallet_view(view, user, filters):
         "wallet": chosen[e["wallet_id"]]["name"], "direction": e.get("entry_type"), "amount": None if e["amount_missing"] else e["amount"],
         "kind": e.get("sub_type"), "transfer_id": e.get("transfer_id")} for e in period_entries]
     data = balances
-    summary = {"total_wallets": len(balances), "total_balance": None if missing else money(sum(b["current_balance"] for b in balances)),
-        "known_recorded_balance": money(sum(b["known_recorded_balance"] for b in balances)), "missing_history_count": len(missing)}
-    proofs.insert(0, balance_proof("selected-wallets", "Selected wallet cash", opening=None if any(b["opening_balance"] is None for b in balances) else sum(b["opening_balance"] for b in balances),
-        introduced=sum(b["opening_introduced"] for b in balances), increases=sum(b["credits"] for b in balances),
-        decreases=sum(b["debits"] for b in balances), closing=summary["total_balance"], missing=missing,
-        source_ids=[p["entity_id"] for p in proofs]))
+    live, off = [b for b in balances if b["active"]], [b for b in balances if not b["active"]]
+    summary = {"total_wallets": len(balances), "total_balance": None if any(b["current_balance"] is None for b in live) else money(sum(b["current_balance"] for b in live)),
+        "known_recorded_balance": money(sum(b["known_recorded_balance"] for b in live)), "missing_history_count": len(missing)}
+    if off:
+        summary.update(disabled_wallets_count=len(off), disabled_wallets_not_in_total=money(sum(b["known_recorded_balance"] for b in off)))
+
+    def group_proof(key, name, rows, closing):
+        mine = {b["source_id"] for b in rows}
+        return balance_proof(key, name, opening=None if any(b["opening_balance"] is None for b in rows) else sum(b["opening_balance"] for b in rows),
+            introduced=sum(b["opening_introduced"] for b in rows), increases=sum(b["credits"] for b in rows),
+            decreases=sum(b["debits"] for b in rows), closing=closing, missing=[m for m in missing if m["source_id"] in mine],
+            source_ids=[p["entity_id"] for p in proofs if p["entity_id"] in mine])
+    head = [group_proof("selected-wallets", "Selected wallet cash", live, summary["total_balance"])]
+    if off:
+        head.append(group_proof("disabled-wallets", "Disabled wallets (not in total)", off,
+                                None if any(b["current_balance"] is None for b in off) else summary["disabled_wallets_not_in_total"]))
+    proofs[:0] = head
     if view == "transfers-summary":
         transfers = defaultdict(list)
         for e in period_entries:
@@ -102,6 +114,6 @@ async def wallet_view(view, user, filters):
         summary.update(transfer_count=len(data), total_transferred=money(sum(r["transfer_amount"] for r in data)),
             scoped_cash_change=money(sum(r["scoped_cash_change"] for r in data)))
     result = report("Cash " + view.replace("-", " ").title(), start, end, summary,
-        basis="Dated opening + credits − debits = closing. Inactive wallets retained historically; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.",
+        basis="Dated opening + credits − debits = closing. Disabled wallets keep their own line and history but are not in the total; transfers change custody, never company expense. Empty wallets are valid zero balances, not missing history.",
         breakdown=data, sources=sources, reconciliation=proofs, missing_history=missing)
     return {**result, "data": data, "tiles": summary}

@@ -55,7 +55,9 @@ READABLE_TEXT = re.compile(r"(^|_)(status|kind|type)$")
 SALARY_MONEY = re.compile(r"(gross|deductions|recovered|payable|paid|cutoff|due|_pf|_esi|ctc|balance|salary|advance|cost|"
                           r"overpayment|earned|issued|outstanding|change|earnings|introduced|by_component)$")
 READABLE_LABELS = {"challan_no": "System Challan No", "company_challan_no": "Company Challan No", "vehicle_no": "Vehicle No",
-                   "transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History"}
+                   "transfer_no": "Transfer No", "site": "Site", "source_count": "Entries", "missing_history_count": "Missing History",
+                   "disabled_wallets_closing": "Disabled Wallets (Not In Total)", "disabled_wallets_opening": "Disabled Wallets At Opening (Not In Total)",
+                   "disabled_wallet_cash": "Disabled Wallets (Not In Total)"}
 TRANSFER_LABELS = {"from": "From Site", "to": "To Site", "count": "Transfers", "route": "Route (From → To)"}
 ACRONYMS = {"Upi": "UPI", "Ytd": "YTD", "Gst": "GST", "Tds": "TDS", "Fy": "FY", "Neft": "NEFT", "Rtgs": "RTGS", "Pct": "%",
             "Pf": "PF", "Esi": "ESI", "Ctc": "CTC"}
@@ -65,15 +67,18 @@ SALARY_LABELS = {"paid_through_cutoff": "Paid", "residual_due": "Due", "entitlem
                  "opening_salary_balance": "Opening Due", "combined_balance": "Net (Due − Advance)", "total_balance": "Closing Due"}
 MODES = {"upi": "UPI", "bank": "Bank", "cash": "Cash", "neft": "NEFT", "rtgs": "RTGS", "imps": "IMPS", "cheque": "Cheque"}
 READABLE_DASH = re.compile(r"(^|_)(mode|last4|reference|reference_no)$")
-READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements", "tiles": "Summary", "data": "Details"}
+READABLE_TITLES = {"positions": "Transfers", "sources": "Stock Movements", "tiles": "Summary", "data": "Details",
+                   "disabled_wallets": "Disabled Wallets (Not In Total)"}
 READABLE_FIRST = {"sources": ["date", "transfer_no", "site", "kind", "item", "unit", "quantity", "value"]}
 WALLET_LABELS = {"wallet_name": "Wallet", "wallet_type": "Wallet Type", "opening_balance": "Opening", "opening_introduced": "Opening Cash Added",
                  "credits": "Cash In", "debits": "Cash Out", "current_balance": "Closing", "known_recorded_balance": "Recorded Closing",
                  "transfer_amount": "Amount", "counterparty": "Other Wallet", "scoped_debit": "Paid Out (In Scope)",
                  "scoped_credit": "Received (In Scope)", "scoped_cash_change": "Net Change (In Scope)", "kind": "Entry Type",
-                 "total_balance": "Total Closing", "total_transferred": "Total Transferred", "transfer_count": "Transfers"}
+                 "total_balance": "Total Closing", "total_transferred": "Total Transferred", "transfer_count": "Transfers",
+                 "disabled_wallets_not_in_total": "Disabled Wallets (Not In Total)", "disabled_wallets_count": "Disabled Wallets"}
 WALLET_MONEY = {"opening_balance", "opening_introduced", "credits", "debits", "current_balance", "known_recorded_balance", "scoped_debit",
-                "scoped_credit", "scoped_cash_change", "company_expense", "total_balance", "total_transferred", "total_spent"}
+                "scoped_credit", "scoped_cash_change", "company_expense", "total_balance", "total_transferred", "total_spent",
+                "disabled_wallets_not_in_total"}
 WALLET_TITLES = {"sources": "Wallet Entries", "tiles": "Summary", "data": "Details"}
 
 

@@ -43,6 +43,12 @@ async def get_wallet_source(user, wallet_id, *, active=True):
     return wallet
 
 
+def assert_enabled(wallet):
+    """Owner rule: no new entry from or into a disabled wallet; it is enabled first."""
+    if wallet and not wallet.get("active", True):
+        raise HTTPException(409, f"{wallet['name']} is disabled. Enable it in Wallet Setup before making a new entry in it.")
+
+
 def validate_cash(amount, entry_date, wallet):
     if amount <= 0 or money(amount) != amount:
         raise HTTPException(400, "Cash amount must be positive and use at most two decimal places")
