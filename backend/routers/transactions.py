@@ -1084,6 +1084,18 @@ async def get_govt_receipt(receipt_id: str, user: dict = Depends(require_permiss
 # ═══ CHECKING / VERIFICATION ═══
 
 PENDING_CAP = 500
+# Light list for the Checking screen (?light=true): only what its card, search, filters and popup header read; the popup loads the rest itself.
+PENDING_LIGHT_KEYS = frozenset((
+    "id", "_module", "_label", "_generic", "_ref", "_amount", "_site_id", "site_id", "checked_status", "flag_reason", "remarks",
+    "created_at", "created_by", "updated_by", "operator_name", "site_name", "party_name", "challan_no", "bill_no", "payment_no", "expense_no",
+    "receipt_no", "advance_no", "reference_no", "ra_bill_no", "cheque_no", "supplier_invoice_no", "company_challan_no", "vehicle_no",
+    "company_challan_nos", "system_challan_nos", "vehicle_nos", "grand_total", "total_amount", "amount", "net_amount", "bill_date", "challan_date",
+    "payment_date", "payment_kind", "tds_amount"))
+
+
+def _light_entry(e):
+    """A Drive file stays whole: the checker's window shows the file from the list row itself."""
+    return e if e.get("_module") == "uploaded_files" else {k: v for k, v in e.items() if k in PENDING_LIGHT_KEYS}
 # Own number fields of each waiting type, for the search that looks past the oldest 500 (party / site names and remarks too)
 PENDING_NUMBERS = {"challans": (), "bills": ("supplier_invoice_no",), "payments": ("payment_no", "reference_no"), "expenses": ("expense_no",),
                    "govt_receipts": ("receipt_no", "ra_bill_no", "cheque_no"), "staff_advances": ("advance_no",), "salary_slips": ()}
@@ -1104,7 +1116,7 @@ async def _pending_search(company_id, text):
 
 
 @router.get("/checking/pending")
-async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, search: Optional[str] = None,
+async def get_pending_entries(module: Optional[str] = None, include_legacy: bool = False, search: Optional[str] = None, light: bool = False,
                               user: dict = Depends(require_permission("checking_view"))):
     import checking_types
     company_id = user["company_id"]
@@ -1125,7 +1137,7 @@ async def get_pending_entries(module: Optional[str] = None, include_legacy: bool
         row = counts.setdefault(e["_module"], {"key": e["_module"], "label": labels.get(e["_module"]) or checking_types.TYPES[e["_module"]]["label"], "count": 0})
         row["count"] += 1
     known = [{"key": k, "label": v} for k, v in labels.items()] + [{"key": k, "label": checking_types.TYPES[k]["label"]} for k in checking_types.allowed(user)]
-    return {"entries": entries, "total": len(entries) + sum(n - PENDING_CAP for n in capped.values()),
+    return {"entries": [_light_entry(e) for e in entries] if light else entries, "total": len(entries) + sum(n - PENDING_CAP for n in capped.values()),
             "types": [{**k, "count": capped.get(k["key"]) or counts.get(k["key"], {}).get("count", 0)} for k in known],
             "legacy_total": legacy_total, "capped": capped, "cap": PENDING_CAP}
 

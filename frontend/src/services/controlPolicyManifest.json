@@ -17899,5 +17899,33 @@
     "owner": "LabourRegisterPage",
     "line": 112,
     "code": "onClick={() => setKist({})}"
+  },
+  "pages/CheckingPage.js:EntryCardView:button:636fcccfdbd1": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "EntryCardView",
+    "line": 490,
+    "code": "onClick={() => onVerify(entry)}"
+  },
+  "pages/CheckingPage.js:ShowMore:Button:ad7a659dad15": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "ShowMore",
+    "line": 525,
+    "code": "onClick={onMore}"
+  },
+  "pages/CheckingPage.js:CheckingPage:Input:920e75f95d12": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "CheckingPage",
+    "line": 711,
+    "code": "onChange={e => setSearchText(e.target.value)}"
+  },
+  "pages/CheckingPage.js:CheckingPage:Button:e60426cca4e0": {
+    "action": "local",
+    "file": "pages/CheckingPage.js",
+    "owner": "CheckingPage",
+    "line": 728,
+    "code": "onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}"
   }
 }

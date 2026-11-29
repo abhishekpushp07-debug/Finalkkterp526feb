@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo, useDeferredValue, memo } from 'react';
 import { ChallanRefsTable } from '../components/entry/ChallanNumbers';
 import { useAuth } from '../context/AuthContext';
 import { checkingAPI, formatCurrency, formatDate } from '../services/api';
@@ -411,13 +411,129 @@ export const VerifyPopup = ({ entry, onClose, onVerified, pageSessionId }) => {
   );
 };
 
+const PAGE_SIZE = 50;
+const getEntryNo     = (e) => e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||e.receipt_no||'-';
+const getEntryAmount = (e) => e._generic ? e._amount : e.grand_total||e.total_amount||e.amount||e.net_amount||0;
+const byOldest = (a, b) => { const x = a.created_at || '', y = b.created_at || ''; return x < y ? -1 : x > y ? 1 : 0; };
+
+// One waiting entry in the list; drawn again only when its own entry changes.
+const EntryCardView = ({ entry, user, canCheck, onVerify }) => {
+  const cfg = { ...getModuleCfg(entry._module), ...(entry._label ? { label: entry._label } : {}) };
+  const Icon = cfg.icon;
+  return (
+                <div
+                  style={{ background:'#fff',borderRadius:14,padding:'14px 16px',transition:'box-shadow 0.15s',
+                    border: entry.checked_status==='flagged' ? '1.5px solid rgba(245,158,11,0.25)' : '1px solid #e2e8f0',
+                    borderLeft:`4px solid ${entry.checked_status==='flagged' ? '#f59e0b' : cfg.color}`,
+                    boxShadow: entry.checked_status==='flagged' ? '0 2px 12px rgba(245,158,11,0.08)' : '0 2px 8px rgba(0,0,0,0.04)' }}
+                  data-testid={`entry-${entry.id}`}
+                  onMouseEnter={e=>e.currentTarget.style.boxShadow= entry.checked_status==='flagged'?'0 6px 24px rgba(245,158,11,0.14)':'0 6px 20px rgba(0,0,0,0.08)'}
+                  onMouseLeave={e=>e.currentTarget.style.boxShadow= entry.checked_status==='flagged'?'0 2px 12px rgba(245,158,11,0.08)':'0 2px 8px rgba(0,0,0,0.04)'}>
+                  <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
+                    <div style={{ display:'flex',alignItems:'center',gap:12, flex:'1 1 220px',minWidth:0 }}>
+                      <div style={{ width:42,height:42,borderRadius:11,flexShrink:0,
+                        background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.1)' : cfg.bg,
+                        display:'flex',alignItems:'center',justifyContent:'center' }}>
+                        {entry.checked_status==='flagged'
+                          ? <Flag style={{ width:20,height:20,color:'#d97706' }} />
+                          : <Icon style={{ width:20,height:20,color:cfg.color }} />}
+                      </div>
+                      <div style={{ flex:1,minWidth:0 }}>
+                        <div style={{ display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:2 }}>
+                          <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
+                          <span style={{ fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,
+                            background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.1)',
+                            color: '#d97706' }}>
+                            {entry.checked_status==='flagged' ? '⚑ 2nd Opinion Needed' : 'Unchecked'}
+                          </span>
+                        </div>
+                        <p style={{ fontSize:14,fontWeight:800,color:'#0f172a',margin:0 }}>{getEntryNo(entry)}</p>
+                        {(entry.company_challan_no || entry.company_challan_nos) && <p data-testid={`entry-company-challan-${entry.id}`} style={{ fontSize:11,color:'#475569',margin:'1px 0 0',wordBreak:'break-all' }}>Company Challan No: <b>{entry.company_challan_no || entry.company_challan_nos}</b>{(entry.vehicle_no || entry.vehicle_nos) ? ` · Vehicle ${entry.vehicle_no || entry.vehicle_nos}` : ''}</p>}
+                        <div style={{ display:'flex',gap:12,marginTop:2,flexWrap:'wrap' }}>
+                          {entry.party_name && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><User style={{ width:10,height:10 }} />{entry.party_name}</span>}
+                          {entry.site_name  && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><MapPin style={{ width:10,height:10 }} />{entry.site_name}</span>}
+                          {entry.operator_name && <span style={{ fontSize:11,color:'#94a3b8',display:'flex',alignItems:'center',gap:3 }}><Building2 style={{ width:10,height:10 }} />By: {entry.operator_name}</span>}
+                          <span style={{ fontSize:11,color:'#94a3b8' }}>{formatDate(entry.created_at)}</span>
+                        </div>
+                        {/* Flag reason — prominent in 2nd Opinion view */}
+                        {entry.flag_reason && (
+                          <div style={{ marginTop:7,padding:'6px 10px',
+                            background:'linear-gradient(135deg,rgba(245,158,11,0.08),rgba(251,191,36,0.05))',
+                            borderRadius:8,borderLeft:'3px solid #f59e0b',
+                            display:'flex',alignItems:'flex-start',gap:5 }}>
+                            <Flag style={{ width:10,height:10,color:'#d97706',flexShrink:0,marginTop:2 }} />
+                            <p style={{ fontSize:11,fontWeight:600,color:'#92400e',margin:0,lineHeight:1.4 }}>
+                              {entry.flag_reason}
+                            </p>
+                          </div>
+                        )}
+                        {!entry.flag_reason && entry.remarks && (
+                          <p style={{ fontSize:10,color:'#94a3b8',margin:'3px 0 0',fontStyle:'italic' }}>
+                            {entry.remarks.slice(0,60)}{entry.remarks.length>60?'…':''}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div style={{ display:'flex',alignItems:'center',gap:12,flexShrink:0 }}>
+                      <div style={{ textAlign:'right' }}>
+                        <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
+                        {entry._module === 'payments' && hasTds(entry) && <div className="flex flex-col items-end gap-0.5 mt-0.5"><TdsChip kind={kindOf(entry)} testId={`checking-tds-chip-${entry.id}`} />
+                          {kindOf(entry) === 'payment_tds' && <span className="whitespace-nowrap text-[10px] font-semibold text-cyan-800">Individual TDS {rupees(entry.tds_amount)}</span>}</div>}
+                      </div>
+                      {canCheck && isMyEntry(entry, user) && (
+                        <span data-testid={`maker-note-${entry.id}`} title="Maker-checker: apni entry khud check nahi hoti"
+                          style={{ display:'inline-flex',alignItems:'center',gap:5,padding:'6px 10px',borderRadius:10,background:'rgba(79,70,229,0.07)',color:'#4338ca',fontSize:11,fontWeight:700,maxWidth:170,lineHeight:1.3 }}>
+                          <ShieldCheck style={{width:13,height:13,flexShrink:0}}/>{MAKER_NOTE}
+                        </span>
+                      )}
+                      {canCheck && !isMyEntry(entry, user) && (
+                        <button
+                          onClick={() => onVerify(entry)}
+                          data-testid={`verify-${entry.id}`}
+                          style={{ display:'flex',alignItems:'center',gap:6,padding:'8px 16px',borderRadius:10,
+                            border: entry.checked_status==='flagged' ? '1.5px solid rgba(245,158,11,0.4)' : `1.5px solid ${cfg.color}44`,
+                            background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.08)' : cfg.bg,
+                            color: entry.checked_status==='flagged' ? '#d97706' : cfg.color,
+                            fontSize:12,fontWeight:700,cursor:'pointer',transition:'all 0.15s',whiteSpace:'nowrap' }}
+                          onMouseEnter={e=>{
+                            const c = entry.checked_status==='flagged' ? '#d97706' : cfg.color;
+                            e.currentTarget.style.background=c; e.currentTarget.style.color='#fff';
+                          }}
+                          onMouseLeave={e=>{
+                            e.currentTarget.style.background = entry.checked_status==='flagged' ? 'rgba(245,158,11,0.08)' : cfg.bg;
+                            e.currentTarget.style.color = entry.checked_status==='flagged' ? '#d97706' : cfg.color;
+                          }}>
+                          {entry.checked_status==='flagged'
+                            ? <><ShieldCheck style={{width:14,height:14}}/>Review</>
+                            : <><ShieldCheck style={{width:14,height:14}}/>Verify</>
+                          }
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+  );
+};
+const EntryCard = memo(EntryCardView);
+
+// Below the list when more entries match than are drawn: "Showing 50 of 1,097" and the next 50.
+const ShowMore = ({ shown, total, onMore }) => (
+  <div data-testid="checking-show-more-bar" style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:10,padding:'12px 16px',background:'#fff',borderRadius:14,border:'1px solid #e2e8f0' }}>
+    <span data-testid="checking-showing-count" style={{ fontSize:12,fontWeight:700,color:'#475569' }}>
+      Showing {shown.toLocaleString('en-IN')} of {total.toLocaleString('en-IN')}
+    </span>
+    <Button variant="outline" style={{ height:36,flex:'1 1 160px',maxWidth:260 }} onClick={onMore} data-testid="checking-show-more">
+      Show {Math.min(PAGE_SIZE, total - shown)} more
+    </Button>
+  </div>
+);
+
 // ═══════════════════════════════════════════════════════════════════════════
 const CheckingPage = () => {
   const { hasPermission, user } = useAuth();
   const { sites } = useSite();
   const navigate = useNavigate();
   const [entries,         setEntries]         = useState([]);
-  const [filteredEntries, setFilteredEntries] = useState([]);
   const [loading,         setLoading]         = useState(true);
   const [moduleFilter,    setModuleFilter]     = useState('');
   const [types,           setTypes]            = useState([]);
@@ -425,7 +541,9 @@ const CheckingPage = () => {
   const [legacyTotal,     setLegacyTotal]      = useState(0);
   const [capped,          setCapped]           = useState({});
   const [siteFilter,      setSiteFilter]       = useState([]);
-  const [searchQuery,     setSearchQuery]      = useState('');
+  const [searchText,      setSearchText]       = useState(''); // what the box shows, at once
+  const [searchQuery,     setSearchQuery]      = useState(''); // what the list uses, 200 ms after the last key
+  const [more,            setMore]             = useState({ key: '', count: PAGE_SIZE });
   const [searchHits,      setSearchHits]       = useState(null); // server search past the oldest 500 of a type
   const [loadTick,        setLoadTick]         = useState(0);
   const [dateFrom,        setDateFrom]         = useState('');
@@ -439,6 +557,11 @@ const CheckingPage = () => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadEntries(); }, [moduleFilter, showLegacy]);
 
+  useEffect(() => {
+    const wait = setTimeout(() => setSearchQuery(searchText), 200);
+    return () => clearTimeout(wait);
+  }, [searchText]);
+
   // Waiting entries of a capped type that are not on screen (its total minus the oldest 500 loaded).
   const capRows = Object.entries(capped).map(([k, total]) => {
     const shown = entries.filter(e => e._module === k).length;
@@ -451,23 +574,32 @@ const CheckingPage = () => {
   useEffect(() => {
     if (!deepText) { setSearchHits(null); return undefined; }
     let live = true;
+    // The text already waited 200 ms; together about the same 400 ms as before.
     const wait = setTimeout(() => {
       checkingAPI.getPendingEntries(moduleFilter || undefined, false, deepText)
         .then(r => live && setSearchHits(r.data.entries || []))
         .catch(() => live && toast.error('Search failed'));
-    }, 400);
+    }, 200);
     return () => { live = false; clearTimeout(wait); };
   }, [deepText, moduleFilter, loadTick]);
 
-  useEffect(() => {
-    let r = [...(searchHits || entries)];
+  // Oldest waiting entry first.
+  const ordered = useMemo(() => [...(searchHits || entries)].sort(byOldest), [entries, searchHits]);
+
+  // Tabs, chips and the box answer at once; the list follows a moment later without holding the screen.
+  const listView = useDeferredValue(viewMode);
+  const listSites = useDeferredValue(siteFilter);
+  const listQuery = useDeferredValue(searchQuery);
+
+  const filteredEntries = useMemo(() => {
+    let r = ordered;
     // View mode filter — strict separation
-    if (viewMode === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
+    if (listView === 'flagged') r = r.filter(e => e.checked_status === 'flagged');
     else r = r.filter(e => e.checked_status === 'unchecked'); // All Pending = strictly unchecked only
     // Other filters
-    if (siteFilter.length) r = r.filter(e => siteFilter.includes(e._site_id || e.site_id));
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
+    if (listSites.length) r = r.filter(e => listSites.includes(e._site_id || e.site_id));
+    if (listQuery) {
+      const q = listQuery.toLowerCase();
       r = r.filter(e =>
         (e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||'').toLowerCase().includes(q) ||
         [e.company_challan_no, e.vehicle_no, e.company_challan_nos, e.system_challan_nos, e.vehicle_nos,
@@ -480,8 +612,15 @@ const CheckingPage = () => {
     }
     if (dateFrom) r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') >= dateFrom);
     if (dateTo)   r = r.filter(e => (e.bill_date||e.challan_date||e.payment_date||e.created_at||'') <= dateTo);
-    setFilteredEntries(r);
-  }, [entries, searchHits, siteFilter, searchQuery, dateFrom, dateTo, viewMode]);
+    return r;
+  }, [ordered, listSites, listQuery, dateFrom, dateTo, listView]);
+
+  // The first 50 of the filtered list; any change of tab, module or filter starts again at 50.
+  const moreKey = [viewMode, moduleFilter, showLegacy, siteFilter.join(','), searchQuery, dateFrom, dateTo].join('|');
+  const shownCount = more.key === moreKey ? more.count : PAGE_SIZE;
+  const listCount = useDeferredValue(shownCount);
+  const shownEntries = useMemo(() => filteredEntries.slice(0, listCount), [filteredEntries, listCount]);
+  const canCheck = hasPermission('checking_verify');
 
   const loadEntries = async () => {
     setLoading(true);
@@ -495,9 +634,6 @@ const CheckingPage = () => {
     } catch { toast.error('Failed to load pending entries'); }
     finally { setLoading(false); }
   };
-
-  const getEntryNo     = (e) => e._ref||e.bill_no||e.challan_no||e.payment_no||e.expense_no||e.receipt_no||'-';
-  const getEntryAmount = (e) => e._generic ? e._amount : e.grand_total||e.total_amount||e.amount||e.net_amount||0;
 
   return (
     <div className="-m-4 sm:-m-6 min-h-screen"
@@ -578,7 +714,7 @@ const CheckingPage = () => {
             </div>
             <div style={{ position:'relative',flex:'1 1 200px',minWidth:180 }}>
               <Search style={{ position:'absolute',left:10,top:'50%',transform:'translateY(-50%)',width:14,height:14,color:'#94a3b8' }} />
-              <Input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search ref no, party..." style={{ paddingLeft:32,height:36 }} data-testid="filter-search" />
+              <Input value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Search ref no, party..." style={{ paddingLeft:32,height:36 }} data-testid="filter-search" />
             </div>
             <Button variant="outline" style={{ height:36 }} onClick={() => setShowAdvanced(v=>!v)}>
               <Filter style={{ width:14,height:14,marginRight:4 }} />{showAdvanced?'Less':'More'}
@@ -595,7 +731,7 @@ const CheckingPage = () => {
             <div style={{ display:'flex',flexWrap:'wrap',gap:12,marginTop:12,paddingTop:12,borderTop:'1px solid #f1f5f9' }}>
               <div><p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 3px',fontWeight:700 }}>From</p><Input type="date" value={dateFrom} onChange={e=>setDateFrom(e.target.value)} style={{ height:36,width:140 }} /></div>
               <div><p style={{ fontSize:10,color:'#94a3b8',margin:'0 0 3px',fontWeight:700 }}>To</p><Input type="date" value={dateTo} onChange={e=>setDateTo(e.target.value)} style={{ height:36,width:140 }} /></div>
-              <Button variant="ghost" style={{ alignSelf:'flex-end',height:36 }} onClick={() => { setSiteFilter([]); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}>Clear</Button>
+              <Button variant="ghost" style={{ alignSelf:'flex-end',height:36 }} onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}>Clear</Button>
             </div>
           )}
         </div>
@@ -617,119 +753,29 @@ const CheckingPage = () => {
             <Loader2 style={{ width:32,height:32,color:'#e11d48',animation:'spin 1s linear infinite' }} />
           </div>
         ) : filteredEntries.length === 0 ? (
-          <FloatCard bg={viewMode==='flagged' ? 'linear-gradient(145deg,#fffbeb,#fef3c7)' : 'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
-            accent={viewMode==='flagged' ? '#d97706' : '#059669'} shadow={viewMode==='flagged' ? '217,119,6' : '5,150,105'}>
+          <FloatCard bg={listView==='flagged' ? 'linear-gradient(145deg,#fffbeb,#fef3c7)' : 'linear-gradient(145deg,#f0fdf4,#dcfce7)'}
+            accent={listView==='flagged' ? '#d97706' : '#059669'} shadow={listView==='flagged' ? '217,119,6' : '5,150,105'}>
             <div style={{ padding:'52px 20px',textAlign:'center' }}>
-              {viewMode === 'flagged'
+              {listView === 'flagged'
                 ? <Flag style={{ width:48,height:48,color:'#d97706',margin:'0 auto 14px' }} />
                 : <CheckCircle style={{ width:48,height:48,color:'#059669',margin:'0 auto 14px' }} />}
               <h2 style={{ fontSize:16,fontWeight:900,color:'#0f172a',margin:'0 0 6px' }}>
-                {viewMode === 'flagged' ? 'No Flagged Entries' : 'All Caught Up!'}
+                {listView === 'flagged' ? 'No Flagged Entries' : 'All Caught Up!'}
               </h2>
               <p style={{ fontSize:13,color:'#94a3b8',margin:0 }}>
-                {viewMode === 'flagged' ? 'No entries need 2nd opinion right now.' : 'No unchecked entries pending verification.'}
+                {listView === 'flagged' ? 'No entries need 2nd opinion right now.' : 'No unchecked entries pending verification.'}
               </p>
             </div>
           </FloatCard>
         ) : (
-          <div style={{ display:'flex',flexDirection:'column',gap:10 }}>
-            {filteredEntries.map(entry => {
-              const cfg = { ...getModuleCfg(entry._module), ...(entry._label ? { label: entry._label } : {}) };
-              const Icon = cfg.icon;
-              return (
-                <div key={`${entry._module}-${entry.id}`}
-                  style={{ background:'#fff',borderRadius:14,padding:'14px 16px',transition:'box-shadow 0.15s',
-                    border: entry.checked_status==='flagged' ? '1.5px solid rgba(245,158,11,0.25)' : '1px solid #e2e8f0',
-                    borderLeft:`4px solid ${entry.checked_status==='flagged' ? '#f59e0b' : cfg.color}`,
-                    boxShadow: entry.checked_status==='flagged' ? '0 2px 12px rgba(245,158,11,0.08)' : '0 2px 8px rgba(0,0,0,0.04)' }}
-                  data-testid={`entry-${entry.id}`}
-                  onMouseEnter={e=>e.currentTarget.style.boxShadow= entry.checked_status==='flagged'?'0 6px 24px rgba(245,158,11,0.14)':'0 6px 20px rgba(0,0,0,0.08)'}
-                  onMouseLeave={e=>e.currentTarget.style.boxShadow= entry.checked_status==='flagged'?'0 2px 12px rgba(245,158,11,0.08)':'0 2px 8px rgba(0,0,0,0.04)'}>
-                  <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:12 }}>
-                    <div style={{ display:'flex',alignItems:'center',gap:12, flex:1,minWidth:0 }}>
-                      <div style={{ width:42,height:42,borderRadius:11,flexShrink:0,
-                        background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.1)' : cfg.bg,
-                        display:'flex',alignItems:'center',justifyContent:'center' }}>
-                        {entry.checked_status==='flagged'
-                          ? <Flag style={{ width:20,height:20,color:'#d97706' }} />
-                          : <Icon style={{ width:20,height:20,color:cfg.color }} />}
-                      </div>
-                      <div style={{ flex:1,minWidth:0 }}>
-                        <div style={{ display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:2 }}>
-                          <span style={{ fontSize:9,fontWeight:800,padding:'2px 8px',borderRadius:20,background:cfg.bg,color:cfg.color,textTransform:'uppercase' }}>{cfg.label}</span>
-                          <span style={{ fontSize:9,fontWeight:700,padding:'2px 8px',borderRadius:20,
-                            background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.12)' : 'rgba(245,158,11,0.1)',
-                            color: '#d97706' }}>
-                            {entry.checked_status==='flagged' ? '⚑ 2nd Opinion Needed' : 'Unchecked'}
-                          </span>
-                        </div>
-                        <p style={{ fontSize:14,fontWeight:800,color:'#0f172a',margin:0 }}>{getEntryNo(entry)}</p>
-                        {(entry.company_challan_no || entry.company_challan_nos) && <p data-testid={`entry-company-challan-${entry.id}`} style={{ fontSize:11,color:'#475569',margin:'1px 0 0',wordBreak:'break-all' }}>Company Challan No: <b>{entry.company_challan_no || entry.company_challan_nos}</b>{(entry.vehicle_no || entry.vehicle_nos) ? ` · Vehicle ${entry.vehicle_no || entry.vehicle_nos}` : ''}</p>}
-                        <div style={{ display:'flex',gap:12,marginTop:2,flexWrap:'wrap' }}>
-                          {entry.party_name && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><User style={{ width:10,height:10 }} />{entry.party_name}</span>}
-                          {entry.site_name  && <span style={{ fontSize:11,color:'#64748b',display:'flex',alignItems:'center',gap:3 }}><MapPin style={{ width:10,height:10 }} />{entry.site_name}</span>}
-                          {entry.operator_name && <span style={{ fontSize:11,color:'#94a3b8',display:'flex',alignItems:'center',gap:3 }}><Building2 style={{ width:10,height:10 }} />By: {entry.operator_name}</span>}
-                          <span style={{ fontSize:11,color:'#94a3b8' }}>{formatDate(entry.created_at)}</span>
-                        </div>
-                        {/* Flag reason — prominent in 2nd Opinion view */}
-                        {entry.flag_reason && (
-                          <div style={{ marginTop:7,padding:'6px 10px',
-                            background:'linear-gradient(135deg,rgba(245,158,11,0.08),rgba(251,191,36,0.05))',
-                            borderRadius:8,borderLeft:'3px solid #f59e0b',
-                            display:'flex',alignItems:'flex-start',gap:5 }}>
-                            <Flag style={{ width:10,height:10,color:'#d97706',flexShrink:0,marginTop:2 }} />
-                            <p style={{ fontSize:11,fontWeight:600,color:'#92400e',margin:0,lineHeight:1.4 }}>
-                              {entry.flag_reason}
-                            </p>
-                          </div>
-                        )}
-                        {!entry.flag_reason && entry.remarks && (
-                          <p style={{ fontSize:10,color:'#94a3b8',margin:'3px 0 0',fontStyle:'italic' }}>
-                            {entry.remarks.slice(0,60)}{entry.remarks.length>60?'…':''}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                    <div style={{ display:'flex',alignItems:'center',gap:12,flexShrink:0 }}>
-                      <div style={{ textAlign:'right' }}>
-                        <p style={{ fontSize:20,fontWeight:900,color:'#0f172a',margin:0 }}>{formatCurrency(getEntryAmount(entry))}</p>
-                        {entry._module === 'payments' && hasTds(entry) && <div className="flex flex-col items-end gap-0.5 mt-0.5"><TdsChip kind={kindOf(entry)} testId={`checking-tds-chip-${entry.id}`} />
-                          {kindOf(entry) === 'payment_tds' && <span className="whitespace-nowrap text-[10px] font-semibold text-cyan-800">Individual TDS {rupees(entry.tds_amount)}</span>}</div>}
-                      </div>
-                      {hasPermission('checking_verify') && isMyEntry(entry, user) && (
-                        <span data-testid={`maker-note-${entry.id}`} title="Maker-checker: apni entry khud check nahi hoti"
-                          style={{ display:'inline-flex',alignItems:'center',gap:5,padding:'6px 10px',borderRadius:10,background:'rgba(79,70,229,0.07)',color:'#4338ca',fontSize:11,fontWeight:700,maxWidth:170,lineHeight:1.3 }}>
-                          <ShieldCheck style={{width:13,height:13,flexShrink:0}}/>{MAKER_NOTE}
-                        </span>
-                      )}
-                      {hasPermission('checking_verify') && !isMyEntry(entry, user) && (
-                        <button
-                          onClick={() => setActiveEntry(entry)}
-                          data-testid={`verify-${entry.id}`}
-                          style={{ display:'flex',alignItems:'center',gap:6,padding:'8px 16px',borderRadius:10,
-                            border: entry.checked_status==='flagged' ? '1.5px solid rgba(245,158,11,0.4)' : `1.5px solid ${cfg.color}44`,
-                            background: entry.checked_status==='flagged' ? 'rgba(245,158,11,0.08)' : cfg.bg,
-                            color: entry.checked_status==='flagged' ? '#d97706' : cfg.color,
-                            fontSize:12,fontWeight:700,cursor:'pointer',transition:'all 0.15s',whiteSpace:'nowrap' }}
-                          onMouseEnter={e=>{
-                            const c = entry.checked_status==='flagged' ? '#d97706' : cfg.color;
-                            e.currentTarget.style.background=c; e.currentTarget.style.color='#fff';
-                          }}
-                          onMouseLeave={e=>{
-                            e.currentTarget.style.background = entry.checked_status==='flagged' ? 'rgba(245,158,11,0.08)' : cfg.bg;
-                            e.currentTarget.style.color = entry.checked_status==='flagged' ? '#d97706' : cfg.color;
-                          }}>
-                          {entry.checked_status==='flagged'
-                            ? <><ShieldCheck style={{width:14,height:14}}/>Review</>
-                            : <><ShieldCheck style={{width:14,height:14}}/>Verify</>
-                          }
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div style={{ display:'flex',flexDirection:'column',gap:10 }} data-testid="checking-entry-list">
+            {shownEntries.map(entry => (
+              <EntryCard key={`${entry._module}-${entry.id}`} entry={entry} user={user} canCheck={canCheck} onVerify={setActiveEntry} />
+            ))}
+            {filteredEntries.length > shownEntries.length && (
+              <ShowMore shown={shownEntries.length} total={filteredEntries.length}
+                onMore={() => setMore({ key: moreKey, count: shownCount + PAGE_SIZE })} />
+            )}
           </div>
         )}
       </div>

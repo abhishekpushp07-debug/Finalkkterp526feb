@@ -1,0 +1,4 @@
+[
+  {"match": ["pages/CheckingPage.js", "EntryCardView", "onVerify(entry)"], "decision": {"action": "local"}},
+  {"match": ["pages/CheckingPage.js", "ShowMore", "onClick={onMore}"], "decision": {"action": "local"}}
+]
