@@ -8,7 +8,6 @@ from zoneinfo import ZoneInfo
 
 import pytest
 import requests
-
 from auth_session_helper import BASE_URL, login_session
 
 TAG = f"ld{int(time.time()) % 100000}"

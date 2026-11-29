@@ -37,7 +37,8 @@ Har hisse ka naam owner deta hai (jaise "Plinth tak", "Pehli chhat") aur har his
 
 ## Kaun kya dekhta hai
 - **Owner, Super Admin aur jo bill bana sakte hain:** Fixed rakam, bill bana, baaki, tulna aur History.
-- **Munshi / baaki log:** sirf hisse ka naam, tareeka aur Chalu / Band. Fixed rakam nahi dikhti.
+- **Munshi / baaki log:** sirf hisse ka naam, tareeka aur Chalu / Band. Fixed rakam nahi dikhti. (Haazri / Kaam wale hisse ka apna rate unhe dikhta hai: wahi rate unki entry me bharta hai.)
+- **Phone par:** Deals tab me har hissa ek chhote block me dikhta hai (naam, tareeka, Fixed / Bill bana / Baaki, buttons); side me khiskana nahi padta.
 
 ## Contractor report
 - Jis contractor × site ka deal hai, uski line ke neeche **hissa-wise** table: tareeka, entries, haazri, kaam, entries ki rakam, aur Fixed hisse ke liye Fixed rakam / bill bana / baaki.

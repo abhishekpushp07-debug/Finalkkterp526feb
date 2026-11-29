@@ -25,37 +25,76 @@ const StatusBox = ({ deal, part, onDone, onClose }) => {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3" data-testid="deal-status-box">
       <p className="w-full text-xs text-amber-900">{closing ? `"${part.name}" band karne par isme nayi entry aur nayi kist nahi banegi; iski baaki rakam dikhti rahegi.` : `"${part.name}" dobara chalu hoga: nayi entry aur kist ban sakegi.`}</p>
-      <input className={`${fieldClass} flex-1`} placeholder="Wajah (zaroori)" value={reason} onChange={e => setReason(e.target.value)} data-testid="deal-status-reason" />
+      <input className={`${fieldClass} min-w-[200px] flex-1`} placeholder="Wajah (zaroori)" value={reason} onChange={e => setReason(e.target.value)} data-testid="deal-status-reason" />
       <Button type="button" disabled={busy || reason.trim().length < 3} onClick={run} className="bg-amber-600 text-white hover:bg-amber-700" data-testid="deal-status-confirm">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : closing ? 'Haan, band karo' : 'Haan, chalu karo'}</Button>
       <Button type="button" variant="outline" onClick={onClose} data-testid="deal-status-cancel">Rehne do</Button>
     </div>
   );
 };
 
-const PartRow = ({ deal, p, money, manage, canBill, onEdit, onStatus, onKist }) => (
-  <tr className="border-b border-slate-100 align-top last:border-0" data-testid={`deal-part-${p.id}`}>
-    <td className="px-4 py-3"><span className="font-bold text-slate-900">{p.name}</span>
-      {ratesText(p) && <p className="text-[11px] text-slate-500">Rate: {ratesText(p)}</p>}
-      {money && p.method === 'fixed' && <p className="text-[11px] text-slate-500" data-testid={`deal-part-compare-${p.id}`}>Tulna (sirf jaankari): haazri ke hisaab se {formatCurrency(p.compare_attendance)} · kaam ke hisaab se {formatCurrency(p.compare_work)}</p>}</td>
-    <td className="whitespace-nowrap px-4 py-3 text-slate-700">{p.method_label}</td>
-    {money && <>
-      <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums" data-testid={`deal-part-fixed-${p.id}`}>{p.method === 'fixed' ? formatCurrency(p.fixed_amount) : '—'}</td>
-      <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-emerald-700" data-testid={`deal-part-billed-${p.id}`}>{p.method === 'fixed' ? formatCurrency(p.billed) : '—'}</td>
-      <td className="whitespace-nowrap px-4 py-3 text-right font-black tabular-nums text-rose-700" data-testid={`deal-part-balance-${p.id}`}>{p.method === 'fixed' ? formatCurrency(p.balance) : '—'}</td>
-    </>}
-    <td className="px-4 py-3 text-right tabular-nums">{p.entries}</td>
-    <td className="px-4 py-3"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${p.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={`deal-part-status-${p.id}`}>{p.status === 'open' ? 'Chalu' : 'Band'}</span></td>
-    <td className="px-4 py-3"><div className="flex flex-wrap justify-end gap-1.5">
-      {canBill && p.method === 'fixed' && p.status === 'open' && p.balance > 0 && <Button size="sm" variant="outline" className="border-emerald-300 text-emerald-800" data-access-permission="finance.bill.create" onClick={() => onKist({ site_id: deal.site_id, party_id: deal.party_id, part_id: p.id })} data-testid={`deal-part-kist-${p.id}`}><Receipt className="mr-1 h-3.5 w-3.5" />Kist ka bill</Button>}
-      {manage && <Button size="sm" variant="outline" onClick={() => onEdit(p)} data-testid={`deal-part-edit-${p.id}`}><Pencil className="mr-1 h-3.5 w-3.5" />Badlo</Button>}
-      {manage && <Button size="sm" variant="outline" onClick={() => onStatus(p)} data-testid={`deal-part-toggle-${p.id}`}>{p.status === 'open' ? 'Band' : 'Chalu'}</Button>}
-    </div></td>
-  </tr>
-);
+const WIDE = '(min-width: 768px)';
+const useWide = () => {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const media = window.matchMedia(WIDE), changed = e => setWide(e.matches);
+    media.addEventListener('change', changed);
+    return () => media.removeEventListener('change', changed);
+  }, []);
+  return wide;
+};
+
+// One part of a deal: a table row on a wide screen, a stacked block on a phone (same words, same buttons).
+const PartRow = ({ deal, p, money, manage, canBill, wide, onEdit, onStatus, onKist }) => {
+  const fixed = p.method === 'fixed';
+  const rupees = key => (fixed ? formatCurrency(p[key]) : '—');
+  const notes = <>
+    {ratesText(p) && <p className="text-[11px] text-slate-500">Rate: {ratesText(p)}</p>}
+    {money && fixed && <p className="text-[11px] text-slate-500" data-testid={`deal-part-compare-${p.id}`}>Tulna (sirf jaankari): haazri ke hisaab se {formatCurrency(p.compare_attendance)} · kaam ke hisaab se {formatCurrency(p.compare_work)}</p>}
+  </>;
+  const chip = <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${p.status === 'open' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}`} data-testid={`deal-part-status-${p.id}`}>{p.status === 'open' ? 'Chalu' : 'Band'}</span>;
+  const actions = <>
+    {canBill && fixed && p.status === 'open' && p.balance > 0 && <Button size="sm" variant="outline" className="border-emerald-300 text-emerald-800" data-access-permission="finance.bill.create" onClick={() => onKist({ site_id: deal.site_id, party_id: deal.party_id, part_id: p.id })} data-testid={`deal-part-kist-${p.id}`}><Receipt className="mr-1 h-3.5 w-3.5" />Kist ka bill</Button>}
+    {manage && <Button size="sm" variant="outline" onClick={() => onEdit(p)} data-testid={`deal-part-edit-${p.id}`}><Pencil className="mr-1 h-3.5 w-3.5" />Badlo</Button>}
+    {manage && <Button size="sm" variant="outline" onClick={() => onStatus(p)} data-testid={`deal-part-toggle-${p.id}`}>{p.status === 'open' ? 'Band' : 'Chalu'}</Button>}
+  </>;
+  if (!wide) return (
+    <div className="space-y-2 border-b border-slate-100 p-3 last:border-0" data-testid={`deal-part-${p.id}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0"><p className="break-words font-bold text-slate-900">{p.name}</p><p className="text-xs text-slate-600">{p.method_label} · Entries: {p.entries}</p></div>
+        {chip}
+      </div>
+      {notes}
+      {money && fixed && (
+        <dl className="flex gap-2 rounded-lg bg-slate-50 p-2 text-xs">
+          <div className="min-w-0 flex-1"><dt className="text-slate-500">Fixed rakam</dt><dd className="font-bold tabular-nums text-slate-900" data-testid={`deal-part-fixed-${p.id}`}>{rupees('fixed_amount')}</dd></div>
+          <div className="min-w-0 flex-1"><dt className="text-slate-500">Bill bana</dt><dd className="font-bold tabular-nums text-emerald-700" data-testid={`deal-part-billed-${p.id}`}>{rupees('billed')}</dd></div>
+          <div className="min-w-0 flex-1"><dt className="text-slate-500">Baaki</dt><dd className="font-black tabular-nums text-rose-700" data-testid={`deal-part-balance-${p.id}`}>{rupees('balance')}</dd></div>
+        </dl>
+      )}
+      <div className="flex flex-wrap gap-1.5">{actions}</div>
+    </div>
+  );
+  return (
+    <tr className="border-b border-slate-100 align-top last:border-0" data-testid={`deal-part-${p.id}`}>
+      <td className="px-4 py-3"><span className="font-bold text-slate-900">{p.name}</span>{notes}</td>
+      <td className="whitespace-nowrap px-4 py-3 text-slate-700">{p.method_label}</td>
+      {money && <>
+        <td className="whitespace-nowrap px-4 py-3 text-right font-bold tabular-nums" data-testid={`deal-part-fixed-${p.id}`}>{rupees('fixed_amount')}</td>
+        <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-emerald-700" data-testid={`deal-part-billed-${p.id}`}>{rupees('billed')}</td>
+        <td className="whitespace-nowrap px-4 py-3 text-right font-black tabular-nums text-rose-700" data-testid={`deal-part-balance-${p.id}`}>{rupees('balance')}</td>
+      </>}
+      <td className="px-4 py-3 text-right tabular-nums">{p.entries}</td>
+      <td className="px-4 py-3">{chip}</td>
+      <td className="px-4 py-3"><div className="flex flex-wrap justify-end gap-1.5">{actions}</div></td>
+    </tr>
+  );
+};
 
 const DealCard = ({ deal, money, manage, canBill, onAdd, onEdit, onKist, onChanged }) => {
   const [toggling, setToggling] = useState(null);
   const [history, setHistory] = useState(false);
+  const wide = useWide();
+  const rows = deal.parts.map(p => <PartRow key={p.id} deal={deal} p={p} money={money} manage={manage} canBill={canBill} wide={wide} onEdit={part => onEdit(deal, part)} onStatus={setToggling} onKist={onKist} />);
   const head = ['Hissa', 'Tareeka', ...(money ? ['Fixed rakam', 'Bill bana', 'Baaki'] : []), 'Entries', 'Haal', ''];
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4" data-testid={`deal-card-${deal.id}`}>
@@ -66,14 +105,16 @@ const DealCard = ({ deal, money, manage, canBill, onAdd, onEdit, onKist, onChang
           {manage && <Button size="sm" variant="outline" onClick={() => onAdd(deal)} data-testid={`deal-add-part-${deal.id}`}><Plus className="mr-1 h-3.5 w-3.5" />Hissa jodo</Button>}
         </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-slate-100">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
-            <tr>{head.map((h, i) => <th key={h || 'act'} className={`px-4 py-2.5 ${money && i >= 2 && i <= 5 ? 'text-right' : !money && i === 2 ? 'text-right' : ''}`}>{h}</th>)}</tr>
-          </thead>
-          <tbody>{deal.parts.map(p => <PartRow key={p.id} deal={deal} p={p} money={money} manage={manage} canBill={canBill} onEdit={part => onEdit(deal, part)} onStatus={setToggling} onKist={onKist} />)}</tbody>
-        </table>
-      </div>
+      {wide ? (
+        <div className="overflow-x-auto rounded-xl border border-slate-100">
+          <table className="w-full min-w-[760px] text-sm">
+            <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+              <tr>{head.map((h, i) => <th key={h || 'act'} className={`px-4 py-2.5 ${money && i >= 2 && i <= 5 ? 'text-right' : !money && i === 2 ? 'text-right' : ''}`}>{h}</th>)}</tr>
+            </thead>
+            <tbody>{rows}</tbody>
+          </table>
+        </div>
+      ) : <div className="rounded-xl border border-slate-100" data-testid={`deal-parts-phone-${deal.id}`}>{rows}</div>}
       {toggling && <StatusBox deal={deal} part={toggling} onClose={() => setToggling(null)} onDone={() => { setToggling(null); onChanged(); }} />}
       {history && (
         <ol className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-700" data-testid={`deal-history-${deal.id}`}>

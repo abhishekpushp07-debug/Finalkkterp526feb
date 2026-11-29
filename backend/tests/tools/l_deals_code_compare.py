@@ -24,6 +24,7 @@ def clean(value):
 async def snap(out):
     sys.path.insert(0, os.getcwd())
     import httpx
+
     import server
     from auth import create_access_token
     from deps import raw_db

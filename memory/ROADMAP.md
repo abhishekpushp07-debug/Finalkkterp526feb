@@ -95,3 +95,12 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P1 (old, still open): legacy tests/test_entry_documents.py failures; broad access regression (1 failed, 7 errors) and section-count regression (1 failed) from before this plan; Cash Day Book All Time; salary-slip wallet picker.
 - P2 (Phase 2 of the photo plan, not built): direct 2-minute private photo link; cheaper storage class for the archive; a "try again" button for a set-aside photo.
 - Preview leftovers of tests (not deleted, owner's yes needed): memory/open_items.md.
+
+
+## Added 2026-11-29 (night) — after Salary TDS jama + Slip PDF + Labour deals (Phase 1 of /app/plan/plan.md DONE in Preview)
+- P0 (needs owner's "Go"): Phase 2 = Checking shows the first 50 entries + "Show 50 more"; typing and tabs instant on phones (target 2-4 s -> below 200 ms).
+- P1 (after Phase 2, owner's "Go"): Phase 3 = remaining speed work (Payments / Bills / Challans 100 rows etc.).
+- P0 (owner action): deploy to Live when ready; then on a real phone press "Slip PDF" once and send it on WhatsApp (share sheet cannot be proven in Preview).
+- Owner decisions open: a REJECTED kist bill still counts in "bill bana" (only a cancelled bill gives the amount back; no bill-cancel button today); munshi sees an Haazri / Kaam part's own rate (not the Fixed money); BG/FD minimum FD %; Total Party Dues card vs bill TDS; bill-TDS deposit cancel; Budget "Salaries" row vs old Salary Entry screen; Deep API Audit.
+- P2 (not asked): PF / ESI deposit, TDS sections + rates, 24Q file, Form 16.
+

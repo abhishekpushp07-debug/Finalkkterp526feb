@@ -411,3 +411,16 @@ Changes vs the discussion note above (owner's later answers):
 - Not done on purpose: Salary TDS in TDS Register + "Deposit Salary TDS" (Phase 2). Old known issue left alone: JO2026 `/salary-v2/reports/payment-status` 500 (was there before Phase 1).
 - NEXT (needs owner's "Go"): Phase 2 = Salary TDS deposit (T1-T3) + Labour Register deals; Phase 3 = speed (Checking 50 rows etc.).
 
+
+
+## 2026-11-29 (night) — Salary TDS jama + Slip PDF + PAN + Labour deals (K1, N1, T1-T6, D1-D2, L1-L7) — DONE IN PREVIEW, NOT LIVE
+- Plan: /app/plan/plan.md (owner "Go" 2026-11-29). Pocket-wise detail, files and decisions: memory/POCKET_PROGRESS.md (last table); owner guide for deals: memory/LABOUR_DEALS_GUIDE.md.
+- K1: JO2026 salary payment-status 500 fixed. N1: PAN box (optional, ABCDE1234F) in every individual form incl. staff, quick party, lender.
+- T1-T6 Salary TDS: TDS Register tab "Salary TDS" + Excel sheet; "Deposit Salary TDS" (bank only, whole lines, checked slips, date >= month end and <= today, one challan for many lines); Owner / Super Admin "Cancel deposit" (own minus entry, reason, both in Checking); slip with Salary TDS refuses "Payment + Individual TDS"; CA books / Tally (ledger "Salary") / bank books / liabilities "Salary TDS (to deposit)". Collection `salary_tds_deposits`.
+- D1-D2 Slip PDF: one slip per PDF with company name + logo, "Slip PDF" and "Slip PDF + payments"; never stored; phone share sheet / computer download. Company logo (Owner / Super Admin) in `company_logos`.
+- L1-L7 Labour deals: one deal per site + contractor with parts Fixed amount / Haazri par / Kaam par (Owner / Super Admin only); entry picks "Hissa"; Fixed part entry = ₹0 + Checking; "Fixed deal ki kist" bill never passes the Fixed amount; munshi sees no Fixed money; contractor report part-wise. Collection `labour_deals`. No new right.
+- Proof: own suites iter325-iter333 = 54 tests green; independent tester iteration_334 = backend 54/54, frontend 100%, 0 issues. Same-data old-code vs new-code compare on 5 companies: old records / numbers unchanged (test_reports/phase1b_snaps).
+- Screen flows run by the main agent after the tester (its 3 named gaps): deal dialog -> Hissa entries -> Fixed ₹0 entry; kist ₹400 + 18% GST -> BILL00221 -> deal shows 400 / 600; Deposit Salary TDS ₹250 -> to-deposit 71,011.87 -> 70,761.87 -> Cancel deposit -> 71,011.87; munshi view (no money, no manage buttons, own site only); 390 px phone (no sideways scroll). Small fix from it: Deals tab on a phone shows each part as a stacked block instead of a 760 px table (`components/labour/DealsTab.jsx`, same testids, same control-policy keys).
+- Not proven: real phone share sheet -> WhatsApp (needs a real phone); Live (owner deploys).
+- NEXT (needs owner's "Go"): Phase 2 = Checking first 50 entries + "Show 50 more" (fast typing / tabs on phones). Phase 3 = remaining speed work.
+

@@ -136,3 +136,10 @@ TEST_LOGIN_PIN: `4643`
 - Old suites that sign in without the PIN (e.g. tests/test_wallet_kharch_maker_checker.py) cache `None` tokens in /tmp/wk_tokens.json. Seed that file first with tokens from `auth_session_helper.login_session('WA2606', phone)` for keys `owner` (9111102606) and `checker` (9111102607), and export REACT_APP_BACKEND_URL.
 - tests/test_iteration119_cash_family.py uses a company (XX0000) that does not exist any more: it cannot run; not an app fault.
 
+
+## Salary TDS / Slip PDF / Labour deals fixtures in ST7301 (2026-11-29 night, preview only, nothing to log in with)
+- No new account. S1 Site Supervisor 9111107302 has NO direct permission keys (state after every run). `backend/tests/test_labour_deals_iter333.py` gives him the three `operations.labour_register.*` keys for its run and takes them back; for a screen check use `cd /app/backend && python /root/munshi_grant.py give` ... `take` (always run `take`).
+- Deal fixtures: contractors "TEST Deal Petidar ld<time>" (suite, each run adds one + 2 TEST kist bills) and "TEST Screen Petidar sc74565" (screen run: deal on "S1 Site 230741", Plinth Fixed 1,000 with BILL00221/2026-27 ₹472 unchecked, 2 unchecked register entries).
+- Salary TDS screen fixture: staff "TEST Screen TDS sc74565", checked Oct 2026 slip 65186dee-85bc-486c-8111-ec06eeddf79a with Salary TDS ₹250 still "To deposit"; STD00071 (cancelled) + STD00072 (cancel entry) wait in Checking; bank "S4T19358 Bank" (id 655a7ef4-1c96-4f8e-9ea6-37d462d5d757). Ids in /root/screen_prep.json.
+- Run the Phase-1 suites (iter325-iter333) one at a time, never together (423 = another save of the same company is running, by design).
+

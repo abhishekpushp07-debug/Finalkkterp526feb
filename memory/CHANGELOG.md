@@ -919,3 +919,15 @@
 - After iteration_300 (own tests only): a photo whose bytes are not in storage / whose size differs from the register is set aside once and no longer stops the night for the others; amber block with names; read-only reader tests/tools/p14_storage_check.py; the tester's break suite no longer deletes its TEST files itself.
 - Tests 2026-11-28: test_photo_archive_iter305.py 13/13, test_photo_archive_break_iter300.py 12/12, regression (p11 + p12 + p13 + morning mail) 88/88.
 - Not proven in Preview: platform scheduler really firing, mail really arriving, restore on Live data. Not deployed.
+
+
+## 2026-11-29 — Salary TDS jama, Slip PDF + company logo, PAN everywhere, Labour deals (iterations 325–334, PREVIEW ONLY)
+- K1: `salary_report_status.py` no longer crashes on old slips without dated history (JO2026 payment-status 500 -> 200).
+- N1: optional PAN in every individual form (staff PAN lives on the staff's Individual: `backend/staff_pan.py`; `components/parties/panRule.js`).
+- T1-T6: `salary_tds.py`, `salary_tds_deposits.py`, `routers/salary_tds.py` (GET /api/salary-tds/pending, POST /deposits, POST /deposits/{id}/cancel), TDS Register tab + Excel sheet "Salary TDS", Checking type "Salary TDS deposit" (27 types), bank books / CA / Tally / liabilities / cash flow. Frontend `components/tds/*`.
+- D1-D2: `salary_slip_pdf.py` (GET /api/salary-v2/slips/{id}/pdf, ?payments=true), `company_logo.py` + `routers/company_logo.py` (/api/company/logo), `components/salary/SlipPdfButtons.jsx`, `CompanyLogoButton.jsx`. PDFs are never stored.
+- L1-L7: `labour_deals.py`, `labour_kist.py`, 6 routes under /api/labour-register (deals, parts, status, kist-bill), entry field `deal_part_id`, contractor report `parts` + Excel sheet "Hisse", frontend `components/labour/DealsTab.jsx`, `DealDialog.jsx`, `PartFields.jsx`, `KistBillDialog.jsx`, bill page card. Guide: memory/LABOUR_DEALS_GUIDE.md.
+- L8: Deals tab phone layout (stacked part blocks below 768 px).
+- Tests: iter325-iter333 own suites 54 green; `test_reports/iteration_334.json` backend 54/54, frontend 100%, 0 issues; main-agent screen flows (deal, kist, deposit + cancel, munshi view, 390 px). Route policies 888; 41 Labour control-policy entries.
+- Not proven: phone share sheet into WhatsApp on a real device; anything on Live.
+
