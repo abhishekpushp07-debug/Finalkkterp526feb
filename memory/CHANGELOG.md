@@ -931,3 +931,14 @@
 - Tests: iter325-iter333 own suites 54 green; `test_reports/iteration_334.json` backend 54/54, frontend 100%, 0 issues; main-agent screen flows (deal, kist, deposit + cancel, munshi view, 390 px). Route policies 888; 41 Labour control-policy entries.
 - Not proven: phone share sheet into WhatsApp on a real device; anything on Live.
 
+
+
+## 2026-11-29 (late night) — Phase 2 Checking speed + Phase 3 speed pockets (iterations 335–336, PREVIEW ONLY)
+- Checking (`pages/CheckingPage.js`): memo `EntryCardView`, `ShowMore` ("Showing 50 of N" / "Show K more"), oldest first, `searchText` + 200 ms `searchQuery`, `useDeferredValue` for tab / sites / search / drawn count, drawn count resets on any filter change, site filter options include sites of waiting entries; phone card text no longer squeezed. Backend `GET /api/checking/pending?light=true` (`PENDING_LIGHT_KEYS`, Drive files whole); `checkingAPI.getPendingEntries` sends light. Manifest +4 local keys (`scripts/policy-rules-checking-speed.json`). Test `tests/test_checking_light_iter335.py` (7). Tool `tests/tools/a_checking_snap.py`.
+- `components/access/AccessBoundary.jsx`: `/` -> Dashboard / first allowed screen.
+- `components/alerts/AlertSlot.jsx` (+ `useAlertAnswered` in TrackingAlert, HaazriAlert, OwnerAlertBanner; Layout wraps them).
+- `staff_ledger.py`: `staff_sources_many`, `sources_until`, `staff_statement`; `universal_book/positions.py` batch for staff parties. Tools `tests/tools/b_dues_probe.py` (OLD_CODE=1 loads /root/old_*.py), `b_dues_compare.py`.
+- `routers/reports_inventory.py` low-stock `card=true`; `components/home/LowStockAlertCard.jsx`. Test `tests/test_low_stock_card_iter336.py` (6).
+- `components/StableBlock.jsx`; Payments / Bills / Challans pages defer list loading + rows.
+- `App.js`: ScrollDebugBanner lazy, only with ?debugScroll.
+- Proof files: test_reports/phase2_snaps/*, test_reports/phase3_snaps/*; iteration_335.json, iteration_336.json.

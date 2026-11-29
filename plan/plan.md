@@ -333,3 +333,6 @@ B1 → B2 → B3 → B4 → B5, phir C1 → C2 → C3 → C4 → C5. Uske baad s
 
 **Sab par**
 45. Kaam Preview me, jaanch test company me. Live par owner ke deploy karne par. Live par sign-in karke kuch nahi jaancha gaya.
+
+## Status (2026-11-29 late night)
+- Phase 1, Phase 2 (A1-A3) and Phase 3 (B1-B5, C1-C5) done in Preview; C3 and C5 deliberately left unchanged, B3 not needed. Detail and numbers: memory/POCKET_PROGRESS.md. Live: owner deploys.

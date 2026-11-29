@@ -1,0 +1,46 @@
+{
+  "summary": "Phase 3 speed pockets checked on ST7301 (Preview), read-only. Nothing was created, edited, checked, converted or deleted. B1, B2, B4/B5, C1, C2, C4 and the Phase 2 smoke all PASS. Old-vs-new probe re-run gives 'same 318 different 0' (ST7301 Dues Book went from 3776 to 96 database commands). 19/19 pytest pass. Found 1 minor B2 bug (the remembered alert height is saved under the wrong key when the window is resized without reloading), plus a few minor notes.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/inventory-reports/low-stock?card=true", "issue": "Only the reply is smaller. The server still builds the full inventory_view('low-stock') report and then cuts it down, so the server does the same work as before. This is not a bug and the numbers match the full report."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AlertSlot (B2)", "issue": "The localStorage key (keyFor -> -phone|-wide) is worked out only when the component redraws. The ResizeObserver keeps the old key. Resizing or rotating the window without a reload therefore writes the wide height under the phone key. Reproduced: phone=380 became phone=216 after resizing to 1920 without reloading. The next phone load then holds the wrong height and the page shifts. Fix: work out keyFor() inside the ResizeObserver callback and inside saveHeight, or listen to resize/matchMedia.", "selector": "[data-testid=alert-slot]", "priority": "LOW"},
+      {"component": "LedgersPage deep link", "issue": "/ledgers?party=<id> opens the right ledger (name, opening ₹0, closing ₹57,600, proof 'matched'), but the party picker box shows the raw UUID instead of the party name. Probably existed before Phase 3.", "selector": "party select on [data-testid=ledgers-page]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Payments/Bills/Challans advanced date, Govt Receipts From/To, Challan convert dialog (Bill date/Due date)", "issues": ["Uses the browser's own date picker (mm/dd/yyyy) instead of the shadcn calendar. This existed before Phase 3."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_low_stock_card_iter336.py", "/app/backend/tests/test_dues_book_phase3_iter336.py", "/app/test_reports/pytest/iter336.xml", "/tmp/probe_cmp.log"],
+  "action_items": [
+    "(Low) AlertSlot: work out the storage key when the height is saved (inside the ResizeObserver), so a resize or rotation does not overwrite the other screen size's height",
+    "(Low, existed before) Ledgers ?party= deep link: show the party name in the picker, not the UUID"
+  ],
+  "critical_code_review_comments": [
+    "StableBlock deps do not include `columns` or `hasPermission`. If someone's rights change through the 30 s refreshAccess, the Edit/Convert buttons in the 100-row list update only on the next data reload. This is acceptable but worth knowing.",
+    "AlertSlot: if an alert component is never mounted or never calls useAlertAnswered, the slot stays hidden for up to MAX_HOLD_MS (6 s). All three current alerts do call it, including on their not-allowed paths.",
+    "AlertSlot: when a strip is dismissed, the smaller height is remembered, so the next session holds less space and the page shifts once when the strip comes back. This is a small, self-correcting effect.",
+    "Bills/Challans search runs only on Enter or Apply, not while typing. That is the intended design; with Enter it filters correctly (no matches gives an empty state)."
+  ],
+  "updated_files": ["/app/backend/tests/test_dues_book_phase3_iter336.py (new, read-only tests)"],
+  "success_rate": {"backend": "100% (19/19 pytest; probe compare 318/318 identical)", "frontend": "~97% (all requested flows pass; 1 minor AlertSlot key bug)"},
+  "seed_data_creation": "None. Read-only checks only. The Convert dialog was opened and closed with Escape, nothing saved. The only things changed were the AlertSlot localStorage keys and a session-only dismiss of the backup strip in the test browsers.",
+  "test_credentials": "ST7301 Owner 9111107301, Checker 9111107303, Supervisor 9111107302, JO2026 9000000209; PIN 4643 via fetch login",
+  "results_detail": {
+    "B1": "Owner: / goes to /dashboard. Checker: / and /dashboard both go to /receipts. Supervisor: / goes to /challans. JO2026 no-roles employee: / goes to /employee-tracking. No page-access-denied for any of them.",
+    "B2_CLS": "390x844 Checking: first load 0.131, repeat load 0.0005. 390x844 Payments and Dashboard: 0 on both loads (height already remembered from Checking). 1920x800 Checking: first load 0.129, repeat load 0.012. 1920x800 Payments and Dashboard: 0. The tracking strip's Dekhiye opens /employee-tracking, the owner strip's Dekhiye opens /owner-alerts, and Backup kholiye opens /settings/backups. Dismissing the backup strip hides it for the session, also after moving to another page. The pin-lock strip was not shown, and 'Users kholiye' was not clicked because it POSTs pin-locks-seen. The no-alert empty case (wrapper height 0) was not reached: every account tried had at least one strip.",
+    "B4_B5": "Dues Book UI matches the API summary: dues ₹52,24,054 (279), advance ₹7,88,788 (23), 308 parties, 6 settled. Home Dues card shows the same ₹52.24 L and 279. The show dues/advance/all and sort-by-name filters and the hide-settled filter (302 rows) work. API with filters works for owner and supervisor. Staff ledger opens with opening, closing and proof 'matched'. The Home royal cards show figures: Universal ₹16,000, Company Insights ₹1.01 Cr, Sites 7, Dues ₹52.24 L, Cash ₹0.",
+    "C1": "The Home line reads 'Every item is above its reorder level.' and its click opens /insights/low-stock, which shows the full report. 6 pytest pass.",
+    "C2": "Payments: kind chips show aria-pressed=true straight after the click. Totals: all 676, payment 205, payment_tds 301 (100/100 rows with a TDS line), tds_only 170. Date presets fill the From/To dates; every ST7301 payment is in November (the API confirms to_date=2026-10-31 gives 0). Prev/Next, Reset All, CSV download and row click all work. Bills: 221 bills, presets, Enter search, cursor Next (101–200, new rows) and Prev, View and Edit all work. Challans: 242 challans, This Month 207, Enter search, Next, row click, and Convert opens the dialog, which closes with Escape (not saved).",
+    "C4": "The main bundle has no scroll-debug-banner; it is only in chunk 783. /checking?debugScroll shows the banner; without it the banner is absent.",
+    "Phase2_smoke": "Checking shows 'Showing 50 of 1,341' and the 'Show 50 more' button. The /login page renders and the fetch login works."
+  },
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Phase 3 verified. The probe compare is in /tmp/probe_cmp.log (t_old/t_new snapshots made by the b_dues_probe tool). The only open item is the AlertSlot resize key bug. Use the fetch login and reuse tokens (about 9 s between logins)."
+}

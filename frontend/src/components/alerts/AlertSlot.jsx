@@ -15,21 +15,21 @@ export const useAlertAnswered = (name, answered) => {
 
 export const AlertSlot = ({ names, userId, children }) => {
   const box = useRef(null);
-  const key = keyFor(userId);
-  const [hold, setHold] = useState(() => readHeight(key));
+  const [hold, setHold] = useState(() => readHeight(keyFor(userId)));
   const holding = useRef(hold > 0);
   const waiting = useRef(new Set(names));
   const done = useCallback(name => {
     waiting.current.delete(name);
     if (!waiting.current.size) { holding.current = false; setHold(0); }
   }, []);
+  // The screen size is read at the moment of saving: a turned phone or a resized window keeps each size's own height.
   useEffect(() => {
     const stop = setTimeout(() => { holding.current = false; setHold(0); }, MAX_HOLD_MS);
-    const watch = new ResizeObserver(() => { if (!holding.current && box.current) saveHeight(key, box.current.offsetHeight); });
+    const watch = new ResizeObserver(() => { if (!holding.current && box.current) saveHeight(keyFor(userId), box.current.offsetHeight); });
     if (box.current) watch.observe(box.current);
     return () => { clearTimeout(stop); watch.disconnect(); };
-  }, [key]);
-  useEffect(() => { if (!hold && box.current) saveHeight(key, box.current.offsetHeight); }, [hold, key]);
+  }, [userId]);
+  useEffect(() => { if (!hold && box.current) saveHeight(keyFor(userId), box.current.offsetHeight); }, [hold, userId]);
   return (
     <SlotContext.Provider value={done}>
       <div ref={box} data-testid="alert-slot" style={{ display: 'flow-root', ...(hold ? { minHeight: hold, visibility: 'hidden' } : {}) }}>{children}</div>
