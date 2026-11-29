@@ -397,3 +397,17 @@ Changes vs the discussion note above (owner's later answers):
 - Medium/Low: low-stock 275 KB for one line, list skeleton CLS, static server (no brotli/ETag, 300 s cache, blocking env-config.js), 5 font families, login code in main bundle, 28 KB logo.
 - Plan order: H3 -> U1 -> H2 -> H1 -> M1 -> R3 -> M2 -> M3/M4/M5/L1 -> R1/R2 (owner to pick pockets).
 
+
+
+## 2026-11-29 (evening) — Phase 1 of /app/plan/plan.md: Alert, Salary options, Wallet disable (P1, S1, S2, S3, W1, W2) — DONE IN PREVIEW, NOT LIVE
+- P1 Alert: `components/ui/sonner.jsx` forces theme='light' (white box, dark text on every device; place/size/time/words same). Dark + light + phone checked.
+- S1 Salary options: payroll no longer adds 10% HRA by itself. Staff form "Salary options": PF, ESI, HRA, Salary TDS, Others (HRA / TDS / Others = ₹ per month or % of Base Salary; Others = one named line, add or cut). Maths in `backend/salary_options.py`. Old slips and old staff untouched (ST7301: 20 old slips, 0 changed).
+- S2 Slip + salary reports show HRA / Salary TDS / Others as their own lines (`components/salary/SlipLines.jsx`, "Show slip lines"). Old-slip reports unchanged (38 expected differences, 0 unexpected).
+- S3 Correct slip: `POST /api/salary-v2/slips/{id}/correct-options` (HRA / Salary TDS / Others by hand, reason needed). Only a not-fully-paid slip; fully paid = 409. Slip goes back to Checking, change is in record history. Payments already made are never touched.
+- W1 Wallet disable: `PUT /api/roznamcha/wallets/{id}/toggle?with_balance=true` — Owner / Super Admin may disable a wallet that holds cash (confirm dialog shows the balance); other users keep the old rule (empty wallet only). Factory Cash Wallet never disables (409). `wallet_sources.assert_enabled` refuses any new entry from / into a disabled wallet (transfer, spend, Daily Kharch, PC cash, factory cash, expense reversal, opening). Disabled wallets are in no picker; ledger stays readable with a note. Disable / enable are in the audit log.
+- W2 Disabled cash out of totals: Wallet Setup tiles, Cash Day Book, wallet balances / transfers reports, Cashflow Simple, Cash-flow statement, Company Money Summary, Financial summary show "Disabled wallets (not in total)" as its own line / table. Rule proved: old total = new total + disabled line. Entries and ledgers not changed. Enable brings the cash back into every total.
+- Proof: 5-company read-only snapshot before / after (`tests/tools/w_wallet_snap.py`, files in /app/test_reports/phase1_snaps/): 47 differences right after the change = report help text (3 each in ST7301, WA2606, NI0901, JO2026) + FU1750's 2 old ₹0 disabled wallets moving to their own list (totals same). 0 unexpected.
+- Tests: iteration_321 (independent) backend 50 passed + 1 skipped by data, frontend 100%, 0 issues. Suites: test_salary_options_iter321, test_salary_options_reports_iter322, test_salary_correct_slip_iter323, test_wallet_disable_iter324, test_phase1_verify_iter321. Old suite test_wallet_kharch_maker_checker 14/14 (it signs in without PIN: seed /tmp/wk_tokens.json from auth_session_helper first).
+- Not done on purpose: Salary TDS in TDS Register + "Deposit Salary TDS" (Phase 2). Old known issue left alone: JO2026 `/salary-v2/reports/payment-status` 500 (was there before Phase 1).
+- NEXT (needs owner's "Go"): Phase 2 = Salary TDS deposit (T1-T3) + Labour Register deals; Phase 3 = speed (Checking 50 rows etc.).
+

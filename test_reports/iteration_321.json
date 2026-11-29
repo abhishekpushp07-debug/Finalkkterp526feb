@@ -1,0 +1,33 @@
+{
+  "summary": "Independent verification of Phase 1 pockets P1 (toast readability), S1/S2/S3 (salary options + slip-lines + Correct slip), W1 (disabled wallet) and W2 (disabled-wallet cash out of totals). Ran the developer's 4 pytest suites (test_salary_options_iter321.py, test_salary_options_reports_iter322.py, test_salary_correct_slip_iter323.py, test_wallet_disable_iter324.py): 42/42 passed. Added an independent suite /app/backend/tests/test_phase1_verify_iter321.py (9 tests, 8 passed, 1 skipped by design because WA2606 has no fully-paid slip to exercise the fully-paid 409 branch — the salary-correct-slip-iter323 suite covers that case). UI smoke across viewports: 1920x1080 desktop + 390x844 mobile + prefers-color-scheme:dark. P1 toast: readable on all three (bg rgb(255,255,255), text rgb(23,23,23), contrast ratio ~16:1 — the sonner wrapper's theme='light' holds). W1 Wallet Setup: main grid shows only enabled wallets; Disabled wallets (1) section with ₹4,200.00 (not in total) line is present; TEST W1 Disabled Cash row has Ledger + Enable buttons; clicking toggle-wallet-<factoryCashId> produces the exact error toast 'Factory Cash Wallet cannot be disabled. Make another office wallet the Factory Cash Wallet first.' and leaves it active. Disabled-wallet ledger page: ledger-disabled-note is visible with text 'Disabled wallet: not in total, no new entries. Enable it in Wallet Setup first.'; no Transfer / Wallet Spend buttons; ledger history intact. Factory-cash protection also confirmed at the API (PUT /api/roznamcha/wallets/<fcId>/toggle returns 409 both with and without ?with_balance=true, wallet stays active). Disabled fixture wallet absent from /api/roznamcha/wallets (default), /api/daily-kharch/options, /api/roznamcha/low-limit; present with active:false when include_inactive=true. Transfer/adjustment/expense attempts into the disabled wallet all rejected (status in {400,403,409,422}). W2: disabled-line keys present on wallet-balances summary, cash-day-book, cashflow simple, cash-flow statement, money-summary and financial summary. Companies with no wallets (NI0901, JO2026) load all six reports with 200. S3 /salary/slips: row-level correct-slip-<slipId> buttons present; dialog correct-slip-dialog opens with every expected input (hra/tds/other-amount/other-name/reason/save/cancel). Attempted save with short reason + no line change produced a visible problem toast 'Change at least one line' (the 'reason too short' branch is covered by the developer's pytest). No console errors. No regressions seen on Wallet Setup (New Wallet, Low limit, tiles STAFF/SITE/OFFICE still sum correctly excluding disabled wallet — Opening ₹50,000 Factory Cash, ₹14,362 staff, ₹4,540 site, Disabled line ₹4,200).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Top-of-page red banners (any page)", "issues": ["Banner text is Hinglish (e.g. '28 Nov 2026: 2 employee 7 ghante se kam rahe: Step Checker (0m), S1 Site Supervisor (0m)', '1 checked entry check hone ke baad badli gayi: ...'). The owner's standing rule says UI labels should be English while helper text may stay Hinglish. These are system notifications, not labels, and are not part of Phase 1 scope — flagged only for future tidy-up."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_phase1_verify_iter321.py",
+    "/app/backend/tests/test_salary_options_iter321.py",
+    "/app/backend/tests/test_salary_options_reports_iter322.py",
+    "/app/backend/tests/test_salary_correct_slip_iter323.py",
+    "/app/backend/tests/test_wallet_disable_iter324.py",
+    "/app/test_reports/pytest/iter321.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "sonner wrapper forcing theme='light' is the correct minimum-risk fix for P1 (one line in /app/frontend/src/components/ui/sonner.jsx). Keeps toasts readable under prefers-color-scheme:dark and still-to-come app dark themes.",
+    "W1 refusal is checked in all the relevant write surfaces (transfer, adjustment, expense, factory_cash resync, wallet_expense_reversals, pc_cash guard, opening_sources). No obvious way to push money into a disabled wallet left open in this round.",
+    "W2 OLD = NEW + DISABLED invariant is encoded in the developer's test_wallet_disable_iter324 by snapshotting numbers before/after disabling. My suite re-reads the live totals (fixture wallet left disabled) and confirms every disabled-* key is present in the right spot — approach looks durable."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase1_verify_iter321.py"],
+  "success_rate": {"backend": "100% (42/42 developer + 8/8 independent, 1 skipped by data)", "frontend": "100% of P1/W1/S3 UI flows exercised"},
+  "test_credentials": "Used /app/memory/test_credentials.md: WA2606/9111102606 (owner), ST7301/9111107301 (owner), NI0901/9111100901, JO2026/9000000201. All PINs 4643.",
+  "seed_data_creation": "None. Independent suite is read-mostly: factory-cash toggle attempts are rejected (409) with no side effect; write attempts into the disabled wallet are all rejected by the backend; no wallet / staff / slip / entry was created. Fixture wallet 'TEST W1 Disabled Cash' remains DISABLED at end. WA2606 Factory Cash remains ACTIVE.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Developer's 4 iter32x suites + the new test_phase1_verify_iter321.py all pass. Run from /app/backend: python -m pytest tests/test_salary_options_iter321.py tests/test_salary_options_reports_iter322.py tests/test_salary_correct_slip_iter323.py tests/test_wallet_disable_iter324.py tests/test_phase1_verify_iter321.py -p no:xdist -o addopts=''. S3 fully-paid-409 test in the new suite skips in WA2606 (no fully-paid slip there); the developer's correct-slip suite exercises it in ST7301 and it passes. Factory-cash wallet id in WA2606 (current): ba922f80-84a4-4f50-a7ea-d3b5b50bc638. Fixture disabled wallet id: bfb49af8-82cb-465d-bef2-c232fe35977c (balance ₹4,200, disabled).",
+  "rca of the issue": "N/A — no defects found in this round."
+}

@@ -128,3 +128,11 @@ TEST_LOGIN_PIN: `4643`
 - Govt receipts REC00026/2026-27 (cfd37299-..., gross 10000, other 600 = seigniorage 300 + time ext 100 + cess 100 + misc 100) and REC00027/2026-27 (034cb06c-..., gross 1000, net 950, TEST PDF TEST_G4_iter320.pdf attached) — both left waiting in Checking.
 - BG charge on S4T47004-BG: STAMP ₹10, remarks 'TEST G5 iter320'. Test file: backend/tests/test_owner8_round_iter320.py (logs in Step Checker, Step1 Owner, JO2026 owner).
 
+
+
+## Phase 1 fixtures (2026-11-29, preview only)
+- WA2606: office wallet "TEST W1 Disabled Cash" (id bfb49af8-82cb-465d-bef2-c232fe35977c) holds ₹4,200 and is left DISABLED on purpose (shows the "Disabled wallets (not in total)" line). Factory Cash "WK Factory Cash" (id ba922f80-84a4-4f50-a7ea-d3b5b50bc638) stays active.
+- ST7301: salary suites add "TEST ..." staff + slips with part payments; TEST staff are made inactive at the end, salary payouts are never deleted.
+- Old suites that sign in without the PIN (e.g. tests/test_wallet_kharch_maker_checker.py) cache `None` tokens in /tmp/wk_tokens.json. Seed that file first with tokens from `auth_session_helper.login_session('WA2606', phone)` for keys `owner` (9111102606) and `checker` (9111102607), and export REACT_APP_BACKEND_URL.
+- tests/test_iteration119_cash_family.py uses a company (XX0000) that does not exist any more: it cannot run; not an app fault.
+

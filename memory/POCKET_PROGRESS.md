@@ -132,3 +132,16 @@ Still only for the owner: new cost, irreversible steps (photo delete switch stay
 - F2 DONE: Current Status sub 'Condition of all sites — in a glance.' (owner's words); RoyalStyles `.royal-row .royal-copy { margin-top:0; flex:1 }` + `> :nth-last-child(2) { margin-bottom:auto }` so eyebrow/figure/title level at top and CTA level at bottom in every multi-column line (phone unchanged).
 - iteration_319: frontend 100%, no issues.
 
+
+
+## Alert + Salary options + Wallet disable — Phase 1, pockets P1 S1 S2 S3 W1 W2 (plan: /app/plan/plan.md, owner approved 2026-11-29) — ALL 6 DONE IN PREVIEW, NOT LIVE
+| Pocket | Status | Proof |
+|---|---|---|
+| P1 Alert readable | done | dark / light / phone, contrast ~16:1 (iteration_321) |
+| S1 No auto HRA + 5 options | done | test_salary_options_iter321; old slips 0 changed |
+| S2 Options in slip + reports | done | test_salary_options_reports_iter322; 0 unexpected differences |
+| S3 Correct slip | done | test_salary_correct_slip_iter323 (not fully paid only, back to Checking, history) |
+| W1 Disable wallet with cash | done | test_wallet_disable_iter324 + test_phase1_verify_iter321 |
+| W2 Disabled cash out of totals | done | old total = new total + disabled line on every screen; 5-company snapshot 0 unexpected |
+- Waiting for owner's "Go" for Phase 2 (Salary TDS deposit + Labour deals). Phase 3 (speed) after that.
+
