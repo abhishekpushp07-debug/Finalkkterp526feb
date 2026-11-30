@@ -39,3 +39,10 @@ Checked read-only on every preview company, "Shuru se 28 Nov 2026 tak". Script (
 ## For the owner to decide (nothing done)
 
 - Should the "Total Party Dues" card follow the ledger for Lender / Staff / opening baaki (its numbers would change: before / after would be shown first)?
+
+
+## 2026-11-30 (later) — ALL FIXED: the Total Party Dues card now IS the ledger
+Owner: "Lender, Staff aur opening baaki me bhi ledger jaisa gino" + choices: lender = full ledger baaki (principal + interest shown apart);
+card total = Dues & Advance Book way (Kul Dues; advance apart, never netted). New `backend/party_dues_card.py` (positions engine, from the
+beginning to today) feeds the Insights "Dues — type" cards, "Total Dues", the Total Party Dues popup and the "Dues — type" popups.
+Every party of every company = Dues & Advance Book (tests/test_party_dues_ledger_iter340.py).

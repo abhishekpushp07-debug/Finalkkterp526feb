@@ -442,3 +442,7 @@ Changes vs the discussion note above (owner's later answers):
 
 ## 2026-11-30 — Total Party Dues takes bill TDS off — DONE IN PREVIEW, NOT LIVE
 - Status = Paid − (Bill − Bill TDS) on the Insights Dues cards, the Total Party Dues popup (new "Bill TDS" column, row detail, bottom note) and "Dues — type" popups. ST7301 Total Dues 20,37,780.40 -> 20,35,185.40; trade parties = ledger 125/125. Other companies unchanged.
+
+
+## 2026-11-30 (latest) — Total Party Dues card follows every ledger — DONE IN PREVIEW, NOT LIVE
+- Insights Dues cards, Total Party Dues popup and "Dues — type" popups = each party's own ledger from the beginning to today (Dues & Advance Book figures). Total = Kul Dues; advance shown apart, never netted. Lender = principal + interest (shown apart). Staff one line. Opening baaki counted. TDS (to Govt) column = ledger TDS entries.

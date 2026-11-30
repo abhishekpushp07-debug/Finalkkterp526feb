@@ -954,3 +954,9 @@
 - `routers/kpi_drilldown.py`: `_drilldown_dues_by_type` bill TDS (column / card only when present).
 - `components/insights/TotalDuesModal.jsx` Bill TDS column, detail, bottom note; `components/PaymentDuesModals.js` Bill TDS tile + formula.
 - Tests `tests/test_party_dues_bill_tds_iter339.py` (5); tool `tests/tools/d_party_dues_snap.py`; iteration_337.json.
+
+
+## 2026-11-30 (later) — Total Party Dues = every party's ledger (PREVIEW ONLY)
+- NEW `backend/party_dues_card.py`. `routers/reports_simple.py` Dues cards + `total_party_dues` rewritten on it (cache `company:detailed-v7`; lender interest-only override removed). `routers/kpi_drilldown.py` dues_by_type on it.
+- `components/insights/TotalDuesModal.jsx` rewritten; `components/PaymentDuesModals.js` DuesByTypeModal.
+- Tests `tests/test_party_dues_ledger_iter340.py` (7), `tests/test_party_dues_bill_tds_iter339.py` (5, rewritten).

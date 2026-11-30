@@ -19,9 +19,29 @@ from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled, flag_state
 from supplier_reports import supplier_report, SupplierReport
-from bill_settlement_core import liability_expression
 
-BILL_TDS_TYPES = ("supplier", "labour", "labour_contractor", "subcontractor")   # types a bill can cut Individual TDS for
+DUES_FORMULA = "SUM of what we still owe each party, from his own ledger (from the beginning to today). An advance is never netted against another party's dues."
+DUES_SOURCE = "Party ledgers (same engine and figures as the Dues & Advance Book)"
+DUES_NOTE = ("Bill side: bills, opening due, salary earned, loan principal, loan interest. Paid side: money paid, TDS (to Govt), "
+             "advance, salary recovery, opening advance. TDS goes to the Govt, so it is not owed to the party.")
+
+
+def dues_sections(group):
+    """Dues and advance (never netted) of one party type or of all; a lender's dues split into principal, interest, other."""
+    if not group:
+        return [{"title": "Position", "rows": [{"label": "Dues (0 parties)", "value": 0.0}]}]
+    t = group["subtotal"]
+    rows = [{"label": f"Dues ({t['dues_count']} parties)", "value": t["dues"]},
+            {"label": f"Advance with them ({t['advance_count']} parties, not netted)", "value": t["advance"]}]
+    if "principal_due" in t:
+        rows += [{"label": "Loan principal due", "value": t["principal_due"]}, {"label": "Loan interest due", "value": t["interest_due"]},
+                 {"label": "Other due (opening / other payments)", "value": t["other_due"]}]
+    return [{"title": "Position", "rows": rows}]
+
+
+def dues_unread(view):
+    names = [u["party_name"] for u in view["unread"]]
+    return f" Not counted, ledger could not be read: {', '.join(names[:10])}." if names else ""
 
 _canon_logger = logging.getLogger("canonical.shadow")
 
@@ -561,7 +581,7 @@ async def company_detailed_analysis(
     _payable_types = await get_payable_party_types(cid)
 
     # ── CACHING: 3 minute TTL for repeated requests ────────────────────
-    ck = cache_key("company:detailed-v6", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
+    ck = cache_key("company:detailed-v7", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -644,33 +664,12 @@ async def company_detailed_analysis(
     bank_ids_loan   = {l["lender_bank_id"]  for l in active_loans_v2 if l.get("lender_bank_id")}
     party_ids_loan  = {l["lender_party_id"] for l in active_loans_v2 if l.get("lender_party_id")}
 
-    async def _type_dues(pt):
-        pt_parties = await db.parties.find(
-            {"company_id": cid, "party_type": pt, "status": "active"},
-            {"_id": 0, "id": 1}
-        ).to_list(1000)
-        pt_ids = [p["id"] for p in pt_parties]
-        if not pt_ids:
-            return 0.0
-        bq = {"company_id": cid, "party_id": {"$in": pt_ids}, "bill_type": {"$ne": "site_transfer_bill"}}
-        pq = {"company_id": cid, "party_id": {"$in": pt_ids}}
-        billed, paid = await asyncio.gather(
-            db.bills.aggregate([
-                {"$match": bq},   # bill TDS cut goes to the Govt, not to the party (same as his ledger)
-                {"$group": {"_id": None, "t": {"$sum": liability_expression()}}}
-            ]).to_list(1),
-            db.payments.aggregate([
-                {"$match": pq},
-                {"$group": {"_id": None, "t": {"$sum": "$amount"}}}
-            ]).to_list(1))
-        b_val = billed[0]["t"] if billed else 0
-        p_val = paid[0]["t"] if paid else 0
-        return round(max(0, b_val - p_val), 2)
-
     async def _dues():
-        # Party-type dues: bills vs payments (from party_types master), every type at the same time.
+        # Party dues (owner rule 2026-11-30): every individual's own ledger from the beginning to today, the
+        # Dues & Advance Book way: what we owe is added, an advance is never netted against someone else's dues.
+        import party_dues_card
         codes = [p["code"] for p in await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)]
-        return codes, await asyncio.gather(*[_type_dues(code) for code in codes])
+        return codes, await party_dues_card.view(user)
 
     async def _interest():
         # Owner rule: interest that BECAME due day by day on every loan (active or closed, paid or not) is kharcha.
@@ -758,11 +757,6 @@ async def company_detailed_analysis(
             _jobs["live_parts"] = lambda: kharcha_live.live_parts(cid, df, dt, active_site_ids)
             _jobs["transfer_moves"] = lambda: transfer_components(cid, df, dt, active_site_ids)
     if _loan_ids:
-        # Lenders don't have bills in the bills module — their "dues" = unpaid loan interest
-        _jobs["lender_due"] = lambda: db.loan_schedule_v2.aggregate([
-            {"$match": {"loan_id": {"$in": _loan_ids}, "status": {"$in": ["DUE", "PARTIAL"]}}},
-            {"$group": {"_id": None, "total_due": {"$sum": {"$subtract": ["$interest_due_final", "$interest_paid"]}}}}
-        ]).to_list(1)
         _jobs["interest_agg"] = lambda: db.loan_schedule_v2.aggregate([
             {"$match": {"loan_id": {"$in": _loan_ids}, "period_end_date": {"$gte": df, "$lte": dt}}},
             {"$group": {"_id": None, "total": {"$sum": "$interest_due_final"}, "paid": {"$sum": "$interest_paid"}}}
@@ -813,21 +807,11 @@ async def company_detailed_analysis(
     total_payments_all = round(sum(payments_by_type.values()), 2)
 
     # ── 4. Supplier outstanding dues ──────────────────────────────────
-    # Party-type dues: bills vs payments (from party_types master)
-    all_party_types, _dues_found = pre["dues"]
-    dues_by_type: dict = {}
-    for pt, due in zip(all_party_types, _dues_found):
-        dues_by_type[pt] = due
-
-    # For lender party type: override dues with actual loan interest due (unpaid) from loans_v2
-    # Lenders don't have bills in the bills module — their "dues" = unpaid loan interest
-    if _loan_ids:
-        lender_int_agg = pre["lender_due"]
-        loan_int_due = round(lender_int_agg[0]["total_due"] if lender_int_agg else 0, 2)
-        if loan_int_due > 0:
-            dues_by_type["lender"] = loan_int_due  # replace bills-based 0 with actual interest due
-
-    total_dues_all = round(sum(dues_by_type.values()), 2)
+    # Party-type dues: each party's own ledger (party_dues_card), every master type plus any type a party carries
+    all_party_types, dues_view = pre["dues"]
+    dues_types = {t["party_type"]: t for t in dues_view["types"]}
+    dues_by_type: dict = {pt: (dues_types[pt]["subtotal"]["dues"] if pt in dues_types else 0.0) for pt in dict.fromkeys([*all_party_types, *dues_types])}
+    total_dues_all = dues_view["grand_total"]["dues"]
 
     # ── 5. Daily Kharch (non-salary expenses) ─────────────────────────
     dk_entries = pre["expenses"]
@@ -1423,18 +1407,16 @@ async def company_detailed_analysis(
                 {"label": "= Net Margin %",   "value": f"{net_margin_pct}%"},
             ]}])}); n += 1
 
-    # Group 6: Dynamic dues by party type
+    # Group 6: Dynamic dues by party type — each party's own ledger (same as the Dues & Advance Book)
     for pt in sorted(dues_by_type.keys()):
         kpis.append({"no": n, "group": "Dues", "label": f"Dues — {pt.title()}", "value": dues_by_type[pt], "type": "currency", "drilldown_type": "dues_by_type", "drilldown_party_type": pt,
-            "details": detail(f"SUM(bills_to_{pt}) − SUM(bill TDS cut) − SUM(payments_to_{pt}) WHERE outstanding > 0" if pt in BILL_TDS_TYPES else f"SUM(bills_to_{pt}) − SUM(payments_to_{pt}) WHERE outstanding > 0",
-                f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties." + (" Individual TDS cut on a bill goes to the Govt, so it is not owed to the party (same as his ledger)." if pt in BILL_TDS_TYPES else ""),
-                [])}); n += 1
+            "details": detail(DUES_FORMULA, DUES_SOURCE, DUES_NOTE, [], dues_sections(dues_types.get(pt)))}); n += 1
     kpis.append({"no": n, "group": "Dues", "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency",
         "drilldown_type": "total_party_dues",
-        "details": detail("SUM of all party-type dues", "Bills + Payments modules",
-            "Total outstanding dues across all party types — the company's total payable position. Bill TDS (Individual TDS cut on a bill) is taken off: it goes to the Govt, not to the party.",
+        "details": detail(DUES_FORMULA + " Added for every party type.", DUES_SOURCE, DUES_NOTE + dues_unread(dues_view),
             [],
-            [{"title": "By Party Type", "rows": [{"label": pt.title(), "value": v} for pt, v in sorted(dues_by_type.items())]}])}); n += 1
+            [{"title": "By Party Type", "rows": [{"label": pt.title(), "value": v} for pt, v in sorted(dues_by_type.items())]},
+             *dues_sections({"subtotal": dues_view["grand_total"]})])}); n += 1
 
     # Group 7: Salary
     kpis.append({"no": n, "group": "Salary", "label": "Salary Paid — Cash (All Staff)", "value": salary_paid_total, "type": "currency", "drilldown_type": "salary_all",
@@ -2401,13 +2383,6 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
 # ═══════════════════════════════════════════════════════════════════════════════
 # TOTAL PARTY DUES — Detailed drilldown for KPI #24
 # ═══════════════════════════════════════════════════════════════════════════════
-def _dues_line(bill, tds, paid):
-    """Status = Paid − (Bill − Bill TDS): TDS cut on a bill goes to the Govt, not to the party (same as his ledger)."""
-    st = round(paid - (bill - tds), 2)
-    return {"bill_total": bill, "tds_total": tds, "pay_total": paid, "status": st,
-            "remarks": "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"}
-
-
 @router.get("/company/total-party-dues")
 async def total_party_dues(
     date_from: Optional[str] = None,
@@ -2416,153 +2391,28 @@ async def total_party_dues(
     sites: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
-    cid = user["company_id"]
-    now = datetime.now(ZoneInfo("Asia/Kolkata"))   # IST 'today', same as Current Status
-    fy_start = f"{now.year}-04-01" if now.month >= 4 else f"{now.year - 1}-04-01"
-    df = date_from or fy_start
-    dt = date_to or now.strftime("%Y-%m-%d")
-
-    # Counted sites (inactive sites keep counting)
-    site_q = counted_sites({"company_id": cid})
-    active_sites = await db.sites.find(site_q, {"_id": 0, "id": 1, "name": 1}).to_list(500)
-    site_map = {s["id"]: s["name"] for s in active_sites}
-    active_ids = list(site_map.keys())
-    # Step 13 audit: a site user's dues cover only his own sites.
-    from transaction_queries import site_scope
-    allowed = site_scope(user, sites).get("site_id", {}).get("$in")
-    if allowed is not None:
-        active_ids = [sid for sid in active_ids if sid in allowed]
-    if sites:
-        sel_sites = [s.strip() for s in sites.split(",") if s.strip()]
-        if sel_sites:
-            active_ids = [sid for sid in active_ids if sid in sel_sites]
-
-    # Get all party types from party_types master collection
+    """Every party's own ledger, from the beginning to today (owner rule 2026-11-30; same figures as the Dues & Advance Book).
+    Type and grand totals keep dues and advance apart. date_from / date_to are accepted and not used (the card is as of today)."""
+    import party_dues_card
+    from dues_book import label_of
     from routers.party_types import ensure_defaults
+    cid = user["company_id"]
     await ensure_defaults(cid)
-    pt_docs = await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)
-    all_pt = [p["code"] for p in pt_docs]
-    if party_types:
-        filter_pts = [pt.strip() for pt in party_types.split(",") if pt.strip()]
-        all_pt = [pt for pt in all_pt if pt in filter_pts]
-
-    result_types = []
-    grand_bill = grand_tds = grand_pay = 0.0
-
-    for pt in sorted(all_pt):
-        pt_parties = await db.parties.find(
-            {"company_id": cid, "party_type": pt, "status": "active"},
-            {"_id": 0, "id": 1, "name": 1}
-        ).to_list(None)
-        pt_ids = [p["id"] for p in pt_parties]
-        name_map = {p["id"]: p["name"] for p in pt_parties}
-
-        if not pt_ids:
-            result_types.append({"party_type": pt, "individuals": [], "subtotal": _dues_line(0, 0, 0)})
-            continue
-
-        # Bills per party per site
-        bills_pipe = [
-            {"$match": {"company_id": cid, "party_id": {"$in": pt_ids}, "bill_type": {"$ne": "site_transfer_bill"},
-                         "site_id": {"$in": active_ids}}},
-            {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                        "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
-                        "tds_total": {"$sum": {"$ifNull": ["$withholding_amount", 0]}}}}
-        ]
-        bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
-
-        # Payments per party per site
-        pay_pipe = [
-            {"$match": {"company_id": cid, "party_id": {"$in": pt_ids},
-                         "site_id": {"$in": active_ids}}},
-            {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                        "pay_total": {"$sum": "$amount"}}}
-        ]
-        pay_agg = await db.payments.aggregate(pay_pipe).to_list(None)
-
-        # Merge bills + payments
-        merged = {}
-        for b in bills_agg:
-            pid, sid = b["_id"]["party"], b["_id"]["site"]
-            merged.setdefault(pid, {}).setdefault(sid, {"bill_total": 0, "tds_total": 0, "pay_total": 0})
-            merged[pid][sid]["bill_total"] = round(b["bill_total"], 2)
-            merged[pid][sid]["tds_total"] = round(b["tds_total"], 2)
-        for p in pay_agg:
-            pid, sid = p["_id"]["party"], p["_id"]["site"]
-            merged.setdefault(pid, {}).setdefault(sid, {"bill_total": 0, "tds_total": 0, "pay_total": 0})
-            merged[pid][sid]["pay_total"] = round(p["pay_total"], 2)
-
-        # Build individuals
-        individuals = []
-        type_bill = type_tds = type_pay = 0.0
-        serial = 1
-
-        for pid in sorted(pt_ids, key=lambda x: name_map.get(x, x)):
-            sites_data = merged.get(pid, {})
-            rows = []
-            for sid, vals in sorted(sites_data.items(), key=lambda x: site_map.get(x[0], x[0])):
-                rows.append({"sn": serial, "site_id": sid, "site_name": site_map.get(sid, sid),
-                             **_dues_line(vals["bill_total"], vals["tds_total"], vals["pay_total"])})
-                serial += 1
-
-            sub = _dues_line(*(round(sum(r[k] for r in rows), 2) for k in ("bill_total", "tds_total", "pay_total")))
-            type_bill += sub["bill_total"]
-            type_tds += sub["tds_total"]
-            type_pay += sub["pay_total"]
-
-            individuals.append({
-                "party_id": pid,
-                "party_name": name_map.get(pid, pid),
-                "rows": rows,
-                "subtotal": sub,
-            })
-
-        result_types.append({
-            "party_type": pt,
-            "individuals": individuals,
-            "subtotal": _dues_line(round(type_bill, 2), round(type_tds, 2), round(type_pay, 2)),
-        })
-        grand_bill += type_bill
-        grand_tds += type_tds
-        grand_pay += type_pay
-
-    # Add salary staff dues (from salary module)
-    sal_pipe = [
-        {"$match": {"company_id": cid, "status": "active"}},
-        {"$lookup": {"from": "salary_slips", "let": {"sid": "$id"},
-                     "pipeline": [{"$match": {"$expr": {"$eq": ["$staff_id", "$$sid"]}}}],
-                     "as": "slips"}},
-        {"$lookup": {"from": "salary_payments", "let": {"sid": "$id"},
-                     "pipeline": [{"$match": {"$expr": {"$eq": ["$staff_id", "$$sid"]}}}],
-                     "as": "pays"}}
-    ]
-    sal_staff = await db.salary_staff.aggregate(sal_pipe).to_list(500)
-    if sal_staff:
-        sal_individuals = []
-        sal_bill = sal_pay = 0.0
-        serial = 1
-        for s in sal_staff:
-            sb = round(sum(sl.get("net_salary", 0) for sl in s.get("slips", [])), 2)
-            sp = round(sum(p.get("amount", 0) for p in s.get("pays", [])), 2)
-            sal_bill += sb
-            sal_pay += sp
-            sal_individuals.append({
-                "party_id": s["id"], "party_name": s.get("name", "Unknown"),
-                "rows": [{"sn": serial, "site_id": "all", "site_name": "All Sites", **_dues_line(sb, 0, sp)}],
-                "subtotal": _dues_line(sb, 0, sp)
-            })
-            serial += 1
-        result_types.append({
-            "party_type": "staff (salary)",
-            "individuals": sal_individuals,
-            "subtotal": _dues_line(round(sal_bill, 2), 0, round(sal_pay, 2)),
-        })
-        grand_bill += sal_bill
-        grand_pay += sal_pay
-
+    chosen = [t.strip() for t in (party_types or "").split(",") if t.strip()]
+    view = await party_dues_card.view(user, sites or None, chosen or None)
+    master = [p["code"] for p in await db.party_types.find({"company_id": cid, "is_active": True}, {"_id": 0, "code": 1}).sort("sort_order", 1).to_list(100)]
+    found = {t["party_type"]: t for t in view["types"]}
+    empty = party_dues_card.jod([])
+    result_types = [found.get(code) or {"party_type": code, "label": label_of(view["labels"], code), "individuals": [], "subtotal": empty}
+                    for code in sorted(dict.fromkeys([*master, *found])) if not chosen or code in chosen]
+    allowed = view["allowed_site_ids"]
+    site_rows = await db.sites.find(counted_sites({"company_id": cid, **({"id": {"$in": allowed}} if allowed else {})}), {"_id": 0, "id": 1, "name": 1}).to_list(500)
     return {
         "party_types": result_types,
-        "grand_total": _dues_line(round(grand_bill, 2), round(grand_tds, 2), round(grand_pay, 2)),
-        "period": {"from": df, "to": dt},
-        "sites": [{"id": s["id"], "name": s["name"]} for s in active_sites],
+        "grand_total": view["grand_total"],
+        "as_of": view["as_of"],
+        "period": {"from": None, "to": view["as_of"]},
+        "sites": [{"id": x["id"], "name": x["name"]} for x in site_rows],
+        "bill_labels": view["bill_labels"], "paid_labels": view["paid_labels"],
+        "unread": view["unread"],
     }

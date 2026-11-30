@@ -119,3 +119,7 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 ## Added 2026-11-30 (later) — Total Party Dues bill TDS DONE in Preview
 - Removed from owner decisions: Total Party Dues card vs bill TDS.
 - P0 (owner decisions still open): bill Individual TDS deposit future date + cancel; Total Party Dues card for Lender / Staff / opening baaki (cases 1–3); rejected P2 cancel stuck; CA Master Book Bank Book check line for P2 bank / UPI; BG/FD minimum FD %; rejected kist bill in "bill bana"; Deep API Audit; test leftovers delete.
+
+## Added 2026-11-30 (latest) — Total Party Dues = ledger DONE in Preview
+- Removed from owner decisions: Total Party Dues card for Lender / Staff / opening baaki.
+- P0 (owner decisions still open): bill Individual TDS deposit future date + cancel; rejected P2 cancel stuck; CA Master Book Bank Book check line for P2 bank / UPI; BG/FD minimum FD %; rejected kist bill in "bill bana"; Deep API Audit; test leftovers delete.

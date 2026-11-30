@@ -1,11 +1,13 @@
-"""Total Party Dues (2026-11-30): bill TDS is not owed to the party, so card, popup and ledger agree. Read only."""
+"""Total Party Dues: TDS is not owed to the party, so card, popup and ledger agree. Read only.
+2026-11-30 (a): bill TDS taken off. 2026-11-30 (b): the card follows every ledger; the column is "TDS (to Govt)" = the ledger's
+Individual TDS entries (bill, payment or salary), so it is at least the bill TDS of that party and site."""
 from deps import raw_db
 from supplier_settlement import money
 from tests import test_cash_rules_lender_iter281 as plain
 from tests import test_fd_bg_card_blocks_iter291 as base
 
 st = base.st   # ST7301 owner (has bills with Individual TDS)
-w = plain.w    # WA2606 owner (no bill TDS)
+w = plain.w    # WA2606 owner (no TDS)
 TRADE = ("supplier", "subcontractor", "labour_contractor")
 
 
@@ -21,23 +23,22 @@ def withheld(fx):
     return {(r["_id"]["p"], r["_id"]["s"]): money(r["t"]) for r in rows}
 
 
-def test_every_row_takes_the_bill_tds_off(st):
+def test_every_row_takes_the_tds_off(st):
     data, cut = get(st, "/simple-reports/company/total-party-dues"), withheld(st)
     assert cut, "ST7301 keeps bills with Individual TDS"
     seen = 0
     for t in data["party_types"]:
         for ind in t["individuals"]:
             for r in ind["rows"]:
-                tds = cut.get((ind["party_id"], r["site_id"]), 0) if t["party_type"] != "staff (salary)" else 0
-                assert r["tds_total"] == tds
-                assert r["status"] == money(r["pay_total"] - (r["bill_total"] - tds))
-                seen += bool(tds)
+                bill_tds = cut.get((ind["party_id"], r["site_id"]), 0)
+                assert r["tds_total"] >= bill_tds
+                assert r["status"] == money(r["pay_total"] - (r["bill_total"] - r["tds_total"]))
+                seen += bool(bill_tds)
             sub = ind["subtotal"]
             assert sub["status"] == money(sub["pay_total"] - (sub["bill_total"] - sub["tds_total"]))
     assert seen > 0
     g = data["grand_total"]
     assert g["tds_total"] == money(sum(t["subtotal"]["tds_total"] for t in data["party_types"]))
-    assert g["status"] == money(g["pay_total"] - (g["bill_total"] - g["tds_total"]))
 
 
 def test_trade_party_on_the_card_equals_his_ledger(st):
@@ -49,35 +50,30 @@ def test_trade_party_on_the_card_equals_his_ledger(st):
     assert cut_parties & set(ledger), "a TDS party is in the book"
     for pid, bal in ledger.items():
         assert money(card[pid]["status"]) == bal, pid
+    p10 = next(i for t in data["party_types"] for i in t["individuals"] if i["party_name"] == "TEST P10 TDS Supplier")
+    assert p10["subtotal"]["status"] == -163415.0
 
 
-def test_insights_cards_take_the_bill_tds_off(st):
+def test_insights_cards_are_the_book(st):
     kpis = {k["label"]: k for k in get(st, "/simple-reports/company/detailed-analysis")["kpis"] if k.get("group") == "Dues"}
-    for pt in ("supplier", "subcontractor"):
-        ids = [p["id"] for p in st["run"](raw_db.parties.find({"company_id": st["cid"], "party_type": pt, "status": "active"}, {"_id": 0, "id": 1}).to_list(None))]
-        bills = st["run"](raw_db.bills.find({"company_id": st["cid"], "party_id": {"$in": ids}, "bill_type": {"$ne": "site_transfer_bill"}},
-                                            {"_id": 0, "grand_total": 1, "total_amount": 1, "withholding_amount": 1}).to_list(None))
-        paid = st["run"](raw_db.payments.find({"company_id": st["cid"], "party_id": {"$in": ids}}, {"_id": 0, "amount": 1}).to_list(None))
-        due = sum((b["grand_total"] if b.get("grand_total") is not None else b.get("total_amount", 0)) - (b.get("withholding_amount") or 0) for b in bills) - sum(p["amount"] for p in paid)
-        assert kpis[f"Dues — {pt.title()}"]["value"] == money(max(0, due))
-        assert "bill TDS" in kpis[f"Dues — {pt.title()}"]["details"]["formula"]
-    total = kpis["Total Dues (All Party Types)"]
-    assert total["value"] == money(sum(k["value"] for label, k in kpis.items() if label.startswith("Dues — ")))
+    book = get(st, "/dues-advance-book")
+    for t in book["types"]:
+        assert kpis[f"Dues — {t['type'].title()}"]["value"] == t["total"]["dues"]
+    assert kpis["Total Dues (All Party Types)"]["value"] == book["summary"]["dues"]
+    assert "TDS (to Govt)" in kpis["Dues — Supplier"]["details"]["note"]
 
 
-def test_dues_by_type_popup_shows_bill_tds_and_matches_the_card(st):
+def test_dues_by_type_popup_shows_tds_and_matches_the_card(st):
     d = get(st, "/simple-reports/kpi-drilldown", type="dues_by_type", party_type="supplier")
-    assert any(c["key"] == "bill_tds" for c in d["columns"])
-    cut = withheld(st)
-    tds_card = next(t for t in d["grand_totals"] if t["label"] == "Bill TDS (to Govt)")
-    ids = {g["key"] for g in d["groups"]}
-    assert tds_card["value"] == money(sum(v for (p, _), v in cut.items() if p in ids))
+    assert any(c["key"] == "tds" for c in d["columns"])
+    tds_card = next(t for t in d["grand_totals"] if t["label"] == "TDS (to Govt)")
+    assert tds_card["value"] == money(sum(r["tds"] for g in d["groups"] for r in g["rows"]))
     for g in d["groups"]:
-        r = g["rows"][0]
-        assert r["outstanding"] == money(r["total_billed"] - r["bill_tds"] - r["paid"])
+        for r in g["rows"]:
+            assert r["outstanding"] == money(r["billed"] - r["tds"] - r["paid"])
 
 
-def test_company_without_bill_tds_is_unchanged(w):
+def test_company_without_tds(w):
     assert not withheld(w)
     data = get(w, "/simple-reports/company/total-party-dues")
     for t in data["party_types"]:
@@ -85,5 +81,5 @@ def test_company_without_bill_tds_is_unchanged(w):
             for r in ind["rows"]:
                 assert r["tds_total"] == 0 and r["status"] == money(r["pay_total"] - r["bill_total"])
     d = get(w, "/simple-reports/kpi-drilldown", type="dues_by_type", party_type="supplier")
-    assert [c["key"] for c in d["columns"]] == ["opening", "bills", "total_billed", "paid", "outstanding"]
-    assert [t["label"] for t in d["grand_totals"]] == ["Total Outstanding", "Parties"]
+    assert [c["key"] for c in d["columns"]] == ["site", "billed", "paid", "outstanding"]
+    assert [t["label"] for t in d["grand_totals"]] == ["Total Dues", "Advance with them (not netted)", "Parties"]

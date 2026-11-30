@@ -118,13 +118,12 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
   const partyType = kpi.drilldown_party_type || 'supplier';
   const h = useKpiDrilldown('dues_by_type', token, period, { party_type: partyType });
   const g = h.config.gradient || ['#dc2626', '#b91c1c'];
-  const hasTds = (h.columns || []).some(c => c.key === 'bill_tds');
-  const flow = [{l:'Opening',k:'opening'},{l:'Bills',k:'bills'},{l:'Total',k:'total_billed'}, ...(hasTds ? [{l:'Bill TDS',k:'bill_tds'}] : []), {l:'Paid',k:'paid'},{l:'Outstanding',k:'outstanding'}];
+  // Every party's own ledger from the beginning to today, same as the card (no date range).
+  const flow = (h.columns || []).filter(c => c.key !== 'site').map(c => ({ l: c.label, k: c.key }));
   return (
     <ModalShell onClose={onClose} gradient={g}>
-      <ModalHeader icon="⚠️" title={h.config.title || 'Outstanding Ledger'} subtitle={`KPI #${kpi.no} · Dues · ${h.periodStr}`} gradient={g} onClose={onClose}>
+      <ModalHeader icon="⚠️" title={h.config.title || 'Outstanding Ledger'} subtitle={`KPI #${kpi.no} · Dues · as of ${h.data?.as_of || 'today'}, from the beginning`} subtitleTestId="dues-type-as-of" gradient={g} onClose={onClose}>
         <GrandTotalCards totals={h.grandTotals} gradient={g} />
-        <DateRow {...h} />
         <div style={{ display: 'flex', gap: 6 }}><SearchBar search={h.search} setSearch={h.setSearch} placeholder="Search party..." /></div>
         <ExportBar columns={h.columns} groups={h.filteredGroups} config={h.config} periodStr={h.periodStr} />
       </ModalHeader>
@@ -135,7 +134,7 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
             {h.filteredGroups.map((group, gi) => {
               const isOpen = h.expanded[group.key];
               const sub = group.subtotals ? Object.entries(group.subtotals) : [];
-              const outstanding = group.rows?.[0]?.outstanding || 0;
+              const outstanding = group.outstanding ?? group.rows?.[0]?.outstanding ?? 0;
               const color = outstanding > 0 ? '#dc2626' : outstanding < 0 ? '#059669' : '#64748b';
               return (
                 <div key={gi} data-testid={`drilldown-group-${gi}`} style={{ marginBottom: 10 }}>
@@ -149,7 +148,7 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: 14, fontWeight: 800, color: '#0f172a', margin: 0 }}>{group.label}</p>
-                      <div style={{ display: 'flex', gap: 10, marginTop: 3 }}>
+                      <div style={{ display: 'flex', gap: 10, marginTop: 3, flexWrap: 'wrap' }}>
                         {sub.map(([k, v]) => (
                           <span key={k} style={{ fontSize: 12, color: '#64748b' }}>{k.replace(/_/g, ' ')}: <strong style={{ color }}>{typeof v === 'number' ? fmt(v) : v}</strong></span>
                         ))}
@@ -164,9 +163,10 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
                     <div style={{ padding: '10px 14px', background: `${color}04`, borderRadius: '0 0 12px 12px', border: `1px solid ${color}12`, borderTop: 'none' }}>
                       {/* Flow visualization: Opening → Bills → Paid → Outstanding */}
                       {group.rows.map((row, ri) => (
-                        <div key={ri} onClick={() => h.setDrill(row)} style={{ display: 'flex', justifyContent: 'space-between', gap: 4, cursor: 'pointer' }}>
+                        <div key={ri} onClick={() => h.setDrill(row)} style={{ display: 'flex', justifyContent: 'space-between', gap: 4, cursor: 'pointer', flexWrap: 'wrap', marginBottom: 6 }}>
+                          {row.site && <p data-testid={`dues-type-site-${gi}-${ri}`} style={{ flexBasis: '100%', fontSize: 12, fontWeight: 800, color: '#475569', margin: '0 0 2px' }}>{row.site}</p>}
                           {flow.map(col => (
-                            <div key={col.k} style={{ flex: 1, textAlign: 'center', padding: '8px 4px', background: col.k === 'outstanding' ? `${color}10` : '#fff', borderRadius: 8, border: `1px solid ${col.k === 'outstanding' ? color + '30' : '#f1f5f9'}` }}>
+                            <div key={col.k} style={{ flex: 1, minWidth: 88, textAlign: 'center', padding: '8px 4px', background: col.k === 'outstanding' ? `${color}10` : '#fff', borderRadius: 8, border: `1px solid ${col.k === 'outstanding' ? color + '30' : '#f1f5f9'}` }}>
                               <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{col.l}</p>
                               <p style={{ fontSize: 13, fontWeight: 900, color: col.k === 'outstanding' ? color : '#475569', margin: 0 }}>{fmt(row[col.k] || 0)}</p>
                             </div>
@@ -180,8 +180,11 @@ export const DuesByTypeModal = ({ kpi, onClose, token, period }) => {
             })}
             <div style={{ borderRadius: 14, background: '#fef2f2', border: '2px solid #fecaca', padding: '14px 16px', marginTop: 8 }}>
               <p style={{ fontSize: 13, fontWeight: 800, color: '#991b1b', margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Outstanding Formula</p>
-              <p data-testid="dues-type-formula" style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#dc2626', margin: 0 }}>{hasTds ? 'Outstanding = Opening + Bills − Bill TDS − Payments' : 'Outstanding = Opening + Bills − Payments'}</p>
-              {hasTds && <p data-testid="dues-type-tds-note" style={{ fontSize: 13, color: '#475569', margin: '6px 0 0' }}>Bill TDS = Individual TDS cut on a bill. It goes to the Govt (TDS deposit), not to the party, so it is not owed to him — same as his ledger.</p>}
+              <p data-testid="dues-type-formula" style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#dc2626', margin: 0 }}>{h.data?.has_tds ? 'Outstanding = Bill − TDS (to Govt) − Paid' : 'Outstanding = Bill − Paid'}</p>
+              {h.data?.lender && <p data-testid="dues-type-loan-formula" style={{ fontFamily: '"SF Mono","Fira Code",monospace', fontSize: 13, color: '#0891b2', margin: '4px 0 0' }}>Lender: Outstanding = Loan principal due + Loan interest due (+ other)</p>}
+              <p data-testid="dues-type-note" style={{ fontSize: 13, color: '#475569', margin: '6px 0 0' }}>Every figure is the party's own ledger, from the beginning to today — same as his Ledger, the card and the Dues &amp; Advance Book. Bill = bills + opening due + salary earned + loan principal + loan interest. Total Dues adds only the parties we owe; an advance is shown apart, never netted.</p>
+              {h.data?.has_tds && <p data-testid="dues-type-tds-note" style={{ fontSize: 13, color: '#475569', margin: '6px 0 0' }}>TDS (to Govt) = Individual TDS cut on a bill, a payment or a salary. It goes to the Govt, not to the party, so it is not owed to him.</p>}
+              {h.data?.unread?.length > 0 && <p data-testid="dues-type-unread" style={{ fontSize: 13, color: '#dc2626', margin: '6px 0 0' }}>Not counted, ledger could not be read: {h.data.unread.map(u => u.party_name).join(', ')}</p>}
             </div>
           </>
         )}
