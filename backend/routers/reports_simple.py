@@ -19,6 +19,7 @@ from profit_engine import calculate_profit, calculate_profit_by_site
 from cache import report_cache, cache_key
 from feature_flags import flag_enabled, flag_state
 from supplier_reports import supplier_report, SupplierReport
+from bill_settlement_core import liability_expression
 
 _canon_logger = logging.getLogger("canonical.shadow")
 
@@ -558,7 +559,7 @@ async def company_detailed_analysis(
     _payable_types = await get_payable_party_types(cid)
 
     # ── CACHING: 3 minute TTL for repeated requests ────────────────────
-    ck = cache_key("company:detailed-v5", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
+    ck = cache_key("company:detailed-v6", cid, sites=sites_filter or [], df=df, dt=dt, pt=party_type_filter or [], office=show_office)
     cached = await report_cache.get(ck)
     if cached:
         return cached
@@ -653,8 +654,8 @@ async def company_detailed_analysis(
         pq = {"company_id": cid, "party_id": {"$in": pt_ids}}
         billed, paid = await asyncio.gather(
             db.bills.aggregate([
-                {"$match": bq},
-                {"$group": {"_id": None, "t": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+                {"$match": bq},   # bill TDS cut goes to the Govt, not to the party (same as his ledger)
+                {"$group": {"_id": None, "t": {"$sum": liability_expression()}}}
             ]).to_list(1),
             db.payments.aggregate([
                 {"$match": pq},
@@ -1423,13 +1424,13 @@ async def company_detailed_analysis(
     # Group 6: Dynamic dues by party type
     for pt in sorted(dues_by_type.keys()):
         kpis.append({"no": n, "group": "Dues", "label": f"Dues — {pt.title()}", "value": dues_by_type[pt], "type": "currency", "drilldown_type": "dues_by_type", "drilldown_party_type": pt,
-            "details": detail(f"SUM(bills_to_{pt}) − SUM(payments_to_{pt}) WHERE outstanding > 0",
-                f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties.",
+            "details": detail(f"SUM(bills_to_{pt}) − SUM(bill TDS cut) − SUM(payments_to_{pt}) WHERE outstanding > 0",
+                f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties. Individual TDS cut on a bill goes to the Govt, so it is not owed to the party (same as his ledger).",
                 [])}); n += 1
     kpis.append({"no": n, "group": "Dues", "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency",
         "drilldown_type": "total_party_dues",
         "details": detail("SUM of all party-type dues", "Bills + Payments modules",
-            "Total outstanding dues across all party types — the company's total payable position.",
+            "Total outstanding dues across all party types — the company's total payable position. Bill TDS (Individual TDS cut on a bill) is taken off: it goes to the Govt, not to the party.",
             [],
             [{"title": "By Party Type", "rows": [{"label": pt.title(), "value": v} for pt, v in sorted(dues_by_type.items())]}])}); n += 1
 
@@ -2398,6 +2399,13 @@ async def simple_report_catalog(user: dict = Depends(get_current_user)):
 # ═══════════════════════════════════════════════════════════════════════════════
 # TOTAL PARTY DUES — Detailed drilldown for KPI #24
 # ═══════════════════════════════════════════════════════════════════════════════
+def _dues_line(bill, tds, paid):
+    """Status = Paid − (Bill − Bill TDS): TDS cut on a bill goes to the Govt, not to the party (same as his ledger)."""
+    st = round(paid - (bill - tds), 2)
+    return {"bill_total": bill, "tds_total": tds, "pay_total": paid, "status": st,
+            "remarks": "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"}
+
+
 @router.get("/company/total-party-dues")
 async def total_party_dues(
     date_from: Optional[str] = None,
@@ -2437,7 +2445,7 @@ async def total_party_dues(
         all_pt = [pt for pt in all_pt if pt in filter_pts]
 
     result_types = []
-    grand_bill = grand_pay = 0.0
+    grand_bill = grand_tds = grand_pay = 0.0
 
     for pt in sorted(all_pt):
         pt_parties = await db.parties.find(
@@ -2448,7 +2456,7 @@ async def total_party_dues(
         name_map = {p["id"]: p["name"] for p in pt_parties}
 
         if not pt_ids:
-            result_types.append({"party_type": pt, "individuals": [], "subtotal": {"bill_total": 0, "pay_total": 0, "status": 0, "remarks": "SETTLED"}})
+            result_types.append({"party_type": pt, "individuals": [], "subtotal": _dues_line(0, 0, 0)})
             continue
 
         # Bills per party per site
@@ -2456,7 +2464,8 @@ async def total_party_dues(
             {"$match": {"company_id": cid, "party_id": {"$in": pt_ids}, "bill_type": {"$ne": "site_transfer_bill"},
                          "site_id": {"$in": active_ids}}},
             {"$group": {"_id": {"party": "$party_id", "site": "$site_id"},
-                        "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}}}}
+                        "bill_total": {"$sum": {"$ifNull": ["$grand_total", "$total_amount"]}},
+                        "tds_total": {"$sum": {"$ifNull": ["$withholding_amount", 0]}}}}
         ]
         bills_agg = await db.bills.aggregate(bills_pipe).to_list(None)
 
@@ -2473,53 +2482,46 @@ async def total_party_dues(
         merged = {}
         for b in bills_agg:
             pid, sid = b["_id"]["party"], b["_id"]["site"]
-            merged.setdefault(pid, {}).setdefault(sid, {"bill_total": 0, "pay_total": 0})
+            merged.setdefault(pid, {}).setdefault(sid, {"bill_total": 0, "tds_total": 0, "pay_total": 0})
             merged[pid][sid]["bill_total"] = round(b["bill_total"], 2)
+            merged[pid][sid]["tds_total"] = round(b["tds_total"], 2)
         for p in pay_agg:
             pid, sid = p["_id"]["party"], p["_id"]["site"]
-            merged.setdefault(pid, {}).setdefault(sid, {"bill_total": 0, "pay_total": 0})
+            merged.setdefault(pid, {}).setdefault(sid, {"bill_total": 0, "tds_total": 0, "pay_total": 0})
             merged[pid][sid]["pay_total"] = round(p["pay_total"], 2)
 
         # Build individuals
         individuals = []
-        type_bill = type_pay = 0.0
+        type_bill = type_tds = type_pay = 0.0
         serial = 1
 
         for pid in sorted(pt_ids, key=lambda x: name_map.get(x, x)):
             sites_data = merged.get(pid, {})
             rows = []
             for sid, vals in sorted(sites_data.items(), key=lambda x: site_map.get(x[0], x[0])):
-                bt, pt_val = vals["bill_total"], vals["pay_total"]
-                st = round(pt_val - bt, 2)
-                rows.append({
-                    "sn": serial, "site_id": sid, "site_name": site_map.get(sid, sid),
-                    "bill_total": bt, "pay_total": pt_val, "status": st,
-                    "remarks": "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"
-                })
+                rows.append({"sn": serial, "site_id": sid, "site_name": site_map.get(sid, sid),
+                             **_dues_line(vals["bill_total"], vals["tds_total"], vals["pay_total"])})
                 serial += 1
 
-            sub_bill = round(sum(r["bill_total"] for r in rows), 2)
-            sub_pay = round(sum(r["pay_total"] for r in rows), 2)
-            sub_st = round(sub_pay - sub_bill, 2)
-            type_bill += sub_bill
-            type_pay += sub_pay
+            sub = _dues_line(*(round(sum(r[k] for r in rows), 2) for k in ("bill_total", "tds_total", "pay_total")))
+            type_bill += sub["bill_total"]
+            type_tds += sub["tds_total"]
+            type_pay += sub["pay_total"]
 
             individuals.append({
                 "party_id": pid,
                 "party_name": name_map.get(pid, pid),
                 "rows": rows,
-                "subtotal": {"bill_total": sub_bill, "pay_total": sub_pay, "status": sub_st,
-                             "remarks": "ADVANCE" if sub_st > 0 else "DUE" if sub_st < 0 else "SETTLED"}
+                "subtotal": sub,
             })
 
-        type_st = round(type_pay - type_bill, 2)
         result_types.append({
             "party_type": pt,
             "individuals": individuals,
-            "subtotal": {"bill_total": round(type_bill, 2), "pay_total": round(type_pay, 2),
-                         "status": type_st, "remarks": "ADVANCE" if type_st > 0 else "DUE" if type_st < 0 else "SETTLED"}
+            "subtotal": _dues_line(round(type_bill, 2), round(type_tds, 2), round(type_pay, 2)),
         })
         grand_bill += type_bill
+        grand_tds += type_tds
         grand_pay += type_pay
 
     # Add salary staff dues (from salary module)
@@ -2540,33 +2542,25 @@ async def total_party_dues(
         for s in sal_staff:
             sb = round(sum(sl.get("net_salary", 0) for sl in s.get("slips", [])), 2)
             sp = round(sum(p.get("amount", 0) for p in s.get("pays", [])), 2)
-            st = round(sp - sb, 2)
             sal_bill += sb
             sal_pay += sp
             sal_individuals.append({
                 "party_id": s["id"], "party_name": s.get("name", "Unknown"),
-                "rows": [{"sn": serial, "site_id": "all", "site_name": "All Sites",
-                          "bill_total": sb, "pay_total": sp, "status": st,
-                          "remarks": "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"}],
-                "subtotal": {"bill_total": sb, "pay_total": sp, "status": st,
-                             "remarks": "ADVANCE" if st > 0 else "DUE" if st < 0 else "SETTLED"}
+                "rows": [{"sn": serial, "site_id": "all", "site_name": "All Sites", **_dues_line(sb, 0, sp)}],
+                "subtotal": _dues_line(sb, 0, sp)
             })
             serial += 1
-        sal_st = round(sal_pay - sal_bill, 2)
         result_types.append({
             "party_type": "staff (salary)",
             "individuals": sal_individuals,
-            "subtotal": {"bill_total": round(sal_bill, 2), "pay_total": round(sal_pay, 2),
-                         "status": sal_st, "remarks": "ADVANCE" if sal_st > 0 else "DUE" if sal_st < 0 else "SETTLED"}
+            "subtotal": _dues_line(round(sal_bill, 2), 0, round(sal_pay, 2)),
         })
         grand_bill += sal_bill
         grand_pay += sal_pay
 
-    grand_st = round(grand_pay - grand_bill, 2)
     return {
         "party_types": result_types,
-        "grand_total": {"bill_total": round(grand_bill, 2), "pay_total": round(grand_pay, 2),
-                        "status": grand_st, "remarks": "ADVANCE" if grand_st > 0 else "DUE" if grand_st < 0 else "SETTLED"},
+        "grand_total": _dues_line(round(grand_bill, 2), round(grand_tds, 2), round(grand_pay, 2)),
         "period": {"from": df, "to": dt},
         "sites": [{"id": s["id"], "name": s["name"]} for s in active_sites],
     }

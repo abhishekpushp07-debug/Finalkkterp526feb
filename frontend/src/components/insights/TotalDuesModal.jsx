@@ -3,7 +3,6 @@ import { X, ChevronDown, ChevronUp } from 'lucide-react';
 import { fmt, RemarkTag, statusColor } from '../positionParts';
 import { DateRow, ModalHeader, ModalShell, OVERLAY, SearchBar } from '../DrilldownShared';
 import { ExportButtons, exportSummaryDetail } from '../reports/rangeExportKit';
-import { DRILL_GRID3, DRILL_MIN3 } from '../reports/drillStyles';
 import { BodyNote, PickList, Spinner, periodQuery, useReport } from './insightModalKit';
 import { FullscreenToggle } from '../ui/fullscreen-toggle';
 
@@ -12,11 +11,17 @@ const COLOR = '#c2410c';
 const TYPE_COLORS = { supplier: '#dc2626', subcontractor: '#ea580c', staff: '#2563eb', 'staff (salary)': '#7c3aed', lender: '#0891b2', labour_contractor: '#d97706' };
 const typeName = t => t.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 const remarkOf = status => (status < 0 ? 'DUE' : status > 0 ? 'ADVANCE' : 'SETTLED');
+// Bill TDS (Individual TDS cut on a bill) goes to the Govt, not to the party: Status = Paid − (Bill − Bill TDS), same as his ledger.
 const totalOf = list => {
   const bill_total = list.reduce((a, x) => a + x.bill_total, 0);
+  const tds_total = list.reduce((a, x) => a + (x.tds_total || 0), 0);
   const pay_total = list.reduce((a, x) => a + x.pay_total, 0);
-  return { bill_total, pay_total, status: pay_total - bill_total, remarks: remarkOf(pay_total - bill_total) };
+  const status = Math.round((pay_total - (bill_total - tds_total)) * 100) / 100;
+  return { bill_total, tds_total, pay_total, status, remarks: remarkOf(status) };
 };
+const GRID = 'var(--dd-no) minmax(var(--dd-first),1.4fr) repeat(4,minmax(var(--dd-col),1fr)) var(--dd-tag)';
+const GRID_MIN = 'calc(var(--dd-no) + var(--dd-first) + 4 * var(--dd-col) + var(--dd-tag) + 28px)';
+const TDS_COLOR = '#b45309';
 
 // What is on screen: party types → parties → their site rows, after the type, site and search filters.
 const applyFilters = (types, { search, selTypes, selSites }) => types
@@ -37,13 +42,13 @@ const applyFilters = (types, { search, selTypes, selSites }) => types
 
 const duesExport = (types, grand, period, no) => {
   const parties = types.flatMap(pt => pt.individuals.map(ind => ({ type: typeName(pt.party_type), ind })));
-  const line = v => [v.bill_total, v.pay_total, v.status, v.remarks];
+  const line = v => [v.bill_total, v.tds_total || 0, v.pay_total, v.status, v.remarks];
   return {
     filename: `total_party_dues_${period.from}_to_${period.to}`, title: `Total Party Dues — All Types (KPI #${no})`, period: `${period.from} to ${period.to}`,
-    summary: { totals: [['Bill Value', grand.bill_total], ['Paid', grand.pay_total], ['Status (Paid − Bill)', grand.status], ['Parties', parties.length]],
-      head: ['Party type', 'Party', 'Bill Value', 'Paid', 'Status', 'Remark'],
+    summary: { totals: [['Bill Value', grand.bill_total], ['Bill TDS (to Govt)', grand.tds_total], ['Paid', grand.pay_total], ['Status (Paid − (Bill − Bill TDS))', grand.status], ['Parties', parties.length]],
+      head: ['Party type', 'Party', 'Bill Value', 'Bill TDS', 'Paid', 'Status', 'Remark'],
       rows: [...parties.map(({ type, ind }) => [type, ind.party_name, ...line(ind.subtotal)]), ['GRAND TOTAL', '', ...line(grand)]], bold: new Set([parties.length]) },
-    detail: { head: ['Party type', 'Party', 'Site', 'Bill Value', 'Paid', 'Status', 'Remark'],
+    detail: { head: ['Party type', 'Party', 'Site', 'Bill Value', 'Bill TDS', 'Paid', 'Status', 'Remark'],
       rows: parties.flatMap(({ type, ind }) => ind.rows.map(r => [type, ind.party_name, r.site_name, ...line(r)])) },
   };
 };
@@ -52,10 +57,11 @@ const CELL = { padding: '0 6px', margin: 0, textAlign: 'right', fontWeight: 800,
 
 const DuesRow = ({ no, name, value, size = 13, tone = '#fff', onClick, testId }) => (
   <div data-testid={testId} onClick={onClick} className={onClick ? 'dd-hover' : undefined}
-    style={{ display: 'grid', gridTemplateColumns: DRILL_GRID3, padding: '10px 8px', alignItems: 'center', background: tone, borderBottom: '1px solid #eef2f7', cursor: onClick ? 'pointer' : 'default' }}>
+    style={{ display: 'grid', gridTemplateColumns: GRID, padding: '10px 8px', alignItems: 'center', background: tone, borderBottom: '1px solid #eef2f7', cursor: onClick ? 'pointer' : 'default' }}>
     <div style={{ fontSize: 12, color: '#94a3b8', padding: '0 6px' }}>{no}</div>
     <div style={{ padding: '0 6px', fontSize: size, fontWeight: size > 13 ? 800 : 600, color: size > 13 ? '#0f172a' : '#475569' }}>{name}</div>
     <p data-testid={testId && `${testId}-bill`} style={{ ...CELL, fontSize: size, color: '#7c3aed' }}>{fmt(value.bill_total)}</p>
+    <p data-testid={testId && `${testId}-tds`} style={{ ...CELL, fontSize: size, color: value.tds_total ? TDS_COLOR : '#cbd5e1' }}>{fmt(value.tds_total || 0)}</p>
     <p data-testid={testId && `${testId}-paid`} style={{ ...CELL, fontSize: size, color: '#0891b2' }}>{fmt(value.pay_total)}</p>
     <p data-testid={testId && `${testId}-status`} style={{ ...CELL, fontSize: size, color: statusColor(value.status) }}>{fmt(value.status)}</p>
     <div style={{ padding: '0 6px' }}><RemarkTag r={value.remarks} /></div>
@@ -70,17 +76,32 @@ const RowDetail = ({ drill, onClose }) => (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><FullscreenToggle testId="dues-row-detail-fullscreen" /><button data-testid="dues-row-detail-close" onClick={onClose} aria-label="Close" style={{ width: 32, height: 32, borderRadius: 9, background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><X style={{ width: 15, height: 15, color: '#64748b' }} /></button></div>
       </div>
       <div style={{ overflowY: 'auto', padding: 16 }}>
-        {[['Party', drill.partyName, COLOR], ['Type', typeName(drill.partyType), '#475569'], ['Site', drill.site_name, '#475569'], ['Bill Value', fmt(drill.bill_total), '#7c3aed'], ['Payments', fmt(drill.pay_total), '#0891b2'], ['Status', fmt(drill.status), statusColor(drill.status)], ['Remark', drill.remarks, drill.remarks === 'DUE' ? '#dc2626' : '#059669']].map(([label, value, color], i) => (
-          <div key={label} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '11px 14px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', marginBottom: 4 }}>
+        {[['party', 'Party', drill.partyName, COLOR], ['type', 'Type', typeName(drill.partyType), '#475569'], ['site', 'Site', drill.site_name, '#475569'], ['bill', 'Bill Value', fmt(drill.bill_total), '#7c3aed'],
+          ['tds', 'Bill TDS (to Govt)', fmt(drill.tds_total || 0), TDS_COLOR], ['share', "Party's share (Bill − Bill TDS)", fmt(drill.bill_total - (drill.tds_total || 0)), '#7c3aed'],
+          ['paid', 'Payments', fmt(drill.pay_total), '#0891b2'], ['status', 'Status', fmt(drill.status), statusColor(drill.status)], ['remark', 'Remark', drill.remarks, drill.remarks === 'DUE' ? '#dc2626' : '#059669']].map(([id, label, value, color], i) => (
+          <div key={id} data-testid={`dues-row-detail-${id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: '11px 14px', borderRadius: 10, background: i % 2 === 0 ? '#f8fafc' : '#fff', marginBottom: 4 }}>
             <p style={{ fontSize: 13, color: '#64748b', fontWeight: 600, margin: 0 }}>{label}</p><p style={{ fontSize: 14, fontWeight: 800, color, margin: 0, textAlign: 'right' }}>{value}</p>
           </div>
         ))}
         <div style={{ padding: '12px 14px', borderRadius: 10, background: '#fff7ed', border: '1px solid #fed7aa', marginTop: 6 }}>
           <p style={{ fontSize: 12, color: COLOR, fontWeight: 800, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Reconciliation</p>
-          <p style={{ fontFamily: 'monospace', fontSize: 13, color: '#475569', margin: 0 }}>Status = {fmt(drill.pay_total)} − {fmt(drill.bill_total)} = {fmt(drill.status)}</p>
+          <p data-testid="dues-row-detail-formula" style={{ fontFamily: 'monospace', fontSize: 13, color: '#475569', margin: 0 }}>Status = Paid − (Bill − Bill TDS) = {fmt(drill.pay_total)} − ({fmt(drill.bill_total)} − {fmt(drill.tds_total || 0)}) = {fmt(drill.status)}</p>
+          {drill.tds_total > 0 && <p data-testid="dues-row-detail-tds-note" style={{ fontSize: 12, color: TDS_COLOR, margin: '6px 0 0' }}>{fmt(drill.tds_total)} TDS was cut on this party's bills at this site. It goes to the Govt (TDS deposit), not to the party.</p>}
         </div>
       </div>
     </div>
+  </div>
+);
+
+const TdsNote = ({ tds }) => (
+  <div className="dd-pin" data-testid="dues-tds-note" style={{ marginTop: 6, padding: '12px 14px', borderRadius: 10, background: '#fffbeb', border: '1px solid #fde68a' }}>
+    <p style={{ fontSize: 12, fontWeight: 800, color: TDS_COLOR, margin: '0 0 4px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>How Status is counted</p>
+    <p style={{ fontFamily: 'monospace', fontSize: 13, color: '#475569', margin: '0 0 6px' }}>Status = Paid − (Bill − Bill TDS)</p>
+    <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>
+      Bill TDS = Individual TDS cut on a bill. It goes to the Govt (TDS deposit), not to the party, so it is not owed to him — same as his ledger, the Dues &amp; Advance Book and Outstanding Payables.
+      {' '}Bill TDS in this view: <strong data-testid="dues-tds-note-total" style={{ color: TDS_COLOR }}>{fmt(tds || 0)}</strong>.
+    </p>
+    <p style={{ fontSize: 11, color: '#94a3b8', margin: '6px 0 0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>All Party Types · Dynamic from Party Master</p>
   </div>
 );
 
@@ -119,7 +140,7 @@ export const TotalDuesModal = ({ onClose, period, kpi }) => {
         {loading && <Spinner color={COLOR} testId="dues-loading" />}
         {!loading && !data && <BodyNote testId="dues-error" color="#dc2626">Report load nahi hui. Taarikh badal kar dobara dekhiye.</BodyNote>}
         {!loading && data && (
-          <div className="dd-body" style={{ minWidth: DRILL_MIN3 }}>
+          <div className="dd-body" style={{ minWidth: GRID_MIN }}>
             <div data-testid="dues-grand-total" style={{ borderRadius: 12, overflow: 'clip', border: `2px solid ${COLOR}`, marginBottom: 12 }}>
               <div style={{ background: COLOR, padding: '8px 14px' }}><p className="dd-pin" style={{ fontSize: 13, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Grand Total — All Party Types</p></div>
               <DuesRow no="" name={`${filtered.length} Types · ${partyCount} Parties`} value={grand} size={15} tone="#fff7ed" testId="dues-grand" />
@@ -127,9 +148,9 @@ export const TotalDuesModal = ({ onClose, period, kpi }) => {
             <div className="dd-pin" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
               <ExportButtons testId="dues-export" disabled={!partyCount} onExport={format => exportSummaryDetail(format, duesExport(filtered, grand, data.period || { from: dateFrom, to: dateTo }, kpi?.no))} />
             </div>
-            <div data-testid="dues-header" style={{ position: 'sticky', top: 0, zIndex: 10, background: '#7c2d12', borderRadius: 10, padding: '11px 8px', display: 'grid', gridTemplateColumns: DRILL_GRID3, marginBottom: 10 }}>
-              {['#', 'Party Type / Party / Site', 'Bill Value', 'Paid', 'Status', 'Remark'].map((h, i) => (
-                <div key={h} style={{ fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.9)', textTransform: 'uppercase', letterSpacing: '0.07em', textAlign: i > 1 && i < 5 ? 'right' : 'left', padding: '0 6px' }}>{h}</div>
+            <div data-testid="dues-header" style={{ position: 'sticky', top: 0, zIndex: 10, background: '#7c2d12', borderRadius: 10, padding: '11px 8px', display: 'grid', gridTemplateColumns: GRID, marginBottom: 10 }}>
+              {['#', 'Party Type / Party / Site', 'Bill Value', 'Bill TDS', 'Paid', 'Status', 'Remark'].map((h, i) => (
+                <div key={h} style={{ fontSize: 12, fontWeight: 800, color: 'rgba(255,255,255,0.9)', textTransform: 'uppercase', letterSpacing: '0.07em', textAlign: i > 1 && i < 6 ? 'right' : 'left', padding: '0 6px' }}>{h}</div>
               ))}
             </div>
             {filtered.length === 0 && <BodyNote testId="dues-empty">No data found</BodyNote>}
@@ -172,7 +193,7 @@ export const TotalDuesModal = ({ onClose, period, kpi }) => {
                 </div>
               );
             })}
-            <p className="dd-pin" style={{ textAlign: 'center', fontSize: 12, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.1em', padding: '12px 0 4px', margin: 0 }}>Status = Payment − Bill · All Party Types · Dynamic from Party Master</p>
+            <TdsNote tds={grand.tds_total} />
           </div>
         )}
       </div>

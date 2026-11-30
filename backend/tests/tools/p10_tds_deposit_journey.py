@@ -177,13 +177,13 @@ note("bill: 10,000 with TDS 200 saved, party is owed 9,800, In Audit, unchecked"
      (bill["grand_total"], bill["withholding_amount"], bill["party_liability_amount"], bill.get("is_audit"), bill["checked_status"]) == (10000, 200, 9800, True, "unchecked"),
      (bill["bill_no"], bill["grand_total"], bill["withholding_amount"], bill.get("party_liability_amount"), bill.get("is_audit"), bill["checked_status"]))
 # The old "Total Party Dues" card is bills minus payments: it does not take the TDS off, so it moves by the whole bill. Owner's rule: that card is not changed; the gap is written down.
-s1 = moved("the bill: expense +10,000, party dues +9,800 (ledger, supplier report, Dues Book), TDS to deposit +200; no bank money moved; the old Total Party Dues card +10,000", s0,
+s1 = moved("the bill: expense +10,000, party dues +9,800 (ledger, supplier report, Dues Book), TDS to deposit +200; no bank money moved; the Total Party Dues card +9,800 (bill TDS taken off since 2026-11-30)", s0,
            audit_bills=10000, ca_tds_cut=200, ca_tds_to_deposit=200,
            ledger_closing=9800, ledger_tds_due=200, supplier_report_liability=9800, supplier_report_tds_due=200, tax_report_tds_cut=200, tax_report_tds_due=200,
-           total_expense=10000, supplier_bills=10000, total_party_dues_card=10000, dues_book_party_dues=9800, tally_vouchers=1, tally_debit=10000, tally_tds_payable_uses=1)
+           total_expense=10000, supplier_bills=10000, total_party_dues_card=9800, dues_book_party_dues=9800, tally_vouchers=1, tally_debit=10000, tally_tds_payable_uses=1)
 log["seen"]["card_vs_ledger_after_bill_a"] = {"card_moved": round(s1["total_party_dues_card"] - s0["total_party_dues_card"], 2), "ledger_moved": round(s1["ledger_closing"] - s0["ledger_closing"], 2)}
-note("known gap, not changed: the Total Party Dues card shows this party higher than his ledger by exactly the TDS cut (200)",
-     round((s1["total_party_dues_card"] - s0["total_party_dues_card"]) - (s1["ledger_closing"] - s0["ledger_closing"]), 2) == 200, log["seen"]["card_vs_ledger_after_bill_a"])
+note("the Total Party Dues card moves exactly like his ledger (bill TDS 200 is not owed to him)",
+     round((s1["total_party_dues_card"] - s0["total_party_dues_card"]) - (s1["ledger_closing"] - s0["ledger_closing"]), 2) == 0, log["seen"]["card_vs_ledger_after_bill_a"])
 refusal("TDS deposit before the bill is checked", deposit(owner, B1, 120, f"P10-CHLN-{TAG}-1"), 409, "waiting in checking")
 for name, module, entry in (("challan", "challans", challan["id"]), ("bill", "bills", B1)):
     r = verify(checker, module, entry, f"pass {name} A")
@@ -305,7 +305,7 @@ B2 = bill2["id"]
 log["bill_b"] = {"id": B2, "no": bill2["bill_no"], "is_audit": bill2.get("is_audit")}
 s4 = moved("a non-audit bill of 5,000 with TDS 50: expense and party dues (+4,950) move; Audit, the TDS sheet and Tally leave it out, and the TDS sheet says so; old card +5,000", s3,
            ledger_closing=4950, ledger_tds_due=50, supplier_report_liability=4950, supplier_report_tds_due=50, tax_report_tds_cut=50, tax_report_tds_due=50, total_expense=5000,
-           supplier_bills=5000, total_party_dues_card=5000, dues_book_party_dues=4950, tds_sheet_left_out_bills=1)
+           supplier_bills=5000, total_party_dues_card=4950, dues_book_party_dues=4950, tds_sheet_left_out_bills=1)
 for name, module, entry in (("challan", "challans", challan2["id"]), ("bill", "bills", B2)):
     r = verify(checker, module, entry, f"pass {name} B")
     note(f"non-audit {name} passed by the checker", r.status_code == 200, words(r))

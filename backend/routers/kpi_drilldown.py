@@ -378,7 +378,7 @@ async def _drilldown_dues_by_type(cid, df, dt, s_filter, site_map, site_list, pa
     bq = {"company_id": cid, "bill_type": {"$ne": "site_transfer_bill"}, "party_id": {"$in": party_ids}}
     _dq(bq, "bill_date", df, dt)
     if s_filter: bq["site_id"] = {"$in": s_filter}
-    bills = await db.bills.find(bq, {"_id":0,"party_id":1,"grand_total":1,"site_id":1}).to_list(None)
+    bills = await db.bills.find(bq, {"_id":0,"party_id":1,"grand_total":1,"withholding_amount":1,"site_id":1}).to_list(None)
 
     pq = {"company_id": cid, "party_id": {"$in": party_ids}}
     _dq(pq, "payment_date", df, dt)
@@ -386,32 +386,39 @@ async def _drilldown_dues_by_type(cid, df, dt, s_filter, site_map, site_list, pa
     pays = await db.payments.find(pq, {"_id":0,"party_id":1,"amount":1,"site_id":1}).to_list(None)
 
     bill_by_party = defaultdict(float)
-    for b in bills: bill_by_party[b.get("party_id","")] += b.get("grand_total",0)
+    tds_by_party = defaultdict(float)   # Individual TDS cut on a bill: goes to the Govt, not owed to the party
+    for b in bills:
+        bill_by_party[b.get("party_id","")] += b.get("grand_total",0)
+        tds_by_party[b.get("party_id","")] += b.get("withholding_amount") or 0
     pay_by_party = defaultdict(float)
     for p in pays: pay_by_party[p.get("party_id","")] += p.get("amount",0)
 
+    has_tds = any(tds_by_party.values())
     total_outstanding = 0
     groups = []
-    for pid in sorted(party_ids, key=lambda x: -(bill_by_party.get(x,0) + party_map.get(x,{}).get("opening_balance",0) - pay_by_party.get(x,0))):
+    for pid in sorted(party_ids, key=lambda x: -(bill_by_party.get(x,0) + party_map.get(x,{}).get("opening_balance",0) - tds_by_party.get(x,0) - pay_by_party.get(x,0))):
         p = party_map.get(pid, {})
         ob = p.get("opening_balance", 0)
         billed = bill_by_party.get(pid, 0) + ob
+        tds = round(tds_by_party.get(pid, 0), 2)
         paid = pay_by_party.get(pid, 0)
-        outstanding = round(billed - paid, 2)
+        outstanding = round(billed - tds - paid, 2)
         total_outstanding += outstanding
-        sl, sc = _status(billed, paid)
+        sl, sc = _status(billed - tds, paid)
         groups.append({
             "key": pid, "label": p.get("name", pid),
-            "subtotals": {"billed": _fmt(billed), "paid": _fmt(paid), "outstanding": _fmt(outstanding)},
+            "subtotals": {"billed": _fmt(billed), **({"bill_tds": _fmt(tds)} if tds else {}), "paid": _fmt(paid), "outstanding": _fmt(outstanding)},
             "status": sc, "status_label": sl,
-            "rows": [{"opening": _fmt(ob), "bills": _fmt(bill_by_party.get(pid,0)), "total_billed": _fmt(billed), "paid": _fmt(paid), "outstanding": _fmt(outstanding)}],
+            "rows": [{"opening": _fmt(ob), "bills": _fmt(bill_by_party.get(pid,0)), "total_billed": _fmt(billed), **({"bill_tds": _fmt(tds)} if has_tds else {}), "paid": _fmt(paid), "outstanding": _fmt(outstanding)}],
         })
     groups.sort(key=lambda x: -abs(float(x["subtotals"]["outstanding"])))
     pt_label = pt.replace("_"," ").title()
     return {
         "config": {"title": f"{pt_label} Outstanding Ledger", "gradient": ["#dc2626", "#b91c1c"], "search_placeholder": "Search party..."},
-        "grand_totals": [{"label": "Total Outstanding", "value": _fmt(round(total_outstanding,2)), "type": "currency"}, {"label": "Parties", "value": len(parties), "type": "count"}],
-        "columns": [{"key":"opening","label":"Opening Bal","type":"currency","width":"18%"},{"key":"bills","label":"Bills","type":"currency","width":"18%"},{"key":"total_billed","label":"Total","type":"currency","width":"18%"},{"key":"paid","label":"Paid","type":"currency","width":"18%"},{"key":"outstanding","label":"Outstanding","type":"currency","width":"28%"}],
+        "grand_totals": [{"label": "Total Outstanding", "value": _fmt(round(total_outstanding,2)), "type": "currency"}, {"label": "Parties", "value": len(parties), "type": "count"},
+                         *([{"label": "Bill TDS (to Govt)", "value": _fmt(round(sum(tds_by_party.values()), 2)), "type": "currency"}] if has_tds else [])],
+        "columns": ([{"key":"opening","label":"Opening Bal","type":"currency","width":"15%"},{"key":"bills","label":"Bills","type":"currency","width":"15%"},{"key":"total_billed","label":"Total","type":"currency","width":"15%"},{"key":"bill_tds","label":"Bill TDS","type":"currency","width":"13%"},{"key":"paid","label":"Paid","type":"currency","width":"15%"},{"key":"outstanding","label":"Outstanding","type":"currency","width":"27%"}] if has_tds else
+                    [{"key":"opening","label":"Opening Bal","type":"currency","width":"18%"},{"key":"bills","label":"Bills","type":"currency","width":"18%"},{"key":"total_billed","label":"Total","type":"currency","width":"18%"},{"key":"paid","label":"Paid","type":"currency","width":"18%"},{"key":"outstanding","label":"Outstanding","type":"currency","width":"28%"}]),
         "groups": groups,
     }
 
