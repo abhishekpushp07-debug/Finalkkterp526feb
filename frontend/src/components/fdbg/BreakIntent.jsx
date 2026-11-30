@@ -35,10 +35,11 @@ export const IntentBar = ({ page, intent, onPick, refreshKey = 0, haalPick, onHa
         return (
           <ScopedControl as="button" policy={LOCAL} type="button" key={key} aria-pressed={on} data-testid={`intent-${key}`}
             onClick={() => (page === kind && onPick ? onPick(on ? '' : value) : navigate(`${ROUTES[kind]}?intent=${value}`))}
-            className={`rounded-xl border px-4 py-3 text-left transition-colors duration-150 ${on ? (amber ? 'border-amber-500 bg-amber-100' : 'border-emerald-600 bg-emerald-100') : (amber ? 'border-amber-200 bg-amber-50 hover:border-amber-400' : 'border-emerald-200 bg-emerald-50 hover:border-emerald-400')}`}>
+            className={`flex flex-col justify-start rounded-xl border px-4 py-3 text-left transition-colors duration-150 ${on ? (amber ? 'border-amber-500 bg-amber-100' : 'border-emerald-600 bg-emerald-100') : (amber ? 'border-amber-200 bg-amber-50 hover:border-amber-400' : 'border-emerald-200 bg-emerald-50 hover:border-emerald-400')}`}>
             <span className={`block text-[11px] font-bold uppercase tracking-wide ${amber ? 'text-amber-800' : 'text-emerald-800'}`}>{label}</span>
             <span className="mt-0.5 block text-lg font-black text-slate-900" data-testid={`intent-${key}-count`}>{sum[key].count}</span>
             <span className="block text-xs font-semibold text-slate-600" data-testid={`intent-${key}-amount`}>{formatCurrency(sum[key].amount)}</span>
+            {sum[key].record_only > 0 && <span className="block text-[10px] text-slate-500" data-testid={`intent-${key}-record-only`}>{sum[key].record_only} record-only FD · amount not added</span>}
           </ScopedControl>
         );
       })}

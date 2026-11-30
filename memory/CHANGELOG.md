@@ -942,3 +942,8 @@
 - `components/StableBlock.jsx`; Payments / Bills / Challans pages defer list loading + rows.
 - `App.js`: ScrollDebugBanner lazy, only with ?debugScroll.
 - Proof files: test_reports/phase2_snaps/*, test_reports/phase3_snaps/*; iteration_335.json, iteration_336.json.
+
+
+## 2026-11-30 — Budget "Salaries" + FD four buttons (PREVIEW ONLY)
+- `budget_actuals.py`: `auto_sources` list, `OLD_SALARY`; Salaries head = slip salary + old Salary Entry screen cash (incl. its reversals), each rupee once. Basis text updated. Test `tests/test_budget_old_salary_iter337.py` (4), tool `tests/tools/s_budget_salary_probe.py`.
+- `routers/fd_bg.py` intent-summary: record-only FD counted, money not added; `record_only` counts. `components/fdbg/BreakIntent.jsx` note line + top-aligned buttons. Test `tests/test_fd_four_buttons_iter338.py` (2); `test_fd_bg_card_blocks_iter291.py` assertion now "equal".

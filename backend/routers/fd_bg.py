@@ -181,7 +181,14 @@ class IntentRequest(BaseModel):
     note: Optional[str] = Field(None, max_length=500)
 
 
+def _record_only(fd):
+    return fd.get("funding_basis") == "record_only"
+
+
 def _fd_amount(fd):
+    """Funded money still in the FD, as the FD screen's "Total Principal": a record-only FD is counted, its money is not added."""
+    if _record_only(fd):
+        return 0.0
     return money(fd.get("principal_remaining") if fd.get("principal_remaining") is not None else fd.get("principal_amount") or 0)
 
 
@@ -189,16 +196,20 @@ def _fd_amount(fd):
 async def intent_summary(site_id: Optional[str] = None, user: dict = Depends(get_current_user)):
     """The four buttons: running FDs and BGs split into Ongoing / To be broken, with count and amount."""
     q = {"company_id": user["company_id"], "status": "ACTIVE", **site_scope(user, site_id)}
-    fds = await db.fd_master.find(q, {"_id": 0, "principal_amount": 1, "principal_remaining": 1, "break_intent": 1, "status": 1, "maturity_date": 1}).to_list(5000)
+    fds = await db.fd_master.find(q, {"_id": 0, "principal_amount": 1, "principal_remaining": 1, "funding_basis": 1, "break_intent": 1, "status": 1, "maturity_date": 1}).to_list(5000)
     bgs = await db.bg_master.find(q, {"_id": 0, "bg_amount": 1, "break_intent": 1, "status": 1, "expiry_date": 1}).to_list(5000)
 
     def bucket(rows, amount, marked):
         picked = [r for r in rows if (r.get("break_intent") == "to_be_broken") == marked]
         return {"count": len(picked), "amount": money(sum(amount(r) for r in picked))}
+
+    def fd_bucket(marked):
+        only = [f for f in fds if _record_only(f) and (f.get("break_intent") == "to_be_broken") == marked]
+        return {**bucket(fds, _fd_amount, marked), "record_only": len(only)}
     bg_amount = lambda b: money(b.get("bg_amount") or 0)  # noqa: E731
-    return {"ongoing_fd": bucket(fds, _fd_amount, False), "fd_to_be_broken": bucket(fds, _fd_amount, True),
+    return {"ongoing_fd": fd_bucket(False), "fd_to_be_broken": fd_bucket(True),
             "ongoing_bg": bucket(bgs, bg_amount, False), "bg_to_be_broken": bucket(bgs, bg_amount, True),
-            "running_fd": {"count": len(fds), "amount": money(sum(_fd_amount(f) for f in fds))},
+            "running_fd": {"count": len(fds), "amount": money(sum(_fd_amount(f) for f in fds)), "record_only": len([f for f in fds if _record_only(f)])},
             "running_bg": {"count": len(bgs), "amount": money(sum(bg_amount(b) for b in bgs))},
             "watch": watch(fds, bgs)}
 

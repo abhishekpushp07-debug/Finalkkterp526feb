@@ -33,9 +33,9 @@ Still only for the owner: new cost, irreversible steps (photo delete switch stay
   - Reconciliation script kept at backend/tests/tools/dues_book_milaan.py (read-only).
 
 ## Open findings (decide / fix in own small pocket)
-- Budget "Salaries" row counts only slip salary (collection salary_payments). Salary typed on the old Salary Entry screen (/salary/old -> salary_entries + payments.payment_type=staff_salary) is NOT in it (WA2606: 3 x ₹10 on 2026-11-27). Fix would raise that row's automatic figure: show before/after.
+- DONE 2026-11-30 (pocket S below): Budget "Salaries" row now also counts the old Salary Entry screen.
 - frontend/yarn.lock has old uncommitted churn (not from this work).
-- The four FD buttons (intent-summary) add a record-only FD's principal into "Ongoing FD" amount; the FD screen's "Total Principal" and the new card block do not (plan assumption 10). Existing number: left as is, owner to decide.
+- DONE 2026-11-30 (pocket F below): the four FD buttons no longer add a record-only FD's money (same as "Total Principal" and the card block).
 - Launch long test runs with `setsid nohup <script> > log 2>&1 < /dev/null &` (a plain `&` is killed when the tool call ends).
 
 ## Next
@@ -219,3 +219,12 @@ Owner changes on Go: Slip PDF WITH company logo + name; PAN option in the form o
 - Independent tester iteration_336: backend 19/19 (incl. its read-only tests/test_dues_book_phase3_iter336.py), probe compare 318/318 same, frontend ~97%: one LOW (AlertSlot height saved under the old size key after a resize without reload) fixed. Old suites test_dues_book_iter293 / access_iter294 / home_showcase_iter314: 14/14 after.
 - Owner decisions still open (not changed tonight, they change money rules or need a number): bill "Deposit Individual TDS" can be dated ahead + has no cancel (old test tests/test_iteration121_retained_bugfix_regression.py uses 2028 dates on purpose); Total Party Dues card vs bill TDS; Budget "Salaries" row vs old Salary Entry screen; FD four buttons vs "Total Principal"; rejected P2 cancel stuck under "Correct and send again"; CA Master Book "Bank Book check" line for P2 bank / UPI money; BG / FD minimum FD %; rejected kist bill counted in "bill bana"; Deep API Audit; test leftovers delete.
 - Also seen, old (not from these pockets): /ledgers?party=<id> without &name= shows the id in the party box; Step Checker's site list was empty (Checking now builds its site filter from the entries too).
+
+
+
+## 2026-11-30 — Owner: "Budget ki Salaries line" + "FD ke chaar button aur Total Principal" — Build — DONE IN PREVIEW, NOT LIVE
+| Pocket | Status | Proof |
+|---|---|---|
+| S Budget "Salaries" | done | `budget_actuals.py`: `auto_sources` (list) — Salaries = `salary_payments` (slip) + `payments` with `OLD_SALARY` = payment_type staff_salary and NO salary slip link (old Salary Entry screen /salary/old, and a Reverse of such a payment = minus row, same link-less shape). Slip cash in `payments` carries `source_salary_slip_id`, so it is never counted twice. Monthly, today/till-yesterday, date-range, Universal Book budget chapter all read it. Basis text: "Salary cash paid by payment date (salary slips + old Salary Entry screen); not gross accrued payroll cost." Before/after (`tests/tools/s_budget_salary_probe.py`, /root/s_budget_before.json vs after): only WA2606 changed, Nov 2026 Salaries 0 -> 40 (4 x ₹10 old entries); FU1750, JO2026, NI0901, ST7301, TE2520, TE2571 identical. Test `tests/test_budget_old_salary_iter337.py` 4/4; old `test_budget_as_of_iter287.py` 9/9. Screen: WA2606 Budget row Salaries ₹40 AUTO, Budget Left -₹40. |
+| F FD four buttons | done | `routers/fd_bg.py` intent-summary: `_fd_amount` = 0 for a record-only FD (count unchanged); FD buckets + running_fd carry `record_only` count. `components/fdbg/BreakIntent.jsx`: small line "N record-only FD · amount not added" (`intent-<key>-record-only`), buttons top-aligned. ST7301: Ongoing FD 5 / ₹3,50,000 -> 5 / ₹2,00,000 (3 record-only); FD to be broken 10 / ₹10,00,000; sum ₹12,00,000 = FD screen Total Principal (screen-checked on /fd and /reports/fd-bg, desktop + 390 px). BG buttons unchanged. Test `tests/test_fd_four_buttons_iter338.py` 2/2; `test_fd_bg_card_blocks_iter291.py` card-vs-buttons test updated to "equal" (it had written down the old gap) and passes with the block test; `test_phase2_contracts_iter248` intent shape passes. |
+- No testing agent run for these two (small, self-tested in-process + screen). Nothing written to any company's data.

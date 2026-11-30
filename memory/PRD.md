@@ -432,3 +432,9 @@ Changes vs the discussion note above (owner's later answers):
 - Phase 2 Checking: first 50 (oldest first) + "Show 50 more" with "Showing 50 of N"; filters / search / tabs over the whole list; search box answers at once, list 200 ms later; light list call (`?light=true`, same entries / order / counts). 4x CPU: tab 4.9 s -> 56 ms, key 3.0 s -> 64 ms; DOM 56k -> 2.6k; data 1.85 MB -> 0.71 MB. iteration_335.
 - Phase 3: B1 `/` opens Dashboard / first allowed screen; B2 alert strips hold their place (phone CLS ~0.37 -> ~0); B4/B5 Dues & Advance Book + Home figures read staff ledgers in one batch (ST7301 3,776 -> 96 DB commands; 318 answers identical old vs new code); C1 Home low-stock line 281 KB -> 29 B; C2 Payments / Bills / Challans chips 216 -> 112 ms; C4 scroll-debug code out of main bundle. B3 not needed (0 shift after B2); C3 fonts and C5 static server deliberately unchanged (no safe gain). iteration_336.
 - NEXT: owner deploys to Live when ready; owner decisions list in POCKET_PROGRESS.md "Owner decisions still open".
+
+
+## 2026-11-30 — Budget "Salaries" includes old Salary Entry screen; FD four buttons = Total Principal — DONE IN PREVIEW, NOT LIVE
+- Budget Salaries = salary slips + old Salary Entry screen (payments staff_salary without slip link), by payment date. WA2606 Nov 0 -> 40; other companies unchanged.
+- FD buttons: record-only FD counted, its money not added (as FD screen Total Principal and Current Status block). ST7301 Ongoing FD ₹3,50,000 -> ₹2,00,000; buttons sum = Total Principal ₹12,00,000.
+- Details: POCKET_PROGRESS.md last section.

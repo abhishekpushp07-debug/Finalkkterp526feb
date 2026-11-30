@@ -14,7 +14,7 @@ def budget_period(month, today):
 
 def actual_basis(key):
     if key == "salaries":
-        return "Salary cash paid by payment date; not gross accrued payroll cost."
+        return "Salary cash paid by payment date (salary slips + old Salary Entry screen); not gross accrued payroll cost."
     if key == "p2_commission":
         return "Office commission source postings including cancellation contras; not additional cash."
     if key == "p2_sent":
@@ -26,16 +26,20 @@ def actual_basis(key):
     return "Manual planning category."
 
 
-def auto_source(key, site_id):
-    """(collection, date field, extra match) of a head whose spend is read from a feature; None for a manual head."""
+# Salary typed on the old Salary Entry screen: its cash row (and any reversal of it) has no salary slip link.
+OLD_SALARY = {"payment_type": "staff_salary", "source_salary_slip_id": {"$in": [None, ""]}}
+
+
+def auto_sources(key, site_id):
+    """[(collection, date field, extra match)] a head's spend is read from; None for a manual head."""
     if key == "salaries":
-        return "salary_payments", "payment_date", {}
+        return [("salary_payments", "payment_date", {}), ("payments", "payment_date", OLD_SALARY)]
     if key == "daily_kharch":
-        return "expenses", "expense_date", {"expense_type": {"$ne": "salary"}}
+        return [("expenses", "expense_date", {"expense_type": {"$ne": "salary"}})]
     if key == "pc":
-        return "pc_entries", "pc_date", {"checked_status": {"$ne": "rejected"}}
+        return [("pc_entries", "pc_date", {"checked_status": {"$ne": "rejected"}})]
     if key.startswith("site_") and site_id:
-        return "expenses", "expense_date", {"site_id": site_id}
+        return [("expenses", "expense_date", {"site_id": site_id})]
     return None
 
 
@@ -44,15 +48,17 @@ async def range_actuals(company_id, key, site_id, date_from, date_to):
     if key == "p2_commission":
         from p2_reconciliation import commission_cost
         return money((await commission_cost(company_id, date_from, date_to))[0])
-    source = auto_source(key, site_id)
-    if not source:
+    sources = auto_sources(key, site_id)
+    if not sources:
         return None
-    collection, field, match = source
-    rows = await db[collection].aggregate([
-        {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
-        {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
-    ], maxTimeMS=10000).to_list(1)
-    return money(rows[0]["total"]) if rows else 0.0
+    total = 0.0
+    for collection, field, match in sources:
+        rows = await db[collection].aggregate([
+            {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
+            {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+        ], maxTimeMS=10000).to_list(1)
+        total += rows[0]["total"] if rows else 0.0
+    return money(total)
 
 
 def month_spans(date_from, date_to):
@@ -70,15 +76,17 @@ async def month_actuals(company_id, key, site_id, date_from, date_to):
     if key == "p2_commission":
         from p2_reconciliation import commission_cost
         return {first[:7]: money((await commission_cost(company_id, first, last))[0]) for first, last in month_spans(date_from, date_to)}
-    source = auto_source(key, site_id)
-    if not source:
+    sources = auto_sources(key, site_id)
+    if not sources:
         return None
-    collection, field, match = source
-    rows = await db[collection].aggregate([
-        {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
-        {"$group": {"_id": {"$substrCP": [f"${field}", 0, 7]}, "total": {"$sum": "$amount"}}},
-    ], maxTimeMS=10000).to_list(None)
-    return {row["_id"]: money(row["total"]) for row in rows}
+    months = {}
+    for collection, field, match in sources:
+        for row in await db[collection].aggregate([
+            {"$match": {"company_id": company_id, **match, field: {"$gte": date_from, "$lte": date_to}}},
+            {"$group": {"_id": {"$substrCP": [f"${field}", 0, 7]}, "total": {"$sum": "$amount"}}},
+        ], maxTimeMS=10000).to_list(None):
+            months[row["_id"]] = months.get(row["_id"], 0.0) + row["total"]
+    return {month: money(total) for month, total in months.items()}
 
 
 async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
@@ -89,19 +97,23 @@ async def fetch_actuals(company_id, key, site_id, month_start, today, cutoff):
         previous = (await commission_cost(company_id, month_start, cutoff))[0] if cutoff else 0
         current = (await commission_cost(company_id, today, today))[0] if today_in_month else 0
         return previous, current
-    source = auto_source(key, site_id)
-    if not source:
+    sources = auto_sources(key, site_id)
+    if not sources:
         return None, None
-    collection, field, match = source
     # Both buckets are bounded by the requested month, including first day/future months.
     window_end = today if today_in_month else cutoff
     if not window_end:
         return 0.0, 0.0
-    rows = await db[collection].aggregate([
-        {"$match": {"company_id": company_id, **match, field: {"$gte": month_start, "$lte": window_end}}},
-        {"$group": {"_id": None,
-            "today": {"$sum": {"$cond": [{"$eq": [f"${field}", today]}, "$amount", 0]}},
-            "previous": {"$sum": {"$cond": [{"$lte": [f"${field}", cutoff or ""]}, "$amount", 0]}}}},
-        {"$project": {"_id": 0, "today": 1, "previous": 1}},
-    ], maxTimeMS=10000).to_list(1)
-    return (money(rows[0]["previous"]), money(rows[0]["today"])) if rows else (0.0, 0.0)
+    previous = current = 0.0
+    for collection, field, match in sources:
+        rows = await db[collection].aggregate([
+            {"$match": {"company_id": company_id, **match, field: {"$gte": month_start, "$lte": window_end}}},
+            {"$group": {"_id": None,
+                "today": {"$sum": {"$cond": [{"$eq": [f"${field}", today]}, "$amount", 0]}},
+                "previous": {"$sum": {"$cond": [{"$lte": [f"${field}", cutoff or ""]}, "$amount", 0]}}}},
+            {"$project": {"_id": 0, "today": 1, "previous": 1}},
+        ], maxTimeMS=10000).to_list(1)
+        if rows:
+            previous += rows[0]["previous"]
+            current += rows[0]["today"]
+    return money(previous), money(current)

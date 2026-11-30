@@ -127,8 +127,9 @@ def test_block_agrees_with_the_four_buttons_the_30_day_strip_and_the_card_tile(s
     assert (company["to_be_broken"]["fd"], company["to_be_broken"]["bg"]) == (s["fd_to_be_broken"]["count"], s["bg_to_be_broken"]["count"])
     assert (company["soon"]["fd"], company["soon"]["bg"], company["overdue"]["fd"], company["overdue"]["bg"]) == (
         s["watch"]["fd_soon"], s["watch"]["bg_soon"], s["watch"]["fd_overdue"], s["watch"]["bg_overdue"])
-    record_only = money(sum(f["principal_amount"] for f in data["fds"] if f.get("funding_basis") == "record_only"))
-    assert company["fd"]["amount"] == money(s["running_fd"]["amount"] - record_only)   # a record-only FD is counted, its money is not added
+    record_only = len([f for f in data["fds"] if f.get("funding_basis") == "record_only"])
+    assert company["fd"]["amount"] == s["running_fd"]["amount"]   # a record-only FD is counted, its money is not added (both places, 2026-11-30)
+    assert company["fd"]["record_only"] == s["running_fd"]["record_only"] == record_only == s["ongoing_fd"]["record_only"] + s["fd_to_be_broken"]["record_only"]
     assert company["bg"]["amount"] == s["running_bg"]["amount"]
     assert company["bg"]["amount"] == card(st)[0]["bg_amount"]   # the card's own "BG Amount" tile, read till today
 

@@ -110,3 +110,8 @@ Note: Budget already has a head called "PC". Ask the owner whether the new site-
 - P0 (owner action): deploy to Live; then on a phone open Checking (50 cards + Show 50 more), Home and Payments once.
 - P0 (owner decisions, nothing changed): bill Individual TDS deposit future date + cancel; Total Party Dues card vs bill TDS; Budget "Salaries" row; FD four buttons vs Total Principal; rejected P2 cancel stuck; CA Master Book Bank Book check line for P2 bank / UPI; BG/FD minimum FD %; rejected kist bill in "bill bana"; Deep API Audit; test leftovers delete.
 - P1 (optional speed, owner's yes): brotli files server (plan in POCKET_PROGRESS.md C5); Checking indexes (company_id, checked_status, created_at) on payments / bills / challans at a quiet hour; shared dropdown (Select) opening ~310 ms at 4x CPU on every screen; lender ledger batch in the Dues Book (loan engine, careful); production worker count (Home with 20 people at once ~4 s on one worker).
+
+## Added 2026-11-30 — Budget Salaries + FD four buttons DONE in Preview
+- Removed from owner decisions: Budget "Salaries" row (now includes old Salary Entry screen) and FD four buttons vs Total Principal (now equal).
+- P0 (owner decisions still open): bill Individual TDS deposit future date + cancel; Total Party Dues card vs bill TDS; rejected P2 cancel stuck; CA Master Book Bank Book check line for P2 bank / UPI; BG/FD minimum FD %; rejected kist bill in "bill bana"; Deep API Audit; test leftovers delete.
+- P0 (owner action): deploy to Live when ready.
