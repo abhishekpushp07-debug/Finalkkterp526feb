@@ -74,8 +74,9 @@ def jod(lines):
     out = {"count": len(lines), "bill_total": add("bill_total"), "tds_total": add("tds_total"), "pay_total": add("pay_total"),
            "dues": money(sum(-r["status"] for r in dues)), "advance": money(sum(r["status"] for r in advance)),
            "dues_count": len(dues), "advance_count": len(advance), "settled_count": len(lines) - len(dues) - len(advance)}
+    owed = [r for r in dues if "principal_due" in r]   # the lenders we owe: their split adds up to their dues
     if any("principal_due" in r for r in lines):
-        out.update({key: add(key, [r for r in lines if key in r]) for key in ("principal_due", "interest_due", "other_due")})
+        out.update({key: add(key, owed) for key in ("principal_due", "interest_due", "other_due")})
     return out
 
 

@@ -28,14 +28,16 @@ const groupOf = parties => {
   const advance = parties.filter(p => p.remarks === 'ADVANCE');
   const out = { bill_total: add(parties, 'bill_total'), tds_total: add(parties, 'tds_total'), pay_total: add(parties, 'pay_total'),
     dues: round2(-dues.reduce((a, p) => a + p.status, 0)), advance: round2(advance.reduce((a, p) => a + p.status, 0)), dues_count: dues.length, advance_count: advance.length };
-  const lenders = parties.filter(p => 'principal_due' in p);
-  if (lenders.length) LOAN.forEach(k => { out[k] = add(lenders, k); });
+  // Loan split of the lenders we owe, so principal + interest + other = their dues.
+  if (parties.some(p => 'principal_due' in p)) LOAN.forEach(k => { out[k] = add(dues.filter(p => 'principal_due' in p), k); });
   return out;
 };
 const COL = 'max(var(--dd-col), 140px)';   // four money columns: a whole amount fits on a phone
 const GRID = `var(--dd-no) minmax(var(--dd-first),1.4fr) repeat(4,minmax(${COL},1fr)) var(--dd-tag)`;
 const GRID_MIN = `calc(var(--dd-no) + var(--dd-first) + 4 * ${COL} + var(--dd-tag) + 28px)`;
 const TDS_COLOR = '#b45309';
+const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const partyWord = (n, p = 'p') => `${n} ${p}art${n === 1 ? 'y' : 'ies'}`;
 
 // What is on screen: party types → parties → their site rows, after the type, site and search filters.
 const applyFilters = (types, { search, selTypes, selSites }) => types
@@ -103,12 +105,12 @@ const Line = ({ id, label, value, color, shade }) => (
   </div>
 );
 
-const Parts = ({ title, parts, labels, color, id }) => (
+const Parts = ({ title, parts, labels, color, id }) => (Object.keys(parts || {}).length > 0 && (
   <div style={{ marginBottom: 8 }}>
     <p style={{ fontSize: 12, fontWeight: 800, color, margin: '8px 0 4px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{title}</p>
-    {Object.entries(parts || {}).map(([k, v], i) => <Line key={k} id={`${id}-${k}`} label={labels?.[k] || typeName(k)} value={fmt(v)} color={color} shade={i % 2 === 0} />)}
+    {Object.entries(parts).map(([k, v], i) => <Line key={k} id={`${id}-${k}`} label={labels?.[k] || typeName(k)} value={fmt(v)} color={color} shade={i % 2 === 0} />)}
   </div>
-);
+));
 
 const RowDetail = ({ drill, onClose, billLabels, paidLabels }) => (
   <div data-testid="dues-row-detail" style={{ ...OVERLAY, zIndex: 10000, background: 'rgba(15,23,42,0.6)' }} onClick={e => { e.stopPropagation(); onClose(); }}>
@@ -150,7 +152,7 @@ const Tile = ({ label, value, color, testId }) => (
 
 const GrandTiles = ({ grand }) => (
   <div className="dd-pin" data-testid="dues-kul" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: 10, background: '#fff7ed' }}>
-    <Tile label={`Total Dues · ${grand.dues_count} parties`} value={fmt(grand.dues)} color="#dc2626" testId="dues-kul-dues" />
+    <Tile label={`Total Dues · ${partyWord(grand.dues_count)}`} value={fmt(grand.dues)} color="#dc2626" testId="dues-kul-dues" />
     <Tile label={`Advance with them · ${grand.advance_count} (not netted)`} value={fmt(grand.advance)} color="#059669" testId="dues-kul-advance" />
     <Tile label="TDS (to Govt)" value={fmt(grand.tds_total)} color={TDS_COLOR} testId="dues-kul-tds" />
     {'principal_due' in grand && <Tile label="Loan principal due" value={fmt(grand.principal_due)} color="#0891b2" testId="dues-kul-principal" />}
@@ -187,10 +189,12 @@ export const TotalDuesModal = ({ onClose, kpi }) => {
   const partyCount = filtered.reduce((a, pt) => a + pt.individuals.length, 0);
   const toggleIn = setter => id => setter(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   const asOf = data?.as_of || '';
+  const shownTypes = filtered.map(pt => pt.label || typeName(pt.party_type)).join(', ');
+  const grandTitle = `Grand Total — ${selTypes.length ? shownTypes : 'All Party Types'}${selSites.length ? ` · ${many(selSites.length, 'site')}` : ''}${search ? ` · "${search}"` : ''}`;
 
   return (
     <ModalShell onClose={onClose} testId="total-dues-modal" after={drill && <RowDetail drill={drill} billLabels={data?.bill_labels} paidLabels={data?.paid_labels} onClose={() => setDrill(null)} />}>
-      <ModalHeader icon="📊" title="Total Party Dues — All Types" subtitle={`KPI #${kpi?.no} · ${partyCount} parties across ${filtered.length} types · as of ${asOf || 'today'}, from the beginning`} subtitleTestId="dues-as-of" gradient={GRADIENT} onClose={onClose} closeTestId="dues-modal-close-btn">
+      <ModalHeader icon="📊" title="Total Party Dues — All Types" subtitle={`KPI #${kpi?.no} · ${partyWord(partyCount)} across ${many(filtered.length, 'type')} · as of ${asOf || 'today'}, from the beginning`} subtitleTestId="dues-as-of" gradient={GRADIENT} onClose={onClose} closeTestId="dues-modal-close-btn">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <SearchBar search={search} setSearch={setSearch} placeholder="Search party…" testId="dues-search" />
           <PickList noun="Types" testId="dues-type-filter" color={COLOR} open={menu === 'type'} onOpen={() => setMenu(m => (m === 'type' ? '' : 'type'))}
@@ -205,9 +209,9 @@ export const TotalDuesModal = ({ onClose, kpi }) => {
         {!loading && data && (
           <div className="dd-body" style={{ minWidth: GRID_MIN }}>
             <div data-testid="dues-grand-total" style={{ borderRadius: 12, overflow: 'clip', border: `2px solid ${COLOR}`, marginBottom: 12 }}>
-              <div style={{ background: COLOR, padding: '8px 14px' }}><p className="dd-pin" style={{ fontSize: 13, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Grand Total — All Party Types</p></div>
+              <div style={{ background: COLOR, padding: '8px 14px' }}><p className="dd-pin" data-testid="dues-grand-title" style={{ fontSize: 13, fontWeight: 900, color: '#fff', margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{grandTitle}</p></div>
               <GrandTiles grand={grand} />
-              <DuesRow no="" name={`${filtered.length} Types · ${partyCount} Parties`} value={grand} size={15} tone="#fff7ed" testId="dues-grand" />
+              <DuesRow no="" name={`${many(filtered.length, 'Type')} · ${partyWord(partyCount, 'P')}`} value={grand} size={15} tone="#fff7ed" testId="dues-grand" />
             </div>
             <div className="dd-pin" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
               <ExportButtons testId="dues-export" disabled={!partyCount} onExport={format => exportSummaryDetail(format, duesExport(filtered, grand, asOf, kpi?.no))} />
@@ -229,7 +233,7 @@ export const TotalDuesModal = ({ onClose, kpi }) => {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontSize: 15, fontWeight: 900, color, margin: 0 }}>{label}</p>
                       <p data-testid={`dues-type-${pt.party_type}-position`} style={{ fontSize: 12, color: '#64748b', margin: '2px 0 0' }}>
-                        {pt.individuals.length} parties · <span style={{ color: '#dc2626', fontWeight: 700 }}>Dues {fmt(pt.subtotal.dues)}</span> · <span style={{ color: '#059669', fontWeight: 700 }}>Advance {fmt(pt.subtotal.advance)}</span>
+                        {partyWord(pt.individuals.length)} · <span style={{ color: '#dc2626', fontWeight: 700 }}>Dues {fmt(pt.subtotal.dues)}</span> · <span style={{ color: '#059669', fontWeight: 700 }}>Advance {fmt(pt.subtotal.advance)}</span>
                         {'principal_due' in pt.subtotal && <> · <span style={{ color: '#0891b2', fontWeight: 700 }}>Principal due {fmt(pt.subtotal.principal_due)} · Interest due {fmt(pt.subtotal.interest_due)}</span></>}
                       </p>
                     </div>

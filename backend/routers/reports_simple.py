@@ -2404,7 +2404,7 @@ async def total_party_dues(
     found = {t["party_type"]: t for t in view["types"]}
     empty = party_dues_card.jod([])
     result_types = [found.get(code) or {"party_type": code, "label": label_of(view["labels"], code), "individuals": [], "subtotal": empty}
-                    for code in sorted(dict.fromkeys([*master, *found])) if not chosen or code in chosen]
+                    for code in dict.fromkeys([*master, *found]) if not chosen or code in chosen]   # party-type master order
     allowed = view["allowed_site_ids"]
     site_rows = await db.sites.find(counted_sites({"company_id": cid, **({"id": {"$in": allowed}} if allowed else {})}), {"_id": 0, "id": 1, "name": 1}).to_list(500)
     return {

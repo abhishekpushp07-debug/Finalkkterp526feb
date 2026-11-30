@@ -1,0 +1,36 @@
+{
+  "summary": "READ-ONLY test of the 'Total Party Dues = ledger (Lender / Staff / opening)' pocket. Nothing was written to any company. Backend: iter340 7/7 + iter339 5/5 (in-process), regressions iter336/337/338 19/19, a new public-URL file test_party_dues_public_iter340.py 7/7. It checks that every 'Dues — <type>' card, the 'Total Dues' card, the Total popup grand/type dues and the Dues & Advance Book all match for JO2026, FU1750, ST7301 and WA2606, and covers Lata's split, the Hhhh opening and the ST7301 Supplier filter. NI0901 is covered only by the in-process iter340 test. Frontend, desktop 1920: JO2026, ST7301 and FU1750 cards and popups show the expected numbers. JO2026: Total ₹2,40,142.46, Lender ₹76,942.46, Staff ₹1,63,200. FU1750: ₹1,97,729.83. ST7301: ₹52,24,054.34 (Supplier ₹22,15,542.4, Subcontractor ₹7,654, Labour_Contractor ₹2,33,764, Staff ₹27,67,093.94). WA2606: ₹55,785.39. The Total popup has the as-of subtitle, the tiles (kul dues / advance / tds / principal / interest), the columns Bill | TDS (to Govt) | Paid | Status | Remark, Dues and Adv shown apart, and no 'Staff (Salary)' group. Lata shows 'Principal due ₹75,000.00 · Interest due ₹1,942.46', Bill ₹1,02,342.46, Paid ₹25,400 and −₹76,942.46 DUE; her row detail has the principal / interest / other figures, the bill and paid parts and both formulas. Hhhh shows −₹555 DUE with 'Opening due ₹555'. Filters: Types=Supplier gives ₹22,15,542.40 and Adv ₹1,88,011; the Site filter (OFFICE) gives 0; search 'TEST P10' gives ₹1,63,415 with TDS ₹2,585; the tiles, grand row and note total follow the filters. The 'How this is counted' note text is complete. Type popups (Lender, Staff, Supplier) show the right title, as-of line, grand cards, site rows, formula, loan formula and note. PDF and Excel export work in both popups, filtered too. Phone 390 (WA2606): the popup scrolls sideways with # and party name frozen and the tiles wrap. All 13 WA2606 lender rows have Principal + Interest = Status. No page errors. Only small cosmetic issues found.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/simple-reports/company/total-party-dues", "issue": "party_types are put in alphabetical order (sorted(dict.fromkeys(...))), so the party_types.sort_order from the master is lost. The Dues & Advance Book keeps the label order. This only changes the order, not any number."},
+      {"endpoint": "party_dues_card.jod", "issue": "principal_due / interest_due are added up over every lender row, including lenders in ADVANCE (there other_due goes negative). Today principal + interest = dues in all companies, but a lender in advance would make the 'Loan principal due' tile differ from the Lender dues. Consider adding up only the rows marked DUE."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Insights Dues cards", "issues": ["The card value '₹22,15,542.4' (ST7301 Supplier) shows 1 decimal; the popup shows ₹22,15,542.40. This formatting is old.", "Labels such as 'Dues — Labour_Contractor' show the raw code with an underscore (old). The popup shows 'Labour Contractor'."]},
+      {"screen": "Total Dues popup", "issues": ["The header says 'GRAND TOTAL — ALL PARTY TYPES' even when Types is filtered to one type.", "Grammar: '1 parties', '1 Types', 'across 1 types'.", "In the row detail, the heading 'PAID SIDE, FROM HIS LEDGER' shows with nothing under it when the paid side is empty (FU1750 Hhhh).", "The Types / Sites picklist stays open after a choice and covers the PDF button until you close it.", "At 390px the grand-total box and the type group cards are wider than the screen (the right border is cut; when scrolled sideways the group card moves under the frozen columns). Readable, but not neat."]},
+      {"screen": "Dues — <type> popup", "issues": ["The grand Total Dues tile is rounded to whole rupees (₹76,942) while the card shows ₹76,942.46.", "Groups are sorted by abs(outstanding), so an ADVANCE party (ST7301 TEST P15, −₹1,87,511) is listed first, above the parties we owe."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_party_dues_public_iter340.py", "/app/backend/tests/test_party_dues_ledger_iter340.py", "/app/backend/tests/test_party_dues_bill_tds_iter339.py", "/app/test_reports/pytest/iter340_dues.xml", "/app/test_reports/pytest/iter340_regress.xml", "/app/test_reports/pytest/iter340_public.xml"],
+  "action_items": [
+    "Optional: keep the master sort_order of party types in total-party-dues (do not sort alphabetically).",
+    "Optional: in jod, add up lender principal_due / interest_due only over DUE rows.",
+    "Optional cosmetic: change the grand header to follow the Types filter; fix the singular / plural text; hide an empty 'Paid side' heading; show 2 decimals on the type-popup Total Dues tile; sort type-popup groups with DUE before ADVANCE."
+  ],
+  "critical_code_review_comments": [
+    "party_dues_card.view: ledgers with ledger_error are dropped and only shown through 'unread'. That is fine, but the card value itself does not mark that it is incomplete, apart from the dues_unread note.",
+    "lender_effects calls get_party_ledger once per lender, with 8 running at a time and page size 10000. With many lenders (WA2606 has 13) this is fine, but it costs more as lenders grow; the card cache (3 min) helps.",
+    "_drilldown_dues_by_type ignores site filters on purpose, the same as the card (documented)."
+  ],
+  "updated_files": ["/app/backend/tests/test_party_dues_public_iter340.py (new, read-only)"],
+  "success_rate": {"backend": "100% (38/38)", "frontend": "100% functional; only minor cosmetic notes"},
+  "seed_data_creation": "None. Read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Card numbers: JO2026 Lender #22, Staff #23, Total #26. ST7301 Supplier #28, Total #29. FU1750 Total #27. WA2606 Total #30. The total-party-dues response key is 'party_types' (not 'types'); the book uses types[].type and types[].total.dues. The KPI drilldown path is /api/simple-reports/kpi-drilldown?type=dues_by_type&party_type=X. In the Total popup, close an open picklist before clicking PDF / Excel; Escape closes the whole popup. Lata party id: 8e131783-fdea-488a-9107-0911e88216ae. The SyntaxError lines in backend.err.log (salary_v2.py U+2500) are old; that file parses fine now."
+}

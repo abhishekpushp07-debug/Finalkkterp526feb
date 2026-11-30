@@ -78,7 +78,7 @@ def test_lender_due_is_principal_plus_interest_as_his_ledger(w):
         assert sub["principal_due"] == led["principal_outstanding"] and sub["interest_due"] == led["interest_payable_net"], ind["party_name"]
         assert money(-sub["status"]) == led["closing_balance"]
     t = lenders["subtotal"]
-    assert money(t["principal_due"] + t["interest_due"] + t["other_due"]) == money(t["dues"] - t["advance"])
+    assert money(t["principal_due"] + t["interest_due"] + t["other_due"]) == t["dues"]   # split of the lenders we owe
 
 
 def test_lender_popup_shows_principal_and_interest_apart(w):

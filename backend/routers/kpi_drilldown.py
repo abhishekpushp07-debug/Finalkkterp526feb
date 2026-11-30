@@ -398,7 +398,8 @@ async def _drilldown_dues_by_type(cid, df, dt, s_filter, site_map, site_list, pa
                        "subtotals": {k.replace("_", " "): v for k, v in sub.items() if k != "outstanding"},
                        "status": ind["subtotal"]["remarks"].lower(), "status_label": ind["subtotal"]["remarks"],
                        "rows": [{"site": r["site_name"], **figures(r)} for r in ind["rows"]]})
-    groups.sort(key=lambda g: (-abs(float(g["outstanding"])), g["label"].lower()))
+    order = {"DUE": 0, "ADVANCE": 1, "SETTLED": 2}   # the Dues & Advance Book order: whom we owe first, biggest first
+    groups.sort(key=lambda g: (order[g["status_label"]], -abs(float(g["outstanding"])), g["label"].lower()))
     pt_label = pt.replace("_"," ").title()
     grand = [{"label": "Total Dues", "value": total["dues"], "type": "currency"},
              {"label": "Advance with them (not netted)", "value": total["advance"], "type": "currency"},
