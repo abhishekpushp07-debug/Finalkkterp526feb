@@ -21,6 +21,8 @@ from feature_flags import flag_enabled, flag_state
 from supplier_reports import supplier_report, SupplierReport
 from bill_settlement_core import liability_expression
 
+BILL_TDS_TYPES = ("supplier", "labour", "labour_contractor", "subcontractor")   # types a bill can cut Individual TDS for
+
 _canon_logger = logging.getLogger("canonical.shadow")
 
 router = APIRouter(prefix="/api/simple-reports", tags=["Simple Reports"])
@@ -1424,8 +1426,8 @@ async def company_detailed_analysis(
     # Group 6: Dynamic dues by party type
     for pt in sorted(dues_by_type.keys()):
         kpis.append({"no": n, "group": "Dues", "label": f"Dues — {pt.title()}", "value": dues_by_type[pt], "type": "currency", "drilldown_type": "dues_by_type", "drilldown_party_type": pt,
-            "details": detail(f"SUM(bills_to_{pt}) − SUM(bill TDS cut) − SUM(payments_to_{pt}) WHERE outstanding > 0",
-                f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties. Individual TDS cut on a bill goes to the Govt, so it is not owed to the party (same as his ledger).",
+            "details": detail(f"SUM(bills_to_{pt}) − SUM(bill TDS cut) − SUM(payments_to_{pt}) WHERE outstanding > 0" if pt in BILL_TDS_TYPES else f"SUM(bills_to_{pt}) − SUM(payments_to_{pt}) WHERE outstanding > 0",
+                f"Bills + Payments modules (party_type = '{pt}')", f"Outstanding unpaid amount owed to {pt.title()} parties." + (" Individual TDS cut on a bill goes to the Govt, so it is not owed to the party (same as his ledger)." if pt in BILL_TDS_TYPES else ""),
                 [])}); n += 1
     kpis.append({"no": n, "group": "Dues", "label": "Total Dues (All Party Types)", "value": total_dues_all, "type": "currency",
         "drilldown_type": "total_party_dues",

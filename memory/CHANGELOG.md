@@ -947,3 +947,10 @@
 ## 2026-11-30 — Budget "Salaries" + FD four buttons (PREVIEW ONLY)
 - `budget_actuals.py`: `auto_sources` list, `OLD_SALARY`; Salaries head = slip salary + old Salary Entry screen cash (incl. its reversals), each rupee once. Basis text updated. Test `tests/test_budget_old_salary_iter337.py` (4), tool `tests/tools/s_budget_salary_probe.py`.
 - `routers/fd_bg.py` intent-summary: record-only FD counted, money not added; `record_only` counts. `components/fdbg/BreakIntent.jsx` note line + top-aligned buttons. Test `tests/test_fd_four_buttons_iter338.py` (2); `test_fd_bg_card_blocks_iter291.py` assertion now "equal".
+
+
+## 2026-11-30 — Total Party Dues counts bill TDS (PREVIEW ONLY)
+- `routers/reports_simple.py`: `_type_dues` uses `liability_expression()`; `BILL_TDS_TYPES`; `_dues_line`; `total_party_dues` `tds_total`; cache `company:detailed-v6`.
+- `routers/kpi_drilldown.py`: `_drilldown_dues_by_type` bill TDS (column / card only when present).
+- `components/insights/TotalDuesModal.jsx` Bill TDS column, detail, bottom note; `components/PaymentDuesModals.js` Bill TDS tile + formula.
+- Tests `tests/test_party_dues_bill_tds_iter339.py` (5); tool `tests/tools/d_party_dues_snap.py`; iteration_337.json.

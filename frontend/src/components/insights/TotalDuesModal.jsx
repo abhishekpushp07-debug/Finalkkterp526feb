@@ -19,8 +19,9 @@ const totalOf = list => {
   const status = Math.round((pay_total - (bill_total - tds_total)) * 100) / 100;
   return { bill_total, tds_total, pay_total, status, remarks: remarkOf(status) };
 };
-const GRID = 'var(--dd-no) minmax(var(--dd-first),1.4fr) repeat(4,minmax(var(--dd-col),1fr)) var(--dd-tag)';
-const GRID_MIN = 'calc(var(--dd-no) + var(--dd-first) + 4 * var(--dd-col) + var(--dd-tag) + 28px)';
+const COL = 'max(var(--dd-col), 140px)';   // four money columns: a whole amount fits on a phone
+const GRID = `var(--dd-no) minmax(var(--dd-first),1.4fr) repeat(4,minmax(${COL},1fr)) var(--dd-tag)`;
+const GRID_MIN = `calc(var(--dd-no) + var(--dd-first) + 4 * ${COL} + var(--dd-tag) + 28px)`;
 const TDS_COLOR = '#b45309';
 
 // What is on screen: party types → parties → their site rows, after the type, site and search filters.
@@ -53,7 +54,7 @@ const duesExport = (types, grand, period, no) => {
   };
 };
 
-const CELL = { padding: '0 6px', margin: 0, textAlign: 'right', fontWeight: 800, fontVariantNumeric: 'tabular-nums' };
+const CELL = { padding: '0 6px', margin: 0, textAlign: 'right', fontWeight: 800, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
 
 const DuesRow = ({ no, name, value, size = 13, tone = '#fff', onClick, testId }) => (
   <div data-testid={testId} onClick={onClick} className={onClick ? 'dd-hover' : undefined}

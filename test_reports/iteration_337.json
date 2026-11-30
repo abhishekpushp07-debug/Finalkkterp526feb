@@ -1,0 +1,38 @@
+{
+  "summary": "READ-ONLY test of pocket 'Total Party Dues counts bill TDS' (iter339 tests). No records created/edited. Backend: 11/11 pytest pass (test_party_dues_bill_tds_iter339 5, test_budget_old_salary_iter337, test_fd_four_buttons_iter338). Public-URL API cross-check (ST7301 + WA2606) matches every number in the brief. UI (Playwright, desktop 1920 + phone 390) verified all listed flows for ST7301 and WA2606. No functional bugs found.",
+  "verified": {
+    "ST7301_cards_status_tab": "#27 Dues — Subcontractor ₹7,654; #28 Dues — Supplier ₹20,27,531.4; #24 Labour_Contractor ₹0; #29 Total ₹20,35,185.4 = sum of Dues cards",
+    "ST7301_total_dues_popup": "Header '# | PARTY TYPE/PARTY/SITE | BILL VALUE | BILL TDS | PAID | STATUS | REMARK'; grand Bill ₹76,17,121.40, TDS ₹2,611.00, Paid ₹61,60,088.00, Status -₹14,54,422.40 DUE; note box 'How Status is counted' + 'Bill TDS in this view: ₹2,611.00'",
+    "TDS_parties": "TEST P10 TDS Supplier 1,66,000 / 2,585 / 0 / -1,63,415 DUE (site S1 Site same); ld73054 & ld73949 TDS ₹5 status -1,585; Suresh hz88250 TDS ₹16 status -1,584. All equal /api/dues-advance-book balances (-163415, -1585, -1585, -1584)",
+    "row_detail": "Bill Value, Bill TDS (to Govt) ₹2,585, Party's share ₹1,63,415, Payments, Status, Remark; formula 'Status = Paid − (Bill − Bill TDS) = ₹0.00 − (₹1,66,000.00 − ₹2,585.00) = -₹1,63,415.00'; tds-note shown; close works",
+    "filters": "search 'TEST P10' -> grand TDS ₹2,585, status -₹1,63,415, note ₹2,585; Type=Subcontractor -> bill 7,664 tds 10 status -7,654 note ₹10; Type=Supplier -> tds 2,585 status -20,27,531.40; Site=S1 Site -> tds 2,585, note follows",
+    "export": "Excel (total_party_dues_2026-04-01_to_2026-11-30.xlsx) and PDF downloads start; Excel Summary+Detail sheets have 'Bill TDS' column and summary row 'Bill TDS (to Govt)'; export follows on-screen filters",
+    "supplier_popup_ST7301": "grand cards Total Outstanding ₹20,27,531 / Parties 79 / Bill TDS (to Govt) ₹2,585; P10 'bill tds: ₹2,585', flow tiles Opening/Bills/Total/Bill TDS/Paid/Outstanding; formula 'Outstanding = Opening + Bills − Bill TDS − Payments' + tds note",
+    "WA2606_unchanged": "Total card #30 ₹29,713; popup Bill TDS ₹0 everywhere (no non-zero tds cell), note ₹0.00, row-detail formula Paid − (Bill − 0), no tds-note; Supplier popup (#29) no Bill TDS card/tile, formula 'Outstanding = Opening + Bills − Payments', no tds note",
+    "phone_390": "dd-scroll scrollWidth 768 > clientWidth 390, page width stays 390; header # and Party columns position:sticky (left 0 / 30) and stay frozen when scrolled"
+  },
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/api/simple-reports/company/detailed-analysis (KPI details.formula)", "issue": "Dues — * formula text now says '− SUM(bill TDS cut)' for every type and every company, including WA2606 which has no bill TDS and types (Bank/Lender/Staff) that never carry bill TDS. Harmless, cosmetic only."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Total Party Dues popup at 390px", "issues": ["Grand-total row (size 15 font) amounts wrap mid-number in the narrow money columns, e.g. '-' / '₹14,54,422.4' / '0' on three lines and Paid '…60,088.0' / '0'. Nothing overlaps and sideways scroll works; the 4th money column makes columns narrower. Low priority: consider white-space: nowrap or slightly wider --dd-col for the grand row on phone."]},
+      {"screen": "Total Party Dues popup note", "issues": ["Note says Status is 'same as his ledger, the Dues & Advance Book' — true for trade parties; Lender/Staff/opening cases still differ (known, owner-decided, not reported as bug). Wording is fine for this pocket."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_party_dues_bill_tds_iter339.py", "/app/backend/tests/test_budget_old_salary_iter337.py", "/app/backend/tests/test_fd_four_buttons_iter338.py", "/app/backend/tests/tools/t339_api_check.py", "/app/test_reports/pytest/pytest_iter339.xml"],
+  "action_items": ["Optional (low): stop the grand-total amounts in Total Party Dues popup wrapping mid-number at 390px", "Optional (cosmetic): show '− SUM(bill TDS cut)' in KPI formula only where relevant"],
+  "critical_code_review_comments": [
+    "total_party_dues: date_from/date_to (df/dt) are computed but not applied to the bill/payment pipelines (pre-existing; popup date pickers therefore don't change numbers). Not part of this pocket.",
+    "TotalDuesModal grand total is recomputed client-side from filtered subtotals (totalOf) — correct and consistent with backend _dues_line; rounding only on status.",
+    "Type-level cards use max(0, type due) so a labour contractor with TDS and dues (Suresh hz88250 -1,584) is hidden in 'Dues — Labour_Contractor' ₹0 because the type is net advance — pre-existing design, matches the brief."
+  ],
+  "updated_files": ["/app/backend/tests/tools/t339_api_check.py (new, read-only GET checker)"],
+  "success_rate": {"backend": "100% (11/11)", "frontend": "100% of listed flows"},
+  "seed_data_creation": "None. No writes performed in any company.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Insights: /dashboard?insights=1, Status tab = data-testid tab-profit_dues; cards insight-card-<no>(-value/-label). ST7301 Total Dues = #29, Supplier = #28; WA2606 Total = #30, Supplier = #29. In Total Dues popup, selector '[data-testid^=dues-site-]' also matches dues-site-filter — use dues-site-<partyId>-<n>. PickList options: '[data-testid=dues-type-filter-list]'. Login: login-company-code, login-phone, login-pin (type 4643), login-submit."
+}

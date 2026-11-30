@@ -26,7 +26,7 @@ Checked read-only on every preview company, "Shuru se 28 Nov 2026 tak". Script (
 3. **Opening baaki.** The card does not count a party's opening balance.
    Example FU1750 "Hhhh": opening dues 555; card 0; book 555 DUES.
 
-4. **TDS cut on a bill** (found in pocket 10, 2026-11-28; at the time of the table above no preview bill had TDS). The card is bills − payments: it does not take the TDS off. The ledger, the book and Outstanding Payables do.
+4. **TDS cut on a bill** — FIXED 2026-11-30 (owner: "card me bill TDS ko sahi tarah ginwao"): card, its popup and the "Dues — type" popups now take bill TDS off (Status = Paid − (Bill − Bill TDS)); ST7301 trade parties equal to the ledger 125/125. Old note: (found in pocket 10, 2026-11-28; at the time of the table above no preview bill had TDS). The card is bills − payments: it does not take the TDS off. The ledger, the book and Outstanding Payables do.
    Example ST7301 "TEST P10 TDS Supplier": bill 10,000 with TDS 200 → card +10,000 DUE; ledger, book and Outstanding Payables 9,800. After the party is paid his 9,800 the card would still show 200 DUE, although that 200 goes to the Govt (TDS deposit), not to the party.
    So the line above ("Supplier, Subcontractor, Labour contractor: book = card") holds only for parties without TDS on a bill.
 

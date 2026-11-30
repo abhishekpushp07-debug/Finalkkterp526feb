@@ -438,3 +438,7 @@ Changes vs the discussion note above (owner's later answers):
 - Budget Salaries = salary slips + old Salary Entry screen (payments staff_salary without slip link), by payment date. WA2606 Nov 0 -> 40; other companies unchanged.
 - FD buttons: record-only FD counted, its money not added (as FD screen Total Principal and Current Status block). ST7301 Ongoing FD ₹3,50,000 -> ₹2,00,000; buttons sum = Total Principal ₹12,00,000.
 - Details: POCKET_PROGRESS.md last section.
+
+
+## 2026-11-30 — Total Party Dues takes bill TDS off — DONE IN PREVIEW, NOT LIVE
+- Status = Paid − (Bill − Bill TDS) on the Insights Dues cards, the Total Party Dues popup (new "Bill TDS" column, row detail, bottom note) and "Dues — type" popups. ST7301 Total Dues 20,37,780.40 -> 20,35,185.40; trade parties = ledger 125/125. Other companies unchanged.
