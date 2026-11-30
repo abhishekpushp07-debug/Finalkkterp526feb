@@ -1,0 +1,54 @@
+{
+ "_day": "30 Nov 2026",
+ "current-status": [
+  [
+   "Test company A (Owner)",
+   9,
+   9
+  ],
+  [
+   "Test company B (Owner)",
+   9,
+   9
+  ],
+  [
+   "Test company C, badi (Owner)",
+   9,
+   9
+  ]
+ ],
+ "total-party-dues": [
+  [
+   "Test company A (Owner)",
+   9,
+   9
+  ],
+  [
+   "Test company B (Owner)",
+   9,
+   9
+  ],
+  [
+   "Test company C, badi (Owner)",
+   8,
+   8
+  ]
+ ],
+ "company-insights": [
+  [
+   "Test company A (Owner)",
+   9,
+   9
+  ],
+  [
+   "Test company B (Owner)",
+   9,
+   9
+  ],
+  [
+   "Test company C, badi (Owner)",
+   9,
+   9
+  ]
+ ]
+}

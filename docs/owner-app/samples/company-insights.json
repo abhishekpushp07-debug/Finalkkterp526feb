@@ -1,0 +1,158 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "report": {
+  "id": "company-insights",
+  "name": "Company Insights",
+  "group": "company-insights",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-11-30",
+   "text": "01 Apr 2026 to 30 Nov 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (cards)",
+  "Card popup",
+  "Group (site / party)",
+  "... 1 more"
+ ],
+ "key": "company-insights",
+ "title": "Company Insights",
+ "tagline": "46 KPIs · 3 Tabs · Live Data · 2026-04-01 to 2026-11-30",
+ "used": "",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Financials · 24"
+  },
+  {
+   "type": "tiles",
+   "title": "Revenue",
+   "items": [
+    {
+     "label": "Gross Govt Receipt",
+     "value": 1000.0,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "",
+     "was": null,
+     "key": 1,
+     "open": {
+      "report": "company-insights.drill",
+      "params": {
+       "type": "revenue_gross",
+       "date_from": "2026-04-01",
+       "date_to": "2026-11-30"
+      },
+      "title": "Gross Govt Receipt"
+     }
+    },
+    {
+     "label": "Retention Held (not income yet)",
+     "value": 100.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null,
+     "key": 2,
+     "open": {
+      "report": "company-insights.drill",
+      "params": {
+       "type": "revenue_retention",
+       "date_from": "2026-04-01",
+       "date_to": "2026-11-30"
+      },
+      "title": "Retention Held (not income yet)"
+     }
+    },
+    {
+     "label": "Net Govt Receipt",
+     "value": 970.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null,
+     "key": 3,
+     "open": {
+      "report": "company-insights.drill",
+      "params": {
+       "type": "revenue_net",
+       "date_from": "2026-04-01",
+       "date_to": "2026-11-30"
+      },
+      "title": "Net Govt Receipt"
+     }
+    },
+    "... 4 more"
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "Current Reports",
+   "items": [
+    {
+     "label": "Concurrent Supplier Report (6 suppliers)",
+     "value": 6,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null,
+     "key": 37,
+     "open": {
+      "report": "company-insights.suppliers",
+      "params": {
+       "date_from": "2026-04-01",
+       "date_to": "2026-11-30"
+      },
+      "title": "Concurrent Supplier Report (6 suppliers)"
+     }
+    },
+    {
+     "label": "Concurrent Site Report (Site-wise)",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null,
+     "key": 39,
+     "open": {
+      "report": "company-insights.site-suppliers",
+      "params": {
+       "date_from": "2026-04-01",
+       "date_to": "2026-11-30"
+      },
+      "title": "Concurrent Site Report (Site-wise)"
+     }
+    },
+    {
+     "label": "Concurrent Party (Except Suppliers) (5 parties)",
+     "value": 5,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null,
+     "key": 38,
+     "open": {
+      "report": "company-insights.parties",
+      "params": {
+       "date_from": "2026-04-01",
+       "date_to": "2026-11-30"
+      },
+      "title": "Concurrent Party (Except Suppliers) (5 parties)"
+     }
+    },
+    "... 5 more"
+   ]
+  },
+  "... 12 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

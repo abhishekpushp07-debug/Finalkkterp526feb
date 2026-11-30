@@ -1,0 +1,175 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "report": {
+  "id": "total-party-dues",
+  "name": "Total Party Dues",
+  "group": "total-party-dues",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "party_types",
+    "label": "Types",
+    "value": [],
+    "text": "All Party Types"
+   },
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "All Sites"
+   }
+  ],
+  "period": {
+   "kind": "as_of",
+   "from": null,
+   "to": "2026-11-30",
+   "text": "From the beginning to 30 Nov 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company (card)",
+  "Individual type",
+  "Individual",
+  "... 1 more"
+ ],
+ "key": "total-party-dues",
+ "title": "Total Party Dues — All Types",
+ "tagline": "6 parties across 7 types · as of 2026-11-30, from the beginning",
+ "used": "",
+ "blocks": [
+  {
+   "type": "heading",
+   "text": "Grand Total — All Party Types"
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Total Dues · 6 parties",
+     "value": 197729.83,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Advance with them · 0 (not netted)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "TDS (to Govt)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    "... 2 more"
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Party types",
+   "columns": [
+    {
+     "key": "type",
+     "label": "Party Type",
+     "kind": "text"
+    },
+    {
+     "key": "parties",
+     "label": "Parties",
+     "kind": "count"
+    },
+    {
+     "key": "bill",
+     "label": "Bill",
+     "kind": "money2"
+    },
+    "... 6 more"
+   ],
+   "rows": [
+    {
+     "type": "Supplier",
+     "parties": 2,
+     "bill": 120555.0,
+     "tds": 0.0,
+     "paid": 0.0,
+     "dues": 120555.0,
+     "advance": 0.0,
+     "principal": null,
+     "interest": null,
+     "_open": {
+      "report": "total-party-dues.type",
+      "params": {
+       "type": "supplier"
+      },
+      "title": "Supplier"
+     }
+    },
+    {
+     "type": "Subcontractor",
+     "parties": 0,
+     "bill": 0.0,
+     "tds": 0.0,
+     "paid": 0.0,
+     "dues": 0.0,
+     "advance": 0.0,
+     "principal": null,
+     "interest": null,
+     "_open": {
+      "report": "total-party-dues.type",
+      "params": {
+       "type": "subcontractor"
+      },
+      "title": "Subcontractor"
+     }
+    },
+    {
+     "type": "Labour Contractor",
+     "parties": 0,
+     "bill": 0.0,
+     "tds": 0.0,
+     "paid": 0.0,
+     "dues": 0.0,
+     "advance": 0.0,
+     "principal": null,
+     "interest": null,
+     "_open": {
+      "report": "total-party-dues.type",
+      "params": {
+       "type": "labour_contractor"
+      },
+      "title": "Labour Contractor"
+     }
+    },
+    "... 4 more"
+   ],
+   "total": {
+    "type": "7 Types · 6 Parties",
+    "parties": 6,
+    "bill": 208489.91,
+    "tds": 0.0,
+    "paid": 10760.08,
+    "dues": 197729.83,
+    "advance": 0.0,
+    "principal": 75800.0,
+    "interest": 656.33
+   },
+   "note": "Dues and advance are two figures, never netted.",
+   "heat": []
+  },
+  "... 2 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

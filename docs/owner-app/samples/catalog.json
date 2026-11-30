@@ -1,0 +1,469 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "groups": [
+  {
+   "key": "current-status",
+   "name": "Current Status",
+   "reports": [
+    {
+     "id": "current-status",
+     "name": "Current Status",
+     "group": "current-status",
+     "level_of": null,
+     "about": "Company aur har site ka poora haal ek card me: kitna bill, kitna kharcha, kitna aaya, aur ant me Status (income − expense).",
+     "website": "/company-report",
+     "levels": [
+      "Company",
+      "Site",
+      "Tab (entries)",
+      "... 1 more"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "sites",
+       "label": "Site Filter",
+       "kind": "multi",
+       "list": "sites",
+       "about": "Koi site na chuno = All Sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = is financial year ka 1 April.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = aaj.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      }
+     ]
+    },
+    {
+     "id": "current-status.entries",
+     "name": "Current Status · entries behind a tab",
+     "group": "current-status",
+     "level_of": "current-status",
+     "about": "Card ke kisi ek tab (jaise Bill Value, Other cost) ke peeche ki har entry, uske formula aur total ke saath.",
+     "website": "/company-report (tab par click)",
+     "levels": [
+      "Entry"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "field",
+       "label": "Tab",
+       "kind": "choice",
+       "list": null,
+       "about": "",
+       "choices": [
+        {
+         "id": "bill_value",
+         "name": "bill value"
+        },
+        {
+         "id": "advance_to_supplier",
+         "name": "advance to supplier"
+        },
+        {
+         "id": "non_supplier_cost",
+         "name": "non supplier cost"
+        },
+        "... 16 more"
+       ],
+       "default": "bill_value",
+       "hidden": true
+      },
+      {
+       "key": "site",
+       "label": "Site",
+       "kind": "one",
+       "list": "sites",
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = is financial year ka 1 April.",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      "... 4 more"
+     ]
+    },
+    {
+     "id": "current-status.fdbg",
+     "name": "Current Status · FD / BG (sirf jaankari)",
+     "group": "current-status",
+     "level_of": "current-status",
+     "about": "Card par dikhne wali chalu FD aur BG ki list, aaj ki sthiti me: rakam, roki / khuli, maturity / expiry, din baaki.",
+     "website": "/company-report (FD / BG block par click)",
+     "levels": [
+      "FD / BG"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "site",
+       "label": "Site",
+       "kind": "one",
+       "list": "sites",
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "total-party-dues",
+   "name": "Total Party Dues",
+   "reports": [
+    {
+     "id": "total-party-dues",
+     "name": "Total Party Dues",
+     "group": "total-party-dues",
+     "level_of": null,
+     "about": "Har party ka apna ledger, shuru se aaj tak: kis ko kitna dena baaki hai (Dues) aur kis ke paas hamara kitna advance pada hai (Advance).",
+     "website": "Company Insights → card 'Total Dues (All Party Types)'",
+     "levels": [
+      "Company (card)",
+      "Individual type",
+      "Individual",
+      "... 1 more"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "party_types",
+       "label": "Types",
+       "kind": "multi",
+       "list": "party-types",
+       "about": "Koi type na chuno = All Party Types.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      {
+       "key": "sites",
+       "label": "Sites",
+       "kind": "multi",
+       "list": "sites",
+       "about": "Koi site na chuno = All Sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      {
+       "key": "q",
+       "label": "Search party",
+       "kind": "text",
+       "list": null,
+       "about": "Party ke naam me dhoondhta hai; total bhi usi ke hisaab se aata hai (website jaisa).",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      }
+     ]
+    },
+    {
+     "id": "total-party-dues.type",
+     "name": "Total Party Dues · one Individual type",
+     "group": "total-party-dues",
+     "level_of": "total-party-dues",
+     "about": "Ek party type (jaise Supplier, Lender, Staff) ke saare Individuals: Bill, TDS (to Govt), Paid, Status aur Remark.",
+     "website": "Company Insights → card 'Total Dues (All Party Types)'",
+     "levels": [
+      "Individual type",
+      "Individual"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "type",
+       "label": "Party Type",
+       "kind": "one",
+       "list": "party-types",
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "sites",
+       "label": "Sites",
+       "kind": "multi",
+       "list": "sites",
+       "about": "Koi site na chuno = All Sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      {
+       "key": "q",
+       "label": "Search party",
+       "kind": "text",
+       "list": null,
+       "about": "Party ke naam me dhoondhta hai; total bhi usi ke hisaab se aata hai (website jaisa).",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      "... 2 more"
+     ]
+    },
+    {
+     "id": "total-party-dues.party",
+     "name": "Total Party Dues · one Individual",
+     "group": "total-party-dues",
+     "level_of": "total-party-dues.type",
+     "about": "Ek Individual ka poora haal: uski har site par Bill, TDS, Paid, Status; aur ledger ke bill side aur paid side ke tukde.",
+     "website": "Company Insights → card 'Total Dues (All Party Types)'",
+     "levels": [
+      "Individual",
+      "Site"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "type",
+       "label": "Party Type",
+       "kind": "one",
+       "list": "party-types",
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "party",
+       "label": "Party",
+       "kind": "one",
+       "list": "parties",
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "sites",
+       "label": "Sites",
+       "kind": "multi",
+       "list": "sites",
+       "about": "Koi site na chuno = All Sites.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "company-insights",
+   "name": "Company Insights",
+   "reports": [
+    {
+     "id": "company-insights",
+     "name": "Company Insights",
+     "group": "company-insights",
+     "level_of": null,
+     "about": "Company ke saare KPI card ek jagah, 3 tab me: Financials, Status, Ad-Hoc. Har card ek number hai; card par tap se uska popup khulta hai.",
+     "website": "Home → Company Insights (/dashboard → Insights)",
+     "levels": [
+      "Company (cards)",
+      "Card popup",
+      "Group (site / party)",
+      "... 1 more"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = page ka apna period (server tay karta hai: is financial year ka 1 April se aaj).",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "From ke saath hi bharein: dono ya koi nahi.",
+       "choices": null,
+       "default": null,
+       "hidden": false
+      }
+     ]
+    },
+    {
+     "id": "company-insights.kpi",
+     "name": "Company Insights · card detail",
+     "group": "company-insights",
+     "level_of": "company-insights",
+     "about": "Ek card ka matlab, formula, data source, formula ke tukde aur site-wise breakdown.",
+     "website": "Company Insights → card par click (jis card ka alag popup nahi)",
+     "levels": [
+      "Card",
+      "Site"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "no",
+       "label": "Card number",
+       "kind": "number",
+       "list": null,
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "date_from",
+       "label": "From",
+       "kind": "date",
+       "list": null,
+       "about": "Khaali = page ka apna period (server tay karta hai: is financial year ka 1 April se aaj).",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "date_to",
+       "label": "To",
+       "kind": "date",
+       "list": null,
+       "about": "From ke saath hi bharein: dono ya koi nahi.",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      }
+     ]
+    },
+    {
+     "id": "company-insights.drill",
+     "name": "Company Insights · card popup (27 cards)",
+     "group": "company-insights",
+     "level_of": "company-insights",
+     "about": "Card ke peeche ka popup: upar total, phir groups (site / party / staff / item ke hisaab se), aur group kholne par us ki entries.",
+     "website": "Company Insights → card par click",
+     "levels": [
+      "Popup totals",
+      "Group (site / party / item)",
+      "Entry"
+     ],
+     "available": true,
+     "built": true,
+     "filters": [
+      {
+       "key": "type",
+       "label": "Card kind",
+       "kind": "choice",
+       "list": null,
+       "about": "",
+       "choices": [
+        {
+         "id": "revenue_gross",
+         "name": "revenue gross"
+        },
+        {
+         "id": "revenue_retention",
+         "name": "revenue retention"
+        },
+        {
+         "id": "revenue_net",
+         "name": "revenue net"
+        },
+        "... 24 more"
+       ],
+       "default": "revenue_gross",
+       "hidden": true
+      },
+      {
+       "key": "party_type",
+       "label": "Party type of the card",
+       "kind": "text",
+       "list": null,
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      {
+       "key": "source_key",
+       "label": "Income source of the card",
+       "kind": "text",
+       "list": null,
+       "about": "",
+       "choices": null,
+       "default": null,
+       "hidden": true
+      },
+      "... 7 more"
+     ]
+    },
+    "... 6 more"
+   ]
+  },
+  "... 9 more"
+ ],
+ "lists": [
+  {
+   "key": "sites",
+   "name": "Sites",
+   "filters": [],
+   "search": true
+  },
+  {
+   "key": "party-types",
+   "name": "Individual types",
+   "filters": [],
+   "search": true
+  },
+  {
+   "key": "parties",
+   "name": "Individuals",
+   "filters": [
+    "type"
+   ],
+   "search": true
+  },
+  "... 7 more"
+ ]
+}

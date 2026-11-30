@@ -8566,5 +8566,40 @@
   "kind": "self",
   "endpoint": "routers.company_logo.remove_logo",
   "note": "Owner 2026-11-29 (Salary Slip PDF with company name and logo): the handler lets only the Owner / Super Admin remove the logo. No new right."
+ },
+ "GET /api/owner-app/v1/version": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.version",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/catalog": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.report_catalog",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/lists": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.list_index",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/lists/{key}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.one_list",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/reports/{report_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.one_report",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/check": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.check_all",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/check/{report_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.check_one",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
  }
 }

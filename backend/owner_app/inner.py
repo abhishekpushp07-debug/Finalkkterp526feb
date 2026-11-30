@@ -1,0 +1,65 @@
+"""The pipeline reads the website's own addresses inside the server, as the signed-in person: same guard, same rights, same number."""
+import asyncio
+
+import httpx
+from fastapi import HTTPException
+
+WAITS = (0.4, 0.8, 1.2)
+BUSY = "Company data is being saved right now. Try again in a moment."
+UNREAD = "This report could not be read"
+
+
+def reason(response):
+    try:
+        detail = response.json().get("detail")
+    except Exception:
+        detail = None
+    if isinstance(detail, list):   # a wrong filter value, in the website's own words
+        detail = "; ".join(str(d.get("msg", d)) if isinstance(d, dict) else str(d) for d in detail)
+    return detail if isinstance(detail, str) and detail else f"the server answered {response.status_code}"
+
+
+def fail(response):
+    status, why = response.status_code, reason(response)
+    if status == 401:
+        raise HTTPException(401, why)
+    if status == 403:
+        raise HTTPException(403, f"This report is not in your access: {why}")
+    if status == 423:
+        raise HTTPException(423, BUSY, headers={"Retry-After": "2"})
+    raise HTTPException(400 if status in (400, 404, 409, 422) else 502, f"{UNREAD}: {why}")
+
+
+class Reader:
+    def __init__(self, request):
+        self.app, self.auth, self.sources = request.app, request.headers.get("authorization", ""), []
+
+    async def _call(self, method, path, params, body):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://owner-app", timeout=180,
+                                     headers={"Authorization": self.auth, "X-Client": "owner-app"}) as client:
+            for wait in (*WAITS, None):
+                response = await client.request(method, path, params=params, json=body)
+                if response.status_code != 423 or wait is None:
+                    return response
+                await asyncio.sleep(wait)
+
+    async def raw(self, path, params=None, method="GET", body=None):
+        params = {k: v for k, v in (params or {}).items() if v not in (None, "", [])}
+        self.sources.append({"method": method, "path": path, "params": params})
+        # Its own task: the inner request keeps its own request context and cannot disturb this one.
+        return await asyncio.ensure_future(self._call(method, path, params, body))
+
+    async def get(self, path, params=None):
+        response = await self.raw(path, params)
+        if response.status_code == 200:
+            return response.json()
+        fail(response)
+
+    async def maybe(self, path, params=None):
+        """A side block the website shows only with its own right: None when this person may not see it."""
+        response = await self.raw(path, params)
+        if response.status_code == 200:
+            return response.json()
+        if response.status_code == 403:
+            return None
+        fail(response)

@@ -1,0 +1,37 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "report": {
+  "id": "total-party-dues",
+  "name": "Total Party Dues",
+  "group": "total-party-dues"
+ },
+ "opens": true,
+ "ok": true,
+ "checks": [
+  {
+   "name": "Total Dues: pipeline = website",
+   "ok": true,
+   "left": 197729.83,
+   "right": 197729.83,
+   "note": ""
+  },
+  {
+   "name": "Advance: pipeline = website",
+   "ok": true,
+   "left": 0.0,
+   "right": 0.0,
+   "note": ""
+  },
+  {
+   "name": "Total Dues: party types added = card",
+   "ok": true,
+   "left": 197729.83,
+   "right": 197729.83,
+   "note": ""
+  },
+  "... 6 more"
+ ],
+ "error": null,
+ "checked_at": "2026-11-30T15:54:42.215330+00:00"
+}

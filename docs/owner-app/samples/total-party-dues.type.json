@@ -1,0 +1,160 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "report": {
+  "id": "total-party-dues.type",
+  "name": "Total Party Dues · one Individual type",
+  "group": "total-party-dues",
+  "level_of": "total-party-dues"
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "type",
+    "label": "Party Type",
+    "value": "lender",
+    "text": "Lender"
+   },
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "All Sites"
+   }
+  ],
+  "period": {
+   "kind": "as_of",
+   "from": null,
+   "to": "2026-11-30",
+   "text": "From the beginning to 30 Nov 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Individual type",
+  "Individual"
+ ],
+ "key": "total-party-dues.type",
+ "title": "Lender",
+ "tagline": "2 parties · as of 2026-11-30, from the beginning",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Dues · 2 parties",
+     "value": 76456.33,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Advance · 0 (not netted)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "TDS (to Govt)",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "gold",
+     "sub": "",
+     "was": null
+    },
+    "... 2 more"
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Lender · 2 parties",
+   "columns": [
+    {
+     "key": "no",
+     "label": "#",
+     "kind": "count"
+    },
+    {
+     "key": "party",
+     "label": "Party",
+     "kind": "text"
+    },
+    {
+     "key": "bill",
+     "label": "Bill",
+     "kind": "money2"
+    },
+    "... 8 more"
+   ],
+   "rows": [
+    {
+     "no": 1,
+     "party": "B1StaffLender Lender",
+     "bill": 84112.48,
+     "tds": 0.0,
+     "paid": 8650.0,
+     "status": -75462.48,
+     "remark": "DUE",
+     "sites": 2,
+     "principal": 75000.0,
+     "interest": 462.48,
+     "other": 0.0,
+     "_open": {
+      "report": "total-party-dues.party",
+      "params": {
+       "type": "lender",
+       "party": "ab3ad76f-af39-47e9-b954-a5b346cdc283"
+      },
+      "title": "B1StaffLender Lender"
+     }
+    },
+    {
+     "no": 2,
+     "party": "Full175 Lender",
+     "bill": 1273.85,
+     "tds": 0.0,
+     "paid": 280.0,
+     "status": -993.85,
+     "remark": "DUE",
+     "sites": 1,
+     "principal": 800.0,
+     "interest": 193.85,
+     "other": 0.0,
+     "_open": {
+      "report": "total-party-dues.party",
+      "params": {
+       "type": "lender",
+       "party": "d2ce362c-03f4-430d-839b-43b25bc7a792"
+      },
+      "title": "Full175 Lender"
+     }
+    }
+   ],
+   "total": {
+    "party": "Total",
+    "bill": 85386.33,
+    "tds": 0.0,
+    "paid": 8930.0,
+    "principal": 75800.0,
+    "interest": 656.33,
+    "other": 0.0
+   },
+   "note": "Status: minus = DUE (we have to pay), plus = ADVANCE (they hold our money). The type's Dues and Advance are in the tiles above; they are never netted.",
+   "heat": [],
+   "page": {
+    "offset": 0,
+    "limit": 100,
+    "total": 2,
+    "more": false,
+    "search": ""
+   }
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

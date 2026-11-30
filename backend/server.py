@@ -491,6 +491,10 @@ app.include_router(bill_types_router)
 from routers.kpi_drilldown import router as kpi_drilldown_router
 app.include_router(kpi_drilldown_router)
 
+# Owner app "धर्म": the read-only report door for the Android app
+from routers.owner_app import router as owner_app_router
+app.include_router(owner_app_router)
+
 # ── CI Pipeline Router ──
 from routers.ci import router as ci_router
 app.include_router(ci_router)

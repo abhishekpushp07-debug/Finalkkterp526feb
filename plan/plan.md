@@ -1,338 +1,323 @@
-# SitePe — Salary TDS jama, Salary Slip PDF aur Labour Register ke deals: chhote, alag pockets ka plan
+# SitePe — "धर्म" owner app ke liye Report Pipeline, App Agent Guide, phone jodna / hatana aur Emergency Lock
 
-Salary se kata TDS ab TDS Register me dikhta hai, bank se jama hota hai, galat jama cancel ho sakta hai, aur jis-jis report ko yeh chhuta hai wahan sahi dikhta hai.
-Saath me har staff ki Salary Slip ki saaf PDF (WhatsApp par bhejne layak) aur Labour Register me contractor ke deal bante hain: har hissa Fixed amount, Haazri par ya Kaam par, aur Fixed hisse ka bill kist me.
+Website entry ki jagah rehti hai; ek alag Android app "धर्म" owner ko wahi reports, wahi filters aur wahi number sirf padhne ke liye dikhata hai.
+Is plan me website ki taraf ka kaam banta hai: ek hi report pipeline, App Agent ke liye poora guide, phone ko jodne / hatane ka tareeka, aur ek emergency taala jo poori company ko safed kar deta hai.
 
-(Pichhle plan ka Phase 1 — alert, salary options, wallet disable — Preview me poora ho chuka hai. Woh plan jyon-ka-tyon `/app/plan/plan_alert_salary_wallet_done.md` me rakha hai. Speed audit ki report: `/app/memory/perf_audit/PERFORMANCE_AUDIT.md`.)
+(Pichhla plan — Salary TDS, Slip PDF, Labour deals, speed — Preview me poora ho chuka hai; uska record `memory/POCKET_PROGRESS.md` me hai. Us plan ki "baaki kaam" wali list is plan ka hissa nahi.)
 
 ## Who it's for
 
-- **Owner:** dekhta hai kis staff ka kitna Salary TDS kata, kitna jama hua, kitna Govt ko dena baaki hai; galat jama ko cancel kar sakta hai; contractor se jaisa deal hua, register me waisa hi likhta hai.
-- **Accountant:** ek screen se kai staff ka Salary TDS ek challan me jama karta hai; slip ki PDF nikal kar staff ko bhejta hai.
-- **CA:** TDS Register, CA Master Book, CA Excel aur Tally file me Salary TDS ka kata aur jama ek hi rakam se dekhta hai.
-- **Staff:** apni salary slip PDF me har line aur Net dekhta hai.
-- **Site staff / munshi:** labour entry me bas "Hissa" chunta hai; rakam ka tareeka apne-aap lagta hai.
-- **Checker:** har jama, har cancel, har kist ka bill aur har entry Checking me dekhta hai.
+- **Owner:** phone par roz company ki reports dekhta hai; phone approve karta hai; zaroorat par poori company ko lock aur phir open karta hai.
+- **Partner:** owner ke approve kiye phone par app chalata hai; PIN pata hona zaroori hai.
+- **App Agent (alag agent):** sirf guide padh kar Android app banata hai; koi hisaab khud nahi lagata.
+- **Website ke baaki log (staff, munshi, checker, accountant):** Phase 1 aur 2 me unke liye kuch nahi badalta. Lock lagne par unki screen safed ho jaati hai.
+- **CA:** lock ke dauraan CA ka link bhi safed.
 
 ## Core features and experience
 
-### 1. Hamesha lagu niyam (har pocket par)
+### 1. Golden rules (owner ke shabd — guide me har phase ke baad dobara likhe jaate hain)
+
+> Always work in small and perfect pockets. Work in a way such that editing or working in a packet will not effect or disturb another packsts. Do not rush. Give your best. Be very, very sensitive to what we have already built. We have done great work. We are at the last phase of our application platform, so be very, very sensitive. Remember, we are building the world's lightest, most efficient, more importantly, most powerful, ultra-capable platform for my needs, and that must be perfect.
+
+In par chalne ke niyam:
 
 1. Ek samay par ek hi pocket. Agla tabhi shuru jab pichhla alag se jaanch kar pass ho.
-2. Har pocket sirf apne hisse ko chhuta hai. Doosre pocket ya doosri screen par asar nahi.
-3. Kuch delete nahi hota. Purani entries, slips, bills aur purane register ki entries apne-aap nahi badalti.
-4. Koi naya haq (right) ya naya login tareeka nahi.
-5. Is phase me number sirf in 4 jagah badalte hain, aur kahin nahi:
-   - (a) Salary TDS ka jama aur uska cancel: bank ki nayi entry, isliye bank ka balance.
-   - (b) "Salary TDS (to deposit)": company par Govt ka baaki, payable me apni nayi line.
-   - (c) TDS Register aur CA ki "TDS with Govt" me Salary TDS ka kata / jama / baaki.
-   - (d) Labour Register: Fixed hisse ki entry ₹0 ki, aur kist ka bill contractor ka baaki banata hai.
-6. Baaki har number paisa-paisa wahi. Agar koi aur number hile, pocket ruk kar report deti hai.
-7. Design, rang aur jagah aaj jaisi. Nayi cheez wahi dikhti hai jo is plan me likhi hai.
-8. Jo pocket surakshit tareeke se nahi ban paati, use pehle jaisa karke report di jaati hai. Zabardasti nahi.
-9. Jaanch sirf test company me. Kaam Preview me; Live par tabhi jab owner deploy kare.
-10. Phase 1 ke andar har pocket ke baad chhota note likha jaata hai aur kaam aage badhta hai; baar-baar "Go" nahi maanga jaata. Phase 1 ke ant me poori report, phir Phase 2 ke liye owner ki "Go".
+2. Har pocket sirf apne hisse ko chhuta hai.
+3. Phase 1 aur Phase 2 me website ki koi screen, koi number, koi haq, koi entry nahi badalti. Pipeline sirf padhta hai; kuch likhta ya delete nahi karta.
+4. Agar pipeline ka number website ke number se alag nikle, woh pocket rukti hai aur farq "Findings" me likha jaata hai; baaki kaam chalta rehta hai. Website ka number "theek" karne ki koshish is plan me nahi hoti.
+5. Sign-in ko chhune wala kaam (phone jodna, lock) sabse aakhir me, akela, Phase 3 me.
+6. Jo pocket surakshit tareeke se nahi ban paati, use pehle jaisa karke "Nahi bani" list me likha jaata hai.
+7. Jaanch sirf test company me, Preview me. Live par tabhi jab owner deploy kare.
+8. **Owner ka hukm: phases ke beech rukna nahi.** Har phase ke ant me alag se testing hoti hai; pass hote hi agla phase apne-aap shuru hota hai. Beech me owner ki "Go" nahi maangi jaati.
+9. Owner ko report sirf ek baar: jab teeno phase ban chuke hon aur sab kuch dobara jaancha ja chuka ho. Owner 12 ghante tak intezaar ke liye taiyaar hai; jaldi nahi.
+10. Sawaal nahi pooche jaate; faisle khud liye jaate hain aur aakhri report me likhe jaate hain. Jis pocket ka jawab sirf owner de sakta hai, woh pocket nahi banti: "Nahi bani" list me wajah ke saath jaati hai, aur kaam agli pocket par badhta hai. Jo pockets us par tiki hain, woh bhi usi list me jaati hain.
+11. Bahut zaroori ho to poore kaam me zyada se zyada ek baar sawaal bheja ja sakta hai (us ek baar me kai sawaal ho sakte hain); tab bhi baaki pockets ka kaam chalta rehta hai.
+12. Phase ki testing me jo fail ho, pehle wahi theek hota hai. Jo theek na ho sake use pehle jaisa karke "Nahi bani" list me likha jaata hai; kaam rukta nahi.
 
-### 2. "Pehle ka koi kaam nahi bacha?" — sachchi list
+### 2. Kaun kya banata hai
 
-Haan, kuch kaam bacha hai. Teen tarah ka:
+| Kaam | Kaun |
+|---|---|
+| Report pipeline, global lists, number ka milaan, error check | Yeh project (website wala agent) — App Agent se pehle |
+| App Agent ka guide (GitHub me) | Yeh project |
+| Website me "Android app" aur "Security" settings; lock / open | Yeh project (Phase 3) |
+| Android app "धर्म": Darshan parda, PIN, Home, report screens, filters | App Agent, guide ke hisaab se |
 
-| Kaam | Haalat | Is plan me kahan |
+### 3. Report pipeline (ek hi darwaza)
+
+App saari reports ek hi jagah se padhta hai. Is darwaze ke 5 hisse:
+
+1. **Report list:** har report ka naam, group, matlab, uske filters aur uske levels.
+2. **Global lists:** filter me chunne wali har list (section 6).
+3. **Report ka data:** har jawab me — report ka naam, lage hue filters shabdon me, tareekh ("from–to" ya "as of"), number, aur neeche utarne ke levels: company → site → Individual type → Individual → entry.
+4. **Report check:** har report ke liye — khul rahi hai ya nahi, uska jod apne source se mil raha hai ya nahi, aur error ho to saaf shabdon me kya.
+5. **Guide ka version:** pipeline batata hai ki woh guide ke kis version se mel khata hai.
+
+Niyam:
+- Pipeline website ke usi hisaab se number leta hai jisse website ki screen leti hai. Koi doosra formula nahi banta.
+- App koi jod, ghatav ya percentage khud nahi nikalta; jo number pipeline deta hai wahi dikhata hai.
+- Har report me wahi filters jo website par us report me hain — "website jaisa".
+- Number hamesha taaza; koi purana rakha hua (cache) number nahi.
+- Lambi list 50-50 karke aati hai (search ke saath); lambi table 100-100 rows me — jaise website par.
+- Haq wahi jo website par: jis user ko website par jo report nahi dikhti, pipeline bhi nahi deta. Site-limited user ko sirf apni sites.
+
+### 4. Har report ke 10 point (guide me har report isi dhaanche me)
+
+1. **Naam** (website par jo likha hai).
+2. **Pata:** website par kahan khulti hai, aur pipeline me uska pata.
+3. **Pipeline kaun banata hai:** yeh project, App Agent se pehle; bani hai ya abhi baaki.
+4. **Matlab:** report kya batati hai.
+5. **Iraada:** owner ise kyun dekhta hai.
+6. **Filters:** kaun-kaun se, aur har filter kis global list se bharta hai.
+7. **Kya samajhna hai:** number padh kar owner ko kya pata chalna chahiye; kaun sa number kis se judta hai.
+8. **Global lists aur levels:** is report me supplier / har type ke Individual / item / site ki poori list filter me aa rahi hai ya nahi (haan / nahi), aur company → site → type → Individual tak utarna hota hai ya nahi.
+9. **Number ka milaan:** website ka number = pipeline ka number, kis filter par, kis test company me — saboot ke saath.
+10. **Error check:** kya jaancha jaata hai, aur report na khule to app kya dikhaye.
+
+### 5. Report groups (owner ki list)
+
+| Group | Andar kya | Phase |
 |---|---|---|
-| Speed: Checking (pehle 50, search, halka data) | Shuru nahi hua | Phase 2 |
-| Speed: sada address par "Access not assigned", page ka khisakna, Dues Book, Home figures, low-stock, chips, fonts, pehli baar khulna, files wala server | Shuru nahi hua | Phase 3 |
-| JO2026 ki salary "Payment status" report error deti hai (Phase 1 se pehle ki) | Theek nahi hui | Phase 1, pocket K1 |
-| Pichhla Phase 1 (alert, salary options, wallet disable) Live par | Sirf Preview me | Owner ka deploy |
-| BG / FD: purani BG / FD edit ke niyam; FD ke bina BG na bane | Ruka hai; owner se minimum FD % chahiye | Is plan me nahi |
-| Total Party Dues card bill ka TDS nahi ghatata | Owner ka faisla baaki | Is plan me nahi |
-| Bill ke "Deposit Individual TDS" me cancel ka button nahi; aage ki tareekh chal jaati hai | Owner ka faisla baaki | Is plan me nahi |
-| CA Master Book: jahan P2 ka paisa bank / UPI me aaya, wahan "Bank Book check" line nahi aati | Owner ka faisla baaki | Is plan me nahi |
-| Budget ki "Salaries" line purani Salary Entry screen ki salary nahi ginti | Owner ka faisla baaki | Is plan me nahi |
-| FD ke chaar button aur "Total Principal" ka farq | Owner ka faisla baaki | Is plan me nahi |
-| Checker ka reject kiya hua P2 cancel "Correct and send again" me atka rehta hai | Owner ka faisla baaki | Is plan me nahi |
-| Deep API Audit | Ruka hai | Is plan me nahi |
-| Payment TDS ke agle kadam: loan ke byaaj par TDS, TDS section aur rate, har mahine 7 tareekh ki yaad, Form 16A / 26AS se milaan | Kabhi bane nahi | Is plan me nahi |
-| Preview me test ke bache rows; ek purana test jiski test company ab nahi hai | App ki galti nahi; delete ke liye owner ki haan chahiye | Is plan me nahi |
-| Live par sign-in karke jaanch (raat ka photo kaam, subah ki mail, backup wapas laana) | Preview se saabit nahi ho sakta | Owner / Live |
+| Current Status | Company card, har site ka card, saari sites ek saath | 1 |
+| Total Party Dues | Card → type → Individual; dues aur advance alag; lender me principal aur interest alag | 1 |
+| Company Insights | Har card aur har card ka drill-down | 2 |
+| Universal Report | Paanchon books: Whole-company, Finance, Site, Stock, Party. 14 chapters. Saare filters: sites, party types, parties, item categories, items, Due / Advance / Settled, "due above", "not paid for N days", tareekh, comparison (month / quarter / year / chosen dates), unit (Auto / Cr / Lakh / Exact), chapters ka chunaav aur kram, site cards. Website par bane saved views. PDF aur Excel. | 2 |
+| Books | Dues & Advance Book, Bank Book, aur website par jo bhi book hai | 2 |
+| Individual ledgers | Har type ke Individual ka ledger: Supplier, Contractor, Lender, Staff aur baaki har type | 2 |
+| P2 reports | Website par jitni hain, sab | 2 |
+| PC reports | Website par jitni hain, sab | 2 |
+| Government money | TDS Register (bill, payment, Salary TDS), Tax report, GST, "TDS with Govt", Govt ko dena baaki — poore detail me, site ke total ke saath | 2 |
+| Employee tracking | Website jaisa | 2 |
+| Global history | Website jaisa | 2 |
+| Checking dashboard | Sirf dekhna: ginti aur list. App se Pass / Flag nahi hota. | 2 |
 
-### 3. Aaj ki haalat (app padh kar likhi gayi)
+Guide ki poori report list Phase 1 me hi banti hai (har report ke 10 point), chahe uski pipeline Phase 2 me bane.
 
-| Cheez | Aaj kya hota hai | Kya hona chahiye |
-|---|---|---|
-| **Salary TDS** | Slip par katta hai aur Net ghatata hai. TDS Register me nahi aata. Jama karne ka koi raasta nahi. | Register me staff-wise aur mahine-wise dikhe; bank se jama ho; galat jama cancel ho. |
-| **Govt ka baaki** | Staff ka baaki sirf Net hai. Kata hua Salary TDS company par Govt ka baaki hai, par kisi "payable" me nahi dikhta. | Apni alag line "Salary TDS (to deposit)". |
-| **Do baar TDS** | Staff ki slip se judi payment par "Payment + Individual TDS" lag sakta hai, chahe slip par Salary TDS pehle se kata ho. | Aisi slip ki payment par dobara TDS na kate. |
-| **Salary slip** | Sirf screen par dikhti hai. PDF nahi banti. | Saaf PDF, phone se seedha WhatsApp par. |
-| **Labour Register** | Har entry par do hi tareeke: "Haazri par" ya "Kaam par". Bill sirf entries se banta hai. Fixed amount ka deal likhne ki jagah nahi. | Owner pehle deal likhe; entry us hisse ke tareeke se chale; Fixed hisse ka bill kist me bane. |
+### 6. Global lists (owner ka point 2)
 
-### 4. Phase 1 — abhi banega (17 pockets, teen hisse)
+Pipeline yeh lists deta hai, har ek search ke saath aur poori (chahe 5,000 naam hon):
 
-**Pocket K1 — purana error: JO2026 ki salary "Payment status" report**
-- Pehle sirf kaaran dhoondha jaata hai (kuch badle bina).
-- Galti usi ek report ke andar ho aur kisi company ka koi number na badle, to theek hoti hai. Warna report di jaati hai.
+- Sites
+- Individual types
+- Individuals — har type ke alag (Supplier, Contractor, Lender, Staff, aur baaki har type) aur sab ek saath
+- Items aur Item categories
+- Budget heads
+- Bank / cash accounts
+- Staff / users (Employee tracking aur history ke liye)
+- Modules (Global history aur Checking ke liye)
 
-**Pocket N1 — har tarah ke Individual ke form me PAN (owner ki maang, 2026-11-29)**
-- Jahan bhi koi Individual banta ya badalta hai, wahan PAN likhne ka khaana: Individuals (Parties) ka form (aaj bhi hai, har type ke liye), chhota "Naya party jodo" box (challan / bill / payment se), "Naya lender jodo", aur Salary ke Staff form.
-- Staff form ka PAN staff ke jude hue Individual par hi save hota hai (ek hi jagah, Single Source of Truth). TDS Register wahi PAN padhta hai.
-- PAN zaroori nahi (khaali chhod sakte hain). Likha ho to aaj wala format niyam (ABCDE1234F). Purane Individuals ka PAN apne-aap nahi badalta.
-- Staff par "PAN missing" ka laal nishaan nahi lagta (aaj ka niyam).
+Guide me ek alag table "Global list check": har report × har filter → kaun si list, website par poori aa rahi hai (haan / nahi), pipeline me poori aa rahi hai (haan / nahi).
+Jahan website ki kisi report me koi zaroori global list filter me nahi hai, woh "Findings" me naam ke saath likha jaata hai. Use chupchaap joda nahi jaata, taaki website aur app ka number hamesha ek rahe; jodna hai ya nahi, yeh owner aakhri report dekh kar tay karta hai.
 
-#### Hissa A — Salary TDS (T1 se T6)
+### 7. Number ka milaan aur error check (owner ke point 9 aur 10)
 
-**T1 — TDS Register me Salary TDS (sirf dikhna)**
-- Naya tab **"Salary TDS"**: mahina, staff, site, Base / Gross, Salary TDS kata, jama hua, jama karna baaki, challan, jama ki tareekh, status.
-- "All individuals" tab me staff apni Salary TDS ke saath aata hai.
-- Upar ke "Individual TDS" ke jod me Salary TDS ginta hai, apni alag line ke saath: bill se / payment se / salary se.
-- Slip us quarter me ginti hai jisme uske salary mahine ka aakhri din aata hai. "Pehle ka baaki" = pehle kata − pehle jama.
-- Excel me nayi sheet "Salary TDS" aur Summary me uski line.
-- Sirf wahi slips jinme Salary options wali "Salary TDS" line hai (pichhle Phase 1 se bani slips bhi).
+- Har report ke liye test companies me: website wala number aur pipeline wala number, ek hi filter aur ek hi tareekh par, paisa-paisa barabar. Yeh saboot guide ke point 9 me likha jaata hai.
+- Milaan har level par: company ka jod = sites ka jod = types ka jod = Individuals ka jod, jahan website par bhi aisa hai.
+- Report na khule to pipeline saaf jawab deta hai ("This report could not be read: …"); app wahi line dikhata hai, aadha ya andaze ka number nahi.
+- Poora "Report check" har phase ke ant me, aur sab ke ant me ek baar phir, chalaya jaata hai; nateeja aakhri report me lagta hai. App ke andar owner ek-ek report ka check maang sakta hai.
+- Website par koi nayi screen nahi banti.
 
-**T2 — "Deposit Salary TDS" (bank se, Checking ke saath)**
-- Button do jagah: TDS Register ke "Salary TDS" tab par aur Salary ki slips wali screen par. Dono ek hi box kholte hain.
-- Box: mahina chuno (ya "All pending") → jin staff ka Salary TDS baaki hai unki list → tick (ya "Select all") → tareekh, company ka bank, challan reference, remarks → "N staff · ₹X" ka saaf jod → haan.
-- Tick ki hui har line poori jama hoti hai. Ek jama me kai staff aur ek se zyada mahine ho sakte hain. Rakam type nahi hoti; tick ki lines ka jod hi rakam hai.
-- Jama ka apna number banta hai aur woh Checking me jaata hai. Jisne jama kiya woh khud pass nahi kar sakta.
-- Bank Book me ek line "Salary TDS deposited", challan reference ke saath.
-- **Mana (kuch save nahi hota):** bina bank; bina reference; wahi reference usi bank par dobara; tick ki slips ke salary mahine ke aakhri din se pehle ki tareekh; aaj ke baad ki tareekh; jo line pehle jama ho chuki; jo slip abhi Checking me hai; cash.
-- Do log ek saath dabayein to bhi ek line ek hi baar jama hoti hai.
-- Jama hote hi us slip ki Salary TDS line band (lock): "Correct slip" ya slip edit se woh line nahi badalti. Slip ki baaki lines ke niyam aaj jaise.
-- Jama me sudhaar (edit) nahi hota. Galat ho to Cancel karke naya jama.
+### 8. App Agent ka guide
 
-**T3 — "Cancel deposit" (Owner / Super Admin)**
-- Sirf Owner aur Super Admin. Poora jama cancel hota hai (aadha nahi), wajah likh kar.
-- Box pehle saaf batata hai: number, bank, rakam, kaun-kaun staff; phir haan maangta hai.
-- Cancel ki tareekh jama ki tareekh se pehle nahi aur aaj ke baad nahi.
-- Cancel apni alag ulti entry banata hai. Asli jama rehta hai, us par "Cancelled" ka nishaan.
-- Bank Book me line "Salary TDS deposit cancelled" (paisa bank me wapas). Staff ki lines dobara "jama karna baaki" me. Slip ki Salary TDS line ka lock khul jaata hai.
-- Cancel bhi Checking me dikhta hai. Wahi challan reference phir se kaam me aa sakta hai.
+- Jagah: isi project ke GitHub me ek alag folder `docs/owner-app/`. "Save to GitHub" se GitHub par pahunchta hai. Alag branch nahi; alag folder.
+- Andar:
+  - Kaise kaam hoga + Golden rules (har phase ke hisse ke baad dobara).
+  - Poori report list, har report ke 10 point.
+  - Global list check ki table.
+  - Pipeline ka har pata, har filter, aur test company se asli namoone ke jawab.
+  - App ke niyam: koi hisaab nahi; phone par koi data bacha kar nahi rakhna; labels English; number Indian dhang me; Darshan parda; PIN; Unlink; Lock ke waqt kya dikhana.
+  - Version aur badlaav ki list.
+- Guide me koi PIN, code, phone number ya asli company ka data nahi likha jaata.
 
-**T4 — TDS do baar na kate**
-- Jis slip par Salary TDS kata hai, us slip se judi payment par "Payment + Individual TDS" nahi lagta. Saaf sandesh aata hai, kuch save nahi hota.
-- Aise staff ke payment form me ek amber line (sirf jaankari): "Is staff ki slip par Salary TDS kata hai; woh 'Deposit Salary TDS' se jama hota hai."
-- Pehle se bani aisi payments nahi badalti; woh "From payments" tab me rehti hain.
+### 9. "धर्म" app ka pehla parda aur PIN (owner ka faisla)
 
-**T5 — CA ki kitabein**
-- **Audit (CA):** "FD placed and Individual TDS deposited" me line "Salary TDS deposited" (challan, bank, rakam). Cancel apni minus line.
-- **CA Master Book "TDS with Govt":** Salary TDS ka kata / jama / jama karna baaki, staff-wise; yahi CA ki Excel me.
-- **Tally file:** jama = Payment voucher, "Salary" ledger debit aur bank credit, narration me challan aur mahina. Cancel = ulta voucher. Har voucher balanced.
-- "Bank entries match the Bank Book" ki seal waisi hi bani rehti hai.
-- CA ke link aur CA sign-in par yahi sab dikhta hai, sirf padhne ke liye.
+- App ka naam: **धर्म**.
+- App khulte hi poori screen par sirf **श्री राम दरबार**. Na koi logo, na button, na "login", na company ka naam.
+- Daayein-baayein swipe se 20 sundar photos:
+  1. श्री राम दरबार (hamesha pehla) 2. हनुमान जी 3. शिव जी 4. शिव–पार्वती 5. शिव परिवार 6. माँ दुर्गा 7. श्री कृष्ण 8. राधा–कृष्ण 9. माँ काली 10. ब्रह्मा जी 11. विष्णु जी 12. ब्रह्मा–विष्णु–महेश 13. गणेश जी 14. माँ लक्ष्मी 15. माँ सरस्वती 16. लक्ष्मी–नारायण 17. सीता–राम 18. बाल गोपाल 19. कार्तिकेय जी 20. सूर्य देव
+- Photos app ke andar hi rehti hain (bina internet ke bhi dikhti hain). Owner koi bhi photo apni photo se badalwa sakta hai.
+- **PIN:** photo par 2 second dabaye rakhne se phone ka number keypad khulta hai. Koi box nahi, koi dot nahi, kuch type hota hua nahi dikhta. Sahi 4-digit PIN ka chautha ank padte hi Home khulta hai. Company code nahi maanga jaata.
+- Galat PIN par kuch nahi hota — na sandesh, na kampan. Bas Darshan chalta rehta hai.
+- App band karke dobara kholne par, ya 2 minute se zyada peeche (background) rehne par, phir Darshan aur phir PIN.
+- Lagataar 5 galat PIN: 15 minute tak PIN chupchaap nahi liya jaata; har baar yeh samay dugna. Ek din me 20 galat: phone apne-aap Unlink.
+- Phone ke "recent apps" me bhi sirf Darshan ki photo dikhti hai, report nahi.
 
-**T6 — Baaki reports aur poora milaan** (poori list section 5 me)
-- Outstanding Payables aur Company Money Summary me nayi line "Salary TDS (to deposit)".
-- Tax report me Salary TDS ke 4 number: pehle ka baaki, is dauraan kata, is dauraan jama, jama karna baaki.
-- Salary Register, Components Breakdown, salary CSV aur slip ki lines: har slip par "Deposited (challan, tareekh)" ya "To deposit"; mahine ka jod: kata, jama, baaki.
-- Cashflow reports me jama "bank se gaya paisa" me, naam "Salary TDS deposited".
-- Paanch test companies ka pehle-baad milaan: jo number plan me nahi, woh paisa-paisa wahi.
+### 10. Phone jodna, Unlink, dobara jodna
 
-#### Hissa B — Salary Slip PDF (D1, D2)
+- **Approve (website):** Settings → "Android app". Sirf Owner. Owner company ke kisi maujooda user ka phone number chunta hai aur Approve karta hai. Website ek baar ka 8-digit **Link code** dikhata hai: 10 minute chalta hai, ek hi baar kaam aata hai.
+- **Jodna (app):** Darshan par keypad khol kar 8-digit Link code type hota hai (kuch dikhta nahi). App jud jaata hai. Uske baad har baar sirf PIN.
+- **Kaun sa PIN:** us approve kiye user ka website wala 4-digit PIN. Website par PIN badle to app me bhi turant wahi.
+- **Kya dikhega:** us user ko website par jo haq hain, app me wahi reports. Owner ka number approve ho to owner jaisa.
+- **Partner:** owner partner ka apna number approve kare (partner apne PIN aur apne haq se dekhta hai), ya apna hi number partner ke phone ke liye dobara approve kare (tab partner ko owner ka PIN pata hona chahiye). Ek approve = ek phone. Ek company me zyada se zyada 5 jude phone.
+- **Jude phone ki list (website):** kis user ka, kab juda, aakhri baar kab khula; har ek ke saamne "Unlink", aur "Unlink all".
+- **Unlink:** app ki Settings se ya website se. Turant: app Darshan par laut aata hai, phone par rakha sab kuch mit jaata hai, PIN se kuch nahi khulta.
+- **Dobara jodna:** website par naya Approve aur naya Link code. Purana code ya purana jodna kaam nahi aata.
+- User website par band (disable) ho jaaye to uska app usi pal band.
 
-**D1 — "Slip PDF" (salary ki lines + Net)**
-- Har slip par button "Slip PDF".
-- PDF me: company ka logo aur naam (owner ki maang, 2026-11-29; logo na ho to sirf naam), "Salary Slip" aur mahina, staff ka naam aur designation, kamaai ki har line (Basic, HRA, Others, Bonus, Overtime), katauti ki har line (PF, ESI, Salary TDS, Others, Penalty, Advance Recovery), Gross, Total deductions, **Net salary** (mota), Net shabdon me, banne ki tareekh.
-- Ek A4 page, halki file; logo ke alawa koi photo nahi.
-- Phone par "Share" se phone ka share box khulta hai (WhatsApp chuno, staff chuno). Computer par PDF download hoti hai.
-- Jo slip abhi Checking me hai, uski PDF par chhoti line "Not checked yet".
+### 11. Emergency Lock aur kholna (owner ka faisla)
 
-**D2 — "Slip PDF + payments" (lines + Net + ab tak diya + baaki)**
-- Doosra button. Wahi PDF, neeche ek hissa aur: har payment (tareekh, tareeka, rakam), "Paid so far", "Balance".
-- Cancel hui payment apni minus line ke saath; jod wahi jo slip par dikhta hai.
+- **Lock:** website ke sign-in parde par PIN wale box me **6-digit Lock code**. Company code aur phone number bharna optional hai; na bhare hon to system khud dhoondhta hai ki yeh code kis company ka hai.
+- **Lock lagte hi:**
+  - Us company ke har user ki screen **safed** — owner, partner, staff, Super Admin, CA ka link. Na logo, na sandesh, na error.
+  - Jo pehle se andar hain: agle click par ya 1 minute ke andar safed.
+  - Us company ke code se koi bhi sign-in kare (sahi ya galat PIN): safed.
+  - Android app: sirf Darshan; PIN se kuch nahi khulta; phone par rakha sab mit jaata hai. Jude phone jude rehte hain.
+  - Company ki mail, summary aur alert band. Raat ka backup chalta rehta hai.
+  - Kuch delete nahi hota, kuch badalta nahi. Lock ke dauraan koi entry nahi ban sakti.
+  - Doosri companies par koi asar nahi.
+- **Kholna:** usi sign-in parde par PIN wale box me **10-digit Open code**. Company code aur phone optional. Company khul jaati hai; aam sign-in parda aata hai; sab log apne PIN se dobara sign-in karte hain.
+- Kholne ka koi doosra raasta app ke andar nahi: na Super Admin ka button, na "forgot code".
+- Galat code par wahi hota hai jo aaj galat PIN par hota hai; kahin nahi dikhta ki lock naam ki koi cheez hai.
+- Jab tak dono code set na hon, yeh suvidha band rehti hai aur sign-in bilkul aaj jaisa chalta hai.
 
-#### Hissa C — Labour Register ke deals (L1 se L7)
+### 12. Code ki suraksha (owner ka sawaal: "How can we protect this code?")
 
-*Guide ke niyam:*
+**Faisla: code Settings se set hota hai, secret key se nahi, aur chat me kabhi nahi diya jaata.**
 
-1. **Deal** = ek site + ek contractor. Deal banana zaroori nahi. Bina deal ke register bilkul aaj jaisa chalta hai, aur purani saari entries "Bina deal" rehti hain.
-2. Deal me **hisse** hote hain, naam owner deta hai: jaise "Plinth tak", "Pehli chhat", "Doosri chhat".
-3. Har hisse ka **ek** tareeka:
-   - **Fixed amount:** is hisse ki kul rakam tay (jaise ₹2,00,000).
-   - **Haazri par:** rakam = ginti × rate (aaj jaisa).
-   - **Kaam par:** rakam = matra × rate (aaj jaisa).
-4. Haazri / Kaam wale hisse par us hisse ke apne rate likhe ja sakte hain (zaroori nahi). Na likhe hon to contractor ki rate list, aaj jaisi.
-5. **Entry:** site aur contractor chunne par, deal ho to "Hissa" chunna hota hai.
-   - Haazri wala hissa → rakam haazri par (badla nahi ja sakta).
-   - Kaam wala hissa → rakam kaam par.
-   - Fixed wala hissa → entry ki rakam ₹0. Haazri aur kaam dono sirf record. Entry par "Fixed deal" ka nishaan.
-   - "Bina deal" → aaj jaisa.
-6. Fixed hisse ki entries bhi Checking me jaati hain. Woh "Bill baaki" me nahi ginti aur entries se bill banane ki list me nahi aati.
-7. **Bill:**
-   - Haazri / Kaam hisse: entries se bill, aaj jaisa.
-   - Fixed hissa: **"Fixed deal ki kist"** — site, contractor, hissa chuno; Fixed rakam, ab tak ka bill aur baaki dikhta hai; jitni chaho utni kist ka bill banao. Saari kist mila kar Fixed rakam se zyada nahi.
-   - Kist ka bill ek aam register bill hai: Checking, GST %, "Individual TDS withheld", Audit switch, payment, ledger aur kharcha, sab aaj jaise.
-8. **Badlaav (kuch delete nahi):**
-   - Deal aur hisse sirf Owner aur Super Admin banate / badalte hain; har badlaav wajah ke saath history me.
-   - Fixed rakam badh ya ghat sakti hai, par ab tak ke bill se kam nahi.
-   - Jis hisse me entry ya bill ban chuka, uska tareeka nahi badalta; use "Band" karke naya hissa joda jaata hai.
-   - "Band" hisse me nayi entry aur nayi kist nahi; uski baaki rakam dikhti rehti hai. Owner / Super Admin use dobara "Chalu" kar sakte hain.
-   - Entry ka hissa bill banne tak badla ja sakta hai; badalne par entry dobara Checking me (aaj jaisa).
-9. **Report:** Contractor report me hissa-wise: tareeka, Fixed rakam, bill bana, baaki, haazri aur kaam ka record. Fixed hisse ke liye tulna: "haazri ke hisaab se ₹X, kaam ke hisaab se ₹Y, Fixed ₹Z". Yeh sirf jaankari hai.
-10. **Jyon-ka-tyon:** LR number, stock nahi hilta, "Mahine ki table", shaam 8 baje ka summary, haq, aur contractor ke kharche ka aaj ka niyam.
+Kyun secret key nahi: secret key saaf (padhne layak) roop me rakhi jaati hai, poore platform ki ek hi hoti hai (har company ki alag nahi), aur badalne ke liye dobara deploy karna padta hai.
 
-*Pockets:*
-- **L1** Deal aur hisse banana (naya "Deals" tab; entries par abhi koi asar nahi).
-- **L2** Entry me "Hissa" chunna: Haazri / Kaam / Bina deal.
-- **L3** Fixed hisse ki entry: ₹0, sirf record, nishaan, "Bill baaki" se bahar.
-- **L4** "Fixed deal ki kist" ka bill.
-- **L5** Deal badalne, "Band" / "Chalu" karne ke niyam aur history.
-- **L6** Contractor report hissa-wise aur tulna.
-- **L7** Naya guide likh kar rakhna; Labour Register ke upar ki line me deals ka zikr.
+Settings wala tareeka aise surakshit hai:
+1. Code jaisa type hua waisa kahin save nahi hota. Sirf uski ek ulti-na-ho-sakne-wali chhaap rakhi jaati hai, jisme server ka ek gupt hissa mila hota hai jo database me nahi rehta.
+2. Isliye jo sirf database padh le, backup khol le, ya Settings ko scrape kare, use code nahi milta.
+3. Settings kabhi code wapas nahi dikhati: na "show" button, na history me, na Checking me, na log me.
+4. Set / badalna: sirf Owner, Settings → "Security", apna PIN dobara type karke. Dono code saath me set hote hain (bina Open code ke Lock code nahi banta). Badalne ke liye purana Open code bhi chahiye.
+5. Dono code poore platform me alag hone chahiye (kyunki code akela bhi chalta hai). Code pehle se kisi ke paas ho to Settings bas kehti hai "Choose a different code"; din me 3 se zyada koshish nahi.
+6. Andaza rokne ke liye: 5 galat koshish ke baad us phone / computer se 15 minute tak koi code nahi liya jaata; har baar samay dugna.
+7. Owner apne asli code khud Live par, apni asli company banne ke baad, type karta hai. Abhi sirf mechanism banta hai aur test company me test code se jaancha jaata hai.
 
-### 5. Salary TDS kin reports ko chhuta hai (owner ki maang: "jahan chhue, wahan perfect")
-
-| Jagah | Kya dikhta / badalta hai | Number badla? |
-|---|---|---|
-| TDS Register (screen + Excel) | "Salary TDS" tab, "All individuals" me staff, upar ke jod me alag line | Haan: Salary TDS judta hai |
-| Bank Book | "Salary TDS deposited" / "…cancelled" ki line | Haan: bank se gaya paisa |
-| Checking | Jama aur cancel, staff ki lines ke saath | Nayi entry |
-| Audit (CA) | "Salary TDS deposited" line | Haan: jama ki rakam |
-| CA Master Book "TDS with Govt" + CA Excel | Salary TDS ka kata / jama / baaki | Haan |
-| Tally file | Jama aur cancel ke voucher | Naye voucher |
-| Outstanding Payables, Company Money Summary ("You owe") | Line "Salary TDS (to deposit)" | Haan: purana jod + yeh line = naya jod |
-| Tax report | Salary TDS ke 4 number, alag | Purane number wahi |
-| Cashflow Simple, Cash Flow Statement, Company Money Summary ke flows | Jama = bank se gaya paisa | Haan: jama ki rakam |
-| Salary Register, Components Breakdown, salary CSV, slip ki lines | Jama ka status aur mahine ka jod | Purane number wahi |
-| Current Status / Home ke bank wale number | Bank balance utna hi ghat-ta hai | Sirf bank ke raaste se |
-| Record history | Jama aur cancel: kisne, kab, kya | — |
-| Total Expense, profit, site ka kharcha, CTC | Kuch nahi: kharcha slip ke Gross se pehle hi gina ja chuka hai | Nahi |
-| Staff ledger, Dues & Advance Book, Total Party Dues card | Kuch nahi: staff ka baaki Net par hi hai | Nahi |
-| Budget ki "Salaries" line | Tareeka nahi badalta; jaanch kar report me likha jaata hai | Nahi |
-| Universal Report | Apne-aap unhi sources se; "Data checks" dobara milaye jaate hain | Sirf upar wale raaston se |
-
-Agar build ke waqt koi aur jagah mile jahan Salary TDS chhuta hai, woh report me likhi jaati hai aur usi niyam se theek hoti hai.
-
-### 6. Phase 2 aur Phase 3 (owner ki "Go" ke baad)
-
-**Phase 2 — Checking screen tez (3 pockets)**
-
-Aaj ki naap (test company, 1,097 waiting entries, dheema 4G + 4 guna dheema processor): ek letter type karne me 4,088 ms, tab badalne me 3,848 ms, module filter me 2,128 ms.
-
-- **A1 — Pehle 50, phir "Show 50 more":** sabse purani pehle; line "Showing 50 of 1,097". Search, tab, module, site aur date filter poori list par chalte hain.
-- **A2 — Search me type karna na atke:** letter turant dikhta hai; list lagbhag 0.2 second ruk kar badalti hai.
-- **A3 — List ka data halka:** server sirf wahi bhejta hai jo card, search aur filter ko chahiye. Verify wala popup aaj jaisa.
-- Jyon-ka-tyon: ginti, 500 wali seema, popup, 30 second ka timer, Pass / Flag ke niyam, maker-checker, TDS chips.
-- Nishane (target, vaada nahi): 2,100–4,100 ms → 200 ms se kam; list ka data lagbhag 70% kam.
-
-**Phase 3 — Baaki speed (10 pockets) aur bacha kaam**
-
-- **B1** Sada address Dashboard khole. **B2** Alert banner apni jagah rakhe. **B3** Loading dhaancha asli jitna ooncha. **B4** Dues & Advance Book ki ginti halki. **B5** Home ke royal figures halke, hamesha taaza (koi cache nahi).
-- **C1** Home ki low-stock line halki. **C2** Payments / Bills / Challans ke chips tez (100 rows hi rehti hain). **C3** Fonts halke. **C4** Pehli baar khulna halka. **C5** Files bhejne wala server (sabse aakhir me).
-- Section 2 ki list me se jo kaam owner chune.
+Sachchi seemaayein:
+- Lock sirf taala hai. 10-digit code sach me kho jaaye to data database me surakshit rehta hai, par use kholna app ke bahar ka haath ka kaam hai.
+- Jiske paas database **aur** server ka gupt hissa dono hon, woh 6-digit ke 10 lakh jod aazma kar code nikaal sakta hai. Aisa vyakti pehle hi poore server ka maalik hai.
+- 6-digit code andaze se lag jaaye (10 lakh me 1) to nuksaan sirf itna ki company lock ho jaati hai; data nahi jaata. Kholne ke liye 10-digit chahiye.
+- Jo screen pehle se khuli hai us par dikhta data agle click ya 1 minute tak dikh sakta hai. Jo PDF / Excel pehle download ho chuki ya jo screenshot liya ja chuka, use lock wapas nahi la sakta.
+- Phone number SMS se nahi jaancha jaata; suraksha Owner ke Approve, ek baar ke Link code aur PIN se hai.
 
 ## User flow
 
-1. **Salary TDS dekhna:** accountant TDS Register kholta hai, "Salary TDS" tab. November: Ramesh ₹1,500, Suresh ₹800, dono "To deposit".
-2. **Jama:** "Deposit Salary TDS" → November → dono par tick → tareekh, bank, challan reference → box kehta hai "2 staff · ₹2,300" → haan. Jama Checking me jaata hai; Bank Book me "Salary TDS deposited ₹2,300".
-3. **Checker** jama pass karta hai. Register me dono lines "Deposited", challan aur tareekh ke saath. "Salary TDS (to deposit)" ₹2,300 se ₹0.
-4. **Galat jama:** owner "Cancel deposit" dabata hai, wajah likhta hai. Bank Book me paisa wapas; dono lines phir "To deposit"; sahi bank se naya jama banta hai.
-5. **CA** apne link par "TDS with Govt" me Salary TDS ka kata aur jama dekhta hai; Tally file me uska voucher.
-6. **Slip PDF:** accountant Ramesh ki November slip par "Slip PDF" dabata hai, phone par "Share" → WhatsApp → Ramesh. Ramesh ko Basic 20,000, HRA 3,000, Salary TDS 1,500, Net 21,500 dikhta hai. Kitna mil chuka yeh bhi bhejna ho to "Slip PDF + payments".
-7. **Labour deal:** owner Labour Register ke "Deals" tab me deal banata hai: Plinth tak = Fixed ₹2,00,000; Pehli chhat = Haazri par; Doosri chhat = Kaam par.
-8. **Rozana entry:** munshi site aur contractor chunta hai, phir "Hissa". Plinth ki entry ₹0 ke saath sirf record banti hai, "Fixed deal" ke nishaan ke saath. Pehli chhat ki entry haazri par rakam banati hai.
-9. **Kist:** owner "Fixed deal ki kist" me Plinth chunta hai: Fixed ₹2,00,000, bill ₹0, baaki ₹2,00,000. ₹50,000 ka bill banata hai; baaki ₹1,50,000. Bill Checking me jaata hai; payment aaj jaise.
-10. **Report:** Contractor report me Plinth ke saamne: Fixed ₹2,00,000, bill ₹50,000, baaki ₹1,50,000, aur tulna "haazri ke hisaab se ₹X, kaam ke hisaab se ₹Y".
+1. **Sab ban jaane par (owner):** ek hi aakhri report padhta hai, phir GitHub ke `docs/owner-app/` me guide: poori report list, har report ke 10 point, Global list check aur har report ka milaan.
+2. **Phone jodna:** owner website par Settings → "Android app" → apna number → Approve → 8-digit Link code dikhta hai.
+3. Owner phone par "धर्म" kholta hai: श्री राम दरबार. Photo dabaye rakhta hai, keypad aata hai, Link code type karta hai. App jud gaya; parde par kuch nahi badla.
+4. **Roz:** app kholta hai → Darshan → photo dabaye rakh kar 4-digit PIN → Home.
+5. Home par Current Status. Upar site chunta hai: us site ka total. "Total Party Dues" par tap → types → Lender → Lata: principal alag, interest alag.
+6. Universal Report: book chunta hai (jaise Finance book), filters lagata hai (sites, party type, tareekh, comparison), chapters padhta hai, PDF WhatsApp par bhejta hai.
+7. **Partner:** owner partner ka number approve karta hai; partner apne PIN se wahi reports dekhta hai jo use website par dikhti hain.
+8. **Unlink:** app ki Settings → Unlink (ya website se). App Darshan par; PIN se kuch nahi khulta. Dobara chalane ke liye website par naya Approve.
+9. **Emergency:** owner kisi bhi phone / computer ke browser me sign-in parda kholta hai, PIN wale box me 6-digit Lock code. Sab ki screen safed; app me sirf Darshan.
+10. **Kholna:** usi parde par 10-digit Open code. Company khul jaati hai; sab apne PIN se dobara andar.
 
 ## UI/UX feel
 
-- Sab kuch aaj jaisa dikhta hai. Naye tab, button aur box usi screen ke rang aur dhang me bante hain.
-- Naye labels English me: "Salary TDS", "Deposit Salary TDS", "Cancel deposit", "Salary TDS deposited", "Salary TDS (to deposit)", "To deposit", "Deposited", "Slip PDF", "Slip PDF + payments", "Share".
-- Labour Register apni aaj ki bhasha me rehta hai; naye shabd usi dhang ke: "Deals", "Hissa", "Fixed amount", "Fixed deal", "Fixed deal ki kist", "Band", "Chalu", "Bina deal".
-- Paise wala har naya kadam (jama, cancel, kist ka bill) pehle saaf shabdon me batata hai ki kya hoga, phir haan maangta hai.
-- Salary Slip PDF: safed page, saaf table, Net sabse mota; ek page me poori.
-- Sab kuch phone ki chaudai par poora chalta hai.
-- Koi naya rang ya nayi screen nahi; sirf TDS Register me ek naya tab aur Labour Register me ek naya "Deals" tab.
+**Website**
+- Phase 1 aur 2: kuch nahi badalta — na screen, na rang, na button.
+- Phase 3: Settings me do naye hisse, aaj ke rang-dhang me: "Android app" (Approve, Link code, Linked phones, Unlink, Unlink all) aur "Security" (Lock code, Open code). Sign-in parda bilkul aaj jaisa dikhta hai; PIN wala box bas lamba code bhi le leta hai.
+- Lock ke waqt: khaali safed page. Aur kuch nahi.
+- Naye labels English me.
+
+**App "धर्म" (guide me likha jaata hai; App Agent banata hai)**
+- Pehla parda: poori screen ki shaant, sundar, ek hi dhang ki 20 photos; halka swipe. Kuch aur nahi.
+- Home: company ka naam, aaj ki tareekh, Current Status ke card, neeche report groups ki saaf list. Upar site chunne ki jagah.
+- Report: upar ek line me lage hue filters aur tareekh; number Indian dhang me (₹1,63,415.00); number par tap se neeche ka level.
+- Filters neeche se khulne wale panel me; har global list me search aur "Show more".
+- Website jaisa rang-dhang aur wahi English labels, taaki dono ek hi cheez lagen.
+- Halka: har screen sirf wahi maangti hai jo use dikhana hai. Phone par kuch bacha kar nahi rakha jaata.
+- Report na khule to ek saaf line aur "Try again"; khaali ya galat number nahi.
 
 ## Implementation phases
 
-### Phase 1 — abhi banega (isi kram me)
+Owner ka hukm: teeno phase ek ke baad ek, bina ruke. Phase 1 sabse pehle banta hai; uski testing pass hote hi Phase 2, phir Phase 3. Report ek hi baar, sab ke ant me.
+
+### Phase 1 — sabse pehle banta hai: Guide + poori report list + pipeline ki neev + pehla report group
 
 | Pocket | Kaam | Pass hone ka matlab |
 |---|---|---|
-| K1 | JO2026 ki "Payment status" report ka error | Report khulti hai, ya kaaran ki saaf report. Kisi company ka koi number nahi badla. |
-| N1 | Har Individual ke form me PAN | Har form me PAN ka khaana; staff ka PAN uske Individual par. Purane Individuals jyon-ke-tyon. |
-| T1 | TDS Register me Salary TDS | Register ka Salary TDS = slips ki Salary TDS lines ka jod. Bill aur payment wale purane number wahi. |
-| T2 | "Deposit Salary TDS" | Tick ki lines poori jama; Bank Book me utna hi. Har mana ki hui koshish kuch save nahi karti. Jama ki hui line dobara jama nahi hoti. |
-| T3 | "Cancel deposit" | Sirf Owner / Super Admin. Bank me paisa wapas, lines dobara baaki, kuch delete nahi. |
-| T4 | TDS do baar na kate | Salary TDS wali slip ki payment par "Payment + Individual TDS" rukta hai. Baaki payments aaj jaisi. |
-| T5 | CA ki kitabein | Register = Audit (CA) = CA Master Book = CA Excel = Tally, ek hi rakam. Har voucher balanced; Bank Book ki seal bani rahi. |
-| T6 | Baaki reports + milaan | Payable: purana jod + nayi line = naya jod. Section 5 ki har "Nahi" wali jagah paisa-paisa wahi, paanch test companies me. |
-| D1 | "Slip PDF" | PDF ki har line aur Net = slip. Phone par share box khulta hai; computer par download. |
-| D2 | "Slip PDF + payments" | "Paid so far" aur "Balance" = slip ke number. |
-| L1 | Deal aur hisse | Owner / Super Admin deal bana paate hain; baaki nahi. Entries aur bills par koi asar nahi. |
-| L2 | Entry me "Hissa" | Hisse ka tareeka apne-aap lagta hai. Bina deal wali entry bilkul aaj jaisi. |
-| L3 | Fixed hisse ki entry | Rakam ₹0, Checking me jaati hai, "Bill baaki" me nahi ginti. |
-| L4 | "Fixed deal ki kist" | Kist ka jod Fixed rakam se zyada nahi ho paata, do log ek saath dabayein tab bhi. Bill aaj ke register bill jaisa chalta hai. |
-| L5 | Badlaav ke niyam | Har mana kiya badlaav rukta hai; har hua badlaav history me, wajah ke saath. |
-| L6 | Contractor report | Hissa-wise number = deal, entries aur bills. Bina deal wale purane number wahi. |
-| L7 | Guide | Guide likha hai; Labour Register ki upar ki line deals batati hai. |
+| G0 | "Kaise kaam hoga" + Golden rules guide me | Guide ka pehla hissa likha hai; har phase ke hisse ke baad rules dobara. |
+| G1 | Poori report list: website ki har report, 10 point me; Global list check; Findings | Section 5 ka har group list me hai. Kuch badla nahi; sirf padha aur likha gaya. |
+| P1 | Report list ka pata (pipeline) | App ko har report ka naam, group, filters aur levels milte hain. Haq website jaise. |
+| P2 | Global lists | Section 6 ki har list poori aati hai, search ke saath; ginti website ki ginti ke barabar. |
+| P3 | Current Status | Company card, har site ka card, saari sites ek saath: website ke number se paisa-paisa barabar, site filter aur tareekh ke saath. |
+| P4 | Total Party Dues | Card = types ka jod = Individuals ka jod = Dues & Advance Book; lender ka principal / interest alag; website ke barabar. |
+| P5 | Report check + milaan ka saboot | P3 aur P4 ka check "OK"; jaan-boojh kar todi gayi maang par saaf error. Test companies me pehle-baad: website ka koi number nahi hila. |
+| G2 | App Agent guide v1 | Pipeline ke pate, asli namoone, app ke niyam, Darshan / PIN / Unlink / Lock ka likha hua design ("Phase 3 me banega" ke nishaan ke saath). |
 
-Phase 1 ke ant me: har pocket ki jaanch wali report, phir owner ki "Go".
+Phase 1 me pipeline website ke aaj ke sign-in se jaancha jaata hai. Sign-in, Settings aur kisi purani screen ko haath nahi lagta.
+Ant me: alag se testing aur Golden rules. Pass hote hi Phase 2 shuru; "Go" ka intezaar nahi.
 
-### Phase 2 — Checking screen tez (owner ki "Go" ke baad)
+### Phase 2 — baaki saari reports pipeline me (Phase 1 pass hote hi, bina ruke)
 
-A1 → A2 → A3. Pehle aur baad ki naap ek hi tareeke se; bina naap ke "tez ho gaya" nahi kaha jaata.
+Isi kram me, har ek apni pocket, har ek ka milaan:
+R1 Company Insights → R2 Universal Report (paanchon books, saare filters, saved views, PDF / Excel) → R3 Books → R4 Individual ledgers (har type) → R5 P2 → R6 PC → R7 Government money → R8 Employee tracking → R9 Global history → R10 Checking dashboard (sirf dekhna) → R11 Guide v2 aur poori milaan-table.
 
-### Phase 3 — Baaki speed aur bacha kaam (owner ki "Go" ke baad)
+Ant me: alag se testing aur Golden rules. Pass hote hi Phase 3 shuru; "Go" ka intezaar nahi.
 
-B1 → B2 → B3 → B4 → B5, phir C1 → C2 → C3 → C4 → C5. Uske baad section 2 ki list me se jo owner chune.
+### Phase 3 — phone jodna / hatana, Emergency Lock, guide ka aakhri roop (Phase 2 pass hote hi, bina ruke)
+
+S1 Website "Android app": Approve, Link code, Linked phones → S2 App ka judna aur PIN ki jaanch, galat-PIN ke niyam → S3 Unlink (app aur website), dobara jodna → S4 "Security": Lock code aur Open code set karna → S5 Lock: sab safed, app Darshan, mail band → S6 Open: 10-digit se khulna, sab ka dobara sign-in → S7 Guide v3 GitHub ke liye taiyaar + App Agent ko dene ki checklist.
+
+Har pocket ke baad purana sign-in poora dobara jaancha jaata hai (har role, har test company).
+Ant me: alag se testing aur Golden rules.
+
+### Aakhri jaanch aur ek hi report (teeno phase ke baad)
+
+- Sab kuch ek baar phir, shuru se: har report ka milaan, har global list, har role ka sign-in, phone jodna / Unlink, Lock / Open — sirf test companies me.
+- Test companies ke purane number pehle-baad: paisa-paisa wahi.
+- Phir owner ko ek hi report, Hinglish me: kya bana, kya jaancha gaya, "Findings", "Nahi bani" list (wajah ke saath), khud liye gaye faisle, aur Live ke liye owner ko kya karna hai (deploy, "Save to GitHub", apne asli code daalna).
+- Uske baad App Agent "धर्म" banana shuru karta hai.
 
 ## Assumptions
 
-**Kram**
-1. Phase 1 ka kram: K1 → N1 (PAN) → Salary TDS → Slip PDF → Labour deals. Paise ka sahi hona sabse pehle.
-2. Phase 1 ke andar pockets ke beech "Go" nahi maanga jaata; rukna sirf tab jab koi pocket surakshit na bane ya plan ke bahar ka koi number hile.
-3. Checking ki speed Phase 2 me, baaki speed Phase 3 me.
+**Kram aur kaam ka dhang**
+1. Pehla report group = Current Status + Total Party Dues (roz ka sabse zaroori; site ka total aur poora drill-down dono dikhte hain).
+2. Sign-in ko chhune wala saara kaam Phase 3 me, taaki reports ke do phase me bani hui cheezon ko koi khatra na ho.
+3. App Agent Phase 3 ke baad shuru hota hai, poore guide ke saath. Phase 1 aur 2 me pipeline website ke sign-in se jaancha jaata hai.
+4. Owner ke hukm se na pockets ke beech "Go" maanga jaata hai, na phases ke beech. Report ek hi baar, sab ke ant me.
+5. Android app is project me nahi banta; yahan sirf website ki taraf ka kaam aur guide.
 
-**Salary TDS**
-4. Sirf wahi Salary TDS ginta hai jo Salary options se slip par bani line hai. Haath se likhi kisi purani katauti ko Salary TDS nahi maana jaata.
-5. Salary TDS "kata" us din maana jaata hai jo slip ke salary mahine ka aakhri din hai, chahe staff ko Net mila ho ya nahi.
-6. Jama sirf us slip ka hota hai jo Checking me pass ho chuki hai.
-7. Tick ki hui har line poori jama hoti hai; aadhi nahi. Ek jama me kai staff aur kai mahine.
-8. Jama sirf bank se. Tareekh salary mahine ke aakhri din se pehle nahi (jaise salary ki payment ka niyam hai) aur aaj ke baad nahi.
-9. Challan reference zaroori hai. Wahi reference usi bank par dobara nahi, jab tak pehla jama cancel na ho.
-10. Byaaj ya late fee is jama me nahi judti; woh aaj ki tarah alag entry se jaati hai.
-11. Jama Payments list me nahi aata (jaise bill ka TDS jama nahi aata). Woh TDS Register, Bank Book, Checking aur Audit (CA) me milta hai.
-12. Jama karne ka haq wahi jo bill ke "Deposit Individual TDS" me lagta hai, saath me salary dekhne ka haq. Register dekhne ka haq wahi jo Tax report ka hai.
-13. Cancel sirf Owner / Super Admin; poora jama; wajah zaroori; cancel bhi Checking me dikhta hai. Cancel ko cancel nahi kiya jaata; naya jama banta hai.
-14. Jama naya kharcha nahi hai: salary ka kharcha slip ke Gross se pehle hi gina ja chuka hai.
-15. "Salary TDS (to deposit)" kul payable me ginta hai, jaise bill ka "Individual TDS withheld (to deposit)" aaj ginta hai. Jahan-jahan yeh kul jod dikhta hai, wahan utna hi badhta hai.
-16. Tally me jama "Salary" ledger me jaata hai, "TDS Payable" me nahi: Tally file me salary tabhi likhi jaati hai jab paisa jaata hai. Koi naya ledger nahi banta.
-17. CA ki kitab me har Salary TDS aata hai, chahe us staff ki salary cash se di gayi ho. Cash se di gayi salary Audit me nahi aati, isliye aisi slips CA Master Book ki "To put right" list me naam ke saath dikhti hain.
-18. Staff ka PAN uske jude hue individual se liya jaata hai; Staff form me PAN ka khaana bhi wahi PAN likhta hai (pocket N1). Staff par "PAN missing" ka laal nishaan nahi lagta (aaj ka niyam).
-19. Site filter lagane par staff ki line apni slip ki main site ke saath dikhti hai. Site-limited user ko sirf apni sites ke staff dikhte hain.
-20. Staff ko "Only Individual TDS" ki payment aaj jaise chalti hai; sirf slip se judi "Payment + Individual TDS" rukti hai, aur sirf tab jab slip par Salary TDS kata ho.
-21. PF aur ESI ka jama, TDS ka section aur rate, 24Q ki file aur Form 16 is plan me nahi.
-22. Bill ke TDS jama ka aaj ka bartaav (cancel nahi, aage ki tareekh) nahi badalta.
+**Pipeline**
+6. Pipeline sirf padhne ke liye. App se koi entry, Pass / Flag, approve ya badlaav nahi.
+7. Har report me wahi filters jo website par hain. Kami "Findings" me likhi jaati hai, chupchaap jodi nahi jaati.
+8. Koi cache nahi; number hamesha taaza. Badi Universal book website ki tarah pehle banti hai, phir chapter-chapter padhi jaati hai.
+9. Lists 50-50, tables 100-100 — website ke aaj ke niyam.
+10. Website par bane saved views app me khulte hain; app se naya view save nahi hota.
+11. PDF aur Excel sirf wahan jahan website par aaj hain; app unhe phone ke share box se bhejta hai.
+12. Poora Report check phase ke ant me chalta hai; raat ka koi naya apne-aap chalne wala kaam nahi banta.
+13. Website par pipeline ke liye koi nayi screen nahi.
+14. Owner ka "Global, Asia" = global lists: supplier, har type ke Individual, item, site aadi ki poori list ka filter me aana.
 
-**Salary Slip PDF**
-23. Do button: "Slip PDF" aur "Slip PDF + payments". Ek PDF me ek slip; poore mahine ki ek saath PDF is plan me nahi.
-24. PDF English me, ek A4 page. Upar company ka logo aur naam (owner ki maang); logo na ho to sirf naam.
-25. PDF me nahi aata: employer ka PF / ESI, sites me kharche ka bantwara, company ke bank ki jaankari, checker ka naam.
-26. "Paid so far" aur "Balance" us pal ke hain jab PDF bani.
-27. PDF kahin save nahi hoti; har baar slip se taaza banti hai.
-28. WhatsApp par seedha bhejna phone ke share box se hota hai. Computer par PDF download hoti hai aur WhatsApp me khud jodni hoti hai. Staff ka number apne-aap nahi chuna jaata.
-29. PDF wahi nikal sakta hai jo aaj salary dekh sakta hai. Jo slip Checking me hai uski PDF banti hai, "Not checked yet" ke saath.
+**Guide**
+15. Guide isi project ke GitHub me `docs/owner-app/` folder me; alag branch nahi. GitHub par "Save to GitHub" se jaata hai.
+16. Guide English labels aur saral Hinglish samjhaav me; koi PIN, code, phone ya asli data nahi.
 
-**Labour Register ke deals**
-30. Ek site + ek contractor ka ek hi deal; usme hisse jodte / band hote rehte hain.
-31. Deal zaroori nahi. Bina deal ke sab aaj jaisa; purani entries nahi badalti.
-32. Ek hissa = ek tareeka. Mila-jula kaam ho to alag hissa.
-33. Deal aur hisse sirf Owner aur Super Admin banate / badalte hain. Koi naya haq nahi.
-34. Fixed rakam aur kist ka hisaab sirf Owner, Super Admin aur unko dikhta hai jo aaj bill bana sakte hain. Munshi ko sirf hisse ka naam aur tareeka dikhta hai.
-35. Kist ka bill wahi bana sakta hai jo aaj Labour Register se bill banata hai; bill Checking me jaata hai.
-36. Kist ka bill register se bana bill hai, isliye "Seedha New Bill band" wala switch use nahi rokta.
-37. Aaj ke bill ke niyam se cancel ya reject hua kist ka bill apni rakam hisse ke "baaki" me lauta deta hai.
-38. Fixed hisse ki entry ₹0 ki hoti hai aur phir bhi Checking me jaati hai. Usme likhe rate sirf tulna ke liye hain.
-39. Fixed rakam ab tak ke bill se kam nahi ho sakti; kist ka jod Fixed rakam se zyada nahi.
-40. Fixed hisse ki tulna (haazri / kaam ke hisaab se) sirf jaankari hai; paise par asar nahi.
-41. Contractor ko bill se pehle diya paisa aaj jaisa Payments se hi jaata hai.
+**App "धर्म"**
+17. Owner ke do jawab mila kar padhe gaye: company code + judna sirf pehli baar; uske baad **har baar** app khulne par Darshan aur 4-digit PIN.
+18. Keypad photo ko 2 second dabaye rakhne se khulta hai; type hota hua kuch nahi dikhta.
+19. 2 minute se zyada peeche rehne par phir Darshan.
+20. 5 galat PIN → 15 minute ki chupchaap rok (har baar dugni); din me 20 galat → phone Unlink.
+21. 20 photos ki list section 9 jaisi; "शिव जी पर शिव" ko शिव–पार्वती maana gaya; list ke baaki naam jode gaye. Photos App Agent banata / lagata hai, ek hi sundar dhang me; owner koi bhi badalwa sakta hai.
+22. App ka icon bhi dharmik (jaise ॐ ya diya); company ka naam ya logo bahar kahin nahi.
+23. Screenshot liya ja sakta hai (owner ko report bhejni ho); "recent apps" me sirf Darshan.
+24. Phone par koi report bacha kar nahi rakhi jaati; bina internet ke sirf Darshan chalta hai.
 
-**Speed (Phase 2 aur 3)**
-42. Checking par ek baar me 50 entries; 500-prati-type seema nahi badalti. Payments / Bills / Challans par 100 rows hi rehti hain.
-43. Home ke royal figures "hamesha taaza": koi cache nahi.
-44. Saare nishane lab ki naap hain (Preview, test company, banawati dheema phone). Asli phone par number alag ho sakte hain.
+**Phone jodna**
+25. Koi naya login system nahi. App usi company ke maujooda users aur unke PIN par chalta hai.
+26. Approve sirf Owner karta hai. Phone number SMS / OTP se nahi jaancha jaata (koi naya kharcha ya nayi seva nahi).
+27. Link code 8-digit, 10 minute, ek baar. Ek approve = ek phone. Ek company me 5 phone tak.
+28. Partner ke phone par wahi reports jo us approve kiye user ko website par dikhti hain.
+29. Lock lagne par jude phone jude rehte hain; Unlink alag cheez hai.
+
+**Emergency Lock**
+30. Lock aur Open sirf website ke sign-in parde se (kisi bhi phone ke browser me chalta hai). App ke Darshan parde se nahi.
+31. Lock code 6-digit, Open code 10-digit; company code aur phone optional; isliye dono code poore platform me alag.
+32. Safed sab ke liye: owner, partner, staff, Super Admin, CA link. App me safed ki jagah sirf Darshan.
+33. Khuli screen agle click ya 1 minute me safed (har minute ek bahut halka check).
+34. Lock me mail / summary / alert band; raat ka backup chalta rehta hai; kuch delete nahi.
+35. Kholne ka app ke andar koi doosra raasta nahi (owner ne kaha: bhoolne ki chinta nahi).
+36. Code Settings se set hote hain, secret key se nahi; kabhi chat me nahi; kabhi wapas dikhaye nahi jaate. Dono saath me set hote hain; badalne ke liye PIN aur purana Open code.
+37. Asli code owner khud Live par dalta hai, asli company banne ke baad. Tab tak suvidha band; test sirf test company me.
+38. Lock / Open kab hua (tareekh, samay) sirf Owner ko "Security" me dikhta hai; Record history ya Checking me nahi.
 
 **Sab par**
-45. Kaam Preview me, jaanch test company me. Live par owner ke deploy karne par. Live par sign-in karke kuch nahi jaancha gaya.
-
-## Status (2026-11-29 late night)
-- Phase 1, Phase 2 (A1-A3) and Phase 3 (B1-B5, C1-C5) done in Preview; C3 and C5 deliberately left unchanged, B3 not needed. Detail and numbers: memory/POCKET_PROGRESS.md. Live: owner deploys.
+39. Kaam Preview me, jaanch test company me. Live par owner ke deploy karne par; Live par sign-in karke kuch nahi jaancha jaata.
+40. Pichhle plan ki bachi list (BG / FD minimum %, bill TDS cancel, Deep API Audit aadi) is plan me nahi.
+41. "Ek sawaal, ek baar" ka matlab: poore kaam me zyada se zyada ek baar sawaal, jisme kai sawaal ho sakte hain; koshish yahi ki woh bhi na bheja jaaye.
+42. Jo pocket chhodi jaati hai, us par tiki pockets bhi chhodi jaati hain aur list me likhi jaati hain; baaki kaam chalta rehta hai.
+43. Bina ruke banne ke baad bhi sab kuch sirf Preview me rehta hai. Live par tabhi jab owner aakhri report dekh kar deploy kare; Emergency Lock tab tak band rehta hai jab tak owner khud dono code na daale.

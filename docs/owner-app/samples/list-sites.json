@@ -1,0 +1,31 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "list": "sites",
+ "name": "Sites",
+ "items": [
+  {
+   "id": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+   "name": "Full175 Office",
+   "inactive": false,
+   "office": false
+  },
+  {
+   "id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+   "name": "Full175 Site B",
+   "inactive": false,
+   "office": false
+  },
+  {
+   "id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+   "name": "OFFICE",
+   "inactive": false,
+   "office": true
+  },
+  "... 1 more"
+ ],
+ "total": 4,
+ "next": null,
+ "limit": 50,
+ "search": ""
+}

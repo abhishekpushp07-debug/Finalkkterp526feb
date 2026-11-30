@@ -1,0 +1,440 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "1.0.0",
+ "report": {
+  "id": "current-status",
+  "name": "Current Status",
+  "group": "current-status",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "sites",
+    "label": "Site Filter",
+    "value": [],
+    "text": "All Sites"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-11-30",
+   "text": "01 Apr 2026 to 30 Nov 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company",
+  "Site",
+  "Tab (entries)",
+  "... 1 more"
+ ],
+ "key": "current-status",
+ "title": "Current Status",
+ "tagline": "2026-04-01 → 2026-11-30",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Recognised Income",
+     "value": 1150.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Total Expense",
+     "value": 168218.83,
+     "kind": "money2",
+     "tone": "rose",
+     "sub": "Bills + supplier advance + payments + other + transfer kharcha",
+     "was": null
+    },
+    {
+     "label": "Current Status",
+     "value": -167068.83,
+     "kind": "money2",
+     "tone": "navy",
+     "sub": "Recognised income + transfer income − expense",
+     "was": null
+    },
+    "... 1 more"
+   ]
+  },
+  {
+   "type": "heading",
+   "text": "Grand Total · 4 sites"
+  },
+  {
+   "type": "headline",
+   "label": "Net Status",
+   "value": -167068.83,
+   "kind": "money2",
+   "sub": "",
+   "was": null
+  },
+  "... 8 more"
+ ],
+ "entities": [
+  {
+   "key": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+   "title": "Full175 Office",
+   "subtitle": "Site 1 of 4",
+   "tag": "",
+   "blocks": [
+    {
+     "type": "headline",
+     "label": "Status",
+     "value": -145350.0,
+     "kind": "money2",
+     "sub": "",
+     "was": null
+    },
+    {
+     "type": "tiles",
+     "title": "Current Status · earned-source cost",
+     "items": [
+      {
+       "label": "Salary earned",
+       "value": 0,
+       "kind": "money2",
+       "tone": "navy",
+       "sub": "",
+       "was": null
+      },
+      {
+       "label": "Salary paid",
+       "value": 0,
+       "kind": "money2",
+       "tone": "teal",
+       "sub": "",
+       "was": null
+      },
+      {
+       "label": "Salary basis difference",
+       "value": 0,
+       "kind": "money2",
+       "tone": "blue",
+       "sub": "",
+       "was": null
+      },
+      "... 1 more"
+     ]
+    },
+    {
+     "type": "tiles",
+     "title": "",
+     "items": [
+      {
+       "label": "Bill Value",
+       "value": 150000.0,
+       "kind": "money2",
+       "tone": "navy",
+       "sub": "",
+       "was": null,
+       "key": "total_bill_value",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "bill_value",
+         "site": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Bill Value"
+       }
+      },
+      {
+       "label": "Advance to Supplier",
+       "value": 0,
+       "kind": "money2",
+       "tone": "teal",
+       "sub": "",
+       "was": null,
+       "key": "advance_to_supplier",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "advance_to_supplier",
+         "site": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Advance to Supplier"
+       }
+      },
+      {
+       "label": "Non-supplier payments",
+       "value": 0.0,
+       "kind": "money2",
+       "tone": "blue",
+       "sub": "",
+       "was": null,
+       "key": "non_supplier_cost",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "non_supplier_cost",
+         "site": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Non-supplier payments"
+       }
+      },
+      "... 12 more"
+     ]
+    },
+    "... 1 more"
+   ]
+  },
+  {
+   "key": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+   "title": "Full175 Site B",
+   "subtitle": "Site 2 of 4",
+   "tag": "",
+   "blocks": [
+    {
+     "type": "headline",
+     "label": "Status",
+     "value": -5830.09,
+     "kind": "money2",
+     "sub": "",
+     "was": null
+    },
+    {
+     "type": "tiles",
+     "title": "Current Status · earned-source cost",
+     "items": [
+      {
+       "label": "Salary earned",
+       "value": 1030.09,
+       "kind": "money2",
+       "tone": "navy",
+       "sub": "",
+       "was": null
+      },
+      {
+       "label": "Salary paid",
+       "value": 582.04,
+       "kind": "money2",
+       "tone": "teal",
+       "sub": "",
+       "was": null
+      },
+      {
+       "label": "Salary basis difference",
+       "value": 448.05,
+       "kind": "money2",
+       "tone": "blue",
+       "sub": "",
+       "was": null
+      },
+      "... 1 more"
+     ]
+    },
+    {
+     "type": "tiles",
+     "title": "",
+     "items": [
+      {
+       "label": "Bill Value",
+       "value": 0.0,
+       "kind": "money2",
+       "tone": "navy",
+       "sub": "",
+       "was": null,
+       "key": "total_bill_value",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "bill_value",
+         "site": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Bill Value"
+       }
+      },
+      {
+       "label": "Advance to Supplier",
+       "value": 0,
+       "kind": "money2",
+       "tone": "teal",
+       "sub": "",
+       "was": null,
+       "key": "advance_to_supplier",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "advance_to_supplier",
+         "site": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Advance to Supplier"
+       }
+      },
+      {
+       "label": "Non-supplier payments",
+       "value": 0.0,
+       "kind": "money2",
+       "tone": "blue",
+       "sub": "",
+       "was": null,
+       "key": "non_supplier_cost",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "non_supplier_cost",
+         "site": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Non-supplier payments"
+       }
+      },
+      "... 12 more"
+     ]
+    },
+    "... 1 more"
+   ]
+  },
+  {
+   "key": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+   "title": "OFFICE",
+   "subtitle": "Site 3 of 4",
+   "tag": "Office",
+   "blocks": [
+    {
+     "type": "headline",
+     "label": "Status",
+     "value": -15308.64,
+     "kind": "money2",
+     "sub": "",
+     "was": null
+    },
+    {
+     "type": "tiles",
+     "title": "Current Status · earned-source cost",
+     "items": [
+      {
+       "label": "Salary earned",
+       "value": 0,
+       "kind": "money2",
+       "tone": "navy",
+       "sub": "",
+       "was": null
+      },
+      {
+       "label": "Salary paid",
+       "value": 0,
+       "kind": "money2",
+       "tone": "teal",
+       "sub": "",
+       "was": null
+      },
+      {
+       "label": "Salary basis difference",
+       "value": 0,
+       "kind": "money2",
+       "tone": "blue",
+       "sub": "",
+       "was": null
+      },
+      "... 1 more"
+     ]
+    },
+    {
+     "type": "tiles",
+     "title": "",
+     "items": [
+      {
+       "label": "Bill Value",
+       "value": 0.0,
+       "kind": "money2",
+       "tone": "navy",
+       "sub": "",
+       "was": null,
+       "key": "total_bill_value",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "bill_value",
+         "site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Bill Value"
+       }
+      },
+      {
+       "label": "Advance to Supplier",
+       "value": 0,
+       "kind": "money2",
+       "tone": "teal",
+       "sub": "",
+       "was": null,
+       "key": "advance_to_supplier",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "advance_to_supplier",
+         "site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Advance to Supplier"
+       }
+      },
+      {
+       "label": "Non-supplier payments",
+       "value": 0.0,
+       "kind": "money2",
+       "tone": "blue",
+       "sub": "",
+       "was": null,
+       "key": "non_supplier_cost",
+       "role": null,
+       "lock": false,
+       "open": {
+        "report": "current-status.entries",
+        "params": {
+         "field": "non_supplier_cost",
+         "site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+         "date_from": "2026-04-01",
+         "date_to": "2026-11-30"
+        },
+        "title": "Non-supplier payments"
+       }
+      },
+      "... 12 more"
+     ]
+    }
+   ]
+  },
+  "... 1 more"
+ ],
+ "entity_label": "Site"
+}
