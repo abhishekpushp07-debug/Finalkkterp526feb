@@ -10,7 +10,8 @@ export const apiWords = (error, fallback) => {
   return fallback;
 };
 
-export const when = value => (value ? new Date(value).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+// Indian time on every screen, wherever the browser is.
+export const when = value => (value ? new Date(value).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : '—');
 
 // The 8-digit Link code: shown once, works once, for 10 minutes.
 export const LinkCodeCard = ({ code, until, onClose }) => {
@@ -58,10 +59,13 @@ export const PhoneRow = ({ phone, busy, onUnlink }) => {
 };
 
 // A code box: digits only, never shown, and never offered to the browser's password keeper.
+// A browser that cannot hide plain text this way gets a password box instead, so the digits are hidden everywhere.
+const HIDES_TEXT = typeof CSS !== 'undefined' && Boolean(CSS.supports?.('-webkit-text-security', 'disc'));
 export const CodeBox = ({ label, value, onChange, size, testId }) => (
   <label className="block">
     <span className="mb-1 block text-xs font-bold text-slate-700">{label}</span>
-    <input value={value} onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, size))} inputMode="numeric" autoComplete="off" spellCheck={false}
+    <input value={value} onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, size))} inputMode="numeric" spellCheck={false}
+      type={HIDES_TEXT ? 'text' : 'password'} autoComplete={HIDES_TEXT ? 'off' : 'new-password'}
       data-testid={testId} placeholder={`${size} digits`} style={{ WebkitTextSecurity: 'disc' }}
       className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 font-mono text-lg tracking-[0.3em] text-slate-900 outline-none transition-colors placeholder:font-sans placeholder:text-sm placeholder:tracking-normal focus:border-teal-600" />
     <span className="mt-1 block text-[11px] text-slate-400" data-testid={`${testId}-count`}>{value.length} of {size}</span>

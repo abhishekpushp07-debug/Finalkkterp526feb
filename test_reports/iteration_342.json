@@ -1,0 +1,39 @@
+{
+ "summary": "Main-agent self-test after iteration_341 (the testing agent did not run the browser lock flows). Phase 3 of the owner app plan, preview test company WA2606 only. All flows below passed in a real browser (Playwright, 1920x800 and 390x800).",
+ "browser_flows_passed": [
+  "Android app page: empty state 0 of 5; choose person -> Approve -> Link code shown as 'dddd dddd' with 10:00 countdown; row 'Waiting for code'; code used by POST /phone/link (200, device_key 43 chars) and /phone/open (200, expires_in 28800, person WK Checker owner=false); Done hides the card and the code is nowhere on the page; row 'Linked' with 'Last opened'; Unlink (confirm dialog) -> list empty; old phone token 401, PIN 403 'Unlinked'.",
+  "Security page: digits only, cut at 6 / 10, masked (type=text + -webkit-text-security disc; browsers without it get a password box); mismatch -> 'The two Lock codes do not match. Enter them again.'; wrong Open code in use -> 'The Open code in use is wrong' and PIN boxes cleared; same test codes saved again -> form cleared, toast, 'Codes changed' on top of the history; codes not present in page HTML; times shown in IST.",
+  "White screen on next click: owner on /dashboard, company locked from another client -> one sidebar click -> data-testid blank-screen, no words, no sidebar, token removed; reload while locked shows the sign-in screen; Open code -> {pin_step: again}.",
+  "White screen without touching: untouched /settings/security turned blank 57 s after the lock (60 s alive check).",
+  "Sign-in screen: 4-digit PIN with empty company code -> old message 'Please enter company code and phone number'; 6-digit Lock code typed in the PIN boxes with company code and phone empty -> blank screen; after reload the 10-digit Open code -> no error, PIN cleared, form stays; normal sign-in then reaches /dashboard. Scripted keyboard typing into the PIN boxes worked.",
+  "CA link: CA book opened with its code at /ca/{token}; company locked; reload -> blank screen, no words; link switched off afterwards.",
+  "Phone width 390 px: both new pages, no sideways overflow."
+ ],
+ "backend_suites_green_today": {
+  "test_owner_app_p1": "25/25",
+  "test_owner_app_p1_agent": "27/27",
+  "test_owner_app_p2": "16/16",
+  "test_owner_app_p3": "11/11",
+  "test_owner_app_p3_agent": "12/12",
+  "iter325..iter333 (one by one)": "54/54 (iter331 needed its stale expectation of the 2026-11-30 Total Party Dues shape updated)",
+  "test_sign_in_pin_iter257": "7/7",
+  "test_wallet_access_iter257": "9/9",
+  "test_login_bcrypt_iter276": "19/19",
+  "every role of every preview test company signs in (/root/p3_roles.py)": "20 actors OK (CA-only user: sign-in OK, pipeline 403 as designed)",
+  "Report check + link walk (/root/oa_cert.py)": "4 owners: 124 reports, 744 check lines, 0 not OK, 841 links opened, 0 failed; 7 other roles: 494 lines, 0 not OK, 403 links, 0 failed; only note = the known 'Older loan without dated interest history' warning"
+ },
+ "fixed_in_this_round": [
+  "Pipeline Global history crashed (500) when the website had already hidden a field as one word (CA link token_hash): owner_app/r_history.py now writes [hidden] for it; test added.",
+  "Security code boxes: password-box fallback for browsers without -webkit-text-security.",
+  "Android app / Security times forced to IST; Unlink / Unlink all ask for confirmation.",
+  "test_owner_app_p3.py: numbers compared for a fixed past day (midnight interest), cleanup in finally, lock count of WA2606 put back at the end.",
+  "phone.session_ok: a person stopped on the website closes the app at once (401) instead of 403."
+ ],
+ "state_left_in_preview": "WA2606: not locked, lock count 0, no linked phones, test CA links switched off, test codes unchanged. No other company has codes.",
+ "not_verified": [
+  "Live (owner deploys)",
+  "the Android app itself (built by the App Agent)",
+  "real mail suppression at the provider (verified at owner_mail.deliver: returns None, no log row)",
+  "Firefox / Safari by hand"
+ ]
+}

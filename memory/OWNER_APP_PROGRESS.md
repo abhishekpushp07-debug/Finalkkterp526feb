@@ -65,3 +65,11 @@ Owner rules: small perfect pockets; no "Go" between phases; ONE Hinglish report 
 - Guide v3: 05-APP-RULES (sections 3, 4, 5, 7 final), 01-PIPELINE (phone addresses, 401 / 403 Unlinked / 429 / 451), README (Phase 3 golden rules + hand-over checklist), 06-FINDINGS (F13-F15, N4-N9, D10-D22), CHANGELOG 3.0.0.
 - Decisions: CEO panel NOT blanked by a lock (F13, owner decides). Hash key derived from JWT_SECRET_KEY (F15: never rotate it while a company is locked).
 
+### Final verification (2026-12-01 early morning IST) — ALL THREE PHASES DONE IN PREVIEW
+- Suites (each alone): P1 25, P1-agent 27, P2 16, P3 11, P3-agent 12 (testing agent, iteration_341), iter325..333 54, sign-in iter257 7, wallet access iter257 9, bcrypt iter276 19. Roles sweep 20 actors. Cert: owners 744 check lines 0 bad, 841 links 0 failed; 7 other roles 494 lines 0 bad, 403 links 0 failed.
+- Browser flows self-tested (test_reports/iteration_342.json): Android app approve / link / unlink, Security form, white screen on next click and after 57 s untouched, codes typed on the sign-in screen, CA link blank, 390 px.
+- Found + fixed in the final check: pipeline Global history 500 on a field the website already hid (r_history.sides); stale iter331 expectation (Total Party Dues `grand_total.status` gone since 2026-11-30 morning: now advance - dues).
+- Learnt: a lock across midnight IST changes as-of-today interest figures (compare a fixed past day); 10 sign-in calls a minute per machine then 5 min lockout (browser tests must count them); WA2606 lock count must end at 0 for in-process token suites.
+- State left: WA2606 open, lock count 0, no phones, test CA links off, test codes unchanged (test_credentials.md). No other company has codes.
+- NOT done / owner: Live deploy, Save to GitHub, real codes on Live, CEO panel blank (F13) if wanted, Android app (App Agent).
+

@@ -9,6 +9,8 @@
 - Website: Settings → "Android app" (Approve, Link code, Linked phones, Unlink, Unlink all) aur Settings → "Security" (Lock code, Open code). Sirf Owner.
 - `05-APP-RULES.md` ka section 3, 4, 5 poora; naye section 7 (phone par kya rehta hai) aur photos ke niyam. `README.md`: Phase 3 ke Golden rules aur App Agent ko dene ki checklist.
 - Reports, filters, levels, global lists: **koi badlaav nahi** (2.0.0 jaise).
+- Theek hua (aakhri jaanch me mila): Global history us panne par nahi khulti thi jis par website ne koi field pehle hi chhupa rakha ho (jaise CA link ka `token_hash`). Ab khulti hai; aisa field `[hidden]` dikhta hai.
+- `GET /lists/{key}`: `limit` zyada se zyada 200 (`users` me 100) — ab guide me likha hai.
 
 ## 2.0.0 — Phase 2
 

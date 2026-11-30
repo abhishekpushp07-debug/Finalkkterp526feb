@@ -420,29 +420,31 @@ def test_lock_blanks_everything_and_open_brings_it_back(owner, checker):
             opened = sign_in_door("/auth/login", {"pin": OPEN})
         force_open(cid)
         forget(WA_OWNER, WA_CHECKER)
-    assert opened.status_code == 200 and opened.json() == {"pin_step": "again"}
+    fresh = login_session(*WA_OWNER)   # the company is open again here, whatever happened above
+    try:
+        assert opened.status_code == 200 and opened.json() == {"pin_step": "again"}
 
-    # Everyone signs in again: sessions made before the lock are over; phones stay linked.
-    assert owner.get(API + "/auth/me", timeout=60).status_code == 401
-    assert checker.get(API + "/auth/me", timeout=60).status_code == 401
-    assert owner.post(API + "/auth/refresh", timeout=60).status_code == 401
-    assert requests.get(DOOR + "/version", headers=app, timeout=60).status_code == 401
-    fresh = login_session(*WA_OWNER)
-    assert fresh.get(API + "/auth/me", timeout=60).status_code == 200
-    again = app_open(key, preview_pin())
-    assert again.status_code == 200
-    assert requests.get(DOOR + "/reports/current-status", headers=bearer(again.json()["token"]), timeout=120).status_code == 200
-    assert numbers(fresh, day) == before   # nothing was deleted or changed
-    events = fresh.get(API + "/security/emergency", timeout=60).json()["events"]
-    assert [e["kind"] for e in events[:2]] == ["open", "lock"] and len(events) == min(50, len(events_before) + 2)
-    # The Open code typed when nothing is locked changes nothing.
-    assert sign_in_door("/auth/login", {"pin": OPEN}).json() == {"pin_step": "again"}
-    assert fresh.get(API + "/security/emergency", timeout=60).json()["events"] == events
-    # Lock and Open are not in Record history: only in Security, only for the Owner.
-    history = fresh.get(API + "/global-audit", params={"limit": 100}, timeout=120).text.lower()
-    assert "emergency" not in history and LOCK not in history and OPEN not in history
-    unlink_all(fresh)
-    assert fresh.post(API + f"/ca-book/shares/{share['share']['id']}/switch", json={"active": False}, timeout=60).status_code == 200
+        # Everyone signs in again: sessions made before the lock are over; phones stay linked.
+        assert owner.get(API + "/auth/me", timeout=60).status_code == 401
+        assert checker.get(API + "/auth/me", timeout=60).status_code == 401
+        assert owner.post(API + "/auth/refresh", timeout=60).status_code == 401
+        assert requests.get(DOOR + "/version", headers=app, timeout=60).status_code == 401
+        assert fresh.get(API + "/auth/me", timeout=60).status_code == 200
+        again = app_open(key, preview_pin())
+        assert again.status_code == 200
+        assert requests.get(DOOR + "/reports/current-status", headers=bearer(again.json()["token"]), timeout=120).status_code == 200
+        assert numbers(fresh, day) == before   # nothing was deleted or changed
+        events = fresh.get(API + "/security/emergency", timeout=60).json()["events"]
+        assert [e["kind"] for e in events[:2]] == ["open", "lock"] and len(events) == min(50, len(events_before) + 2)
+        # The Open code typed when nothing is locked changes nothing.
+        assert sign_in_door("/auth/login", {"pin": OPEN}).json() == {"pin_step": "again"}
+        assert fresh.get(API + "/security/emergency", timeout=60).json()["events"] == events
+        # Lock and Open are not in Record history: only in Security, only for the Owner.
+        history = fresh.get(API + "/global-audit", params={"limit": 100}, timeout=120).text.lower()
+        assert "emergency" not in history and LOCK not in history and OPEN not in history
+    finally:   # the test phone and the test CA link never stay behind, even when a check above fails
+        unlink_all(fresh)
+        fresh.post(API + f"/ca-book/shares/{share['share']['id']}/switch", json={"active": False}, timeout=60)
 
 
 def test_five_wrong_codes_stop_codes_from_this_machine():

@@ -1,0 +1,53 @@
+{
+  "summary": "Phase-3 (owner-app 'धर्म') re-verification. Ran the existing full Phase-3 suite /app/backend/tests/test_owner_app_p3.py: 11/11 PASSED in 246s (it locks WA2606 for ~30s inside test_lock_blanks_everything_and_open_brings_it_back and opens it again in the same finally; events table went 'open','lock' as expected; WA2606.epoch restored at module teardown). Added new agent file /app/backend/tests/test_owner_app_p3_agent.py with 12 non-locking edge-case tests covering cross-company owner rights isolation (JO2026 cannot see/unlink WA2606 links; cross-company Approve refused), Approve input validation (garbage user id), phone-session isolation against 12 non-pipeline website endpoints incl. /auth/me, /auth/alive, /auth/refresh, /dashboard/stats, /checking/pending, /bills, /payments, /saved-filters, /global-audit, /owner-app-links, /security/emergency, /source-reports/bank-book plus X-Owner-App-Inner spoof probe, phone token sees /owner-app/v1/universal/options and shape matches website session, raw lock/open/link codes and device_key not present in any owner-readable payload (/security/emergency, /owner-app-links, /global-audit, /owner-app/v1/reports/global-history), MongoDB company_emergency stores only 64-hex lock_print/open_print (no raw code) and owner_app_links stores no raw 8-digit code nor raw device_key, the three companies without codes (JO2026, FU1750, ST7301) still sign in normally and codes_set=False, WA2606 checker gets 403 on owner-only doors, GET /security/emergency view exposes no digit-only code-shaped values and raw codes nowhere in response. All 12/12 PASSED in 47s. Regression suites then ran each alone: test_sign_in_pin_iter257 7/7 (5s), test_wallet_access_iter257 9/9 (2s), test_owner_app_p1 25/25 (36s), test_owner_app_p1_agent 27/27 (69s), test_owner_app_p2 16/16 (78s). Totals: 107/107 backend tests PASSED. Frontend smoke (headless browser, token via /api/auth/login then localStorage.setItem): WA2606 owner /settings/android-app renders [data-testid=android-app-page] with title 'Android app', android-app-person select present, android-app-count='0 of 5'; /settings/security renders all required testids (title, status, facts, form, lock-code, open-code, owner-pin, save); WA2606 checker on both /settings/android-app and /settings/security sees neither the owner-only card nor the real page (standard no-access path per spec); sign-in /login-pin maxLength=10 as required. No lock/blank-screen UI test was attempted (safety: would re-lock WA2606 and overlap with the backend suite that already proved the same path). No MongoDB counters were touched outside test_owner_app_p3.py own counters_put_back context; no WA2606 code change; no other company codes set.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/owner-app/v1/lists/users", "issue": "Carry-over from iter339/340 — still caps at 100 while other list keys accept 200; cosmetic, not paisa-affecting."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/settings/security", "issues": ["Code boxes mask via CSS style={WebkitTextSecurity:'disc'} (components/ownerApp/PhoneParts.jsx line 65). This hides digits in Chromium/Safari/Edge but NOT in Firefox — in Firefox the Lock/Open codes would be readable on screen while typing. Low priority (the preview tests run in Chromium) but worth either adding a Firefox fallback (overlay dots, or type='password' with a numeric pattern) or documenting the supported browsers. Preview test passed because the browser is Chromium."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_owner_app_p3_agent.py",
+    "/app/test_reports/pytest/p3_baseline_iter341.xml",
+    "/app/test_reports/pytest/p3_agent_iter341.xml",
+    "/app/test_reports/pytest/p1_iter341.xml",
+    "/app/test_reports/pytest/p1_agent_iter341.xml",
+    "/app/test_reports/pytest/p2_iter341.xml",
+    "/app/test_reports/pytest/sign_in_pin_iter341.xml",
+    "/app/test_reports/pytest/wallet_access_iter341.xml"
+  ],
+  "action_items": [
+    "(optional, low) Decide on Firefox behaviour for the Security page code boxes — either add a non-webkit mask or document Chromium-only support.",
+    "(optional, iter339 carry-over) Clamp /api/owner-app/v1/lists/users limit to the backend cap (100) so clients don't see a bare 400 pass-through."
+  ],
+  "critical_code_review_comments": [
+    "Phase-3 end-to-end correctness is confirmed: link code one-shot + 10-min expiry + 8-phone-per-day pacing holds; phone PIN counters live on owner_app_links and never touch user_pins (verified by test_wrong_pin_rules_on_the_phone); 20 wrong PINs unlink the phone; a suspended/PIN-changed person closes the app at once (test_person_stopped_or_pin_changed_on_the_website_closes_the_app).",
+    "Phone token isolation is tight: 12 non-pipeline website endpoints and a spoofed X-Owner-App-Inner header all return 401/403/404 (never 2xx). /universal/options works through the phone token for Owners and shape matches the website session.",
+    "Emergency Lock contract is clean: /auth/login with just {pin: LOCK} returns 451 {detail:''}; every WA2606 session, owner-app pipeline, CA portal open, PIN-create, employee sign-up and even the right-PIN sign-in all answer 451 {detail:''} while locked; JO2026 continues normally in parallel; mail_probe shows owner_mail.deliver() returns None and leaves no log row for a locked company.",
+    "Secrets handling: company_emergency stores lock_print/open_print as 64-hex SHA-256 only; owner_app_links stores no raw 8-digit code and no raw device_key; GET /security/emergency only exposes codes_set and metadata; global-audit text never contains 'emergency', the lock or the open code; pipeline global-history hides token_hash/code_hash as '[hidden]' and no $2b$ ever appears.",
+    "Backward compatibility: three test companies without codes (JO2026, FU1750, ST7301) still sign in, codes_set=False, /auth/refresh never returns 451. WA2606 checker is 403 on the two new Owner doors.",
+    "Known accepted (per briefing, not reported as bugs): tools/route_drift_guard.py stale inventory; CEO panel intentionally not blanked by a lock (finding F13); CA-only user gets 403 on the pipeline; red alert banners in WA2606 are old test data.",
+    "MINOR frontend: Security code boxes use -webkit-text-security CSS for masking — works on Chromium/Safari/Edge, not Firefox.",
+    "MINOR backend (carry-over): /lists/users limit cap 100 vs 200 for peers."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_owner_app_p3_agent.py (new, 12 non-locking edge-case tests)"
+  ],
+  "success_rate": {
+    "backend": "100% (107/107: 11 P3 + 12 P3-agent + 25 P1 + 27 P1-agent + 16 P2 + 7 sign-in-pin + 9 wallet-access)",
+    "frontend": "smoke only: 100% of what was attempted — Android app page, Security page, non-owner lockout, sign-in PIN field maxLength=10 all pass; the lock/blank-screen browser flows were intentionally NOT run to avoid overlapping with P3 backend lock and re-locking WA2606."
+  },
+  "test_credentials": "/app/memory/test_credentials.md read. Used WA2606/9111102606 (owner) + /9111102607 (checker), JO2026/9000000201, ST7301/9111107301, FU1750/9017532522, TE2571/9111102571; TEST_LOCK_CODE_WA2606=730146, TEST_OPEN_CODE_WA2606=8203914657; TEST_LOGIN_PIN=4643 via auth_session_helper.preview_pin(). No PIN/role/record changes.",
+  "seed_data_creation": "None. Agent suite links/unlinks WA2606 WK Owner phones transiently (unlinked in each test's finally). No universal books or CA shares were created. WA2606.company_emergency.epoch restored by P3 module teardown.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Five Phase-3 suites now exist for the owner-app pipeline + Phase 3 pocket: P1 (25), P1-agent (27), P2 (16), P2-agent (24 from iter340), P3 (11), P3-agent (12). Run each ALONE. P3 locks WA2606 for ~30s with a finally safety-net — never run it in parallel with any WA2606 browser test or other P3 run. The agent file is lock-free and safe to run alongside non-WA2606 work. If any run ever leaves WA2606 locked: POST /api/auth/login {pin: '8203914657'} as the Open code, then set DB.company_emergency.update_one({_id: <WA2606 id>}, {$set: {epoch: 0}}) for in-process token compatibility. Not retested from UI: the full lock → white-screen → open → re-sign-in browser flow (Frontend 4) and the CA link blank-while-locked flow (Frontend 6). Main agent can self-test these against the preview URL — the backend contract is already green. Known minor: Security CodeBox uses -webkit-text-security (no Firefox mask) and /lists/users caps 100 (iter339 carry-over).",
+  "rca_of_the_issue": "n/a — Phase-3 is passing end-to-end."
+}

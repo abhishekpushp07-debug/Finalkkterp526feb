@@ -139,6 +139,7 @@ Kuch reports me tiles hi tab hain (TDS Register ke "Tabs", Checking ke "All Pend
 
 `GET /lists/{key}?search=&limit=50&after=` → `{ "list", "name", "items": [ { "id", "name", ... } ], "total", "next", "limit", "search" }`.
 `next` `null` nahi hai to "Show more" par `after=<next>` bhejo. Suchi aur har report ka milaan: `03-GLOBAL-LISTS.md`.
+`limit` zyada se zyada 200 (list `users` me 100); us se bada maangne par utna hi milta hai, aur jawab ka `limit` batata hai ki kitna laga.
 
 ## 6. Report check
 
