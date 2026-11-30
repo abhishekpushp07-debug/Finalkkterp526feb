@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "company-insights",
   "name": "Company Insights",
@@ -12,8 +12,8 @@
   "period": {
    "kind": "range",
    "from": "2026-04-01",
-   "to": "2026-11-30",
-   "text": "01 Apr 2026 to 30 Nov 2026"
+   "to": "2026-12-01",
+   "text": "01 Apr 2026 to 01 Dec 2026"
   },
   "choices": {}
  },
@@ -25,7 +25,7 @@
  ],
  "key": "company-insights",
  "title": "Company Insights",
- "tagline": "46 KPIs · 3 Tabs · Live Data · 2026-04-01 to 2026-11-30",
+ "tagline": "46 KPIs · 3 Tabs · Live Data · 2026-04-01 to 2026-12-01",
  "used": "",
  "blocks": [
   {
@@ -49,7 +49,7 @@
       "params": {
        "type": "revenue_gross",
        "date_from": "2026-04-01",
-       "date_to": "2026-11-30"
+       "date_to": "2026-12-01"
       },
       "title": "Gross Govt Receipt"
      }
@@ -67,7 +67,7 @@
       "params": {
        "type": "revenue_retention",
        "date_from": "2026-04-01",
-       "date_to": "2026-11-30"
+       "date_to": "2026-12-01"
       },
       "title": "Retention Held (not income yet)"
      }
@@ -85,7 +85,7 @@
       "params": {
        "type": "revenue_net",
        "date_from": "2026-04-01",
-       "date_to": "2026-11-30"
+       "date_to": "2026-12-01"
       },
       "title": "Net Govt Receipt"
      }
@@ -109,7 +109,7 @@
       "report": "company-insights.suppliers",
       "params": {
        "date_from": "2026-04-01",
-       "date_to": "2026-11-30"
+       "date_to": "2026-12-01"
       },
       "title": "Concurrent Supplier Report (6 suppliers)"
      }
@@ -126,7 +126,7 @@
       "report": "company-insights.site-suppliers",
       "params": {
        "date_from": "2026-04-01",
-       "date_to": "2026-11-30"
+       "date_to": "2026-12-01"
       },
       "title": "Concurrent Site Report (Site-wise)"
      }
@@ -143,7 +143,7 @@
       "report": "company-insights.parties",
       "params": {
        "date_from": "2026-04-01",
-       "date_to": "2026-11-30"
+       "date_to": "2026-12-01"
       },
       "title": "Concurrent Party (Except Suppliers) (5 parties)"
      }

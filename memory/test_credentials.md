@@ -143,3 +143,13 @@ TEST_LOGIN_PIN: `4643`
 - Salary TDS screen fixture: staff "TEST Screen TDS sc74565", checked Oct 2026 slip 65186dee-85bc-486c-8111-ec06eeddf79a with Salary TDS ₹250 still "To deposit"; STD00071 (cancelled) + STD00072 (cancel entry) wait in Checking; bank "S4T19358 Bank" (id 655a7ef4-1c96-4f8e-9ea6-37d462d5d757). Ids in /root/screen_prep.json.
 - Run the Phase-1 suites (iter325-iter333) one at a time, never together (423 = another save of the same company is running, by design).
 
+## Emergency Lock test codes (owner app Phase 3, 2026-11-30) — preview test company WA2606 ONLY
+
+TEST_LOCK_CODE_WA2606: `730146`
+TEST_OPEN_CODE_WA2606: `8203914657`
+
+- Fictional codes of the preview test company WA2606 "Wallet Kharch Test Co" only (set through Settings -> Security). The real owner's codes are never written anywhere.
+- `backend/tests/test_owner_app_p3.py` reads these two lines. It locks WA2606 for about 2-3 minutes and always opens it again. Run it alone.
+- If WA2606 is ever left locked in preview: type the Open code in the PIN box of the sign-in screen (company code and phone may stay empty).
+- Android app links of WA2606 are unlinked at the end of every run (Settings -> Android app shows none).
+- A sign-in now also carries the company's lock count (token claim `ce`; it goes up at every Lock, so sign-ins made before a lock stop). `test_owner_app_p3.py` puts WA2606's count back to its starting value (0) when it ends, so in-process tests that mint a token for WA2606 keep working. If a test ever leaves it above 0, such tests answer 401 "Please sign in again.": add `"ce": <company_emergency.epoch>` to the minted token (as with `pv`).

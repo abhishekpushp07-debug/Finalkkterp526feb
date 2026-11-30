@@ -2,7 +2,7 @@
 
 Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) entry ki jagah hai; app sirf **padhne** ke liye hai: wahi reports, wahi filters, wahi number.
 
-- Pipeline: `owner-app/v1` · Guide version: **2.0.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
+- Pipeline: `owner-app/v1` · Guide version: **3.0.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
 - Is guide me koi PIN, code, phone number ya asli company ka data nahi hai. Namoone sirf test company ke hain.
 
 ## Kaise kaam hoga
@@ -11,7 +11,7 @@ Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्�
 |---|---|
 | Report pipeline, global lists, number ka milaan, error check | Website wala project (yeh repo) — App Agent se pehle |
 | Yeh guide | Website wala project |
-| Website me "Android app" aur "Security" settings; Lock / Open | Website wala project (Phase 3) |
+| Website me "Android app" aur "Security" settings; Lock / Open | Website wala project (Phase 3) — ban chuka |
 | Android app "धर्म": Darshan parda, PIN, Home, report screens, filters | **App Agent**, isi guide ke hisaab se |
 
 App Agent ke liye teen baatein sabse pehle:
@@ -29,7 +29,7 @@ App Agent ke liye teen baatein sabse pehle:
 | `02-REPORTS.md` | Poori report list, har report ke 10 point (apne-aap banti hai) |
 | `03-GLOBAL-LISTS.md` | Global lists aur "Global list check" ki table (apne-aap banti hai) |
 | `04-MILAAN.md` | Website ka number = pipeline ka number, test companies me saboot (apne-aap banti hai) |
-| `05-APP-RULES.md` | App ke niyam: Darshan parda, PIN, Home, filters, Unlink, Lock ke waqt kya dikhana |
+| `05-APP-RULES.md` | App ke niyam: Darshan parda, photos, PIN, phone jodna / Unlink ke pate, Lock ke waqt kya dikhana, phone par kya rehta hai |
 | `06-FINDINGS.md` | Findings, "Nahi bani" list, khud liye gaye faisle |
 | `CHANGELOG.md` | Version aur badlaav |
 | `samples/` | Test company se asli namoone ke jawab (chhote kiye hue) |
@@ -84,4 +84,35 @@ Employee tracking, Global history, Checking dashboard (sirf dekhna). Ab pipeline
 
 ### Phase 3 ke baad — Golden rules dobara
 
-(Phase 3 poora hone par yahan likha jayega.)
+Phase 3 me bana: website par Settings → **"Android app"** (Approve, 8-digit Link code, Linked phones, Unlink, Unlink all) aur Settings → **"Security"** (6-digit Lock code, 10-digit Open code);
+app ke chaar pate (`/phone/link`, `/phone/open`, `/phone/unlink`, `/alive`); galat PIN ke niyam; Emergency Lock (sab safed, app me sirf Darshan, mail band) aur Open (sab ka dobara sign-in).
+
+- Chhoti, poori pockets: S1 Android app page → S2 judna aur PIN → S3 Unlink → S4 Security page → S5 Lock → S6 Open → S7 Guide v3. Naya kaam apni files me hai
+  (`backend/emergency_lock.py`, `backend/owner_app/phone.py`, `backend/routers/owner_app_phone.py`; website par do naye panne). Purani files me sirf chhoti, ek-ek line ki jod.
+- Kisi doosri pocket ko nahi chheda: **reports, filters, number, haq — kuch nahi badla** (pipeline ka version sirf sign-in ke naye pate ki wajah se 3.0.0 hua). Jab tak kisi company me dono code set nahi,
+  uska sign-in bilkul pehle jaisa chalta hai. Sign-in parda waisa hi dikhta hai; PIN wala box bas lamba code bhi le leta hai.
+- Jaldi nahi: har pocket ke baad purana sign-in aur Phase 1 + 2 ki poori jaanch dobara chali. Lock sirf test company par lagaya gaya aur har baar khola gaya; doosri company par asar nahi (jaancha gaya).
+- Bani hui cheezon ka dhyaan: lock kuch delete ya badalta nahi (lock se pehle aur baad ke number paisa-paisa wahi); raat ka backup chalta rehta hai; code kahin padhne layak roop me nahi rakhe jaate.
+- App Agent ke liye: `401` aur `451` par seedha Darshan, bina kisi shabd ke. Phone par sirf `device_key` rehti hai. Server phone ke andar kuch nahi mita sakta — mitana app ka kaam hai (`05-APP-RULES.md` section 7).
+
+## App Agent ko dene se pehle (checklist)
+
+Owner / website wala project:
+
+- [ ] Website Live par deploy ho chuki hai (pipeline aur phone ke pate Live par hain). `GET <Live address>/api/owner-app/v1/version` bina token ke `401` deta hai = pata zinda hai.
+- [ ] "Save to GitHub" ho chuka hai: `docs/owner-app/` GitHub par hai, guide version **3.0.0**.
+- [ ] App Agent ko diya gaya: (1) GitHub ka yeh folder, (2) Live website ka address (app ka ek hi server pata; guide me jaan-boojh kar nahi likha), (3) agar owner apni photos dena chahe to woh photos.
+- [ ] App Agent ko **nahi** diya jaata: koi PIN, Link code, Lock / Open code, phone number, ya kisi user ka sign-in. App Agent test ke liye test company ka sign-in owner se alag se leta hai.
+
+App Agent (banate waqt, isi kram me):
+
+- [ ] `README.md` → `05-APP-RULES.md` → `01-PIPELINE.md` → `02-REPORTS.md` → `03-GLOBAL-LISTS.md` padha.
+- [ ] Darshan parda aur 20 photos (bina internet ke chalta hai).
+- [ ] Keypad: 8 ank → `/phone/link`; 4 ank → `/phone/open`. Kuch dikhta nahi.
+- [ ] Ek hi drawing code: `samples/` ke har namoone ko bina naye screen code ke bana pata hai.
+- [ ] `/catalog` se Home; `/lists/{key}` se filters; `open` se neeche ke level; `page` se agla panna.
+- [ ] Universal Report ka `/universal/...` darwaza (book banana, chapters, PDF / Excel share).
+- [ ] Har `401` → Darshan; `403 Unlinked` → `device_key` mitao; `451` → Darshan, memory saaf; har minute `/alive`.
+- [ ] Phone par kuch nahi bachta (section 7 ki table); "recent apps" me sirf Darshan.
+- [ ] App me koi hisaab, koi apna label, koi likhne wala button nahi.
+- [ ] Har report ke neeche "Report check" (`/check/{id}`); test company me har report "OK".

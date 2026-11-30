@@ -1,5 +1,5 @@
 {
- "_day": "30 Nov 2026",
+ "_day": "01 Dec 2026",
  "current-status": [
   [
    "Test company A (Owner)",
@@ -619,23 +619,23 @@
  "employee-tracking.score": [
   [
    "Test company A (Owner)",
-   4,
-   4
+   2,
+   2
   ],
   [
    "Test company B (Owner)",
-   4,
-   4
+   2,
+   2
   ],
   [
    "Test company C, badi (Owner)",
-   4,
-   4
+   2,
+   2
   ],
   [
    "Test company D, wallet + PC (Owner)",
-   4,
-   4
+   2,
+   2
   ]
  ],
  "global-history": [

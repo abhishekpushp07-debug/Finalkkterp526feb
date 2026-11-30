@@ -41,6 +41,8 @@ const specs = [
   ['settings/designations', 'masters.designation'],
   ['settings/masters', ['masters.unit', 'masters.item_category', 'masters.expense_category', 'masters.vehicle', 'masters.labour_category', 'masters.equipment', 'masters.cost_center', 'masters.hsn_code', 'masters.department', 'masters.party_type', 'masters.payment_type', 'masters.bill_type']],
   ['settings/backups', 'operations.admin'], ['settings/seed-center', 'operations.seed'], ['settings/ci-pipeline', 'operations.ci'],
+  // Owner only (the page and the server both refuse anyone else): phones of the Android app, and the Emergency Lock codes.
+  ['settings/android-app|settings/security', 'admin.access_control'],
   ['work-programme|work-programme/matrix/:siteId|work-programme/stage/:stageId|work-programme/boq/:siteId|work-programme/materials/:siteId|work-programme/reconciliation/:siteId|work-programme/approvals|work-programme/templates', 'operations.work_programme'],
   ['work-programme/reports|work-programme/reports/real-stock-status', 'reports.wp_reports'],
   ['reports', 'reports.simple_reports'], ['reports/expenses', 'reports.expense_reports'], ['reports/inventory', 'reports.inventory_reports'],

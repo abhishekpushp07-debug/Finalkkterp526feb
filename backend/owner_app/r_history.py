@@ -29,6 +29,13 @@ def value_text(field, value):
     return text if len(text) <= LONGEST else f"{text[:LONGEST]}… (+{len(text) - LONGEST} aur akshar; poora website par)"
 
 
+def sides(field, change):
+    """Old and new of one changed field. A field the website has already hidden arrives as one word, not as old / new."""
+    if change is not None and not isinstance(change, dict):
+        return {"field": field, "old": "[hidden]", "new": "[hidden]"}
+    return {"field": field, "old": value_text(field, (change or {}).get("old")), "new": value_text(field, (change or {}).get("new"))}
+
+
 async def history(ask):
     limit = max(1, min(int(ask["limit"] or 25), 100))
     data = await ask.reader.get(AUDIT, {"module": ask["module"], "record_id": ask["record_id"], "actor_id": ask["actor"], "from_date": ask["date_from"], "to_date": ask["date_to"],
@@ -48,7 +55,7 @@ async def history(ask):
         pages.append(b.entity(e["id"], f"{who} · {e.get('action')} · {e.get('module_name')}", when(e["created_at"]), [
             b.facts([("Record", e.get("record_id")), ("IP", e.get("ip_address") or "Peer IP unavailable")]),
             b.table(f"{len(changed)} changed fields", cols(("field", "Field"), ("old", "Old"), ("new", "New")),
-                    [{"field": field, "old": value_text(field, (change or {}).get("old")), "new": value_text(field, (change or {}).get("new"))} for field, change in changed.items()])]))
+                    [sides(field, change) for field, change in changed.items()])]))
     table = b.table("Changes, newest first", cols(("when", "When"), ("who", "Who"), ("action", "Action"), ("module", "Module"), ("record", "Record ID"), ("ip", "IP"),
                                                    ("fields", "Changed fields", "count")), rows)
     table["page"] = {"limit": limit, "more": bool(data.get("has_more")), "after": data.get("next_cursor")}

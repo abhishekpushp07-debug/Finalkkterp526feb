@@ -44,7 +44,8 @@ def snap(session):
     expense = read(session, "/detailed-reports/total-expense", D)["summary"]
     finance = read(session, "/reports/financial/summary", R)["sections"]["summary"]
     dues = read(session, "/dues-advance-book", D)["summary"]
-    party_dues = read(session, "/simple-reports/company/total-party-dues", D)["grand_total"]["status"]
+    grand = read(session, "/simple-reports/company/total-party-dues", D)["grand_total"]   # since 2026-11-30 the card keeps dues and advance apart
+    party_dues = round(grand["advance"] - grand["dues"], 2)
     staff = read(session, "/salary-v2/reports/staff-ledger-summary", {})["sections"]["summary"]
     register = read(session, "/reports/tds-register", {"fy": "2026-27", "quarter": "Q3"})["tiles"]
     credit = read(session, "/reports/parties/credit-analysis", {})["sections"]["summary"]

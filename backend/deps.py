@@ -160,12 +160,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         return context["resolved_user"]
     from access_control.service import load_access, fetch_user_access
     from business_commands.service import guard_company_access
+    import emergency_lock
     cid = payload.get("company_id")
     # User row + designation, grants and the company save-lock guard need only token ids: one concurrent round trip.
-    fetched, guarded = await asyncio.gather(
+    fetched, guarded, sealed = await asyncio.gather(
         fetch_user_access(raw_db, cid, user_id),
         guard_company_access(raw_db, {"company_id": cid}),
+        emergency_lock.session_gate(payload, context),
         return_exceptions=True)
+    if isinstance(sealed, BaseException):   # Emergency Lock: a closed company answers blank to everyone, before anything else
+        raise sealed
     if isinstance(fetched, BaseException):
         raise fetched
     user, rows = fetched

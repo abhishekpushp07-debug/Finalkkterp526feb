@@ -148,6 +148,8 @@ async def open_link(token, code, request):
     from shared_state import client_ip, hit_limit
     await hit_limit(f"ca-portal:{client_ip(request)}", 10, 60, 300)
     doc = usable(await db.ca_shares.find_one({"token_hash": digest(token or "")}, {"_id": 0}))
+    import emergency_lock
+    await emergency_lock.refuse_if_locked(doc["company_id"])   # Emergency Lock: the CA's link is blank too
     if not re.fullmatch(r"\d{6}", code or "") or not await asyncio.to_thread(verify_password, code, doc["code_hash"]):
         after = await db.ca_shares.find_one_and_update({"id": doc["id"]}, {"$inc": {"failed": 1}}, projection={"_id": 0, "failed": 1}, return_document=ReturnDocument.AFTER)
         left = TRIES - after["failed"]
@@ -174,6 +176,8 @@ async def reader(session):
     except jwt.PyJWTError:
         raise HTTPException(401, "Open the link again and type the access code") from None
     doc = usable(await db.ca_shares.find_one({"id": claims.get("ca_share")}, {"_id": 0}))
+    import emergency_lock
+    await emergency_lock.refuse_if_locked(doc["company_id"])
     if claims.get("sv") != doc["sv"]:
         raise HTTPException(401, "Open the link again and type the access code")
     return doc, lens.guest(doc), lens.make(doc["date_from"], doc["date_to"], doc["site_ids"], doc["download"])

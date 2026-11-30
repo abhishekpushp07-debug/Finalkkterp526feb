@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "total-party-dues.type",
   "name": "Total Party Dues · one Individual type",
@@ -25,8 +25,8 @@
   "period": {
    "kind": "as_of",
    "from": null,
-   "to": "2026-11-30",
-   "text": "From the beginning to 30 Nov 2026"
+   "to": "2026-12-01",
+   "text": "From the beginning to 01 Dec 2026"
   },
   "choices": {}
  },
@@ -36,7 +36,7 @@
  ],
  "key": "total-party-dues.type",
  "title": "Lender",
- "tagline": "2 parties · as of 2026-11-30, from the beginning",
+ "tagline": "2 parties · as of 2026-12-01, from the beginning",
  "used": "",
  "blocks": [
   {
@@ -45,7 +45,7 @@
    "items": [
     {
      "label": "Dues · 2 parties",
-     "value": 76456.33,
+     "value": 76476.86,
      "kind": "money2",
      "tone": "rose",
      "sub": "",
@@ -95,14 +95,14 @@
     {
      "no": 1,
      "party": "B1StaffLender Lender",
-     "bill": 84112.48,
+     "bill": 84132.21,
      "tds": 0.0,
      "paid": 8650.0,
-     "status": -75462.48,
+     "status": -75482.21,
      "remark": "DUE",
      "sites": 2,
      "principal": 75000.0,
-     "interest": 462.48,
+     "interest": 482.21,
      "other": 0.0,
      "_open": {
       "report": "total-party-dues.party",
@@ -116,14 +116,14 @@
     {
      "no": 2,
      "party": "Full175 Lender",
-     "bill": 1273.85,
+     "bill": 1274.65,
      "tds": 0.0,
      "paid": 280.0,
-     "status": -993.85,
+     "status": -994.65,
      "remark": "DUE",
      "sites": 1,
      "principal": 800.0,
-     "interest": 193.85,
+     "interest": 194.65,
      "other": 0.0,
      "_open": {
       "report": "total-party-dues.party",
@@ -137,11 +137,11 @@
    ],
    "total": {
     "party": "Total",
-    "bill": 85386.33,
+    "bill": 85406.86,
     "tds": 0.0,
     "paid": 8930.0,
     "principal": 75800.0,
-    "interest": 656.33,
+    "interest": 676.86,
     "other": 0.0
    },
    "note": "Status: minus = DUE (we have to pay), plus = ADVANCE (they hold our money). The type's Dues and Advance are in the tiles above; they are never netted.",

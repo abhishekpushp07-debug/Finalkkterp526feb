@@ -129,6 +129,9 @@ async def send_email(*, to: str, subject: str, html: str) -> str | None:
 async def deliver(company_id, kind, key, to, subject, html):
     """One mail, once: the log row is the claim, so a cron delivered twice never mails twice. A failed mail may be tried again."""
     log_id, stamp = f"{kind}:{company_id}:{key}", datetime.now(timezone.utc).isoformat()
+    import emergency_lock
+    if await emergency_lock.is_locked(company_id):   # Emergency Lock: no mail, summary or alert leaves a closed company
+        return None
     try:
         await raw_db.owner_mail_log.insert_one({"_id": log_id, "company_id": company_id, "kind": kind, "key": key, "to": to, "subject": subject,
                                                 "status": "sending", "at": stamp})

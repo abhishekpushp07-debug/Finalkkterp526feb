@@ -225,6 +225,8 @@ async def night(at=None, company_id=None):
     one = {"company_id": company_id} if company_id else {}
     companies = set(await raw_db.uploaded_files.distinct("company_id", {**NOT_YET, **one, "uploaded_at": {"$lt": cutoffs(at)[0]}}))
     companies |= set(await register.distinct("company_id", {**one, "working": "left"}))
+    import emergency_lock
+    companies -= await emergency_lock.locked_ids()   # Emergency Lock: nothing is moved or deleted while a company is closed
     out = []
     if companies:
         test = await prove(uuid.uuid4().hex[:12])

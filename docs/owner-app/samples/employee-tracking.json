@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "employee-tracking",
   "name": "Employee Tracking · Roz ki report",
@@ -24,9 +24,9 @@
   ],
   "period": {
    "kind": "range",
-   "from": "2026-11-28",
-   "to": "2026-11-28",
-   "text": "28 Nov 2026 to 28 Nov 2026"
+   "from": "2026-11-30",
+   "to": "2026-11-30",
+   "text": "30 Nov 2026 to 30 Nov 2026"
   },
   "choices": {}
  },
@@ -36,7 +36,7 @@
  ],
  "key": "employee-tracking",
  "title": "Roz ki report",
- "tagline": "Raat ko bani report · 28 Nov 2026",
+ "tagline": "Raat ko bani report · 30 Nov 2026",
  "used": "",
  "blocks": [
   {
@@ -93,26 +93,6 @@
    ],
    "rows": [
     {
-     "name": "F175 site_a_viewer",
-     "role": "F175 Site-A Viewer",
-     "alert": "7 ghante se kam",
-     "now": "",
-     "total": "0m",
-     "entries": 0,
-     "errors": 0,
-     "idle": "0 baar · 0m",
-     "break": "0 baar · 0m",
-     "_open": {
-      "report": "employee-tracking.person",
-      "params": {
-       "mode": "day",
-       "day": "2026-11-28",
-       "user": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730"
-      },
-      "title": "F175 site_a_viewer"
-     }
-    },
-    {
      "name": "F175 read_only",
      "role": "F175 Read-Only",
      "alert": "7 ghante se kam",
@@ -126,10 +106,30 @@
       "report": "employee-tracking.person",
       "params": {
        "mode": "day",
-       "day": "2026-11-28",
+       "day": "2026-11-30",
        "user": "76f8d4fa-1889-4af3-bd94-c8fd14e6a325"
       },
       "title": "F175 read_only"
+     }
+    },
+    {
+     "name": "F175 site_a_viewer",
+     "role": "F175 Site-A Viewer",
+     "alert": "7 ghante se kam",
+     "now": "",
+     "total": "0m",
+     "entries": 0,
+     "errors": 0,
+     "idle": "0 baar · 0m",
+     "break": "0 baar · 0m",
+     "_open": {
+      "report": "employee-tracking.person",
+      "params": {
+       "mode": "day",
+       "day": "2026-11-30",
+       "user": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730"
+      },
+      "title": "F175 site_a_viewer"
      }
     },
     {
@@ -146,7 +146,7 @@
       "report": "employee-tracking.person",
       "params": {
        "mode": "day",
-       "day": "2026-11-28",
+       "day": "2026-11-30",
        "user": "a08b04a9-44e0-4a19-bc96-550f59a5e3ae"
       },
       "title": "F175 site_b_viewer"

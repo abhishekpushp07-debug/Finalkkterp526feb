@@ -18,7 +18,8 @@ from deps import raw_db, get_current_user, create_audit_log
 router = APIRouter(prefix="/api/admin/company-reset", tags=["Company Reset"])
 
 KEEP = {
-    "companies", "users", "user_pins", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions",
+    "companies", "users", "user_pins", "company_emergency", "owner_app_links", "security_code_guard",
+    "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions",
     "permissions", "designations", "user_settings", "profit_settings", "party_types", "payment_types", "bill_types",
     "salary_templates", "wp_templates", "business_locks", "business_read_versions", "report_versions",
     "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs", "backup_logs", "backup_records", "ci_runs", "company_reset_attempts",

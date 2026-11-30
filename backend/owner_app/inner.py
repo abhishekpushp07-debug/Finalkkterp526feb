@@ -4,6 +4,10 @@ import asyncio
 import httpx
 from fastapi import HTTPException
 
+from .phone import (
+    INNER,  # a linked phone's session may read the website only through this pipeline
+)
+
 WAITS = (0.4, 0.8, 1.2)
 BUSY = "Company data is being saved right now. Try again in a moment."
 UNREAD = "This report could not be read"
@@ -38,7 +42,7 @@ class Reader:
 
     async def _call(self, method, path, params, body):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://owner-app", timeout=180,
-                                     headers={"Authorization": self.auth, "X-Client": "owner-app"}) as client:
+                                     headers={"Authorization": self.auth, "X-Client": "owner-app", "X-Owner-App-Inner": INNER}) as client:
             for wait in (*WAITS, None):
                 response = await client.request(method, path, params=params, json=body)
                 if response.status_code != 423 or wait is None:

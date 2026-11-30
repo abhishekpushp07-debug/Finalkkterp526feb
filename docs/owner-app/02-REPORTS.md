@@ -1,6 +1,6 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 2.0.0 · 30 Nov 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 3.0.0 · 01 Dec 2026.
 
 Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 
@@ -86,7 +86,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha. 'Supplier payment' aur 'FD / BG' sirf jaankari hain, kisi jod me nahi. Har site card ka jod Company card se milta hai, sirf site transfer ko chhod kar (dikhayi gayi sites ke beech ka transfer company card par cancel hota hai). 'Recognised Income' = Recognised Govt Revenue + Income from Source (yeh jod website ki screen khud lagati hai; pipeline wahi jod deta hai).
 8. **Global lists aur levels:** levels: Company → Site → Tab (entries) → Entry.
    - `sites` (Site Filter): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line aati hai. 'Report check' me: company card ka Status = Active + Inactive segment; har site ke Bill Value / Gross Received ka jod = company card. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Current Status · entries behind a tab
@@ -113,7 +113,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar likha Total hi us tab ka number hai. Table ke rows us Total ko banate hain. 'Sirf jaankari' wale tab kisi jod me nahi jaate.
 8. **Global lists aur levels:** levels: Entry.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Galat tab ka naam aaye to saaf error. 'Report check' me: Total = card ka wahi tab. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Current Status · FD / BG (sirf jaankari)
@@ -134,7 +134,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Yeh sirf jaankari hai: kisi total, Status ya profit me nahi judti. 'Jod' line card ke block ke number se milti hai.
 8. **Global lists aur levels:** levels: FD / BG.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** FD & BG dekhne ka haq na ho to yeh block app me dikhta hi nahi (website jaisa). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Total Party Dues
@@ -160,7 +160,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (card) → Individual type → Individual → Site.
    - `party_types` (Types): global list `party-types` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kisi party ka ledger na padha ja sake to uska naam 'Not counted' line me aata hai. 'Report check' me: card = types ka jod = Individuals ka jod. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Total Party Dues · one Individual type
@@ -185,7 +185,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Har line us party ke apne ledger ka jod hai. Type ka Dues = sirf DUE walon ka jod; Advance = sirf ADVANCE walon ka jod. Lender me principal / interest alag.
 8. **Global lists aur levels:** levels: Individual type → Individual.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Type me koi na ho to 'No data found'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Total Party Dues · one Individual
@@ -232,7 +232,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Har card ka number us period ka hai jo upar likha hai (khaali = is financial year ka 1 April se aaj). 'Dues' aur 'Total Dues' wale card hamesha shuru se aaj tak hain. Card ka formula us ke popup me likha hai. Bills + Suppliers + Parties + Expense wale card website par 'Current Reports' me saath dikhte hain.
 8. **Global lists aur levels:** levels: Company (cards) → Card popup → Group (site / party) → Entry.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Site-limited user ko yeh report suchi me nahi aati (website bhi mana karti hai: 'Company detailed analysis needs company-wide access'). Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Company Insights · card detail
@@ -255,7 +255,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** 'Share' har site ka hissa hai (popup ki apni patti). Extra sections me '=' wali line us hisse ka jod hai.
 8. **Global lists aur levels:** levels: Card → Site.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Card us period me na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Company Insights · card popup (27 cards)
@@ -285,7 +285,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles popup ke apne total hain (search se nahi badalte). Har group ka subtotal us ki line me hai. 27 tarah ke card isi ek pate se khulte hain: Revenue (6), Cost (6), Profit (4), Payments (2), Dues by type, Salary, Finance (FD, BG, Interest), Analysis, Income (2), Material rates.
 8. **Global lists aur levels:** levels: Popup totals → Group (site / party / item) → Entry.
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Galat card kind par saaf error. Loan ka schedule bahut lamba ho to website khud 409 deti hai: wahi line aati hai. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Supplier Report
@@ -314,7 +314,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (grand total) → Supplier → Site.
    - `suppliers` (Suppliers): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Jis party ka ledger na ban sake uska naam 'not included in totals' line me. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Party (Except Suppliers)
@@ -345,7 +345,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
    - `party_types` (Party Types): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `individuals` (Individuals): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Ledger error wale Individual ke naam ke saath 'Ledger error' likha aata hai. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Site Report
@@ -374,7 +374,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (grand total) → Site → Supplier.
    - `suppliers` (Suppliers): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Party Report (Site-wise)
@@ -401,7 +401,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Grand Total server ka apna number hai; search karne par dikhayi gayi parties ka jod (website jaisa).
 8. **Global lists aur levels:** levels: Company (grand total) → Individual → Site.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Loan Aggregate Report
@@ -427,7 +427,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Yeh aaj ki sthiti hai, period ki nahi. Upar ke 3 tile popup ke apne jod hain. List wahi hai jo tap kiye gaye card ke saath aati hai.
 8. **Global lists aur levels:** levels: Company (totals) → Loan.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Aggregate All Expense
@@ -450,7 +450,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** 1 = 2 se 9 ka jod. 'Reconciliation Check' me MATCHES TOTAL aana chahiye. Special Expense alag hai, total me nahi. Supplier Payments sirf jaankari.
 8. **Global lists aur levels:** levels: Company (heads).
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Period ka data na aaye to saaf line. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Universal Report
@@ -497,7 +497,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
    - `sections` (Chapters): report ki apni list — website par: **haan — saare 14 chapters**; pipeline me: **wahi naam** (`applied.choices`).
    - `order` (Chapter order): report ki apni list — website par: **haan — saare 14 chapters**; pipeline me: **wahi naam** (`applied.choices`).
    - `card_site_ids` (Site cards (Current Status)): global list `sites` — website par poori: **haan — saari sites ek saath**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Book taiyaar nahi: 409 'The book is not ready yet'. Book hat chuki: 404 'This book is no longer kept. Prepare it again.' Do books pehle se ban rahi hain: 429. Galat filter: 400 website ke apne shabdon me. `job.status = failed` ho to `job.error` dikhao. Report check: books, chapters, saved views aur monthly books ki ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Books
@@ -529,7 +529,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
    - `party_types` (Individual type): report ki apni list — website par: **haan — is company ke saare types, ginti ke saath**; pipeline me: **wahi naam** (`applied.choices`).
    - `parties` (Individual): global list `parties` — website par poori: **haan — saare individuals ek saath (search ke saath)**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Jis individual ki ledger na padhi ja sake uska naam upar ki line me aata hai aur woh book me nahi hota. Report check: Saar = types ka jod = individuals ka jod = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Dues & Advance Book · one Individual type
@@ -560,7 +560,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Individual type → Individual.
    - `parties` (Individual): global list `parties` — website par poori: **haan — saare individuals ek saath (search ke saath)**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Type me koi na ho to 'In filters me koi individual nahi mila.' Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Dues & Advance Book · one Individual
@@ -610,7 +610,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Opening + Money in − Money out = Closing. Minus wali line = reversal / refund. Cash ki entries is book me nahi hain. Site-limited user ko sirf apni sites ki entries dikhti hain; tab 'Closing balance' ki jagah 'Net (your sites)' likha aata hai (bank ka balance nahi).
 8. **Global lists aur levels:** levels: Bank account → Entry.
    - `bank` (Bank account): global list `bank-book-banks` — website par poori: **nahi — ek baar me 25 naam; baaki naam ke pehle akshar likhne par (F5)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Bank na chuna ho to 'Select bank account'. Report check: opening + in − out = closing; tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Loan & Interest
@@ -634,7 +634,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles sirf is panne (25 loans) ka jod hain — website par bhi aisa hi ('totals on this page only'). Agla panna: table ke `page.after` ko `after` me bhejo. 'Legacy loans not included' = purane loans jo is report me nahi ginte.
 8. **Global lists aur levels:** levels: Loans (25 per page).
    - `loan` (Loan): global list `loan-interest-loans` — website par poori: **nahi — ek baar me 25 naam; baaki naam ke pehle akshar likhne par (F5)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Purana (legacy) loan chunne par website saaf mana karti hai; wahi line dikhti hai. Report check: tiles = website; panne ke har loan ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Site Cost
@@ -657,7 +657,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Fuel allocation pehle se purchase cost me shaamil hai; dobara nahi judta.
 8. **Global lists aur levels:** levels: Site.
    - `site` (Site): global list `site-cost-sites` — website par poori: **nahi — ek baar me 25 naam; baaki naam ke pehle akshar likhne par (F5)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Site na chuni ho to 'Select site'. Report check: chaaron tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Cash Day Book
@@ -680,7 +680,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Net cash = Cash aaya − Cash gaya. Transfers kisi total me kharch nahi. Opening / Closing (wallets) me disabled wallets nahi judte. Site filter sirf entries par lagta hai; wallet ka balance poore wallet ka hota hai.
 8. **Global lists aur levels:** levels: Company → Site → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Entries na hon to 'Is samay mein koi cash entry nahi hai.' Report check: sites ka jod = upar ke tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Cash Day Book · one site
@@ -707,7 +707,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Aaya − Gaya = Net.
 8. **Global lists aur levels:** levels: Site → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Entries na hon to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Audit (CA)
@@ -730,7 +730,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** 'Bank Book check' batata hai ki Audit ka bank ka jod Bank Book se milta hai ya nahi. 'Left out' ki list sirf Owner aur Super Admin ko dikhti hai. Tally export aur 'Share with CA' kaam ke button hain, report nahi — app me nahi hain.
 8. **Global lists aur levels:** levels: Company → Section → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Haq na ho to 403. Report check: tiles = website; sections ke jod = section ke andar ka jod. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Audit (CA) · one section
@@ -758,7 +758,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Total = entries ka jod.
 8. **Global lists aur levels:** levels: Section → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** 'Left out' sirf Owner / Super Admin ko; baaki ko 403. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### CA Master Book
@@ -785,7 +785,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Chapter website ke apne block words me aata hai; lambi table 100-100 (`table` + `offset`).
 8. **Global lists aur levels:** levels: Book → Chapter.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Chapter na mile to 404. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Individual ledgers
@@ -815,7 +815,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Individual → Entry (100 per page).
    - `party` (Party): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Party na chuni ho to 'Select a party'. Adhoora itihaas ho to website ki chetavni ki line. Report check: opening + debit − credit = closing; cards = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Lender Statements (monthly)
@@ -836,7 +836,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Owed = principal + unpaid interest − prepaid interest credit. Minus = chukaya gaya. 'Ties' = us loan ka hisaab paise tak milta hai. Chalta mahina 'still running' dikhata hai.
 8. **Global lists aur levels:** levels: Month → Loan.
    - `month` (Month): report ki apni list — website par: **haan — pehle loan ke mahine se aaj tak, har mahina**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Loan na ho to 'No loans yet'. Jo loan certify nahi ho saka uski wajah line me aati hai. Report check: loans ka jod = totals. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Lender Statement · one loan
@@ -858,7 +858,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Interest = Principal × Rate × Days ÷ 365 (ya 360). Opening owed + Received − Principal repaid + Interest − Interest paid = Closing owed.
 8. **Global lists aur levels:** levels: Loan.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Loan us mahine me na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## P2 reports
@@ -885,7 +885,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
 8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
    - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 10/10 check OK; Test company B (Owner): 10/10 check OK; Test company C, badi (Owner): 10/10 check OK; Test company D, wallet + PC (Owner): 10/10 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 10/10 check OK; Test company B (Owner): 10/10 check OK; Test company C, badi (Owner): 10/10 check OK; Test company D, wallet + PC (Owner): 10/10 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### P2 Pending (Outstanding)
@@ -910,7 +910,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
 8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
    - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### P2 Receipts Register
@@ -935,7 +935,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
 8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
    - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 8/8 check OK; Test company B (Owner): 8/8 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 8/8 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 8/8 check OK; Test company B (Owner): 8/8 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 8/8 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### P2 Commission Cost
@@ -960,7 +960,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
 8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
    - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 3/3 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 3/3 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### P2 Party Statement
@@ -985,7 +985,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
 8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
    - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 1/1 check OK; Test company B (Owner): 1/1 check OK; Test company C, badi (Owner): 1/1 check OK; Test company D, wallet + PC (Owner): 1/1 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 1/1 check OK; Test company B (Owner): 1/1 check OK; Test company C, badi (Owner): 1/1 check OK; Test company D, wallet + PC (Owner): 1/1 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## PC reports
@@ -1015,7 +1015,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Site-wise PC
@@ -1040,7 +1040,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company → Site → Officer → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Officer-wise PC
@@ -1065,7 +1065,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company → Officer → Site → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### PC Summary
@@ -1090,7 +1090,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### PC · one site / officer
@@ -1121,7 +1121,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Site / Officer → Officer / Site → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Na mile to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Government money
@@ -1151,7 +1151,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** To deposit = Before this period + cut − deposited. Individual TDS cut = From bills + From payments + From salary. Upar ke tiles 'All individuals' ki lines ka jod hain. Payment par kata Individual TDS usi din jama hota hai, isliye woh kabhi baaki nahi rehta. Govt TDS hamara lena hai (26AS), dena nahi. Site chunne par sirf us site ki lines.
 8. **Global lists aur levels:** levels: Company (tiles) → Tab → Individual / bill / payment / slip / receipt.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 11/11 check OK; Test company B (Owner): 11/11 check OK; Test company C, badi (Owner): 11/11 check OK; Test company D, wallet + PC (Owner): 11/11 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 11/11 check OK; Test company B (Owner): 11/11 check OK; Test company C, badi (Owner): 11/11 check OK; Test company D, wallet + PC (Owner): 11/11 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kisi tab me kuch na ho to us tab ki apni saaf line. Galat saal par 'Financial year: likho jaise 2026-27'. Report check: tiles = website; All individuals ka jod = tiles; cut = bills + payments + salary; to deposit = before + cut − deposited. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Salary TDS — Govt ko dena baaki
@@ -1175,7 +1175,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Total = lines ka jod. Yeh aaj tak ka haal hai (koi period nahi). Jama karna (challan, bank) website se hota hai; app se nahi.
 8. **Global lists aur levels:** levels: Company → Slip.
    - `month` (Salary month): report ki apni list — website par: **sirf woh mahine jinka Salary TDS baaki hai**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 3/3 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 3/3 check OK; Test company D, wallet + PC (Owner): 3/3 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 3/3 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 3/3 check OK; Test company D, wallet + PC (Owner): 3/3 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch baaki na ho to 'Is mahine ka koi Salary TDS jama karna baaki nahi.' Report check: total = website; lines ka jod = total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Tax Summary (GST + TDS)
@@ -1201,7 +1201,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Teen cheezein alag hain aur kabhi netted nahi: (1) kharid ka GST — document ka tax, (2) Individual / Salary TDS — hamari Govt ko dendaari, (3) Govt receipt ki katauti — hamara lena. 'Needs review' = jin sources ki history adhoori hai; unka jod andaze se nahi lagta. Yeh GST return ya filing ka certificate nahi hai (website ki apni line).
 8. **Global lists aur levels:** levels: Company (tiles) → Purchase bill / tax event / Govt receipt event.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 21/21 check OK; Test company B (Owner): 21/21 check OK; Test company C, badi (Owner): 21/21 check OK; Test company D, wallet + PC (Owner): 21/21 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 21/21 check OK; Test company B (Owner): 21/21 check OK; Test company C, badi (Owner): 21/21 check OK; Test company D, wallet + PC (Owner): 21/21 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Khaali period me tiles 0 aur tables khaali. Report check: tiles = website; GST on purchases = bills ka jod; har table ki ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Employee tracking
@@ -1229,7 +1229,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles sab employees ka jod hain (search se nahi badalte). Laal = 7 ghante se kam. Beete din ki report raat ko ban kar rakhi jaati hai; aaj ka din live hai. Sirf ginti dikhti hai, entry ki detail nahi.
 8. **Global lists aur levels:** levels: Team → Employee.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Us din koi report na ho to 'Is din ke liye koi employee report nahi'. Aane wale din par 'Aane wale din ki report nahi hoti'. Report check: tiles = website ke rows ka jod; employees ki ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Employee Tracking · one employee (Roz ki report)
@@ -1252,7 +1252,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Break = 5 minute se zyada inactive. '7 ghante me se' = kul kaam ÷ 7 ghante (100% se zyada nahi).
 8. **Global lists aur levels:** levels: Employee.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Employee us din ki report me na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Employee Tracking · Sab employees
@@ -1280,7 +1280,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Laal din = 7 ghante se kam din + absent din (Sunday aur chalta hua din nahi ginte). Tiles server ka jod hain (search se nahi badalte).
 8. **Global lists aur levels:** levels: Team → Employee → Day.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** From > To par saaf error. Tracking shuru na hui ho to uski line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Employee Tracking · one employee's days
@@ -1307,7 +1307,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Hafta / mahina ka jod = us ke dinon ka jod; average sirf kaam ke dinon ka.
 8. **Global lists aur levels:** levels: Employee → Week / Month → Day.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Koi din na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Employee Tracking · one day
@@ -1398,7 +1398,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Jinhe dhyan chahiye (kam score) woh sabse upar. Upar ki line batati hai ki us hafte ki mail gayi ya nahi.
 8. **Global lists aur levels:** levels: Team.
    - `week` (Hafta (Monday se Sunday)): report ki apni list — website par: **chalta hafta + pichhle 12 hafte**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Galat hafta: 'Hafta Monday se shuru hota hai aur aane wala nahi ho sakta'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Employee Tracking · Mera samay
@@ -1424,7 +1424,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Owner ka samay track nahi hota; owner ko yahan wahi line dikhti hai.
 8. **Global lists aur levels:** levels: Me → Week / Month → Day.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 1/1 check OK; Test company B (Owner): 1/1 check OK; Test company C, badi (Owner): 1/1 check OK; Test company D, wallet + PC (Owner): 1/1 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 1/1 check OK; Test company B (Owner): 1/1 check OK; Test company C, badi (Owner): 1/1 check OK; Test company D, wallet + PC (Owner): 1/1 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Owner ke liye: 'Owner ka samay track nahi hota.' Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Employee Tracking · Mahine ka score
@@ -1445,7 +1445,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Sabko sabka score dikhta hai (owner ka niyam). Har employee ke hisse us ke panne (`entities`) me hain; table ki line ka `entity` us panne ki key hai.
 8. **Global lists aur levels:** levels: Team → Employee (score ke hisse).
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 2/2 check OK; Test company B (Owner): 2/2 check OK; Test company C, badi (Owner): 2/2 check OK; Test company D, wallet + PC (Owner): 2/2 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Aane wale mahine par 'Aane wale mahine ka score nahi hota'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Global history
@@ -1475,7 +1475,7 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 7. **Kya samajhna hai:** Sirf Owner aur Super Admin ke liye (website jaisa). 25-25 karke aata hai: agle panne ke liye table ke `page.after` ke dono maan (`before_time`, `before_id`) wapas bhejo. Har line ka `entity` us badlaav ke panne (`entities`) ki key hai, jisme badle hue fields hain. Password / PIN / token jaise fields ka maan kabhi nahi aata ('[hidden]' ya '[REDACTED]').
 8. **Global lists aur levels:** levels: Company → Change (changed fields).
    - `actor` (Employee): global list `users` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na mile to 'No tracked changes match these filters.' Galat tareekh par 'Invalid date range'. Report check: pehle panne ke badlaav = website ke badlaav, usi kram me. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Checking dashboard
@@ -1507,6 +1507,6 @@ Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 8. **Global lists aur levels:** levels: Company (ginti) → Module → Entry (list).
    - `module` (Module): global list `modules` — website par poori: **haan — har entry type, ginti ke saath**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): report ki apni list — website par: **aapki sites + jin sites ki entry waiting hai**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (01 Dec 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kuch na ho to 'No unchecked entries pending verification.' / 'No entries need 2nd opinion right now.' Report check: Unchecked ki ginti, All Pending, 2nd Opinion aur type-wise ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 

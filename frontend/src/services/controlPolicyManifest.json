@@ -17927,5 +17927,110 @@
     "owner": "CheckingPage",
     "line": 728,
     "code": "onClick={() => { setSiteFilter([]); setSearchText(''); setSearchQuery(''); setDateFrom(''); setDateTo(''); }}"
+  },
+  "pages/AndroidAppPage.jsx:AndroidAppPage:Button:9e7acce8d27a": {
+    "action": "local",
+    "file": "pages/AndroidAppPage.jsx",
+    "owner": "AndroidAppPage",
+    "line": 63,
+    "code": "onClick={load}"
+  },
+  "pages/AndroidAppPage.jsx:AndroidAppPage:Select:f55c891fec19": {
+    "action": "local",
+    "file": "pages/AndroidAppPage.jsx",
+    "owner": "AndroidAppPage",
+    "line": 72,
+    "code": "onValueChange={setPersonId}"
+  },
+  "pages/AndroidAppPage.jsx:AndroidAppPage:Button:272f9abfb9c7": {
+    "action": "explicit",
+    "file": "pages/AndroidAppPage.jsx",
+    "owner": "AndroidAppPage",
+    "line": 78,
+    "code": "onClick={approve}"
+  },
+  "pages/AndroidAppPage.jsx:AndroidAppPage:Button:01e8967fa991": {
+    "action": "explicit",
+    "file": "pages/AndroidAppPage.jsx",
+    "owner": "AndroidAppPage",
+    "line": 89,
+    "code": "onClick={unlinkAll}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:form:6182c841696a": {
+    "action": "explicit",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 71,
+    "code": "onSubmit={save}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:CodeBox:ef755f6c41bf": {
+    "action": "local",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 80,
+    "code": "onChange={put('lock')}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:CodeBox:ee339c7edbbc": {
+    "action": "local",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 81,
+    "code": "onChange={put('lock2')}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:CodeBox:cebce4eb516b": {
+    "action": "local",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 82,
+    "code": "onChange={put('open')}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:CodeBox:ce7076359a6f": {
+    "action": "local",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 83,
+    "code": "onChange={put('open2')}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:CodeBox:5424fec11b63": {
+    "action": "local",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 84,
+    "code": "onChange={put('current')}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:PinField:6ccff68e4782": {
+    "action": "local",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 86,
+    "code": "onChange={put('pin')}"
+  },
+  "pages/SecurityPage.jsx:SecurityPage:Button:bbf00c748144": {
+    "action": "submit",
+    "file": "pages/SecurityPage.jsx",
+    "owner": "SecurityPage",
+    "line": 89,
+    "code": "SUBMIT"
+  },
+  "components/ownerApp/PhoneParts.jsx:LinkCodeCard:Button:5acf0fe438e1": {
+    "action": "local",
+    "file": "components/ownerApp/PhoneParts.jsx",
+    "owner": "LinkCodeCard",
+    "line": 32,
+    "code": "onClick={onClose}"
+  },
+  "components/ownerApp/PhoneParts.jsx:PhoneRow:Button:fddd879c804f": {
+    "action": "explicit",
+    "file": "components/ownerApp/PhoneParts.jsx",
+    "owner": "PhoneRow",
+    "line": 52,
+    "code": "onClick={() => onUnlink(phone)}"
+  },
+  "components/ownerApp/PhoneParts.jsx:CodeBox:input:1148b1236e52": {
+    "action": "local",
+    "file": "components/ownerApp/PhoneParts.jsx",
+    "owner": "CodeBox",
+    "line": 64,
+    "code": "onChange={e => onChange(e.target.value.replace(/\\D/g, '').slice(0, size))}"
   }
 }

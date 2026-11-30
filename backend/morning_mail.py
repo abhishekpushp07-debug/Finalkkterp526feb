@@ -210,7 +210,9 @@ async def run_morning(run_id=None):
     day = today()
     cids = await raw_db.morning_mail_recipients.distinct("company_id", {"status": "active"})
     live = await raw_db.companies.distinct("id", {"id": {"$in": cids}, "ceo_status": {"$nin": ["disabled", "archived"]}})
-    for cid in live:
+    import emergency_lock
+    closed = await emergency_lock.locked_ids()   # Emergency Lock: no mail for a closed company
+    for cid in (c for c in live if c not in closed):
         try:
             await send_company(cid, day)
         except Exception:

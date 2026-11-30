@@ -494,6 +494,9 @@ app.include_router(kpi_drilldown_router)
 # Owner app "धर्म": the read-only report door for the Android app
 from routers.owner_app import router as owner_app_router
 app.include_router(owner_app_router)
+# Phase 3: linking a phone, and the Emergency Lock's Settings pages
+from routers.owner_app_phone import router as owner_app_phone_router
+app.include_router(owner_app_phone_router)
 
 # ── CI Pipeline Router ──
 from routers.ci import router as ci_router
@@ -864,6 +867,10 @@ async def command_and_settlement_indexes():
     await haazri_indexes()
     from bank_read_cache import ensure_indexes as bank_fence_indexes
     await bank_fence_indexes()
+    from emergency_lock import ensure_indexes as emergency_indexes
+    await emergency_indexes()
+    from owner_app.phone import ensure_indexes as phone_indexes
+    await phone_indexes()
     # A11: free companies whose save died with a server (lease lapsed); then keep checking in the background.
     from business_commands.recovery import sweep_forever
     asyncio.get_running_loop().create_task(sweep_forever(raw_db))

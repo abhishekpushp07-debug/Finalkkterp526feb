@@ -1,7 +1,7 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
- "id": "e77402c5-d5d6-41e3-b8ef-ed40c1798613",
+ "guide_version": "3.0.0",
+ "id": "a30e8c9f-99c1-4a50-9a04-4d0923dce09d",
  "state": {
   "site_ids": [],
   "party_types": [],
@@ -42,12 +42,12 @@
   "as_of_text": "30 Nov 2026",
   "compare": null,
   "unit": "auto",
-  "generated_at": "30 Nov 2026, 11:00 PM",
+  "generated_at": "01 Dec 2026, 12:20 AM",
   "generated_by": "Full175 Owner",
-  "ref": "89911CC922",
+  "ref": "1E6A758E56",
   "checks": null,
   "failed": [],
-  "took_ms": 42,
+  "took_ms": 93,
   "stable": true
  },
  "sections": [
@@ -64,5 +64,5 @@
  ],
  "month": null,
  "files": {},
- "created": "2026-11-30T17:30:04.575000+00:00"
+ "created": "2026-11-30T18:50:06.516000+00:00"
 }

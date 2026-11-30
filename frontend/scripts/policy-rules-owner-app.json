@@ -1,0 +1,6 @@
+[
+  {"match": ["pages/AndroidAppPage.jsx|AndroidAppPage|Button|", "onClick={approve}"], "decision": {"action": "explicit"}},
+  {"match": ["pages/AndroidAppPage.jsx|AndroidAppPage|Button|", "onClick={unlinkAll}"], "decision": {"action": "explicit"}},
+  {"match": ["components/ownerApp/PhoneParts.jsx|PhoneRow|Button|", "onUnlink(phone)"], "decision": {"action": "explicit"}},
+  {"match": ["pages/SecurityPage.jsx|SecurityPage|form|", "onSubmit"], "decision": {"action": "explicit"}}
+]

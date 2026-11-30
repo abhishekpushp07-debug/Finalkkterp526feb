@@ -19,7 +19,7 @@ import {
   Building2, Users, Package, Landmark, ChevronDown, MapPin, History, Scale,
   ArrowLeftRight, AlertTriangle, TrendingUp, Send, DollarSign, ClipboardCheck,
   Shield, ClipboardList, Copy, Warehouse, IndianRupee, Database, Activity, BadgeIndianRupee, Table2, Power, Timer,
-  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins
+  PanelLeftClose, PanelLeftOpen, Tags, Stamp, FilePlus2, FolderOpen, BellRing, HardDrive, LibraryBig, BookCheck, HardHat, HandCoins, Smartphone, LockKeyhole
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import {
@@ -273,6 +273,8 @@ const Layout = () => {
     { path: '/settings/designations', label: 'Designations', icon: Settings, permission: 'designation_manage' },
     { path: '/settings/backups', label: 'Backup & Restore', icon: Shield, permission: null, adminOnly: true },
     { path: '/settings/storage', label: 'Photo Storage Hisaab', icon: HardDrive, permission: null, adminOnly: true },
+    { path: '/settings/android-app', label: 'Android app', icon: Smartphone, permission: null, ownerOnly: true },
+    { path: '/settings/security', label: 'Security', icon: LockKeyhole, permission: null, ownerOnly: true },
   ];
 
   const wpNavItems = [

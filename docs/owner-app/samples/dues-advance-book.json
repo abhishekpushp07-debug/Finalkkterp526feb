@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "dues-advance-book",
   "name": "Dues & Advance Book",
@@ -32,8 +32,8 @@
   "period": {
    "kind": "as_of",
    "from": null,
-   "to": "2026-11-30",
-   "text": "Shuru se 30 Nov 2026 tak"
+   "to": "2026-12-01",
+   "text": "Shuru se 01 Dec 2026 tak"
   },
   "choices": {
    "party_types": [
@@ -61,7 +61,7 @@
  ],
  "key": "dues-advance-book",
  "title": "Dues & Advance Book",
- "tagline": "All sites · Shuru se 30 Nov 2026 tak · 6 individuals",
+ "tagline": "All sites · Shuru se 01 Dec 2026 tak · 6 individuals",
  "used": "",
  "blocks": [
   {
@@ -78,7 +78,7 @@
    "items": [
     {
      "label": "Kul Dues · humein dena hai",
-     "value": 197729.83,
+     "value": 197750.36,
      "kind": "money",
      "tone": "rose",
      "sub": "6 individuals ko",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 — Phase 3
+
+- Phone jodna: `POST /phone/link` (8-digit Link code → `device_key`), `POST /phone/open` (`device_key` + PIN → `token`, 8 ghante), `POST /phone/unlink`, `GET /alive`.
+- Naya jawab `451` (body `{"detail": ""}`): company lock hai → app sirf Darshan. `401` ke naye kaaran: Unlink, PIN badla, user band, lock ke baad khuli company.
+- Phone ka `token` sirf `/api/owner-app/v1/...` par chalta hai; website ke doosre pate par `403`.
+- Galat PIN ke niyam server par: 5 galat → 15 minute (dugna hota hua), din me 20 galat → phone Unlink.
+- Website: Settings → "Android app" (Approve, Link code, Linked phones, Unlink, Unlink all) aur Settings → "Security" (Lock code, Open code). Sirf Owner.
+- `05-APP-RULES.md` ka section 3, 4, 5 poora; naye section 7 (phone par kya rehta hai) aur photos ke niyam. `README.md`: Phase 3 ke Golden rules aur App Agent ko dene ki checklist.
+- Reports, filters, levels, global lists: **koi badlaav nahi** (2.0.0 jaise).
+
 ## 2.0.0 — Phase 2
 
 - Saare report group bane: Company Insights (9), Universal Report (1 + `/universal/*` darwaza), Books (11), Individual ledgers (3), P2 (5), PC (5), Government money (3),

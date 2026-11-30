@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "total-party-dues",
   "name": "Total Party Dues",
@@ -25,8 +25,8 @@
   "period": {
    "kind": "as_of",
    "from": null,
-   "to": "2026-11-30",
-   "text": "From the beginning to 30 Nov 2026"
+   "to": "2026-12-01",
+   "text": "From the beginning to 01 Dec 2026"
   },
   "choices": {}
  },
@@ -38,7 +38,7 @@
  ],
  "key": "total-party-dues",
  "title": "Total Party Dues — All Types",
- "tagline": "6 parties across 7 types · as of 2026-11-30, from the beginning",
+ "tagline": "6 parties across 7 types · as of 2026-12-01, from the beginning",
  "used": "",
  "blocks": [
   {
@@ -51,7 +51,7 @@
    "items": [
     {
      "label": "Total Dues · 6 parties",
-     "value": 197729.83,
+     "value": 197750.36,
      "kind": "money2",
      "tone": "rose",
      "sub": "",
@@ -157,13 +157,13 @@
    "total": {
     "type": "7 Types · 6 Parties",
     "parties": 6,
-    "bill": 208489.91,
+    "bill": 208510.44,
     "tds": 0.0,
     "paid": 10760.08,
-    "dues": 197729.83,
+    "dues": 197750.36,
     "advance": 0.0,
     "principal": 75800.0,
-    "interest": 656.33
+    "interest": 676.86
    },
    "note": "Dues and advance are two figures, never netted.",
    "heat": []

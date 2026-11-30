@@ -95,13 +95,16 @@ const LoginPage = () => {
     e.preventDefault();
     if (loading) return;
     setErrorMessage('');
-    if (!formData.companyCode.trim() || !formData.phone.trim()) {
+    // A 6 or 10 digit code in the PIN box needs no company code and no phone number.
+    const longCode = pin.length === 6 || pin.length === 10;
+    if (!longCode && (!formData.companyCode.trim() || !formData.phone.trim())) {
       setErrorMessage('Please enter company code and phone number');
       return;
     }
     setLoading(true);
     try {
       const result = await login(formData.companyCode, formData.phone, pin);
+      if (result?.pin_step === 'again') { setPin(''); return; }
       if (result?.pin_step === 'create') { setPin(''); setNewPinFor({ name: result.name || '', owner: Boolean(result.is_owner) }); return; }
       if (result?.pin_step === 'enter') { setErrorMessage('Enter your 4-digit PIN to sign in'); return; }
       toast.success('Welcome back!');
@@ -274,7 +277,7 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" size={52} style={{ marginBottom: 20 }}
+          <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" size={52} maxLength={10} style={{ marginBottom: 20 }}
             hint="First sign-in after this update? Leave it empty: you will create your PIN on the next screen." />
 
           {/* Submit */}
@@ -515,7 +518,7 @@ const LoginPage = () => {
                   onChange={e => setFormData({ ...formData, companyCode: companyCodeInput(e.target.value) })}
                   onPaste={e => { e.preventDefault(); setFormData({ ...formData, companyCode: companyCodeInput(e.clipboardData.getData('text')) }); }}
                   onFocus={() => setFocusedField('code')} onBlur={() => setFocusedField(null)}
-                  required data-testid="login-company-code"
+                  data-testid="login-company-code"
                   style={{
                     width: '100%', height: 44, paddingLeft: 38, fontSize: 17, fontWeight: 700, letterSpacing: '0.25em',
                     background: '#fff', textTransform: 'uppercase',
@@ -538,7 +541,7 @@ const LoginPage = () => {
                   value={formData.phone}
                   onChange={e => setFormData({ ...formData, phone: e.target.value })}
                   onFocus={() => setFocusedField('phone')} onBlur={() => setFocusedField(null)}
-                  required data-testid="login-phone"
+                  data-testid="login-phone"
                   style={{
                     width: '100%', height: 44, paddingLeft: 38, fontSize: 14, fontWeight: 500,
                     background: '#fff',
@@ -550,7 +553,7 @@ const LoginPage = () => {
               </div>
             </div>
 
-            <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" accent="#ec4899" style={{ marginBottom: 20 }} labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: 'rgba(236,72,153,0.75)' }}
+            <PinField label="4-digit PIN" value={pin} onChange={setPin} testId="login-pin" accent="#ec4899" maxLength={10} style={{ marginBottom: 20 }} labelStyle={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 7, color: 'rgba(236,72,153,0.75)' }}
               hint="First sign-in after this update? Leave it empty: you will create your PIN on the next screen." />
 
             {/* Sign In */}

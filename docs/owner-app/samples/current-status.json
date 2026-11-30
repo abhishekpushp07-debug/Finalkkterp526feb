@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "current-status",
   "name": "Current Status",
@@ -19,8 +19,8 @@
   "period": {
    "kind": "range",
    "from": "2026-04-01",
-   "to": "2026-11-30",
-   "text": "01 Apr 2026 to 30 Nov 2026"
+   "to": "2026-12-01",
+   "text": "01 Apr 2026 to 01 Dec 2026"
   },
   "choices": {}
  },
@@ -32,7 +32,7 @@
  ],
  "key": "current-status",
  "title": "Current Status",
- "tagline": "2026-04-01 → 2026-11-30",
+ "tagline": "2026-04-01 → 2026-12-01",
  "used": "",
  "blocks": [
   {
@@ -146,7 +146,7 @@
          "field": "bill_value",
          "site": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Bill Value"
        }
@@ -167,7 +167,7 @@
          "field": "advance_to_supplier",
          "site": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Advance to Supplier"
        }
@@ -188,7 +188,7 @@
          "field": "non_supplier_cost",
          "site": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Non-supplier payments"
        }
@@ -264,7 +264,7 @@
          "field": "bill_value",
          "site": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Bill Value"
        }
@@ -285,7 +285,7 @@
          "field": "advance_to_supplier",
          "site": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Advance to Supplier"
        }
@@ -306,7 +306,7 @@
          "field": "non_supplier_cost",
          "site": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Non-supplier payments"
        }
@@ -382,7 +382,7 @@
          "field": "bill_value",
          "site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Bill Value"
        }
@@ -403,7 +403,7 @@
          "field": "advance_to_supplier",
          "site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Advance to Supplier"
        }
@@ -424,7 +424,7 @@
          "field": "non_supplier_cost",
          "site": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
          "date_from": "2026-04-01",
-         "date_to": "2026-11-30"
+         "date_to": "2026-12-01"
         },
         "title": "Non-supplier payments"
        }

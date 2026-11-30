@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./services/blankScreen";
 import "@/index.css";
 import App from "@/App";
 import { enforceStrictBackendMatch } from "./guards/backendMatchGuard";

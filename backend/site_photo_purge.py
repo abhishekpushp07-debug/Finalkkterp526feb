@@ -378,7 +378,11 @@ async def night(at=None, company_id=None):
     """The nightly photo work (runs with the 2:30 AM job). `at` lets a rehearsal stand on a later day without waiting."""
     at, runs = at or now(), []
     query = {"mode": {"$in": ["counting", "deleting"]}, **({"company_id": company_id} if company_id else {})}
+    import emergency_lock
+    closed = await emergency_lock.locked_ids()   # Emergency Lock: nothing is deleted while a company is closed; the count carries on after it opens
     for plan in await plans.find(query).to_list(None):
+        if plan.get("company_id") in closed:
+            continue
         try:
             runs.append({"site_id": plan["site_id"], "run": await run_site(plan, at)})
         except Exception as error:

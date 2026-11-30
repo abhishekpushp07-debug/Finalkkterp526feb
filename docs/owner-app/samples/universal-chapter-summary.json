@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "key": "summary",
  "title": "Executive summary",
  "tagline": "Where the company stands: the figures that matter, at a glance.",

@@ -19,8 +19,10 @@ from deps import raw_db
 
 IST = ZoneInfo("Asia/Kolkata")
 NEVER_COPIED = {"business_locks", "backup_records", "backup_runs", "backup_logs", "company_reset_attempts", "lender_statements",
-                "upload_sessions", "upload_chunks", "user_pins"}
-KEPT_ON_RESTORE = {"companies", "users", "user_pins", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "permissions",
+                "upload_sessions", "upload_chunks", "user_pins",
+                # Emergency Lock and linked phones: like PINs, never inside a backup file and never rolled back by a restore
+                "company_emergency", "owner_app_links", "security_code_guard"}
+KEPT_ON_RESTORE = {"companies", "users", "user_pins", "company_emergency", "owner_app_links", "security_code_guard", "roles", "role_has_permissions", "user_has_roles", "user_has_direct_permissions", "permissions",
                    "designations", "user_settings", "audit_logs", "ceo_support_tickets", "ceo_broadcasts", "ceo_audit_logs",
                    "business_read_versions", "report_versions", "owner_alerts", "owner_alert_settings", "owner_mail_log",
                    # photos deleted for ever stay deleted: their register, the site counts and the switch are never rolled back

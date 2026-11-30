@@ -73,8 +73,8 @@ class EmployeeSignupRequest(BaseModel):
     confirm_pin: str
 
 class LoginRequest(BaseModel):
-    company_code: str  # 6-char like KK5524 (or CEO special code)
-    phone: str
+    company_code: str = ""  # 6-char like KK5524 (or CEO special code); may be left empty with an Emergency Lock / Open code
+    phone: str = ""
     pin: Optional[str] = None
 
 class ApproveUserRequest(BaseModel):
@@ -171,6 +171,8 @@ async def signup_employee(request: EmployeeSignupRequest, req: Request):
     company = await db.companies.find_one({"code": normalized}, {"_id": 0})
     if not company:
         raise HTTPException(status_code=404, detail="Invalid company code")
+    import emergency_lock
+    await emergency_lock.refuse_if_locked(company["id"])
     existing = await db.users.find_one({"company_id": company["id"], "phone": request.phone})
     if existing:
         raise HTTPException(status_code=400, detail="Phone number already registered in this company")
@@ -201,6 +203,8 @@ async def login_person(company_code: str, phone: str):
 
     if not company:
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    import emergency_lock
+    await emergency_lock.refuse_if_locked(company["id"])   # Emergency Lock: a closed company answers blank, right PIN or wrong
 
     try:
         user = await db.users.find_one({"company_id": company["id"], "phone": phone}, {"_id": 0})
@@ -232,7 +236,9 @@ async def session_reply(company: dict, user: dict):
     from access_control.service import load_access
     from deps import raw_db
     access = await load_access(raw_db, user)
-    token = create_access_token({"user_id": user["id"], "company_id": company["id"], "pv": user.get("pin_version", 0)})
+    import emergency_lock
+    seal = await emergency_lock.epoch(company["id"])
+    token = create_access_token({"user_id": user["id"], "company_id": company["id"], "pv": user.get("pin_version", 0), **({"ce": seal} if seal else {})})
 
     # Audit: login event
     await db.audit_logs.insert_one({
@@ -283,6 +289,13 @@ async def login(request: LoginRequest, req: Request):
 
     # Rate limit check (proxy-aware IP detection)
     await _check_rate_limit(req)
+    # Emergency Lock: the 6-digit Lock code or the 10-digit Open code typed in the PIN box (company code and phone may be empty).
+    import emergency_lock
+    taken = await emergency_lock.by_sign_in((request.pin or "").strip(), req)
+    if taken == "lock":
+        raise emergency_lock.blank()
+    if taken == "open":
+        return {"pin_step": "again"}
     company, user = await login_person(request.company_code, request.phone)
     import user_pin
     if not await user_pin.has_pin(user):
@@ -331,7 +344,9 @@ async def refresh_token(user: dict = Depends(get_current_user)):
         # A session made before PINs existed is not extended: at the next sign-in the person makes a PIN.
         if not await user_pin.has_pin(user):
             raise HTTPException(status_code=409, detail="Sign in again to create your 4-digit PIN")
-    new_token = create_access_token({"user_id": user["id"], "company_id": user["company_id"], "pv": user.get("pin_version", 0)})
+    import emergency_lock
+    seal = await emergency_lock.epoch(user["company_id"])
+    new_token = create_access_token({"user_id": user["id"], "company_id": user["company_id"], "pv": user.get("pin_version", 0), **({"ce": seal} if seal else {})})
     await db.audit_logs.insert_one({
         "id": str(uuid.uuid4()), "company_id": user["company_id"],
         "module": "auth", "entity_id": user["id"], "action": "token_refresh",

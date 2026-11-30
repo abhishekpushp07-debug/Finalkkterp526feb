@@ -1,6 +1,6 @@
 # 04 — Number ka milaan (Report check)
 
-> Yeh file `backend/tools/owner_app_guide.py --live` se banti hai: test companies me pipeline ka `GET /api/owner-app/v1/check`. 30 Nov 2026.
+> Yeh file `backend/tools/owner_app_guide.py --live` se banti hai: test companies me pipeline ka `GET /api/owner-app/v1/check`. 01 Dec 2026.
 
 Har line me do number: pipeline wala aur website wala (ya ek level ka jod aur us ke upar wala number). Dono paisa-paisa barabar hon to OK.
 
@@ -26,14 +26,14 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Total Dues: pipeline = website | 197729.83 | 197729.83 | OK |
+| Total Dues: pipeline = website | 197750.36 | 197750.36 | OK |
 | Advance: pipeline = website | 0.0 | 0.0 | OK |
-| Total Dues: party types added = card | 197729.83 | 197729.83 | OK |
+| Total Dues: party types added = card | 197750.36 | 197750.36 | OK |
 | Advance: party types added = card | 0.0 | 0.0 | OK |
-| Total Dues: every individual in DUE added = card | 197729.83 | 197729.83 | OK |
+| Total Dues: every individual in DUE added = card | 197750.36 | 197750.36 | OK |
 | Advance: every individual in ADVANCE added = card | 0 | 0.0 | OK |
-| Lenders: principal due + interest due + other due = their dues | 76456.33 | 76456.33 | OK |
-| Total Dues: card = Dues & Advance Book | 197729.83 | 197729.83 | OK |
+| Lenders: principal due + interest due + other due = their dues | 76476.86 | 76476.86 | OK |
+| Total Dues: card = Dues & Advance Book | 197750.36 | 197750.36 | OK |
 | Advance: card = Dues & Advance Book | 0.0 | 0.0 | OK |
 
 ### Company Insights (`company-insights`) — khuli: haan
@@ -46,9 +46,9 @@ Poora nateeja: **sab OK**
 | Total Payments: popup total = card | -1150.07 | -1150.07 | OK |
 | P2 Commission: popup total = card | 15308.64 | 15308.64 | OK |
 | Concurrent Supplier Report: grand total = website | 120000.0 | 120000.0 | OK |
-| Concurrent Party: grand total = website | -197729.83 | -197729.83 | OK |
-| Aggregate All Expense: total = card | 172076.51 | 172076.51 | OK |
-| Aggregate All Expense: heads added = total | 172076.51 | 172076.51 | OK |
+| Concurrent Party: grand total = website | -197750.36 | -197750.36 | OK |
+| Aggregate All Expense: total = card | 172097.04 | 172097.04 | OK |
+| Aggregate All Expense: heads added = total | 172097.04 | 172097.04 | OK |
 
 ### Universal Report (paanchon books) (`universal-report`) — khuli: haan
 
@@ -64,13 +64,13 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Kul Dues: pipeline = website | 197729.83 | 197729.83 | OK |
+| Kul Dues: pipeline = website | 197750.36 | 197750.36 | OK |
 | Kul Advance: pipeline = website | 0.0 | 0.0 | OK |
-| Kul Dues: types added = Saar | 197729.83 | 197729.83 | OK |
+| Kul Dues: types added = Saar | 197750.36 | 197750.36 | OK |
 | Kul Advance: types added = Saar | 0.0 | 0.0 | OK |
-| Kul Dues: individuals in DUES added = Saar | 197729.83 | 197729.83 | OK |
+| Kul Dues: individuals in DUES added = Saar | 197750.36 | 197750.36 | OK |
 | Kul Advance: individuals in ADVANCE added = Saar | 0 | 0.0 | OK |
-| Individuals: every site line added = his line | -197729.83 | -197729.83 | OK |
+| Individuals: every site line added = his line | -197750.36 | -197750.36 | OK |
 
 ### Bank Book (`bank-book`) — khuli: haan
 
@@ -88,11 +88,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Interest earned (cost): pipeline = website | 3936.33 | 3936.33 | OK |
+| Interest earned (cost): pipeline = website | 3956.86 | 3956.86 | OK |
 | Interest cash paid: pipeline = website | 3630.0 | 3630.0 | OK |
 | Closing principal: pipeline = website | 75800.0 | 75800.0 | OK |
 | Loans on this page: pipeline = website | 3 | 3 | OK |
-| Interest earned (cost): every loan on the page added = tile | 3936.33 | 3936.33 | OK |
+| Interest earned (cost): every loan on the page added = tile | 3956.86 | 3956.86 | OK |
 | Closing principal: every loan on the page added = tile | 75800.0 | 75800.0 | OK |
 
 ### Site Cost (`site-cost`) — khuli: haan
@@ -140,10 +140,10 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Closing owed: pipeline = website | 75840.55 | 75840.55 | OK |
-| Opening owed: pipeline = website | 81704.24 | 81704.24 | OK |
-| Closing owed: loans added = total | 75840.55 | 75840.55 | OK |
-| Interest this month: loans added = total | 636.31 | 636.31 | OK |
+| Closing owed: pipeline = website | 76456.33 | 76456.33 | OK |
+| Opening owed: pipeline = website | 75840.55 | 75840.55 | OK |
+| Closing owed: loans added = total | 76456.33 | 76456.33 | OK |
+| Interest this month: loans added = total | 615.78 | 615.78 | OK |
 
 ### P2 Deal Summary (`p2.deal-summary`) — khuli: haan
 
@@ -330,8 +330,6 @@ Poora nateeja: **sab OK**
 |---|---:|---:|---|
 | Employees: pipeline = website | 3 | 3 | OK |
 | Employee pages = employees | 3 | 3 | OK |
-| Team ka average: pipeline = website | 7 | 7 | OK |
-| Team ka average = scores added ÷ employees with a score | 7 | 7 | OK |
 
 ### Global history (`global-history`) — khuli: haan
 
@@ -676,8 +674,6 @@ Poora nateeja: **sab OK**
 |---|---:|---:|---|
 | Employees: pipeline = website | 8 | 8 | OK |
 | Employee pages = employees | 8 | 8 | OK |
-| Team ka average: pipeline = website | 3 | 3 | OK |
-| Team ka average = scores added ÷ employees with a score | 3 | 3 | OK |
 
 ### Global history (`global-history`) — khuli: haan
 
@@ -706,11 +702,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Current Status: pipeline = website | -10079621.66 | -10079621.66 | OK |
-| Total Expense: pipeline = website | 10131295.66 | 10131295.66 | OK |
+| Current Status: pipeline = website | -10262121.66 | -10262121.66 | OK |
+| Total Expense: pipeline = website | 10313795.66 | 10313795.66 | OK |
 | Recognised Income: pipeline = website (recognised govt revenue + income from source) | 51674.0 | 51674.0 | OK |
 | Site cards on the pipeline = site cards on the website | 7 | 7 | OK |
-| Active sites status + Inactive sites status = Company status | -10079621.66 | -10079621.66 | OK |
+| Active sites status + Inactive sites status = Company status | -10262121.66 | -10262121.66 | OK |
 | Bill Value: every site card added = company card | 6284016.35 | 6284016.35 | OK |
 | Gross Received: every site card added = company card | 16000.0 | 16000.0 | OK |
 | Cheque Received: every site card added = company card | 14800.0 | 14800.0 | OK |
@@ -720,13 +716,13 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Total Dues: pipeline = website | 5224054.34 | 5224054.34 | OK |
+| Total Dues: pipeline = website | 5396839.34 | 5396839.34 | OK |
 | Advance: pipeline = website | 788788.0 | 788788.0 | OK |
-| Total Dues: party types added = card | 5224054.34 | 5224054.34 | OK |
+| Total Dues: party types added = card | 5396839.34 | 5396839.34 | OK |
 | Advance: party types added = card | 788788.0 | 788788.0 | OK |
-| Total Dues: every individual in DUE added = card | 5224054.34 | 5224054.34 | OK |
+| Total Dues: every individual in DUE added = card | 5396839.34 | 5396839.34 | OK |
 | Advance: every individual in ADVANCE added = card | 788788.0 | 788788.0 | OK |
-| Total Dues: card = Dues & Advance Book | 5224054.34 | 5224054.34 | OK |
+| Total Dues: card = Dues & Advance Book | 5396839.34 | 5396839.34 | OK |
 | Advance: card = Dues & Advance Book | 788788.0 | 788788.0 | OK |
 
 ### Company Insights (`company-insights`) — khuli: haan
@@ -736,12 +732,12 @@ Poora nateeja: **sab OK**
 | Cards on the pipeline = cards on the website | 48 | 48 | OK |
 | Every card: pipeline = website | 48 | 48 | OK |
 | Gross Govt Receipt: popup total = card | 16000.0 | 16000.0 | OK |
-| Total Payments: popup total = card | 4780286.0 | 4780286.0 | OK |
+| Total Payments: popup total = card | 4769785.5 | 4769785.5 | OK |
 | P2 Commission: popup total = card | 5580.0 | 5580.0 | OK |
-| Concurrent Supplier Report: grand total = website | 6494071.4 | 6494071.4 | OK |
-| Concurrent Party: grand total = website | -4435266.34 | -4435266.34 | OK |
-| Aggregate All Expense: total = card | 10131295.66 | 10131295.66 | OK |
-| Aggregate All Expense: heads added = total | 10131295.66 | 10131295.66 | OK |
+| Concurrent Supplier Report: grand total = website | 6495661.4 | 6495661.4 | OK |
+| Concurrent Party: grand total = website | -4608051.34 | -4608051.34 | OK |
+| Aggregate All Expense: total = card | 10313795.66 | 10313795.66 | OK |
+| Aggregate All Expense: heads added = total | 10313795.66 | 10313795.66 | OK |
 
 ### Universal Report (paanchon books) (`universal-report`) — khuli: haan
 
@@ -757,25 +753,25 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Kul Dues: pipeline = website | 5224054.34 | 5224054.34 | OK |
+| Kul Dues: pipeline = website | 5396839.34 | 5396839.34 | OK |
 | Kul Advance: pipeline = website | 788788.0 | 788788.0 | OK |
-| Kul Dues: types added = Saar | 5224054.34 | 5224054.34 | OK |
+| Kul Dues: types added = Saar | 5396839.34 | 5396839.34 | OK |
 | Kul Advance: types added = Saar | 788788.0 | 788788.0 | OK |
-| Kul Dues: individuals in DUES added = Saar | 5224054.34 | 5224054.34 | OK |
+| Kul Dues: individuals in DUES added = Saar | 5396839.34 | 5396839.34 | OK |
 | Kul Advance: individuals in ADVANCE added = Saar | 788788.0 | 788788.0 | OK |
-| Individuals: every site line added = his line | -4435266.34 | -4435266.34 | OK |
+| Individuals: every site line added = his line | -4608051.34 | -4608051.34 | OK |
 
 ### Bank Book (`bank-book`) — khuli: haan
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Closing balance: pipeline = website | -6670934.0 | -6670934.0 | OK |
-| Money in: pipeline = website | 5194782.0 | 5194782.0 | OK |
-| Money out: pipeline = website | 11865716.0 | 11865716.0 | OK |
-| Opening + Money in − Money out = Closing | -6670934.0 | -6670934.0 | OK |
-| Money in: every entry added (opening lines apart) = tile | 5194782.0 | 5194782.0 | OK |
-| Money in: table footer = every line of the website's table added | 5194782.0 | 5194782.0 | OK |
-| Money out: every entry added = tile | 11865716.0 | 11865716.0 | OK |
+| Closing balance: pipeline = website | -6671734.0 | -6671734.0 | OK |
+| Money in: pipeline = website | 5211557.5 | 5211557.5 | OK |
+| Money out: pipeline = website | 11883291.5 | 11883291.5 | OK |
+| Opening + Money in − Money out = Closing | -6671734.0 | -6671734.0 | OK |
+| Money in: every entry added (opening lines apart) = tile | 5211557.5 | 5211557.5 | OK |
+| Money in: table footer = every line of the website's table added | 5211557.5 | 5211557.5 | OK |
+| Money out: every entry added = tile | 11883291.5 | 11883291.5 | OK |
 
 ### Loan & Interest (`loan-interest`) — khuli: haan
 
@@ -812,11 +808,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Money paid (in Audit): pipeline = website | 7022658.0 | 7022658.0 | OK |
+| Money paid (in Audit): pipeline = website | 7023458.0 | 7023458.0 | OK |
 | Money received (in Audit): pipeline = website | 20724.0 | 20724.0 | OK |
-| Bills with GST: pipeline = website | 253261.4 | 253261.4 | OK |
-| Bills with GST: section line = the section's own total | 253261.4 | 253261.4 | OK |
-| Bills with GST: entries counted = section line | 68 | 68 | OK |
+| Bills with GST: pipeline = website | 253851.4 | 253851.4 | OK |
+| Bills with GST: section line = the section's own total | 253851.4 | 253851.4 | OK |
+| Bills with GST: entries counted = section line | 69 | 69 | OK |
 
 ### Individual ledger (har type) (`ledger`) — khuli: haan
 
@@ -936,49 +932,49 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Individual TDS cut: pipeline = website | 128109.87 | 128109.87 | OK |
-| Individual TDS deposited: pipeline = website | 56687.0 | 56687.0 | OK |
-| Individual TDS to deposit: pipeline = website | 71422.87 | 71422.87 | OK |
+| Individual TDS cut: pipeline = website | 137014.87 | 137014.87 | OK |
+| Individual TDS deposited: pipeline = website | 57487.0 | 57487.0 | OK |
+| Individual TDS to deposit: pipeline = website | 79527.87 | 79527.87 | OK |
 | Govt TDS: pipeline = website | 310.0 | 310.0 | OK |
-| Individual TDS cut = From bills + From payments + From salary | 128109.87 | 128109.87 | OK |
-| To deposit = Before this period + cut − deposited | 71422.87 | 71422.87 | OK |
-| Individual TDS cut: every individual added = tile | 128109.87 | 128109.87 | OK |
-| To deposit: every individual added = tile | 71422.87 | 71422.87 | OK |
+| Individual TDS cut = From bills + From payments + From salary | 137014.87 | 137014.87 | OK |
+| To deposit = Before this period + cut − deposited | 79527.87 | 79527.87 | OK |
+| Individual TDS cut: every individual added = tile | 137014.87 | 137014.87 | OK |
+| To deposit: every individual added = tile | 79527.87 | 79527.87 | OK |
 | Govt TDS: every receipt added = tile | 310.0 | 310.0 | OK |
-| All individuals: table footer = tile | 128109.87 | 128109.87 | OK |
-| All individuals: lines on the pipeline = lines on the website | 169 | 169 | OK |
+| All individuals: table footer = tile | 137014.87 | 137014.87 | OK |
+| All individuals: lines on the pipeline = lines on the website | 180 | 180 | OK |
 
 ### Salary TDS — Govt ko dena baaki (`salary-tds-pending`) — khuli: haan
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Salary TDS to deposit: pipeline = website | 71011.87 | 71011.87 | OK |
-| Salary TDS to deposit: every slip added = total | 71011.87 | 71011.87 | OK |
-| Slips: pipeline = website | 85 | 85 | OK |
+| Salary TDS to deposit: pipeline = website | 79111.87 | 79111.87 | OK |
+| Salary TDS to deposit: every slip added = total | 79111.87 | 79111.87 | OK |
+| Slips: pipeline = website | 94 | 94 | OK |
 
 ### Tax Summary (GST + TDS) (`tax-summary`) — khuli: haan
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| GST on purchases: pipeline = website | 5714.8 | 5714.8 | OK |
-| Taxable purchases: pipeline = website | 6488266.6 | 6488266.6 | OK |
-| Purchase bills: pipeline = website | 221 | 221 | OK |
-| Individual TDS withheld on bills: pipeline = website | 2611.0 | 2611.0 | OK |
+| GST on purchases: pipeline = website | 5804.8 | 5804.8 | OK |
+| Taxable purchases: pipeline = website | 6489766.6 | 6489766.6 | OK |
+| Purchase bills: pipeline = website | 223 | 223 | OK |
+| Individual TDS withheld on bills: pipeline = website | 2616.0 | 2616.0 | OK |
 | Individual TDS deposited: pipeline = website | 2200.0 | 2200.0 | OK |
-| Individual TDS still to deposit: pipeline = website | 411.0 | 411.0 | OK |
+| Individual TDS still to deposit: pipeline = website | 416.0 | 416.0 | OK |
 | Opening Individual TDS due: pipeline = website | 0.0 | 0.0 | OK |
-| Salary TDS cut on slips: pipeline = website | 74211.87 | 74211.87 | OK |
-| Salary TDS deposited: pipeline = website | 3200.0 | 3200.0 | OK |
-| Salary TDS still to deposit: pipeline = website | 71011.87 | 71011.87 | OK |
+| Salary TDS cut on slips: pipeline = website | 83111.87 | 83111.87 | OK |
+| Salary TDS deposited: pipeline = website | 4000.0 | 4000.0 | OK |
+| Salary TDS still to deposit: pipeline = website | 79111.87 | 79111.87 | OK |
 | Opening Salary TDS due: pipeline = website | 0.0 | 0.0 | OK |
 | Govt TDS to recover: pipeline = website | 0.0 | 0.0 | OK |
 | Govt GST to recover: pipeline = website | 0.0 | 0.0 | OK |
 | Govt other to recover: pipeline = website | 0.0 | 0.0 | OK |
 | Govt deductions expensed: pipeline = website | 950.0 | 950.0 | OK |
 | Needs review: pipeline = website | 0 | 0 | OK |
-| GST on purchases: every bill added = tile | 5714.8 | 5714.8 | OK |
-| Purchase bills: lines = tile | 221 | 221 | OK |
-| GST on purchase bills: lines on the pipeline = lines on the website | 221 | 221 | OK |
+| GST on purchases: every bill added = tile | 5804.8 | 5804.8 | OK |
+| Purchase bills: lines = tile | 223 | 223 | OK |
+| GST on purchase bills: lines on the pipeline = lines on the website | 223 | 223 | OK |
 | Party withholding / remittance / retention events: lines on the pipeline = lines on the website | 28 | 28 | OK |
 | Govt receipt deductions & settlements: lines on the pipeline = lines on the website | 27 | 27 | OK |
 
@@ -999,7 +995,7 @@ Poora nateeja: **sab OK**
 | Employees: pipeline = website | 2 | 2 | OK |
 | Laal din: pipeline = website | 10 | 10 | OK |
 | Laal din: every employee added = total | 10 | 10 | OK |
-| Checking decisions: pipeline = website | 300 | 300 | OK |
+| Checking decisions: pipeline = website | 309 | 309 | OK |
 | Employees in the table = website | 2 | 2 | OK |
 
 ### Employee Tracking · Monday report (`employee-tracking.weekly`) — khuli: haan
@@ -1023,8 +1019,6 @@ Poora nateeja: **sab OK**
 |---|---:|---:|---|
 | Employees: pipeline = website | 2 | 2 | OK |
 | Employee pages = employees | 2 | 2 | OK |
-| Team ka average: pipeline = website | 28 | 28 | OK |
-| Team ka average = scores added ÷ employees with a score | 28 | 28 | OK |
 
 ### Global history (`global-history`) — khuli: haan
 
@@ -1039,11 +1033,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Unchecked: pipeline = website | 1525 | 1525 | OK |
-| All Pending: pipeline = website | 1341 | 1341 | OK |
+| Unchecked: pipeline = website | 1560 | 1560 | OK |
+| All Pending: pipeline = website | 1366 | 1366 | OK |
 | 2nd Opinion: pipeline = website | 8 | 8 | OK |
-| Type-wise: every type added = website | 1525 | 1525 | OK |
-| List (All Pending): entries on the pipeline = website | 1341 | 1341 | OK |
+| Type-wise: every type added = website | 1560 | 1560 | OK |
+| List (All Pending): entries on the pipeline = website | 1366 | 1366 | OK |
 
 ## Test company: Test company D, wallet + PC (Owner)
 
@@ -1067,14 +1061,14 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Total Dues: pipeline = website | 55785.39 | 55785.39 | OK |
+| Total Dues: pipeline = website | 55793.97 | 55793.97 | OK |
 | Advance: pipeline = website | 2650.0 | 2650.0 | OK |
-| Total Dues: party types added = card | 55785.39 | 55785.39 | OK |
+| Total Dues: party types added = card | 55793.97 | 55793.97 | OK |
 | Advance: party types added = card | 2650.0 | 2650.0 | OK |
-| Total Dues: every individual in DUE added = card | 55785.39 | 55785.39 | OK |
+| Total Dues: every individual in DUE added = card | 55793.97 | 55793.97 | OK |
 | Advance: every individual in ADVANCE added = card | 2650.0 | 2650.0 | OK |
-| Lenders: principal due + interest due + other due = their dues | 26072.39 | 26072.39 | OK |
-| Total Dues: card = Dues & Advance Book | 55785.39 | 55785.39 | OK |
+| Lenders: principal due + interest due + other due = their dues | 26080.97 | 26080.97 | OK |
+| Total Dues: card = Dues & Advance Book | 55793.97 | 55793.97 | OK |
 | Advance: card = Dues & Advance Book | 2650.0 | 2650.0 | OK |
 
 ### Company Insights (`company-insights`) — khuli: haan
@@ -1087,9 +1081,9 @@ Poora nateeja: **sab OK**
 | Total Payments: popup total = card | 9925.0 | 9925.0 | OK |
 | P2 Commission: popup total = card | 0 | 0 | OK |
 | Concurrent Supplier Report: grand total = website | 36988.0 | 36988.0 | OK |
-| Concurrent Party: grand total = website | -53135.39 | -53135.39 | OK |
-| Aggregate All Expense: total = card | 44555.14 | 44555.14 | OK |
-| Aggregate All Expense: heads added = total | 44555.14 | 44555.14 | OK |
+| Concurrent Party: grand total = website | -53143.97 | -53143.97 | OK |
+| Aggregate All Expense: total = card | 44563.72 | 44563.72 | OK |
+| Aggregate All Expense: heads added = total | 44563.72 | 44563.72 | OK |
 
 ### Universal Report (paanchon books) (`universal-report`) — khuli: haan
 
@@ -1105,13 +1099,13 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Kul Dues: pipeline = website | 55785.39 | 55785.39 | OK |
+| Kul Dues: pipeline = website | 55793.97 | 55793.97 | OK |
 | Kul Advance: pipeline = website | 2650.0 | 2650.0 | OK |
-| Kul Dues: types added = Saar | 55785.39 | 55785.39 | OK |
+| Kul Dues: types added = Saar | 55793.97 | 55793.97 | OK |
 | Kul Advance: types added = Saar | 2650.0 | 2650.0 | OK |
-| Kul Dues: individuals in DUES added = Saar | 55785.39 | 55785.39 | OK |
+| Kul Dues: individuals in DUES added = Saar | 55793.97 | 55793.97 | OK |
 | Kul Advance: individuals in ADVANCE added = Saar | 2650.0 | 2650.0 | OK |
-| Individuals: every site line added = his line | -53135.39 | -53135.39 | OK |
+| Individuals: every site line added = his line | -53143.97 | -53143.97 | OK |
 
 ### Bank Book (`bank-book`) — khuli: haan
 
@@ -1129,11 +1123,11 @@ Poora nateeja: **sab OK**
 
 | Jaanch | Pehla number | Doosra number | Nateeja |
 |---|---:|---:|---|
-| Interest earned (cost): pipeline = website | 32.39 | 32.39 | OK |
+| Interest earned (cost): pipeline = website | 40.97 | 40.97 | OK |
 | Interest cash paid: pipeline = website | 0.0 | 0.0 | OK |
 | Closing principal: pipeline = website | 26040.0 | 26040.0 | OK |
 | Loans on this page: pipeline = website | 20 | 20 | OK |
-| Interest earned (cost): every loan on the page added = tile | 32.39 | 32.39 | OK |
+| Interest earned (cost): every loan on the page added = tile | 40.97 | 40.97 | OK |
 | Closing principal: every loan on the page added = tile | 26040.0 | 26040.0 | OK |
 
 ### Site Cost (`site-cost`) — khuli: haan
@@ -1346,7 +1340,7 @@ Poora nateeja: **sab OK**
 | Employees: pipeline = website | 1 | 1 | OK |
 | Laal din: pipeline = website | 5 | 5 | OK |
 | Laal din: every employee added = total | 5 | 5 | OK |
-| Checking decisions: pipeline = website | 8 | 8 | OK |
+| Checking decisions: pipeline = website | 5 | 5 | OK |
 | Employees in the table = website | 1 | 1 | OK |
 
 ### Employee Tracking · Monday report (`employee-tracking.weekly`) — khuli: haan
@@ -1370,8 +1364,6 @@ Poora nateeja: **sab OK**
 |---|---:|---:|---|
 | Employees: pipeline = website | 1 | 1 | OK |
 | Employee pages = employees | 1 | 1 | OK |
-| Team ka average: pipeline = website | 50 | 50 | OK |
-| Team ka average = scores added ÷ employees with a score | 50 | 50 | OK |
 
 ### Global history (`global-history`) — khuli: haan
 

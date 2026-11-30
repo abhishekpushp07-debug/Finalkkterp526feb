@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "salary-tds-pending",
   "name": "Salary TDS — Govt ko dena baaki",
@@ -19,8 +19,8 @@
   "period": {
    "kind": "as_of",
    "from": null,
-   "to": "2026-11-30",
-   "text": "Aaj tak (30 Nov 2026)"
+   "to": "2026-12-01",
+   "text": "Aaj tak (01 Dec 2026)"
   },
   "choices": {
    "month": []

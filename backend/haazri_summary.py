@@ -175,6 +175,8 @@ async def run_evening(run_id=None):
     docs = await raw_db.site_haazri_contacts.find({"enabled": True}, PUBLIC).to_list(None)
     live = set(await raw_db.companies.distinct("id", {"id": {"$in": list({d["company_id"] for d in docs})},
                                                       "ceo_status": {"$nin": ["disabled", "archived"]}}))
+    import emergency_lock
+    live -= await emergency_lock.locked_ids()   # Emergency Lock: no summary or alert for a closed company
     by_company = {}
     for d in docs:
         if d["company_id"] in live:

@@ -16,10 +16,11 @@ const Box = ({ index, accent, size }) => {
 };
 
 // Four boxes for the 4-digit sign-in PIN; the digits are never shown.
-export const PinField = ({ label, value, onChange, testId, hint, accent = '#0d9488', size = 46, autoFocus = false, style, labelStyle }) => (
+// `maxLength` above 4 (sign-in screen only) lets the same box take a longer code; the extra digits show nothing.
+export const PinField = ({ label, value, onChange, testId, hint, accent = '#0d9488', size = 46, autoFocus = false, style, labelStyle, maxLength = 4 }) => (
   <div style={{ marginBottom: 16, ...style }}>
     <label style={{ fontSize: 11, fontWeight: 700, color: '#64748b', display: 'block', marginBottom: 6, ...labelStyle }}>{label}</label>
-    <OTPInput maxLength={4} value={value} onChange={onChange} pattern={REGEXP_ONLY_DIGITS} inputMode="numeric" autoComplete="off"
+    <OTPInput maxLength={maxLength} value={value} onChange={onChange} pattern={REGEXP_ONLY_DIGITS} inputMode="numeric" autoComplete="off"
       autoFocus={autoFocus} aria-label={label} data-testid={testId} containerClassName="flex items-center gap-2.5">
       {[0, 1, 2, 3].map(i => <Box key={i} index={i} accent={accent} size={size} />)}
     </OTPInput>

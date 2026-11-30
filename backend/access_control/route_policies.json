@@ -8646,5 +8646,60 @@
   "kind": "self",
   "endpoint": "routers.owner_app.universal_file",
   "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "GET /api/owner-app-links": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.linked_phones",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "POST /api/owner-app-links": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.approve_phone",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "POST /api/owner-app-links/unlink-all": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.unlink_all_phones",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "POST /api/owner-app-links/{link_id}/unlink": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.unlink_phone",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "GET /api/security/emergency": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.emergency_view",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "POST /api/security/emergency/codes": {
+  "kind": "self",
+  "endpoint": "routers.owner_app_phone.emergency_codes",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): Settings page for the Owner only. The handler itself refuses anyone who is not the Owner; no existing right is given or changed."
+ },
+ "GET /api/auth/alive": {
+  "kind": "public",
+  "endpoint": "routers.owner_app_phone.website_alive",
+  "note": "Owner plan 2026-11-30 (Emergency Lock): the once-a-minute check of an open screen. Reads only the sign-in token and the company's lock state; returns no company data."
+ },
+ "POST /api/owner-app/v1/phone/link": {
+  "kind": "public",
+  "endpoint": "routers.owner_app_phone.app_link",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): called by the Android app before it has a session. The secret it carries decides (one-time Link code, or the phone's own key + the approved person's website PIN); wrong tries are counted and paced. No company data is returned."
+ },
+ "POST /api/owner-app/v1/phone/open": {
+  "kind": "public",
+  "endpoint": "routers.owner_app_phone.app_open",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): called by the Android app before it has a session. The secret it carries decides (one-time Link code, or the phone's own key + the approved person's website PIN); wrong tries are counted and paced. No company data is returned."
+ },
+ "POST /api/owner-app/v1/phone/unlink": {
+  "kind": "public",
+  "endpoint": "routers.owner_app_phone.app_unlink",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म', Phase 3): called by the Android app before it has a session. The secret it carries decides (one-time Link code, or the phone's own key + the approved person's website PIN); wrong tries are counted and paced. No company data is returned."
+ },
+ "GET /api/owner-app/v1/alive": {
+  "kind": "public",
+  "endpoint": "routers.owner_app_phone.app_alive",
+  "note": "Owner plan 2026-11-30 (Emergency Lock): the once-a-minute check of an open screen. Reads only the sign-in token and the company's lock state; returns no company data."
  }
 }

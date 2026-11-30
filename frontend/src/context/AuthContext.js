@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import axios from 'axios';
 import { installBusyReadRetry } from '../services/busyReadRetry';
 import { BACKEND_URL } from '../services/backendUrl';
+import { BLANK_EVENT } from '../services/blankScreen';
 const API = `${BACKEND_URL}/api`;
 // Auth requests must not be cancelled/deduplicated with page/report navigation.
 const authClient = installBusyReadRetry(axios.create());
@@ -23,6 +24,13 @@ export const AuthProvider = ({ children }) => {
   const [sessionError, setSessionError] = useState(null);
   const [authAttempt, setAuthAttempt] = useState(0);
   const [token, setToken] = useState(localStorage.getItem('token'));
+  // Emergency Lock: the server answered blank. The sign-in is dropped and the screen stays white until the page is opened again.
+  const [blank, setBlank] = useState(false);
+  useEffect(() => {
+    const onBlank = () => { localStorage.removeItem('token'); setBlank(true); };
+    window.addEventListener(BLANK_EVENT, onBlank);
+    return () => window.removeEventListener(BLANK_EVENT, onBlank);
+  }, []);
   const accessRefresh = useRef(null);
   const lastRefresh = useRef(0);
   // Token whose user/company came straight from the login response: re-verify in background, don't block the UI.
@@ -182,6 +190,18 @@ export const AuthProvider = ({ children }) => {
     return () => clearInterval(timer);
   }, [token]);
 
+  // Once a minute, only while this tab is in front: a very light "is this sign-in still good?" (a closed company answers blank).
+  useEffect(() => {
+    if (!token || blank) return undefined;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      authClient.get(`${API}/auth/alive`, { headers: { Authorization: `Bearer ${token}` } }).catch(error => {
+        if (error.response?.status === 401 && localStorage.getItem('token') === token) logout();
+      });
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [token, blank]);
+
   const hasPermission = (permission) => {
     if (!user) return false;
     if (user.is_owner || user.is_super_admin || (user.legacy_access && user.is_admin)) return true;
@@ -217,6 +237,7 @@ export const AuthProvider = ({ children }) => {
     hasPermission,
     refreshAccess,
     canAccessSite,
+    blank,
     isAuthenticated: !!user && !!token
   };
 

@@ -1,6 +1,7 @@
 # 01 — Pipeline: ek hi darwaza
 
-Saare pate `/api/owner-app/v1` ke neeche hain. Har maang me `Authorization: Bearer <token>` jaata hai (token kaise milta hai: `05-APP-RULES.md`, "Phone jodna aur PIN").
+Saare pate `/api/owner-app/v1` ke neeche hain. Har maang me `Authorization: Bearer <token>` jaata hai. Token `POST /phone/open` se milta hai (phone ki `device_key` + user ka PIN):
+poora tareeka `05-APP-RULES.md` ke section 3, 4, 5 me hai.
 Pipeline sirf padhta hai. Har number website ke apne address se, usi sign-in ke haq se, usi pal padha jaata hai — koi cache nahi.
 
 ## 1. Pate
@@ -23,6 +24,10 @@ Pipeline sirf padhta hai. Har number website ke apne address se, usi sign-in ke 
 | `GET /universal/books/{id}/chapters/{key}/page?index=0` | Chapter ka ek page (site / party / item / head / card) |
 | `POST /universal/books/{id}/files/{pdf\|xlsx}` | PDF / Excel banana shuru; dobara bulane par haal (`running` / `done` / `failed`) |
 | `GET /universal/books/{id}/files/{pdf\|xlsx}` | Bani hui file (bytes) — phone ke share box se bhejo, phone par save mat rakho |
+| `POST /phone/link` | (bina token) 8-digit Link code → `device_key`. Ek baar. |
+| `POST /phone/open` | (bina token) `device_key` + 4-digit PIN → `token` (8 ghante tak) |
+| `POST /phone/unlink` | (bina token) `device_key` → phone Unlink |
+| `GET /alive` | Yeh sign-in abhi chal raha hai? Har minute ek baar. |
 
 Namoone: `samples/version.json`, `samples/catalog.json`, `samples/list-sites.json`, `samples/check-total-party-dues.json`, har group ki ek report (`samples/<report-id>.json`),
 aur Universal Report ke `samples/universal-options.json`, `universal-estimate.json`, `universal-book.json`, `universal-outline.json`, `universal-chapter-summary.json`.
@@ -33,7 +38,7 @@ aur Universal Report ke `samples/universal-options.json`, `universal-estimate.js
 
 ```
 {
-  "pipeline": "owner-app/v1", "guide_version": "1.0.0",
+  "pipeline": "owner-app/v1", "guide_version": "3.0.0",
   "report":  { "id": "current-status", "name": "Current Status", "group": "current-status", "level_of": null },
   "applied": { "filters": [ { "key": "sites", "label": "Site Filter", "value": [], "text": "All Sites" } ],
                "period":  { "kind": "range", "from": "2026-04-01", "to": "2026-11-30", "text": "01 Apr 2026 to 30 Nov 2026" },
@@ -146,13 +151,17 @@ Kuch reports me tiles hi tab hain (TDS Register ke "Tabs", Checking ke "All Pend
 | Status | Matlab | App kya kare |
 |---|---|---|
 | `400` | Galat filter / maang; `detail` me saaf line | `detail` dikhao |
-| `401` | Sign-in khatm ya galat | Darshan parde par lauto, PIN dobara |
+| `401` | Sign-in khatm (8 ghante poore, Unlink, PIN badla, user band, ya company lock ke baad khuli) | `token` bhool jao, Darshan parde par lauto, PIN dobara |
 | `403` | Is user ko yeh report / list nahi dikhti | `detail` dikhao; report ko suchi se hata do |
+| `403` + `detail` = `Unlinked` | Phone ab juda nahi | `device_key` mita do, Darshan (`05-APP-RULES.md` section 4) |
 | `404` | Aisi report / list nahi | `detail` dikhao |
 | `423` | Company ka data abhi save ho raha hai | 2 second baad apne-aap dobara (3 baar tak), phir "Try again" |
+| `429` | Bahut jaldi-jaldi maang | `Retry-After` second ruk kar dobara; kuch mat dikhao |
+| `451` | Company lock hai (Emergency Lock). Body `{"detail": ""}` | Sirf Darshan; memory saaf; kuch mat dikhao (`05-APP-RULES.md` section 5) |
 | `502` / `5xx` | Website ka address jawab nahi de paaya | "This report could not be read" + "Try again" |
 
 Har error me `{"detail": "..."}` hota hai. App wahi line dikhata hai aur "Try again" ka button; **aadha ya andaze ka number kabhi nahi**.
+`401` aur `451` par app koi line nahi dikhata: seedha Darshan.
 
 ## 8. Haq
 
@@ -198,3 +207,6 @@ Universal Report website ka apna book-maker hai. Book pehle banti hai, phir chap
 
 Pipeline me koi likhne wala pata nahi hai. `POST` sirf Universal Report ki book / file banane ke liye hai (website par bhi wahi button hai; koi entry nahi banti).
 Checking dashboard se koi entry kholi, pass ya flag nahi hoti; Salary TDS jama nahi hota; Global history sirf dikhti hai.
+
+Phone ka `token` sirf is darwaze (`/api/owner-app/v1/...`) par chalta hai. Website ke kisi bhi doosre pate par wahi token `403` "The app can only read reports" paata hai,
+chahe us user ko website par woh kaam karne ka haq ho. Yaani app se koi entry ban hi nahi sakti.

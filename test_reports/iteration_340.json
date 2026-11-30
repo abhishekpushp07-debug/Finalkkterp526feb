@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 2 backend-only read-only review of the Owner-app 'धर्म' pipeline. Baseline suites re-ran green one at a time: tests/test_owner_app_p1.py 25/25, tests/test_owner_app_p1_agent.py 27/27, tests/test_owner_app_p2.py 16/16. Added tests/test_owner_app_p2_agent.py with 24 new read-only tests closing the Phase-2 gaps named in the review: (1) catalog shape and 55-report+12-group ordering for ALL FOUR test owners FU1750, JO2026, ST7301 and WA2606 (the main P2 file only covered three); (2) /check ok=true with 31 reports for all four owners; (3) independent paisa-exact tie of /reports/bank-book against the website's /api/source-reports/bank-book in two companies; (4) /reports/cash-day-book opens 200 and /check/cash-day-book is ok in two companies; (5) PC drill-down bug regression: WA2606 pc.site-wise → pc.group (site) → pc.group inner (officer) → entries list is not empty (the innermost level does list rows after the recent fix); (6) /reports/pc.summary opens and ties for WA2606 (the only test company with real PC entries, PC00138..140 totalling 4700.75); (7) site-limited FU1750/9017532602: company-insights & universal-report NOT in catalog, a cross-company site id outside his allowed list is refused 400, universal-report and global-history and company-insights each 403, checking IS in his catalog; (8) Universal Report filtered book (site_ids + unit='lakh') prepared via POST /universal/books in ST7301, polled to 'done', chapter 'summary' and outline identical to /api/universal-report/jobs/{id}/sections/summary and /outline (apart from pipeline+guide_version stamps), PDF and XLSX bytes compared equal to /api/universal-report/jobs/{id}/files/{fmt}; compare='custom' without dates rejected 400; missing book 404; (9) cross-company owner cannot read another company's universal book (404/403); (10) global-history: no 'old_values' / 'new_values' / 'pin_hash' / 'password_hash' anywhere in payload; any field whose name contains password/pin/token/hash/secret either empty or '[hidden]'; (11) global-history before/after paging returns strictly different rows; (12) 401 for no-token, bad-token, empty-token, empty-header on /catalog, /reports/bank-book, /universal/options, /check and /lists/sites; (13) backend.err.log tail (last ~2.5 MB) scanned for 'status=500' lines under /api/owner-app/ — none found. No code, env, business record, PIN, role or seed data was changed; the two universal books ST7301 created during the run are temporary job records (the pipeline keeps 3 per person, the 4th replaces the oldest) and are the only writes allowed by Phase 2.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/owner-app/v1/lists/users", "issue": "Still caps at 100 (carry-over from iter339 minor). Other list keys accept 200. Not paisa-affecting; worth either clamping or exposing per-list max in /catalog."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_owner_app_p2_agent.py",
+    "/app/test_reports/pytest/owner_app_p2_agent.xml",
+    "/app/test_reports/pytest/p2_baseline.xml",
+    "/app/test_reports/pytest/p1_rerun.xml",
+    "/app/test_reports/pytest/p1_agent_rerun.xml"
+  ],
+  "action_items": [
+    "(optional, iter339 carry-over) clamp or document the /lists/users limit of 100 so clients don't see a bare 400 from the pass-through."
+  ],
+  "critical_code_review_comments": [
+    "owner_app.universal flow is clean: the pipeline's job id IS the website's job id — PDF/XLSX bytes compared equal to the website's own file bytes in ST7301, so the Reader is not re-rendering, it is pass-through on content.",
+    "r_pc drill-down now returns entries at the innermost level (pc.site-wise → pc.group site → pc.group officer → entries) in WA2606 where real PC data exists (PC00138..140 = 4700.75). The previously reported 'came back empty' bug is confirmed fixed.",
+    "Global history scrubbing is conservative: no old_values/new_values/pin_hash/password_hash in the payload, and any field whose name contains password/pin/token/hash/secret is either empty or '[hidden]'. Good.",
+    "401 contract is uniform: no-token, bad-token, empty-token and empty-header all produce 401 (not 403, not 500) on /catalog, /reports/*, /universal/options, /check, /lists/*.",
+    "Pipeline is read-only: POST/PUT/PATCH/DELETE under /api/owner-app/v1/reports/*, /check, /catalog, /lists/* are refused (verified in test_no_write_door of P2 baseline); website numbers (dues-advance-book summary, current_status_v1 company_totals, checking/pending total) are byte-identical before and after hammering the pipeline (verified in test_website_numbers_do_not_move for FU/JO/ST and re-measured by read_only agent tests).",
+    "No status=500 lines under /api/owner-app/ in backend.err.log during the run (verified by test_no_500_in_backend_log).",
+    "Minor code-smell carried over from iter339: /lists/users does not clamp limit to the backend's cap (100); every other list accepts 200. Suggest enforcing a per-list ceiling in owner_app/lists.py LISTS."
+  ],
+  "updated_files": ["/app/backend/tests/test_owner_app_p2_agent.py (new, read-only, 24 tests)"],
+  "success_rate": {"backend": "100% (92/92: 25 P1 + 27 P1-agent + 16 P2 + 24 P2-agent)", "frontend": "n/a (testing_type = backend only)"},
+  "test_credentials": "Only /app/memory/test_credentials.md. Owners FU1750/9017532522, JO2026/9000000201, ST7301/9111107301, WA2606/9111102606. Site-limited FU1750/9017532602. No-access JO2026/9000000209. Accountant JO2026/9000000202. PIN resolved via auth_session_helper.preview_pin(). No PINs/roles/records changed.",
+  "seed_data_creation": "None. The only writes permitted by Phase 2 (two Universal Report job records in ST7301 for the filtered-book + cross-company tests) are temporary and auto-rotated by the server (keeps 3 per person).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Four read-only suites now exist for the owner-app pipeline: tests/test_owner_app_p1.py (25, ~35 s), tests/test_owner_app_p1_agent.py (27, ~72 s), tests/test_owner_app_p2.py (16, ~79 s), tests/test_owner_app_p2_agent.py (24, ~59 s). Run EACH SUITE ALONE — logins are paced ~9 s. Pipeline catalog = 12 groups, 55 reports; every report has door='reports' except universal-report (door='universal'). /check for each owner = 31 reports and must be ok=true. Universal job id is shared between the pipeline and the website's /api/universal-report/jobs/{id}; file bytes are byte-identical. WA2606 is the only preview company with real PC data (4700.75) — any new PC paisa-tie test should prefer WA2606 (FU/JO/ST have PC=0). The sole known minor is the /lists/users limit cap at 100 (iter339, not paisa-affecting).",
+  "rca_of_the_issue": "n/a — no failing behaviour in Phase-2 scope. Earlier PC inner-level empty-row bug (mentioned by the review request) is now confirmed fixed by test_pc_site_wise_drilldown_lands_on_entries against WA2606 real data."
+}

@@ -18,6 +18,9 @@ Yeh panna website wale project ne likha hai. Website me kuch "theek" nahi kiya g
 | F10 | PC ki nayi entry hamesha "Cash" (Factory Cash Wallet) me jaati hai; "Cash nahi" sirf purani entries me hai. Jis company me Factory Cash Wallet set nahi, wahan PC entry banti hi nahi. | PC | Website jaisa. Teen test companies me PC ka data nahi tha; PC reports chauthi test company me jaanchi gayin. |
 | F11 | Universal Report me ek user ki sirf 3 books rakhi jaati hain; chauthi banane par sabse purani hat jaati hai. App se bani book website par bani book ko hata sakti hai. | Universal Report | Website jaisa. Guide me likha hai; hati hui book par saaf line aati hai. |
 | F12 | Preview me kabhi-kabhi ek maang 35–70 second leti hai, jabki server ke apne record me wahi maang 1 second se kam ki hai. Yeh Preview ke network ki baat hai, pipeline ya website ke hisaab ki nahi. | Preview | Kuch nahi badla. Live par dekhna hoga. |
+| F13 | CEO panel (platform ka apna sign-in; kisi company ka user nahi) Emergency Lock se safed **nahi** hota. Usme lock ki hui company ka naam, ginti aur bills / payments ki list pehle jaisi dikhti hai. CEO panel me lock kholne ka koi button nahi hai. | Emergency Lock | Chheda nahi gaya (plan ki list: owner, partner, staff, Super Admin, CA link). Owner chahe to CEO panel me bhi us company ke panne safed kiye ja sakte hain. |
+| F14 | "5 galat code → 15 minute" ki ginti phone / computer ke network pate (IP) se hoti hai. Ek hi office WiFi ke sab log ek hi ginti me aate hain; aur alag-alag network se koshish karne wale ko har network par 5 koshish milti hain. | Emergency Lock, Link code | Plan jaisa ("us phone / computer se"). 6-digit code andaze se lage to sirf lock lagta hai; kholne ko 10-digit chahiye. |
+| F15 | Lock / Open / Link code ki chhaap server ke gupt hisse (`JWT_SECRET_KEY`) se banti hai. Yeh gupt hissa kabhi badla gaya to purane code kaam nahi karenge: Security page "Set the codes again" dikhata hai. **Agar us waqt company lock ho, to Open code se nahi khulegi** (haath ka kaam). | Emergency Lock | Koi nayi secret key nahi banayi (plan: code Settings se, secret key se nahi). Live par is gupt hisse ko lock ke dauraan na badlen. |
 
 ## Global list jo website ki report ke filter me nahi hai (owner ka point 8)
 
@@ -38,6 +41,12 @@ Pipeline ne inme se koi filter apni taraf se nahi joda (website aur app ka numbe
 | N1 | Reports Hub ki catalog reports (Quick Reports 26, Full Reports 59, Expense Reports 9, Inventory Reports 10) pipeline me nahi hain. | Owner ki report list (plan ka section 5) me nahi hain. Inka zyaadatar data Universal Report ki books me hai. Chahiye to owner bataye kaun si. |
 | N2 | Checking me ek entry ko khol kar uski poori detail app me dekhna. | Plan me Checking "ginti aur list" tak hai. Website par entry kholna "review shuru" bhi karta hai (likhne wala kaam), isliye app me nahi. |
 | N3 | Salary TDS jama karna / cancel karna, Universal Report ka view save karna, chapters ka usual order badalna. | Likhne wale kaam hain; pipeline sirf padhta hai. |
+| N4 | Android app "धर्म" khud (Darshan parda, 20 photos, keypad, Home, report screens). | Plan: App Agent banata hai, is guide se. Yahan sirf website ki taraf ka kaam aur guide. |
+| N5 | Live par owner ke asli Lock code aur Open code. | Sirf owner khud, Live par, Settings → Security me type karta hai. Tab tak Live par Emergency Lock band hai. Preview me sirf test company ke test code hain. |
+| N6 | Unlink ya Lock hote hi phone ko usi pal khabar (push). | Koi push seva nahi jodi gayi (plan: koi nayi seva nahi). Khula app agli maang par ya 1 minute ke andar (`/alive`) Darshan par aata hai. |
+| N7 | "Phone par rakha sab mit jaata hai" ki guarantee server se. | Server phone ke andar kuch nahi mita sakta. Guide me likha hai ki app kya, kab mitata hai (`05-APP-RULES.md` section 7); yeh App Agent ki zimmedari hai. |
+| N8 | Open code kho jaye to app ke andar se kholna ("forgot code"). | Plan: aisa koi raasta nahi banega. Tab database me haath ka kaam chahiye. |
+| N9 | Link code ko SMS / OTP se phone number par bhejna. | Plan: SMS / OTP nahi. Suraksha Owner ke Approve, ek baar ke code aur PIN se hai. |
 
 ## Khud liye gaye faisle
 
@@ -52,3 +61,16 @@ Pipeline ne inme se koi filter apni taraf se nahi joda (website aur app ka numbe
 | D7 | PC reports ko sach ke number se jaanchne ke liye chauthi test company (wallet wali) me 3 test PC entries (₹4,700.75) aur 1 test officer banaye gaye, website ke apne form ke raaste. | Kisi test company me PC ka chalta data nahi tha. Is se us test company ka Current Status theek utna hi badla (PC cost ₹4,700.75). |
 | D8 | Ek test company me 2 test PC officers bane the (entry nahi ban payi: Factory Cash Wallet set nahi); unhe "inactive" kar diya gaya. | Test company saaf rahe. |
 | D9 | Report check har report ka apna hai; `GET /check` ek saath sab chalata hai. Raat ka koi apne-aap chalne wala check nahi bana. | Plan: koi naya apne-aap chalne wala kaam nahi. |
+| D10 | Code ki chhaap: PBKDF2-HMAC-SHA256 (2 lakh chakkar), jisme server ke gupt hisse se nikli chaabi milti hai. Database me sirf chhaap hai; code kahin nahi. Link code aur phone ki `device_key` ki bhi sirf chhaap rakhi jaati hai. | Plan section 12: jo sirf database ya backup padhe use code na mile. Ek hi code hamesha ek hi chhaap deta hai, isliye code akela bhi apni company dhoondh leta hai. |
+| D11 | Lock ka jawab = status `451`, khaali `detail`. Website `451` milte hi safed ho jaati hai; app Darshan par. | Ek hi saaf nishaan, jo kisi aur error se nahi takrata, aur jisme koi shabd nahi. |
+| D12 | Open ke baad lock se pehle ke saare sign-in (website aur app) khatm: sab apne PIN se dobara aate hain. Jude phone jude rehte hain. | Plan: "sab log apne PIN se dobara sign-in karte hain". |
+| D13 | Phone ka `token` 8 ghante tak, sirf memory me, aur sirf `/api/owner-app/v1/...` par chalta hai. | App sirf padhne ke liye hai; phone kho bhi jaye to us token se website par kuch likha nahi ja sakta. |
+| D14 | Phone par galat PIN ki ginti us phone ki apni hai; user ke website wale PIN ki ginti nahi badalti. | Jiske haath phone lage woh galat PIN daal kar owner ko website se bahar na kar sake. |
+| D15 | Lock ke dauraan: mail / summary / alert nahi jaate (baad me bhi nahi bheje jaate); photos hatane wala raat ka kaam ruka rehta hai; raat ka backup, monthly statement / book aur employee report banna chalta rehta hai. | Plan: mail band, backup chalu, kuch delete nahi. Apne-aap banne wali report rukne se baad me khaali din reh jaate. |
+| D16 | Lock / Open / code set hone ka record sirf Security page par (aakhri 50), sirf Owner ko. Phone ka Approve / Link / Unlink Record history me likha jaata hai. | Plan point 38. Phone kisne joda yeh owner ko history me dikhna chahiye; lock ka zikr kahin aur nahi. |
+| D17 | "Android app" aur "Security" panne sirf Owner ke liye hain; Super Admin ko bhi nahi khulte. | Plan: "Sirf Owner". |
+| D18 | "Choose a different code" ki 3 koshish har company ki, har din (IST) ki hain. | Plan section 12, point 5. |
+| D19 | App ka keypad: phone juda nahi → 8 ank Link code; juda hai → 4 ank PIN. 10 second kuch na type ho to ank bhool jao. | Plan me ek hi chhupa keypad hai; app ko pata hona chahiye ki kab kya bhejna hai. |
+| D20 | Unlink / purane Link code ki line mitayi nahi jaati; "unlinked" / "expired" likh kar rakhi jaati hai (chhaap hata kar). | Kuch delete nahi; history bani rahe. |
+| D21 | Test company (wallet wali) me test Lock / Open code set hain aur website wale project ki test file unhe padhti hai; doosri kisi company me code set nahi. | Plan: mechanism test company me test code se jaancha jaata hai. Asli code owner Live par dalta hai. |
+| D22 | User website par band ho to uska khula app `401` paata hai (Darshan), aur dobara chaalu hone par wahi phone bina naye code ke khulta hai. | Plan: "usi pal band". Unlink alag cheez hai; band hona Unlink nahi. |

@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "2.0.0",
+ "guide_version": "3.0.0",
  "report": {
   "id": "employee-tracking.score",
   "name": "Employee Tracking · Mahine ka score",
@@ -12,15 +12,15 @@
    {
     "key": "month",
     "label": "Mahina",
-    "value": "2026-11",
-    "text": "November 2026"
+    "value": "2026-12",
+    "text": "December 2026"
    }
   ],
   "period": {
    "kind": "range",
-   "from": "2026-11-01",
-   "to": "2026-11-30",
-   "text": "01 Nov 2026 to 30 Nov 2026"
+   "from": "2026-12-01",
+   "to": "2026-12-01",
+   "text": "01 Dec 2026 to 01 Dec 2026"
   },
   "choices": {}
  },
@@ -39,7 +39,7 @@
    "items": [
     {
      "label": "Team ka average",
-     "value": 7,
+     "value": null,
      "kind": "count",
      "tone": "blue",
      "sub": "100 me se",
@@ -55,9 +55,9 @@
     },
     {
      "label": "Kamzor (50 se kam)",
-     "value": 3,
+     "value": 0,
      "kind": "count",
-     "tone": "rose",
+     "tone": "green",
      "sub": "",
      "was": null
     }
@@ -128,33 +128,33 @@
    ],
    "rows": [
     {
-     "rank": 1,
+     "rank": null,
      "name": "F175 read_only",
      "role": "F175 Read-Only",
-     "present": "4/8 din",
+     "present": "0/0 din",
      "avg": "0m",
-     "grade": "Kamzor",
-     "score": 17,
+     "grade": "",
+     "score": null,
      "entity": "76f8d4fa-1889-4af3-bd94-c8fd14e6a325"
     },
     {
-     "rank": 2,
+     "rank": null,
      "name": "F175 site_a_viewer",
      "role": "F175 Site-A Viewer",
-     "present": "1/8 din",
+     "present": "0/0 din",
      "avg": "0m",
-     "grade": "Kamzor",
-     "score": 4,
+     "grade": "",
+     "score": null,
      "entity": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730"
     },
     {
-     "rank": 3,
+     "rank": null,
      "name": "F175 site_b_viewer",
      "role": "F175 Site-B Viewer",
-     "present": "0/8 din",
+     "present": "0/0 din",
      "avg": "0m",
-     "grade": "Kamzor",
-     "score": 0,
+     "grade": "",
+     "score": null,
      "entity": "a08b04a9-44e0-4a19-bc96-550f59a5e3ae"
     }
    ],
@@ -167,12 +167,12 @@
   {
    "key": "76f8d4fa-1889-4af3-bd94-c8fd14e6a325",
    "title": "F175 read_only",
-   "subtitle": "17/100 · Kamzor",
+   "subtitle": "—/100",
    "tag": "",
    "blocks": [
     {
      "type": "note",
-     "text": "Koi entry ya check nahi: score sirf samay aur haziri se bana"
+     "text": "Is mahine abhi koi poora kaam ka din nahi hua"
     },
     {
      "type": "table",
@@ -197,12 +197,12 @@
      "rows": [
       {
        "label": "Samay",
-       "value": "0.0 / 40",
+       "value": "—",
        "how": "Kaam ke din ka average samay ÷ 7 ghante (7 ghante ya zyada = poore 40)"
       },
       {
        "label": "Haziri",
-       "value": "10.0 / 20",
+       "value": "—",
        "how": "Jitne kaam ke din app par kaam kiya ÷ kul kaam ke din (Sunday chhutti)"
       },
       {
@@ -218,19 +218,19 @@
     },
     {
      "type": "note",
-     "text": "Entries 0 · Checks 0 · Galti mili 0, sudhari 0 · Laal din 8 · Checked entry badli 0 baar"
+     "text": "Entries 0 · Checks 0 · Galti mili 0, sudhari 0 · Laal din 0 · Checked entry badli 0 baar"
     }
    ]
   },
   {
    "key": "ada363d2-b4e4-4f04-b58c-4f4b89b8d730",
    "title": "F175 site_a_viewer",
-   "subtitle": "4/100 · Kamzor",
+   "subtitle": "—/100",
    "tag": "",
    "blocks": [
     {
      "type": "note",
-     "text": "Koi entry ya check nahi: score sirf samay aur haziri se bana"
+     "text": "Is mahine abhi koi poora kaam ka din nahi hua"
     },
     {
      "type": "table",
@@ -255,12 +255,12 @@
      "rows": [
       {
        "label": "Samay",
-       "value": "0.0 / 40",
+       "value": "—",
        "how": "Kaam ke din ka average samay ÷ 7 ghante (7 ghante ya zyada = poore 40)"
       },
       {
        "label": "Haziri",
-       "value": "2.5 / 20",
+       "value": "—",
        "how": "Jitne kaam ke din app par kaam kiya ÷ kul kaam ke din (Sunday chhutti)"
       },
       {
@@ -276,19 +276,19 @@
     },
     {
      "type": "note",
-     "text": "Entries 0 · Checks 0 · Galti mili 0, sudhari 0 · Laal din 8 · Checked entry badli 0 baar"
+     "text": "Entries 0 · Checks 0 · Galti mili 0, sudhari 0 · Laal din 0 · Checked entry badli 0 baar"
     }
    ]
   },
   {
    "key": "a08b04a9-44e0-4a19-bc96-550f59a5e3ae",
    "title": "F175 site_b_viewer",
-   "subtitle": "0/100 · Kamzor",
+   "subtitle": "—/100",
    "tag": "",
    "blocks": [
     {
      "type": "note",
-     "text": "Koi entry ya check nahi: score sirf samay aur haziri se bana"
+     "text": "Is mahine abhi koi poora kaam ka din nahi hua"
     },
     {
      "type": "table",
@@ -313,12 +313,12 @@
      "rows": [
       {
        "label": "Samay",
-       "value": "0.0 / 40",
+       "value": "—",
        "how": "Kaam ke din ka average samay ÷ 7 ghante (7 ghante ya zyada = poore 40)"
       },
       {
        "label": "Haziri",
-       "value": "0.0 / 20",
+       "value": "—",
        "how": "Jitne kaam ke din app par kaam kiya ÷ kul kaam ke din (Sunday chhutti)"
       },
       {
@@ -334,7 +334,7 @@
     },
     {
      "type": "note",
-     "text": "Entries 0 · Checks 0 · Galti mili 0, sudhari 0 · Laal din 8 · Checked entry badli 0 baar"
+     "text": "Entries 0 · Checks 0 · Galti mili 0, sudhari 0 · Laal din 0 · Checked entry badli 0 baar"
     }
    ]
   }
