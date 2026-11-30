@@ -1,0 +1,24 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "chapters": [
+  {
+   "key": "status",
+   "title": "Current Status",
+   "tagline": "The company card, every site's card, then all sites side by side.",
+   "used": "Sites: all (4) · 01 Apr 2026 to 30 Nov 2026",
+   "entity_label": "",
+   "error": null,
+   "pages": []
+  },
+  {
+   "key": "summary",
+   "title": "Executive summary",
+   "tagline": "Where the company stands: the figures that matter, at a glance.",
+   "used": "Sites: all (4) · 01 Apr 2026 to 30 Nov 2026",
+   "entity_label": "",
+   "error": null,
+   "pages": []
+  }
+ ]
+}

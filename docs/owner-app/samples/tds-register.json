@@ -1,0 +1,162 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "tds-register",
+  "name": "TDS Register",
+  "group": "govt-money",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "fy",
+    "label": "Financial year",
+    "value": "2026-27",
+    "text": "FY 2026-27"
+   },
+   {
+    "key": "quarter",
+    "label": "Quarter",
+    "value": "Q3",
+    "text": "Q3 · Oct–Dec"
+   },
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "Sab sites"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-10-01",
+   "to": "2026-12-31",
+   "text": "Q3 · Oct–Dec · FY 2026-27"
+  },
+  "choices": {
+   "fy": [
+    {
+     "id": "2026-27",
+     "name": "FY 2026-27"
+    },
+    {
+     "id": "2025-26",
+     "name": "FY 2025-26"
+    },
+    {
+     "id": "2024-25",
+     "name": "FY 2024-25"
+    },
+    "... 3 more"
+   ]
+  }
+ },
+ "levels": [
+  "Company (tiles)",
+  "Tab",
+  "Individual / bill / payment / slip / receipt"
+ ],
+ "key": "tds-register",
+ "title": "TDS Register",
+ "tagline": "Kiska kitna TDS kata, kitna jama hua.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Individual TDS cut",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "Bills ₹0.00 · Payments ₹0.00 · Salary ₹0.00",
+     "was": null
+    },
+    {
+     "label": "Individual TDS deposited",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "green",
+     "sub": "Govt me jama, is period me",
+     "was": null
+    },
+    {
+     "label": "Individual TDS to deposit",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "Period ke ant tak",
+     "was": null
+    },
+    "... 2 more"
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "Tabs",
+   "items": [
+    {
+     "label": "All individuals",
+     "value": 0,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null,
+     "key": "individuals",
+     "on": true,
+     "open": {
+      "report": "tds-register",
+      "params": {
+       "tab": "individuals"
+      },
+      "title": "All individuals"
+     }
+    },
+    {
+     "label": "From bills",
+     "value": 0,
+     "kind": "count",
+     "tone": "slate",
+     "sub": "",
+     "was": null,
+     "key": "bills",
+     "on": false,
+     "open": {
+      "report": "tds-register",
+      "params": {
+       "tab": "bills"
+      },
+      "title": "From bills"
+     }
+    },
+    {
+     "label": "From payments",
+     "value": 0,
+     "kind": "count",
+     "tone": "slate",
+     "sub": "",
+     "was": null,
+     "key": "payments",
+     "on": false,
+     "open": {
+      "report": "tds-register",
+      "params": {
+       "tab": "payments"
+      },
+      "title": "From payments"
+     }
+    },
+    "... 2 more"
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Is period me koi Individual TDS nahi."
+  },
+  "... 1 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

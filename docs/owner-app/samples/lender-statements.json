@@ -1,0 +1,187 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "lender-statements",
+  "name": "Lender Statements (monthly)",
+  "group": "ledgers",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "month",
+    "label": "Month",
+    "value": "2026-10",
+    "text": "October 2026"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-10-01",
+   "to": "2026-10-31",
+   "text": "01 Oct 2026 to 31 Oct 2026"
+  },
+  "choices": {
+   "month": [
+    {
+     "id": "2026-11",
+     "name": "November 2026 · running"
+    },
+    {
+     "id": "2026-10",
+     "name": "October 2026"
+    },
+    {
+     "id": "2026-09",
+     "name": "September 2026"
+    },
+    "... 8 more"
+   ]
+  }
+ },
+ "levels": [
+  "Month",
+  "Loan"
+ ],
+ "key": "lender-statements",
+ "title": "Monthly Lender Statements",
+ "tagline": "October 2026 · every loan’s money in, money out and day-wise interest",
+ "used": "",
+ "blocks": [
+  {
+   "type": "facts",
+   "title": "",
+   "items": [
+    [
+     "Up to date ✓",
+     "Made by Full175 Owner · 2026-11-18 · v1 · copy saved off-server."
+    ]
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Loans",
+     "value": 3,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "3/3 tie to paise",
+     "was": null
+    },
+    {
+     "label": "Opening owed",
+     "value": 81704.24,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Money received",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    "... 4 more"
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Loans",
+   "columns": [
+    {
+     "key": "who",
+     "label": "Lender",
+     "kind": "text"
+    },
+    {
+     "key": "loan",
+     "label": "Loan",
+     "kind": "text"
+    },
+    {
+     "key": "rate",
+     "label": "Rate",
+     "kind": "text"
+    },
+    "... 8 more"
+   ],
+   "rows": [
+    {
+     "who": "Full175 Lender",
+     "loan": "LOAN00001/2026-27 · FULL175 Loan Jan 2026 · Full175 Site A",
+     "rate": "36.5%",
+     "opening": 945.05,
+     "received": 0.0,
+     "repaid": 0,
+     "interest": 24.8,
+     "interest_paid": 0,
+     "closing": 969.85,
+     "check": "Ties",
+     "note": "",
+     "_open": {
+      "report": "lender-statements.loan",
+      "params": {
+       "month": "2026-10",
+       "loan": "9ad3ff55-2272-4dc6-975a-203ba8e45536"
+      },
+      "title": "Full175 Lender"
+     }
+    },
+    {
+     "who": "B1StaffLender Lender",
+     "loan": "LOAN00003/2026-27 · B1StaffLender L2 · Full175 Site B",
+     "rate": "9.0%",
+     "opening": 30280.56,
+     "received": 0.0,
+     "repaid": 0,
+     "interest": 229.32,
+     "interest_paid": 0,
+     "closing": 30509.88,
+     "check": "Ties",
+     "note": "",
+     "_open": {
+      "report": "lender-statements.loan",
+      "params": {
+       "month": "2026-10",
+       "loan": "56717cff-92b8-4eba-ade4-dea112decbc1"
+      },
+      "title": "B1StaffLender Lender"
+     }
+    },
+    {
+     "who": "B1StaffLender Lender",
+     "loan": "LOAN00002/2026-27 · B1StaffLender L1 · Full175 Site A",
+     "rate": "10.0%",
+     "opening": 50478.63,
+     "received": 0.0,
+     "repaid": -5000.0,
+     "interest": 382.19,
+     "interest_paid": -1500.0,
+     "closing": 44360.82,
+     "check": "Ties",
+     "note": "",
+     "_open": {
+      "report": "lender-statements.loan",
+      "params": {
+       "month": "2026-10",
+       "loan": "4d773fbf-3886-4c7d-942b-eb093c104167"
+      },
+      "title": "B1StaffLender Lender"
+     }
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": []
+  },
+  "... 1 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

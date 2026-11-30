@@ -5,6 +5,7 @@
 
 TOKENS is a JSON file {"name of the test sign-in": "token"} kept outside the repo. Nothing secret is written to the guide."""
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -13,14 +14,17 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from owner_app import GUIDE_VERSION, PIPELINE, lists, registry  # noqa: E402
+from owner_app import GUIDE_VERSION, PIPELINE, lists, registry
 
 OUT = ROOT.parent / "docs" / "owner-app"
 DOOR = "/api/owner-app/v1"
 KIND = {"multi": "kai chun sakte hain", "one": "ek chunna hai", "date": "tareekh (YYYY-MM-DD)", "choice": "diye gaye me se ek", "text": "likha hua", "number": "number",
         "flag": "haan / nahi (1 / 0)"}
 SAMPLES = [("current-status", {}), ("current-status.entries", {"field": "bill_value", "limit": "3"}), ("total-party-dues", {}), ("total-party-dues.type", {"type": "lender"}),
-           ("company-insights", {})]
+           ("company-insights", {}), ("dues-advance-book", {}), ("bank-book", {}), ("cash-day-book", {}), ("audit-book", {}), ("lender-statements", {}), ("p2.deal-summary", {}),
+           ("pc.register", {}), ("tds-register", {}), ("salary-tds-pending", {}), ("tax-summary", {}), ("employee-tracking", {}), ("employee-tracking.score", {}),
+           ("global-history", {"limit": "3"}), ("checking", {"limit": "3"}), ("universal-report", {})]
+SCRUB = [(re.compile(r"(?<!\d)[6-9]\d{9}(?!\d)"), "0000000000"), (re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b"), "0.0.0.0"), (re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), "AAAAA0000A")]
 
 
 def today():
@@ -59,9 +63,11 @@ def report_md(spec, results):
     proof = results.get(spec["id"]) or results.get(spec.get("child_of") or "") or []
     lines = [f"### {spec['name']}", "", f"`{spec['id']}` · group: {group_name(spec['group'])} · Phase {phase}" + (f" · level of `{spec['child_of']}`" if spec.get("child_of") else ""), "",
              f"1. **Naam:** {spec['name']}",
-             f"2. **Pata:** website par: {spec['website']}. Pipeline: `GET {DOOR}/reports/{spec['id']}`. Website ka apna address (jahan se number aata hai): "
+             f"2. **Pata:** website par: {spec['website']}. Pipeline: `GET {DOOR}/reports/{spec['id']}`"
+             + (f" (pehla panna) aur book ke liye `{DOOR}/universal/...` (dekho `01-PIPELINE.md`)" if spec.get("door") == "universal" else "")
+             + ". Website ka apna address (jahan se number aata hai): "
              + ", ".join(f"`{s}`" for s in spec.get("source") or []) + ".",
-             f"3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **{'bani hai' if built else 'abhi baaki (Phase 2)'}**.",
+             f"3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **{'bani hai' if built else 'abhi baaki'}**.",
              f"4. **Matlab:** {spec['meaning']}", f"5. **Iraada:** {spec['intent']}", "6. **Filters:**", "",
              "   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |", "   |---|---|---|---|---|---|", *[f"   {r}" for r in filter_rows(spec)], "",
              f"7. **Kya samajhna hai:** {spec['understand']}",
@@ -114,8 +120,31 @@ def lists_md():
                 lines.append(f"| {spec['name']}{state} | {f['label']} | `{f['list']}` | {f.get('web') or 'haan'} | haan |")
             else:
                 lines.append(f"| {spec['name']}{state} | {f['label']} | report ki apni list | {f.get('web') or 'nahi — sirf is report me aaye naam'} | website jaisa (wahi naam) |")
-    lines += ["", "Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-FINDINGS.md` me likha hai. Pipeline use chupchaap nahi jodta.", ""]
+    lines += ["", "Jahan website ki report me koi zaroori global list filter me nahi hai, woh `06-FINDINGS.md` me likha hai. Pipeline use chupchaap nahi jodta.", "",
+              "## Kis report ke filter me kaun si global list hai (website par)", "",
+              "`haan` = poori list filter me hai. `apni list` = sirf woh naam jo us report me aaye hain. `adhoori` = list hai par poori nahi (wajah saath me). `nahi` = website par yeh filter hai hi nahi.", "",
+              "| Report | " + " | ".join(name for name, *_ in AXES) + " |", "|---|" + "---|" * len(AXES)]
+    for spec in registry.REPORTS.values():
+        if not spec.get("child_of"):
+            lines.append(f"| {spec['name']} | " + " | ".join(axis(spec, held, keys) for _, held, keys in AXES) + " |")
+    lines.append("")
     return "\n".join(lines) + "\n"
+
+
+AXES = [("Sites", ("sites", "site-cost-sites"), ("sites", "site")), ("Individual types", ("party-types",), ("party_types", "types", "type")),
+        ("Individuals", ("parties",), ("parties", "party", "suppliers", "individuals", "lender")), ("Items", ("items",), ("items", "item")),
+        ("Item categories", ("item-categories",), ("categories", "category"))]
+
+
+def axis(spec, held, keys):
+    for f in spec["filters"]:
+        if f.get("hidden"):
+            continue
+        if f.get("list") in held:
+            return "haan" if not f.get("web") or f["web"].startswith("haan") else f"adhoori: {f['web'].removeprefix('nahi — ')}"
+        if not f.get("list") and f["kind"] in ("multi", "one") and f["key"] in keys:
+            return "apni list"
+    return "nahi"
 
 
 def live(base, token_file):
@@ -142,18 +171,70 @@ def live(base, token_file):
                       + (f" — {report['error']}" if report.get("error") else ""), "", "| Jaanch | Pehla number | Doosra number | Nateeja |", "|---|---:|---:|---|"]
             lines += [f"| {c['name']} | {c['left']} | {c['right']} | {'OK' if c['ok'] else '**FARQ**'} |" for c in report["checks"]]
             lines.append("")
-    (OUT / "04-MILAAN.md").write_text("\n".join(lines) + "\n")
+    lines += universal_proof()
+    (OUT / "04-MILAAN.md").write_text(clean("\n".join(lines)) + "\n")
     first = next(iter(tokens))
+    universal_samples(base, tokens[first])
     for report_id, params in SAMPLES:
         status, body = get(first, f"/reports/{report_id}", params)
         if status == 200:
-            (OUT / "samples" / f"{report_id}.json").write_text(json.dumps(trim(body), indent=1, ensure_ascii=False) + "\n")
+            (OUT / "samples" / f"{report_id}.json").write_text(clean(json.dumps(trim(body), indent=1, ensure_ascii=False)) + "\n")
     for path, name in (("/catalog", "catalog"), ("/lists/sites", "list-sites"), ("/version", "version"), ("/check/total-party-dues", "check-total-party-dues")):
         status, body = get(first, path)
         if status == 200:
-            (OUT / "samples" / f"{name}.json").write_text(json.dumps(trim(body), indent=1, ensure_ascii=False) + "\n")
+            (OUT / "samples" / f"{name}.json").write_text(clean(json.dumps(trim(body), indent=1, ensure_ascii=False)) + "\n")
     (OUT / "samples" / "check-results.json").write_text(json.dumps(results, indent=1) + "\n")
     return results
+
+
+def clean(text):
+    """No phone number, IP address or PAN ever reaches the guide, even a test company's."""
+    for pattern, word in SCRUB:
+        text = pattern.sub(word, text)
+    return text
+
+
+def universal_proof():
+    """The Universal Report certification (every chapter and page of a book, and every filter, against the website's own answer): kept in samples/universal-proof.json."""
+    saved = OUT / "samples" / "universal-proof.json"
+    if not saved.exists():
+        return []
+    proof = json.loads(saved.read_text())
+    lines = ["## Universal Report — book-by-book milaan", "",
+             ("Universal Report website ka apna book-maker hai; pipeline use bina chhue paas karta hai. Saboot: ek hi book ke har chapter aur har page ka jawab pipeline se aur website se "
+              "alag-alag maanga gaya aur dono akshar-akshar barabar nikle; PDF aur Excel ki file byte-byte wahi."), "",
+             "| Test company | Book | Chapters | Pages padhe | Farq | PDF (pages · bytes · website jaisi) | Excel (bytes · website jaisi) |", "|---|---|---:|---:|---:|---|---|"]
+    for k in proof["books"]:
+        pdf, xlsx = k.get("pdf") or {}, k.get("xlsx") or {}
+        lines.append(f"| {k['company']} | {k['book']} | {k['chapters']} | {k['pages']} | {k['differences']} | {pdf.get('pages')} · {pdf.get('bytes')} · {'haan' if pdf.get('same') else 'NAHI'} "
+                     f"| {xlsx.get('bytes')} · {'haan' if xlsx.get('same') else 'NAHI'} |")
+    lines += ["", "Har filter (book ke `state` ka har field) alag se: estimate website ke barabar, book ne wahi state rakha, har chapter website ke barabar.", "",
+              "| Test company | Filter | Estimate = website | State wahi | Chapters | Farq |", "|---|---|---|---|---|---:|"]
+    lines += [f"| {f['company']} | {f['filter']} | {'haan' if f['estimate_same'] else 'NAHI'} | {'haan' if f['state_kept'] else 'NAHI'} | {', '.join(f['chapters'])} | {f['differences']} |"
+              for f in proof["filters"]]
+    return [*lines, ""]
+
+
+def universal_samples(base, token):
+    """Real answers of the Universal Report door: options, a small book, its outline and one chapter."""
+    import time
+
+    import requests
+    door, head = base.rstrip("/") + DOOR + "/universal", {"Authorization": f"Bearer {token}"}
+    options = requests.get(door + "/options", headers=head, timeout=120).json()
+    state = {**options["empty_state"], "sections": ["summary", "status"]}
+    job = requests.post(door + "/books", json=state, headers=head, timeout=120).json()
+    for _ in range(120):
+        job = requests.get(f"{door}/books/{job['id']}", headers=head, timeout=120).json()
+        if job.get("status") in ("done", "failed"):
+            break
+        time.sleep(1.5)
+    answers = {"universal-options": options, "universal-book": job, "universal-estimate": requests.post(door + "/estimate", json=state, headers=head, timeout=120).json()}
+    if job.get("status") == "done":
+        answers["universal-outline"] = requests.get(f"{door}/books/{job['id']}/outline", headers=head, timeout=120).json()
+        answers["universal-chapter-summary"] = requests.get(f"{door}/books/{job['id']}/chapters/summary", headers=head, timeout=120).json()
+    for name, body in answers.items():
+        (OUT / "samples" / f"{name}.json").write_text(clean(json.dumps(trim(body), indent=1, ensure_ascii=False)) + "\n")
 
 
 def trim(value, keep=3):

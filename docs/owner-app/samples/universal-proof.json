@@ -1,0 +1,584 @@
+{
+ "books": [
+  {
+   "company": "Test company C, badi",
+   "book": "whole",
+   "estimate_same": true,
+   "chapters": 14,
+   "pages": 387,
+   "differences": 0,
+   "pdf": {
+    "bytes": 3430329,
+    "same": true,
+    "pages": 449
+   },
+   "xlsx": {
+    "bytes": 134075,
+    "same": true,
+    "pages": null
+   }
+  },
+  {
+   "company": "Test company C, badi",
+   "book": "finance",
+   "estimate_same": true,
+   "chapters": 8,
+   "pages": 50,
+   "differences": 0,
+   "pdf": {
+    "bytes": 472680,
+    "same": true,
+    "pages": 89
+   },
+   "xlsx": {
+    "bytes": 59618,
+    "same": true,
+    "pages": null
+   }
+  },
+  {
+   "company": "Test company C, badi",
+   "book": "site",
+   "estimate_same": true,
+   "chapters": 6,
+   "pages": 7,
+   "differences": 0,
+   "pdf": {
+    "bytes": 265476,
+    "same": true,
+    "pages": 34
+   },
+   "xlsx": {
+    "bytes": 28441,
+    "same": true,
+    "pages": null
+   }
+  },
+  {
+   "company": "Test company C, badi",
+   "book": "stock",
+   "estimate_same": true,
+   "chapters": 6,
+   "pages": 22,
+   "differences": 0,
+   "pdf": {
+    "bytes": 275318,
+    "same": true,
+    "pages": 41
+   },
+   "xlsx": {
+    "bytes": 26856,
+    "same": true,
+    "pages": null
+   }
+  },
+  {
+   "company": "Test company C, badi",
+   "book": "party",
+   "estimate_same": true,
+   "chapters": 6,
+   "pages": 308,
+   "differences": 0,
+   "pdf": {
+    "bytes": 2777250,
+    "same": true,
+    "pages": 337
+   },
+   "xlsx": {
+    "bytes": 85099,
+    "same": true,
+    "pages": null
+   }
+  },
+  {
+   "company": "Test company A",
+   "book": "finance",
+   "estimate_same": true,
+   "chapters": 8,
+   "pages": 50,
+   "differences": 0,
+   "pdf": {
+    "bytes": 390651,
+    "same": true,
+    "pages": 75
+   },
+   "xlsx": {
+    "bytes": 36323,
+    "same": true,
+    "pages": null
+   }
+  },
+  {
+   "company": "Test company A",
+   "book": "site",
+   "estimate_same": true,
+   "chapters": 6,
+   "pages": 4,
+   "differences": 0,
+   "pdf": {
+    "bytes": 232930,
+    "same": true,
+    "pages": 28
+   },
+   "xlsx": {
+    "bytes": 27686,
+    "same": true,
+    "pages": null
+   }
+  }
+ ],
+ "filters": [
+  {
+   "company": "Test company C, badi",
+   "filter": "site_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary",
+    "sites"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "party_types",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues",
+    "register"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "party_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues",
+    "parties"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "category_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "stock",
+    "items",
+    "purchases"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "item_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "stock",
+    "items"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "positions DUE",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "positions ADVANCE+SETTLED",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "due_above",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "unpaid_days",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "dates",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "compare month",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "compare quarter",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "compare year",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "compare custom",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "unit cr",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "unit lakh",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "unit exact",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "sections + order",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "checks",
+    "summary",
+    "status"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "card_site_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "include_idle",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "sites"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company C, badi",
+   "filter": "everything together",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary",
+    "dues",
+    "register",
+    "checks"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "site_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary",
+    "sites"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "party_types",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues",
+    "register"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "party_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues",
+    "parties"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "category_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "stock",
+    "items",
+    "purchases"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "item_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "stock",
+    "items"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "positions DUE",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "positions ADVANCE+SETTLED",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "due_above",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "unpaid_days",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "dues"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "dates",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "compare month",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "compare quarter",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "compare year",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "compare custom",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "unit cr",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "unit lakh",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "unit exact",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "summary"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "sections + order",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "checks",
+    "summary",
+    "status"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "card_site_ids",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "include_idle",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "sites"
+   ],
+   "differences": 0
+  },
+  {
+   "company": "Test company B",
+   "filter": "everything together",
+   "estimate_same": true,
+   "state_kept": true,
+   "chapters": [
+    "status",
+    "summary",
+    "dues",
+    "register",
+    "checks"
+   ],
+   "differences": 0
+  }
+ ]
+}

@@ -361,8 +361,8 @@ async def loans(ask):
     ask.period = kit.as_of_words(data["period"]["to"], "Position as on today")
     word = (ask.chosen.get("q") or "").strip().lower()
     shown = [x for x in everyone if not word or word in x["loan_name"].lower() or word in x["lender_name"].lower()]
-    total = lambda key: sum(x.get(key) or 0 for x in everyone)   # noqa: E731  the popup's own three tiles
-    share = lambda x: f"{kit.fixed(x['interest_paid_total'] / x['total_interest_accrued'] * 100)}%" if (x.get("total_interest_accrued") or 0) > 0 else "—"  # noqa: E731
+    total = lambda key: sum(x.get(key) or 0 for x in everyone)
+    share = lambda x: f"{kit.fixed(x['interest_paid_total'] / x['total_interest_accrued'] * 100)}%" if (x.get("total_interest_accrued") or 0) > 0 else "—"
     rows, pg = ask.rows([{"no": x.get("loan_no"), "loan": x["loan_name"], "lender": x["lender_name"], "lender_type": x.get("lender_type"), "start": x.get("start_date"),
                           "rate": f"{x.get('interest_rate')}% p.a.", "frequency": x.get("interest_frequency"), "principal": x.get("principal_amount"),
                           "disbursed": x.get("principal_disbursed"), "outstanding": x.get("principal_outstanding"), "accrued": x.get("total_interest_accrued"),
@@ -387,7 +387,7 @@ async def expenses(ask):
     if not eb:
         raise kit.HTTPException(400, "This report could not be read: Is period ka data load nahi hua. Taarikh badal kar dobara dekhiye.")
     total = eb.get("total") or 0
-    pct = lambda v: kit.fixed(v / total * 100) if total > 0 else "0.0"   # noqa: E731  the popup's own "% of total"
+    pct = lambda v: kit.fixed(v / total * 100) if total > 0 else "0.0"
     govt = f"Govt TDS: {r(eb.get('govt_expense_tds') or 0)} · GST: {r(eb.get('govt_expense_gst') or 0)} · Other: {r(eb.get('govt_expense_other') or 0)} · Retention excluded"
     heads = [(no, label, sub or govt, eb.get(key) or 0) for no, key, label, sub, optional in HEADS if not optional or eb.get(key)]
     added = sum(h[3] for h in heads)
@@ -412,7 +412,7 @@ NO = F("no", "Card number", "number", hidden=True)
 OPEN = F("open", "Opened line", "text", hidden=True)
 Q = F("q", "Search", "text", about="Popup ka apna search box.")
 PAGE = [f for f in kit.PAGING if f["key"] != "q"]
-GROUP = {"group": "company-insights", "rights": ["reports.simple_reports.view"]}
+GROUP = {"group": "company-insights", "rights": ["reports.simple_reports.view"], "wide": True}   # wide: the website refuses a site-limited person here
 SAME = "Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number."
 REPORTS = [
     {**GROUP, "source": [ANALYSIS], "id": "company-insights", "name": "Company Insights", "website": "Home → Company Insights (/dashboard → Insights)", "read": page, "filters": DATES,
@@ -421,7 +421,7 @@ REPORTS = [
      "intent": "Poori company ka revenue, kharcha, profit, dues, finance ek nazar me; aur kisi bhi number ke peeche jaana.",
      "understand": "Har card ka number us period ka hai jo upar likha hai (khaali = is financial year ka 1 April se aaj). 'Dues' aur 'Total Dues' wale card hamesha "
                    "shuru se aaj tak hain. Card ka formula us ke popup me likha hai. Bills + Suppliers + Parties + Expense wale card website par 'Current Reports' me saath dikhte hain.",
-     "errors": "Company-wide access na ho to: 'Company Insights needs company-wide access'. " + SAME},
+     "errors": "Site-limited user ko yeh report suchi me nahi aati (website bhi mana karti hai: 'Company detailed analysis needs company-wide access'). " + SAME},
     {**GROUP, "source": [ANALYSIS], "id": "company-insights.kpi", "name": "Company Insights · card detail", "website": "Company Insights → card par click (jis card ka alag popup nahi)",
      "read": one_kpi, "child_of": "company-insights", "filters": [NO, *[{**d, "hidden": True} for d in DATES]], "levels": ["Card", "Site"],
      "meaning": "Ek card ka matlab, formula, data source, formula ke tukde aur site-wise breakdown.",

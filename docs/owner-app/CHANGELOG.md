@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 — Phase 2
+
+- Saare report group bane: Company Insights (9), Universal Report (1 + `/universal/*` darwaza), Books (11), Individual ledgers (3), P2 (5), PC (5), Government money (3),
+  Employee tracking (10), Global history (1), Checking dashboard (1). Kul 55 report / level.
+- Naye pate: `/universal/options`, `/universal/estimate`, `/universal/books`, `/universal/books/{id}`, `.../outline`, `.../chapters/{key}`, `.../chapters/{key}/page`, `.../files/{pdf|xlsx}`.
+- `GET /catalog`: har report me `door` (`reports` / `universal`).
+- Global lists me jude: `pc-officers`, `bank-book-banks`, `loan-interest-loans`, `site-cost-sites` (website ki apni chhoti lists) — dekho `03-GLOBAL-LISTS.md`.
+- Har report ka apna Report check. `04-MILAAN.md`: 4 test companies + Universal Report ka book-by-book milaan.
+- Company Insights site-limited user ki suchi me nahi aata (website bhi use mana karti hai).
+
 ## 1.0.0 — Phase 1
 
 - Pipeline `owner-app/v1`: `/version`, `/catalog`, `/lists`, `/lists/{key}`, `/reports/{id}`, `/check`, `/check/{id}`.

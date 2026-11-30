@@ -1,0 +1,110 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "dues-advance-book",
+  "name": "Dues & Advance Book",
+  "group": "books",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "party_types",
+    "label": "Individual type",
+    "value": [],
+    "text": "Sab types"
+   },
+   {
+    "key": "parties",
+    "label": "Individual",
+    "value": [],
+    "text": "Sab individuals"
+   },
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "Sab sites"
+   },
+   "... 2 more"
+  ],
+  "period": {
+   "kind": "as_of",
+   "from": null,
+   "to": "2026-11-30",
+   "text": "Shuru se 30 Nov 2026 tak"
+  },
+  "choices": {
+   "party_types": [
+    {
+     "id": "supplier",
+     "name": "Supplier"
+    },
+    {
+     "id": "subcontractor",
+     "name": "Subcontractor"
+    },
+    {
+     "id": "staff",
+     "name": "Staff"
+    },
+    "... 1 more"
+   ]
+  }
+ },
+ "levels": [
+  "Company (Saar)",
+  "Individual type",
+  "Individual",
+  "... 1 more"
+ ],
+ "key": "dues-advance-book",
+ "title": "Dues & Advance Book",
+ "tagline": "All sites · Shuru se 30 Nov 2026 tak · 6 individuals",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "DUES = humein dena hai · ADVANCE = unse lena hai (hamara paisa unke paas hai) · SETTLED = hisaab barabar"
+  },
+  {
+   "type": "heading",
+   "text": "Saar"
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Kul Dues · humein dena hai",
+     "value": 197729.83,
+     "kind": "money",
+     "tone": "rose",
+     "sub": "6 individuals ko",
+     "was": null
+    },
+    {
+     "label": "Kul Advance · unse lena hai",
+     "value": 0.0,
+     "kind": "money",
+     "tone": "teal",
+     "sub": "0 individuals ke paas",
+     "was": null
+    },
+    {
+     "label": "Kitne individuals par dues",
+     "value": 6,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "kul 6 individuals me se",
+     "was": null
+    },
+    "... 1 more"
+   ]
+  },
+  "... 5 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

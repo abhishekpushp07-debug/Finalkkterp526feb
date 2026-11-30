@@ -1,0 +1,173 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "universal-report",
+  "name": "Universal Report (paanchon books)",
+  "group": "universal-report",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-11-30",
+   "text": "01 Apr 2026 to 30 Nov 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Book",
+  "Chapter",
+  "Page (site / party / item / head / card)"
+ ],
+ "key": "universal-report",
+ "title": "Universal Report",
+ "tagline": "Ek hi book me poori company. Pehle book banti hai, phir chapter-chapter padhi jaati hai.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Books",
+     "value": 5,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Chapters",
+     "value": 14,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Saved views",
+     "value": 0,
+     "kind": "count",
+     "tone": "purple",
+     "sub": "",
+     "was": null
+    },
+    "... 1 more"
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Books",
+   "columns": [
+    {
+     "key": "book",
+     "label": "Book",
+     "kind": "text"
+    },
+    {
+     "key": "chapters",
+     "label": "Chapters",
+     "kind": "count"
+    },
+    {
+     "key": "names",
+     "label": "Chapters in it",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "book": "Whole-company book",
+     "chapters": 14,
+     "names": "Current Status, Company Insights, Executive summary, Site pages, Budget against spend, Stock status, Stock item pages, Work Programme, Party-wise purchases, Dues and advances, Individuals register, Party pages, Definitions, Data checks",
+     "_book": "whole",
+     "_sections": [
+      "status",
+      "insights",
+      "summary",
+      "... 11 more"
+     ]
+    },
+    {
+     "book": "Finance book",
+     "chapters": 8,
+     "names": "Current Status, Company Insights, Executive summary, Budget against spend, Dues and advances, Individuals register, Definitions, Data checks",
+     "_book": "finance",
+     "_sections": [
+      "status",
+      "insights",
+      "summary",
+      "... 5 more"
+     ]
+    },
+    {
+     "book": "Site book",
+     "chapters": 6,
+     "names": "Current Status, Executive summary, Site pages, Work Programme, Definitions, Data checks",
+     "_book": "site",
+     "_sections": [
+      "status",
+      "summary",
+      "sites",
+      "... 3 more"
+     ]
+    },
+    "... 2 more"
+   ],
+   "total": null,
+   "note": "",
+   "heat": []
+  },
+  {
+   "type": "table",
+   "title": "Chapters",
+   "columns": [
+    {
+     "key": "title",
+     "label": "Chapter",
+     "kind": "text"
+    },
+    {
+     "key": "about",
+     "label": "What it has",
+     "kind": "text"
+    },
+    {
+     "key": "pages_of",
+     "label": "One page per",
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    {
+     "key": "status",
+     "title": "Current Status",
+     "about": "Company card, every site's card, then all sites side by side",
+     "pages_of": ""
+    },
+    {
+     "key": "insights",
+     "title": "Company Insights",
+     "about": "Every Insights card, and a page for each",
+     "pages_of": "card"
+    },
+    {
+     "key": "summary",
+     "title": "Executive summary",
+     "about": "The figures that matter, at a glance",
+     "pages_of": ""
+    },
+    "... 11 more"
+   ],
+   "total": null,
+   "note": "",
+   "heat": []
+  },
+  "... 2 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

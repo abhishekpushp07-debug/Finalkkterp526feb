@@ -1,11 +1,14 @@
 """What every report of the pipeline shares: its filters (read, checked, said in words), paging, and the next-level link."""
 import math
-from datetime import date
+from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 
-from universal_book import blocks as b   # the same block words as the Universal Report: one drawing code in the app
+from universal_book import (
+    blocks as b,  # the same block words as the Universal Report: one drawing code in the app
+)
 from universal_book.filters import day_text
 
 from . import lists
@@ -19,6 +22,22 @@ def F(key, label, kind="text", lst=None, about="", choices=None, default=None, w
     web = how the website fills this filter, for the guide's "Global list check" (default: the whole global list / the report's own names)."""
     return {"key": key, "label": label, "kind": kind, "list": lst, "about": about, "choices": choices, "default": default,
             "website": website or label, "hidden": hidden, "web": web}
+
+
+def today():
+    """Today on the website's clock (IST)."""
+    return datetime.now(ZoneInfo("Asia/Kolkata")).date()
+
+
+def fy_start(day=None):
+    """1 April of the running financial year: the website's 'Is saal' / 'This FY' button."""
+    day = day or today()
+    return date(day.year if day.month >= 4 else day.year - 1, 4, 1)
+
+
+def need(f):
+    """A filter the report cannot open without (the website's screen also waits for it)."""
+    return {**f, "required": True}
 
 
 PAGING = [F("offset", "Rows to skip", "number", hidden=True), F("limit", "Rows per page (100)", "number", hidden=True),
@@ -112,8 +131,8 @@ class Ask:
                 text = ", ".join(lookup.get(v, v) for v in value[:3]) + (f" +{len(value) - 3} more" if len(value) > 3 else "")
         elif f["kind"] == "choice":
             text = next((c["name"] for c in f["choices"] if c["id"] == value), everything)
-        elif f["kind"] == "one" and f["list"] and value:
-            text = (await self.names(f["list"])).get(value, value)
+        elif f["kind"] == "one" and value and (own is not None or f["list"]):
+            text = (own if own is not None else await self.names(f["list"])).get(value, value)
         else:
             text = str(value) if value not in (None, "") else everything
         self.words.append({"key": key, "label": f["label"], "value": value, "text": text})
@@ -143,6 +162,39 @@ class Ask:
         offset, limit = int(self.chosen.get("offset") or 0), int(self.chosen.get("limit") or PAGE)
         offset, limit = max(0, offset), max(1, min(limit, MOST))
         return rows[offset:offset + limit], {"offset": offset, "limit": limit, "total": len(rows), "more": offset + limit < len(rows), "search": word}
+
+    def can(self, *rights):
+        """Owner / Super Admin, or any one of these website rights."""
+        user = self.user
+        return bool(user.get("is_owner") or user.get("is_super_admin") or any(r in user.get("permission_keys", []) for r in rights))
+
+
+    def table_page(self, name, rows):
+        """One page of one table of a report that has several: the page position counts only for the table named in `table`."""
+        mine = self.chosen.get("table") == name
+        offset = max(0, int(self.chosen.get("offset") or 0)) if mine else 0
+        limit = max(1, min(int(self.chosen.get("limit") or PAGE), MOST))
+        return rows[offset:offset + limit], {"table": name, "offset": offset, "limit": limit, "total": len(rows), "more": offset + limit < len(rows), "search": ""}
+
+    def wants(self, name):
+        """False for the other tables when the app asked for the next page of one table."""
+        return self.chosen.get("table") in (None, "", name)
+
+
+TABLE = [F("table", "Table to page", "text", hidden=True), F("offset", "Rows to skip", "number", hidden=True), F("limit", "Rows per page (100)", "number", hidden=True)]
+
+
+def paise_sum(rows, key):
+    """The website's own table footer: the paise of every row added, None when a row has no figure."""
+    if any(r.get(key) is None for r in rows):
+        return None
+    return sum(js_round(float(r[key]) * 100) for r in rows) / 100
+
+
+def human(value):
+    """'bank_transfer' -> 'Bank transfer', the way the website's tables write a code."""
+    text = str(value or "").replace("_", " ")
+    return text[:1].upper() + text[1:]
 
 
 def rupees(value):

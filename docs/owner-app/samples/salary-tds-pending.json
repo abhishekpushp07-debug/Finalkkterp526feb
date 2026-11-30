@@ -1,0 +1,79 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "salary-tds-pending",
+  "name": "Salary TDS — Govt ko dena baaki",
+  "group": "govt-money",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "month",
+    "label": "Salary month",
+    "value": null,
+    "text": "Sab mahine"
+   }
+  ],
+  "period": {
+   "kind": "as_of",
+   "from": null,
+   "to": "2026-11-30",
+   "text": "Aaj tak (30 Nov 2026)"
+  },
+  "choices": {
+   "month": []
+  }
+ },
+ "levels": [
+  "Company",
+  "Slip"
+ ],
+ "key": "salary-tds-pending",
+ "title": "Salary TDS — Govt ko dena baaki",
+ "tagline": "Har slip jiska Salary TDS aaj tak jama nahi hua.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Salary TDS to deposit",
+     "value": 0.0,
+     "kind": "money2",
+     "tone": "slate",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Slips",
+     "value": 0,
+     "kind": "count",
+     "tone": "teal",
+     "sub": "0 abhi jama ho sakti hain",
+     "was": null
+    },
+    {
+     "label": "Mahine",
+     "value": 0,
+     "kind": "count",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    }
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Is mahine ka koi Salary TDS jama karna baaki nahi."
+  },
+  {
+   "type": "note",
+   "text": "'Slip is waiting in Checking' = slip pehle check ho, tab jama hoga. 'Partly deposited' = kuch hissa jama ho chuka. Jama karna website se hota hai; app sirf dikhata hai."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

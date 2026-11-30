@@ -1,0 +1,68 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "id": "e77402c5-d5d6-41e3-b8ef-ed40c1798613",
+ "state": {
+  "site_ids": [],
+  "party_types": [],
+  "party_ids": [],
+  "category_ids": [],
+  "item_ids": [],
+  "positions": [],
+  "due_above": null,
+  "unpaid_days": null,
+  "date_from": null,
+  "date_to": null,
+  "include_idle": false,
+  "compare": "none",
+  "compare_from": null,
+  "compare_to": null,
+  "unit": "auto",
+  "sections": [
+   "summary",
+   "status"
+  ],
+  "order": [],
+  "card_site_ids": []
+ },
+ "status": "done",
+ "step": "",
+ "error": "",
+ "meta": {
+  "title": "Universal Report",
+  "company": "Full175 Fictional Company",
+  "address": "",
+  "scope": "Sites: all (4)",
+  "period": {
+   "from": "2026-04-01",
+   "to": "2026-11-30",
+   "text": "01 Apr 2026 to 30 Nov 2026"
+  },
+  "as_of": "2026-11-30",
+  "as_of_text": "30 Nov 2026",
+  "compare": null,
+  "unit": "auto",
+  "generated_at": "30 Nov 2026, 11:00 PM",
+  "generated_by": "Full175 Owner",
+  "ref": "89911CC922",
+  "checks": null,
+  "failed": [],
+  "took_ms": 42,
+  "stable": true
+ },
+ "sections": [
+  {
+   "key": "status",
+   "title": "Current Status",
+   "pages": 0
+  },
+  {
+   "key": "summary",
+   "title": "Executive summary",
+   "pages": 0
+  }
+ ],
+ "month": null,
+ "files": {},
+ "created": "2026-11-30T17:30:04.575000+00:00"
+}

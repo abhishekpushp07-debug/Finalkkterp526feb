@@ -1,0 +1,72 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "p2.deal-summary",
+  "name": "P2 Deal Summary",
+  "group": "p2",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [],
+  "period": {
+   "kind": "as_of",
+   "from": null,
+   "to": "2026-11-30",
+   "text": "All prior origins → 2026-11-30"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company",
+  "Deal / receipt (100 per page)"
+ ],
+ "key": "p2.deal-summary",
+ "title": "Full175 P2 Supplier",
+ "tagline": "Origin cohort and cutoff collections",
+ "used": "",
+ "blocks": [
+  {
+   "type": "note",
+   "text": "Deal-origin cohort; collections and financial position through closing cutoff, including now-closed deals."
+  },
+  {
+   "type": "note",
+   "text": "Supporting commercial evidence pending; financial settlement is separate."
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Total Deals",
+     "value": 3,
+     "kind": "count",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Total Bill",
+     "value": 35345.67,
+     "kind": "money2",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Total Commission",
+     "value": 15308.64,
+     "kind": "money2",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    "... 3 more"
+   ]
+  },
+  "... 1 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

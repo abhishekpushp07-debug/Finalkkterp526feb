@@ -1,0 +1,304 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "global-history",
+  "name": "Global history",
+  "group": "global-history",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "actor",
+    "label": "Employee",
+    "value": null,
+    "text": "Sab employees"
+   },
+   {
+    "key": "module",
+    "label": "Module",
+    "value": null,
+    "text": "Sab"
+   },
+   {
+    "key": "record_id",
+    "label": "Record ID",
+    "value": null,
+    "text": "Sab"
+   }
+  ],
+  "period": null,
+  "choices": {}
+ },
+ "levels": [
+  "Company",
+  "Change (changed fields)"
+ ],
+ "key": "global-history",
+ "title": "Global audit history",
+ "tagline": "Kisne, kab, kya badla.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "table",
+   "title": "Changes, newest first",
+   "columns": [
+    {
+     "key": "when",
+     "label": "When",
+     "kind": "text"
+    },
+    {
+     "key": "who",
+     "label": "Who",
+     "kind": "text"
+    },
+    {
+     "key": "action",
+     "label": "Action",
+     "kind": "text"
+    },
+    "... 4 more"
+   ],
+   "rows": [
+    {
+     "when": "28 Nov 2026, 11:09:08 am",
+     "who": "Full175 Owner",
+     "action": "created",
+     "module": "site_status_events",
+     "record": "7cd86e94-716e-4bff-bad2-923053146f76",
+     "ip": "0.0.0.0",
+     "fields": 13,
+     "entity": "1e41211b-4048-465c-9da4-392a5eeccb7e"
+    },
+    {
+     "when": "28 Nov 2026, 11:09:08 am",
+     "who": "Full175 Owner",
+     "action": "updated",
+     "module": "sites",
+     "record": "784cea58-f95f-4a1a-9ecb-b02c01269803",
+     "ip": "0.0.0.0",
+     "fields": 6,
+     "entity": "7ba14461-d2af-45fd-935b-5d5868b20ee7"
+    },
+    {
+     "when": "28 Nov 2026, 11:09:07 am",
+     "who": "Full175 Owner",
+     "action": "created",
+     "module": "site_status_events",
+     "record": "b1fde2ce-40a2-41b0-966a-3071827dc6a4",
+     "ip": "0.0.0.0",
+     "fields": 13,
+     "entity": "b0038718-5778-4ee5-bd4d-763b87ee0af6"
+    }
+   ],
+   "total": null,
+   "note": "",
+   "heat": [],
+   "page": {
+    "limit": 3,
+    "more": true,
+    "after": {
+     "before_time": "2026-11-28T05:39:07.496690+00:00",
+     "before_id": "b0038718-5778-4ee5-bd4d-763b87ee0af6"
+    }
+   }
+  }
+ ],
+ "entities": [
+  {
+   "key": "1e41211b-4048-465c-9da4-392a5eeccb7e",
+   "title": "Full175 Owner · created · site_status_events",
+   "subtitle": "28 Nov 2026, 11:09:08 am",
+   "tag": "",
+   "blocks": [
+    {
+     "type": "facts",
+     "title": "",
+     "items": [
+      [
+       "Record",
+       "7cd86e94-716e-4bff-bad2-923053146f76"
+      ],
+      [
+       "IP",
+       "0.0.0.0"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "title": "13 changed fields",
+     "columns": [
+      {
+       "key": "field",
+       "label": "Field",
+       "kind": "text"
+      },
+      {
+       "key": "old",
+       "label": "Old",
+       "kind": "text"
+      },
+      {
+       "key": "new",
+       "label": "New",
+       "kind": "text"
+      }
+     ],
+     "rows": [
+      {
+       "field": "at",
+       "old": "—",
+       "new": "2026-11-28T05:39:07.682045+00:00"
+      },
+      {
+       "field": "by",
+       "old": "—",
+       "new": "9be988fe-9812-472b-912f-49af0875f47a"
+      },
+      {
+       "field": "by_name",
+       "old": "—",
+       "new": "Full175 Owner"
+      },
+      "... 10 more"
+     ],
+     "total": null,
+     "note": "",
+     "heat": []
+    }
+   ]
+  },
+  {
+   "key": "7ba14461-d2af-45fd-935b-5d5868b20ee7",
+   "title": "Full175 Owner · updated · sites",
+   "subtitle": "28 Nov 2026, 11:09:08 am",
+   "tag": "",
+   "blocks": [
+    {
+     "type": "facts",
+     "title": "",
+     "items": [
+      [
+       "Record",
+       "784cea58-f95f-4a1a-9ecb-b02c01269803"
+      ],
+      [
+       "IP",
+       "0.0.0.0"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "title": "6 changed fields",
+     "columns": [
+      {
+       "key": "field",
+       "label": "Field",
+       "kind": "text"
+      },
+      {
+       "key": "old",
+       "label": "Old",
+       "kind": "text"
+      },
+      {
+       "key": "new",
+       "label": "New",
+       "kind": "text"
+      }
+     ],
+     "rows": [
+      {
+       "field": "inactivated_at",
+       "old": "—",
+       "new": "2026-11-28T05:39:07.682045+00:00"
+      },
+      {
+       "field": "inactivated_by",
+       "old": "—",
+       "new": "9be988fe-9812-472b-912f-49af0875f47a"
+      },
+      {
+       "field": "inactivated_by_name",
+       "old": "—",
+       "new": "Full175 Owner"
+      },
+      "... 3 more"
+     ],
+     "total": null,
+     "note": "",
+     "heat": []
+    }
+   ]
+  },
+  {
+   "key": "b0038718-5778-4ee5-bd4d-763b87ee0af6",
+   "title": "Full175 Owner · created · site_status_events",
+   "subtitle": "28 Nov 2026, 11:09:07 am",
+   "tag": "",
+   "blocks": [
+    {
+     "type": "facts",
+     "title": "",
+     "items": [
+      [
+       "Record",
+       "b1fde2ce-40a2-41b0-966a-3071827dc6a4"
+      ],
+      [
+       "IP",
+       "0.0.0.0"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "title": "13 changed fields",
+     "columns": [
+      {
+       "key": "field",
+       "label": "Field",
+       "kind": "text"
+      },
+      {
+       "key": "old",
+       "label": "Old",
+       "kind": "text"
+      },
+      {
+       "key": "new",
+       "label": "New",
+       "kind": "text"
+      }
+     ],
+     "rows": [
+      {
+       "field": "at",
+       "old": "—",
+       "new": "2026-11-28T05:39:06.594929+00:00"
+      },
+      {
+       "field": "by",
+       "old": "—",
+       "new": "9be988fe-9812-472b-912f-49af0875f47a"
+      },
+      {
+       "field": "by_name",
+       "old": "—",
+       "new": "Full175 Owner"
+      },
+      "... 10 more"
+     ],
+     "total": null,
+     "note": "",
+     "heat": []
+    }
+   ]
+  }
+ ],
+ "entity_label": "Change"
+}

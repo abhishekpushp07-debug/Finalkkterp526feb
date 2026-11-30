@@ -130,7 +130,7 @@ async def status(ask):
                 ("cash_salary_status_value", "Status · cash-salary comparison", False)] if with_salary else [])]
 
     def side_row(no, name, row, company):
-        pick = lambda field: (row.get("company_other_cost") or row.get("other_cost")) if company and field == "other_cost" else row.get(field)  # noqa: E731
+        pick = lambda field: (row.get("company_other_cost") or row.get("other_cost")) if company and field == "other_cost" else row.get(field)
         return {"no": no, "card": name, **{field: (pick(field) if company or not only else None) for field, _, only in lines}}
 
     side = b.table("All cards side by side", cols(("no", "#"), ("card", "Card"), *[(field, label, M) for field, label, _ in lines]),
@@ -188,7 +188,7 @@ async def fdbg(ask):
     block = info["sites"].get(site) if site else info["company"]
     if not block:
         return b.section("current-status.fdbg", "FD / BG", INFO, [b.note("Koi chalu FD / BG nahi")])
-    days = lambda h: "-" if h.get("days") is None else f"{-h['days']} din pehle nikli" if h["days"] < 0 else "Aaj" if h["days"] == 0 else f"{h['days']} din"  # noqa: E731
+    days = lambda h: "-" if h.get("days") is None else f"{-h['days']} din pehle nikli" if h["days"] < 0 else "Aaj" if h["days"] == 0 else f"{h['days']} din"
 
     def haal(h):
         if not h:

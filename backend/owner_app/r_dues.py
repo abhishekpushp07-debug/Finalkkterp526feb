@@ -70,7 +70,7 @@ async def card(ask):
     lender = any("principal_due" in k["subtotal"] for k in kinds)
     head = cols(("type", "Party Type"), ("parties", "Parties", "count"), ("bill", "Bill", M), ("tds", "TDS (to Govt)", M), ("paid", "Paid", M),
                 ("dues", "Dues", M), ("advance", "Advance", M), *([("principal", "Loan principal due", M), ("interest", "Loan interest due", M)] if lender else []))
-    line = lambda t: {"bill": t["bill_total"], "tds": t["tds_total"], "paid": t["pay_total"], "dues": t["dues"], "advance": t["advance"],  # noqa: E731
+    line = lambda t: {"bill": t["bill_total"], "tds": t["tds_total"], "paid": t["pay_total"], "dues": t["dues"], "advance": t["advance"],
                       **({"principal": t.get("principal_due"), "interest": t.get("interest_due")} if lender else {})}
     rows = [{"type": k["label"], "parties": len(k["individuals"]), **line(k["subtotal"]),
              "_open": open_link("total-party-dues.type", k["label"], **passing(ask, type=k["party_type"]))} for k in kinds]

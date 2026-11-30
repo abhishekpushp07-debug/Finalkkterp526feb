@@ -1,0 +1,199 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "checking",
+  "name": "Checking dashboard (sirf dekhna)",
+  "group": "checking",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "view",
+    "label": "All Pending / 2nd Opinion",
+    "value": "all",
+    "text": "All Pending"
+   },
+   {
+    "key": "module",
+    "label": "Module",
+    "value": null,
+    "text": "All Modules"
+   },
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "All Sites"
+   }
+  ],
+  "period": null,
+  "choices": {
+   "module": [
+    {
+     "id": "challans",
+     "name": "Challan (3)"
+    },
+    {
+     "id": "bills",
+     "name": "Bill (1)"
+    },
+    {
+     "id": "payments",
+     "name": "Payment (25)"
+    },
+    "... 24 more"
+   ],
+   "sites": [
+    {
+     "id": "043c81f8-38ac-4a8a-b99a-c4312b2f4244",
+     "name": "Full175 Office"
+    },
+    {
+     "id": "773bec4c-ef2f-417a-a70d-353efdfb07d7",
+     "name": "Full175 Site B"
+    },
+    {
+     "id": "6d725437-a17e-4b13-b815-eecf8ae6efb2",
+     "name": "OFFICE"
+    },
+    "... 1 more"
+   ]
+  }
+ },
+ "levels": [
+  "Company (ginti)",
+  "Module",
+  "Entry (list)"
+ ],
+ "key": "checking",
+ "title": "Checking Dashboard",
+ "tagline": "Sirf dekhne ke liye: kitni entries check hona baaki hain. App se Verify / Reject / Flag nahi hota.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "headline",
+   "label": "Unchecked",
+   "value": 45,
+   "kind": "count",
+   "sub": "",
+   "was": null
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "All Pending",
+     "value": 45,
+     "kind": "count",
+     "tone": "rose",
+     "sub": "",
+     "was": null,
+     "key": "all",
+     "on": true,
+     "open": {
+      "report": "checking",
+      "params": {
+       "view": "all"
+      },
+      "title": "All Pending"
+     }
+    },
+    {
+     "label": "2nd Opinion",
+     "value": 0,
+     "kind": "count",
+     "tone": "gold",
+     "sub": "",
+     "was": null,
+     "key": "flagged",
+     "on": false,
+     "open": {
+      "report": "checking",
+      "params": {
+       "view": "flagged"
+      },
+      "title": "2nd Opinion"
+     }
+    },
+    {
+     "label": "Purani: check nahi hui",
+     "value": 53,
+     "kind": "count",
+     "tone": "slate",
+     "sub": "",
+     "was": null,
+     "key": "legacy",
+     "on": false,
+     "open": {
+      "report": "checking",
+      "params": {
+       "legacy": "1"
+      },
+      "title": "Purani: check nahi hui"
+     }
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Type-wise",
+   "columns": [
+    {
+     "key": "label",
+     "label": "Module",
+     "kind": "text"
+    },
+    {
+     "key": "count",
+     "label": "Waiting",
+     "kind": "count"
+    }
+   ],
+   "rows": [
+    {
+     "label": "Challan",
+     "count": 3,
+     "_open": {
+      "report": "checking",
+      "params": {
+       "module": "challans"
+      },
+      "title": "Challan"
+     }
+    },
+    {
+     "label": "Bill",
+     "count": 1,
+     "_open": {
+      "report": "checking",
+      "params": {
+       "module": "bills"
+      },
+      "title": "Bill"
+     }
+    },
+    {
+     "label": "Payment",
+     "count": 25,
+     "_open": {
+      "report": "checking",
+      "params": {
+       "module": "payments"
+      },
+      "title": "Payment"
+     }
+    },
+    "... 6 more"
+   ],
+   "total": null,
+   "note": "",
+   "heat": []
+  },
+  "... 1 more"
+ ],
+ "entities": [],
+ "entity_label": ""
+}

@@ -8601,5 +8601,50 @@
   "kind": "self",
   "endpoint": "routers.owner_app.check_one",
   "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline): read-only door for the Android app. The handler reads the website's own report / list address inside the server with the person's own sign-in, so that address's own right decides. No new right, no write."
+ },
+ "GET /api/owner-app/v1/universal/options": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_options",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "POST /api/owner-app/v1/universal/estimate": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_estimate",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "POST /api/owner-app/v1/universal/books": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_start",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "GET /api/owner-app/v1/universal/books/{job_id}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_book",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "GET /api/owner-app/v1/universal/books/{job_id}/outline": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_outline",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "GET /api/owner-app/v1/universal/books/{job_id}/chapters/{key}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_chapter",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "GET /api/owner-app/v1/universal/books/{job_id}/chapters/{key}/page": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_page",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "POST /api/owner-app/v1/universal/books/{job_id}/files/{fmt}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_make_file",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
+ },
+ "GET /api/owner-app/v1/universal/books/{job_id}/files/{fmt}": {
+  "kind": "self",
+  "endpoint": "routers.owner_app.universal_file",
+  "note": "Owner plan 2026-11-30 (owner app 'धर्म' report pipeline, Universal Report): passes the website's own /api/universal-report address through with the person's own sign-in, so that address's own rule (Owner / Super Admin only) decides. No new right. A POST here only prepares a book or its file, as the website does."
  }
 }

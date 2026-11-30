@@ -1,8 +1,8 @@
 # 02 — Poori report list (har report ke 10 point)
 
-> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 1.0.0 · 30 Nov 2026.
+> Yeh file `backend/tools/owner_app_guide.py` se banti hai, pipeline ki apni report list se. Haath se mat badlo. Pipeline `owner-app/v1` · guide 2.0.0 · 30 Nov 2026.
 
-Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
+Kul 55 report / level: 55 ki pipeline bani hai, 0 abhi baaki.
 
 ## Suchi
 
@@ -23,23 +23,46 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 | Company Insights | Concurrent Party Report (Site-wise) | `company-insights.site-parties` | 2 | bani hai |
 | Company Insights | Loan Aggregate Report | `company-insights.loans` | 2 | bani hai |
 | Company Insights | Aggregate All Expense | `company-insights.expenses` | 2 | bani hai |
-| Universal Report | Universal Report (paanchon books) | `universal-report` | 2 | abhi baaki |
-| Books | Dues & Advance Book | `dues-advance-book` | 2 | abhi baaki |
-| Books | Bank Book | `bank-book` | 2 | abhi baaki |
-| Books | Cash Day Book | `cash-day-book` | 2 | abhi baaki |
-| Books | Loan & Interest | `loan-interest-book` | 2 | abhi baaki |
-| Books | Site Cost | `site-cost-book` | 2 | abhi baaki |
-| Books | Audit (CA) book | `audit-book` | 2 | abhi baaki |
-| Individual ledgers | Individual ledger (har type) | `ledger` | 2 | abhi baaki |
-| Individual ledgers | Lender Statements (monthly) | `lender-statements` | 2 | abhi baaki |
-| P2 reports | P2 reports (5) | `p2` | 2 | abhi baaki |
-| PC reports | PC reports (4) | `pc` | 2 | abhi baaki |
-| Government money | TDS Register | `tds-register` | 2 | abhi baaki |
-| Government money | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | 2 | abhi baaki |
-| Government money | Tax Summary (GST + TDS) | `tax-summary` | 2 | abhi baaki |
-| Employee tracking | Employee tracking | `employee-tracking` | 2 | abhi baaki |
-| Global history | Global history | `global-history` | 2 | abhi baaki |
-| Checking dashboard | Checking dashboard (sirf dekhna) | `checking` | 2 | abhi baaki |
+| Universal Report | Universal Report (paanchon books) | `universal-report` | 2 | bani hai |
+| Books | Dues & Advance Book | `dues-advance-book` | 2 | bani hai |
+| Books | Dues & Advance Book · one Individual type | `dues-advance-book.type` | 2 | bani hai |
+| Books | Dues & Advance Book · one Individual | `dues-advance-book.party` | 2 | bani hai |
+| Books | Bank Book | `bank-book` | 2 | bani hai |
+| Books | Loan & Interest | `loan-interest` | 2 | bani hai |
+| Books | Site Cost | `site-cost` | 2 | bani hai |
+| Books | Cash Day Book | `cash-day-book` | 2 | bani hai |
+| Books | Cash Day Book · one site | `cash-day-book.site` | 2 | bani hai |
+| Books | Audit (CA) | `audit-book` | 2 | bani hai |
+| Books | Audit (CA) · one section | `audit-book.section` | 2 | bani hai |
+| Books | CA Master Book | `audit-book.master` | 2 | bani hai |
+| Individual ledgers | Individual ledger (har type) | `ledger` | 2 | bani hai |
+| Individual ledgers | Lender Statements (monthly) | `lender-statements` | 2 | bani hai |
+| Individual ledgers | Lender Statement · one loan | `lender-statements.loan` | 2 | bani hai |
+| P2 reports | P2 Deal Summary | `p2.deal-summary` | 2 | bani hai |
+| P2 reports | P2 Pending (Outstanding) | `p2.pending` | 2 | bani hai |
+| P2 reports | P2 Receipts Register | `p2.receipts` | 2 | bani hai |
+| P2 reports | P2 Commission Cost | `p2.commission-cost` | 2 | bani hai |
+| P2 reports | P2 Party Statement | `p2.party-statement` | 2 | bani hai |
+| PC reports | PC Register | `pc.register` | 2 | bani hai |
+| PC reports | Site-wise PC | `pc.site-wise` | 2 | bani hai |
+| PC reports | Officer-wise PC | `pc.officer-wise` | 2 | bani hai |
+| PC reports | PC Summary | `pc.summary` | 2 | bani hai |
+| PC reports | PC · one site / officer | `pc.group` | 2 | bani hai |
+| Government money | TDS Register | `tds-register` | 2 | bani hai |
+| Government money | Salary TDS — Govt ko dena baaki | `salary-tds-pending` | 2 | bani hai |
+| Government money | Tax Summary (GST + TDS) | `tax-summary` | 2 | bani hai |
+| Employee tracking | Employee Tracking · Roz ki report | `employee-tracking` | 2 | bani hai |
+| Employee tracking | Employee Tracking · one employee (Roz ki report) | `employee-tracking.person` | 2 | bani hai |
+| Employee tracking | Employee Tracking · Sab employees | `employee-tracking.team` | 2 | bani hai |
+| Employee tracking | Employee Tracking · one employee's days | `employee-tracking.days` | 2 | bani hai |
+| Employee tracking | Employee Tracking · one day | `employee-tracking.day` | 2 | bani hai |
+| Employee tracking | Employee Tracking · checking decisions of a day | `employee-tracking.checks` | 2 | bani hai |
+| Employee tracking | Employee Tracking · edits and photos of a day | `employee-tracking.activity` | 2 | bani hai |
+| Employee tracking | Employee Tracking · Monday report | `employee-tracking.weekly` | 2 | bani hai |
+| Employee tracking | Employee Tracking · Mera samay | `employee-tracking.me` | 2 | bani hai |
+| Employee tracking | Employee Tracking · Mahine ka score | `employee-tracking.score` | 2 | bani hai |
+| Global history | Global history | `global-history` | 2 | bani hai |
+| Checking dashboard | Checking dashboard (sirf dekhna) | `checking` | 2 | bani hai |
 
 ## Current Status
 
@@ -63,7 +86,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Status = Recognised Govt Revenue + Other Income + Site transfer income − Total Expense. Total Expense = Bill Value + Advance to Supplier + Total expense excl suppl + Site transfer kharcha. 'Supplier payment' aur 'FD / BG' sirf jaankari hain, kisi jod me nahi. Har site card ka jod Company card se milta hai, sirf site transfer ko chhod kar (dikhayi gayi sites ke beech ka transfer company card par cancel hota hai). 'Recognised Income' = Recognised Govt Revenue + Income from Source (yeh jod website ki screen khud lagati hai; pipeline wahi jod deta hai).
 8. **Global lists aur levels:** levels: Company → Site → Tab (entries) → Entry.
    - `sites` (Site Filter): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line aati hai. 'Report check' me: company card ka Status = Active + Inactive segment; har site ke Bill Value / Gross Received ka jod = company card. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Current Status · entries behind a tab
@@ -90,7 +113,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Upar likha Total hi us tab ka number hai. Table ke rows us Total ko banate hain. 'Sirf jaankari' wale tab kisi jod me nahi jaate.
 8. **Global lists aur levels:** levels: Entry.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Galat tab ka naam aaye to saaf error. 'Report check' me: Total = card ka wahi tab. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Current Status · FD / BG (sirf jaankari)
@@ -111,7 +134,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Yeh sirf jaankari hai: kisi total, Status ya profit me nahi judti. 'Jod' line card ke block ke number se milti hai.
 8. **Global lists aur levels:** levels: FD / BG.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** FD & BG dekhne ka haq na ho to yeh block app me dikhta hi nahi (website jaisa). Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Total Party Dues
@@ -137,7 +160,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 8. **Global lists aur levels:** levels: Company (card) → Individual type → Individual → Site.
    - `party_types` (Types): global list `party-types` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Kisi party ka ledger na padha ja sake to uska naam 'Not counted' line me aata hai. 'Report check' me: card = types ka jod = Individuals ka jod. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Total Party Dues · one Individual type
@@ -162,7 +185,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Har line us party ke apne ledger ka jod hai. Type ka Dues = sirf DUE walon ka jod; Advance = sirf ADVANCE walon ka jod. Lender me principal / interest alag.
 8. **Global lists aur levels:** levels: Individual type → Individual.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Type me koi na ho to 'No data found'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Total Party Dues · one Individual
@@ -209,8 +232,8 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Har card ka number us period ka hai jo upar likha hai (khaali = is financial year ka 1 April se aaj). 'Dues' aur 'Total Dues' wale card hamesha shuru se aaj tak hain. Card ka formula us ke popup me likha hai. Bills + Suppliers + Parties + Expense wale card website par 'Current Reports' me saath dikhte hain.
 8. **Global lists aur levels:** levels: Company (cards) → Card popup → Group (site / party) → Entry.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
-10. **Error check:** Company-wide access na ho to: 'Company Insights needs company-wide access'. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Site-limited user ko yeh report suchi me nahi aati (website bhi mana karti hai: 'Company detailed analysis needs company-wide access'). Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Company Insights · card detail
 
@@ -232,7 +255,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** 'Share' har site ka hissa hai (popup ki apni patti). Extra sections me '=' wali line us hisse ka jod hai.
 8. **Global lists aur levels:** levels: Card → Site.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Card us period me na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Company Insights · card popup (27 cards)
@@ -262,7 +285,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Upar ke tiles popup ke apne total hain (search se nahi badalte). Har group ka subtotal us ki line me hai. 27 tarah ke card isi ek pate se khulte hain: Revenue (6), Cost (6), Profit (4), Payments (2), Dues by type, Salary, Finance (FD, BG, Interest), Analysis, Income (2), Material rates.
 8. **Global lists aur levels:** levels: Popup totals → Group (site / party / item) → Entry.
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Galat card kind par saaf error. Loan ka schedule bahut lamba ho to website khud 409 deti hai: wahi line aati hai. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Supplier Report
@@ -291,7 +314,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 8. **Global lists aur levels:** levels: Company (grand total) → Supplier → Site.
    - `suppliers` (Suppliers): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Jis party ka ledger na ban sake uska naam 'not included in totals' line me. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Party (Except Suppliers)
@@ -322,7 +345,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
    - `party_types` (Party Types): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `individuals` (Individuals): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Ledger error wale Individual ke naam ke saath 'Ledger error' likha aata hai. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Site Report
@@ -351,7 +374,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 8. **Global lists aur levels:** levels: Company (grand total) → Site → Supplier.
    - `suppliers` (Suppliers): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
    - `sites` (Sites): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Concurrent Party Report (Site-wise)
@@ -378,7 +401,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Grand Total server ka apna number hai; search karne par dikhayi gayi parties ka jod (website jaisa).
 8. **Global lists aur levels:** levels: Company (grand total) → Individual → Site.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Loan Aggregate Report
@@ -404,7 +427,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** Yeh aaj ki sthiti hai, period ki nahi. Upar ke 3 tile popup ke apne jod hain. List wahi hai jo tap kiye gaye card ke saath aati hai.
 8. **Global lists aur levels:** levels: Company (totals) → Loan.
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Aggregate All Expense
@@ -427,7 +450,7 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 7. **Kya samajhna hai:** 1 = 2 se 9 ka jod. 'Reconciliation Check' me MATCHES TOTAL aana chahiye. Special Expense alag hai, total me nahi. Supplier Payments sirf jaankari.
 8. **Global lists aur levels:** levels: Company (heads).
    - Is report me chunne wali koi list nahi.
-9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+9. **Number ka milaan:** Test company A (Owner): 9/9 check OK; Test company B (Owner): 9/9 check OK; Test company C, badi (Owner): 9/9 check OK; Test company D, wallet + PC (Owner): 9/9 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
 10. **Error check:** Period ka data na aaye to saaf line. Website ka address 200 na de to saaf line. 'Report check' me pipeline ka number = website ka number. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Universal Report
@@ -437,43 +460,45 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 `universal-report` · group: Universal Report · Phase 2
 
 1. **Naam:** Universal Report (paanchon books)
-2. **Pata:** website par: /universal-report. Pipeline: `GET /api/owner-app/v1/reports/universal-report`. Website ka apna address (jahan se number aata hai): `/api/universal-report/*`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Ek hi book me poori company: 14 chapters, 5 tarah ki book (Whole-company, Finance, Site, Stock, Party).
-5. **Iraada:** Mahine ya kisi bhi period ki poori report ek jagah padhna aur PDF bhejna.
+2. **Pata:** website par: /universal-report. Pipeline: `GET /api/owner-app/v1/reports/universal-report` (pehla panna) aur book ke liye `/api/owner-app/v1/universal/...` (dekho `01-PIPELINE.md`). Website ka apna address (jahan se number aata hai): `/api/universal-report/options`, `/api/universal-report/estimate`, `/api/universal-report/jobs`, `/api/universal-report/jobs/{id}`, `/api/universal-report/jobs/{id}/outline`, `/api/universal-report/jobs/{id}/sections/{key}`, `/api/universal-report/jobs/{id}/sections/{key}/page`, `/api/universal-report/jobs/{id}/files/{pdf|xlsx}`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek hi book me poori company: 14 chapters, 5 tarah ki book (Whole-company, Finance, Site, Stock, Party). Website ka apna book-maker; pipeline use bina chhue paas karta hai.
+5. **Iraada:** Mahine ya kisi bhi period ki poori report ek jagah padhna aur PDF / Excel bhejna.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `site_ids` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
    | `party_types` | Individual types | kai chun sakte hain | global list `party-types` | owner chunta hai |  |
-   | `parties` | Individuals | kai chun sakte hain | global list `parties` | owner chunta hai |  |
+   | `party_ids` | Individuals | kai chun sakte hain | global list `parties` | owner chunta hai |  |
    | `category_ids` | Item categories | kai chun sakte hain | global list `item-categories` | owner chunta hai |  |
    | `item_ids` | Items | kai chun sakte hain | global list `items` | owner chunta hai |  |
-   | `positions` | Due / Advance / Settled | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
-   | `due_above` | Due above | number | — | owner chunta hai |  |
+   | `positions` | Due / Advance / Settled | kai chun sakte hain | `DUE`, `ADVANCE`, `SETTLED` | owner chunta hai |  |
+   | `due_above` | Due above (₹) | number | — | owner chunta hai |  |
    | `unpaid_days` | Not paid for N days | number | — | owner chunta hai |  |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `compare` | Comparison | diye gaye me se ek | — | owner chunta hai |  |
-   | `unit` | Amount unit | diye gaye me se ek | — | owner chunta hai |  |
-   | `sections` | Chapters | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
-   | `order` | Chapter order | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
-   | `card_site_ids` | Site cards | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `include_idle` | Include sites with no activity | haan / nahi (1 / 0) | — | owner chunta hai |  |
+   | `compare` | Comparison | diye gaye me se ek | `none`, `month`, `quarter`, `year`, `custom` | owner chunta hai |  |
+   | `compare_from` | Comparison From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `compare_to` | Comparison To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `unit` | Amount unit | diye gaye me se ek | `auto`, `cr`, `lakh`, `exact` | owner chunta hai |  |
+   | `sections` | Chapters | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Book ke chapters (`/universal/options` ke `books[].sections` / `chapters[].key`). Khaali = saare 14. |
+   | `order` | Chapter order | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Chapters ka apna kram. Khaali = company ka usual order. |
+   | `card_site_ids` | Site cards (Current Status) | kai chun sakte hain | global list `sites` | owner chunta hai | Current Status chapter me kin sites ke card chhapen. Khaali = har site. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** Yeh report `/reports/...` se nahi, `/universal/...` darwaze se chalti hai (`door: universal`): pehle book banti hai (POST), phir `status: done` hone par outline, chapter aur page padhe jaate hain. Filters query me nahi, book ke `state` (JSON body) me jaate hain; `empty_state` se shuru karo. Har chapter / page pehle se pipeline ke block shabdon me hai. Website par bane saved views `views[].state` ke saath aate hain: wahi state bhej kar book banao. App se view save / delete nahi hota. Ek user ki 3 books rakhi jaati hain; chauthi banane par sabse purani hat jaati hai (website par bani book bhi). Ek company me ek samay par 2 books ban sakti hain.
 8. **Global lists aur levels:** levels: Book → Chapter → Page (site / party / item / head / card).
-   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `party_types` (Individual types): global list `party-types` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `parties` (Individuals): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `category_ids` (Item categories): global list `item-categories` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `item_ids` (Items): global list `items` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `positions` (Due / Advance / Settled): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-   - `sections` (Chapters): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-   - `order` (Chapter order): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-   - `card_site_ids` (Site cards): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+   - `site_ids` (Sites): global list `sites` — website par poori: **haan — saari sites ek saath**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `party_types` (Individual types): global list `party-types` — website par poori: **haan — saare types, ginti ke saath**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `party_ids` (Individuals): global list `parties` — website par poori: **haan — saare individuals ek saath**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `category_ids` (Item categories): global list `item-categories` — website par poori: **haan — saari categories**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `item_ids` (Items): global list `items` — website par poori: **haan — saare items**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `sections` (Chapters): report ki apni list — website par: **haan — saare 14 chapters**; pipeline me: **wahi naam** (`applied.choices`).
+   - `order` (Chapter order): report ki apni list — website par: **haan — saare 14 chapters**; pipeline me: **wahi naam** (`applied.choices`).
+   - `card_site_ids` (Site cards (Current Status)): global list `sites` — website par poori: **haan — saari sites ek saath**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Book taiyaar nahi: 409 'The book is not ready yet'. Book hat chuki: 404 'This book is no longer kept. Prepare it again.' Do books pehle se ban rahi hain: 429. Galat filter: 400 website ke apne shabdon me. `job.status = failed` ho to `job.error` dikhao. Report check: books, chapters, saved views aur monthly books ki ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Books
 
@@ -482,53 +507,158 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 `dues-advance-book` · group: Books · Phase 2
 
 1. **Naam:** Dues & Advance Book
-2. **Pata:** website par: /dues-advance-book. Pipeline: `GET /api/owner-app/v1/reports/dues-advance-book`. Website ka apna address (jahan se number aata hai): `/api/dues-advance-book`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Har party ka ledger balance: kis ko dena hai, kis ke paas advance hai.
-5. **Iraada:** Dues aur advance ki poori kitaab.
+2. **Pata:** website par: /dues-advance-book. Pipeline: `GET /api/owner-app/v1/reports/dues-advance-book`. Website ka apna address (jahan se number aata hai): `/api/dues-advance-book`, `/api/dues-advance-book/options`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har individual ka hisaab, site-wise: kis ko dena hai (DUES), kis ke paas hamara advance hai (ADVANCE), kis ka hisaab barabar (SETTLED).
+5. **Iraada:** Ek click me dekhna ki kisko dena hai aur kisse lena hai; bill ya payment ki list nahi, sirf yeh ki hisaab kahan khada hai.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `party_types` | Individual types | kai chun sakte hain | global list `party-types` | owner chunta hai |  |
-   | `parties` | Individuals | kai chun sakte hain | global list `parties` | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `party_types` | Individual type | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Book ki apni list (sirf woh types jinme individuals hain); koi na chuno = sab types. |
+   | `parties` | Individual | kai chun sakte hain | global list `parties` | owner chunta hai | Koi na chuno = sab individuals. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `show` | Show | diye gaye me se ek | — | owner chunta hai |  |
-   | `hide_settled` | Hide settled | haan / nahi (1 / 0) | — | owner chunta hai |  |
-   | `sort` | Sort | diye gaye me se ek | — | owner chunta hai |  |
+   | `show` | Dikhana | diye gaye me se ek | `all`, `dues`, `advance` | owner chunta hai |  |
+   | `hide_settled` | Settled chhupao | haan / nahi (1 / 0) | — | owner chunta hai |  |
+   | `sort` | Kram | diye gaye me se ek | `amount`, `name` | owner chunta hai |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company → Individual type → Individual → Site.
-   - `party_types` (Individual types): global list `party-types` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `parties` (Individuals): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+7. **Kya samajhna hai:** Dues aur Advance do alag number hain, kabhi netted nahi. Tareekh chuno to 'Pehle ka baaki' ka column aata hai (us tareekh se pehle ka hisaab). Baaki = us individual ki ledger ka balance. Saar = types ka jod = individuals ka jod. Shuru se aaj tak ka Kul Dues = Total Party Dues card.
+8. **Global lists aur levels:** levels: Company (Saar) → Individual type → Individual → Site.
+   - `party_types` (Individual type): report ki apni list — website par: **haan — is company ke saare types, ginti ke saath**; pipeline me: **wahi naam** (`applied.choices`).
+   - `parties` (Individual): global list `parties` — website par poori: **haan — saare individuals ek saath (search ke saath)**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Jis individual ki ledger na padhi ja sake uska naam upar ki line me aata hai aur woh book me nahi hota. Report check: Saar = types ka jod = individuals ka jod = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Dues & Advance Book · one Individual type
+
+`dues-advance-book.type` · group: Books · Phase 2 · level of `dues-advance-book`
+
+1. **Naam:** Dues & Advance Book · one Individual type
+2. **Pata:** website par: /dues-advance-book. Pipeline: `GET /api/owner-app/v1/reports/dues-advance-book.type`. Website ka apna address (jahan se number aata hai): `/api/dues-advance-book`, `/api/dues-advance-book/options`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek type ka chapter: us type ke har individual ki line (Bill bana, Payment hua, Baaki, Status) aur type ka jod.
+5. **Iraada:** Ek type me kaun DUES me hai aur kaun ADVANCE me.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `type` | Individual type | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | app khud bhejta hai (tap se) |  |
+   | `parties` | Individual | kai chun sakte hain | global list `parties` | owner chunta hai | Koi na chuno = sab individuals. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `show` | Dikhana | diye gaye me se ek | `all`, `dues`, `advance` | owner chunta hai |  |
+   | `hide_settled` | Settled chhupao | haan / nahi (1 / 0) | — | owner chunta hai |  |
+   | `sort` | Kram | diye gaye me se ek | `amount`, `name` | owner chunta hai |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Type ka Dues = sirf DUES walon ka jod; Advance = sirf ADVANCE walon ka jod.
+8. **Global lists aur levels:** levels: Individual type → Individual.
+   - `parties` (Individual): global list `parties` — website par poori: **haan — saare individuals ek saath (search ke saath)**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Type me koi na ho to 'In filters me koi individual nahi mila.' Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Dues & Advance Book · one Individual
+
+`dues-advance-book.party` · group: Books · Phase 2 · level of `dues-advance-book.type`
+
+1. **Naam:** Dues & Advance Book · one Individual
+2. **Pata:** website par: /dues-advance-book. Pipeline: `GET /api/owner-app/v1/reports/dues-advance-book.party`. Website ka apna address (jahan se number aata hai): `/api/dues-advance-book`, `/api/dues-advance-book/options`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek individual ki line aur uski har site ki line.
+5. **Iraada:** Ek party ka hisaab site-wise; site par tap se us site ki ledger.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `party` | Individual | ek chunna hai | global list `parties` | app khud bhejta hai (tap se) |  |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+
+7. **Kya samajhna hai:** Sites ka jod = individual ki line. Site ki line se ledger usi tareekh aur usi site par khulti hai (jis user ko Ledgers ka haq hai).
+8. **Global lists aur levels:** levels: Individual → Site → Ledger.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Individual in filters me na mile to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Bank Book
 
 `bank-book` · group: Books · Phase 2
 
 1. **Naam:** Bank Book
-2. **Pata:** website par: /reports/bank-book. Pipeline: `GET /api/owner-app/v1/reports/bank-book`. Website ka apna address (jahan se number aata hai): `/api/source-reports/bank-book`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Ek bank account ki poori kitaab: opening, har aana-jaana, closing.
-5. **Iraada:** Bank ka balance aur har entry dekhna.
+2. **Pata:** website par: /reports/bank-book. Pipeline: `GET /api/owner-app/v1/reports/bank-book`. Website ka apna address (jahan se number aata hai): `/api/source-reports/bank-book`, `/api/source-reports/bank-book/options`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek bank account ki kitaab: opening, har aana (Money in), har jaana (Money out), chalta balance, closing; bank-wise aur entry-type-wise jod.
+5. **Iraada:** Bank ka balance aur us tak pahunchne wali har entry dekhna.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `bank` | Bank account | ek chunna hai | global list `bank-accounts` | owner chunta hai |  |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `bank` | Bank account | ek chunna hai | global list `bank-book-banks` | owner chunta hai | Zaroori. Website ki apni list: 25 naam, naam ke pehle akshar se search. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is saal ki 1 January (website jaisa). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** Opening + Money in − Money out = Closing. Minus wali line = reversal / refund. Cash ki entries is book me nahi hain. Site-limited user ko sirf apni sites ki entries dikhti hain; tab 'Closing balance' ki jagah 'Net (your sites)' likha aata hai (bank ka balance nahi).
 8. **Global lists aur levels:** levels: Bank account → Entry.
-   - `bank` (Bank account): global list `bank-accounts` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+   - `bank` (Bank account): global list `bank-book-banks` — website par poori: **nahi — ek baar me 25 naam; baaki naam ke pehle akshar likhne par (F5)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 7/7 check OK; Test company B (Owner): 7/7 check OK; Test company C, badi (Owner): 7/7 check OK; Test company D, wallet + PC (Owner): 7/7 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Bank na chuna ho to 'Select bank account'. Report check: opening + in − out = closing; tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Loan & Interest
+
+`loan-interest` · group: Books · Phase 2
+
+1. **Naam:** Loan & Interest
+2. **Pata:** website par: /reports/loan-interest. Pipeline: `GET /api/owner-app/v1/reports/loan-interest`. Website ka apna address (jahan se number aata hai): `/api/source-reports/loan-interest`, `/api/source-reports/loan-interest/options`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har loan ka opening aur closing principal, is period me bana byaaj (cost), diya gaya byaaj (cash), prepaid, accrued unpaid aur abhi due.
+5. **Iraada:** Loan ka byaaj kitna bana aur kitna diya gaya.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `loan` | Loan | ek chunna hai | global list `loan-interest-loans` | owner chunta hai | Khaali = saare loans, 25-25 karke. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is saal ki 1 January (website jaisa). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `after` | Next page | likha hua | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Upar ke tiles sirf is panne (25 loans) ka jod hain — website par bhi aisa hi ('totals on this page only'). Agla panna: table ke `page.after` ko `after` me bhejo. 'Legacy loans not included' = purane loans jo is report me nahi ginte.
+8. **Global lists aur levels:** levels: Loans (25 per page).
+   - `loan` (Loan): global list `loan-interest-loans` — website par poori: **nahi — ek baar me 25 naam; baaki naam ke pehle akshar likhne par (F5)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Purana (legacy) loan chunne par website saaf mana karti hai; wahi line dikhti hai. Report check: tiles = website; panne ke har loan ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Site Cost
+
+`site-cost` · group: Books · Phase 2
+
+1. **Naam:** Site Cost
+2. **Pata:** website par: /reports/site-cost. Pipeline: `GET /api/owner-app/v1/reports/site-cost`. Website ka apna address (jahan se number aata hai): `/api/source-reports/site-cost`, `/api/source-reports/site-cost/options`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek site ki kharid ka kharcha (bahar ke bills), closing stock ki keemat, fuel allocation aur net fuel litre.
+5. **Iraada:** Site par maal ka kharcha aur bacha stock.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `site` | Site | ek chunna hai | global list `site-cost-sites` | owner chunta hai | Zaroori. Website ki apni list: 25 naam, naam ke pehle akshar se search. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is saal ki 1 January (website jaisa). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+
+7. **Kya samajhna hai:** Fuel allocation pehle se purchase cost me shaamil hai; dobara nahi judta.
+8. **Global lists aur levels:** levels: Site.
+   - `site` (Site): global list `site-cost-sites` — website par poori: **nahi — ek baar me 25 naam; baaki naam ke pehle akshar likhne par (F5)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Site na chuni ho to 'Select site'. Report check: chaaron tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Cash Day Book
 
@@ -536,91 +666,127 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 
 1. **Naam:** Cash Day Book
 2. **Pata:** website par: /reports/cash-day-book. Pipeline: `GET /api/owner-app/v1/reports/cash-day-book`. Website ka apna address (jahan se number aata hai): `/api/reports/cash-day-book`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Roz ka cash: kitna aaya, kitna gaya, wallet ka opening aur closing.
-5. **Iraada:** Cash par roz nazar.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Din bhar ka saara cash: kis wallet se, kisko, kis kaam ke liye — site-wise. Wallet se wallet transfer alag (kharch nahi). Wallet ka opening aur closing.
+5. **Iraada:** Roz ke cash par nazar.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. 'All Time' ke liye 0001-01-01 bhejo (website jaisa). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** Net cash = Cash aaya − Cash gaya. Transfers kisi total me kharch nahi. Opening / Closing (wallets) me disabled wallets nahi judte. Site filter sirf entries par lagta hai; wallet ka balance poore wallet ka hota hai.
 8. **Global lists aur levels:** levels: Company → Site → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Entries na hon to 'Is samay mein koi cash entry nahi hai.' Report check: sites ka jod = upar ke tiles = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
-### Loan & Interest
+### Cash Day Book · one site
 
-`loan-interest-book` · group: Books · Phase 2
+`cash-day-book.site` · group: Books · Phase 2 · level of `cash-day-book`
 
-1. **Naam:** Loan & Interest
-2. **Pata:** website par: /reports/loan-interest. Pipeline: `GET /api/owner-app/v1/reports/loan-interest-book`. Website ka apna address (jahan se number aata hai): `/api/source-reports/loan-interest`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Har loan ka principal, period ka interest (bana aur diya), baaki.
-5. **Iraada:** Loan aur byaaj ka hisaab.
+1. **Naam:** Cash Day Book · one site
+2. **Pata:** website par: /reports/cash-day-book. Pipeline: `GET /api/owner-app/v1/reports/cash-day-book.site`. Website ka apna address (jahan se number aata hai): `/api/reports/cash-day-book`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek site ki cash entries: Date, Wallet / Bank, Kya, Kisko / Kisse, Kis kaam ke liye, Aaya, Gaya, Ref.
+5. **Iraada:** Us site ka har cash len-den.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
+   | `segment` | Site | likha hua | — | app khud bhejta hai (tap se) |  |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `loan` | Loan | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Loan.
-   - `loan` (Loan): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+7. **Kya samajhna hai:** Aaya − Gaya = Net.
+8. **Global lists aur levels:** levels: Site → Entry.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Entries na hon to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
-### Site Cost
-
-`site-cost-book` · group: Books · Phase 2
-
-1. **Naam:** Site Cost
-2. **Pata:** website par: /reports/site-cost. Pipeline: `GET /api/owner-app/v1/reports/site-cost-book`. Website ka apna address (jahan se number aata hai): `/api/source-reports/site-cost`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Ek site ki kharid ka kharcha aur closing stock.
-5. **Iraada:** Site ka maal ka kharcha.
-6. **Filters:**
-
-   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
-   |---|---|---|---|---|---|
-   | `site` | Site | ek chunna hai | global list `sites` | owner chunta hai |  |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Site.
-   - `site` (Site): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
-
-### Audit (CA) book
+### Audit (CA)
 
 `audit-book` · group: Books · Phase 2
 
-1. **Naam:** Audit (CA) book
-2. **Pata:** website par: /audit-book. Pipeline: `GET /api/owner-app/v1/reports/audit-book`. Website ka apna address (jahan se number aata hai): `/api/audit-book`, `/api/audit-book/sections/{key}`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** CA ke liye kitaab: GST wale bill, bank se gaya aur aaya paisa, section-wise.
-5. **Iraada:** CA ko dene se pehle khud dekhna.
+1. **Naam:** Audit (CA)
+2. **Pata:** website par: /audit-book. Pipeline: `GET /api/owner-app/v1/reports/audit-book`. Website ka apna address (jahan se number aata hai): `/api/audit-book`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Sirf wahi jo sarkar ko dikhaya jaata hai: GST wale bills, bank se diya paisa, aaya paisa — section-wise; aur Bank Book se milaan.
+5. **Iraada:** CA ko dene se pehle khud dekhna ki Audit me kya hai aur kya chhoota (Left out — sirf Owner / Super Admin).
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** 'Bank Book check' batata hai ki Audit ka bank ka jod Bank Book se milta hai ya nahi. 'Left out' ki list sirf Owner aur Super Admin ko dikhti hai. Tally export aur 'Share with CA' kaam ke button hain, report nahi — app me nahi hain.
 8. **Global lists aur levels:** levels: Company → Section → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Haq na ho to 403. Report check: tiles = website; sections ke jod = section ke andar ka jod. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Audit (CA) · one section
+
+`audit-book.section` · group: Books · Phase 2 · level of `audit-book`
+
+1. **Naam:** Audit (CA) · one section
+2. **Pata:** website par: /audit-book. Pipeline: `GET /api/owner-app/v1/reports/audit-book.section`. Website ka apna address (jahan se number aata hai): `/api/audit-book/sections/{key}`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek section ki entries, website ke apne columns ke saath.
+5. **Iraada:** Us section ki har entry dekhna.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `section` | Section | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `part` | In Audit / Left out | diye gaye me se ek | `in`, `out` | app khud bhejta hai (tap se) |  |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
+
+7. **Kya samajhna hai:** Total = entries ka jod.
+8. **Global lists aur levels:** levels: Section → Entry.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** 'Left out' sirf Owner / Super Admin ko; baaki ko 403. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### CA Master Book
+
+`audit-book.master` · group: Books · Phase 2 · level of `audit-book`
+
+1. **Naam:** CA Master Book
+2. **Pata:** website par: /audit-book. Pipeline: `GET /api/owner-app/v1/reports/audit-book.master`. Website ka apna address (jahan se number aata hai): `/api/ca-book/reports`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** CA ke liye poori kitaab, 10 chapters: Summary, GST Purchase Register, GST with Govt, TDS with Govt, Party-wise payments, Expenses, Salary, Govt receipts, Bank summary, Loans / BG / FD.
+5. **Iraada:** CA ko jo kitaab jaati hai wahi phone par padhna.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `chapter` | Chapter | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Chapter website ke apne block words me aata hai; lambi table 100-100 (`table` + `offset`).
+8. **Global lists aur levels:** levels: Book → Chapter.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Chapter na mile to 404. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Individual ledgers
 
@@ -630,24 +796,27 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 
 1. **Naam:** Individual ledger (har type)
 2. **Pata:** website par: /ledgers. Pipeline: `GET /api/owner-app/v1/reports/ledger`. Website ka apna address (jahan se number aata hai): `/api/ledgers/{party_id}`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Ek Individual (Supplier, Contractor, Lender, Staff ya koi bhi type) ka poora khaata.
-5. **Iraada:** Kisi ek party ka poora len-den.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek Individual (Supplier, Subcontractor, Labour, Lender, Staff ya koi bhi type) ka poora khaata: opening, har Debit / Credit entry, chalta balance, closing.
+5. **Iraada:** Kisi ek party ka poora len-den aur aaj ka baaki dekhna.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `party` | Individual | ek chunna hai | global list `parties` | owner chunta hai |  |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `party` | Party | ek chunna hai | global list `parties` | owner chunta hai | Zaroori. Kisi bhi type ka Individual: Supplier, Contractor, Labour, Lender, Staff ya koi bhi. List ko `type` se chhota kar sakte ho (website par 'Party type'). |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = All Sites. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('This FY'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `all_time` | All Time | haan / nahi (1 / 0) | — | owner chunta hai | 1 = shuru se; `date_from` nahi lagta. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Individual → Entry.
-   - `party` (Individual): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+7. **Kya samajhna hai:** Opening Balance + Debits − Credits = Closing Balance (proof ki line me likha aata hai). Plus (Dr) = hum par dena; minus (Cr) = unke paas hamara advance. Staff ke liye Salary payable / Advance outstanding ke card; Lender ke liye Principal outstanding / Interest unpaid / Prepaid interest ke card aur har loan ka milaan. Supplier ke liye Net cash paid / Held retention / Tax payable (Individual TDS; yeh Govt ko jaata hai).
+8. **Global lists aur levels:** levels: Individual → Entry (100 per page).
+   - `party` (Party): global list `parties` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Party na chuni ho to 'Select a party'. Adhoora itihaas ho to website ki chetavni ki line. Report check: opening + debit − credit = closing; cards = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Lender Statements (monthly)
 
@@ -655,73 +824,305 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 
 1. **Naam:** Lender Statements (monthly)
 2. **Pata:** website par: /loans/statements. Pipeline: `GET /api/owner-app/v1/reports/lender-statements`. Website ka apna address (jahan se number aata hai): `/api/lender-statements/months`, `/api/lender-statements/{month}`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Har mahine ka lender statement.
-5. **Iraada:** Lender ko dene wala mahine ka hisaab.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har mahine ka lender statement: har loan ka opening owed, mila paisa, lautaya principal, mahine ka byaaj, diya byaaj, closing owed.
+5. **Iraada:** Lender ko dene wala mahine ka hisaab; aur yeh ki har loan paise-paise mil raha hai.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `month` | Month | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
+   | `month` | Month | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Statement ki apni list (jis mahine se pehla loan hai). Khaali = pichhla poora mahina. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** Owed = principal + unpaid interest − prepaid interest credit. Minus = chukaya gaya. 'Ties' = us loan ka hisaab paise tak milta hai. Chalta mahina 'still running' dikhata hai.
 8. **Global lists aur levels:** levels: Month → Loan.
-   - `month` (Month): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+   - `month` (Month): report ki apni list — website par: **haan — pehle loan ke mahine se aaj tak, har mahina**; pipeline me: **wahi naam** (`applied.choices`).
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Loan na ho to 'No loans yet'. Jo loan certify nahi ho saka uski wajah line me aati hai. Report check: loans ka jod = totals. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Lender Statement · one loan
+
+`lender-statements.loan` · group: Individual ledgers · Phase 2 · level of `lender-statements`
+
+1. **Naam:** Lender Statement · one loan
+2. **Pata:** website par: /loans/statements. Pipeline: `GET /api/owner-app/v1/reports/lender-statements.loan`. Website ka apna address (jahan se number aata hai): `/api/lender-statements/{month}`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek loan ka mahine ka statement: opening → closing, tareekh-wise paisa, din-wise byaaj ka hisaab.
+5. **Iraada:** Byaaj kaise bana, yeh din-din dekhna.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `month` | Month | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `loan` | Loan | likha hua | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Interest = Principal × Rate × Days ÷ 365 (ya 360). Opening owed + Received − Principal repaid + Interest − Interest paid = Closing owed.
+8. **Global lists aur levels:** levels: Loan.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Loan us mahine me na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## P2 reports
 
-### P2 reports (5)
+### P2 Deal Summary
 
-`p2` · group: P2 reports · Phase 2
+`p2.deal-summary` · group: P2 reports · Phase 2
 
-1. **Naam:** P2 reports (5)
-2. **Pata:** website par: /reports/p2. Pipeline: `GET /api/owner-app/v1/reports/p2`. Website ka apna address (jahan se number aata hai): `/api/p2-reports/catalog`, `/api/p2-reports/*`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** P2 ki 5 reports: Deal Summary, Pending, Receipts Register, Commission Cost, Party Statement.
-5. **Iraada:** P2 ka lena-dena.
+1. **Naam:** P2 Deal Summary
+2. **Pata:** website par: /reports/p2 → P2 Deal Summary. Pipeline: `GET /api/owner-app/v1/reports/p2.deal-summary`. Website ka apna address (jahan se number aata hai): `/api/p2-reports/deal-summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har P2 deal: bill, commission, net receivable, kitna mila, kitna baaki.
+5. **Iraada:** P2 ke saare deals ek nazar me.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `parties` | P2 parties | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `status` | Status | diye gaye me se ek | — | owner chunta hai |  |
+   | `party` | Supplier / Party | ek chunna hai | global list `parties` | owner chunta hai | Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company → Deal / receipt.
-   - `parties` (P2 parties): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
+8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
+   - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 10/10 check OK; Test company B (Owner): 10/10 check OK; Test company C, badi (Owner): 10/10 check OK; Test company D, wallet + PC (Owner): 10/10 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### P2 Pending (Outstanding)
+
+`p2.pending` · group: P2 reports · Phase 2
+
+1. **Naam:** P2 Pending (Outstanding)
+2. **Pata:** website par: /reports/p2 → P2 Pending (Outstanding). Pipeline: `GET /api/owner-app/v1/reports/p2.pending`. Website ka apna address (jahan se number aata hai): `/api/p2-reports/pending`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Jin deals ka paisa aana baaki hai: baaki rakam, kitne din purana; aur period ka bridge (opening → closing).
+5. **Iraada:** Kis se kitna lena baaki hai, sabse purana kaun.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `party` | Supplier / Party | ek chunna hai | global list `parties` | owner chunta hai | Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
+8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
+   - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 6/6 check OK; Test company B (Owner): 6/6 check OK; Test company C, badi (Owner): 6/6 check OK; Test company D, wallet + PC (Owner): 6/6 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### P2 Receipts Register
+
+`p2.receipts` · group: P2 reports · Phase 2
+
+1. **Naam:** P2 Receipts Register
+2. **Pata:** website par: /reports/p2 → P2 Receipts Register. Pipeline: `GET /api/owner-app/v1/reports/p2.receipts`. Website ka apna address (jahan se number aata hai): `/api/p2-reports/receipts`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** P2 me aaya har paisa: tareekh, receipt no., party, deal, rakam, mode, bank / cash custody, reference.
+5. **Iraada:** P2 ka paisa kab, kaise, kahan aaya.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `party` | Supplier / Party | ek chunna hai | global list `parties` | owner chunta hai | Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
+8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
+   - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 8/8 check OK; Test company B (Owner): 8/8 check OK; Test company C, badi (Owner): 8/8 check OK; Test company D, wallet + PC (Owner): 8/8 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### P2 Commission Cost
+
+`p2.commission-cost` · group: P2 reports · Phase 2
+
+1. **Naam:** P2 Commission Cost
+2. **Pata:** website par: /reports/p2 → P2 Commission Cost. Pipeline: `GET /api/owner-app/v1/reports/p2.commission-cost`. Website ka apna address (jahan se number aata hai): `/api/p2-reports/commission-cost`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Commission ka kharcha: period me, is financial year me, aur har deal ki commission entry.
+5. **Iraada:** P2 par commission kitna laga.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `party` | Supplier / Party | ek chunna hai | global list `parties` | owner chunta hai | Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
+8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
+   - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 3/3 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### P2 Party Statement
+
+`p2.party-statement` · group: P2 reports · Phase 2
+
+1. **Naam:** P2 Party Statement
+2. **Pata:** website par: /reports/p2 → P2 Party Statement. Pipeline: `GET /api/owner-app/v1/reports/p2.party-statement`. Website ka apna address (jahan se number aata hai): `/api/p2-reports/party-statement`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek party ka P2 statement: opening aur tareekh-wise har movement.
+5. **Iraada:** Ek P2 party ka poora hisaab.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `party` | Supplier / Party | ek chunna hai | global list `parties` | owner chunta hai | Website is filter me sirf Supplier type ke naam dikhati hai: list `parties` ko `type=supplier` ke saath maango. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Upar ke tiles poori filter ki hui report ka jod hain (panne ka nahi). '—' / 'Unavailable' = us line ka source adhoora hai; website tab jod ko 'known subtotal' kehti hai. Party chunne par sirf us party ke deals.
+8. **Global lists aur levels:** levels: Company → Deal / receipt (100 per page).
+   - `party` (Supplier / Party): global list `parties` — website par poori: **nahi — sirf Supplier type ke naam, 80 tak, search ke saath (F8)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 1/1 check OK; Test company B (Owner): 1/1 check OK; Test company C, badi (Owner): 1/1 check OK; Test company D, wallet + PC (Owner): 1/1 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na mile to 'No matching activity or positions.' Adhoora source ho to chetavni ki line. Report check: tiles = website; lines ka jod = tile. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## PC reports
 
-### PC reports (4)
+### PC Register
 
-`pc` · group: PC reports · Phase 2
+`pc.register` · group: PC reports · Phase 2
 
-1. **Naam:** PC reports (4)
-2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/{kind}`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** PC ki 4 reports: Register, Site-wise, Officer-wise, Summary.
-5. **Iraada:** PC ka poora hisaab.
+1. **Naam:** PC Register
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.register`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/register`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har PC entry poori detail ke saath: Date, PC No, Site, Officer, Amount, Cash, Given by, Remarks, Checking, Kisne bhari.
+5. **Iraada:** PC ki har entry dekhna.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
-   | `officer` | Govt officer | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `officer` | Govt officer | ek chunna hai | global list `pc-officers` | owner chunta hai | Khaali = sab officers. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company → Site / officer → Entry.
+7. **Kya samajhna hai:** PC total = Cash + Cash nahi. Reject hui entry total me nahi judti (alag ginti dikhti hai). PC ka haq website par naam se diya jaata hai; jis user ko nahi mila use yeh reports nahi dikhtin (Current Status me woh sirf PC ka total dekhta hai, taale ke saath).
+8. **Global lists aur levels:** levels: Company → Entry.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `officer` (Govt officer): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+   - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Site-wise PC
+
+`pc.site-wise` · group: PC reports · Phase 2
+
+1. **Naam:** Site-wise PC
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.site-wise`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/site-wise`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Site ke hisaab se PC: har site ka total, cash, cash nahi; phir us site ke officers.
+5. **Iraada:** Kis site par kitna PC gaya.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `officer` | Govt officer | ek chunna hai | global list `pc-officers` | owner chunta hai | Khaali = sab officers. |
+
+7. **Kya samajhna hai:** PC total = Cash + Cash nahi. Reject hui entry total me nahi judti (alag ginti dikhti hai). PC ka haq website par naam se diya jaata hai; jis user ko nahi mila use yeh reports nahi dikhtin (Current Status me woh sirf PC ka total dekhta hai, taale ke saath).
+8. **Global lists aur levels:** levels: Company → Site → Officer → Entry.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Officer-wise PC
+
+`pc.officer-wise` · group: PC reports · Phase 2
+
+1. **Naam:** Officer-wise PC
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.officer-wise`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/officer-wise`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Officer ke hisaab se PC: har officer ka total; phir site-wise bantwara.
+5. **Iraada:** Kis officer ko kitna PC gaya.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `officer` | Govt officer | ek chunna hai | global list `pc-officers` | owner chunta hai | Khaali = sab officers. |
+
+7. **Kya samajhna hai:** PC total = Cash + Cash nahi. Reject hui entry total me nahi judti (alag ginti dikhti hai). PC ka haq website par naam se diya jaata hai; jis user ko nahi mila use yeh reports nahi dikhtin (Current Status me woh sirf PC ka total dekhta hai, taale ke saath).
+8. **Global lists aur levels:** levels: Company → Officer → Site → Entry.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### PC Summary
+
+`pc.summary` · group: PC reports · Phase 2
+
+1. **Naam:** PC Summary
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.summary`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Site × mahina ki table, sabse zyada rakam wale officers, Cash vs Cash nahi, Given by, Checked vs Unchecked.
+5. **Iraada:** PC ka poora saar ek panne par.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `officer` | Govt officer | ek chunna hai | global list `pc-officers` | owner chunta hai | Khaali = sab officers. |
+
+7. **Kya samajhna hai:** PC total = Cash + Cash nahi. Reject hui entry total me nahi judti (alag ginti dikhti hai). PC ka haq website par naam se diya jaata hai; jis user ko nahi mila use yeh reports nahi dikhtin (Current Status me woh sirf PC ka total dekhta hai, taale ke saath).
+8. **Global lists aur levels:** levels: Company.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Entry na ho to 'Is period me koi PC entry nahi.' Report check: PC total = Cash + Cash nahi; register ki lines ka jod = PC total; site-wise ka jod = officer-wise ka jod = PC total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### PC · one site / officer
+
+`pc.group` · group: PC reports · Phase 2 · level of `pc.site-wise`
+
+1. **Naam:** PC · one site / officer
+2. **Pata:** website par: /pc/reports. Pipeline: `GET /api/owner-app/v1/reports/pc.group`. Website ka apna address (jahan se number aata hai): `/api/pc/reports/site-wise`, `/api/pc/reports/officer-wise`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek site (ya ek officer) ka PC: andar ke officers (ya sites), phir entries.
+5. **Iraada:** Neeche tak utarna.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `kind` | Report | diye gaye me se ek | `site-wise`, `officer-wise` | app khud bhejta hai (tap se) |  |
+   | `group` | Site / Officer | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `inner` | Officer / Site | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = is financial year ki 1 April ('Is saal'). |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = aaj. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `officer` | Govt officer | ek chunna hai | global list `pc-officers` | owner chunta hai | Khaali = sab officers. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
+
+7. **Kya samajhna hai:** Andar ke jod = upar ka total.
+8. **Global lists aur levels:** levels: Site / Officer → Officer / Site → Entry.
+   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `officer` (Govt officer): global list `pc-officers` — website par poori: **haan — saare officers (band kiye hue bhi)**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Na mile to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Government money
 
@@ -731,91 +1132,321 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 
 1. **Naam:** TDS Register
 2. **Pata:** website par: /reports/tds-register. Pipeline: `GET /api/owner-app/v1/reports/tds-register`. Website ka apna address (jahan se number aata hai): `/api/reports/tds-register`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Individual TDS: bill se, payment se, salary se; kitna jama hua, kitna Govt ko dena baaki.
-5. **Iraada:** TDS ka poora register.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Quarter-wise, individual-wise TDS: Individual TDS (jo hum party ke paise se kaatte hain — bill par, payment par, salary slip par), kitna jama hua, kitna Govt ko dena baaki; aur Govt TDS (jo Govt hamari receipts se kaatta hai, 26AS ke liye).
+5. **Iraada:** 26Q / 24Q bharne se pehle aur roz dekhna ki kiska kitna TDS kata aur Govt ko kitna dena baaki hai.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `fy` | Financial year | diye gaye me se ek | — | owner chunta hai |  |
-   | `quarter` | Quarter | diye gaye me se ek | — | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `fy` | Financial year | likha hua | — | owner chunta hai | Jaise 2026-27. Khaali = chalu financial year. Chunne ke liye `applied.choices.fy` (chalu saal + pichhle 5). |
+   | `quarter` | Quarter | diye gaye me se ek | `Q1`, `Q2`, `Q3`, `Q4`, `FY` | owner chunta hai | Khaali = aaj ka quarter (website jaisa). FY = poora saal. |
+   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai | Koi site na chuno = sab sites. |
+   | `tab` | Tab | diye gaye me se ek | `individuals`, `bills`, `payments`, `salary`, `govt` | owner chunta hai | Website ke paanch tab. |
+   | `q` | Search in table | likha hua | — | owner chunta hai | Website ki table ka apna search box; footer sirf mili hui lines ka jod hota hai (website jaisa). |
+   | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company → Individual / bill / payment / salary / deposit.
+7. **Kya samajhna hai:** To deposit = Before this period + cut − deposited. Individual TDS cut = From bills + From payments + From salary. Upar ke tiles 'All individuals' ki lines ka jod hain. Payment par kata Individual TDS usi din jama hota hai, isliye woh kabhi baaki nahi rehta. Govt TDS hamara lena hai (26AS), dena nahi. Site chunne par sirf us site ki lines.
+8. **Global lists aur levels:** levels: Company (tiles) → Tab → Individual / bill / payment / slip / receipt.
    - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+9. **Number ka milaan:** Test company A (Owner): 11/11 check OK; Test company B (Owner): 11/11 check OK; Test company C, badi (Owner): 11/11 check OK; Test company D, wallet + PC (Owner): 11/11 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kisi tab me kuch na ho to us tab ki apni saaf line. Galat saal par 'Financial year: likho jaise 2026-27'. Report check: tiles = website; All individuals ka jod = tiles; cut = bills + payments + salary; to deposit = before + cut − deposited. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Salary TDS — Govt ko dena baaki
 
 `salary-tds-pending` · group: Government money · Phase 2
 
 1. **Naam:** Salary TDS — Govt ko dena baaki
-2. **Pata:** website par: /reports/tds-register (Salary TDS). Pipeline: `GET /api/owner-app/v1/reports/salary-tds-pending`. Website ka apna address (jahan se number aata hai): `/api/salary-tds/pending`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Salary se kata TDS jo abhi Govt ko jama nahi hua.
-5. **Iraada:** Salary TDS jama karne se pehle dekhna.
+2. **Pata:** website par: /reports/tds-register → Salary TDS → Deposit Salary TDS (list). Pipeline: `GET /api/owner-app/v1/reports/salary-tds-pending`. Website ka apna address (jahan se number aata hai): `/api/salary-tds/pending`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har salary slip jiska Salary TDS aaj tak Govt ko jama nahi hua: staff, mahina, site, rakam, aur jama kyun nahi ho sakta (agar ruka hai).
+5. **Iraada:** Salary TDS jama karne se pehle dekhna ki kitna aur kis-kis ka baaki hai.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `month` | Month | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai |  |
+   | `month` | Salary month | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Khaali = sab mahine. Chunne ke liye `applied.choices.month` (sirf woh mahine jinka TDS baaki hai). |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** Total = lines ka jod. Yeh aaj tak ka haal hai (koi period nahi). Jama karna (challan, bank) website se hota hai; app se nahi.
 8. **Global lists aur levels:** levels: Company → Slip.
-   - `month` (Month): report ki apni list — website par: **sirf woh naam jo is report me aaye hain**; pipeline me: **wahi naam** (`applied.choices`).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+   - `month` (Salary month): report ki apni list — website par: **sirf woh mahine jinka Salary TDS baaki hai**; pipeline me: **wahi naam** (`applied.choices`).
+9. **Number ka milaan:** Test company A (Owner): 3/3 check OK; Test company B (Owner): 3/3 check OK; Test company C, badi (Owner): 3/3 check OK; Test company D, wallet + PC (Owner): 3/3 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch baaki na ho to 'Is mahine ka koi Salary TDS jama karna baaki nahi.' Report check: total = website; lines ka jod = total. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ### Tax Summary (GST + TDS)
 
 `tax-summary` · group: Government money · Phase 2
 
 1. **Naam:** Tax Summary (GST + TDS)
-2. **Pata:** website par: /reports/advanced → Tax Summary. Pipeline: `GET /api/owner-app/v1/reports/tax-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/tax-summary`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Kharid par GST, TDS kata / jama / baaki, Govt receipt par kata tax.
-5. **Iraada:** Tax ka poora haal.
+2. **Pata:** website par: /reports/advanced → Financial → Tax Summary. Pipeline: `GET /api/owner-app/v1/reports/tax-summary`. Website ka apna address (jahan se number aata hai): `/api/reports/financial/tax-summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Kharid par GST (bill-wise), party ke bill par kata / jama / baaki Individual TDS, Salary TDS (kata / jama / baaki), aur Govt receipt par kate TDS / GST / other jo wapas lene hain.
+5. **Iraada:** GST aur TDS ka poora haal ek panne par.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `sites` | Sites | kai chun sakte hain | global list `sites` | owner chunta hai |  |
+   | `period` | Period | diye gaye me se ek | `fy`, `year`, `quarter`, `month`, `week`, `today` | owner chunta hai | Tareekh likhne par period nahi lagta (website jaisa). |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali + To bhara = shuru se. |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali + From bhara = aaj tak. |
+   | `table` | Table to page | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company → Document / event.
-   - `sites` (Sites): global list `sites` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+7. **Kya samajhna hai:** Teen cheezein alag hain aur kabhi netted nahi: (1) kharid ka GST — document ka tax, (2) Individual / Salary TDS — hamari Govt ko dendaari, (3) Govt receipt ki katauti — hamara lena. 'Needs review' = jin sources ki history adhoori hai; unka jod andaze se nahi lagta. Yeh GST return ya filing ka certificate nahi hai (website ki apni line).
+8. **Global lists aur levels:** levels: Company (tiles) → Purchase bill / tax event / Govt receipt event.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 21/21 check OK; Test company B (Owner): 21/21 check OK; Test company C, badi (Owner): 21/21 check OK; Test company D, wallet + PC (Owner): 21/21 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Khaali period me tiles 0 aur tables khaali. Report check: tiles = website; GST on purchases = bills ka jod; har table ki ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Employee tracking
 
-### Employee tracking
+### Employee Tracking · Roz ki report
 
 `employee-tracking` · group: Employee tracking · Phase 2
 
-1. **Naam:** Employee tracking
-2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/*`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Har employee ka samay, haazri, entries, checking aur score.
-5. **Iraada:** Team ka kaam dekhna.
+1. **Naam:** Employee Tracking · Roz ki report
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/daily`, `/api/employee-tracking/summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har employee ka din: kitna samay kaam kiya, kitni entries banayi, checking me kitni galtiyan pakdi gayi, kitni baar inactive raha aur kitne break liye. Sirf kaam ka samay ginta hai: 3 minute tak koi click, typing ya scroll nahi to ghadi ruk jaati hai aur woh gap 'inactive' me darj hota hai; 5 minute se zyada inactive = break. Din mein 7 ghante se kam = laal alert (Sunday chhutti).
+5. **Iraada:** Roz subah dekhna ki kal team ne kitna aur kaisa kaam kiya; kaun 7 ghante se kam raha.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
+   | `mode` | Din / Hafta / Mahina | diye gaye me se ek | `day`, `week`, `month` | owner chunta hai | Hafta = us din tak ke 7 din; Mahina = us din tak ke 30 din (website jaisa). |
+   | `day` | Din | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = pichhla kaam ka din (kal; kal Sunday ho to Saturday). Aaj ka din 'live' hota hai. |
+   | `q` | Employee dhoondhiye | likha hua | — | owner chunta hai | Naam, designation ya phone se. |
+   | `sort` | Kram | diye gaye me se ek | `default`, `time`, `break`, `idle`, `errors`, `entries`, `name` | owner chunta hai |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Upar ke tiles sab employees ka jod hain (search se nahi badalte). Laal = 7 ghante se kam. Beete din ki report raat ko ban kar rakhi jaati hai; aaj ka din live hai. Sirf ginti dikhti hai, entry ki detail nahi.
+8. **Global lists aur levels:** levels: Team → Employee.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Us din koi report na ho to 'Is din ke liye koi employee report nahi'. Aane wale din par 'Aane wale din ki report nahi hoti'. Report check: tiles = website ke rows ka jod; employees ki ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · one employee (Roz ki report)
+
+`employee-tracking.person` · group: Employee tracking · Phase 2 · level of `employee-tracking`
+
+1. **Naam:** Employee Tracking · one employee (Roz ki report)
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.person`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/daily`, `/api/employee-tracking/summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek employee ka card: Samay (pehli / aakhri baar, kul kaam, pehli / aakhri entry), kis section aur screen par kitna samay, entries ki ginti (type-wise, site-wise), checking me galtiyan, aur har inactive gap / break ka samay.
+5. **Iraada:** Ek employee ka poora din ek jagah.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `user` | Employee | ek chunna hai | global list `users` | app khud bhejta hai (tap se) |  |
+   | `mode` | Din / Hafta / Mahina | diye gaye me se ek | `day`, `week`, `month` | owner chunta hai | Hafta = us din tak ke 7 din; Mahina = us din tak ke 30 din (website jaisa). |
+   | `day` | Din | tareekh (YYYY-MM-DD) | — | owner chunta hai | Khaali = pichhla kaam ka din (kal; kal Sunday ho to Saturday). Aaj ka din 'live' hota hai. |
+
+7. **Kya samajhna hai:** Break = 5 minute se zyada inactive. '7 ghante me se' = kul kaam ÷ 7 ghante (100% se zyada nahi).
+8. **Global lists aur levels:** levels: Employee.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Employee us din ki report me na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · Sab employees
+
+`employee-tracking.team` · group: Employee tracking · Phase 2
+
+1. **Naam:** Employee Tracking · Sab employees
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.team`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Chune hue period me har employee: kul samay, average / din, aaj, laal din (kam + absent), checks, edits, photos.
+5. **Iraada:** Poore hafte / mahine me team ka haal; kaun baar-baar kam raha.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `preset` | Period | diye gaye me se ek | `today`, `yesterday`, `week`, `last7`, `month`, `lastMonth`, `quarter`, `half`, `year` | owner chunta hai | Website ke period button. Tareekh likhne par yeh nahi lagta. Khaali = Pichhle 7 din. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
-   | `user` | Staff / user | ek chunna hai | global list `users` | owner chunta hai |  |
+   | `group` | Din-wise / Hafta-wise / Mahina-wise | diye gaye me se ek | `day`, `week`, `month` | owner chunta hai | Khaali = Din-wise (quarter / chhamahi / saal ke button par Mahina-wise). |
+   | `q` | Employee dhoondhiye | likha hua | — | owner chunta hai | Naam, designation ya phone se. |
+   | `only_alerts` | Sirf laal wale | haan / nahi (1 / 0) | — | owner chunta hai |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
+7. **Kya samajhna hai:** Laal din = 7 ghante se kam din + absent din (Sunday aur chalta hua din nahi ginte). Tiles server ka jod hain (search se nahi badalte).
 8. **Global lists aur levels:** levels: Team → Employee → Day.
-   - `user` (Staff / user): global list `users` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** From > To par saaf error. Tracking shuru na hui ho to uski line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · one employee's days
+
+`employee-tracking.days` · group: Employee tracking · Phase 2 · level of `employee-tracking.team`
+
+1. **Naam:** Employee Tracking · one employee's days
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.days`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/summary`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek employee ke din (ya hafte / mahine): haal, samay, pehli–aakhri baar, checks, edits, photos, break.
+5. **Iraada:** Kis din kam kaam hua.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `user` | Employee | ek chunna hai | global list `users` | app khud bhejta hai (tap se) |  |
+   | `preset` | Period | diye gaye me se ek | `today`, `yesterday`, `week`, `last7`, `month`, `lastMonth`, `quarter`, `half`, `year` | owner chunta hai | Website ke period button. Tareekh likhne par yeh nahi lagta. Khaali = Pichhle 7 din. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `group` | Din-wise / Hafta-wise / Mahina-wise | diye gaye me se ek | `day`, `week`, `month` | owner chunta hai | Khaali = Din-wise (quarter / chhamahi / saal ke button par Mahina-wise). |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Hafta / mahina ka jod = us ke dinon ka jod; average sirf kaam ke dinon ka.
+8. **Global lists aur levels:** levels: Employee → Week / Month → Day.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Koi din na ho to saaf line. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · one day
+
+`employee-tracking.day` · group: Employee tracking · Phase 2 · level of `employee-tracking.days`
+
+1. **Naam:** Employee Tracking · one day
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.day`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/summary`, `/api/employee-tracking/me`, `/api/employee-tracking/timeline`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek din: kis screen par kitna samay, kya check kiya (module-wise), har inactive gap aur break, kya edit kiya aur kaunsi photo lagayi.
+5. **Iraada:** Ek din ki poori kahani.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `user` | Employee | ek chunna hai | global list `users` | app khud bhejta hai (tap se) |  |
+   | `day` | Din | tareekh (YYYY-MM-DD) | — | app khud bhejta hai (tap se) |  |
+   | `own` | Apna din | haan / nahi (1 / 0) | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Team dekhne ka haq na ho to sirf apna din khulta hai (website jaisa).
+8. **Global lists aur levels:** levels: Day → Checks / edits.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Doosre ka din bina haq ke: 'Sirf apna samay dekh sakte hain'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · checking decisions of a day
+
+`employee-tracking.checks` · group: Employee tracking · Phase 2 · level of `employee-tracking.day`
+
+1. **Naam:** Employee Tracking · checking decisions of a day
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.checks`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/checks`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek employee ne ek din me jo-jo check kiya: samay, module, kya kiya, comment, kitni der dekha.
+5. **Iraada:** Checker ne dhyan se dekha ya nahi.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `user` | Employee | ek chunna hai | global list `users` | app khud bhejta hai (tap se) |  |
+   | `day` | Din | tareekh (YYYY-MM-DD) | — | app khud bhejta hai (tap se) |  |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+   | `q` | Search in rows | likha hua | — | owner chunta hai | The website's own search box for this table. |
+
+7. **Kya samajhna hai:** 'roka gaya' = 30 second se pehle ya tick ke bina check karne ki koshish.
+8. **Global lists aur levels:** levels: Checking decision.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Kuch na ho to 'Is din koi checking nahi.' Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · edits and photos of a day
+
+`employee-tracking.activity` · group: Employee tracking · Phase 2 · level of `employee-tracking.day`
+
+1. **Naam:** Employee Tracking · edits and photos of a day
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.activity`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/activity`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Ek employee ne ek din me kya banaya / badla / hataya (purana → naya) aur kaunsi photo ya PDF lagayi / hatayi.
+5. **Iraada:** Kisne kya badla.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `user` | Employee | ek chunna hai | global list `users` | app khud bhejta hai (tap se) |  |
+   | `day` | Din | tareekh (YYYY-MM-DD) | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Ek save = ek line; 'Saath mein' = us save se jo doosre record bhi badle.
+8. **Global lists aur levels:** levels: Edit / photo.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** is level ka milaan uski upar wali report ke check me hota hai (`04-MILAAN.md`).
+10. **Error check:** Doosre ka kaam bina haq ke: 'Sirf apna kaam dekh sakte hain'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · Monday report
+
+`employee-tracking.weekly` · group: Employee tracking · Phase 2
+
+1. **Naam:** Employee Tracking · Monday report
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.weekly`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/weekly-report`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Wahi report jo har Monday mail me jaati hai: har employee ki haziri, kul samay, average, laal din, entries, galti (mili / sudhari), checked entry badli, score.
+5. **Iraada:** Hafte bhar ka team ka kaam ek table me.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `week` | Hafta (Monday se Sunday) | ek chunna hai | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Us hafte ka Monday (YYYY-MM-DD). Khaali = pichhla poora hafta. Chunne ke liye `applied.choices.week` (pichhle 12 hafte). |
+
+7. **Kya samajhna hai:** Jinhe dhyan chahiye (kam score) woh sabse upar. Upar ki line batati hai ki us hafte ki mail gayi ya nahi.
+8. **Global lists aur levels:** levels: Team.
+   - `week` (Hafta (Monday se Sunday)): report ki apni list — website par: **chalta hafta + pichhle 12 hafte**; pipeline me: **wahi naam** (`applied.choices`).
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Galat hafta: 'Hafta Monday se shuru hota hai aur aane wala nahi ho sakta'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · Mera samay
+
+`employee-tracking.me` · group: Employee tracking · Phase 2
+
+1. **Naam:** Employee Tracking · Mera samay
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.me`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/me`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Sign-in kiye hue vyakti ka apna samay, din-wise. Kisi aur ka nahi.
+5. **Iraada:** Employee khud dekhe ki usne kitna kaam kiya.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `preset` | Period | diye gaye me se ek | `today`, `yesterday`, `week`, `last7`, `month`, `lastMonth`, `quarter`, `half`, `year` | owner chunta hai | Website ke period button. Tareekh likhne par yeh nahi lagta. Khaali = Pichhle 7 din. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `group` | Din-wise / Hafta-wise / Mahina-wise | diye gaye me se ek | `day`, `week`, `month` | owner chunta hai | Khaali = Din-wise (quarter / chhamahi / saal ke button par Mahina-wise). |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (100) | number | — | app khud bhejta hai (tap se) |  |
+
+7. **Kya samajhna hai:** Owner ka samay track nahi hota; owner ko yahan wahi line dikhti hai.
+8. **Global lists aur levels:** levels: Me → Week / Month → Day.
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 1/1 check OK; Test company B (Owner): 1/1 check OK; Test company C, badi (Owner): 1/1 check OK; Test company D, wallet + PC (Owner): 1/1 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Owner ke liye: 'Owner ka samay track nahi hota.' Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+
+### Employee Tracking · Mahine ka score
+
+`employee-tracking.score` · group: Employee tracking · Phase 2
+
+1. **Naam:** Employee Tracking · Mahine ka score
+2. **Pata:** website par: /employee-tracking. Pipeline: `GET /api/owner-app/v1/reports/employee-tracking.score`. Website ka apna address (jahan se number aata hai): `/api/employee-tracking/score`.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Har employee ka ek number, 100 me se: Samay 40 + Haziri 20 + Sahi kaam 30 + Galti sudhaar 10 − checked entry badalne ki katauti.
+5. **Iraada:** Mahine bhar ka kaam ek number me.
+6. **Filters:**
+
+   | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
+   |---|---|---|---|---|---|
+   | `month` | Mahina | likha hua | — | owner chunta hai | YYYY-MM. Khaali = chalta mahina. |
+
+7. **Kya samajhna hai:** Sabko sabka score dikhta hai (owner ka niyam). Har employee ke hisse us ke panne (`entities`) me hain; table ki line ka `entity` us panne ki key hai.
+8. **Global lists aur levels:** levels: Team → Employee (score ke hisse).
+   - Is report me chunne wali koi list nahi.
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Aane wale mahine par 'Aane wale mahine ka score nahi hota'. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Global history
 
@@ -825,24 +1456,27 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 
 1. **Naam:** Global history
 2. **Pata:** website par: /admin/audit-logs. Pipeline: `GET /api/owner-app/v1/reports/global-history`. Website ka apna address (jahan se number aata hai): `/api/global-audit`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Kisne, kab, kya badla.
-5. **Iraada:** Har badlaav ka record.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Company me hua har badlaav, naya sabse upar: kisne, kab, kya kiya (created / updated / deleted), kis module ke kis record par, kis IP se, aur har badle field ka purana aur naya maan.
+5. **Iraada:** Kisne kya badla, yeh pakadna; kisi ek record ki poori kahani dekhna.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `module` | Module | ek chunna hai | global list `modules` | owner chunta hai |  |
-   | `actor` | User | ek chunna hai | global list `users` | owner chunta hai |  |
+   | `actor` | Employee | ek chunna hai | global list `users` | owner chunta hai | Khaali = sab employees. |
+   | `module` | Module | likha hua | — | owner chunta hai | Website par yeh likhne wala box hai (list nahi): record ki kism ka andar ka naam, jaise bills, payments, users. Khaali = sab. |
+   | `record_id` | Record ID | likha hua | — | owner chunta hai | Ek hi record ki history. Khaali = sab. |
    | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
    | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `before_time` | Earlier changes (cursor) | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `before_id` | Earlier changes (cursor) | likha hua | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Changes per page (25, max 100) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company → Event.
-   - `module` (Module): global list `modules` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-   - `actor` (User): global list `users` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+7. **Kya samajhna hai:** Sirf Owner aur Super Admin ke liye (website jaisa). 25-25 karke aata hai: agle panne ke liye table ke `page.after` ke dono maan (`before_time`, `before_id`) wapas bhejo. Har line ka `entity` us badlaav ke panne (`entities`) ki key hai, jisme badle hue fields hain. Password / PIN / token jaise fields ka maan kabhi nahi aata ('[hidden]' ya '[REDACTED]').
+8. **Global lists aur levels:** levels: Company → Change (changed fields).
+   - `actor` (Employee): global list `users` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
+9. **Number ka milaan:** Test company A (Owner): 4/4 check OK; Test company B (Owner): 4/4 check OK; Test company C, badi (Owner): 4/4 check OK; Test company D, wallet + PC (Owner): 4/4 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na mile to 'No tracked changes match these filters.' Galat tareekh par 'Invalid date range'. Report check: pehle panne ke badlaav = website ke badlaav, usi kram me. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 
 ## Checking dashboard
 
@@ -852,19 +1486,27 @@ Kul 32 report / level: 15 ki pipeline bani hai, 17 abhi baaki.
 
 1. **Naam:** Checking dashboard (sirf dekhna)
 2. **Pata:** website par: /checking. Pipeline: `GET /api/owner-app/v1/reports/checking`. Website ka apna address (jahan se number aata hai): `/api/checking/pending`.
-3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **abhi baaki (Phase 2)**.
-4. **Matlab:** Kitni entries check hona baaki hain, kis type ki.
-5. **Iraada:** Checking ka bojh dekhna. App se Pass / Flag nahi hota.
+3. **Pipeline kaun banata hai:** yeh project (website wala agent), App Agent se pehle. Sthiti: **bani hai**.
+4. **Matlab:** Kitni entries check hona baaki hain: kul ginti, 'All Pending' (unchecked) aur '2nd Opinion' (flagged) alag, type-wise ginti, aur list — sabse purani pehle.
+5. **Iraada:** Checking ka bojh dekhna: kya atka hai, kab se, kis site aur kis type ka.
 6. **Filters:**
 
    | key | website par naam | kaisa | kahan se bharta hai | kaun bhejta hai | note |
    |---|---|---|---|---|---|
-   | `module` | Module | ek chunna hai | global list `modules` | owner chunta hai |  |
-   | `q` | Search | likha hua | — | owner chunta hai |  |
+   | `view` | All Pending / 2nd Opinion | diye gaye me se ek | `all`, `flagged` | owner chunta hai |  |
+   | `module` | Module | ek chunna hai | global list `modules` | owner chunta hai | Khaali = All Modules. Jawab ke `applied.choices.module` me har type ke saath uski ginti bhi hai. |
+   | `sites` | Sites | kai chun sakte hain | report ki apni list (jawab ke `applied.choices` me) | owner chunta hai | Khaali = All Sites. Chunne ke liye `applied.choices.sites`: aapki sites + waiting entries ki sites. |
+   | `q` | Search ref no, party... | likha hua | — | owner chunta hai | Ref no, challan / vehicle no, party, site, remarks, flag reason. |
+   | `date_from` | From | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `date_to` | To | tareekh (YYYY-MM-DD) | — | owner chunta hai |  |
+   | `legacy` | Purani: check nahi hui | haan / nahi (1 / 0) | — | owner chunta hai | Purani entries jo checking ka niyam aane se pehle ki hain. |
+   | `offset` | Rows to skip | number | — | app khud bhejta hai (tap se) |  |
+   | `limit` | Rows per page (50) | number | — | app khud bhejta hai (tap se) |  |
 
-7. **Kya samajhna hai:** Pipeline banne par likha jayega.
-8. **Global lists aur levels:** levels: Company (ginti) → Module → Entry.
-   - `module` (Module): global list `modules` — website par poori: **haan**; pipeline me poori: **haan** (50-50, search ke saath).
-9. **Number ka milaan:** pipeline banne par.
-10. **Error check:** Pipeline banne par likha jayega. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
+7. **Kya samajhna hai:** 'All Pending' me sirf unchecked; flag hui entries sirf '2nd Opinion' me. Ek type ki 500 se zyada entries waiting hon to sabse purani 500 hi aati hain aur upar line batati hai kitni aur baaki hain. List 50-50 karke (website jaisa). App se koi entry kholi, pass ya flag nahi hoti — woh sirf website par.
+8. **Global lists aur levels:** levels: Company (ginti) → Module → Entry (list).
+   - `module` (Module): global list `modules` — website par poori: **haan — har entry type, ginti ke saath**; pipeline me poori: **haan** (50-50, search ke saath).
+   - `sites` (Sites): report ki apni list — website par: **aapki sites + jin sites ki entry waiting hai**; pipeline me: **wahi naam** (`applied.choices`).
+9. **Number ka milaan:** Test company A (Owner): 5/5 check OK; Test company B (Owner): 5/5 check OK; Test company C, badi (Owner): 5/5 check OK; Test company D, wallet + PC (Owner): 5/5 check OK (30 Nov 2026). Poora saboot: `04-MILAAN.md`.
+10. **Error check:** Kuch na ho to 'No unchecked entries pending verification.' / 'No entries need 2nd opinion right now.' Report check: Unchecked ki ginti, All Pending, 2nd Opinion aur type-wise ginti = website. Report na khule to pipeline `detail` me ek saaf line deta hai; app wahi line aur "Try again" dikhata hai, koi number nahi.
 

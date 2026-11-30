@@ -3,10 +3,11 @@ Every figure comes from the website's own address, read as the signed-in person;
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from fastapi.responses import Response
 
 from deps import get_current_user
-from owner_app import GUIDE_VERSION, PIPELINE, check, lists, registry
+from owner_app import GUIDE_VERSION, PIPELINE, check, lists, registry, universal
 from owner_app.inner import Reader
 
 router = APIRouter(prefix="/api/owner-app/v1", tags=["Owner app"])
@@ -65,3 +66,51 @@ async def check_all(request: Request, user: dict = Depends(person)):
 @router.get("/check/{report_id}")
 async def check_one(report_id: str, request: Request, user: dict = Depends(person)):
     return {**stamp(), **await check.one(Reader(request), user, report_id)}
+
+
+# Universal Report: the website's own book maker, passed through. A book is prepared (POST), watched (GET), then read chapter by chapter.
+
+@router.get("/universal/options")
+async def universal_options(request: Request, user: dict = Depends(person)):
+    return {**stamp(), **await universal.options(Reader(request))}
+
+
+@router.post("/universal/estimate")
+async def universal_estimate(request: Request, state: dict = Body(default_factory=dict), user: dict = Depends(person)):
+    return {**stamp(), **await universal.estimate(Reader(request), state)}
+
+
+@router.post("/universal/books")
+async def universal_start(request: Request, state: dict = Body(default_factory=dict), user: dict = Depends(person)):
+    return {**stamp(), **await universal.start(Reader(request), state)}
+
+
+@router.get("/universal/books/{job_id}")
+async def universal_book(job_id: str, request: Request, user: dict = Depends(person)):
+    return {**stamp(), **await universal.book(Reader(request), job_id)}
+
+
+@router.get("/universal/books/{job_id}/outline")
+async def universal_outline(job_id: str, request: Request, user: dict = Depends(person)):
+    return {**stamp(), **await universal.outline(Reader(request), job_id)}
+
+
+@router.get("/universal/books/{job_id}/chapters/{key}")
+async def universal_chapter(job_id: str, key: str, request: Request, user: dict = Depends(person)):
+    return {**stamp(), **await universal.chapter(Reader(request), job_id, key)}
+
+
+@router.get("/universal/books/{job_id}/chapters/{key}/page")
+async def universal_page(job_id: str, key: str, request: Request, index: int = Query(0, ge=0), user: dict = Depends(person)):
+    return {**stamp(), **await universal.page(Reader(request), job_id, key, index)}
+
+
+@router.post("/universal/books/{job_id}/files/{fmt}")
+async def universal_make_file(job_id: str, fmt: str, request: Request, user: dict = Depends(person)):
+    return {**stamp(), **await universal.make_file(Reader(request), job_id, fmt)}
+
+
+@router.get("/universal/books/{job_id}/files/{fmt}")
+async def universal_file(job_id: str, fmt: str, request: Request, user: dict = Depends(person)):
+    content, media, name = await universal.file(Reader(request), job_id, fmt)
+    return Response(content, media_type=media, headers={"Content-Disposition": name, "Cache-Control": "private, no-store"})

@@ -12,15 +12,17 @@ UNREAD = "This report could not be read"
 def reason(response):
     try:
         detail = response.json().get("detail")
-    except Exception:
+    except Exception:   # noqa: BLE001  an answer that is not JSON has no reason to read
         detail = None
     if isinstance(detail, list):   # a wrong filter value, in the website's own words
         detail = "; ".join(str(d.get("msg", d)) if isinstance(d, dict) else str(d) for d in detail)
     return detail if isinstance(detail, str) and detail else f"the server answered {response.status_code}"
 
 
-def fail(response):
+def fail(response, keep=()):
     status, why = response.status_code, reason(response)
+    if status in keep:   # an answer the app must tell apart (not ready yet, too many at once)
+        raise HTTPException(status, why)
     if status == 401:
         raise HTTPException(401, why)
     if status == 403:
@@ -54,6 +56,20 @@ class Reader:
         if response.status_code == 200:
             return response.json()
         fail(response)
+
+    async def send(self, method, path, params=None, body=None, keep=(404, 409, 429)):
+        """A pass-through address (Universal Report): the website's own answer, or its own refusal."""
+        response = await self.raw(path, params, method, body)
+        if response.status_code == 200:
+            return response.json()
+        fail(response, keep)
+
+    async def file(self, path, params=None, keep=(404, 409)):
+        """A file the website makes (PDF / Excel): its bytes, type and name, untouched."""
+        response = await self.raw(path, params)
+        if response.status_code != 200:
+            fail(response, keep)
+        return response.content, response.headers.get("content-type", "application/octet-stream"), response.headers.get("content-disposition", "")
 
     async def maybe(self, path, params=None):
         """A side block the website shows only with its own right: None when this person may not see it."""

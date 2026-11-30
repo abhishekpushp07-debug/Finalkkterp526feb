@@ -1,0 +1,163 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "company": "Full175 Fictional Company",
+ "books": [
+  {
+   "key": "whole",
+   "title": "Whole-company book",
+   "sections": [
+    "status",
+    "insights",
+    "summary",
+    "... 11 more"
+   ]
+  },
+  {
+   "key": "finance",
+   "title": "Finance book",
+   "sections": [
+    "status",
+    "insights",
+    "summary",
+    "... 5 more"
+   ]
+  },
+  {
+   "key": "site",
+   "title": "Site book",
+   "sections": [
+    "status",
+    "summary",
+    "sites",
+    "... 3 more"
+   ]
+  },
+  "... 2 more"
+ ],
+ "chapters": [
+  {
+   "key": "status",
+   "title": "Current Status",
+   "about": "Company card, every site's card, then all sites side by side",
+   "pages_of": ""
+  },
+  {
+   "key": "insights",
+   "title": "Company Insights",
+   "about": "Every Insights card, and a page for each",
+   "pages_of": "card"
+  },
+  {
+   "key": "summary",
+   "title": "Executive summary",
+   "about": "The figures that matter, at a glance",
+   "pages_of": ""
+  },
+  "... 11 more"
+ ],
+ "compare": [
+  {
+   "key": "month",
+   "label": "one month earlier"
+  },
+  {
+   "key": "quarter",
+   "label": "three months earlier"
+  },
+  {
+   "key": "year",
+   "label": "one year earlier"
+  },
+  "... 1 more"
+ ],
+ "units": [
+  {
+   "id": "auto",
+   "name": "Auto"
+  },
+  {
+   "id": "cr",
+   "name": "Cr"
+  },
+  {
+   "id": "lakh",
+   "name": "Lakh"
+  },
+  "... 1 more"
+ ],
+ "positions": [
+  {
+   "id": "DUE",
+   "name": "Due"
+  },
+  {
+   "id": "ADVANCE",
+   "name": "Advance"
+  },
+  {
+   "id": "SETTLED",
+   "name": "Settled"
+  }
+ ],
+ "period": {
+  "from": "2026-04-01",
+  "to": "2026-11-30"
+ },
+ "views": [],
+ "usual_order": {
+  "order": [],
+  "saved_by": "",
+  "saved_at": ""
+ },
+ "monthly": {
+  "books": [],
+  "mail_on": false
+ },
+ "party_types": [
+  {
+   "id": "supplier",
+   "name": "Supplier",
+   "count": 6
+  },
+  {
+   "id": "subcontractor",
+   "name": "Subcontractor",
+   "count": 1
+  },
+  {
+   "id": "labour_contractor",
+   "name": "Labour Contractor",
+   "count": 0
+  },
+  "... 4 more"
+ ],
+ "pickers": {
+  "site_ids": "sites",
+  "card_site_ids": "sites",
+  "party_types": "party-types",
+  "party_ids": "parties",
+  "category_ids": "item-categories",
+  "item_ids": "items"
+ },
+ "empty_state": {
+  "site_ids": [],
+  "party_types": [],
+  "party_ids": [],
+  "category_ids": [],
+  "item_ids": [],
+  "positions": [],
+  "due_above": null,
+  "unpaid_days": null,
+  "date_from": null,
+  "date_to": null,
+  "include_idle": false,
+  "compare": "none",
+  "compare_from": null,
+  "compare_to": null,
+  "unit": "auto",
+  "sections": [],
+  "order": [],
+  "card_site_ids": []
+ }
+}

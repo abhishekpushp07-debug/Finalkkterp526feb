@@ -1,6 +1,6 @@
 {
  "pipeline": "owner-app/v1",
- "guide_version": "1.0.0",
+ "guide_version": "2.0.0",
  "groups": [
   {
    "key": "current-status",
@@ -21,6 +21,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "sites",
@@ -30,7 +31,8 @@
        "about": "Koi site na chuno = All Sites.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       {
        "key": "date_from",
@@ -40,7 +42,8 @@
        "about": "Khaali = is financial year ka 1 April.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       {
        "key": "date_to",
@@ -50,7 +53,8 @@
        "about": "Khaali = aaj.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       }
      ]
     },
@@ -66,6 +70,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "field",
@@ -89,7 +94,8 @@
         "... 16 more"
        ],
        "default": "bill_value",
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "site",
@@ -99,7 +105,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "date_from",
@@ -109,7 +116,8 @@
        "about": "Khaali = is financial year ka 1 April.",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       "... 4 more"
      ]
@@ -126,6 +134,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "site",
@@ -135,7 +144,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       }
      ]
     }
@@ -160,6 +170,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "party_types",
@@ -169,7 +180,8 @@
        "about": "Koi type na chuno = All Party Types.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       {
        "key": "sites",
@@ -179,7 +191,8 @@
        "about": "Koi site na chuno = All Sites.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       {
        "key": "q",
@@ -189,7 +202,8 @@
        "about": "Party ke naam me dhoondhta hai; total bhi usi ke hisaab se aata hai (website jaisa).",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       }
      ]
     },
@@ -206,6 +220,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "type",
@@ -215,7 +230,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "sites",
@@ -225,7 +241,8 @@
        "about": "Koi site na chuno = All Sites.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       {
        "key": "q",
@@ -235,7 +252,8 @@
        "about": "Party ke naam me dhoondhta hai; total bhi usi ke hisaab se aata hai (website jaisa).",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       "... 2 more"
      ]
@@ -253,6 +271,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "type",
@@ -262,7 +281,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "party",
@@ -272,7 +292,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "sites",
@@ -282,7 +303,8 @@
        "about": "Koi site na chuno = All Sites.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       }
      ]
     }
@@ -307,6 +329,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "date_from",
@@ -316,7 +339,8 @@
        "about": "Khaali = page ka apna period (server tay karta hai: is financial year ka 1 April se aaj).",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       },
       {
        "key": "date_to",
@@ -326,7 +350,8 @@
        "about": "From ke saath hi bharein: dono ya koi nahi.",
        "choices": null,
        "default": null,
-       "hidden": false
+       "hidden": false,
+       "required": false
       }
      ]
     },
@@ -343,6 +368,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "no",
@@ -352,7 +378,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "date_from",
@@ -362,7 +389,8 @@
        "about": "Khaali = page ka apna period (server tay karta hai: is financial year ka 1 April se aaj).",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "date_to",
@@ -372,7 +400,8 @@
        "about": "From ke saath hi bharein: dono ya koi nahi.",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       }
      ]
     },
@@ -390,6 +419,7 @@
      ],
      "available": true,
      "built": true,
+     "door": "reports",
      "filters": [
       {
        "key": "type",
@@ -413,7 +443,8 @@
         "... 24 more"
        ],
        "default": "revenue_gross",
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "party_type",
@@ -423,7 +454,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       {
        "key": "source_key",
@@ -433,7 +465,8 @@
        "about": "",
        "choices": null,
        "default": null,
-       "hidden": true
+       "hidden": true,
+       "required": false
       },
       "... 7 more"
      ]
@@ -464,6 +497,6 @@
    ],
    "search": true
   },
-  "... 7 more"
+  "... 11 more"
  ]
 }

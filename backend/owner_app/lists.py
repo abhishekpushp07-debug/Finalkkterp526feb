@@ -39,23 +39,31 @@ LISTS = {
     "cash-wallets": ("Cash wallets", "/api/roznamcha/wallets", "wallets", None, _wallet, {}, {}),
     "users": ("Staff / users", "/api/access-control/users", "users", "cursor",
               lambda r: {"id": r["id"], "name": r["name"], "owner": bool(r.get("is_owner")), "inactive": r.get("status") != "approved"}, {}, {}),
+    # The pick-lists of the three source books: the website's own box (25 names, searched by the first letters of the name).
+    "bank-book-banks": ("Bank accounts (Bank Book)", "/api/source-reports/bank-book/options", "banks", "prefix",
+                        lambda r: {"id": r["id"], "name": r["bank_name"], "inactive": r.get("status") not in (None, "", "active")}, {}, {}),
+    "loan-interest-loans": ("Loans (Loan & Interest)", "/api/source-reports/loan-interest/options", "loans", "prefix", lambda r: {"id": r["id"], "name": r["loan_name"]}, {}, {}),
+    "site-cost-sites": ("Sites (Site Cost)", "/api/source-reports/site-cost/options", "sites", "prefix", lambda r: {"id": r["id"], "name": r["name"]}, {}, {}),
+    "pc-officers": ("Govt officers (PC)", "/api/pc/officers", "officers", None,
+                    lambda r: {"id": r["id"], "name": r["name"], "inactive": r.get("status") not in (None, "", "active")}, {}, {"include_inactive": "true"}),
     "modules": ("Modules (entry types)", "/api/checking/pending", "types", None, lambda r: {"id": r["key"], "name": r["label"]}, {}, {"light": "true"}),
 }
 
 
 OWN_SEARCH = {"sites"}   # paged website lists that search by themselves
+CAP = {"users": 100}   # a website list that gives fewer names at a time than the pipeline's most
 
 
 def index():
     return [{"key": key, "name": spec[0], "filters": sorted(spec[5]), "search": True} for key, spec in LISTS.items()]
 
 
-def _limit(value):
+def _limit(value, most=MOST):
     try:
         number = int(value or DEFAULT)
     except ValueError:
         raise HTTPException(400, "limit must be a number") from None
-    return max(1, min(number, MOST))
+    return max(1, min(number, most))
 
 
 async def read(reader, key, query):
@@ -65,13 +73,19 @@ async def read(reader, key, query):
     unknown = set(query) - {"search", "limit", "after", *extra}
     if unknown:
         raise HTTPException(400, f"Unknown list filter: {', '.join(sorted(unknown))}")
-    search, limit, after = (query.get("search") or "").strip(), _limit(query.get("limit")), query.get("after") or ""
+    search, limit, after = (query.get("search") or "").strip(), _limit(query.get("limit"), CAP.get(key, MOST)), query.get("after") or ""
     params = {**fixed, **{theirs: query.get(ours) for ours, theirs in extra.items()}}
     if paging == "cursor":
         body = await reader.get(path, {**params, "search": search, "limit": limit, "cursor": after})
         page = body.get("page") or {}
         nxt = page.get("next_cursor") or body.get("next_cursor")
         rows, total = body[rows_key], page.get("total_count")
+    elif paging == "prefix":
+        body = await reader.get(path, {**params, "search": search})
+        rows, total, nxt = body[rows_key], None, None
+        items = [make(r) for r in rows]
+        return {"list": key, "name": name, "items": items, "total": None if body.get("has_more") else len(items), "next": None, "limit": 25, "search": search,
+                "more_by_search": bool(body.get("has_more"))}
     elif paging == "page" and search and key not in OWN_SEARCH:
         # This website list has no search of its own: the whole list is read and searched here.
         rows, total, nxt = await _whole(reader, path, params, rows_key, search, limit, after)

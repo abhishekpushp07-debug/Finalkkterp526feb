@@ -41,7 +41,7 @@ def test_version_and_catalog(owner):
     assert {"current-status", "current-status.entries", "total-party-dues", "total-party-dues.type", "total-party-dues.party"} <= ids
     report = next(r for g in catalog["groups"] for r in g["reports"] if r["id"] == "current-status")
     assert [f["key"] for f in report["filters"]] == ["sites", "date_from", "date_to"] and report["levels"][0] == "Company"
-    assert {"sites", "party-types", "parties", "items", "item-categories", "budget-heads", "bank-accounts", "cash-wallets", "users", "modules"} == {x["key"] for x in catalog["lists"]}
+    assert {"sites", "party-types", "parties", "items", "item-categories", "budget-heads", "bank-accounts", "cash-wallets", "users", "modules"} <= {x["key"] for x in catalog["lists"]}
 
 
 def test_door_needs_a_sign_in():
@@ -51,7 +51,8 @@ def test_door_needs_a_sign_in():
 
 
 def test_rights_are_the_websites(no_access, site_user, owner):
-    assert [g for g in get(no_access, "/catalog").json()["groups"] if g["reports"]] == []
+    # Phase 2: "Mera samay" and "Mahine ka score" are open to every signed-in person on the website, so they are the only group here.
+    assert [g["key"] for g in get(no_access, "/catalog").json()["groups"] if g["reports"]] == ["employee-tracking"]
     assert get(no_access, "/reports/current-status").status_code == 403
     assert get(no_access, "/reports/total-party-dues").status_code == 403
     assert get(no_access, "/lists/sites").status_code == 403

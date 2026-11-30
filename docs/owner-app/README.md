@@ -2,7 +2,7 @@
 
 Yeh folder (`docs/owner-app/`) us agent ke liye hai jo Android app **"धर्म"** banayega. Website (SitePe) entry ki jagah hai; app sirf **padhne** ke liye hai: wahi reports, wahi filters, wahi number.
 
-- Pipeline: `owner-app/v1` · Guide version: **1.0.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
+- Pipeline: `owner-app/v1` · Guide version: **2.0.0** (pipeline `GET /api/owner-app/v1/version` me yahi version batata hai)
 - Is guide me koi PIN, code, phone number ya asli company ka data nahi hai. Namoone sirf test company ke hain.
 
 ## Kaise kaam hoga
@@ -71,7 +71,16 @@ Phase 1 me bana: pipeline ki neev (report list, global lists, Report check), **C
 
 ### Phase 2 ke baad — Golden rules dobara
 
-(Phase 2 poora hone par yahan likha jayega.)
+Phase 2 me bana: owner ki list ke baaki saare report group — Company Insights, Universal Report (paanchon books), Books, Individual ledgers, P2, PC, Government money,
+Employee tracking, Global history, Checking dashboard (sirf dekhna). Ab pipeline me **55 report / level** hain aur koi "abhi baaki" nahi.
+
+- Chhoti, poori pockets: R1 Insights → R2 Universal → R3 Books → R4 Ledgers → R5 P2 → R6 PC → R7 Government money → R8 Employee tracking → R9 Global history → R10 Checking → R11 Guide v2.
+  Har pocket apni file me hai (`backend/owner_app/r_*.py`, `universal.py`); ek ko badalne se doosri nahi hilti.
+- Kisi doosri pocket ko nahi chheda: Phase 2 me bhi website ki koi screen, number, haq, sign-in ya entry nahi badli. Pipeline ne ek bhi website address nahi badla; sirf padha.
+- Jaldi nahi: **har** report ka apna Report check hai (koi report bina milaan ke nahi). Chaar test companies me 752 jaanch-lines, sab OK; 869 neeche ke level khole gaye, koi fail nahi (`04-MILAAN.md`).
+  Universal Report ki paanchon books chapter-chapter, page-page website se milayi gayin; PDF aur Excel byte-byte wahi.
+- Bani hui cheezon ka dhyaan: jahan website ki report me koi kami dikhi (jaise filter me poori list na hona), use "theek" nahi kiya gaya; `06-FINDINGS.md` me likha gaya.
+- App Agent ke liye: Universal Report `/universal/...` darwaze se chalti hai (catalog me `door: "universal"`); baaki sab `/reports/{id}` se. Checking aur Global history sirf padhne ke liye hain.
 
 ### Phase 3 ke baad — Golden rules dobara
 

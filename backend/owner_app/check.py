@@ -1,5 +1,5 @@
 """Report check: does a report open, and do its figures tie back to the website address they come from?"""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import HTTPException
 
@@ -9,7 +9,7 @@ from . import registry
 async def one(reader, user, report_id):
     spec = registry.find(report_id)
     out = {"report": {"id": spec["id"], "name": spec["name"], "group": spec["group"]}, "opens": False, "ok": False, "checks": [], "error": None,
-           "checked_at": datetime.now(timezone.utc).isoformat()}
+           "checked_at": datetime.now(UTC).isoformat()}
     if not registry.allowed(user, spec):
         raise HTTPException(403, "This report is not in your access.")
 
@@ -25,7 +25,7 @@ async def one(reader, user, report_id):
         if error.status_code in (401, 423):
             raise
         out["error"] = str(error.detail)
-    except Exception as error:   # a check must never bring the app down: say what failed
+    except Exception as error:   # noqa: BLE001  a check must never bring the app down: say what failed
         out["error"] = f"This report could not be read: {type(error).__name__}"
     return out
 

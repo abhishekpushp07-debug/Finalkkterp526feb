@@ -1,0 +1,80 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "report": {
+  "id": "pc.register",
+  "name": "PC Register",
+  "group": "pc",
+  "level_of": null
+ },
+ "applied": {
+  "filters": [
+   {
+    "key": "sites",
+    "label": "Sites",
+    "value": [],
+    "text": "Sab sites"
+   },
+   {
+    "key": "officer",
+    "label": "Govt officer",
+    "value": null,
+    "text": "Sab officers"
+   }
+  ],
+  "period": {
+   "kind": "range",
+   "from": "2026-04-01",
+   "to": "2026-11-30",
+   "text": "01 Apr 2026 to 30 Nov 2026"
+  },
+  "choices": {}
+ },
+ "levels": [
+  "Company",
+  "Entry"
+ ],
+ "key": "pc.register",
+ "title": "PC Register",
+ "tagline": "Har entry poori detail ke saath.",
+ "used": "",
+ "blocks": [
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "PC total",
+     "value": 0,
+     "kind": "money",
+     "tone": "teal",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cash",
+     "value": 0,
+     "kind": "money",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Cash nahi",
+     "value": 0,
+     "kind": "money",
+     "tone": "blue",
+     "sub": "",
+     "was": null
+    },
+    "... 1 more"
+   ]
+  },
+  {
+   "type": "note",
+   "text": "Is period me koi PC entry nahi."
+  }
+ ],
+ "entities": [],
+ "entity_label": ""
+}

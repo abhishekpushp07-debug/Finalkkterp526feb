@@ -15,6 +15,11 @@
    "Test company C, badi (Owner)",
    9,
    9
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   9,
+   9
   ]
  ],
  "total-party-dues": [
@@ -32,6 +37,11 @@
    "Test company C, badi (Owner)",
    8,
    8
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   9,
+   9
   ]
  ],
  "company-insights": [
@@ -49,6 +59,627 @@
    "Test company C, badi (Owner)",
    9,
    9
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   9,
+   9
+  ]
+ ],
+ "universal-report": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "dues-advance-book": [
+  [
+   "Test company A (Owner)",
+   7,
+   7
+  ],
+  [
+   "Test company B (Owner)",
+   7,
+   7
+  ],
+  [
+   "Test company C, badi (Owner)",
+   7,
+   7
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   7,
+   7
+  ]
+ ],
+ "bank-book": [
+  [
+   "Test company A (Owner)",
+   7,
+   7
+  ],
+  [
+   "Test company B (Owner)",
+   7,
+   7
+  ],
+  [
+   "Test company C, badi (Owner)",
+   7,
+   7
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   7,
+   7
+  ]
+ ],
+ "loan-interest": [
+  [
+   "Test company A (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company B (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company C, badi (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   6,
+   6
+  ]
+ ],
+ "site-cost": [
+  [
+   "Test company A (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company B (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company C, badi (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   4,
+   4
+  ]
+ ],
+ "cash-day-book": [
+  [
+   "Test company A (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company B (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company C, badi (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   6,
+   6
+  ]
+ ],
+ "audit-book": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   3,
+   3
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "ledger": [
+  [
+   "Test company A (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company B (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company C, badi (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   6,
+   6
+  ]
+ ],
+ "lender-statements": [
+  [
+   "Test company A (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company B (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company C, badi (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   4,
+   4
+  ]
+ ],
+ "p2.deal-summary": [
+  [
+   "Test company A (Owner)",
+   10,
+   10
+  ],
+  [
+   "Test company B (Owner)",
+   10,
+   10
+  ],
+  [
+   "Test company C, badi (Owner)",
+   10,
+   10
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   10,
+   10
+  ]
+ ],
+ "p2.pending": [
+  [
+   "Test company A (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company B (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company C, badi (Owner)",
+   6,
+   6
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   6,
+   6
+  ]
+ ],
+ "p2.receipts": [
+  [
+   "Test company A (Owner)",
+   8,
+   8
+  ],
+  [
+   "Test company B (Owner)",
+   8,
+   8
+  ],
+  [
+   "Test company C, badi (Owner)",
+   8,
+   8
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   8,
+   8
+  ]
+ ],
+ "p2.commission-cost": [
+  [
+   "Test company A (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company B (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company C, badi (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   3,
+   3
+  ]
+ ],
+ "p2.party-statement": [
+  [
+   "Test company A (Owner)",
+   1,
+   1
+  ],
+  [
+   "Test company B (Owner)",
+   1,
+   1
+  ],
+  [
+   "Test company C, badi (Owner)",
+   1,
+   1
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   1,
+   1
+  ]
+ ],
+ "pc.register": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "pc.site-wise": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "pc.officer-wise": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "pc.summary": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "tds-register": [
+  [
+   "Test company A (Owner)",
+   11,
+   11
+  ],
+  [
+   "Test company B (Owner)",
+   11,
+   11
+  ],
+  [
+   "Test company C, badi (Owner)",
+   11,
+   11
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   11,
+   11
+  ]
+ ],
+ "salary-tds-pending": [
+  [
+   "Test company A (Owner)",
+   3,
+   3
+  ],
+  [
+   "Test company B (Owner)",
+   3,
+   3
+  ],
+  [
+   "Test company C, badi (Owner)",
+   3,
+   3
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   3,
+   3
+  ]
+ ],
+ "tax-summary": [
+  [
+   "Test company A (Owner)",
+   21,
+   21
+  ],
+  [
+   "Test company B (Owner)",
+   21,
+   21
+  ],
+  [
+   "Test company C, badi (Owner)",
+   21,
+   21
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   21,
+   21
+  ]
+ ],
+ "employee-tracking": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "employee-tracking.team": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
+  ]
+ ],
+ "employee-tracking.weekly": [
+  [
+   "Test company A (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company B (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company C, badi (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   4,
+   4
+  ]
+ ],
+ "employee-tracking.me": [
+  [
+   "Test company A (Owner)",
+   1,
+   1
+  ],
+  [
+   "Test company B (Owner)",
+   1,
+   1
+  ],
+  [
+   "Test company C, badi (Owner)",
+   1,
+   1
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   1,
+   1
+  ]
+ ],
+ "employee-tracking.score": [
+  [
+   "Test company A (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company B (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company C, badi (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   4,
+   4
+  ]
+ ],
+ "global-history": [
+  [
+   "Test company A (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company B (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company C, badi (Owner)",
+   4,
+   4
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   4,
+   4
+  ]
+ ],
+ "checking": [
+  [
+   "Test company A (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company B (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company C, badi (Owner)",
+   5,
+   5
+  ],
+  [
+   "Test company D, wallet + PC (Owner)",
+   5,
+   5
   ]
  ]
 }

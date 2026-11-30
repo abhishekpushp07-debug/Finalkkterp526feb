@@ -1,0 +1,35 @@
+{
+  "summary": "Backend-only review of the Owner-app 'धर्म' Phase 1 read-only pipeline. Baseline suite (tests/test_owner_app_p1.py) re-ran 25/25 green. Added tests/test_owner_app_p1_agent.py with 27 new read-only tests covering the gaps named in the review: (1) catalog shape for owners of all three test companies FU1750, JO2026, ST7301 — current-status group has 3 ids, total-party-dues 3 ids, company-insights exactly 9 ids built, and exactly the 10 declared lists are offered; (2) the five list keys not covered by baseline (party-types, budget-heads, bank-accounts, users, modules) each return 200 with id+name items and 400 on unknown filter; (3) site-limited FU1750 user 9017532602 sees only its own site on /reports/current-status and a site-id outside its list is rejected 400; (4) every Grand-Total head/tab tile of /reports/current-status equals current_status_v1.company_totals to the paisa (Recognised Income = effective_revenue+income_from_source, Current Status = status_value, plus Total Expense, Bill Value, Advance to Supplier, Gross Received, Site transfer income/kharcha, Income from Source, Other cost, Non-supplier payments); (5) two-sites sites=<a>,<b> filter — pipeline Current Status equals the website's; (6) FD/BG block contract — if the tile is absent the direct /reports/current-status.fdbg must also 403 for that user, owner always gets 200; (7) accountant JO2026/9000000202 catalog + /check don't 500; (8) Total Party Dues parity with /api/dues-advance-book summary AND /api/simple-reports/company/total-party-dues (grand_total.dues+advance paisa-exact); (9) TPD sites + q filters respond 200 with applied filters intact; (10) /check ok=true for FU1750, JO2026, ST7301 with every line ok; (11) /check/{id} works for current-status, unknown id → 400/404 with 'detail'; (12) read-only proof repeated for all three companies: STATUS_EP and DUES_EP numbers identical before and after hammering /catalog, both report roots, both list roots and /check; (13) POST/PUT/DELETE/PATCH on 5 pipeline paths refused (403/405/404); (14) website regression: /api/auth/me, /api/sites, dashboard current_status_v1, simple-reports total-party-dues, checking/pending?light=true respond 200 for owner, and dues + status still 403 for the no-access JO2026/9000000209 account; (15) negative /auth: no bearer, bad bearer and empty bearer each return 401. Total: 52/52 green. No code, env, policy or business record was modified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/owner-app/v1/lists/users", "issue": "limit>100 passes straight through to /api/users which caps at 100 and the pipeline surfaces that as 400 'Input should be less than or equal to 100'. Every other list key accepts limit=200. Pipeline should either clamp limit to the backend cap or document the users-list cap in /catalog so a client app doesn't have to know the underlying endpoint. Not paisa-affecting."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_owner_app_p1_agent.py",
+    "/app/test_reports/pytest/owner_app_p1_agent.xml",
+    "/app/test_reports/pytest/owner_app_p1_rerun.xml"
+  ],
+  "action_items": [
+    "Optional (minor): clamp `limit` in /api/owner-app/v1/lists/users to 100 (or expose the per-list max in /catalog) so clients don't hit a bare 400 from the pass-through."
+  ],
+  "critical_code_review_comments": [
+    "Reader pattern (owner_app/inner.py) threads the caller's Authorization through an in-process call — RBAC is the website's own middleware, which is exactly the Phase-1 contract. No bypass seen.",
+    "Catalog hides reports whose rights the user lacks (`built and available` filter) — verified by the no-access and site-user runs. Levels are self-describing in catalog so a client can walk the tree without hard-coding ids.",
+    "Every `open` link on tiles/rows carries {report, params}, so the entries drill and the type/party drills are traversable purely from the response — baseline test_entries_behind_a_tab plus the agent's TPD-levels test both round-trip successfully.",
+    "The 'applied.period' field keeps the original YYYY-MM-DD strings alongside a human text — important for an Android app that will localise the text.",
+    "r_status.py uses round((effective_revenue)+(income_from_source), 2) for Recognised Income — paisa-exact, matched the website in FU1750 live. Good.",
+    "No write routes under /api/owner-app/v1 (verified: POST/PUT/DELETE/PATCH all 403/405 on 5 common paths). Matches the Phase-1 hard rule.",
+    "Minor code smell: /lists/users does not clamp `limit` to the underlying endpoint's max (100). Other list keys accept 200 — contract is therefore asymmetric. Suggest enforcing a per-list max in owner_app/lists.py LISTS."
+  ],
+  "updated_files": ["/app/backend/tests/test_owner_app_p1_agent.py (new, read-only, 27 tests)"],
+  "success_rate": {"backend": "100% (52/52: 25 baseline + 27 agent)", "frontend": "n/a (testing_type = backend only, UI smoke not requested beyond login page and was skipped per note that no frontend change was made in Phase 1)"},
+  "test_credentials": "Used only /app/memory/test_credentials.md (FU1750/9017532522, JO2026/9000000201, ST7301/9111107301, FU1750/9017532602 site-limited, JO2026/9000000209 no-access, JO2026/9000000202 accountant). PIN resolved via auth_session_helper.preview_pin(). No PINs/roles/records changed.",
+  "seed_data_creation": "None. Entirely read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Phase-1 pipeline: 25 baseline tests in tests/test_owner_app_p1.py + 27 agent tests in tests/test_owner_app_p1_agent.py, ~62s each, run alone (logins are paced ~9s). Pipeline report shape: {report, applied:{filters, period}, levels, blocks:[{type: tiles|table|headline|facts|note|heading|bullets}], entities}. Tiles/rows carry open/_open = {report, params} for next level. Head tiles verified = Current Status / Total Expense / Recognised Income / Bill Value / Gross Received; Grand-Total card equals company_totals paisa-exact. TPD grand_total == /api/dues-advance-book summary == /api/simple-reports/company/total-party-dues grand_total. company-insights group currently exposes 9 report ids (Phase 2). One minor: /lists/users caps limit at 100; other lists accept 200. 423 from backing endpoints is intentional save-lock — retry (tested helper does).",
+  "rca_of_the_issue": "n/a — no failing behaviour in scope; one minor UX/contract inconsistency (users limit cap) noted."
+}

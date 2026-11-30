@@ -1,0 +1,60 @@
+{
+ "pipeline": "owner-app/v1",
+ "guide_version": "2.0.0",
+ "key": "summary",
+ "title": "Executive summary",
+ "tagline": "Where the company stands: the figures that matter, at a glance.",
+ "used": "Sites: all (4) · 01 Apr 2026 to 30 Nov 2026",
+ "blocks": [
+  {
+   "type": "headline",
+   "label": "Current status",
+   "value": -167068.83,
+   "kind": "money",
+   "sub": "recognised income ₹1,150 · total expense ₹1.68 L · 4 sites",
+   "was": null
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "Total expense ₹1.68 L: bills ₹1.50 L, advance to supplier ₹0, other cost ₹17,989, payments to other individuals ₹230, PC ₹0.",
+    "6 parties are due ₹1.98 L; the top 3 hold 99.4 % of it.",
+    "Stock on hand is worth ₹1.50 L across 2 items.",
+    "... 1 more"
+   ]
+  },
+  {
+   "type": "tiles",
+   "title": "",
+   "items": [
+    {
+     "label": "Recognised income",
+     "value": 1150.0,
+     "kind": "money",
+     "tone": "green",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Total expense",
+     "value": 168218.83,
+     "kind": "money",
+     "tone": "rose",
+     "sub": "",
+     "was": null
+    },
+    {
+     "label": "Current status",
+     "value": -167068.83,
+     "kind": "money",
+     "tone": "navy",
+     "sub": "",
+     "was": null
+    },
+    "... 9 more"
+   ]
+  },
+  "... 2 more"
+ ],
+ "entity_label": ""
+}
