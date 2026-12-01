@@ -79,14 +79,14 @@ export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-
   const overlay = useContext(HistoryOverlayContext);
   const goTo = useGoToList();
   const [open, setOpen] = useState(standalone); const [events, setEvents] = useState([]); const [cursor, setCursor] = useState(null);
-  const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(''); const [loading, setLoading] = useState(false); const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState(recordId ? 'effects' : 'history');
   const admin = user?.is_owner || user?.is_super_admin;
   const allowed = admin || (recordId && hasPermission('audit.history.view'));
   const load = async (next = null) => {
     setLoading(true); setError('');
     try { const r = await api.get(recordId ? '/api/global-audit/record' : '/api/global-audit', { params: { module, record_id: recordId, ...(next || {}) } }); setEvents(p => next ? [...p, ...r.data.events] : r.data.events); setCursor(r.data.next_cursor); }
-    catch (e) { setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'History could not be loaded'); } finally { setLoading(false); }
+    catch (e) { setError(typeof e.response?.data?.detail === 'string' ? e.response.data.detail : 'History could not be loaded'); } finally { setLoading(false); setLoaded(true); }
   };
   // Read once when the window opens, so the title can name the record and "Go to list" knows if it was deleted.
   useEffect(() => { if (open) load(); }, [open, module, recordId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -96,8 +96,8 @@ export const GlobalHistoryButton = ({ module, recordId, testId = 'global-record-
   const close = () => { setOpen(false); onDismiss?.(); };
   const latest = recordId ? events[0] : null;
   const name = recordName(valuesOf(latest));
-  const jump = recordId && !inPopup ? goTo(module, recordId, { gone: isDelete(latest?.action), values: valuesOf(latest) }) : null;
-  return <>{!standalone && trigger}<Dialog open={open} onOpenChange={value => { setOpen(value); if (!value) onDismiss?.(); }}><DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto" data-testid="global-history-dialog">
+  const jump = recordId && !inPopup && loaded ? goTo(module, recordId, { gone: isDelete(latest?.action), values: valuesOf(latest) }) : null;
+  return <>{!standalone && trigger}<Dialog open={open} onOpenChange={value => { setOpen(value); if (!value) onDismiss?.(); }}><DialogContent overlayStyle={inPopup ? { zIndex: 10050 } : undefined} className={`max-w-4xl max-h-[90dvh] overflow-y-auto ${inPopup ? 'z-[10051]' : ''}`} data-testid="global-history-dialog">
     <DialogHeader><div className="flex flex-wrap items-center justify-between gap-3 pr-8">
       <DialogTitle className="break-words" data-testid="global-history-title">{moduleName(module)}{recordId ? (name && <span className="font-medium text-slate-500"> · {name}</span>) : <span className="font-medium text-slate-500"> · History</span>}</DialogTitle>
       {jump && <Button type="button" size="sm" variant="outline" className="border-teal-200 text-teal-800 hover:bg-teal-50" data-testid="history-go-to-list" onClick={() => { jump(); close(); }}><ListChecks size={14} className="mr-1" />Go to list</Button>}

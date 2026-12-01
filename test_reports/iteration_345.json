@@ -1,0 +1,43 @@
+{
+  "summary": "Tested all 5 pockets (backend + UI) on ST7301 with the owner 9111107301 and the checker 9111107303. Pocket 1 Early Delete Warning: PASS on Units, Item Categories, Services, Kharch ('Payment' locked), BG Purposes ('Others' locked) and HSN (only a free TEST HSN could be tried, because ST7301 has no HSN codes). Pocket 2 Friendly History: PASS on Masters row, Masters tab, FD, BG, the /challans page window, challan detail and /admin/audit-logs; IP addresses and ids are only inside 'Technical details'. Pocket 3 Checking popup for normal FD/BG entries: PASS. Pocket 4 Go to list / Show in list: PASS, with highlight, scroll, the URL param removed and the 'deleted' toast. Pocket 5 single Apply on FD & BG reports: PASS. One HIGH bug: a History window opened from inside the Edit Unit popup appears BEHIND that popup and cannot be clicked.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "checking_fdbg_view.fd_bg_view (GET /api/checking/{fd_master|bg_master}/{id}/detail)", "issue": "The name lookup reads db.users by id without a company_id filter. The ids are uuids so the risk is low, but the read should be scoped to the company."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GlobalHistory dialog opened from inside another popup (Edit Unit -> [data-testid=unit-edit-history])", "issue": "The history dialog has z-index 50. masters-dialog has 10001 and its overlay has 10000. The history window opens BEHIND the Edit Unit popup, masters-dialog-overlay catches every click, and the user cannot use the History or Linked effects tabs. Esc closes the hidden history window. The missing Go to list button works as asked (count 0). Fix: when inPopup is set, give the GlobalHistoryButton DialogContent/overlay a z-index above 10001, like CannotDeleteBox does (overlayStyle zIndex 10050 / z-[10051]). This probably affects every history button inside a popup.", "selector": "[data-testid=unit-edit-history] -> [data-testid=global-history-dialog]", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Record History 'Go to list' before events load", "issue": "jump/gone is worked out from events[0]. If the user taps Go to list before the history has loaded, gone=false, so a deleted record shows the 'not in the list on screen' toast instead of the 'was deleted' toast. The title also has no record name for a moment (seen as just 'Item Categories'). Low priority: hide or disable Go to list while loading.", "affected_selectors": ["[data-testid=history-go-to-list]", "[data-testid=global-history-title]"]}
+    ],
+    "design_issues": [
+      {"screen": "History windows for Challans", "issues": ["The record name is the vehicle number ('Challans · UP32 T1 849') rather than the challan number. In historyPlaces.NAME_KEYS, vehicle_no comes before company_challan_no/challan_no; consider putting challan numbers first."]},
+      {"screen": "Masters Units cards (desktop)", "issues": ["Long unit symbol/name text (e.g. 'S2T_1796140947...', 'ST2UI8369_UA') runs into the edit / Effects & history buttons in the card header (pre-existing layout)."]},
+      {"screen": "Masters page on mobile 390px", "issues": ["The tab strip and search box behind the dialog look shifted left and cut off ('n Categories', 'earch Categories'): page overflows sideways (probably pre-existing)."]},
+      {"screen": "/admin/audit-logs filters", "issues": ["From/To use the browser's own date picker (Input type=date), not the shadcn calendar (pre-existing)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_masters_inuse_iter345.py", "/app/backend/tests/test_history_friendly_iter345.py", "/app/backend/tests/tools/iter345_probe.py", "/app/test_reports/pytest/iter345.xml"],
+  "action_items": [
+    "HIGH: Make the History dialog that opens from inside a popup (inPopup) render above the parent popup: z-index above 10001 for both overlay and content. Today the Edit Unit -> Effects & history window is hidden behind and cannot be clicked.",
+    "Low: disable or hide 'Go to list' until the record history has loaded, so the deleted check and the title name are correct.",
+    "Low: show the challan number rather than the vehicle number as the Challans record name in History.",
+    "Low: scope the user-name lookup in checking_fdbg_view by company_id."
+  ],
+  "critical_code_review_comments": [
+    "GlobalHistory.jsx: DialogContent uses the default z-50; popups such as masters-dialog use z 10000/10001, so a history opened from a popup is hidden. inPopup is already passed, so use it to raise the z-index.",
+    "GlobalHistory.jsx: jump is built even when latest is null (events not loaded yet), so gone defaults to false.",
+    "historyPlaces.recordName: NAME_KEYS order puts vehicle_no before challan numbers.",
+    "MastersPage.js is far over 700 lines (1000+); masters.py is about 1500 lines; consider splitting (pre-existing).",
+    "Blocked Delete uses aria-disabled=true without the disabled attribute. That is right for 'tap to see why' (real mouse clicks open the box), but Playwright's normal click treats it as disabled, so tests need force=True."
+  ],
+  "updated_files": ["/app/backend/tests/test_masters_inuse_iter345.py", "/app/backend/tests/tools/iter345_probe.py"],
+  "success_rate": {"backend": "100% (11 pass, 2 skipped: no expense/HSN masters in use in ST7301) + iter343/344 regression 11/11 pass", "frontend": "~95% (all 5 pockets pass; 1 HIGH bug in history-from-inside-popup)"},
+  "seed_data_creation": "Short-lived TEST units (TEST UFree/UUsed/UHist xxxx), TEST categories (TEST CatU/CatH xxxx) and HSN 99255892 'TEST hsn iter345' were made in ST7301 and deleted by id afterwards. The app keeps deleted masters as status=deleted, and their audit events stay. No non-TEST data was changed.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login via page.request POST /api/auth/login then localStorage.token. A blocked master Delete has aria-disabled=true, so Playwright needs click(force=True) or a mouse click after scroll_into_view. Checking: fill [data-testid=filter-search] with the fd_number/bg_number (e.g. TEST292-64152380-FD-SOON / -BG-SOON) and click [data-testid=verify-<id>]. FD&BG report: click the text 'BG Summary', open the purpose MultiSelect with '[data-testid=fdbg-purpose-filter] button', choose 'Tender', press Done, then [data-testid=report-filter-apply] (58 rows -> 4). Bug to retest: /settings/masters?tab=units -> edit-unit-<id> -> unit-edit-history: elementFromPoint over record-history-tab returns masters-dialog-overlay."
+}

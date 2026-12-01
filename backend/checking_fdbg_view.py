@@ -78,6 +78,6 @@ async def fd_bg_view(kind, doc, plain_fields, words):
     shown = {key for key, _ in main_keys} | SAME_AS_SHOWN
     rest = [k for k in plain_fields if k not in shown]
     ids = [doc[k] for k in rest if isinstance(doc[k], str) and UUID.match(doc[k])]
-    people = {u["id"]: u["name"] for u in await db.users.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(ids))} if ids else {}
+    people = {u["id"]: u["name"] for u in await db.users.find({"company_id": doc["company_id"], "id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1}).to_list(len(ids))} if ids else {}
     more = [{"label": words(k), "value": _more_value(k, doc[k], people)} for k in rest]
     return main, more
