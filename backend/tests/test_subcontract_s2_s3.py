@@ -45,14 +45,34 @@ def contractor(owner):
     return next(c for c in rows if len(c["services"]) >= 2)
 
 
+def _clean(owner, site, tag):
+    """Remove this run's TEST thekas, works and Work Programme stages (names carry the run tag)."""
+    for t in owner.get(f"{SC}/site/{site['id']}", timeout=60).json().get("thekas", []):
+        if tag in (t.get("work_name") or ""):
+            owner.post(f"{SC}/{t['id']}/delete", json={"reason": "TEST cleanup"}, timeout=60)
+    for w in owner.get(SW, params={"site_id": site["id"]}, timeout=60).json().get("works", []):
+        if tag.lower() in w["name"].lower():
+            owner.delete(f"{SW}/{w['id']}", timeout=60)
+    stages = owner.get(f"{WP}/sites/{site['id']}/stages", timeout=60).json()
+    for st in (stages if isinstance(stages, list) else stages.get("stages", [])):
+        if tag.lower() in st["stage_name"].lower():
+            owner.delete(f"{WP}/stages/{st['id']}", timeout=60)
+
+
+@pytest.fixture
+def tag(owner, site):
+    value = uuid.uuid4().hex[:5].upper()
+    yield value
+    _clean(owner, site, value)
+
+
 def _plan(owner, site):
     r = owner.get(f"{SW}/wp-sync", params={"site_id": site["id"]}, timeout=60)
     assert r.status_code == 200, r.text
     return r.json()
 
 
-def test_s2_copy_both_ways_linked_no_duplicate(owner, site):
-    tag = uuid.uuid4().hex[:5].upper()
+def test_s2_copy_both_ways_linked_no_duplicate(owner, site, tag):
     stage = owner.post(f"{WP}/stages", params={"site_id": site["id"]}, json={"stage_name": f"TEST S2 {tag} Stage"}, timeout=60)
     assert stage.status_code == 200, stage.text
     stage_id = stage.json()["stage"]["id"]
@@ -84,12 +104,23 @@ def test_s2_checker_cannot_copy(checker, site):
     assert r.status_code == 403
 
 
-def _work(owner, site, label):
-    return owner.post(SW, json={"site_id": site["id"], "name": f"TEST S3 {uuid.uuid4().hex[:5].upper()} {label}"}, timeout=60).json()["work"]
+def test_s2_same_name_stages_never_relink(owner, site, tag):
+    made = [owner.post(f"{WP}/stages", params={"site_id": site["id"]}, json={"stage_name": f"TEST S2 {tag} Twin"}, timeout=60).json()["stage"]["id"] for _ in range(2)]
+    work = owner.post(SW, json={"site_id": site["id"], "name": f"TEST S2 {tag} Twin"}, timeout=60).json()["work"]
+    rows = {r["id"]: r for r in _plan(owner, site)["from_wp"]}
+    assert [rows[i]["action"] for i in made] == ["link", "skip"]
+    done = owner.post(f"{SW}/import-from-wp", json={"site_id": site["id"], "ids": made}, timeout=60).json()
+    assert done["linked"] == 1 and done["skipped"] == 1 and done["created"] == 0
+    linked = next(w for w in owner.get(SW, params={"site_id": site["id"]}, timeout=60).json()["works"] if w["id"] == work["id"])
+    assert linked["wp_stage_id"] == made[0]
 
 
-def test_s3_theka_journey(owner, checker, site, contractor):
-    work = _work(owner, site, "Floor")
+def _work(owner, site, tag, label):
+    return owner.post(SW, json={"site_id": site["id"], "name": f"TEST S3 {tag} {label}"}, timeout=60).json()["work"]
+
+
+def test_s3_theka_journey(owner, checker, site, contractor, tag):
+    work = _work(owner, site, tag, "Floor")
     s1, s2 = contractor["services"][0], contractor["services"][1]
     body = {"site_id": site["id"], "work_id": work["id"], "party_id": contractor["id"], "start_date": "2026-11-01",
             "fixed": {"amount": 100000, "milestones": [{"name": "Khudai", "percent": 20}, {"name": "Raft", "percent": 50}]},
@@ -116,15 +147,26 @@ def test_s3_theka_journey(owner, checker, site, contractor):
     assert owner.post(f"{SC}/{theka['id']}/delete", json={"reason": "TEST cleanup"}, timeout=60).status_code == 200
     again = owner.post(SC, json=body, timeout=60)
     assert again.status_code == 200, "after delete the same contractor can get a new theka on the work"
-    owner.post(f"{SC}/{again.json()['theka']['id']}/delete", json={"reason": "TEST cleanup"}, timeout=60)
 
 
-def test_s3_two_contractors_one_work_and_race(owner, site):
+def test_s3_start_date_moves_undated_rates(owner, site, contractor, tag):
+    work = _work(owner, site, tag, "Start")
+    svc = contractor["services"][1]
+    theka = owner.post(SC, json={"site_id": site["id"], "work_id": work["id"], "party_id": contractor["id"], "start_date": "2026-11-10",
+                                 "lines": [{"kind": "attendance", "item_id": svc["item_id"], "rate": 500}]}, timeout=60).json()["theka"]
+    assert theka["lines"][0]["versions"][0]["from_date"] == "2026-11-10"
+    moved = owner.put(f"{SC}/{theka['id']}", json={"start_date": "2026-11-01", "reason": "TEST shuruaat badli"}, timeout=60)
+    assert moved.status_code == 200 and moved.json()["theka"]["lines"][0]["versions"][0]["from_date"] == "2026-11-01"
+    assert owner.post(SC, json={"site_id": site["id"], "work_id": _work(owner, site, tag, "Paise")["id"], "party_id": contractor["id"],
+                                "fixed": {"amount": 100.555}}, timeout=60).status_code == 400
+
+
+def test_s3_two_contractors_one_work_and_race(owner, site, tag):
     rows = owner.get(f"{BASE_URL}/api/labour-register/contractors", timeout=60).json()["contractors"]
     two = [c for c in rows if c["services"]][:2]
     if len(two) < 2:
         pytest.skip("need two contractors with services")
-    work = _work(owner, site, "Shared")
+    work = _work(owner, site, tag, "Shared")
     body = lambda c: {"site_id": site["id"], "work_id": work["id"], "party_id": c["id"]}
     with ThreadPoolExecutor(4) as pool:
         codes = list(pool.map(lambda _: owner.post(SC, json=body(two[0]), timeout=60).status_code, range(4)))
@@ -132,5 +174,3 @@ def test_s3_two_contractors_one_work_and_race(owner, site):
     assert owner.post(SC, json=body(two[1]), timeout=60).status_code == 200
     thekas = [t for t in owner.get(f"{SC}/site/{site['id']}", timeout=60).json()["thekas"] if t["work_id"] == work["id"]]
     assert {t["party_id"] for t in thekas} == {two[0]["id"], two[1]["id"]}
-    for t in thekas:
-        owner.post(f"{SC}/{t['id']}/delete", json={"reason": "TEST cleanup"}, timeout=60)

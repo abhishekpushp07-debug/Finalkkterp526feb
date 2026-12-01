@@ -35,27 +35,32 @@ def plan(stages, works):
     for w in works:
         work_named.setdefault(name_key(w["name"]), w)
     linked = {w["wp_stage_id"]: w for w in works if w.get("wp_stage_id") in by_stage}
-    from_wp = []
-    for s in stages:
-        same = work_named.get(name_key(s["stage_name"]))
+    taken_works, new_names, from_wp = {w["id"] for w in linked.values()}, set(), []
+    for s in stages:      # one work per stage: a second stage of the same name never re-links or doubles a work
+        key, same = name_key(s["stage_name"]), work_named.get(name_key(s["stage_name"]))
         if s["id"] in linked:
             row = {"action": "linked", "with_id": linked[s["id"]]["id"], "with_name": linked[s["id"]]["name"]}
-        elif same and same.get("wp_stage_id") not in by_stage:
+        elif same and same["id"] not in taken_works:
             row = {"action": "link", "with_id": same["id"], "with_name": same["name"]}
+            taken_works.add(same["id"])
         elif same:
-            row = {"action": "skip", "why": f"'{same['name']}' kaam pehle se doosre stage se juda hai"}
+            row = {"action": "skip", "why": f"'{same['name']}' kaam doosre stage se juda hai"}
+        elif key in new_names:
+            row = {"action": "skip", "why": "Isi naam ka doosra stage upar hai; ek hi kaam banega"}
         else:
             row = {"action": "create"}
+            new_names.add(key)
         from_wp.append({"id": s["id"], "name": s["stage_name"], "active": s.get("is_active", True) is not False, **row})
-    to_wp = []
+    taken_stages, to_wp = set(linked), []
     for w in works:
         same = stage_named.get(name_key(w["name"]))
         if w.get("wp_stage_id") in by_stage:
             row = {"action": "linked", "with_id": w["wp_stage_id"], "with_name": by_stage[w["wp_stage_id"]]["stage_name"]}
         elif w.get("status") != "active":
             row = {"action": "skip", "why": "Kaam band hai"}
-        elif same and same["id"] not in linked:
+        elif same and same["id"] not in taken_stages:
             row = {"action": "link", "with_id": same["id"], "with_name": same["stage_name"]}
+            taken_stages.add(same["id"])
         elif same:
             row = {"action": "skip", "why": f"Work Programme me '{same['stage_name']}' doosre kaam se juda hai"}
         else:

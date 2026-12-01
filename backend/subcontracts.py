@@ -61,8 +61,22 @@ def event(user, action, line=None, reason="", changes=None):
             "line_name": (line or {}).get("item_name"), "reason": reason, "changes": changes or {}}
 
 
-def version(user, rate, from_date, reason=""):
-    return {"rate": rate, "from_date": from_date, "set_at": stamp(), "set_by": user["id"], "set_by_name": user.get("name", ""), "reason": reason}
+def version(user, rate, from_date, reason="", from_start=False):
+    row = {"rate": rate, "from_date": from_date, "set_at": stamp(), "set_by": user["id"], "set_by_name": user.get("name", ""), "reason": reason}
+    return {**row, "from_start": True} if from_start else row
+
+
+def moved_to(lines, start):
+    """A new theka start moves every first rate that was given no date of its own (it followed the start)."""
+    out = []
+    for line in lines:
+        first, *rest = line["versions"]
+        if first.get("from_start"):
+            if rest and rest[0]["from_date"] <= start:
+                raise HTTPException(409, f"{line['item_name']}: naya rate {rest[0]['from_date']} se hai; shuruaat usse pehle rakhiye")
+            line = {**line, "versions": [{**first, "from_date": start}, *rest]}
+        out.append(line)
+    return out
 
 
 def line_of(user, row, services, start):
@@ -79,7 +93,7 @@ def line_of(user, row, services, start):
     rate = rate_value(row.rate)
     from_date = a_date(row.from_date, "Rate kab se") if row.from_date else (start or today())
     return {"id": str(uuid4()), "kind": row.kind, "item_id": service["item_id"], "item_name": service["name"], "category": service["category"],
-            "unit": unit, "versions": [version(user, rate, from_date)], "status": "active"}
+            "unit": unit, "versions": [version(user, rate, from_date, from_start=not row.from_date)], "status": "active"}
 
 
 def same_line(a, b):
@@ -113,7 +127,9 @@ def milestones_of(rows, amount, before=None):
 def fixed_of(body, before=None):
     if not body:
         return None
-    amount = money(number(body.amount, "Fixed rakam")) if body.amount else 0.0
+    amount = number(body.amount, "Fixed rakam") if body.amount else 0.0
+    if money(amount) != amount:
+        raise HTTPException(400, "Fixed rakam paise tak likhiye (point ke baad 2 ank)")
     milestones = milestones_of(body.milestones, amount, (before or {}).get("milestones"))
     return {"amount": amount, "milestones": milestones} if amount or milestones else None
 
@@ -252,6 +268,8 @@ async def edit(user, theka_id, body):
     sent, after, changes = body.model_fields_set, dict(before), {}
     if "start_date" in sent:
         after["start_date"] = a_date(body.start_date, "Theka kab se") if body.start_date else None
+        if after["start_date"] and after["start_date"] != before.get("start_date"):
+            after["lines"] = moved_to(before["lines"], after["start_date"])
     if "note" in sent:
         after["note"] = clean(body.note, 300, "Note") or None
     if "over_plan" in sent:

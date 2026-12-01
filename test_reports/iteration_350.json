@@ -1,0 +1,43 @@
+{
+  "summary": "I tested Subcontract S2 (Site Works <-> Work Programme sync) and S3 (Labour Register > Subcontract thekas) end to end in ST7301 on 'TEST P13 Photo Site', through the API and the UI (Owner + Step Checker). My new pytest file test_subcontract_s2_s3_iter350.py ran 11 tests: 10 passed and 1 found an edge bug in S2. The UI flows all worked: sync dialog create/link/linked/skip, 'Linked · name differs' marker, theka create with Fixed + milestones + Kaam/Haazri lines, validation hints, Theke ki kimat 1,01,850.00 (=100000 + 100 bag x 18.5), future rate and same-date replace, line Band/Hatao, Badlo with a reason, theka Band/Chalu, history with reasons, contractor-wide view, delete, Data Masters 'still in use' box, and the other LR tabs still loading. S1 regression tests: 8 passed, 1 skipped.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/masters/site-works/import-from-wp", "issue": "Two Work Programme stages with the same name plus an unlinked site work of that name: plan() marks BOTH stages as action 'link', so importing both links the work to stage A and then RE-LINKS it to stage B. The response says linked=2 and stage A silently loses its link. Repro: test_dup_stages_then_link_both. Fix: while applying, keep a set of work ids already linked in this run (or recompute the plan per row) and count the second one as skipped ('already linked to another stage'). The no-work case is handled correctly: 1 created, 1 skipped."},
+      {"endpoint": "PUT /api/labour-register/subcontracts/{id}/lines/{line_id} (close/open)", "issue": "Band / Chalu of a rate line returns the message 'Rate badal gaya · history me likha hai' (the router uses one message for all actions), so the toast is misleading for Band / Chalu."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "WpSyncDialog", "issue": "Every create/link row on BOTH sides starts ticked. After any Copy, load() ticks every remaining create/link row again, so a row the user unticked comes back ticked (seen with 'TEST i350 UI W3'). One careless click on the second Copy button can export or import many items the owner did not mean to. Suggest: start with nothing ticked, or keep what the user unticked across reloads.", "selector": "[data-testid^=wp-sync-out-pick-], [data-testid=wp-sync-out-copy]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Labour Register > Subcontract theka card", "issues": ["Rates show without 2 decimals ('₹18.5 / bag', '₹600 / din'). The owner rule says money uses 2 decimals; please confirm formatRate is intended here.", "'Fixed ₹1,00,000.00' appears twice: in the Theke ki kimat strip and in the Fixed/milestone row.", "The LineDialog version list does not mark which version is today's rate."]},
+      {"screen": "ThekaDialog / LineDialog", "issues": ["Dates use the native <input type=date> instead of the shadcn calendar. This matches the rest of the LR screens, so it is low priority."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_subcontract_s2_s3_iter350.py", "/app/backend/tests/tools/sc_ui_fixture_iter350.py", "/app/backend/tests/tools/sc_residue_iter350.py", "/app/test_reports/pytest/iter350_sc.xml"],
+  "action_items": [
+    "S2 import-from-wp: stop a second same-name stage from relinking a work that was already linked in the same run (see the minor backend issue).",
+    "WpSyncDialog: do not tick every row automatically after each copy (better: start with nothing ticked).",
+    "Use the right message for the line close/open toast.",
+    "Fix the author test test_subcontract_s2_s3.py so it cleans up after itself. It leaves 'TEST S2/S3 ...' site works on TEST P13 Photo Site every run. One theka from its race test is still live and was not cleaned up: 'Petidar lr10287' on work 'TEST S3 A59C2 Shared', so that work cannot be deleted. I did not delete it because I did not create it. Its delete loop probably ran while the threads were still racing. Clean it up with a reason and add work cleanup to the test."
+  ],
+  "critical_code_review_comments": [
+    "site_works_wp.plan(): the plan is built once and then applied row by row. Duplicate stage names make two rows point at the same work (relink bug above).",
+    "export_to_wp calls routers.work_programme.create_stage directly. create_stage checks neither duplicate names nor that site_id belongs to the company. Here that is safe only because plan() checks first and the platform lock covers concurrency: 4 parallel exports made exactly 1 stage.",
+    "Work Programme delete_stage hard-deletes the stage. The linked work then shows 'Stage deleted in WP' and the next sync offers to create the stage again. That is OK, but it is worth telling the owner in the sync dialog.",
+    "subcontracts.edit(): changing start_date does not move the first rate version's from_date (lines made without a from_date took the old start date). An entry dated between the new start and the old start would find no rate. Decide this before S4.",
+    "shown() for non-money users correctly removes fixed, history and worth (checked in-process). No preview account has register view without money, so the munshi view was not checked in the UI.",
+    "fixed amount: money() silently rounds extra decimals (e.g. 100.555). Rates are rejected instead; this is inconsistent but harmless."
+  ],
+  "updated_files": ["/app/backend/tests/test_subcontract_s2_s3_iter350.py", "/app/backend/tests/tools/sc_probe_iter350.py", "/app/backend/tests/tools/sc_residue_iter350.py", "/app/backend/tests/tools/sc_ui_fixture_iter350.py"],
+  "success_rate": {"backend": "91% (10/11 new tests; S1 regression 8 passed, 1 skipped)", "frontend": "95% (all requested flows work; 1 UX issue in the sync dialog's default ticks)"},
+  "test_credentials": "ST7301 Step1 Owner 9111107301, Step Checker 9111107303, S1 Site Supervisor 9111107302, PIN 4643 (all worked). The S1 Supervisor has neither masters.site_work.view nor labour_register.view, so the non-money register view could not be tested in the UI.",
+  "seed_data_creation": "None kept. Everything I created ('TEST i350 ...' works, WP stages and thekas) was deleted with a reason; I re-checked the API-test residue (none). Side effect: my first UI sync run accidentally exported 4 author-test works ('TEST S3 944B8 Floor', 'TEST S3 A59C2 Shared', 'TEST S3 A56C6 Floor', 'TEST S3 0C7AD Shared') to WP as stages. I then deleted those 4 stages, so these residue works now show 'Stage deleted in WP' in Site Works.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "S2/S3 verified in iter350. Run with: export REACT_APP_BACKEND_URL=... ; pytest tests/test_subcontract_s2_s3_iter350.py (it cleans up its own works, stages and thekas). test_dup_stages_then_link_both fails until the relink fix is made. Contractor with 2 services: 'Ramesh hz24270' (75781069-e88d-4795-a3ab-a9d3648a7933), unit 'bag'. UI fixture script: tests/tools/sc_ui_fixture_iter350.py setup|cleanup. Theka entries and bills (S4/S5) are not built yet.",
+  "rca of the issue": "S2 relink: in site_works_wp.plan(), the from_wp loop checks `same.get('wp_stage_id') not in by_stage` against the state from BEFORE the import. Two unlinked stages with the same name therefore both see the work as free and both get action='link'. import_from_wp applies them in order: link(work, A), then link(work, B). Fix: track the work ids linked during the loop (or recompute the plan per row)."
+}

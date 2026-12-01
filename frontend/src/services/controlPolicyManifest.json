@@ -18782,5 +18782,12 @@
     "owner": "ReasonBox",
     "line": 43,
     "code": "onClick={onClose}"
+  },
+  "components/masters/WpSyncDialog.jsx:Side:button:38828756cea0": {
+    "action": "local",
+    "file": "components/masters/WpSyncDialog.jsx",
+    "owner": "Side",
+    "line": 21,
+    "code": "onClick={() => onPickAll(open, !all)}"
   }
 }

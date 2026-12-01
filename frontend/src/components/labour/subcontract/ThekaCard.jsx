@@ -24,10 +24,9 @@ const LineRow = ({ theka, line, manage, onRate, onAsk }) => (
 );
 
 const Worth = ({ theka }) => (
-  <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid={`sc-worth-${theka.id}`}>
+  <div className="flex flex-wrap gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid={`sc-worth-${theka.id}`}>
     <span>Theke ki kimat: <b>{formatCurrency(theka.worth.total)}</b></span>
-    {theka.fixed && <span>Fixed {formatCurrency(theka.worth.fixed)}</span>}
-    {theka.worth.by_plan > 0 && <span>Plan matra × rate {formatCurrency(theka.worth.by_plan)}</span>}
+    <span className="text-amber-800/80">= {theka.fixed ? `Fixed ${formatCurrency(theka.worth.fixed)} + ` : ''}plan matra × aaj ka rate {formatCurrency(theka.worth.by_plan)}</span>
   </div>
 );
 
@@ -62,7 +61,7 @@ export const ThekaCard = ({ theka, money, manage, showWork, onEdit, onAddLine, o
         </div>
         <Chip on={theka.status === 'active'} testId={`sc-theka-status-${theka.id}`} />
       </div>
-      {money && theka.worth?.total > 0 && <Worth theka={theka} />}
+      {money && theka.worth?.by_plan > 0 && <Worth theka={theka} />}
       {money && theka.fixed && <Fixed theka={theka} />}
       <div>{theka.lines.length ? theka.lines.map(l => <LineRow key={l.id} theka={theka} line={l} manage={manage} onRate={line => onRate(theka, line)} onAsk={setAsk} />)
         : <p className="text-xs text-slate-500" data-testid={`sc-no-lines-${theka.id}`}>Koi Kaam / Haazri rate nahi: is theke ki haazri aur kaam sirf record (₹0) rahenge.</p>}</div>

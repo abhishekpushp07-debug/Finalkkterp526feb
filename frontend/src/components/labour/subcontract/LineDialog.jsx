@@ -8,16 +8,19 @@ import { errText, fieldClass } from '../lrKit';
 import { blankLine, lineBody, lineReady, RateLineFields } from './RateLineFields';
 import { isRate, KIND_LABEL, scApi, today } from './scKit';
 
-const Versions = ({ line }) => (
+const Versions = ({ line }) => {
+  const now = [...line.versions].reverse().find(v => v.from_date <= today());
+  return (
   <div className="rounded-xl border border-slate-200" data-testid="sc-line-versions">
     {line.versions.map(v => (
       <div key={v.from_date} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 px-3 py-2 text-xs last:border-0" data-testid={`sc-line-version-${v.from_date}`}>
-        <span className="font-bold text-slate-800">{formatRate(v.rate)} / {line.unit}</span>
+        <span className="font-bold text-slate-800">{formatRate(v.rate)} / {line.unit}{v === now && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800" data-testid="sc-line-version-today">Aaj ka rate</span>}</span>
         <span className="text-slate-600">{formatDate(v.from_date)} se · {v.set_by_name || '—'}{v.reason ? ` · ${v.reason}` : ''}</span>
       </div>
     ))}
   </div>
-);
+  );
+};
 
 // mode 'add': a new Kaam / Haazri rate on a theka. mode 'rate': a new rate from a date (old entries keep the old rate).
 export const LineDialog = ({ mode, theka, line, contractors, onClose, onSaved }) => {

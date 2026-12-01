@@ -94,7 +94,8 @@ async def add_theka_line(theka_id: str, body: LineBody, user: dict = Depends(get
 async def change_theka_line(theka_id: str, line_id: str, body: LineChange, user: dict = Depends(get_current_user)):
     if body.action == "rate" and (body.rate is None or not body.from_date):
         raise HTTPException(400, "Naya rate aur tareekh dono bhariye")
-    return {"message": "Rate badal gaya · history me likha hai", "theka": await sc.change_line(user, theka_id, line_id, body)}
+    words = {"rate": "Rate badal gaya · history me likha hai", "close": "Rate band ho gaya", "open": "Rate chalu ho gaya"}
+    return {"message": words.get(body.action, "Ho gaya"), "theka": await sc.change_line(user, theka_id, line_id, body)}
 
 
 @router.post("/{theka_id}/lines/{line_id}/remove")
