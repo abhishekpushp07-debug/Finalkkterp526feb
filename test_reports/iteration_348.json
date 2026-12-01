@@ -1,0 +1,26 @@
+{
+  "summary": "Small retest of the 4 fixes made after iteration 347, on ST7301 as owner 9111107301. All 4 fixes pass in the API and in the UI. Fix A: in FD and BG History, 'Bank account' shows 'S4T19358 Account' and 'Company' shows 'Step One Test Co'; the names map holds both ids. Fix B: on desktop (1920 and 1366) the history button on unit, item category and service cards is a 32x32 icon with aria-label and title 'Effects & history'. The long TEST unit name wraps in 4-5 lines and the icon opens the History window. The Kharch and BG Purposes rows keep the text button. On phone (390px) nothing overflows. Fix C: these labels and values show in plain words: 'Linked BGs', 'Active', 'Unchecked', 'Record only', 'Material', 'FD number'. A page_session_id now shows 'ID …001303' and no 'Unknown' is shown. A units item_category_ids change shows 'Added: TEST Cat 5AD5B' above Was / Now. Fix D: 'Earlier changes' uses the applied filter (q=bag), even after the boxes were changed to A/118 / challans without Apply; the request sent q=bag and 25 -> 50 Units events were shown, with no challans. q='a' and q='e' show the note '200 or more records match...'. The note stays after Earlier changes and goes away for bag, A/118 and empty searches. Regression passes: bag / A/118 search, ?q prefill, empty state, Technical details, Show in list, Original values box, the phone masters dropdown (9 tabs, ?tab= changes), the faded Delete (aria-disabled) and the 'Cannot delete unit bag' box. Backend: 32/32 pass (new test_history_fixes_iter348.py has 9 tests, plus the iter345/347/347b tests).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Masters > Units cards at 390px", "issues": ["Unit cards on phone: the icon buttons (edit / history / delete) now sit to the RIGHT of the name, not under it. Nothing overflows (scrollWidth 390) and the name column is 172px, so this reads fine. If the 'buttons under the name' rule is also meant for cards, it is not met. On phone the history icon is 32x40, not square (other icons are about 32x32)."]},
+      {"screen": "Masters > Units cards at 1366", "issues": ["Long names without spaces such as 'TEST_IT249_18735' break in the middle of the word ('TEST_IT249_1873' / '5 UnitB...'). This is cosmetic and affects test data only."]},
+      {"screen": "/admin/audit-logs", "issues": ["After 'Earlier changes', a filter box that was edited but not applied keeps its new text (e.g. A/118) while the list shows the applied filter (bag). This is by design, but a small 'Showing results for: bag' hint could help."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_history_fixes_iter348.py", "/app/test_reports/pytest/iter348.xml"],
+  "action_items": ["None blocking. Optional: decide whether the phone unit / item category / service cards should put the icon buttons under the name, and make the phone history icon square (32x32)."],
+  "critical_code_review_comments": [
+    "names.py id_names: the company name is added only when the company id is among the ids found in the changes. That works; a company_id from another company would still show 'ID …', which is safe.",
+    "GlobalAuditPage load(): the note is updated only on the first page (not on cursor pages). That is correct, but the whole page component is one very long line (line 17), which is hard to review and maintain. Please split it into a few lines or parts.",
+    "The router always returns a 'note' key (null when there is no q) because of the response model. This is harmless."
+  ],
+  "updated_files": ["/app/backend/tests/test_history_fixes_iter348.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "One TEST unit was created to check the card layout ('TEST Iter348 Very Long Unit Name For Card Wrapping Check Kilogram Per Square', T348L, id 25cdb553-ffb6-4cde-8c4d-eea7eb612bd4) and deleted by id after the test (200). No other data was changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "ST7301 owner token: POST /api/auth/login with PIN 4643, then set localStorage.token. Masters page is /settings/masters?tab=units|item-categories|services|expense-categories|vehicles|labour|equipment|hsn|bg-purposes. Phone tab dropdown: [data-testid=masters-tab-select]; pick with get_by_role('option', name=..., exact=True) after a ~1s wait. Global audit fields sit inside closed <details> elements: open them all with JS before reading audit-was / now / diff. Fixture events: FD record b960d21d-ffe3-4ed1-8d43-cefc88de9a54, event bfa11f40-... (linked_bg_ids, status, bank_account_id, company_id). page_session_id event dc919a84-... (record fe84839f-...). Units item_category_ids list diff: event 4e719035-... (record dd65136d-...). Audit cursor params: before_time + before_id. The Vehicles, Labour, Equipment and HSN tabs have no rows in ST7301, so their row 'Effects & history' text button could not be seen; Kharch and BG Purposes rows do show it."
+}

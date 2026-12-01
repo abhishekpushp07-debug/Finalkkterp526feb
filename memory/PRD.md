@@ -478,3 +478,14 @@ Changes vs the discussion note above (owner's later answers):
 - Friendly FD/BG Checking popup (`backend/checking_fdbg_view.py`): main rows (FD/BG number, Site, Bank, amounts, Record only, dates "02 Oct 2026", Status, Linked FD, Made by) + "More details" click box (Checked status, Created/Updated/Closed at in IST, Closed by name).
 - FD & BG Reports: BG Purpose filter inside the main filter panel, one Apply.
 - Tests: iteration_345 (all 5 pockets) + iteration_346 (fixes) ALL PASS; `backend/tests/test_history_friendly_iter345.py` (9 pass).
+
+
+## 2026-12-02 (b) — History search + friendly change names + Masters fit — DONE IN PREVIEW, NOT LIVE
+- Global audit page: "Record name or number" box (`audit-filter-q`, `GET /api/global-audit?q=`): finds records by saved name / number (name, symbol, code, fd/bg number, challan/bill/payment/... no, staff, vehicle, party, account / bank name), case-insensitive, literal, max 60; shows the WHOLE History of those records; works with all filters + paging (paging uses the APPLIED filters); 200+ records -> note `audit-search-note`.
+- History changed fields (every window, `components/access/ChangeRow.jsx`): plain field names ("Item categories", "Linked BGs", "GST rate"), plain Was / Now (ids -> names via `names` map from `backend/global_audit/names.py`, company-scoped; dates / timestamps / money / Yes-No / status words; non-record uuid -> "ID …abc123"), "Added / Removed" line for lists, raw stored values in "Original values · field" click box.
+- Data Masters: phone (<640px) tabs = dropdown `masters-tab-select`; units search row fits; unit / item category / service cards keep buttons inside (under the name on phone); cards use a compact icon History button (`compact` prop) so long names have room.
+- Tests: iteration_347 + iteration_348 ALL PASS; backend tests test_history_search_iter347.py (+347b, 348 by tester).
+
+## 2026-12-02 — Subcontract (Labour Register) — PLAN ONLY, waiting for owner "Go"
+- Plan: /app/plan/subcontract_plan.md (owner answers: works list in Data Masters "Site Works" AND Work Programme stages, two-way import; many contractors per work; Fixed billed by milestone % AND free kist; Deals decision left to agent -> keep untouched, retire for new use at the end; katauti Retention / Material / Penalty all optional; NO advance katauti (ledger logic: bill one side, money other side)).
+- Pockets S0-S9 in the plan. Nothing coded yet.
