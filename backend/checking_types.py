@@ -231,12 +231,46 @@ def salary_tds_lines(doc):
             for li in doc.get("lines") or []]
 
 
+def _day(value):
+    try:
+        return datetime.strptime(str(value)[:10], "%Y-%m-%d").strftime("%d %b %Y")
+    except ValueError:
+        return value
+
+
+DELETED_FD = (("fd_number", "FD number"), ("bank_name", "Bank"), ("principal_amount", "Principal"), ("funding_basis", "Funding basis"),
+              ("start_date", "Start date"), ("maturity_date", "Maturity date"), ("interest_rate", "Interest rate %"), ("notes", "Notes"))
+DELETED_BG = (("bg_number", "BG number"), ("bank_name", "Bank"), ("bg_amount", "BG amount"), ("beneficiary_name", "Beneficiary"), ("purpose_name", "Purpose"),
+              ("purpose_note", "Purpose note"), ("issue_date", "Issue date"), ("expiry_date", "Expiry date"), ("lien_amount", "FD lien amount"), ("notes", "Notes"))
+
+
+async def deleted_fields(doc):
+    """An FD / BG delete in the checker's words: what was deleted, why, by whom, and the record as it was."""
+    record = doc.get("record") or {}
+    rows = [("What", doc.get("entry_label")), ("Site", doc.get("site_name") or record.get("site_name")), ("Delete date", _day(doc.get("delete_date"))),
+            ("Reason", doc.get("delete_reason")), ("Deleted by", doc.get("deleted_by_name"))]
+    for key, label in DELETED_FD if doc.get("source") == "fd_master" else DELETED_BG:
+        value = record.get(key)
+        if key == "funding_basis":
+            value = {"record_only": "Record only", "funded": "Funded", "opening_balance": "Opening balance"}.get(value, value)
+        rows.append((label, _day(value) if key.endswith("_date") else value))
+    if doc.get("source") == "bg_master" and record.get("linked_fd_id"):
+        fd = await db.fd_master.find_one({"company_id": doc["company_id"], "id": record["linked_fd_id"]}, {"_id": 0, "fd_number": 1})
+        if not fd:
+            gone = await db.fd_bg_deleted.find_one({"company_id": doc["company_id"], "source": "fd_master", "source_id": record["linked_fd_id"]}, {"_id": 0, "ref": 1})
+            fd = {"fd_number": f"{gone['ref']} (deleted)"} if gone else None
+        rows.append(("Linked FD", (fd or {}).get("fd_number") or "—"))
+    return [{"label": label, "value": value} for label, value in rows if value not in ("", None)]
+
+
 async def detail(user, kind, entry_id):
     """Everything saved on the entry, in plain rows, for the checker's window."""
     doc = await load(user, kind, entry_id)
     (doc,) = await decorate(user["company_id"], kind, [doc])
     fields = [{"label": words(k), "value": v} for k, v in doc.items()
               if not k.startswith("_") and k not in HIDDEN and not k.endswith("_id") and isinstance(v, (str, int, float, bool)) and v not in ("", None)]
+    if kind == "fd_bg_deleted":
+        fields = await deleted_fields(doc)
     if TYPES[kind].get("strict"):
         fields = [{"label": label, "value": doc[key]} for key, label in DRIVE_FIELDS if doc.get(key) not in ("", None)]
         doc = slim(kind, doc)

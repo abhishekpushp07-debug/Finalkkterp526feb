@@ -51,9 +51,9 @@ export default function AndroidAppPage() {
     ? { title: `Unlink the phone of ${phone.name || 'this person'}?`, message: 'The app on that phone closes at once. To use it again you approve it again.', yes: 'Yes, unlink',
         run: () => act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), d => toast.success(d.message)) }
     : { title: `Cancel the Link code made for ${phone.name || 'this person'}?`, message: 'The code stops working at once. You can approve the phone again later.', yes: 'Yes, cancel code',
-        run: () => act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), d => toast.success(d.message)) });
+        run: () => act(phone.id, () => api.post(`/api/owner-app-links/${phone.id}/unlink`), () => { setShown(null); toast.success('Code cancelled. It no longer works.'); }) });
   const unlinkAll = () => setAsking({ title: 'Unlink all phones?', message: 'The app closes on every phone at once. Each phone must be approved again to use it.', yes: 'Yes, unlink all',
-    run: () => act('all', () => api.post('/api/owner-app-links/unlink-all'), d => toast.success(d.message)) });
+    run: () => act('all', () => api.post('/api/owner-app-links/unlink-all'), d => { setShown(null); toast.success(d.message); }) });
   const answerYes = async () => { const job = asking; setAsking(null); await job.run(); };
   const downloadGuide = async () => {
     if (busy) return;
